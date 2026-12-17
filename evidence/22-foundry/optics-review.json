@@ -1,0 +1,238 @@
+{
+  "g36p": {
+    "brief": "g",
+    "preparation_s": 6.746392542030662,
+    "blind_review_s": 28,
+    "combined_upper_s": 35,
+    "assessments": {
+      "g-procedural-aperture": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully visible unmarked glossy yellow mug, curved handle and convincing soft contact shadow. Estimated left edge x=215,201,171,139,125 at frames 1,24,48,72,96. Smooth 90px leftward slide, rim y≈52 and base y≈309 throughout. Stable geometry, focus, reflections and background alignment."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully visible unmarked glossy yellow mug, curved handle and convincing contact shadow. Stable geometry, focus and reflections. Estimated left edge x=215,201,171,139,125 at frames 1,24,48,72,96. Smooth eased 90 px slide, fixed top y≈52, no visible parallax."
+        }
+      ],
+      "g-procedural-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Clean ceramic finish, complete handle and grounded shadow against plain gray. Estimated left edge x=215,201,171,139,125 at the five checkpoints. Smooth 90px leftward slide with fixed vertical bounds y≈52–309. Consistent viewpoint, sharpness and lighting, no visible parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Complete mug and soft shadow against plain gray. Believable glaze, clean contours and grounded base. Estimated left edge x=215,201,171,139,125 at frames 1,24,48,72,96. Smooth 90 px leftward slide with stable highlights, scale, focus and y≈52 rim height."
+        }
+      ],
+      "g-procedural-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Believable glazed ceramic, intact curved handle and soft attached shadow, fully framed throughout. Estimated left edge x=215,201,171,139,125 at the five checkpoints. Smooth 90px leftward slide with stable y≈52–309, scale, highlights and focus. No material artifacts or visible parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Entire glossy yellow mug, handle and shadow remain visible. Convincing ceramic appearance and physical contact. Estimated left edge x=215,201,171,139,125 at frames 1,24,48,72,96. Smooth eased 90 px translation with fixed top y≈52 and no visible drift, zoom or parallax."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "g-procedural-aperture",
+          "g-procedural-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-procedural-aperture",
+          "g-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-procedural-bilinear",
+          "g-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "g36h": {
+    "brief": "g",
+    "preparation_s": 7.581430042162538,
+    "blind_review_s": 28,
+    "combined_upper_s": 36,
+    "assessments": {
+      "g-hybrid-aperture": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully visible unmarked yellow ceramic mug, coherent curved handle, glossy reflections and convincing contact shadow. Slightly softer but consistent detail. Left edge approximately x=215,202,171,139,125, with unchanged y=52–309 extent. Smooth 90px leftward movement with stable framing geometry and lighting."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Complete mug and curved handle against clean gray, with believable reflections and contact shadow. Left edge approximately x=215,202,171,139,125. Smooth 90 px leftward slide without visible drift, zoom or parallax. Slightly softer edges remain consistent."
+        }
+      ],
+      "g-hybrid-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Clean glossy yellow ceramic appearance, complete handle and soft grounded shadow against plain gray. Consistent rim, reflections, sharpness and perspective. Left edge approximately x=215,202,171,139,125, with unchanged y=52–309 extent. Smooth 90px leftward slide without visible zoom, vertical drift or parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully visible unmarked glossy yellow mug, convincing glaze and grounded soft shadow. Left edge approximately x=215,202,171,139,125 across the five samples. Smooth 90 px leftward slide with stable height, geometry, highlights and focus."
+        }
+      ],
+      "g-hybrid-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Complete unmarked glossy yellow mug and curved handle on plain gray. Believable glaze and grounded soft shadow. Stable angle, scale, focus and highlights. Left edge approximately x=215,202,171,139,125 across sampled frames, with rim at y=52 and base at y=309. Smooth 90px leftward shift without visible drift or parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Convincing yellow ceramic, intact handle, stable reflections and soft grounded shadow. Left edge approximately x=215,202,171,139,125. Smooth 90 px leftward slide with rim and base remaining near y=52 and 309. No material artifacts or relative motion."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "g-hybrid-aperture",
+          "g-hybrid-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-hybrid-aperture",
+          "g-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-hybrid-bilinear",
+          "g-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}

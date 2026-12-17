@@ -37,17 +37,18 @@ def sweep(scene, facts, direction, brief):
     camera.data.dof.use_dof = False
     scene.render.use_motion_blur = False
     composition = importlib.import_module("take_compose")
-    composition.fit(scene, facts, direction, composition.constraints(brief))
-    dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, 1), "down": (0, -1)}[direction]
+    legs = composition.route(direction, brief)
+    composition.fit(scene, facts, legs, composition.constraints(brief))
+    dx, dy = composition.displacement(legs)
     cx, cy = camera.data.shift_x, camera.data.shift_y
     for frame in range(1, 97):
         u = (frame - 1) / 95
-        travel = (u * u * (3 - 2 * u) - 0.5) / 640
-        camera.data.shift_x = cx + dx * 90 * travel
-        camera.data.shift_y = cy + dy * 58 * travel
+        x, y = composition.displacement(legs, u)
+        camera.data.shift_x = cx + (x - dx / 2) / 640
+        camera.data.shift_y = cy + (y - dy / 2) / 640
         for key in ("shift_x", "shift_y"):
             camera.data.keyframe_insert(data_path=key, frame=frame)
-    facts.update(animated=[camera.name], optical_direction=direction)
+    facts.update(animated=[camera.name], optical_direction=direction, optical_path=list(legs))
     scene.frame_set(1)
 
 

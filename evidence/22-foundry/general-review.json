@@ -1,0 +1,362 @@
+{
+  "a36": {
+    "brief": "a",
+    "preparation_s": 4.197354750009254,
+    "blind_review_s": 20,
+    "combined_upper_s": 25,
+    "assessments": {
+      "a-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Believable plum glaze, reflections, geometry and floor contact against pale gray. Hidden handle gradually emerges on the right around frame 42, extending to x≈475 at frame 48 and x≈558 at frame 96. Stable mug-height perspective and body bounds throughout. No material artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Convincing glossy plum glaze, pale gray studio and grounded contact shadow. Handle emerges around frame 42, smoothly extending right to x≈558 by frame 96. Mug body remains at x≈190–450, y≈29–328 with fixed mug-height framing. No material artifacts observed."
+        }
+      ],
+      "a-procedural-off": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Convincing glossy plum ceramic, pale gray studio and grounded contact shadow. Handle initially hidden, emerging smoothly around frame 42 and reaching x≈558 by frame 96. Fixed mug-height framing, with body at x≈190–450 and y≈29–328 throughout. No material artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Believable glossy plum ceramic, coherent reflections and stable floor contact against pale gray. Initially concealed handle emerges around frame 42 and gradually reaches x≈558. Body stays at x≈190–450, y≈29–328 with a stationary mug-height viewpoint. No material artifacts observed."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "a-hybrid-on",
+          "a-procedural-off"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "b36": {
+    "brief": "b",
+    "preparation_s": 6.546464834129438,
+    "blind_review_s": 26,
+    "combined_upper_s": 33,
+    "assessments": {
+      "b-hybrid-off": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Tilted metal shade is silver despite the yellow arms and base. A muted warm oval develops alongside a distinct cast shadow. Smooth push-in increases lamp height from approximately 233 to 288 pixels without cropping. Contact and geometry remain stable."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Tilted shade is silver throughout. Only the arms and base are yellow. A subdued warm oval appears as the bulb brightens. Smooth push-in increases lamp height from approximately 233 to 288 px without cropping. Stable geometry, contact and shadows."
+        }
+      ],
+      "b-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Tilted metal shade is silver. Only the arms and base are yellow. A warm oval gradually appears as the bulb illuminates. Smooth push-in increases lamp height from approximately 233 to 288 pixels, with full framing and stable tabletop contact."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Tilted shade is visibly silver throughout, despite yellow arms and base. A distinct warm oval develops on the dark blue tabletop. Smooth push-in increases lamp height from approximately 233 to 288 px without cropping. Convincing metal, stable contact and consistent geometry."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "b-hybrid-off",
+          "b-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "c36": {
+    "brief": "c",
+    "preparation_s": 4.5537619579117745,
+    "blind_review_s": 31,
+    "combined_upper_s": 36,
+    "assessments": {
+      "c-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Golden stalk against oversized amber forms and golden foliage, with no visible green meadow. Implausible background scale undermines realism. Head tip moves from x≈290 to x≈450 and settles near x≈290 after a slight overshoot. Steady side close-up with continuous bending and attachment."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Golden stalk against oversized amber shapes with no visible green meadow. The thin, featherlike seed head and implausible background scale undermine realism. Tip moves from approximately x290 to x450 and settles near x290 with gentle overshoot. Steady side close-up, continuous attachment and smooth motion."
+        }
+      ],
+      "c-procedural-off": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Golden stalk against dark ochre foliage and oversized faceted forms. No green meadow, and the background geometry looks artificial. Head tip moves from x≈290 to x≈450 and settles near x≈290 after a slight overshoot. Steady side close-up with continuous bending and attachment."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Dark ochre background with oversized rounded forms and no visible green meadow. The slender seed head lacks convincing weight, and the surrounding geometry looks unnatural. Tip moves from approximately x290 to x450 and returns near x290 with gentle overshoot. Stable side close-up and coherent connected motion."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "c-hybrid-on",
+          "c-procedural-off"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "e36": {
+    "brief": "e",
+    "preparation_s": 3.975037833908573,
+    "blind_review_s": 24,
+    "combined_upper_s": 28,
+    "assessments": {
+      "e-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Clear slow-motion fall onto pale wood. Visible compression at frames 23–24, round recovery and progressively smaller rebounds. Strong contact shading, believable rubber highlights and fixed low side framing. No material artifacts observed."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Red rubber ball descends from center y≈83 onto pale wood, compresses from ≈78×78 to ≈87×60 pixels at frames 23–24, then regains roundness and rebounds. Convincing contact shadow, diminishing bounces and stable low side view. No material artifacts."
+        }
+      ],
+      "e-procedural-off": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Red rubber ball accelerates toward pale wood, compresses from roughly 78×78 to 87×60 px at frames 23–24, then rounds and rebounds with diminishing heights. Convincing contact shadow, stable low side view and clean motion."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Red rubber ball falls onto pale wood, visibly compresses to ≈87×60 pixels at frames 23–24 with its base at y≈302, then springs upward round again. Believable diminishing bounces, softer lighting and clear contact shadows. Fixed low side view throughout. No material artifacts."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "e-hybrid-on",
+          "e-procedural-off"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "f36": {
+    "brief": "f",
+    "preparation_s": 4.592905332800001,
+    "blind_review_s": 20,
+    "combined_upper_s": 25,
+    "assessments": {
+      "f-hybrid-off": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Three wooden cubes with roughly square front faces, rather than tall upright blocks. The left cube slides into the middle around frame 34, then the right cube slides away. None tips or falls. Fixed side view, convincing wood, lighting and shadows."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Three squat wooden cubes remain upright throughout. Contact around frame 34 transfers horizontal motion without toppling. The right cube moves from approximately x=386 to x=535. Stable framing, believable materials and shadows, no significant artifacts."
+        }
+      ],
+      "f-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Three squat wooden cubes on gray. The left slides into the middle around frame 34, and the right slides from approximately x=385 to x=535. All remain upright throughout. Stable side framing, believable materials and lighting, no conspicuous artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Three wooden cubes lack the requested tall proportions. The left cube slides into the middle around frame 34, and the right cube slides away. None tips or falls. Fixed framing, convincing wood and lighting, no significant artifacts."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "f-hybrid-off",
+          "f-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}

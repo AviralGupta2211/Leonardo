@@ -1,0 +1,62 @@
+[
+  {
+    "id": "a",
+    "group": "product",
+    "brief": "Show a glossy plum-colored ceramic mug against a pale gray studio backdrop. Slowly turn the mug until its hidden handle comes into view on the right. Keep the camera still at mug height.",
+    "requirements": [
+      "A glossy plum-colored ceramic mug stands against pale gray.",
+      "The handle starts hidden and rotates into view on the right.",
+      "The camera stays fixed at mug height."
+    ]
+  },
+  {
+    "id": "b",
+    "group": "product",
+    "brief": "Place a yellow desk lamp with a tilted metal shade on a dark blue studio tabletop. The lamp switches on, casting a warm oval of light on the table. Slowly move the camera closer while keeping the whole lamp in view.",
+    "requirements": [
+      "A yellow metal shade tilts over a dark blue tabletop.",
+      "A warm oval of light appears when the lamp switches on.",
+      "The camera moves closer without cropping the lamp."
+    ]
+  },
+  {
+    "id": "c",
+    "group": "nature",
+    "brief": "Frame a single golden wheat stalk against a softly blurred green meadow. A breeze bends the heavy seed head to the right before it gently returns upright. Hold a steady side close-up.",
+    "requirements": [
+      "A golden wheat stalk stands out against a blurred green meadow.",
+      "The seed head bends right and returns upright.",
+      "The camera holds a steady side close-up."
+    ]
+  },
+  {
+    "id": "d",
+    "group": "nature",
+    "brief": "Show a time-lapse sunset with a round orange sun touching a dark mountain ridge beneath a peach sky. Let the sun sink completely behind the ridge. Hold a wide, stationary view.",
+    "requirements": [
+      "An orange sun initially touches a dark ridge under a peach sky.",
+      "The sun disappears completely behind the ridge.",
+      "The wide framing remains stationary."
+    ]
+  },
+  {
+    "id": "e",
+    "group": "interaction",
+    "brief": "Show a red rubber ball dropping onto a pale wooden floor in slow motion. It briefly flattens on impact and springs back into the air. Keep a fixed low side view of the bounce.",
+    "requirements": [
+      "A red rubber ball falls toward a pale wooden floor.",
+      "The ball visibly flattens on contact and regains its round shape as it rebounds.",
+      "The camera stays low and still beside the bounce."
+    ]
+  },
+  {
+    "id": "f",
+    "group": "interaction",
+    "brief": "Stand three tall wooden blocks in a row on a gray tabletop. The left block tips into the middle one, which knocks over the last block. Watch from a fixed side angle with all three blocks in frame.",
+    "requirements": [
+      "Three upright wooden blocks form a row on a gray tabletop.",
+      "The blocks topple from left to right through visible contact.",
+      "A stationary side view keeps all three blocks visible."
+    ]
+  }
+]

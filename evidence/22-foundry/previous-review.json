@@ -1,0 +1,290 @@
+{
+  "a36prev": {
+    "brief": "a",
+    "preparation_s": 4.1222574999555945,
+    "blind_review_s": 31,
+    "combined_upper_s": 36,
+    "assessments": {
+      "a-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Believable plum glaze, geometry, lighting and surface contact against pale gray. Handle is fully visible on the right from frame 1 (x≈420–542), moves across the front and finishes left of center. Camera remains stationary but visibly looks down into the mug from above rim height."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing plum glaze, geometry and grounded contact against pale gray. Handle starts fully exposed on the right (x≈542), passes front center around frame 70 and finishes left of center. Framing stays fixed, but the approximately 244×43 px rim ellipse and visible interior indicate an elevated viewpoint."
+        }
+      ],
+      "a-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing glossy plum ceramic, pale gray backdrop and grounded contact shadow. Handle starts fully exposed on the right (x≈420–542), then smoothly rotates across the front toward the left. Framing stays fixed, but the visible oval opening and inner wall indicate a viewpoint above mug height."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Glossy plum ceramic, pale gray backdrop and convincing contact shadow. Handle starts fully exposed on the right (x≈542) and rotates smoothly across the front toward the left. Framing stays fixed, but the visible interior and approximately 244×43 px rim ellipse indicate a viewpoint above mug height."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "a-hybrid-on",
+          "a-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "c36prev": {
+    "brief": "c",
+    "preparation_s": 4.038642207859084,
+    "blind_review_s": 25,
+    "combined_upper_s": 30,
+    "assessments": {
+      "c-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Golden wheat stands against a blurred gray-blue, cloudlike background with no green meadow. Tip moves approximately x284→454→284, with a gentle rebound and fixed base at x320. Steady side close-up. Cleaner shading, but uniformly curved leaves and a slender seed head still look artificial."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Golden wheat against a cloudy blue-gray background with no green meadow. Head tip moves from approximately x284 to x455 and settles back near x284 after a gentle overshoot. Steady side close-up. Flat, ribbon-like leaves and abrupt leaf junctions diminish realism."
+        }
+      ],
+      "c-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Golden wheat is visible against a plain gray-blue background with no green meadow. Tip moves approximately x284→454→284, with a gentle rebound and fixed base at x320. Steady side close-up. Flat ribbon-like leaves and a thin, grainy seed head weaken realism."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "Golden wheat against a nearly featureless pale gray background with no green meadow. Head tip moves from approximately x284 to x455 and returns near x284 with a gentle overshoot. Steady side close-up. Artificial-looking leaf geometry and conspicuous granular noise on the leaves and seed head undermine the finish."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "c-hybrid-on",
+          "c-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "e36prev": {
+    "brief": "e",
+    "preparation_s": 4.26249745907262,
+    "blind_review_s": 24,
+    "combined_upper_s": 29,
+    "assessments": {
+      "e-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing red rubber ball, but the wooden floor is dark reddish-brown, not pale. At frame 24 the ball compresses from approximately 79×79 to 88×61 pixels against the floor at y≈301, then recovers its round shape. Smooth diminishing rebounds and a fixed low side view."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "The red rubber ball falls convincingly, but the wood is dark reddish-brown. At frame 24 the ball compresses from approximately 78×78 to 88×61 pixels against the floor at y≈301, then rounds out and rebounds. Successive bounces diminish smoothly. The low side view remains fixed."
+        }
+      ],
+      "e-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "The red rubber ball falls convincingly. The wood is lighter than 001 but remains medium orange-brown, insufficiently pale. Clear compression at frames 23–24, approximately 88×61 pixels at y≈301 contact, followed by round recovery and smooth diminishing rebounds. Fixed low side view."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "The red rubber ball falls convincingly. The wood is lighter than 001 but still medium orange-brown, insufficiently pale. Frame 24 shows approximately 88×61 pixels of compression at y≈301, followed by round recovery and progressively smaller rebounds. The low side view remains fixed."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "e-hybrid-on",
+          "e-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "f36prev": {
+    "brief": "f",
+    "preparation_s": 3.990838750032708,
+    "blind_review_s": 19,
+    "combined_upper_s": 23,
+    "assessments": {
+      "f-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Three wooden cubes on a gray tabletop lack the requested tall upright proportions. Around frames 34–36 the left cube slides into the middle, sending the right cube sliding away. None tips or falls. Fixed side view retains all three. Convincing grain, lighting and shadows."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Three wooden cubes on a gray tabletop lack the requested tall proportions. Around frames 34–36 they contact by sliding, and the right cube slides away. None tips or falls. Fixed side view, convincing materials and shadows, no obvious artifacts."
+        }
+      ],
+      "f-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Three nearly cubic wooden blocks have roughly 74×68 px front faces. The left slides into the middle around frames 34–36, then the right slides away. All remain upright throughout. Fixed side view retains all three. Believable lighter wood, reflections and contact shadows."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Three squat wooden cubes remain upright throughout. Around frames 34–36 sliding contact transfers motion rightward without toppling. All three remain visible from a fixed side angle. Lighter lighting, believable materials and clean rendering."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "f-hybrid-on",
+          "f-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}

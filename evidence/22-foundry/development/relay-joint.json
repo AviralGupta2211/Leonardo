@@ -1,0 +1,265 @@
+{
+  "deepseek": "731ece8d06dc7eda6f6572997feb9ee1258db0784827e642909d9b565641937b",
+  "deepseek_s": 10.539698041975498,
+  "kimi": {
+    "model-00001-of-00002.safetensors": "9fa24384962d98e76557bbb00193e2ac40aa6456f617cbd79730eb63787c40a4",
+    "model-00002-of-00002.safetensors": "63ce34dfdd6f4ca593e196cfffe6336c304984d7c870112c9df86b6f3b719433"
+  },
+  "kimi_s": 20.457568207988515,
+  "rows": {
+    "a": {
+      "first_positive": 0,
+      "images": [
+        {
+          "input": "c5a9ae0bf0811d40adc12cb91718875b1e18f3b4e1c1a0e2d5f90db034828297",
+          "verdict": "Yes"
+        },
+        {
+          "input": "27f26265305fd26df8ad7bf44b65ed6ca4f64ded189f7590bb7ffa236e161bf2",
+          "verdict": "Yes"
+        },
+        {
+          "input": "abf48a85b852b85500dfac8d36e3b6ab95a76c3488e99c8e80caa93f01e44790",
+          "verdict": "No"
+        },
+        {
+          "input": "810c6d538ae45017361fc7ba623d709fc8825b5248e68a57646d976295731e1a",
+          "verdict": "No"
+        },
+        {
+          "input": "ff0418fa6441b80a17ede4a4a2ff28bcc6539c379b388f03b1458fbcec2b220f",
+          "verdict": "Yes"
+        },
+        {
+          "input": "654e9a431044a48c3e1980d070b90d23cad2e0e5a30f6a7521d3b4f0b35bf856",
+          "verdict": "Yes"
+        }
+      ],
+      "query": "5c711647a8fd0f1690203785fd5a0758197b4358271a281353fd6ac20f15c7c5",
+      "seconds": 2.1167730828747153,
+      "subject": "bottle"
+    },
+    "b": {
+      "first_positive": 1,
+      "images": [
+        {
+          "input": "f46aee354675ea6a04871ca72a78eeda8169da7807a9abbaa4a0fbcf871c10b4",
+          "verdict": "Yes"
+        },
+        {
+          "input": "5c1ccc187f2fb806aaa8eb8edd8d88293f3edce05a1636df369d46e2aa398ede",
+          "verdict": "No"
+        },
+        {
+          "input": "44ccaabcba7e44bdb3133306e8384d57f6a0a7c850ce9388972938bbdc1fc35b",
+          "verdict": "Yes"
+        },
+        {
+          "input": "9a0f1483f02beb7a25df14325e721ef1e7d992415277e5d37028693382d13c66",
+          "verdict": "Yes"
+        }
+      ],
+      "query": "af7b2d0e11417237e74e821de4c80e32c4323084996ca3a75d39513e0602f86a",
+      "seconds": 0.7549318328965455,
+      "subject": "fan"
+    },
+    "c": {
+      "first_positive": 0,
+      "images": [
+        {
+          "input": "058669019eab080b3c75af3e88bc82d97d3891b79b3722bcb11ff61c916f78b2",
+          "verdict": "Yes"
+        },
+        {
+          "input": "cfd96d630279508a7062653ca120c186c778097f57bd9b585a00f3f1c5e93769",
+          "verdict": "Yes"
+        },
+        {
+          "input": "52d9e7fa0bab6c0df49eab2bd9edbb6f99b50c7b2a41fa61486e89b87b3c5308",
+          "verdict": "No"
+        },
+        {
+          "input": "fee90d3c5a643dc4239b1eb657dd7c93608737d48044f230a53747a28ca5202e",
+          "verdict": "No"
+        },
+        {
+          "input": "00dc4a6496f1b42ff996e0c35b1fa13e382fa53b24e4e5295295461d3dfbf343",
+          "verdict": "Yes"
+        },
+        {
+          "input": "1814ba1ae19ad54400333fe2a41887853ae740d70ada967ff1d02217a4a93d55",
+          "verdict": "Yes"
+        }
+      ],
+      "query": "9b9570e0c87d9dd56a6bdd6764c347f66828bf8d53bf073a508e314e600f7105",
+      "seconds": 0.7526263329200447,
+      "subject": "leaf"
+    },
+    "d": {
+      "first_positive": 0,
+      "images": [
+        {
+          "input": "7ce149009b27d746eb99bc2253f1d87f430013f466b05840c3ee6d578d759022",
+          "verdict": "Yes"
+        },
+        {
+          "input": "a045903c0c7609b6e053dbbdccb1c48b0f8564516f8479aff4c2728fb5125e20",
+          "verdict": "Yes"
+        },
+        {
+          "input": "d8a5f70a2f2e423786165047a1f4e7349c34cb4cdf9ae8713824160ead80ae88",
+          "verdict": "No"
+        },
+        {
+          "input": "82f0e8a11d6ae3abbb6e5f179b5df0bf0386945eba703c1042ac007c650a568f",
+          "verdict": "No"
+        },
+        {
+          "input": "ab24f1b02e76b93e50070333915d4b517cd5ae1a74ae702e79cba7d04e069be1",
+          "verdict": "Yes"
+        },
+        {
+          "input": "5dca0f2a19d066d217f57353a1574149b7743a3c6c9d6f866efc27ab2d37982c",
+          "verdict": "No"
+        }
+      ],
+      "query": "3bd55e291dee415afb0b709669c315f2f431db3e41beabdc54f442b3c322da5c",
+      "seconds": 0.8198790838941932,
+      "subject": "grass"
+    },
+    "e": {
+      "first_positive": 0,
+      "images": [
+        {
+          "input": "6000329fd09d6256fd1a00638cf27d24c575c5e77290a34f2f70e13dad8e164f",
+          "verdict": "Yes"
+        },
+        {
+          "input": "c87997b473cf559e850fd17f5745b7d970992b2ec92c76579569ea0c1796df36",
+          "verdict": "Yes"
+        },
+        {
+          "input": "cac571c59530042f92bff414b2eb81371f8a7557da7d86de5e0ee4c95ee4c0a7",
+          "verdict": "No"
+        },
+        {
+          "input": "c3f9f51c28d3729a5ab6d0b397fa240bce9d08cffe11e35e1366ed8f5a7b4811",
+          "verdict": "No"
+        },
+        {
+          "input": "780d3bb83799d7f42349f0cd269d9960e3634cbf43cddfbe422e47c37c797579",
+          "verdict": "Yes"
+        },
+        {
+          "input": "8f98475d4146fdf4fcc56aa6662fa4e0ef01a8a69679bd2400eec513b82ad5f1",
+          "verdict": "Yes"
+        }
+      ],
+      "query": "360dcb2298968087cad31dcd21415396058444e676f295032b16f7f779fb1112",
+      "seconds": 0.7582434581127018,
+      "subject": "ball"
+    },
+    "f": {
+      "first_positive": 2,
+      "images": [
+        {
+          "input": "5691eb1a66455eeca28d913a48ca06b5958198d1ef5f0af5ebadc5d056b00d0c",
+          "verdict": "No"
+        },
+        {
+          "input": "f86cb2c4f3f3c93ef5e740ba575b0c1569c492c9e487314cd89b523c0959f176",
+          "verdict": "Yes"
+        },
+        {
+          "input": "0049b03f4093ef400d399b5075d7bddc18a5984b4cad97f1247e82b6b73b446e",
+          "verdict": "Yes"
+        },
+        {
+          "input": "3cbdd5499326e0fc11ae6258c21bbe00f90888c868b55a2cf17231abad758c83",
+          "verdict": "No"
+        },
+        {
+          "input": "0a1fe309e437bdcd135fe815c71ddff30613487382215d57b92353e88cea0e2a",
+          "verdict": "Yes"
+        },
+        {
+          "input": "68ce582c08f6b7791b944b8b30bdd9f296ab93804f7302760cd12aa9cfcde0ca",
+          "verdict": "Yes"
+        }
+      ],
+      "query": "f3557d188a2385436b205b9f12318ee60ff3f780fb07d503b3716176e5620d97",
+      "seconds": 0.7779094579163939,
+      "subject": "stamp"
+    },
+    "g": {
+      "first_positive": 0,
+      "images": [
+        {
+          "input": "cff7a53061fbd0623803c1bd8f5df6da5e7e4492d0fc4790844685e50fd22901",
+          "verdict": "Yes"
+        },
+        {
+          "input": "c7230af52da6f7a8415e9006567f73a73f398ff3dcdb1cef8da1757977dbf018",
+          "verdict": "Yes"
+        },
+        {
+          "input": "fd90dff457dd7833e1017e94e0e77ead4b490ee4d993534cb210674243266438",
+          "verdict": "No"
+        },
+        {
+          "input": "ec2d1a2408c73b5b8e72ac0fa2eb5334fb9af2bbae875d4e3b85ad7f61a972cc",
+          "verdict": "No"
+        },
+        {
+          "input": "8a9d7aad23f326fa2f4f3034b3499b32b80070686107816c802f53ad07c06069",
+          "verdict": "Yes"
+        },
+        {
+          "input": "bb432d247656c188bbd3d9698b946a3abce01539051c20d680eedcd8e189df15",
+          "verdict": "Yes"
+        }
+      ],
+      "query": "8cd0d9214229a0227c1b3a21a9bbb6dd538d011a99e58bc384d0906eef2dc650",
+      "seconds": 1.1180809161160141,
+      "subject": "kettle"
+    },
+    "h": {
+      "first_positive": 0,
+      "images": [
+        {
+          "input": "5a7eead3bdd4dda86efa9f01c62c2af15ff02faae5394c2f29b71ffae51b1ad0",
+          "verdict": "Yes"
+        },
+        {
+          "input": "f3dd06f4de85946473d14014382423795416b221629aca3bea0bc1840b5faa12",
+          "verdict": "Yes"
+        },
+        {
+          "input": "78490c55a2a1030086ef6d8864a8b1381ea66ac1b0a61ea49c5fb1cb80ce624b",
+          "verdict": "Yes"
+        },
+        {
+          "input": "ca6beaee947f257656f40297e562d51f072df1af9821837fea0a96f75e71bec0",
+          "verdict": "Yes"
+        },
+        {
+          "input": "c7645a2c22f1c851e48a14ce34f2d67082958ae5d03319bbf1c9b4ede71b9d26",
+          "verdict": "Yes"
+        },
+        {
+          "input": "ff198461e2184b72f4ddeccc14c123ad64c6e7fe96c5c163959cf9d429d95f71",
+          "verdict": "Yes"
+        }
+      ],
+      "query": "fb9599565c564776697d0bb32a97785d1f14ee57b5fdebcc06d442a7dc2db93d",
+      "seconds": 1.0945487499702722,
+      "subject": "bottle"
+    }
+  },
+  "usage": {
+    "device_type": "gpu",
+    "mlx_peak_GiB": 1.128,
+    "rss_peak_GiB": 1.082,
+    "worker_s": 15.314
+  }
+}

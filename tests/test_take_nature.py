@@ -236,6 +236,7 @@ class NaturePlanTests(unittest.TestCase):
             wind_dir=-1,
         )
         self.assertEqual(nature.wind_load(p, 24), 0)
+        self.assertIn(37, nature.samples(p, 5))
         self.assertLess(nature.wind_load(p, 37), -2)
         self.assertLess(abs(nature.wind_load(p, 96)), 0.02)
 
@@ -336,6 +337,211 @@ class NaturePlanTests(unittest.TestCase):
             drip_water=True,
         )
 
+    def test_botanical_framing_and_camera_language(self):
+        for name in ("daisy", "poppy", "sunflower", "tulip", "flower"):
+            self.check_plan(
+                f"A single red {name} with leaves in a meadow. Steady breeze. Slow push in, no zoom.",
+                name,
+                macro=True,
+                color="red",
+                motion="in",
+                unhandled=[],
+            )
+        self.check_plan("A flower in a field, camera gradually moves in", "flower", motion="in")
+        self.check_plan(
+            "A still shot of a daisy. Wind pushes it gently left.",
+            "daisy",
+            motion="still",
+            wind_dir=-1,
+        )
+        self.check_plan("Wide field of red poppies at dawn", "meadow", color="red", macro=False)
+        self.check_plan("Tall meadow grass in waves of wind", "meadow", wildflowers=False)
+        self.check_plan(
+            "A single blade of grass in a gentle breeze", "grass blade", stand=True, one_stem=True
+        )
+        self.check_plan("A wide view of meadow grasses and wildflowers", "meadow", wildflowers=True)
+        self.check_plan(
+            "A slow push toward a dew bead on a leaf", "leaf", motion="in", rolling=False
+        )
+        self.check_plan("Wind pushes in from the left across a field", "meadow", motion="drift")
+        self.check_plan("A flower sways with a steady breeze", "flower", motion="drift")
+        self.check_plan("A close view of a white rose with green leaves", "rose", color="white")
+
+    def test_shoot_composition_is_selective(self):
+        for text, expected in (
+            ("A flower sways in a breeze", True),
+            ("Close up of a tulip on its long stalk", True),
+            ("An overhead shot of a daisy bending left", False),
+            ("A close-up of a rose opening", False),
+            ("A poppy swaying without a visible stem", False),
+            ("A floating lotus on its stem", False),
+            ("A reed bends in a gust", False),
+            ("A meadow of swaying flowers", False),
+        ):
+            with self.subTest(text=text):
+                p = nature.plan(text)
+                self.assertEqual(p["show_stem"], expected)
+                self.assertEqual("visible flower stem" in p["requirements"], expected)
+
+    def test_shoot_gate_through_motion(self):
+        length = nature.SHOOT_LENGTH
+        rest = nature.stem_frame(length, 1, -0.103, 0.065)[0]
+        for text in (
+            "A flower bends left in a gust. Camera pushes in.",
+            "A lavender stem bends right in a gust. Camera pulls back.",
+            "Low angle of a swaying poppy. Camera orbits.",
+            "Side view of a rose on a stem. Fixed camera.",
+        ):
+            with self.subTest(text=text):
+                p = nature.plan(text)
+                self.assertTrue(p["show_stem"])
+                pos, aim, lens, _ = nature.shoot_camera(p)
+                distance = math.dist(pos, aim)
+                c, s = (aim[1] - pos[1]) / distance, (pos[2] - aim[2]) / distance
+                self.assertGreater(c, 0.9)
+                for f in range(1, 97):
+                    t = (f - 1) / 95 - 0.5
+                    d = distance * (1 - t * nature.camera_travel(p["motion"]))
+                    self.assertGreater(aim[2] + s * d, -rest[2])
+                    angle = 0.66 * t if p["motion"] == "orbit" else 0
+                    tip = nature.stem_frame(length, 1, *nature.flower_pose(p, f))[0]
+
+                    def project(point, d=d, angle=angle, aim=aim, c=c, s=s, lens=lens):
+                        x, y, z = (a - b - o for a, b, o in zip(point, rest, aim, strict=True))
+                        back = y * math.cos(angle) - x * math.sin(angle)
+                        depth = d + c * back - s * z
+                        return 0.5 + (s * back + c * z) * lens / (20.25 * depth), depth
+
+                    root_y, _ = project((0, 0, 0))
+                    tip_y, depth = project(tip)
+                    self.assertGreater(root_y, 0.025)
+                    self.assertGreater(tip_y - root_y, 0.37)
+                    # Allow for the head's physical radius, even at peak load.
+                    radius = 1.41 if p["subject"] == "lavender" else 1.08
+                    self.assertLess(tip_y + radius * lens / (20.25 * depth), 0.97)
+
+    def test_stem_frames_and_leaf_growth(self):
+        for dx, dy in ((0, 0), (0.000001, 0.0000002), (-0.53, 0.21), (0.29, -0.84)):
+            frames = [nature.stem_frame(2.4, j / 120, dx, dy) for j in range(121)]
+            self.assertEqual(frames[0][0], (0, 0, 0))
+            # A finite chord subtends angle/120 and is shorter than its arc.
+            half = math.hypot(dx, dy) / 240
+            expected = 2.4 * (math.sin(half) / half if half else 1)
+            self.assertAlmostEqual(
+                sum(math.dist(a[0], b[0]) for a, b in pairwise(frames)), expected, places=9
+            )
+            for frame in frames[::10]:
+                pos, axes = frame
+                self.assertEqual(nature.on_stem(frame, (0, 0, 0)), pos)
+                for i, a in enumerate(axes):
+                    for j, b in enumerate(axes):
+                        dot = sum(x * y for x, y in zip(a, b, strict=True))
+                        self.assertAlmostEqual(dot, float(i == j))
+                a = nature.on_stem(frame, (0.13, 0.27, -0.7))
+                self.assertAlmostEqual(math.dist(a, pos), math.hypot(0.13, 0.27, 0.7))
+            tangent = tuple((a - b) * 50 for a, b in zip(frames[61][0], frames[60][0], strict=True))
+            self.assertLess(math.dist(tangent, frames[60][1][2]), 0.004)
+
+        for droop in (-0.9, 0, 1.4):
+
+            def leaf(t, v, droop=droop):
+                return nature.lamina_point((1, 0, 1.5), 0.77, 0.8, 0.12, 0.48, droop, 0.62, t, v)
+
+            points = [leaf(i / 120, 0) for i in range(121)]
+            self.assertEqual(points[0], (1, 0, 1.5))
+            self.assertAlmostEqual(sum(math.dist(a, b) for a, b in pairwise(points)), 0.8, places=5)
+            self.assertGreater(math.dist(leaf(0.5, 1), leaf(0.5, -1)), 0.21)
+            self.assertLess(math.dist(leaf(1, 1), leaf(1, -1)), 0.01)
+
+    def test_bloom_sequence(self):
+        for closing in (True, False):
+            p = nature.plan("A crocus " + ("closes" if closing else "opens") + " at frame 66")
+            first = [nature.bloom_fraction(p, f, 0) for f in range(1, 97)]
+            last = [nature.bloom_fraction(p, f, 1) for f in range(1, 97)]
+            self.assertEqual(last[0], int(closing))
+            self.assertEqual(first[65:], [int(not closing)] * 31)
+            self.assertEqual(last[65:], first[65:])
+            self.assertGreater(first[32], last[32])
+            self.assertEqual(last, sorted(last, reverse=closing))
+
+    def test_spatial_wind_and_elastic_return(self):
+        def history(p, x, y):
+            phase = nature.wind_phase(p, x, y)
+            return [nature.local_wind(p, f, phase) for f in range(1, 97)]
+
+        for direction, sign in (("right", 1), ("left", -1)):
+            p = nature.plan(f"A gust bends tall grass {direction} at 2s")
+            upwind = history(p, -3 * sign, 0)
+            middle = history(p, 0, 0)
+            downwind = history(p, 3 * sign, 0)
+
+            def peak(arr):
+                return arr.index(max(arr, key=abs))
+
+            self.assertLess(peak(upwind), peak(middle))
+            self.assertLess(peak(middle), peak(downwind))
+            self.assertEqual(peak(middle), 47)
+        p = nature.plan("Meadow grass rippling in a breeze")
+        base = history(p, 0, 0)
+        self.assertLess(math.dist(base, history(p, 0.1, 0)), 0.6)
+        self.assertGreater(math.dist(base, history(p, 3, 0)), 5)
+        self.assertGreater(math.dist(base[:32], base[-32:]), 0.5)
+        self.assertEqual(history(nature.plan("Windless meadow"), 1, 2), [0] * 96)
+        self.assertLess(abs(nature.meadow_patch(0, 0) - nature.meadow_patch(0.01, 0.02)), 0.02)
+
+    def test_field_morph_invariants(self):
+        root = (-2, 5, 0.2)
+        for q in (-1, -0.6, 0, 0.35, 1):
+            left, right = nature.bend_weights(q)
+            self.assertAlmostEqual(left + right, q * q)
+            self.assertAlmostEqual(right - left, q)
+            self.assertAlmostEqual(math.dist(root, nature.field_pose(root, root, 0.9, q)), 0)
+            # A seed head keeps its dimensions as the culm turns.
+            a = nature.field_pose((-2, 5, 1.1), root, 0.9, q)
+            b = nature.field_pose((-2, 5, 1.25), root, 0.9, q)
+            self.assertAlmostEqual(math.dist(a, b), 0.15)
+            self.assertGreaterEqual((a[0] - root[0]) * q, 0)
+            self.assertLessEqual(a[2], 1.1)
+
+    def test_shore_coverage(self):
+        p = self.check_plan(
+            "White foam slides up wet sand on a beach. Locked shot.",
+            "ocean",
+            shoreline=True,
+            motion="still",
+            foam=True,
+            unhandled=[],
+        )
+        self.assertIn("surface foam at the waterline", p["requirements"])
+        self.check_plan("A lake shore with ripples", "lake", shoreline=False)
+        self.check_plan("Small waves on a lake shore", "lake", shoreline=False)
+        self.check_plan("A steady push in over the beach", "ocean", motion="in", shoreline=True)
+        self.check_plan("Open ocean at sunset", "ocean", shoreline=False)
+        for prompt, miss in [
+            ("White foam in the open ocean", "fluid breakup and spray"),
+            ("Foam and spray at the beach", "fluid breakup and spray"),
+            ("Foam on wave crests near the beach", "fluid breakup and spray"),
+            ("Waves breaking on wet sand", "fluid breakup and spray"),
+            ("A rocky shoreline at dawn", "detailed shoreline"),
+        ]:
+            self.assertIn(miss, nature.plan(prompt)["unhandled"])
+
+    def test_runup_and_contact(self):
+        p = nature.plan("Waves on a sandy shore with foam")
+        for x in (-5.4, -1, 0, 1.8, 4.3):
+            excursion = []
+            for f in range(1, 97, 3):
+                _, y, z = nature.shore_point(p, x, 0, f)
+                self.assertAlmostEqual(z, nature.beach_bed(x, y))
+                excursion.append(y)
+                for dist in (0.01, 0.07, 0.2, 0.9, 1.2, 2, 3.4, 6, 10, 24):
+                    _, y1, z1 = nature.shore_point(p, x, dist, f)
+                    self.assertGreater(y1, y)
+                    self.assertGreater(z1, nature.beach_bed(x, y1))
+                    y = y1
+            self.assertGreater(max(excursion) - min(excursion), 1.25)
+        self.assertLess(abs(nature.runup(p, 0, 1) - nature.runup(p, 0.05, 1)), 0.04)
+
     def test_limits(self):
         spec = self.check_plan("Ocean with breaking waves and spray", "ocean")
         self.assertIn("fluid breakup and spray", spec["unhandled"])
@@ -365,15 +571,14 @@ class NaturePlanTests(unittest.TestCase):
                 self.assertIsNone(nature.plan(prompt))
 
 
-if __name__ == "__main__" and "bpy" in sys.modules:
+if "bpy" in sys.modules:
     import bpy
     from bpy_extras.object_utils import world_to_camera_view
 
-    if not bpy.app.background or "--factory-startup" not in sys.argv:
-        raise RuntimeError("Use a fresh background factory session")
-
     class EvaluatedMotionTests(unittest.TestCase):
         def setup_scene(self, brief):
+            if not bpy.app.background or "--factory-startup" not in sys.argv:
+                raise RuntimeError("Use a fresh background factory session")
             bpy.ops.wm.read_factory_settings(use_empty=True)
             scene = bpy.context.scene
             scene.render.engine = "CYCLES"
@@ -405,6 +610,161 @@ if __name__ == "__main__" and "bpy" in sys.modules:
             self.assertLess(samples[1], samples[0] - 0.08)
             self.assertAlmostEqual(samples[-1], samples[0], delta=0.02)
 
+        def test_rooted_flower(self):
+            from mathutils import Vector
+
+            ring = self.setup_scene(
+                "A single yellow daisy bends left in a gust at 2s. Camera pushes in."
+            )[0]
+            self.assertIsNotNone(ring.data.attributes.get("Growth"))
+            stem = self.scene.objects["Stem and bracts"]
+            camera = self.scene.camera
+            roots, centers, poses = [], [], []
+            for f in (1, 25, 42, 48, 56, 96):
+                self.scene.frame_set(f)
+                graph = bpy.context.evaluated_depsgraph_get()
+                stalk = stem.evaluated_get(graph)
+                head = ring.evaluated_get(graph)
+                poses.append(camera.matrix_world.copy())
+
+                def center(start, stalk=stalk):
+                    points = stalk.data.vertices
+                    local = sum((points[i].co for i in range(start, start + 12)), Vector()) / 12
+                    return stalk.matrix_world @ local
+
+                roots.append(center(0))
+                centers.append(self.project(head.matrix_world.translation))
+                root_y = self.project(roots[-1]).y
+                self.assertGreater(root_y, 0.025)
+                self.assertGreater(centers[-1].y - root_y, 0.37)
+                # Test line of sight as well as projection. A leaf can hide
+                # the stem despite both ends falling inside the frame.
+                eye = camera.matrix_world.translation
+                visible = 0
+                for j in range(2, 22, 2):
+                    target = center(j * 12)
+                    hit, point, _, _, obj, _ = self.scene.ray_cast(graph, eye, target - eye)
+                    if hit and obj == stem and (point - target).length < 0.005:
+                        visible += 1
+                self.assertGreaterEqual(visible, 4, (f, visible))
+                normal = head.matrix_world.to_3x3().col[2].normalized()
+                sight = (
+                    camera.matrix_world.translation - head.matrix_world.translation
+                ).normalized()
+                self.assertTrue(0.3 < normal.dot(sight) < 0.94)
+                self.assertLess((center(288) - head.matrix_world.translation).length, 1e-6)
+                self.assertLess((roots[-1] - roots[0]).length, 1e-6)
+                # The corolla stays inside the gate during both gust and push.
+                for i in range(0, len(head.data.vertices), 41):
+                    v = head.data.vertices[i]
+                    q = self.project(head.matrix_world @ v.co)
+                    self.assertTrue(0 < q.x < 1 and 0 < q.y < 1, (f, q))
+            self.assertLess(centers[3].x, centers[0].x - 0.08)
+            self.assertLess(poses[-1].translation.length, poses[0].translation.length)
+            self.assertLess(
+                poses[0].to_quaternion().rotation_difference(poses[-1].to_quaternion()).angle, 0.001
+            )
+
+        def small_studio(self, text):
+            if not bpy.app.background or "--factory-startup" not in sys.argv:
+                raise RuntimeError("Use a fresh background factory session")
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            self.scene = bpy.context.scene
+            self.plan = nature.plan(text)
+            return nature.Studio(self.plan, "procedural", "")
+
+        def test_swatch_of_surf(self):
+            studio = self.small_studio("Foam on a sandy beach")
+            mat = studio.mat("Water", (0.01, 0.11, 0.14), glass=0.13)
+            studio.shoreline(mat, 16, 19)
+            sand = self.scene.objects["Foreshore"].data.materials[0]
+            base = sand.node_tree.nodes["Principled BSDF"].inputs["Base Color"]
+            band = base.links[0].from_node.inputs[1].links[0].from_node
+            sediment = band.inputs[1].links[0].from_node
+            self.assertEqual(sediment.blend_type, "MULTIPLY")
+            grains = sediment.inputs[2].links[0].from_node.inputs[0].links[0].from_node
+            self.assertEqual(grains.type, "TEX_NOISE")
+            self.assertEqual(grains.inputs[0].links[0].from_socket.name, "Object")
+            self.assertTrue(10 < grains.inputs["Scale"].default_value < 40)
+            studio.haze()
+            water = self.scene.objects["Water surface"]
+            for f in (1, 16, 25, 46, 57, 96):
+                self.scene.frame_set(f)
+                ob = water.evaluated_get(bpy.context.evaluated_depsgraph_get())
+                self.assertIsNotNone(ob.data.attributes.get("Shore distance"))
+                for i in range(0, len(ob.data.vertices), 20):
+                    x, y, z = ob.data.vertices[i].co
+                    self.assertAlmostEqual(z, nature.beach_bed(x, y), delta=0.002)
+
+        def test_meadow_patch(self):
+            studio = self.small_studio("A gust bends a meadow of wildflowers left at 2s")
+            batch = nature.WindPatch(studio, "Meadow", 0)
+            green = studio.mat("Leaf", (0.21, 0.42, 0.04))
+            studio.tussock(batch, (0, 0, 0), 0.8, [green], 0, True)
+            studio.field_flower(batch, (0, 0, 0), 1, 0.1, green, green, green, True)
+            ob = batch.plant(studio.root)
+            top = max(range(len(batch.v)), key=lambda j: batch.v[j][2])
+            for f in (1, 48, 96):
+                self.scene.frame_set(f)
+                mesh = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+                self.assertLess((mesh.vertices[0].co - ob.data.vertices[0].co).length, 1e-6)
+                dx = mesh.vertices[top].co.x - batch.v[top][0]
+                if f == 48:
+                    self.assertLess(dx, -0.13)
+                else:
+                    self.assertLess(abs(dx), 0.01)
+
+        def test_upright_lamina(self):
+            blade = self.setup_scene(
+                "One blade of grass bends right in a gust at 2s. Camera locked."
+            )[0]
+            self.assertTrue(self.plan["blade_only"])
+            self.assertIsNotNone(blade.data.attributes.get("Growth"))
+            positions = []
+            for f in (1, 48, 96):
+                self.scene.frame_set(f)
+                geo = blade.evaluated_get(bpy.context.evaluated_depsgraph_get())
+                vertex = geo.data.vertices[0]
+                self.assertLess((vertex.co - blade.data.vertices[0].co).length, 1e-6)
+                tip = self.project(geo.matrix_world @ geo.data.vertices[52 * 25 + 12].co)
+                self.assertTrue(0 < tip.x < 1 and 0 < tip.y < 1)
+                positions.append(tip.x)
+            self.assertGreater(positions[1], positions[0] + 0.07)
+            self.assertAlmostEqual(positions[0], positions[-1], delta=0.015)
+
+        def test_petal_flexion(self):
+            ring = self.setup_scene("A single wet poppy in a breeze, camera locked")[0]
+            dew = self.scene.objects["Petal dew"]
+            self.assertIs(self.scene.camera.data.dof.focus_object.parent, ring.parent)
+            self.assertIsNone(self.scene.camera.animation_data)
+            displacements = []
+            for f in (1, 24, 48, 72, 96):
+                self.scene.frame_set(f)
+                weights = [k.value for k in ring.data.shape_keys.key_blocks]
+                self.assertEqual(weights, [k.value for k in dew.data.shape_keys.key_blocks])
+                graph = bpy.context.evaluated_depsgraph_get()
+                evaluated = ring.evaluated_get(graph).data
+                self.assertLess((evaluated.vertices[0].co - ring.data.vertices[0].co).length, 1e-6)
+                displacements.append(evaluated.vertices[20 * 27 + 13].co.z)
+                bead = dew.evaluated_get(graph).data
+                # The cap is translated with the petal, not stretched by flexion.
+                self.assertAlmostEqual(
+                    (bead.vertices[0].co - bead.vertices[15].co).length,
+                    (dew.data.vertices[0].co - dew.data.vertices[15].co).length,
+                )
+            self.assertGreater(max(displacements) - min(displacements), 0.01)
+
+        def test_wet_bloom(self):
+            ring = self.setup_scene("Locked macro of a dewy tulip opening at 2s")[0]
+            dew = self.scene.objects["Petal dew"]
+            self.assertIsNone(self.scene.camera.animation_data)
+            for f in (1, 24, 48):
+                self.scene.frame_set(f)
+                petal_weights = [k.value for k in ring.data.shape_keys.key_blocks]
+                self.assertEqual(petal_weights, [k.value for k in dew.data.shape_keys.key_blocks])
+                self.assertLessEqual(sum(petal_weights[1:3]), 1.00001)
+            self.assertAlmostEqual(sum(petal_weights[1:]), 0, places=5)
+
         def test_centered_drift(self):
             leaf = self.setup_scene("An oak leaf drifting right on a lake, tracked from above")[0]
             xs = []
@@ -433,6 +793,8 @@ if __name__ == "__main__" and "bpy" in sys.modules:
             self.assertEqual(drop.scale.z, 0)
             self.assertIsNotNone(self.scene.objects["Water surface"].data.shape_keys)
 
+
+if __name__ == "__main__" and "bpy" in sys.modules:
     if not unittest.main(argv=[__file__], exit=False).result.wasSuccessful():
         raise AssertionError("Nature checks failed")
 elif __name__ == "__main__":

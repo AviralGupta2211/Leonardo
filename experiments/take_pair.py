@@ -56,11 +56,85 @@ def improves(score, base):
     return score["mean_luma_mae"] < base["mean_luma_mae"] and score["mean_ssim"] > base["mean_ssim"]
 
 
-def paired(direct, bilinear, learned, *, adaptive=False):
+def measure_path(common, offsets):
+    """Independent check of the 96 evaluated poses and ray-lattice readouts."""
+    path = common["facts"]["optical_path"]
+    if not (
+        len(path) in (1, 2)
+        and path[0] == common["sensor"]
+        and len(offsets) == len(common["frames"]) == 96
+    ):
+        raise ValueError("Missing camera path")
+    spans = {"right": (90, 0), "left": (-90, 0), "down": (0, -58), "up": (0, 58)}
+    steps = [spans[d] for d in path]
+    if len(steps) == 2 and bool(steps[0][0]) == bool(steps[1][0]):
+        raise ValueError("Nonperpendicular shift")
+    origin = common["frames"][0]["camera"]
+    peak = 0.0
+    for i, (record, pair) in enumerate(zip(common["frames"], offsets, strict=True)):
+        state = record["camera"]
+        if (
+            len(pair) != 2
+            or len(state) != 6
+            or state[:4] != origin[:4]
+            or not all(math.isfinite(f) for f in (*state, *pair))
+        ):
+            raise ValueError("Changed pupil or lens")
+        for axis in (0, 1):
+            goal = 0
+            for j, step in enumerate(steps):
+                u = min(1.0, max(0.0, i * len(path) / 95 - j))
+                goal += step[axis] * (3 * u**2 - 2 * u**3)
+            observed = (state[4 + axis] - origin[4 + axis]) * 640
+            delta = (pair[axis] - offsets[0][axis]) * (1 if axis == 0 else -1)
+            peak = max(peak, abs(observed - goal), abs(delta - goal))
+    if peak > 0.002:
+        raise ValueError("Observed field differs from requested motion")
+    return peak
+
+
+def aperture_controls(reference, learned, cres, common, score):
+    from experiments import take_adaptive, take_aperture
+    from experiments.take_run import APERTURE, FILTER
+
+    source = learned / "capture.png"
+    meta = read(learned / "scene/gate.json")
+    if meta != cres["renderer"] or cres["aperture_sha256"] != sha(APERTURE):
+        raise ValueError("Reconstruction recipe or metadata changed")
+    offsets = meta["offsets"]
+    residual = measure_path(common, offsets)
+    config = read(APERTURE)
+    with tempfile.TemporaryDirectory() as tmp:
+        take_aperture.develop(source, Path(tmp), offsets, config)
+        for n in range(1, 97):
+            name = f"frame_{n:04d}.png"
+            if sha(Path(tmp) / name) != sha(learned / "scene" / name):
+                raise ValueError("Failed candidate replay")
+    with tempfile.TemporaryDirectory() as tmp:
+        take_aperture.develop(source, Path(tmp), offsets, config, control=True)
+        no_learning = take_metrics.compare(reference, Path(tmp))
+    with tempfile.TemporaryDirectory() as tmp:
+        take_adaptive.develop(source, Path(tmp), offsets, read(FILTER)["weights"])
+        prior = take_metrics.compare(reference, Path(tmp))
+    return {
+        "aperture": score,
+        "aperture_sha256": sha(APERTURE),
+        "max_displacement_error_px": residual,
+        "replayed_frames": 96,
+        "prior_adaptive_same_plate": prior,
+        "linear_aperture_same_plate": no_learning,
+        "incremental_kernel_gain": improves(score, no_learning),
+        "improved_over_prior": improves(score, prior),
+    }
+
+
+def paired(direct, bilinear, learned, *, adaptive=False, aperture=False):
     start = time.perf_counter()
     a, _ = verify(direct, "direct")
     b, bres = verify(bilinear, "bilinear")
-    c, cres = verify(learned, "adaptive" if adaptive else "learned")
+    if adaptive and aperture:
+        raise ValueError("Ambiguous reconstruction")
+    c, cres = verify(learned, "aperture" if aperture else ("adaptive" if adaptive else "learned"))
     probes = [x.pop("probes") for x in (a, b, c)]
     different_probes = not (probes[0] == probes[1] == probes[2])
     if a != b or b != c or bres["renderer"] != cres["renderer"]:
@@ -122,7 +196,11 @@ def paired(direct, bilinear, learned, *, adaptive=False):
                 "improved_over_prior": improves(score, prior),
             }
             if adaptive
-            else {"learned": score}
+            else (
+                aperture_controls(reference, learned, cres, c, score)
+                if aperture
+                else {"learned": score}
+            )
         ),
         "bilinear": base,
         "identical_capture": shared,
@@ -144,10 +222,19 @@ def main():
         action="store_true",
         help="Third directory uses adaptive reconstruction",
     )
+    p.add_argument(
+        "--aperture", action="store_true", help="Third directory uses fitted compact aperture"
+    )
     args = p.parse_args()
     print(
         json.dumps(
-            paired(args.direct, args.bilinear, args.learned, adaptive=args.adaptive),
+            paired(
+                args.direct,
+                args.bilinear,
+                args.learned,
+                adaptive=args.adaptive,
+                aperture=args.aperture,
+            ),
             allow_nan=False,
             indent=2,
         )

@@ -3,11 +3,28 @@
 import math
 import os
 import re
+from itertools import pairwise
 from math import cos, exp, pi, sin, sqrt, tau
 
 FPS = 24
 END = 95 / FPS
 COLORS = {
+    "off white": "f2efe4",
+    "navy blue": "172c48",
+    "sky blue": "78bce8",
+    "royal blue": "234dbe",
+    "forest green": "234c38",
+    "lime green": "aac840",
+    "seafoam": "82c8ae",
+    "aubergine": "552542",
+    "mauve": "af8098",
+    "taupe": "928476",
+    "ocher": "cd8421",
+    "pearl": "e7e3db",
+    "gunmetal": "444b56",
+    "ash": "aaa8a1",
+    "pine": "dea967",
+    "beech": "d6a16b",
     "lemon": "e8ed36",
     "chartreuse": "c6e534",
     "neon": "ddf733",
@@ -88,10 +105,10 @@ FINISH = {
     "leather": r"leather|hide",
     "fabric": r"canvas|linen|cloth|denim|fabric|cotton",
     "cork": r"cork",
-    "metal": r"metals?|metallic|stainless|steel|iron|chrome|chromed|alumini?um|brass|bronze|copper|gold|silver|titanium",
-    "wood": r"wood(?:en)?|timber|oak|walnut|maple|birch|pine|bamboo|hardwood|parquet|butcher block",
+    "metal": r"metals?|metallic|stainless|steel|iron|gunmetal|chrome|chromed|alumini?um|brass|bronze|copper|gold|silver|titanium",
+    "wood": r"wood(?:en)?|timber|oak|walnut|maple|birch|pine|beech|bamboo|hardwood|parquet|butcher block",
     "glass": r"glass|crystal|transparent|translucent|clear",
-    "stone": r"granite|concrete|slate|stone|cement|rock|basalt|terrazzo",
+    "stone": r"granite|concrete|slate|stone|cement|rock|basalt|terrazzo|asphalt|limestone",
     "rubber": r"rubber(?:y|ized)?|silicone|latex|elastic",
     "felt": r"felt|baize|velvet|suede",
     "ceramic": r"ceramic|porcelain|china|enamel|glazed|tile[ds]?",
@@ -145,9 +162,13 @@ def timing(s, kind):
         s,
     )
     t = {"start": 0.0, "end": END}
+    # Record fixed endpoints before retiming. Frame indices are one based.
+    if kind == "domino":
+        s = re.sub(r"\b(?:toppl\w*|tip(?:s|ping|ped)?|cascade\w*|knock\w*)\b", "fall", s)
+        s = re.sub(r"\b(?:last|final) (?:\w+ ){0,3}falls?\b", "finish", s)
     cues = {
         "release": r"lift|withdraw|retract|rais|remov|pull|ris(?:e|ing)|releas",
-        "end": r"stop|halt|finish|end|settle|comes? to (?:a )?rest|resting",
+        "end": r"stop|halt|finish|end|settl|comes? to (?:a )?rest|at rest|resting",
         "recover": r"recover|regain|restor|return",
         "hold": r"hold|stay|remain|wait|paus|linger|rest|still",
         "start": r"begin|start|roll|slid|glid|drop|fall|swing|move",
@@ -184,12 +205,23 @@ def timing(s, kind):
             )
         ):
             continue
-        prev = list(verbs.finditer(re.split(r"[.!,]|\bthen\b", before)[-1]))
+        clause = re.split(r"(?<!\d)\.|\.(?!\d)|[!,;]|\bthen\b", before)[-1]
+        prev = list(verbs.finditer(clause))
         nxt = verbs.search(after.split(".")[0][:62])
         verb = prev[-1].lastgroup if prev else nxt.lastgroup if nxt else None
-        if kind == "collision" and any(v.lastgroup == "hit" for v in prev) and verb == "start":
+        if (
+            not duration
+            and verb in ("start", "hold")
+            and prev
+            and kind in ("collision", "domino", "water", "bounce")
+            and (has(r"into|onto|against", clause) or any(v.lastgroup == "hit" for v in prev))
+        ):
+            verb = "hit"
+        if kind == "water" and has(r"enter\w*|pierc\w*|breaks? the surface|splash\w*", clause):
             verb = "hit"
         if op == "after" and nxt and (not prev or prev[-1].lastgroup == "hold"):
+            verb = nxt.lastgroup
+        if op in ("at", "by", "after") and not prev and nxt and re.match(r"^\s*[,;:]\s*", after):
             verb = nxt.lastgroup
         if duration:
             if (
@@ -215,7 +247,7 @@ def timing(s, kind):
                 t["hit"] = t["start"] + val
             elif (
                 verb == "start"
-                and kind in ("travel", "spin")
+                and kind in ("travel", "spin", "domino")
                 or verb == "hit"
                 and kind == "bounce"
                 and op
@@ -224,6 +256,8 @@ def timing(s, kind):
             elif verb == "start" and kind in ("bounce", "water") and op:
                 t["hit"] = t["start"] + val
             continue
+        if verb == "start" and kind == "domino" and op == "by":
+            verb = "end"
         if op == "from" or (verb == "release" and kind != "pad"):
             verb = "start"
         elif op in ("to", "until") or verb == "hold":
@@ -236,11 +270,42 @@ def timing(s, kind):
             )
         elif verb == "recover" or (kind in ("travel", "spin") and op == "by"):
             verb = "end"
-        t[verb or "hit"] = clamp(val, 0, END)
+        if kind in ("bounce", "water", "domino", "collision") and verb == "hit" and "hit" in t:
+            if has(r"final|last|settles?|rest", before[-36:]):
+                verb = "end"
+            else:
+                t["multiple_hits"] = True
+                continue
+        if verb == "start":
+            t["start_explicit"] = True
+        if verb == "end" and op == "at":
+            t["exact_end"] = True
+        t[verb or "hit"] = val
+    t["start_explicit"] = (
+        t.get("start_explicit", False)
+        or t["start"] != 0
+        or bool(
+            has(
+                r"(?:start\w*|drop\w*|fall\w*|releas\w*) (?:at |on |from )?(?:frame (?:1|one)|(?:0|zero) ?s(?:econds?)?)|from (?:the )?(?:first frame|beginning|start)|immediately",
+                s,
+            )
+        )
+    )
+    t["end_explicit"] = t["end"] != END or bool(
+        has(r"(?:by|at|until|to) (?:frame 96|(?:4|four) ?s(?:econds?)?)", s)
+    )
+    bounds = (t["start"], t.get("hit"), t["end"])
     start = t["start"] = clamp(t["start"], 0, END - 0.35)
     end = t["end"] = clamp(t["end"], start + 0.3, END)
     t["hit_explicit"] = "hit" in t
     t["hit"] = clamp(t.get("hit", start + defaults.get(kind, 0)), start + 0.08, end - 0.1)
+    if (
+        start != bounds[0]
+        or bounds[1] is not None
+        and bounds[1] != t["hit"]
+        or abs(end - bounds[2]) > 1 / FPS + 1e-8
+    ):
+        t["conflicting_times"] = True
     t["release_explicit"] = "release" in t
     t.setdefault("release", t["hit"] + t.get("hold", 0.65 if kind == "pad" else 0))
     return t
@@ -288,16 +353,93 @@ def modifiers(s, at):
     return " ".join(before.split()[-6:])
 
 
+def finish(description):
+    """A surface treatment belongs to a particular body, independently of its substrate."""
+    return label(
+        {
+            "matte": r"matte|matt|flat finish|dull|non reflective|unglazed|frosted",
+            "satin": r"satin|semi gloss|brushed|honed",
+            "glossy": r"gloss(?:y)?|shiny|polished|reflective|lacquered|glazed|varnished",
+            "mirror": r"mirror(?:ed)?|mirror polished",
+            "rough": r"coarse|rough|unfinished|porous|textured",
+        },
+        re.sub(
+            r"\bnon reflective\b",
+            "dull",
+            description.replace("semi gloss", "satin").replace("mirror polished", "mirror"),
+        ),
+        "",
+    )
+
+
+def surface_description(s, match):
+    """Read both sides of 'floor of oak' without consuming the next action or camera cue."""
+    prefix = modifiers(s, match.start())
+    tail = re.match(
+        r" (?:made of|of|in|is|painted|finished in|with (?:an? )?)\s*((?:\w+ ?){1,5})",
+        s[match.end() :],
+    )
+    extra = ""
+    if tail:
+        extra = re.split(
+            r"\b(?:on|and|under|beside|against|from|with|a|an|the|at|then|" + ACT + r")\b", tail[1]
+        )[0]
+        if has(r"balls?|spheres?|blocks?|domino\w*|backdrop|background|camera|view", extra):
+            extra = ""
+    return " ".join((prefix, match[0], extra)).strip()
+
+
 def description(s, prop):
     i, j, _, _ = prop
     prefix = modifiers(s, i)
     tail = s[j:]
+    treatment = re.match(r" with (?:an? )?((?:\w+ ){1,3})(?:finish|coating|sheen|glaze)\b", tail)
+    if treatment:
+        prefix += " " + treatment[1].strip()
     extra = re.match(r" (?:made of|painted|in|is|of|colored|coloured) ((?:\w+ ?){1,4})", tail)
     if extra:
         suffix = re.split(r"\b(?:with|on|and|the|a|an|above|" + ACT + r")\b", extra[1])[0]
         if not has(r"court|floor|wall|table|pad|room|backdrop|background|scene", suffix):
             prefix += " " + suffix
     return prefix
+
+
+def tile_description(s, dom):
+    """Collect tile attributes without inheriting the worktop or backdrop."""
+    attrs = description(s, (dom.start(), dom.end(), "tile", dom[0]))
+    # Recover comma-separated adjectives without crossing a clause boundary.
+    adjectives = r"plain|blank|unmarked|pipless|dotless|matte?|glossy|satin|" + "|".join(COLORS)
+    listed = re.search(r"\b((?:(?:" + adjectives + r"), )+)(?:\w+ ){0,4}$", s[: dom.start()])
+    if listed:
+        attrs = listed[1] + attrs
+    tail = s[dom.end() :]
+    predicate = re.match(r" (?:tiles? )?(?:are|look|finished in) (?:all )?([^.,!?]+)", tail)
+    if predicate:
+        attrs += (
+            " "
+            + re.split(
+                r"\b(?:on|over|across|against|with|and|under|in|beside|then|" + ACT + r")\b",
+                predicate[1],
+            )[0]
+        )
+    return attrs.strip()
+
+
+def unmarked_tiles(s, attrs):
+    """Plain applies to the tiles or their faces, not to other scene elements."""
+    blank = r"plain|blank|unmarked|undecorated|pipless|dotless|unnumbered|solid colou?r(?:ed)?"
+    if has(
+        r"(?:no|without|free of) (?:any )?(?:(?:visible|painted|white|black|colored|coloured) )?(?:dots?|pips?|markings?|numbers?|spots?)|(?:dot|pip|marking) free",
+        s,
+    ):
+        return True
+    if has(r"with (?:\w+ ){0,2}(?:dots|pips)", s):
+        return False
+    return bool(
+        has(blank, attrs)
+        or has(r"solid (?:" + "|".join(COLORS) + r")", attrs)
+        or has(r"(?:" + blank + r") (?:faces?|sides?)|faces? (?:are |is )?(?:" + blank + r")", s)
+    )
 
 
 def markings(s, prop, col, misses):
@@ -406,26 +548,66 @@ def rebound_count(s, misses):
         s,
     ):
         return 0
+    landings = has(
+        r"(?:hits?|touches?|contacts?) (?:the )?(?:ground|floor|surface|table|court) (once|twice|thrice|"
+        + NUMBER
+        + r")|("
+        + NUMBER
+        + r") (?:ground |floor |surface )?(?:contacts|impacts|landings)",
+        s,
+    )
+    multiplicity = {"single": 1, "a single": 1, "once": 1, "twice": 2, "thrice": 3}
     count = has(
-        r"(?:bounc\w*|rebound\w*|hops?) (?:exactly |just |only )?(once|twice|thrice|"
+        r"(?:bounc\w*|rebound\w*|hops?) (?:(?:exactly|just|only|back|up|visibly|clearly|gently|briefly|lightly|vertically|in place) ){0,3}(once|twice|thrice|"
         + NUMBER
         + r")\b(?!\s*(?:seconds?|secs?|frames?|s)\b)|("
         + NUMBER
-        + r"|a single|single) (?:(?:full|distinct|visible|progressively|clear|small|big|little|high|low|smaller|lower|diminishing|complete|separate|quick|successive|damped|slow|soft|elastic|decreasing|gentle|short|tiny|consecutive|more) ){0,4}(?:bounces?|rebounds?|hops?)|("
+        + r"|a single|single) (?:(?:full|distinct|visible|progressively|clear|small|big|little|high|low|smaller|lower|diminishing|complete|separate|quick|successive|heavily|lightly|strongly|damped|slow|soft|elastic|decreasing|gentle|short|tiny|consecutive|more) ){0,4}(?:bounces?|rebounds?|hops?)|("
         + NUMBER
         + r") times",
         s,
     )
+    if not count:
+        count = has(r"(?:bounc\w*|rebound\w*|hops?) (?:\w+ ){1,6}(once|twice|thrice)", s)
+    if landings and (
+        not count or count.start() >= landings.start() and count.end() <= landings.end() + 6
+    ):
+        token = landings[1] or landings[2]
+        contacts = multiplicity[token] if token in multiplicity else int(number(token))
+        if not 1 <= contacts <= 7:
+            misses.append("impact count outside one to seven")
+        return int(clamp(contacts - 1, 0, 6))
     if count:
         token = next(x for x in count.groups() if x)
-        special = {"single": 1, "a single": 1, "once": 1, "twice": 2, "thrice": 3}
-        amount = special[token] if token in special else int(number(token))
+        amount = multiplicity[token] if token in multiplicity else int(number(token))
         if amount > 6:
             misses.append("more than six rebounds")
         return min(amount, 6)
     if has(r"(?:a|one) (?:\w+ )?(?:bounce|rebound|hop)|bounces? (?:back )?up (?:and|then)", s):
         return 1
     return 3 if has(r"bounc\w*|rebound\w*|hops?|spring\w* back up", s) else 0
+
+
+def rebound_loss(s):
+    """Convert per-bounce height retention to normal velocity restitution."""
+    explicit = has(r"(?:coefficient of restitution|restitution|cor) (?:of |is |= )?(\d*\.?\d+)", s)
+    if explicit:
+        return float(explicit[1])
+    ratio = has(
+        r"(?:reaches?|to|retains?|keeps?|loses?|losing|by|at) (?:about |roughly )?(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:of )?(?:the |its |each |previous |prior |bounce )*(?:height|energy|lower|less)",
+        s,
+    )
+    if ratio:
+        fraction = float(ratio[1]) / 100
+        if has("loses?|losing|by|less|lower", ratio[0]):
+            fraction = 1 - fraction
+        return sqrt(max(0, fraction))
+    if has(
+        r"half (?:as high|(?:of )?(?:the |its |previous |prior |original |bounce )*height)|halv\w* (?:\w+ ){0,4}height|height (?:is )?halv\w*",
+        s,
+    ):
+        return sqrt(0.5)
+    return None
 
 
 def motion_direction(s, kind):
@@ -488,6 +670,17 @@ def plan(text: str):
     )
     cradle = has(r"newton(?:'s|\u2019s|s)? cradle|cradle|pendulums?", s)
     dom = has(r"domino(?:es|s)?", s)
+    plain_tiles = False
+    if (
+        not dom
+        and has(r"(?:row|line|chain|series) of", s)
+        and has(
+            r"toppl\w*|chain reaction|knock\w* (?:\w+ ){0,3}over|fall\w* (?:\w+ ){0,3}(?:sequence|one by one|after another)",
+            s,
+        )
+    ):
+        dom = has(r"tiles|blocks|slabs", s)
+        plain_tiles = bool(dom)
     action = has(ACT, s_motion)
     if not action and not (
         (cradle and "newton" in s) or (dom and has("cascade|chain reaction", s))
@@ -497,6 +690,17 @@ def plan(text: str):
     for k, pat in SHAPE.items():
         for m in re.finditer(r"\b(?:" + pat + r")\b", s):
             tail = s[m.end() :]
+            if plain_tiles and m.start() == dom.start():
+                continue
+            if (
+                m[0] in ("stone", "rock", "marble")
+                and re.search(
+                    r"\b(?:on|over|across|onto|along|off|down) (?:(?!an? |the )\w+ ){0,4}$",
+                    s[: m.start()],
+                )
+                and not re.match(r" (?:roll|slid|hit|bounc|fall|mov)\w*", tail)
+            ):
+                continue
             if m[0] in ("seal", "seals", "stamp", "stamps") and (
                 re.match(r" (?:of |in )?(?:wax|clay|foam|paper)\b", tail)
                 and has(r"stamp|tamper|press", s[: m.start()])
@@ -559,7 +763,20 @@ def plan(text: str):
         if (
             re.search(r"\b(?:the|this|that|same) (?:\w+ ){0,3}$", s[: prop[0]])
             and not has(r"second|other|next|another|stationary|opposing|resting", attrs)
-            and any(p[2] == prop[2] and (not attrs or attrs == description(s, p)) for p in distinct)
+            and any(
+                p[2] == prop[2]
+                and (
+                    not attrs
+                    or attrs == description(s, p)
+                    or (
+                        len(distinct) >= 2
+                        and color(attrs, "")
+                        and color(attrs, "") == color(description(s, p), "")
+                        and label(FINISH, attrs, "") in ("", label(FINISH, description(s, p), ""))
+                    )
+                )
+                for p in distinct
+            )
         ):
             continue
         distinct.append(prop)
@@ -688,11 +905,12 @@ def plan(text: str):
         mat = "stone"
     if noun.startswith(("baseball", "softball", "volleyball", "football")):
         mat = "leather"
+    tile_attrs = tile_description(s, dom) if dom else ""
     prefix = description(s, props[0])
     if kind == "cradle" and (not j or len(props) == 1 and has(r"hit\w*|strik\w*|knock\w*", s[:_i])):
         prefix = modifiers(s, cradle.start())
     if shape == "tile":
-        prefix = modifiers(s, dom.start())
+        prefix = tile_attrs
     mat = label(FINISH, prefix, mat) if shape != "drop" else "water"
     defaults = {
         "clay": "terracotta",
@@ -722,16 +940,45 @@ def plan(text: str):
     if kind == "cradle" and mat == "metal":
         default = "chrome"
     col = color(prefix, default)
-    base_pat = r"turf|grass|table(?:top|s)?|counter\w*|bench|floor|ground|surface|desk|board|shelf|ramp|incline|plane|platform|plinth|slab|base|stage|court|paper|parchment|envelope|cardstock|pavement|lane|runway|mat|road|deck|ice|tile|platform"
+    base_pat = r"worktop|workbench|table top|track|path|asphalt|conveyor belt|turf|grass|table(?:top|s)?|counter\w*|bench|floor|ground|surface|desk|board|shelf|ramp|incline|slope|plane|platform|plinth|slab|base|stage|court|paper|parchment|envelope|cardstock|pavement|lane|runway|mat|road|deck|ice|tiles?|platform"
     surfaces = [
         m
         for m in re.finditer(r"\b(?:" + base_pat + r")\b", s)
         if not (pad and 0 <= m.start() - pad.start() < len(pad[0]) + 2)
+        and not (wet and m[0] == "surface" and has(WET, modifiers(s, m.start())))
+        and not (
+            dom
+            and m[0] in ("tiles", "tile", "slab")
+            and (m.start() == dom.start() or "domino" in modifiers(s, m.start()))
+        )
+        and not re.match(r" (?:level|height|view|angle|camera|shot)\b", s[m.end() :])
+        and not (
+            m[0] == "track"
+            and (
+                re.match(r" (?:the|it|a)\b", s[m.end() :]) or has("camera", modifiers(s, m.start()))
+            )
+        )
     ]
     base = ""
     if surfaces:
-        b = surfaces[-1]
-        base = modifiers(s, b.start()) + " " + b[0]
+        # A later mention of "the floor" should not erase its earlier description.
+        descriptions = [surface_description(s, b) for b in surfaces]
+        base = next(
+            (
+                d
+                for d in reversed(descriptions)
+                if color(d, "")
+                or finish(d)
+                or has("|".join(FINISH.values()) + "|marble|ice|turf|grass|clay", d)
+            ),
+            descriptions[-1],
+        )
+        if any(m[0] in ("ramp", "slope", "incline") for m in surfaces) and surfaces[-1][0] not in (
+            "ramp",
+            "slope",
+            "incline",
+        ):
+            base = descriptions[-1]
     else:
         for m in re.finditer(r"\b(?:on|across|onto|over|along|down|off) (?:a |the )?([^.,]+)", s):
             desc = re.split(r"\b(?:and|with|from|against|under|then|at|for|" + ACT + r")\b", m[1])[
@@ -750,16 +997,25 @@ def plan(text: str):
         table = "felt"
     if has("ice", base):
         table = "plastic"
+    if table == "wood" and not has(FINISH["wood"], base) and (finish(base) or color(base, "")):
+        table = "plastic"
     table_color = color(
         base,
-        {"wood": "walnut", "stone": "charcoal", "felt": "green", "clay": "terracotta"}.get(
-            table, defaults[table]
-        ),
+        "charcoal"
+        if has("dark", base)
+        else "cream"
+        if has("pale|light", base)
+        else {
+            "wood": "walnut",
+            "stone": "ivory" if has("marble", base) else "charcoal",
+            "felt": "green",
+            "clay": "terracotta",
+            "plastic": "aqua" if has("ice", base) else "gray",
+        }.get(table, defaults[table]),
     )
-    field = pad or dom
-    context = modifiers(s, field.start()) if field else ""
+    context = tile_attrs if dom else modifiers(s, pad.start()) if pad else ""
     back = has("background|backdrop|studio sweep", s)
-    backdrop = color(modifiers(s, back.start()), "charcoal") if back else ""
+    backdrop = color(surface_description(s, back), "charcoal") if back else ""
     substrate = pad[0] if pad else ""
     soft = "foam"
     if has("pillow|mattress|cushion|pillows|cushions", substrate):
@@ -802,14 +1058,17 @@ def plan(text: str):
             othercolor = colors[0]
     count = {"domino": 10, "cradle": 5, "collision": 2}.get(kind, 1)
     plural = (
-        r"(?:domino(?:es|s)|tiles|pieces)"
+        r"(?:domino(?:es|s)|tiles|pieces|blocks|slabs)"
         if dom
         else r"(?:balls|marbles|spheres|bearings|blocks|pendulums|beads|orbs|cubes)"
     )
     counts = re.sub(r"\b" + NUMBER + r"\s*(?:seconds?|secs?|frames?|s|fps)\b", " ", s)
-    many = has("(" + NUMBER + r")\s+(?:[a-z]+ ){0,4}" + plural, counts)
+    counts = re.sub(r"\bframe\s+" + NUMBER + r"\b", " ", counts)
+    many = has("(" + NUMBER + r")\s+(?:[a-z]+ ){0,5}" + plural, counts)
     if many:
         count = int(number(many[1]))
+    elif kind == "domino" and has(r"short (?:straight )?(?:row|line|chain|series)", s):
+        count = 6
     if kind == "cradle" and "pendulum" in s and not many and not has("newton|cradle", s):
         count = 1
     if kind == "cradle" and not many and has("cradle", s):
@@ -837,9 +1096,31 @@ def plan(text: str):
     )
     if passive:
         motion = s[j:]
-    rolling = shape in ("roller", "sphere") and not has(
-        r"slid\w*|glid\w*|skid\w*|without (?:rolling|rotation|spinning)|no (?:spin|rotation)",
-        motion,
+    motion = re.sub(r"\b(?:no|without|never) (?:any )?(?:slid|skid|slip)\w*\b", "", motion)
+    slip = has(r"(?:slid|skid|slip|glid)\w*", motion)
+    roll = has(r"roll(?:s|ing|ed)?", motion)
+    transition = bool(
+        slip
+        and roll
+        and slip.start() < roll.start()
+        and not has(r"no roll\w*|without roll\w*|does not roll", motion)
+    )
+    if transition and (
+        kind != "travel"
+        or has(r"ramp|incline\w*|slope\w*|tilted", s)
+        or shape not in ("sphere", "roller")
+    ):
+        misses.append("slip to roll outside level travel")
+        transition = False
+    if slip and roll and roll.start() < slip.start():
+        misses.append("rolling to sliding transition")
+    rolling = (
+        transition
+        or shape in ("roller", "sphere")
+        and not has(
+            r"slid\w*|glid\w*|skid\w*|without (?:rolling|rotation|spinning)|no (?:spin|rotation|rolling)",
+            motion,
+        )
     )
     if shape == "pebble" and has(r"roll\w*", motion):
         misses.append("irregular rolling contact")
@@ -855,7 +1136,30 @@ def plan(text: str):
         )
         and not has(r"lift\w*|remov\w*|releas\w*|withdraw\w*|pull\w*|bounc\w* back|recov\w*", s)
     )
-    t = timing(s, kind)
+    timing_text = s
+    slip_span = None
+    ground_span = None
+    if kind == "bounce":
+        duration = has(
+            r"(?:roll|slid|glid)\w* (?:\w+ ){0,3}for (" + NUMBER + r"|a) ?(" + UNIT + r")", s
+        )
+        if duration and has(r"bounc\w*|land\w*|rebound\w*|fall\w*|drop\w*", s[: duration.start()]):
+            ground_span = (1 if duration[1] == "a" else number(duration[1])) / (
+                FPS if duration[2].startswith("frame") else 1
+            )
+            timing_text = s[: duration.start()] + "rolls" + s[duration.end() :]
+    if transition:
+        duration = has(r"(?:slid|skid|glid)\w* (?:for )?(" + NUMBER + r")\s*(" + UNIT + r")", s)
+        if duration:
+            slip_span = number(duration[1]) / (FPS if duration[2].startswith("frame") else 1)
+            timing_text = s[: duration.start()] + "slides" + s[duration.end() :]
+    t = timing(timing_text, kind)
+    if slip_span is not None and not 0 < slip_span < t["end"] - t["start"]:
+        misses.append("sliding duration exceeds available motion")
+    if t.get("conflicting_times"):
+        misses.append("event times outside the available shot or out of order")
+    if t.get("multiple_hits"):
+        misses.append("multiple explicitly timed impacts")
     if (
         kind == "pad"
         and has(r"(?:drops?|dropped|falls?|lands?) (?:on|onto|into)", s)
@@ -936,17 +1240,16 @@ def plan(text: str):
     nb = rebound_count(counts, misses) if kind == "bounce" or soft_bounce else 0
     if soft_bounce and (preloaded or not nb or has(r"across|horizontal\w*|diagonal\w*", s)):
         soft_bounce = False
-    if kind == "bounce" and nb and t["end"] - t["hit"] < nb * 0.14:
-        misses.append("insufficient time to resolve each rebound")
     rest = bool(
         has(
-            r"to (?:a )?rest|ends? at rest|settles?|stops?|halts?|stationary at the end|comes? to (?:a )?standstill|ends? (?:up )?still|slows? (?:down )?to",
+            r"to (?:a )?rest|ends? at rest|settl\w*|stops?|halts?|stationary at the end|comes? to (?:a )?standstill|ends? (?:up )?still|slows? (?:down )?to",
             s,
         )
     )
     if (
         rest
         and t["end"] == END
+        and not t["end_explicit"]
         and not has(
             r"by (?:the )?end|(?:over|throughout|for) (?:the )?(?:whole |full |entire )?(?:four|4) (?:seconds?|s)|full (?:duration|shot)|by frame 96",
             s,
@@ -975,11 +1278,11 @@ def plan(text: str):
     flat = bool(
         slope
         and has(
-            r"(?:onto|then|to|on|across|along|becomes|reaches) (?:\w+ ){0,4}(?:flat|level|table|floor|ground|horizontal|runout)|bottom of (?:the )?ramp",
+            r"(?:onto|then|to|on|across|along|becomes|reaches) (?:\w+ ){0,4}(?:flat|level|table(?:top)?|surface|floor|ground|horizontal|runout)|bottom of (?:the )?ramp",
             s[extent.end() :],
         )
     )
-    incline = modifiers(s, extent.start()) if extent else ""
+    incline = surface_description(s, extent) if extent else ""
     uphill = bool(slope and has(r"up(?:hill)? (?:\w+ ){0,4}(?:ramp|incline|slope)|uphill", s))
     if uphill and flat:
         misses.append("uphill transition")
@@ -994,7 +1297,7 @@ def plan(text: str):
         else (
             "low"
             if has(
-                r"low angle|table level|eye level|side view|from the side|side on|ground level|profile",
+                r"low (?:angle|view|camera|shot|tracking|side|perspective|close)|(?:camera|view|shot) (?:is |stays? |remains? )?low|(?:floor|table|surface|ground|desk|ball|eye|tabletop|water) (?:level|height)|side view|from the side|side on|profile",
                 s,
             )
             else "three-quarter"
@@ -1007,13 +1310,13 @@ def plan(text: str):
         ("orbit", r"orbit\w*|arc\w* around|circles? around"),
         (
             "follow",
-            r"tracking|camera (?:\w+ ){0,2}(?:tracks|follows|pans)|(?:track|follow) (?:the|it|a|an|one|this|that|alongside|along|beside|behind|with|its)|panning",
+            r"tracking|follow (?:cam|shot|camera)|camera (?:\w+ ){0,3}(?:tracks?|follows?|pans?|following|tracking|moves? with)|(?:track|follow) (?:the|it|a|an|one|this|that|alongside|along|beside|behind|with|its)|panning",
         ),
     ):
         if has(p, s):
             move = k
     if has(
-        "static|fixed (?:view|camera|shot|side|angle|low|overhead|framing|position)|locked|stationary camera|steady|camera (?:stays |remains |is )?(?:fixed|still|stationary)",
+        "static|fixed (?:view|camera|shot|side|angle|low|overhead|framing|position)|locked|stationary camera|steady (?:camera|shot|view)|camera (?:stays |remains |is )?(?:fixed|still|stationary)",
         s,
     ):
         move = "locked"
@@ -1168,10 +1471,12 @@ def plan(text: str):
                 "spin": "wobbling spin",
             }[kind],
         ]
+        if transition:
+            req.append("initial sliding before rolling")
         if kind == "bounce" and nb:
             req.append("rebound")
-            if after_roll:
-                req.append("ground travel after landing")
+        if after_roll:
+            req.append("ground travel after landing")
         if slope:
             req.append("incline")
     if motif:
@@ -1187,6 +1492,16 @@ def plan(text: str):
         and has(r"dent\w*|indent\w*", s)
     ):
         misses.append("substrate deformation")
+    if kind == "collision" and "pebble" in (shape, target):
+        misses.append("irregular collision surface")
+    if (
+        kind == "collision"
+        and squeeze
+        and (coin or pair[3] in ("coin", "puck", "disc", "disk", "penny", "washer"))
+    ):
+        misses.append("deformation against a thin edge")
+    if kind == "collision" and slope and count > 8:
+        misses.append("chain exceeds inclined rail length")
     if flat and (count > 2 or has("opposite directions|head on", s)):
         misses.append("multiple moving contacts on the runout")
     if kind == "collision" and squeeze and (count > 2 or slope or shape != "sphere"):
@@ -1207,7 +1522,60 @@ def plan(text: str):
         and not has("|".join(COLORS), s)
     )
     score = 50 if (generic and kind in ("travel", "bounce")) or (kind == "water" and not j) else 83
+    basin = has("bowl|dish|basin|tray", s)
+    basin_desc = modifiers(s, basin.start()) if basin else ""
+    water_desc = next(
+        (
+            modifiers(s, m.start())
+            for m in reversed(
+                list(
+                    re.finditer(r"\b(?:water|liquid|pool|puddle)\b(?! (?:drop\w*|bottle|glass))", s)
+                )
+            )
+            if color(modifiers(s, m.start()), "")
+        ),
+        "",
+    )
+    gentle = bool(
+        has(
+            r"gentl\w*|subtle|faint|delicate|tiny|soft\w* ripples?|(?:without|no) (?:a |any )?splash\w*|only ripples?",
+            s,
+        )
+    )
+    splash = bool(has(r"splash\w*|crown|jet|spray|plung\w*", s))
+    if kind == "water" and has(r"skip\w*|skim\w*|float\w*", s):
+        gentle = True
+    tile_mat = label(FINISH, context, "ceramic")
+    tile_colors = []
+    if dom and has("alternat(?:e|es|ing)|every other", s):
+        alternating = has(
+            r"(" + "|".join(COLORS) + r")(?:,? and|,| or| with| ) ?(" + "|".join(COLORS) + r")", s
+        )
+        if alternating:
+            tile_colors = list(alternating.groups())
+        else:
+            misses.append("unspecified alternating tile colors")
     spec = {
+        "tile_pitch": 0.034
+        if has(r"closely spaced|close together|tight(?:ly)? (?:packed|spaced)|small gaps?", s)
+        else 0.061
+        if has(r"widely spaced|far apart|wide gaps?", s)
+        else 0.046,
+        "plain_tiles": plain_tiles or bool(dom and unmarked_tiles(s, context)),
+        "tile_colors": tile_colors,
+        "finishes": {
+            "mover": finish(prefix),
+            "receiver": finish(more),
+            "table": finish(base),
+            "ramp": finish(incline),
+            "tile": finish(context),
+            "bed": finish(context),
+            "basin": finish(basin_desc),
+        },
+        "basin_mat": label(FINISH, basin_desc, "ceramic"),
+        "water_color": color(water_desc, "aqua"),
+        "wave_strength": 0.48 if gentle else 1.22 if splash else 0.83,
+        "splash": splash and not gentle,
         "subject": subject,
         "backdrop": backdrop,
         "marking": decal,
@@ -1218,6 +1586,10 @@ def plan(text: str):
         "preloaded": preloaded,
         "squash": squash,
         "after_roll": after_roll,
+        "ground_span": ground_span,
+        "vertical_drop": bool(
+            has(r"vertically|vertical drop|straight down|straight up|in place", s_motion)
+        ),
         "rest": rest,
         "runout": flat,
         "uphill": uphill,
@@ -1266,6 +1638,8 @@ def plan(text: str):
         "speed": speed,
         "t": t,
         "rolling": rolling,
+        "slip_to_roll": transition,
+        "slip_span": slip_span,
         "reverse": reverse,
         "move": move,
         "view": view,
@@ -1274,8 +1648,8 @@ def plan(text: str):
         "stay": stay,
         "soft": soft,
         "padcolor": padcolor,
-        "tilecolor": color(context, "ivory"),
-        "tilemat": label(FINISH, context, "ceramic"),
+        "tilecolor": color(context, defaults[tile_mat]),
+        "tilemat": tile_mat,
         "bounces": nb,
         "headon": two_moving
         or bool(
@@ -1296,14 +1670,44 @@ def plan(text: str):
         "bowl": bool(has("bowl|dish|basin|tray", s)),
         "firm": bool(has(r"hard|rigid|solid|stiff", s)),
         "large_dent": bool(has(r"deep\w*|heavy|squash\w*|strong\w*", s)),
-        "dark": bool(has("black background|dark|moody|dramatic|black backdrop|low key", s)),
+        "dark": bool(
+            has(
+                "black background|dark (?:room|scene|lighting|studio|backdrop|background)|moody|dramatic|black backdrop|low key",
+                s,
+            )
+        ),
         "warm": bool(has(r"warm|golden hour|sun\w*|amber light", s)),
         "cool": bool(has("cool|cold|blue light", s)),
-        "glossy": bool(has(r"shiny|polished|glossy|mirror\w*", prefix)),
-        "matte": bool(has("matte|dull", prefix)),
+        "glossy": finish(prefix) in ("glossy", "mirror"),
+        "matte": finish(prefix) == "matte",
         "focus": bool(has("macro|shallow|depth of field|bokeh|close up", s)),
         "permanent": permanent,
     }
+    if kind == "domino":
+        if has(
+            r"(?:curved|s shape\w*|zig ?zag|circular|spiral|branch\w*) (?:row|line|domino\w*|layout|sequence|chain|path)|(?:in|forms?) (?:an? )?(?:curve|arc|spiral|circle|zig ?zag)",
+            s,
+        ):
+            misses.append("nonlinear tile layout")
+        if not tile_colors and has(
+            r"(?:"
+            + "|".join(COLORS)
+            + r") and (?:"
+            + "|".join(COLORS)
+            + r") (?:\w+ ){0,2}domino\w*",
+            s,
+        ):
+            misses.append("unspecified tile color order")
+        cascade = cascade_schedule(spec)
+        if t.get("exact_end") and abs(cascade["settled"] - t["end"]) > 1 / FPS:
+            misses.append("exact cascade duration incompatible with first contact")
+        if min(b - a for a, b in pairwise(cascade["times"])) * FPS < 1:
+            misses.append("insufficient time to resolve each falling tile")
+        if shape != "tile" and len(props) > 1:
+            misses.append("multiple cascade starters")
+        if shape == "tile" and t["hit_explicit"] and cascade["times"][0] < t["start"] - 1e-7:
+            misses.append("first tile contact precedes available fall")
+        spec["score"] = max(35, score - 5 * len(misses))
     if kind == "cradle" and not t["hit_explicit"]:
         half_period = (
             (t["end"] - t["start"]) / (2 * cycles) if cycles and not swing_target else 0.94 / speed
@@ -1314,7 +1718,43 @@ def plan(text: str):
     if soft_bounce:
         spec["oblique"] = spec["after_roll"] = False
     if kind == "bounce" or soft_bounce:
+        spec["requested_restitution"] = rebound_loss(s)
+        spec["damping"] = (
+            "strong"
+            if has(
+                r"heavily damped|strong(?:ly)? damp\w*|rapid(?:ly)? (?:decay\w*|diminish\w*|damp\w*)|los\w* height quickly|dead bounce|low bounce\w*",
+                s,
+            )
+            else "light"
+            if has(
+                r"lightly damped|highly elastic|high bounce\w*|bouncy|slow(?:ly)? (?:decay\w*|diminish\w*|damp\w*)",
+                s,
+            )
+            else "natural"
+        )
         model = rebound_schedule(spec)
+        if t["hit_explicit"] and not t["start_explicit"]:
+            t["start"] = model["start"]
+        if (
+            after_roll
+            and ground_span is not None
+            and abs(t["end"] - model["events"][-1]["leave"] - ground_span) > 1 / FPS
+        ):
+            misses.append("ground travel duration incompatible with the flight")
+        if model["unresolved"]:
+            misses.append("insufficient time or height to resolve each rebound")
+        if (
+            t.get("exact_end")
+            and not after_roll
+            and abs(model["events"][-1]["leave"] - t["end"]) > 1 / FPS
+        ):
+            misses.append("exact settling time incompatible with impact timing")
+        requested = spec["requested_restitution"]
+        if requested is not None and not math.isclose(
+            requested, model["restitution"], abs_tol=1e-6
+        ):
+            misses.append("requested restitution incompatible with the shot")
+        spec["score"] = max(35, score - 5 * len(misses))
         t["hit"] = model["events"][0]["begin"]
         t["release"] = model["events"][0]["leave"]
     return spec
@@ -1364,6 +1804,85 @@ def recovery_function(spec):
     return "exponential", lambda t: exp(-max(0.0, t) / max(0.01, decay))
 
 
+def fit_distance(bounds, center, yaw, pitch, lens=59.0, margin=0.075):
+    """Minimum dolly distance for axis-aligned boxes in a horizontal 16:9 gate.
+
+    Each of the four perspective frustum planes gives a linear lower bound.
+    Take the support point of each box in its plane normal, including depth.
+    """
+    right = (cos(yaw), sin(yaw), 0)
+    up = (-sin(yaw) * sin(pitch), cos(yaw) * sin(pitch), cos(pitch))
+    back = (sin(yaw) * cos(pitch), -cos(yaw) * cos(pitch), sin(pitch))
+    required = 0.0
+    for axis, aspect in ((right, 1), (up, 16 / 9)):
+        factor = aspect * lens / (18 * (1 - 2 * margin))
+        for sign in (-1, 1):
+            normal = [back[i] + sign * factor * axis[i] for i in range(3)]
+            for point, extent in bounds:
+                required = max(
+                    required,
+                    sum(
+                        normal[i] * (point[i] - center[i]) + abs(normal[i]) * extent[i]
+                        for i in range(3)
+                    ),
+                )
+    return required
+
+
+def camera_path(spec, width, center, yaw_deg, elevation, follow, envelopes):
+    """Preflight the whole take. A single scale avoids reactive zoom at contacts."""
+    pitch = math.radians({"overhead": 89.95, "low": 6.5}.get(spec["view"], elevation))
+    move = spec["move"]
+    tracking = move == "follow" and follow is not None
+
+    # Smooth the target, not the animated object. Include lead-in/out samples
+    # so camera velocity stays bounded when the subject hits a hard stop.
+    def target(time):
+        point = follow(clamp(time, 0, END))
+        return point if isinstance(point, tuple) else (point, center[2])
+
+    shots = []
+    scale = 1.0
+    for frame in range(96):
+        time = frame / FPS
+        u = smooth(time / END)
+        yaw = math.radians(yaw_deg + ((u - 0.5) * 39 if move == "orbit" else 0))
+        aim = list(center)
+        size = width
+        if tracking:
+            points = [target(time + i / FPS) for i in range(-4, 5)]
+            x, z = (sum(p[i] * (5 - abs(j - 4)) for j, p in enumerate(points)) / 25 for i in (0, 1))
+            weight = 0.83
+            if spec["kind"] == "domino":
+                # The cascade already provides a composed aim and a sliding
+                # envelope. Let the perspective fit set the width above a
+                # small minimum for very short chains.
+                weight = 1.0
+                size = 3.25 * TILE_HEIGHT
+            elif spec["kind"] == "collision":
+                weight = 0.48
+                size *= 0.78
+            elif spec["kind"] == "cradle":
+                weight = 0.3
+            else:
+                size *= 0.72
+            aim[0] += weight * (x - center[0])
+            aim[2] += 0.54 * (z - center[2])
+        factor = {"in": 1.19 - 0.24 * u, "out": 0.96 + 0.23 * u}.get(move, 1.0)
+        distance = size * 59 / 36 * factor
+        boxes = [box(time) for box in envelopes]
+        if boxes:
+            if tracking and spec["kind"] == "domino":
+                # The nearer end projects larger. Offset toward it by the
+                # half-window's depth difference times the half-gate slope,
+                # converted from camera right back to the line of travel.
+                half_span = boxes[0][1][0]
+                aim[0] += half_span * math.tan(yaw) * cos(pitch) * 18 / 59
+            scale = max(scale, fit_distance(boxes, aim, yaw, pitch) / distance)
+        shots.append((aim, yaw, pitch, distance))
+    return [(point, yaw, pitch, distance * scale) for point, yaw, pitch, distance in shots]
+
+
 class Stage:
     def __init__(self, bpy, spec, asset, resources):
         self.b = bpy
@@ -1397,6 +1916,7 @@ class Stage:
         self.elevation = 25
         self.yaw = 12
         self.follow = None
+        self.envelopes = []
         self.floor = 0.0
 
     def phase(self, name, start, end, **predictions):
@@ -1426,8 +1946,20 @@ class Stage:
             self.facts["external"].append(name)
         return self.images[name]
 
-    def mat(self, kind, col, hero=False):
-        token = kind, col, hero
+    def mat(self, kind, col, hero=False, *, role=""):
+        treatment = self.s.get("finishes", {}).get(role or ("mover" if hero else ""), "")
+        if hero and not role and "finishes" not in self.s:
+            treatment = "matte" if self.s.get("matte") else "glossy" if self.s.get("glossy") else ""
+        # Opaque moulded pieces have a uniform face. Keep the worktop and
+        # other bodies independent even when they share the same pigment.
+        uniform_tile = (
+            role == "tile"
+            and kind in ("plastic", "ceramic")
+            and (col == "black" or self.s.get("plain_tiles", False))
+        )
+        if uniform_tile and not treatment:
+            treatment = "matte"
+        token = kind, col, treatment, uniform_tile
         if token in self.surfaces:
             return self.surfaces[token]
         m = self.b.data.materials.new(kind.title() + " · " + col)
@@ -1468,15 +2000,20 @@ class Stage:
             "cork": 0.74,
             "leather": 0.43,
         }.get(kind, 0.45)
-        if hero and self.s["glossy"]:
-            rough = min(0.135, rough)
-        if hero and self.s["matte"]:
-            rough = max(rough, 0.58)
+        if kind == "metal" and col == "chrome":
+            rough = 0.088
+        rough = {
+            "matte": max(rough, 0.64),
+            "rough": max(rough, 0.79),
+            "glossy": min(rough, 0.115),
+            "mirror": 0.035,
+            "satin": 0.31,
+        }.get(treatment, rough)
         p.inputs["Roughness"].default_value = rough
+        m.roughness = rough
         if kind == "metal":
+            m.metallic = 1
             p.inputs["Metallic"].default_value = 1
-            if col == "chrome" or self.s["glossy"]:
-                rough = 0.088
             if "Anisotropic" in p.inputs:
                 p.inputs["Anisotropic"].default_value = 0.22
         if kind in ("water", "glass"):
@@ -1506,6 +2043,12 @@ class Stage:
         if kind in ("fabric", "foam", "felt"):
             p.inputs["Sheen Weight"].default_value = 0.24 if kind == "foam" else 0.55
             p.inputs["Sheen Tint"].default_value = base
+        if treatment in ("matte", "rough"):
+            p.inputs["Coat Weight"].default_value = 0
+        if uniform_tile and treatment != "rough":
+            if treatment == "matte":
+                p.inputs["Specular IOR Level"].default_value = 0.18
+            return m
         tc = node("TexCoord", -1450, 230)
         mapping = node("VectorMath", -1240, 250)
         mapping.operation = "MULTIPLY"
@@ -1562,8 +2105,9 @@ class Stage:
         fine.inputs["Detail"].default_value = 2
         wire(tc, "Object", fine, 0)
         roughness = node("MapRange", -210, 90)
-        roughness.inputs["To Min"].default_value = max(0.02, rough - 0.095)
-        roughness.inputs["To Max"].default_value = rough + 0.095
+        variation = min(0.095, rough * 0.42)
+        roughness.inputs["To Min"].default_value = max(0.01, rough - variation)
+        roughness.inputs["To Max"].default_value = min(1, rough + variation)
         wire(noise, 0, roughness, 0)
         wire(roughness, 0, p, "Roughness")
         bump = node("Bump", 45, -170)
@@ -1589,6 +2133,8 @@ class Stage:
             "rubber": 0.0002,
             "stone": 0.00058,
         }.get(kind, 0.00025)
+        if treatment in ("glossy", "mirror"):
+            bump.inputs["Strength"].default_value *= 0.15
         wire(fine, 0, bump, "Height")
         if kind == "foam":
             pore = node("TexVoronoi", -980, -490)
@@ -1768,7 +2314,7 @@ class Stage:
                         self.tube("Lacing", path, r * 0.014, ink, band)
 
     def prop(self, shape, mat, col, r, name="Impactor", coin=False):
-        m = self.mat(mat, col, True)
+        m = self.mat(mat, col, True, role="receiver" if name.startswith("Receiver") else "mover")
         h = w = r
         if shape == "cube":
             ob = self.box(name, (0, 0, 0), (2 * r, 2 * r, 2 * r), m, r * 0.082)
@@ -1877,7 +2423,7 @@ class Stage:
                 "Worktop",
                 (0, 0, self.floor - 0.035),
                 (8.0, 8.0, 0.07),
-                self.mat(s["table"], s["table_color"]),
+                self.mat(s["table"], s["table_color"], role="table"),
                 0.004,
             )
         if s.get("side"):
@@ -1885,7 +2431,7 @@ class Stage:
         if s.get("backdrop") or s["view"] == "low":
             self.box(
                 "Backdrop",
-                (0, 1.7 * w, 0.42 * w),
+                (0, (0.75 if s.get("backdrop") else 1.7) * w, 0.42 * w),
                 (9 * w, 0.04 * w, 5 * w),
                 self.mat("paper", s.get("backdrop") or ("charcoal" if s["dark"] else "gray")),
                 0,
@@ -1946,6 +2492,8 @@ class Stage:
             card.visible_shadow = False
         lens = self.b.data.cameras.new("Close focus")
         lens.lens = 59
+        lens.sensor_fit = "HORIZONTAL"
+        lens.sensor_width = 36
         lens.clip_start = 0.003
         lens.clip_end = 50
         lens.dof.use_dof = True
@@ -1953,22 +2501,18 @@ class Stage:
         lens.dof.aperture_blades = 9
         cam = self.obj("Camera", lens)
         self.scene.camera = cam
-        pitch = math.radians({"overhead": 89.95, "low": 10}.get(s["view"], self.elevation))
+        path = camera_path(s, w, self.center, self.yaw, self.elevation, self.follow, self.envelopes)
+        self.facts["camera_path"] = {
+            "mode": s["move"],
+            "pitch_deg": math.degrees(path[0][2]),
+            "distance_m": [min(p[3] for p in path), max(p[3] for p in path)],
+            "target_start_m": path[0][0],
+            "target_end_m": path[-1][0],
+        }
 
         def aim(o, t):
-            u = smooth(t / END)
-            yaw = math.radians(self.yaw + (u - 0.5) * 39 if s["move"] == "orbit" else self.yaw)
-            center = c.copy()
-            if s["move"] == "follow" and self.follow:
-                center.x += self.follow(t) * 0.64
-            dist = (
-                w
-                * lens.lens
-                / 36
-                * {"in": 1.19 - 0.24 * u, "out": 0.96 + 0.23 * u, "follow": 0.79}.get(
-                    s["move"], 1.0
-                )
-            )
+            point, yaw, pitch, dist = path[round(t * FPS)]
+            center = Vector(point)
             o.location = center + dist * Vector(
                 (sin(yaw) * cos(pitch), -cos(yaw) * cos(pitch), sin(pitch))
             )
@@ -2072,7 +2616,14 @@ def pad_scene(a):
                 lo = midpoint
         touch = hi
     a.animate(prop, motion, [start, touch, hit, release, release + lift_span])
-    a.follow = lambda time: load(time)[0]
+
+    def load_center(time):
+        x, d = load(time)
+        return x, thick + h - d
+
+    a.follow = load_center
+    a.envelopes.append(lambda time: ((load_center(time)[0], 0, load_center(time)[1]), (r, r, h)))
+    a.envelopes.append(lambda time: ((0, 0, thick / 2), (wide * 0.68, deep * 0.53, thick / 2)))
     nx = 132 if traverse else 108
     ny = 84
     points = []
@@ -2119,7 +2670,9 @@ def pad_scene(a):
     center_index = len(points)
     points.append((0.0, 0.0, 0.0))
     faces.extend((last[k], last[k - 1], center_index) for k in range(len(last)))
-    foam = a.hero(a.mesh("Compliant pad", points, faces, a.mat(s["soft"], s["padcolor"])))
+    foam = a.hero(
+        a.mesh("Compliant pad", points, faces, a.mat(s["soft"], s["padcolor"], role="bed"))
+    )
     a.phase("approach", start, touch)
     a.phase("compression", touch, hit, depth_m=ind)
     a.phase("traverse" if traverse else "hold", hit, release)
@@ -2262,7 +2815,7 @@ def impression_scene(a):
     depth = 0.0075 if wax else 0.012
     motif = s["motif"]
     relief = (0.0042 if motif.get("raised") else -0.0033) if motif else 0.0
-    material = a.mat(s["soft"], s["padcolor"])
+    material = a.mat(s["soft"], s["padcolor"], role="bed")
     metal = a.mat(s["mat"], s["color"], True)
     a.width = 0.244 if not square else 0.287
     a.center = (0, 0, thick + 0.011)
@@ -2400,6 +2953,8 @@ def impression_scene(a):
         o.location = (0, 0, height(time))
 
     a.animate(tool, motion, [start, touch, hit, release, clear])
+    a.follow = lambda time: (0, thick + 0.33 * (height(time) - thick))
+    a.envelopes.append(lambda time: ((0, 0, thick), (0.064, 0.064, 0.014)))
     a.phase("approach", start, touch)
     a.phase("imprint", touch, hit)
     a.phase("hold", hit, release)
@@ -2458,41 +3013,72 @@ def rebound_schedule(s):
         "wood": 0.47,
         "stone": 0.36,
     }.get(s["mat"], 0.54)
-    # Short sequences can sustain a larger loss on each impact.
-    if n > 1:
-        e = max(e, 0.22 ** (1 / n))
     height = 0.176
     squash = s.get("squash", 0.155 if s["mat"] == "rubber" else 0.0)
-    hold = 0.105 if squash else 0.032
+    hold = 0.105 if squash else 1.05 / FPS
     if s.get("soft_bounce"):
         hold = 0.22
-        e = max(0.22 ** (1 / n), e * 0.86)
-    weights = [max(0.43, e**i) for i in range(n + 1)]
+        e *= 0.86
+    elif s.get("table") in ("felt", "fabric", "cork", "clay"):
+        e *= 0.86
+    # A requested series must clear the floor at the output resolution. Preserve
+    # explicit material coefficients even when that makes an arc unresolvable.
+    e = {"strong": 0.47, "light": 0.84}.get(s.get("damping"), e)
+    requested = s.get("requested_restitution")
+    if requested is not None:
+        e = clamp(requested, 0.01, 1.0)
+    elif n:
+        e = max(e, (0.065 if s.get("damping") == "strong" else 0.09) ** (0.5 / n))
     explicit = t.get("hit_explicit", True)
     budget = end - (t["hit"] if explicit else start)
     tail = min(0.29 * (end - start), budget * 0.41) if s.get("after_roll") else 0.0
+    if s.get("after_roll") and s.get("ground_span") is not None:
+        tail = clamp(s["ground_span"], 0, budget * 0.85)
     budget -= tail
-    hold = min(hold, 0.28 * budget / sum(weights))
-    available = budget - hold * sum(weights)
+    # Allocate at least one sample to a resolved contact, with a longer bed
+    # compression for compliant materials. Keep one gravity for every arc.
+    holds = [max(1.02 / FPS, hold * max(0.48, e**i)) for i in range(n + 1)]
+    budget_factor = min(1.0, 0.33 * budget / sum(holds))
+    holds = [v * budget_factor for v in holds]
+    available = budget - sum(holds)
+
+    def flights(coefficient):
+        return 2 * sum(coefficient**i for i in range(1, n + 1))
+
     if explicit:
         duration = t["hit"] - start
-        if n and 2 * duration * sum(e**i for i in range(1, n + 1)) > available:
-            lo, hi = 0.0, e
-            for _ in range(36):
-                trial = (lo + hi) / 2
-                if 2 * duration * sum(trial**i for i in range(1, n + 1)) > available:
-                    hi = trial
-                else:
-                    lo = trial
-            e = lo
+        extend = (
+            n
+            and t.get("exact_end")
+            and not s.get("after_roll")
+            and requested is None
+            and duration * flights(e) < available
+        )
+        if extend:
+            e = 0.96
+        if n and duration * flights(e) > available:
+            if not t.get("start_explicit", True) and not extend:
+                # A fixed impact can coexist with an initial hold. Do not
+                # sacrifice the final arc just to extend an unspecified fall.
+                duration = min(duration, max(2 / FPS, available / flights(e)))
+                start = t["hit"] - duration
+            if duration * flights(e) > available + 1e-10:
+                lo, hi = 0.0, e
+                for _ in range(40):
+                    trial = (lo + hi) / 2
+                    if duration * flights(trial) > available:
+                        hi = trial
+                    else:
+                        lo = trial
+                e = lo
     else:
-        duration = available / (1 + 2 * sum(e**i for i in range(1, n + 1)))
-        if n == 0:
+        duration = available / (1 + flights(e))
+        if n == 0 and not s.get("ground_span") and not t.get("exact_end"):
             duration = min(duration, 1.18 / s["speed"])
     cursor = start + duration
     events = []
-    for i, w in enumerate(weights):
-        leave = cursor + hold * w
+    for i, contact_span in enumerate(holds):
+        leave = cursor + contact_span
         apex = height * e ** (2 * i + 2) if i < n else 0.0
         land = leave + (2 * duration * e ** (i + 1) if i < n else 0.0)
         events.append(
@@ -2505,7 +3091,22 @@ def rebound_schedule(s):
             }
         )
         cursor = land
+    unresolved = duration * FPS < 1.99
+    for event in events[:-1]:
+        left, right = event["leave"], event["land"]
+        apex = (left + right) / 2
+        sample = round(apex * FPS) / FPS
+        u = clamp((sample - left) / (right - left)) if right > left else 0
+        event["sampled_apex_m"] = event["apex_m"] * 4 * u * (1 - u)
+        event["apex_frame"] = 1 + round(apex * FPS)
+        event["contact_frame"] = 1 + math.ceil(event["begin"] * FPS - 1e-8)
+        unresolved |= (
+            event["sampled_apex_m"] < 0.005
+            or (right - left) * FPS < 2.95
+            or event["contact_frame"] > 1 + left * FPS + 1e-8
+        )
     return {
+        "unresolved": unresolved,
         "events": events,
         "gravity": 2 * height / duration**2,
         "restitution": e,
@@ -2549,7 +3150,7 @@ def spring_pad(a, model, times):
         for i in range(n):
             k = j * (n + 1) + i
             faces.append((k, k + 1, k + n + 2, k + n + 1))
-    mat = a.mat(a.s["soft"], a.s["padcolor"])
+    mat = a.mat(a.s["soft"], a.s["padcolor"], role="bed")
     pad = a.hero(a.mesh("Spring pad", points, faces, mat))
     # Back the skin with fixed side walls. The influence vanishes at the edges.
     border = (
@@ -2612,6 +3213,7 @@ def bounce_scene(a, obj, r, h):
     a.width = 0.625
     a.elevation = 13
     a.center = (0, 0, 0.12 if h >= 0.025 else 0.093)
+    a.phase("hold", 0, start)
     a.phase("fall", start, hit, drop_m=model["drop_m"])
     extras = [start, stop]
     for i, event in enumerate(events):
@@ -2626,6 +3228,8 @@ def bounce_scene(a, obj, r, h):
                 land,
                 apex_s=(leave + land) / 2,
                 apex_m=event["apex_m"],
+                apex_frame=event["apex_frame"],
+                sampled_apex_m=event["sampled_apex_m"],
                 index=i + 1,
             )
     a.phase("roll" if rolling else "slide", settle, stop)
@@ -2636,6 +3240,12 @@ def bounce_scene(a, obj, r, h):
             return 0.0
         # Tangential velocity is continuous at liftoff and falls to zero on the floor.
         roll = max(0.0, stop - settle)
+        if roll and s.get("vertical_drop"):
+            # Spin or a tangential impulse at the final contact produces
+            # the short roll without lateral drift during the free fall.
+            onset = events[-1]["begin"]
+            u = clamp((time - onset) / (stop - onset))
+            return a.direction * 0.15 * (u * (2 - u) - 0.5)
         age = clamp(time - start, 0, stop - start)
         brake = max(0.0, time - settle)
         if roll:
@@ -2675,11 +3285,21 @@ def bounce_scene(a, obj, r, h):
         o.location = (xpos(time), 0, h * z + gap - (depth(time) if bed else 0))
 
     a.animate(root, bounce, extras)
-    a.follow = xpos
+
+    def bounds(time):
+        gap, z = bounce_state(model, time, s.get("stretch"))
+        half = r / sqrt(z)
+        return ((xpos(time), 0, h * z + gap - (depth(time) if bed else 0)), (half, half, h * z))
+
+    a.follow = lambda time: (xpos(time), bounds(time)[0][2])
+    a.envelopes.append(bounds)
+    a.envelopes.append(lambda time: ((xpos(time), 0, 0), (r, r, 0.016 if bed else 0.002)))
     a.facts.update(
         restitution=model["restitution"],
         gravity_m_s2=model["gravity"],
         rebound_heights_m=[event["apex_m"] for event in events[:-1]],
+        sampled_rebound_heights_m=[event["sampled_apex_m"] for event in events[:-1]],
+        settled_s=stop,
         normal_radius_m=h,
     )
 
@@ -2698,6 +3318,65 @@ def ramp_path(distance, angle, radius=0.16):
         radius * (1 - cos(angle)) - remainder * sin(angle),
         angle,
     )
+
+
+def rail_pose(distance, angle, r, h, round_body):
+    """Parameterize by the centre path, not the longer concave rail arc."""
+    if round_body:
+        x, z, theta = ramp_path(distance, angle, 0.16 - h)
+        return x, z + h, theta
+    # A sliding flat base bridges the transition on its two lower edges.
+    # Locate the second contact by the fixed chord length, not a tangent
+    # plane, which would bury both corners in the rail.
+    x0, z0, _ = ramp_path(distance - r, angle)
+    lo, hi = distance + r, distance + r + 2 * r * (1 / cos(angle) - 1)
+    for _ in range(20):
+        s = (lo + hi) / 2
+        x1, z1, _ = ramp_path(s, angle)
+        if math.hypot(x1 - x0, z1 - z0) < 2 * r:
+            lo = s
+        else:
+            hi = s
+    theta = math.atan2(z0 - z1, x1 - x0)
+    return (x0 + x1) / 2 + h * sin(theta), (z0 + z1) / 2 + h * cos(theta), theta
+
+
+def contact_span(shape, target, r, h, other_h):
+    """Horizontal centre separation and strike height on a common support."""
+    if shape in ("sphere", "roller") or target in ("sphere", "roller"):
+        # A thin disc presents its rounded top rim below the ball equator.
+        low = min(h, other_h)
+        if 2 * low < r:
+            edge = min(low * 0.15, r * 0.056)
+            delta = r - 2 * low + edge
+            return r - edge + sqrt((r + edge) ** 2 - delta**2), r - r * delta / (r + edge)
+    return 2 * r, min(h, other_h, r)
+
+
+def strike_offset(span, h, other_h, r):
+    """Offset from the first centre to the common tangent on a thin rim."""
+    if span >= 2 * r:
+        return r
+    edge = min(0.15 * min(h, other_h), r * 0.056)
+    reach = r * (span - r + edge) / (r + edge)
+    return reach if h >= r else span - reach
+
+
+def skid_motion(u, fraction, inertia, stop):
+    """Distance and rolled arc fractions for frictional spin-up from zero spin.
+
+    For I = inertia*m*r², the translational speed lost to friction is
+    inertia times the rim speed gained. Match speeds at the no-slip point.
+    """
+    a = clamp(fraction, 0.01, 0.99)
+    t = min(a, clamp(u))
+    spin = 0.5 * t * t / a
+    slip = (1 + inertia) * t - inertia * spin
+    after = clamp(u - a, 0, 1 - a)
+    drag = 1 if stop else 0.18
+    roll = after * (1 - 0.5 * drag * after / (1 - a))
+    total = (1 + 0.5 * inertia) * a + (1 - a) * (1 - 0.5 * drag)
+    return (slip + roll) / total, (spin + roll) / total
 
 
 def runout_scene(a, obj, r, h):
@@ -2721,7 +3400,9 @@ def runout_scene(a, obj, r, h):
                 nxt = (k + 1) % 4
                 faces.append((j - 4 + k, j + k, j + nxt, j - 4 + nxt))
     faces.extend([(0, 1, 2, 3), (j + 3, j + 2, j + 1, j)])
-    rail = a.mesh("Ramp", verts, faces, a.mat(s["ramp_mat"], s["ramp_color"]), smooth_faces=False)
+    rail = a.mesh(
+        "Ramp", verts, faces, a.mat(s["ramp_mat"], s["ramp_color"], role="ramp"), smooth_faces=False
+    )
     rail.rotation_euler.z = pi if sign < 0 else 0
     collision = s["kind"] == "collision"
     finish = 0.065 if collision else length - ramp
@@ -2730,16 +3411,40 @@ def runout_scene(a, obj, r, h):
     coast = finish * (1 if collision or not s["rest"] else 2)
     join = start + (hit - start) * 2 * ramp / (2 * ramp + coast)
 
+    wall = collision and s["target"] == "wall"
+    incident = finish / (hit - join)
+    outgoing = collision_speeds(s, wall, False, incident) if collision else (0, 0)
+    travel = end - hit
+    for velocity in outgoing:
+        if velocity:
+            limit = (
+                finish - (r if s["shape"] not in ("sphere", "roller") else 0.005)
+                if velocity < 0
+                else 0.122
+            )
+            travel = min(travel, 2 * limit / abs(velocity))
+    settled = hit + travel if any(outgoing) else hit
+
     def distance(time):
         u = clamp((time - start) / (join - start))
         v = clamp((time - join) / (hit - join))
-        return ramp * (u * u - 1) + finish * (v if coast == finish else v * (2 - v))
+        return (
+            ramp * (u * u - 1)
+            + finish * (v if coast == finish else v * (2 - v))
+            + braking(outgoing[0], time - hit, travel)
+        )
 
     def roll(o, time):
         d = distance(time)
-        x, z, theta = ramp_path(d, angle)
-        o.location = (sign * (x + h * sin(theta)), 0, z + h * cos(theta))
-        o.rotation_euler.y = sign * (theta + ((d + ramp) / r if s["rolling"] else 0))
+        x, z, theta = rail_pose(d, angle, r, h, s["shape"] in ("sphere", "roller"))
+        o.location = (sign * x, 0, z)
+        o.rotation_euler.y = sign * (
+            (d + ramp) / r
+            if s["rolling"]
+            else theta
+            if s["shape"] not in ("sphere", "roller")
+            else 0
+        )
 
     a.phase("descent", start, join)
     a.facts["support_transition"] = {
@@ -2754,54 +3459,96 @@ def runout_scene(a, obj, r, h):
     a.elevation = 17
     if collision:
         a.width = 0.73
-        x = finish + 2 * r
-        wall = s["target"] == "wall"
+        strike = min(h, r)
+        point = finish + r
         if wall:
             receiver = a.hero(
                 a.box(
                     "Stop",
                     (sign * (finish + r + 0.018), 0, 0.075),
                     (0.036, 0.18, 0.15),
-                    a.mat(s["othermat"], s["othercolor"]),
+                    a.mat(s["othermat"], s["othercolor"], role="receiver"),
                 )
             )
 
-            def reflect(o, time):
-                roll(o, time)
-                v = clamp((time - hit) / (end - hit))
-                back = 0.055 * v * (2 - v)
-                o.location.x -= sign * back
-                if s["rolling"]:
-                    o.rotation_euler.y -= sign * back / r
-
-            mover = reflect
         else:
             receiver, _, height = a.prop(
                 s["target"], s["othermat"], s["othercolor"], r, "Receiver", s["target_coin"]
             )
 
+            span, strike = contact_span(s["shape"], s["target"], r, h, height)
+            x = finish + span
+            point = finish + strike_offset(span, h, height, r)
+
             def transfer(o, time):
-                v = clamp((time - hit) / (end - hit))
-                shift = 0.122 * v * (2 - v)
+                shift = braking(outgoing[1], time - hit, travel)
                 o.location = (sign * (x + shift), 0, height)
                 if s["target"] in ("sphere", "roller"):
                     o.rotation_euler.y = sign * shift / r
 
-            a.animate(receiver, transfer, [hit, end])
-            mover = roll
-        a.contact(hit, obj, receiver, point_m=[sign * (finish + r), 0, min(h, r)])
-        a.phase("reflection" if wall else "transfer", hit, end)
-    else:
-        mover = roll
-    a.animate(obj, mover, [start, join, hit, end])
-    a.follow = lambda t: sign * ramp_path(distance(t), angle)[0]
-    a.phase("rest", end, END)
+            a.animate(receiver, transfer, [hit, settled])
+        a.contact(hit, obj, receiver, point_m=[sign * point, 0, strike])
+        a.phase("reflection" if wall else "transfer", hit, settled)
+        a.facts.update(
+            approach_speed_m_s=incident, outgoing_velocity_m_s=[sign * v for v in outgoing]
+        )
+    a.animate(obj, roll, [start, join, hit, settled])
+
+    def center(time):
+        x, z, _ = rail_pose(distance(time), angle, r, h, s["shape"] in ("sphere", "roller"))
+        return sign * x, z
+
+    a.follow = center
+    a.envelopes.append(
+        lambda time: ((center(time)[0], 0, center(time)[1]), (r * 1.25, r, max(h, r)))
+    )
+    if collision:
+        if wall:
+            a.envelopes.append(
+                lambda time: ((sign * (finish + r + 0.018), 0, 0.075), (0.018, 0.09, 0.075))
+            )
+        else:
+
+            def receiver_center(time):
+                return sign * (x + braking(outgoing[1], time - hit, travel))
+
+            a.envelopes.append(lambda time: ((receiver_center(time), 0, height), (r, r, height)))
+            a.follow = lambda time: (
+                center(time)[0] + receiver_center(time) - sign * x,
+                center(time)[1],
+            )
+    a.phase("rest", settled, END)
     a.facts.update(
+        settled_s=settled,
         join_s=join,
         travel_m=ramp + finish,
         ramp_angle_rad=angle,
         rotation_rad=(ramp + finish) / r if s["rolling"] else 0.0,
     )
+
+
+def braking(speed, elapsed, travel):
+    """Integrate a signed velocity with constant deceleration to rest."""
+    if not travel:
+        return 0.0
+    u = clamp(elapsed / travel)
+    return speed * travel * u * (1 - u / 2)
+
+
+def collision_speeds(s, wall, head, speed):
+    """Normal impulse in the direction of travel before support friction."""
+    if wall:
+        return (-0.82 * speed if not s["stop_mover"] else 0.0, 0.0)
+    if head:
+        return -0.82 * speed, 0.82 * speed
+    if s["count"] > 2 or s["stop_mover"]:
+        return 0.0, speed
+    # Equal density for unspecified masses. A cube of the same width has
+    # 6/pi times a sphere's volume. Never create speed to fill a late shot.
+    volume = {"cube": 6 / pi, "sphere": 1.0}
+    ratio = volume.get(s["target"], 1) / volume.get(s["shape"], 1)
+    receiver = speed * (1 + 0.82) / (1 + ratio)
+    return speed - ratio * receiver, receiver
 
 
 def rigid_scene(a):
@@ -2820,7 +3567,7 @@ def rigid_scene(a):
             "Inclined rail",
             (0, 0, 0),
             (0.934, 0.257, 0.03),
-            a.mat(s["table"], s["table_color"]),
+            a.mat(s["ramp_mat"], s["ramp_color"], role="ramp"),
             0.003,
             offset=(0, 0, -0.015),
         )
@@ -2878,7 +3625,21 @@ def rigid_scene(a):
         a.center = (0, 0, h + 0.003)
         a.elevation = 18 if not slope else 22
 
+        skid = s.get("slip_to_roll")
+        fraction = clamp((s.get("slip_span") or 0.32 * (end - start)) / (end - start), 0.01, 0.99)
+        transition = start + fraction * (end - start)
+
+        def slip_state(time):
+            return skid_motion(
+                (time - start) / (end - start),
+                fraction,
+                0.4 if shape == "sphere" else 0.5,
+                s["rest"],
+            )
+
         def distance(time):
+            if skid:
+                return sign * 0.375 * (slip_state(time)[0] - 0.5)
             u = clamp((time - start) / (end - start))
             if s.get("constant"):
                 p = u
@@ -2894,19 +3655,40 @@ def rigid_scene(a):
 
         def run(o, time):
             x = distance(time)
-            plane(o, x, h, (x - distance(0.0)) / r if s["rolling"] else 0.0)
+            arc = sign * 0.375 * slip_state(time)[1] if skid else x - distance(0.0)
+            plane(o, x, h, arc / r if s["rolling"] else 0.0)
 
-        a.follow = distance
-        a.animate(obj, run, [start, end])
+        def center(time):
+            x = distance(time)
+            return x * cos(slope) + h * sin(slope), h * cos(slope) - x * sin(slope)
+
+        a.follow = center
+        a.envelopes.append(
+            lambda time: (
+                (center(time)[0], 0, center(time)[1]),
+                (
+                    r + h * abs(sin(slope)),
+                    r * 1.65 if shape == "roller" else r,
+                    h + r * abs(sin(slope)),
+                ),
+            )
+        )
+        a.animate(obj, run, [start, transition, end] if skid else [start, end])
+        if skid:
+            a.phase(
+                "slide", start, transition, from_x_m=distance(start), to_x_m=distance(transition)
+            )
+            a.facts["rolling_onset_s"] = transition
         a.phase(
             "roll" if s["rolling"] else "slide",
-            start,
+            transition if skid else start,
             end,
-            from_x_m=distance(start),
+            from_x_m=distance(transition if skid else start),
             to_x_m=distance(end),
         )
         a.phase("rest", end, END)
-        a.facts.update(travel_m=0.375, rotation_rad=round(0.375 / r, 5) if s["rolling"] else 0.0)
+        arc = 0.375 * (slip_state(end)[1] if skid else 1)
+        a.facts.update(travel_m=0.375, rotation_rad=round(arc / r, 5) if s["rolling"] else 0.0)
         return
     if k == "bounce":
         bounce_scene(a, obj, r, h)
@@ -2932,7 +3714,7 @@ def rigid_scene(a):
                 "Stop",
                 (sign * (x0 + r + 0.022), 0, 0.079),
                 (0.044, 0.245, 0.158),
-                a.mat(s["othermat"], s["othercolor"]),
+                a.mat(s["othermat"], s["othercolor"], role="receiver"),
                 0.003,
             )
         )
@@ -2951,24 +3733,22 @@ def rigid_scene(a):
                 s.get("target_coin", s["coin"]),
             )
             movers.append((ob, height))
+    span, strike = (2 * r, h) if wall else contact_span(shape, s["target"], r, h, movers[1][1])
     # Only close a clearance after the previous impulse reaches that body.
     velocity = run / (hit - start) * (2 if slope or s.get("from_rest") else 1)
-    delay = min(gap / max(velocity * 0.91, 0.01), (end - hit) / n * 0.45)
+    delay = min(gap / velocity, (end - hit) / n * 0.45)
+    gap = velocity * delay
     times = [hit + i * delay for i in range(n - 1)]
     strain = (
         s.get("squash", 0)
-        if shape == "sphere" and s.get("deform") and n == 2 and not slope
+        if shape == "sphere" and s.get("deform") and n == 2 and not slope and span == 2 * r
         else 0.0
     )
     dwell = min(0.16, 0.21 * (end - hit)) if strain else 0.0
     release = hit + dwell
     last = times[-1] + dwell
-    travel = min(end - last, 1.82 * run / max(0.01, velocity))
-    recoil = 0.82 if head or wall else 0.22 if s["target"] == "cube" and shape == "sphere" else 0.0
-    if s.get("stop_mover"):
-        recoil = 0.0
-    if wall and recoil == 0 and not s.get("deform"):
-        travel = 0.0
+    outgoing = collision_speeds(s, wall, head, velocity)
+    travel = min(end - last, 2 * run / max(abs(v) for v in outgoing)) if any(outgoing) else 0.0
 
     def compression(i, time):
         if not dwell or i and s["target"] != "sphere":
@@ -2980,16 +3760,16 @@ def rigid_scene(a):
             factor = -1 if i else 1
             u = clamp((time - start) / (hit - start))
             approach = (u * u if slope or s.get("from_rest") else u) - 1
-            v = clamp((time - release) / max(0.0001, travel))
-            return factor * run * (approach - recoil * v * (2 - v))
+            return factor * run * approach + braking(outgoing[i], time - release, travel)
         if i < n - 1:
             return gap * clamp((time - hit - (i - 1) * delay) / delay)
-        v = clamp((time - last) / travel)
-        return 0.91 * run * v * (2 - v)
+        return braking(outgoing[1], time - last, travel)
 
     def location(i, time):
         shift = r * compression(i, time) * (1 if not i else -1)
-        return sign * (x0 + i * spacing + max(0, i - 1) * gap + offset(i, time) + shift)
+        return sign * (
+            x0 + (span + (i - 1) * (gap + spacing) if i else 0) + offset(i, time) + shift
+        )
 
     def mover(index, height, roll):
         def position(o, time):
@@ -3015,11 +3795,33 @@ def rigid_scene(a):
             ob = root
             roll = False
         a.animate(ob, mover(i, height, roll), extras)
-    a.follow = lambda time: (
-        location(0, time) + sign * offset(n - 1, time)
-        if not wall and not head
-        else location(0, time)
-    )
+
+    def body_center(i, time):
+        x = location(i, time)
+        z = movers[i][1] / sqrt(1 - compression(i, time))
+        return (x * cos(slope) + z * sin(slope), 0, z * cos(slope) - x * sin(slope))
+
+    for index, (_, height) in enumerate(movers):
+        a.envelopes.append(
+            lambda time, i=index, h=height: (
+                body_center(i, time),
+                (r * 1.2, r * 1.2, h * 1.23 + r * abs(sin(slope))),
+            )
+        )
+    if wall:
+        a.envelopes.append(
+            lambda time: (tuple(support.location), (0.022 + 0.08 * abs(sin(slope)), 0.1225, 0.084))
+        )
+
+    def track(time):
+        lead = body_center(0, time)
+        if wall or head:
+            return lead[0], lead[2]
+        # Move through the chain as each previously stationary body is struck.
+        fraction = clamp((time - hit) / max(0.12, last - hit + 0.12))
+        return lead[0] + sign * (offset(n - 1, time) + fraction * (n - 1) * spacing), lead[2]
+
+    a.follow = track
     a.phase("approach", start, hit)
     a.phase("compression", hit, release, normal_scale=1 - strain)
     a.phase("reflection" if head or wall else "transfer", release, last + travel)
@@ -3029,32 +3831,78 @@ def rigid_scene(a):
             onset,
             movers[i][0],
             support if wall else movers[i + 1][0],
-            along_plane_m=location(i, onset) + sign * r,
+            along_plane_m=location(i, onset)
+            + sign * (strike_offset(span, h, movers[1][1], r) if not wall and i == 0 else r),
+            strike_height_m=strike if i == 0 else movers[i][1],
             peak_s=onset + dwell * 0.5,
         )
-    a.facts.update(approach_speed_m_s=velocity, settled_s=last + travel)
+    a.facts.update(
+        approach_speed_m_s=velocity,
+        settled_s=last + travel,
+        outgoing_velocity_m_s=[sign * v for v in outgoing],
+        contact_span_m=span,
+    )
     a.facts["contacts_s"] = [round(v, 5) for v in times]
     if not wall:
         a.facts["max_contact_gap_m"] = max(
-            round(abs(abs(location(i, t0) - location(i + 1, t0)) - spacing), 8)
+            round(abs(abs(location(i, t0) - location(i + 1, t0)) - (spacing if i else span)), 8)
             for i, t0 in enumerate(times)
         )
+
+
+def water_response(radius, age, strength=1.0, splash=True, free=False):
+    """Causal displacement from a single disturbance, before wall reflections."""
+    if age <= 0:
+        return 0.0
+    delta = radius - 0.113 * age
+    envelope = exp(-((delta / (0.026 + 0.027 * age)) ** 2))
+    # Suppress the far tail of the packet before its fastest components arrive.
+    front = smooth((0.23 * age + 0.033 - radius) / 0.028)
+    packet = 0.0082 * exp(-0.55 * age) * cos(tau * delta / (0.030 + 0.007 * age)) * envelope * front
+    disturbance = 0
+    if not free:
+        cavity = -0.018 * exp(-(((age - 0.105) / 0.084) ** 2) - (radius / 0.021) ** 2)
+        lip = 0.032 * exp(
+            -(((age - 0.165) / 0.097) ** 2) - ((radius - 0.013 - 0.09 * age) / 0.006) ** 2
+        )
+        jet = 0.046 * exp(-(((age - 0.418) / 0.121) ** 2) - (radius / 0.009) ** 1.45)
+        disturbance = cavity + (lip + jet if splash else 0.11 * (lip + jet))
+    return strength * (packet * smooth(age / 0.125) + disturbance * front * smooth(age / 0.08))
+
+
+def entry_state(time, start, hit, h, depth, drop):
+    """Free fall matched to a drag-limited penetration at the surface."""
+    u = clamp((time - start) / (hit - start))
+    age = max(0, time - hit)
+    approach = 0.104
+    speed = 2 * approach / (hit - start)
+    travel = depth - 0.002
+    penetration = travel * (1 - exp(-speed * age / travel))
+    gap = approach * (1 - u * u) - penetration
+    stretch = 1 + 0.135 * smooth(u) if drop else 1
+    scale = max(0.00005, 1 - smooth(age / 0.105)) if drop else 1
+    return gap + h * scale * stretch, scale / sqrt(stretch), scale * stretch
 
 
 def water_scene(a):
     s = a.s
     timing = s["t"]
-    hit = 0.09 if s["free_wave"] else timing["hit"]
+    hit = timing["start"] + 0.09 if s["free_wave"] and not timing["hit_explicit"] else timing["hit"]
+    strength, splash = s.get("wave_strength", 1), s.get("splash", True)
     start = timing["start"]
     speed = s["speed"]
     a.width = 0.647 if s["bowl"] else 0.401
-    a.center = (0, 0, 0.009)
+    a.center = (0, 0, 0.009 if s["free_wave"] or s["view"] == "overhead" else 0.046)
+    a.envelopes.append(lambda time: ((0, 0, 0), (0.112, 0.082, 0.021)))
+    if s["view"] == "low":
+        a.center = (0, 0, 0.052)
+        a.elevation = 11
     a.elevation = 36 if s["bowl"] else 32
     a.floor = -0.082
     outer = 0.214 if s["bowl"] else 0.64
     depth = 0.059
-    water = a.mat("water", "aqua")
-    basin = a.mat("ceramic", s.get("basin_color", "teal"))
+    water = a.mat("water", s.get("water_color", "aqua"))
+    basin = a.mat(s.get("basin_mat", "ceramic"), s.get("basin_color", "teal"), role="basin")
     ring = a.lathe(
         "Glazed stoneware",
         (0, 0, 0),
@@ -3099,40 +3947,27 @@ def water_scene(a):
     sheet = a.hero(a.mesh("Capillary waves", base, faces, water))
 
     def wave(r, time):
-        age = (time - hit) * speed
-        if age <= 0:
-            return 0.0
-        # Damped dispersing ring packet, rebound jet and toroidal splash lip.
-        delta = r - 0.113 * age
-        amp = 0.0082 * exp(-0.55 * age) * min(1, age * 8)
-        packet = (
-            amp
-            * cos(tau * delta / (0.030 + 0.007 * age))
-            * exp(-((delta / (0.026 + 0.027 * age)) ** 2))
+        return water_response(r, (time - hit) * speed, strength, splash, s["free_wave"]) * (
+            1 - smooth((r / radius - 0.92) / 0.08)
         )
-        if s["free_wave"]:
-            return packet
-        crest = (
-            0.032
-            * exp(-(((age - 0.165) / 0.097) ** 2))
-            * exp(-(((r - 0.013 - 0.09 * age) / 0.006) ** 2))
-        )
-        hole = -0.018 * exp(-(((age - 0.105) / 0.084) ** 2)) * exp(-((r / 0.021) ** 2))
-        jet = 0.046 * exp(-(((age - 0.418) / 0.121) ** 2)) * exp(-((r / 0.009) ** 1.45))
-        return (jet + crest + hole) * min(1.0, age / 0.08) + packet
 
     def frames():
         for f in sorted(
-            set(range(1, 97, 3))
+            {1}
+            | {i for i in range(1, 97, 2) if (i - 1) / FPS > hit}
             | {96, 1 + hit * FPS}
-            | {i for i in range(1, 97) if hit - 0.1 < (i - 1) / FPS < hit + 0.8}
+            | {i for i in range(1, 97) if hit < (i - 1) / FPS < hit + 0.8 / speed}
         ):
             time = (f - 1) / FPS
             age = (time - hit) * speed
             verts = [(0, 0, wave(0, time))]
             for j, r in enumerate(radii):
                 amp = wave(r, time)
-                irregular = 0.24 * amp * exp(-(((age - 0.17) / 0.18) ** 2))
+                irregular = (
+                    0.24 * amp * exp(-(((age - 0.17) / 0.18) ** 2)) * smooth(r / 0.016)
+                    if splash
+                    else 0.0
+                )
                 for i in range(na):
                     x, y, _ = base[1 + j * na + i]
                     verts.append(
@@ -3161,19 +3996,27 @@ def water_scene(a):
         s["coin"],
     )
 
-    def fall(o, time):
-        u = clamp((time - start) / max(0.01, hit - start))
-        age = max(0.0, time - hit)
-        height = h + 0.104 * (1 - u * u) - depth * (1 - exp(-7 * age))
-        scale = max(0.00005, 1 - smooth(age / 0.105)) if drop else 1
-        o.scale = (scale, scale, scale * (1 + 0.135 * u) if drop else scale)
-        o.location = (0, 0, height + 0.135 * h * u if drop else height)
+    def entry(time):
+        return entry_state(time, start, hit, h, depth, drop)
 
-    a.animate(ob, fall, [start, hit])
+    def fall(o, time):
+        z, xy, normal = entry(time)
+        o.scale = (xy, xy, normal)
+        o.location = (0, 0, z)
+
+    def bounds(time):
+        z, xy, normal = entry(time)
+        return ((0, 0, z), (r * xy, r * xy, h * normal))
+
+    a.envelopes.append(bounds)
+    a.follow = lambda time: (0, max(0, entry(time)[0]))
+    a.animate(ob, fall, [start, hit, hit + 0.105])
     a.contact(hit, ob, sheet, point_m=[0, 0, 0])
     a.phase("fall", start, hit)
-    a.phase("cavity and jet", hit, hit + 0.54 / speed)
-    for i in range(11):
+    a.phase("cavity and jet" if splash else "surface depression", hit, hit + 0.54 / speed)
+    a.facts["wave_strength"] = strength
+    a.facts["spray_count"] = 11 if splash else 0
+    for i in range(a.facts["spray_count"]):
         theta = i * 2.4
         bead = a.ball("Spray", (0, 0, 0), 0.00162 + 0.00094 * sin(17 * i), water, detail=12)
 
@@ -3181,14 +4024,113 @@ def water_scene(a):
             age = (time - hit) * speed
             u = clamp((age - 0.085 - 0.04 * cos(theta)) / (0.385 + 0.089 * sin(theta)))
             r = 0.019 + 0.068 * u * (1 + 0.26 * sin(theta))
-            height = (0.043 + 0.021 * cos(i * 18)) * 4 * u * (1 - u)
+            height = (0.043 + 0.021 * cos(i * 18)) * 4 * u * (1 - u) + wave(r, time)
             o.location = (r * cos(theta), r * sin(theta), height)
             k = max(0.00003, min(1.0, u * 9, (1 - u) * 12))
             o.scale = (k, k, 1.28 * k)
 
         a.animate(bead, arc)
     a.facts["impact_s"] = hit
-    a.facts["radial_speed_m_s"] = 0.113 * speed
+
+
+TILE_HEIGHT = 0.086
+TILE_DEPTH = 0.014
+
+
+def supported_angle(next_angle, pitch):
+    """Maximum tilt before two finite rectangles intersect at their fixed pivots.
+
+    In the successor's frame the leading tip meets the rear face. Once the
+    lower rear corner crosses the line of pivots, that corner rides the
+    predecessor's front face instead. Both solutions agree at the switch.
+    """
+    gap = pitch * cos(next_angle) - TILE_DEPTH
+    if gap >= 0:
+        return next_angle + math.asin(gap / TILE_HEIGHT)
+    return math.atan2(pitch - TILE_DEPTH * cos(next_angle), TILE_DEPTH * sin(next_angle))
+
+
+def cascade_schedule(s):
+    """Propagate angular impulses, then scale the whole chain to the shot clock."""
+    t = s["t"]
+    pitch = s.get("tile_pitch", 0.046)
+    onset = supported_angle(0, pitch)
+    n = s["count"]
+    # An effective angular acceleration over the short free tip. Each hit
+    # transfers part of the incident angular speed to the next pivot.
+    acceleration = 1.0
+    velocity = 0.36
+    speeds, times = [], [0.0]
+    for i in range(n):
+        speeds.append(velocity)
+        theta = onset if i < n - 1 else pi / 2
+        arrival = sqrt(velocity**2 + 2 * acceleration * theta)
+        times.append(times[-1] + (arrival - velocity) / acceleration)
+        velocity = 0.66 * arrival * cos(onset)
+    scale = 0.263 / (times[1] * s["speed"])
+    start = t["hit"] if s["shape"] != "tile" else t["start"]
+    contact = s["shape"] == "tile" and t["hit_explicit"]
+    if contact:
+        start = t["hit"]
+    anchor = times[1] if contact else 0.0
+    fit = (t["end"] - start) / (times[-1] - anchor)
+    if t.get("end_explicit"):
+        scale = fit
+    else:
+        scale = min(scale, fit * 0.97)
+    if contact:
+        scale = min(scale, (start - t["start"]) / anchor)
+    return {
+        "times": [start + (v - anchor) * scale for v in times[:-1]],
+        "settled": start + (times[-1] - anchor) * scale,
+        "speeds": speeds,
+        "scale": scale,
+        "pitch": pitch,
+        "onset": onset,
+    }
+
+
+def cascade_angles(model, time):
+    # Solve from the leading body back so no predecessor can pass through
+    # its neighbour, including after the last body meets the floor.
+    times = model["times"]
+    result = [0.0] * len(times)
+    bound = pi / 2
+    for i in reversed(range(len(times))):
+        age = max(0, (time - times[i]) / model["scale"])
+        free = age * (model["speeds"][i] + 0.5 * age)
+        result[i] = min(free, bound)
+        bound = supported_angle(result[i], model["pitch"])
+    return result
+
+
+def cascade_framing(front, left, right, direction, width):
+    """Frame the swept row in travel coordinates, including the final flat tile.
+
+    Short rows stay wholly visible. For longer runs slide a bounded section
+    with the advancing front. Bias the aim within that section so even a row
+    that fits in one shot has visible lateral travel against the worktop.
+    """
+    span = right - left
+    window = min(span, 6 * TILE_HEIGHT)
+    first, last = front(0), front(END)
+    height = math.hypot(TILE_HEIGHT, TILE_DEPTH)
+
+    def progress(time):
+        return clamp((front(time) - first) / (last - first)) if first != last else 0.5
+
+    def middle(u):
+        return left + window / 2 + u * (span - window)
+
+    def follow(time):
+        u = progress(time)
+        return direction * (middle(u) + 0.26 * window * (u - 0.5))
+
+    def bounds(time):
+        x = direction * middle(progress(time))
+        return ((x, 0, height / 2), (window / 2, width / 2, height / 2))
+
+    return follow, bounds
 
 
 def domino_scene(a):
@@ -3196,26 +4138,28 @@ def domino_scene(a):
     n = s["count"]
     sign = a.direction
     start = s["t"]["start"]
-    end = s["t"]["end"]
     striker = s["shape"] != "tile"
-    h = 0.086
-    d = 0.014
+    h, d = TILE_HEIGHT, TILE_DEPTH
     width = 0.043
-    pitch = 0.046
-    x0 = -((n - 1) * pitch + h - (0.145 if striker else 0)) * 0.5
-    trigger = s["t"]["hit"] if striker else start + 0.084
-    delay = min(0.263 / s["speed"], 0.84 * (end - trigger) / (n - 1))
-    onset = math.asin((pitch - d) / h)
-    rate = onset / delay
+    model = cascade_schedule(s)
+    pitch, events = model["pitch"], model["times"]
+    trigger, settled = events[0], model["settled"]
+    delay = events[1] - trigger
+    onset = model["onset"]
+    approach = 0.122
+    x0 = -((n - 1) * pitch + h - d - (approach + 0.05 if striker else 0)) * 0.5
     a.center = (0, 0, 0.036)
     a.width = max(0.365, (pitch * (n - 1) + h + (0.16 if striker else 0)) * 1.25)
     a.yaw = -sign * 23
     a.elevation = 19
-    ink = a.mat(
-        "ceramic",
-        "ivory" if s["tilecolor"] in ("black", "charcoal", "navy", "blue") else "charcoal",
-    )
-    finish = a.mat(s["tilemat"], s["tilecolor"], True)
+    ink = None
+    if not s.get("plain_tiles"):
+        ink = a.mat(
+            "ceramic",
+            "ivory" if s["tilecolor"] in ("black", "charcoal", "navy", "blue") else "charcoal",
+        )
+    palette = s.get("tile_colors") or [s["tilecolor"]]
+    finishes = [a.mat(s["tilemat"], shade, role="tile") for shade in palette]
     pips = {
         0: [],
         1: [(0, 0)],
@@ -3232,12 +4176,14 @@ def domino_scene(a):
                 f"Tile {i + 1:02}",
                 (sign * (x0 + i * pitch), 0, 0),
                 (d, width, h),
-                finish,
-                0.00155,
+                finishes[i % len(finishes)],
+                0.0004,
                 offset=(-sign * d / 2, 0, h / 2),
             )
         )
         tiles.append(ob)
+        if ink is None:
+            continue
         face = -sign * d
         a.box("Divider", (face, 0, h / 2), (0.00056, width * 0.86, 0.00088), ink, 0.00022, ob)
         for row, amount in enumerate((1 + i % 6, 1 + (i * 5 + 3) % 6)):
@@ -3251,50 +4197,80 @@ def domino_scene(a):
                     detail=10,
                 )
                 mark.scale.x = 0.091
-    events = [trigger + i * delay for i in range(n)]
+    # All tiles use the same time samples at every handoff. The evaluated
+    # curves share exact contact poses even between integer frames.
+    samples = [*events, settled, *[(a + b) / 2 for a, b in pairwise(events)]]
+    poses = {}
 
     def angles(time):
-        result = [0.0] * n
-        for i in reversed(range(n)):
-            t = max(0, time - events[i])
-            free = rate * t * (0.57 + 0.43 * t / delay)
-            if i == n - 1:
-                bound = pi / 2
-            else:
-                b = result[i + 1]
-                # Contact switches from the upper leading edge to the lower trailing edge.
-                if pitch * cos(b) >= d:
-                    bound = b + math.asin((pitch * cos(b) - d) / h)
-                else:
-                    bound = math.atan2(pitch - d * cos(b), d * sin(b))
-            result[i] = min(free, bound)
-        return result
+        if time not in poses:
+            poses[time] = cascade_angles(model, time)
+        return poses[time]
 
     for i, tile in enumerate(tiles):
 
         def topple(o, time, i=i):
             o.rotation_euler.y = sign * angles(time)[i]
 
-        a.animate(tile, topple, events)
+        a.animate(tile, topple, samples)
     if striker:
         r = 0.025
         ob, _, z = a.prop(s["shape"], s["mat"], s["color"], r, "Starter", s["coin"])
 
         def push(o, time):
             u = clamp((time - start) / (trigger - start))
-            move = 0.122 * (u - 1) + z * 0.46 * smooth((time - trigger) / delay)
+            move = approach * (u - 1)
+            # Only advance into space actually vacated by the tilting back
+            # face. A thin disc, in particular, must stay behind the pivot.
+            if s["shape"] == "sphere":
+                theta = min(onset, angles(time)[0])
+                clearance = (z * sin(theta) - (r + d) * (1 - cos(theta))) / cos(theta)
+                move += min(0.8 * clearance, 0.34 * z * smooth((time - trigger) / delay))
             o.location = (sign * (x0 - d - r + move), 0, z)
             if s["rolling"]:
-                o.rotation_euler.y = sign * (move + 0.122) / r
+                o.rotation_euler.y = sign * (move + approach) / r
 
-        a.animate(ob, push, [trigger])
-    a.follow = lambda time: sign * (x0 + pitch * clamp((time - trigger) / delay, 0, n - 1))
+        a.animate(ob, push, [start, *samples])
+
+    def front(time):
+        if time < trigger and striker:
+            return x0 - approach * (1 - clamp((time - start) / (trigger - start)))
+        for i, (before, after) in enumerate(pairwise(events)):
+            if time < after:
+                return x0 + pitch * (i + clamp((time - before) / (after - before)))
+        return x0 + pitch * (n - 1) + h * 0.5 * smooth((time - events[-1]) / (settled - events[-1]))
+
+    if s["move"] == "follow":
+        left = x0 - d - (approach + 2 * r if striker else 0)
+        right = x0 + (n - 1) * pitch + h
+        a.follow, bounds = cascade_framing(front, left, right, sign, width)
+        a.envelopes.append(bounds)
+    else:
+        a.envelopes.append(
+            lambda time: (
+                (0, 0, h / 2),
+                (
+                    (n - 1) * pitch / 2 + (h + d + (approach + 0.05 if striker else 0)) / 2,
+                    width / 2,
+                    h / 2,
+                ),
+            )
+        )
     if striker:
         a.contact(trigger, ob, tiles[0])
         a.phase("approach", start, trigger)
     for i in range(1, n):
-        a.contact(events[i], tiles[i - 1], tiles[i], tip_angle_rad=onset)
-    a.phase("cascade", trigger, events[-1] + delay * 2.5)
+        a.contact(
+            events[i],
+            tiles[i - 1],
+            tiles[i],
+            tip_angle_rad=onset,
+            point_m=[sign * (x0 + i * pitch - d), 0, h * cos(onset)],
+        )
+    a.phase("cascade", trigger, settled)
+    a.phase("rest", settled, END)
+    a.contact(settled, tiles[-1], "Worktop", point_m=[sign * (x0 + (n - 1) * pitch + h), 0, 0])
+    a.facts["settled_s"] = settled
     a.facts["tile_pitch_m"] = pitch
     a.facts["trigger_s"] = [round(e, 5) for e in events]
     a.facts["first_tip_contact_error_m"] = round(
@@ -3436,6 +4412,9 @@ def cradle_scene(a):
         for i, v in enumerate(events):
             one, two = (0, 1) if i % 2 == 0 else (-1, -2)
             a.contact(v, bobs[one], bobs[two])
-    a.follow = lambda t: length * sin(angular(0, t)) if n == 1 else 0.0
+    a.follow = lambda t: length * (sin(angular(0, t)) + (sin(angular(n - 1, t)) if n > 1 else 0))
+    a.envelopes.append(
+        lambda t: ((0, 0, pivot_height / 2), (width / 2, 0.084, pivot_height / 2 + 0.006))
+    )
     a.facts["contacts_s"] = [round(u, 5) for u in events] if n > 1 else [hit] if impact else []
     a.facts["suspension_m"] = length

@@ -6,6 +6,7 @@ import re
 
 # Specific compounds precede the generic vessels and boxes they often arrive in.
 _TYPES = {
+    "laptop": r"laptops?|notebook computer|ultrabook|macbook(?: pro| air)?",
     "fan": r"(?:(?:table ?top|desk|table|retro|portable|electric|oscillating|mini|personal|desktop)[ -])?fan(?! (?:of|club|base))",
     "lamp": r"(?:(?:desk|task|reading|table|bedside|mushroom|tabletop|study|dome|architect)[ -])?lamp",
     "vase": r"vases?|bud vase",
@@ -20,7 +21,7 @@ _TYPES = {
     "razor": r"(?:electric )?(?:shaver|beard trimmer|hair clippers?|electric razor)",
     "kettle": r"(?:tea|electric |gooseneck )?kettles?",
     "toaster": r"toaster(?! oven)",
-    "mug": r"(?:ceramic |coffee |tea |espresso )?mugs?|tea ?cups?|(?:coffee|espresso|ceramic|porcelain) cup",
+    "mug": r"(?:ceramic |coffee |tea |espresso )?mugs?|tea ?cups?|(?:coffee|espresso|ceramic|porcelain|cappuccino|latte) cup|demitasse",
     "flask": r"(?:travel|insulated|thermal|to[- ]go) (?:mug|cup|flask)|thermos|tumblers?|(?:metal|steel|sports|vacuum|water|insulated|travel) flask|hydro ?flask",
     "lipstick": r"lipsticks?|lip balm",
     "tube": r"(?:squeeze|cosmetic|cream|toothpaste|sunscreen|skincare) tube|tube of (?:hand |face |sun )?(?:cream|lotion|toothpaste|gel|sunscreen)|toothpaste",
@@ -28,10 +29,10 @@ _TYPES = {
     "jar": r"jars?|face cream|moisturi[sz]er|pomade|cosmetic pot",
     "candle": r"(?:scented |soy |wax )?candle",
     "perfume": r"perfum(?:e|es)|fragrance|cologne|eau de (?:parfum|toilette)|parfum|atomizer|aftershave",
-    "pump": r"(?:soap|lotion|pump|saniti[sz]er) dispensers?|pump bottle|liquid soap|hand wash|body wash|shampoo|lotion|conditioner",
+    "pump": r"(?:soap|lotion|pump|saniti[sz]er) dispensers?|pump(?: top| action)? bottle|liquid soap|hand ?wash|hand soap|soap pump|pump dispenser|body wash|shampoo|lotion|conditioner",
     "can": r"(?:(?:soda|drink|beverage|beer|cola|pop|seltzer|sparkling water|coffee|alumini?um|tin|energy|juice|soft drink|tonic|metal) cans?|can of (?:[a-z]+ ){0,2}(?:cola|soda|beer|tea|coffee|water|juice|seltzer|lemonade|drink|pop|tonic))",
     "bottle": r"(?:[a-z]+[- ])?bottles?|decanter|whisk(?:e)?y|vodka|gin|tequila|olive oil|lemonade",
-    "flashlight": r"flashlight|electric torch",
+    "flashlight": r"flash ?lights?|(?:electric|led|pocket|handheld) torch",
     "pen": r"(?:fountain|ballpoint|rollerball|luxury|metal|retractable|writing) pen|stylus",
     "camera": r"(?:(?:retro|compact|mirrorless|film|vintage|digital|slr|dslr|rangefinder|instant|photographic) )camera|dslr|rangefinder",
     "box": r"(?:packaging|gift|product|cardboard|retail|presentation|cosmetic|tea|cereal|chocolate|perfume|luxury) box|carton|shoebox",
@@ -161,27 +162,35 @@ _HUE = re.compile(
 )
 _SURFACE = r"table(?:top)?|counter(?:top)?|floor|surface|plinth|pedestal|platform|slab|puck|podium|stand|turntable|block|desk|marble|wood|stone|concrete|acrylic|ground|paper"
 _BACK = r"background|backdrop|cyclorama|seamless|sweep|void|studio (?:set|sweep|wall|background|backdrop)|infinity (?:wall|curve)|gradient|wall|setting|environment|cove|cyc"
-_TRIM = r"caps?|lid|rim|trim|accents?|details?|buttons?|band|ring|hardware|bezel|collar|edges?|stripe|nozzle|pump head|knob|pull tab|sprayer|stopper|crown"
+_TRIM = r"caps?|lid|rim|trim|accents?|details?|buttons?|band|ring|hardware|bezel|collar|edges?|stripe|nozzle|pump head|knob|pull tab|sprayer|stopper|crown|hinges?|clip|fittings|atomizer"
 _PARTS = {
     "light": r"(?:rim |key |fill |strip )?(?:lights?|lighting|glow|highlights?|reflections?|glints?|softbox|led|halo|shadow)",
     "back": _BACK,
-    "handle": r"handle|grip",
-    "spout": r"spout|gooseneck",
-    "strap": r"strap|watchband|bracelet",
+    "handle": r"handles?|grips?|(?:carry|carrying|finger) loop",
+    "buds": r"(?:wireless )?(?:ear ?buds?|earphones?|airpods?)(?! (?:charging )?case)",
+    "knob": r"knobs?",
+    "lens": r"lens(?: barrel| housing)?(?! shift)",
+    "arm": r"arms?|stem|column|uprights?|posts?",
+    "pads": r"(?:ear ?)?(?:cushions?|pads?)|earcups?",
+    "headband": r"headband",
+    "keys": r"keys|keycaps|keyboard",
+    "bulb": r"(?:rubber |silicone )?(?:bulb|dropper(?! bottle))",
+    "spout": r"spout|gooseneck|goose neck",
+    "strap": r"strap|watchband|watch band|bracelet",
     "dial": r"dial|watch face",
-    "hands": r"hands?|indices|markers",
+    "hands": r"hands?(?! (?:soap|wash|cream|lotion|sanitizer))|indices|markers",
     "shade": r"(?:lamp)?shade",
     "blades": r"blades?|rotor",
     "grille": r"grill[e]?|guard|cage",
     "base": r"base|foot",
-    "trim": _TRIM,
+    "trim": _TRIM + r"|pump(?! (?:bottle|dispenser))|actuator",
     "liquid": r"liquid|juice|fluid|oil|contents|wax|water(?! bottle)",
-    "ink": r"letters|logo|lettering|type|text|print|label|lens(?! shift)",
+    "ink": r"letters|logo|lettering|type|text|print|label",
     "body": r"body|shell|housing|case|bottle|flask|jar|tube|can|bowl|vessel|enclosure|finish|exterior",
     "surface": _SURFACE,
 }
 _FINISH = {
-    "matte": r"matt[e]?|satin|soft touch|rubberized|powder coated|eggshell|non reflective",
+    "matte": r"matt[e]?|satin|soft touch|rubberi[sz]ed|powder coated|eggshell|non reflective",
     "gloss": r"gloss(?:y)?|lacquer(?:ed)?|polished|shiny|glazed|mirror(?:ed)?|reflective",
     "frost": r"frosted|frosting|milky|etched glass",
     "clear": r"clear|transparent|crystal",
@@ -196,8 +205,21 @@ _FINISH = {
     "stone": r"marble|stone|concrete|travertine|granite|terrazzo|slate slab",
 }
 _GLASS = {"perfume", "serum", "bottle", "candle"}
-_CLOSE = {*_GLASS, "jar", "flask", "tube", "lipstick", "earbuds", "box", "kettle", "pen", "can"}
+_CLOSE = {
+    *_GLASS,
+    "laptop",
+    "jar",
+    "flask",
+    "tube",
+    "lipstick",
+    "earbuds",
+    "box",
+    "kettle",
+    "pen",
+    "can",
+}
 _DEFAULT = {
+    "laptop": "silver",
     "fan": "mint",
     "lamp": "cream",
     "vase": "ivory",
@@ -238,7 +260,7 @@ def _role(t, m):
     )[0]
     phrase = " ".join(phrase.split()[:5])
     if re.search(r"\b(?:tabletop|desk|table) (?:fan|lamp)\b", phrase) or re.match(
-        r"(?:\w+ ){0,2}(?:kettle|mug|vase|tumbler|laptop|perfume|jar|phone|smartphone|fan|lamp|wristwatch|camera|bottle|flask|can)\b",
+        r"(?:\w+ ){0,2}(?:kettle|mug|vase|tumbler|laptop|perfume|jar|phone|smartphone|fan|lamp|wristwatch|camera|bottle|flask|can|dispenser|soap|serum|charging case|shampoo|tube|toothbrush|shaver|headphones|earbud case)\b",
         phrase,
     ):
         return "body"
@@ -247,10 +269,14 @@ def _role(t, m):
         phrase,
     ):
         return "body"
+    if re.match(r"(?:rubber |silicone )?dropper$", phrase) and re.search(
+        r"\b(?:with|and|has|featuring)\b[^.,;]*$", before
+    ):
+        return "bulb"
     if re.match(r"light (?:gray|blue|pink|green|brown|teal|yellow|purple|red|cream)\b", phrase):
         phrase = phrase[6:]
     if re.match(
-        r"(?:rim |key |fill )?(?:light(?:ing)?|highlights?|reflections?|glow|softbox|shadows?)\b",
+        r"(?:rim |key |fill )?(?:light(?:ing)?|highlights?|reflections?|glow|softbox|shadows?|led|illumination|beam)\b",
         phrase,
     ):
         return "light"
@@ -266,6 +292,11 @@ def _role(t, m):
         before,
     ):
         return "surface"
+    if re.search(
+        r"\b(?:glows?|glowing|shines?|lit|lights up|emits?|glow of|illuminates?)(?: in| with| a| soft| warm| cool| bright){0,4} $",
+        before,
+    ):
+        return "light"
     # A paint or coating adjective can intervene before a more specific noun.
     for role, words in _PARTS.items():
         if re.search(r"\b(?:" + words + r")\b", phrase):
@@ -326,13 +357,17 @@ def _appearance(t):
     for finish, words in _FINISH.items():
         for m in re.finditer(r"\b(?:" + words + r")\b", t):
             role = _role(t, m)
-            if finish in {"wood", "stone"} and role == "body":
+            if (
+                finish in {"wood", "stone"}
+                and role == "body"
+                and re.search(r"\b(?:on|atop|over)(?: \w+){0,3} $", t[: m.start()])
+            ):
                 role = "surface"
             if finish == "gloss" and t[: m.start()].endswith(("non ", "anti ")):
                 continue
             finishes.setdefault(role, []).append(finish)
     if re.search(
-        r"\b(?:matching|same (?:color|colour|tone)|seamless|continuous|infinity|cyclorama|studio sweep|sweep(?!s| across| over))\b",
+        r"\b(?:matching (?:background|surface|floor|backdrop)|same (?:color|colour|tone) (?:background|surface|floor|backdrop)|seamless|continuous|infinity|cyclorama|studio sweep|sweep(?!s| across| over))\b",
         t,
     ):
         if "surface" in colors:
@@ -341,7 +376,39 @@ def _appearance(t):
             colors["surface"] = colors["back"]
         if "surface" not in finishes and "back" in finishes:
             finishes["surface"] = finishes["back"]
+    if "buds" in colors and "body" not in colors and not re.search(r"\b(?:charging )?case\b", t):
+        colors["body"] = colors["buds"]
     return colors, {role: sorted(set(values)) for role, values in finishes.items()}
+
+
+def _matching_parts(t):
+    """Bind coordinated attachments to the body material, including its shader."""
+    matches = set()
+    t = t.replace("-", " ")
+    for phrase in re.split(r"[.,;]|\b(?:against|on|atop|but|under|over)\b", t):
+        for m in re.finditer(
+            r"\b(?:matching|same (?:colou?r|finish|material)|tone on tone|body colou?red|colou?r matched|monochrome)\b",
+            phrase,
+        ):
+            tail = re.split(r"\b(?:with|in|featuring)\b", phrase[m.end() :])[0]
+            if m[0] == "monochrome":
+                matches.update(("handle", "spout", "base", "shade", "arm", "trim", "grille"))
+            if re.match(r" (?:as|to|the body|body)\b", tail) or not tail.strip():
+                tail = phrase[: m.start()].rsplit("with", 1)[-1]
+            for role, words in _PARTS.items():
+                if role not in {"body", "surface", "back", "light", "ink", "liquid"} and re.search(
+                    r"\b(?:" + words + r")\b", tail
+                ):
+                    matches.add(role)
+        for role in ("handle", "spout", "base", "shade", "arm", "trim", "grille", "headband"):
+            if re.search(
+                r"\b(?:"
+                + _PARTS[role]
+                + r") (?:that )?match(?:es|ing)? (?:the |its )?(?:body|shell|housing|case|finish)",
+                phrase,
+            ):
+                matches.add(role)
+    return sorted(matches)
 
 
 def _timing(t):
@@ -373,9 +440,9 @@ def _timing(t):
 def _windows(t):
     """Keep separately timed clauses independent when explicit cues are available."""
     cues = {
-        "joint": r"\b(?:lid|cap|stopper|cover|dropper|opens?|closes?|opening|closing|unscrew\w*|button|actuator|hinge|press\w*)\b",
+        "joint": r"\b(?:lid|cap|stopper|cover|dropper|opens?|closes?|opening|closing|unscrew\w*|button|actuator|lever|shutter|switch|hinge|press\w*|depress\w*)\b",
         "camera": r"\b(?:camera|orbit\w*|arc\w*|push\w*|dolly|pulls? back|zoom\w*)\b",
-        "spin": r"\b(?:rotat\w*|spin\w*|turntable|turns?)\b",
+        "spin": r"\b(?:rotat\w*|spin\w*|turntable|turns?(?! (?:on|off)))\b",
         "light": r"\b(?:light|highlight|sweep\w*|glint|reflection)\b",
         "focus": r"\b(?:focus|rack)\b",
     }
@@ -452,6 +519,344 @@ def _lighting(t):
     }
 
 
+# Key poses are JSON-safe [frame, normalized displacement] pairs. Geometry
+# supplies the pivot, direction and stroke. The same timing drives actual lights.
+def _track(interval, reverse=False, returning=False, hold=False, repeats=1):
+    a, b = interval
+    if returning:
+        phases = (
+            [(0, 0), (0.37, 1), (0.63, 1), (1, 0)]
+            if hold
+            else [(0, 0), (0.46, 1), (0.54, 1), (1, 0)]
+        )
+    else:
+        phases = [(0, 0), (1, 1)]
+    return [
+        [a + (b - a) * (i + t) / repeats, 1 - v if reverse else v]
+        for i in range(repeats)
+        for t, v in phases
+        if not i or t
+    ]
+
+
+def _samples(track, steps=8):
+    """Zero-velocity arrivals, with exact dwell and endpoint keys."""
+    for (a, x), (b, y) in itertools.pairwise(track):
+        for i in range(steps if x != y else 1):
+            u = i / steps
+            yield a + (b - a) * u, x + (y - x) * u * u * (3 - 2 * u)
+    if track:
+        yield tuple(track[-1])
+
+
+def _drive(mode, p):
+    """A threaded closure unwinds at low pitch, then extracts axially."""
+    if mode != "screw":
+        return p, p
+    rotation = min(1, p / 0.48)
+    lift = max(0, (p - 0.48) / 0.52)
+    return 0.11 * rotation + 0.89 * lift, rotation
+
+
+def _rotor_phase(u, ramp, coast):
+    """Integral of a linear speed ramp with optional run-up and coast."""
+    start = 0.34 if ramp else 0
+    stop = 0.31 if coast else 0
+    area = 1 - (start + stop) / 2
+    if u < start:
+        return 0.5 * u * u / start / area
+    if u > 1 - stop:
+        return 1 - 0.5 * (1 - u) ** 2 / stop / area
+    return (u - start / 2) / area
+
+
+def _sequence(t, interval, opening, closing):
+    """Preserve independently specified departure and return intervals."""
+    first = re.search(
+        r"\b(?:closes?|closing|shuts?|lowers?|retracts?|descends?)\b(?![- ](?:up|on))", t
+    )
+    second = re.search(r"\b(?:opens?|opening|rises?|lifts?|extends?|unscrew\w*)\b", t)
+    reverse = closing and (not opening or (first and second and first.start() < second.start()))
+    if opening and closing:
+        slots = []
+        for phrase in re.split(r"[;,]|\.(?!\d)|\bthen\b", t):
+            if re.search(
+                r"\b(?:open\w*|clos\w*|lift\w*|rise\w*|lower\w*|descend\w*|return\w*|shut\w*)\b",
+                phrase,
+            ):
+                slot = _timing(phrase)
+                if slot != [1, 96]:
+                    slots.append(slot)
+        if len(slots) == 2 and slots[0][1] < slots[1][0]:
+            return _track(slots[0], reverse) + _track(slots[1], not reverse)
+    return _track(interval, reverse, opening and closing, hold=True)
+
+
+def _articulation(t, kind, flags, interval):
+    """Geometry families share a normalized drive and a constrained hinge range."""
+    mode = {
+        "earbuds": "hinge",
+        "laptop": "hinge",
+        "tube": "hinge",
+        "can": "hinge",
+        "lipstick": "extend",
+    }.get(kind, "lift")
+    if kind in {"kettle", "box", "jar", "flask"} and re.search(
+        r"\b(?:hinge\w*|flip\w*|swing\w*)\b", t
+    ):
+        mode = "hinge"
+    if kind in {"bottle", "jar", "flask", "serum", "pen"} and re.search(
+        r"\b(?:unscrew\w*|screws? (?:on|off)|twist\w*|rotating cap|cap rotates)\b", t
+    ):
+        mode = "screw"
+    if kind == "box" and re.search(
+        r"\b(?:slid\w*|slip\w*) (?:the )?(?:lid|cover|left|right|off|back|aside|away|to)\b", t
+    ):
+        mode = "slide"
+    nominal, maximum = {
+        "laptop": (106, 142),
+        "earbuds": (105, 120),
+        "can": (71, 85),
+        "tube": (105, 135),
+    }.get(kind, (103, 120))
+    angle = re.search(
+        r"\b(?:open\w*|flip\w*|swing\w*|hinge\w*|lid|screen)\b(?: (?:to|at|about|by|through|an|angle|of|roughly|back|up|opens?)){0,5} (\d{1,3}(?:\.\d+)?)\s*[- ]?(?:°|deg)",
+        t,
+    )
+    requested = float(angle[1]) if angle else nominal
+    if not angle and re.search(
+        r"\b(?:ajar|partway|half[- ]open|partially open|opens? halfway)\b", t
+    ):
+        requested = nominal * 0.5
+    driven = flags["open"] or flags["close"]
+    poses = (
+        _sequence(t, interval, flags["open"], flags["close"]) if driven and kind in _CLOSE else []
+    )
+    static_open = kind in {"laptop", "earbuds"} and not re.search(
+        r"\b(?:closed|shut|sealed|folded)\b", t
+    )
+    if kind in _CLOSE and re.search(
+        r"\b(?:already open|held open|stays open|remains open|ajar|(?:an|fully|partially|half|wide)[ -]open (?:lid|box|jar|cover|can|cap|case|laptop))\b",
+        t,
+    ):
+        static_open = True
+    return {
+        "mode": mode,
+        "angle": min(maximum, requested),
+        "limited": mode == "hinge" and requested > maximum,
+        "poses": poses,
+        "rest": int(static_open),
+        "direction": -1 if re.search(r"\b(?:to the left|slides? left|leftward)\b", t) else 1,
+    }
+
+
+def _power(t, kind, sensor, interval):
+    """Local illumination is distinct from studio lighting and camera motion."""
+    positive = r"(?:turns?|switch\w*|power\w*|com\w*|fad\w*) (?:slowly |gradually )?on|lights? up|illuminates?|brightens?|fades? in|ramps? up|glows? brighter|warms? up|from (?:dark|off|unlit) to"
+    negative = r"(?:turns?|switch\w*|power\w*|go\w*|fad\w*) (?:slowly |gradually )?off|dims?(?: down)?|fades? (?:out|to black)|goes dark"
+    pulse = r"(?:puls(?:e[sd]?|ing)|breath(?:es|ing)|blinks?)"
+    changes = []
+    for clause in re.split(r"[;,]|\.(?!\d)|\bthen\b", t):
+        if re.search(
+            r"\b(?:studio light|key light|background light|rim light|softbox|spotlight|fill light|backdrop) (?:slowly |gradually )?(?:turns?|switch\w*|fad\w*|brighten\w*|dim\w*|puls\w*)\b",
+            clause,
+        ):
+            continue
+        if re.search(
+            r"\b(?:does not|never|do not|no|without) (?:turn|switch|fade|puls|blink)", clause
+        ):
+            continue
+        # Imperative forms, e.g. "switch the lamp on".
+        clause = re.sub(
+            r"\b(turn|switch|power) (?:the )?(?:lamp|bulb|flashlight|light|torch) (on|off)\b",
+            r"\1 \2",
+            clause,
+        )
+        for m in re.finditer(
+            r"\b(?:(?P<on>"
+            + positive
+            + r")|(?P<off>"
+            + negative
+            + r")|(?P<pulse>"
+            + pulse
+            + r"))\b",
+            clause,
+        ):
+            if m[0] in {"switched off", "turned off", "switched on", "turned on"} and not re.search(
+                r"\b(?:frame|then|gets|is being)\b", clause
+            ):
+                continue
+            if m[0] == "illuminates" and re.match(r" (?:the|a) ", clause[m.end() :]):
+                continue
+            changes.append((m.lastgroup, _timing(clause)))
+    if not changes or sensor or kind not in {"lamp", "flashlight"}:
+        return []
+    op, slot = changes[0]
+    reverse = op == "off"
+    if slot == [1, 96]:
+        slot = interval
+    pulse = op == "pulse"
+    other = next((x for x in changes[1:] if x[0] != op), None)
+    if other and other[1][0] > slot[1]:
+        return _track(slot, reverse) + _track(other[1], not reverse)
+    if other:
+        slot = [slot[0], max(slot[1], other[1][1])]
+    return _track(
+        slot,
+        reverse,
+        pulse or bool(other),
+        hold=not pulse,
+        repeats=2 if pulse and "once" not in t else 1,
+    )
+
+
+# Azimuth of a camera looking through the product toward the named landmark,
+# and the travel from there to a profile (projection) or face-on view (print).
+_OCCLUSION_VIEWS = {
+    "handle": ({"mug", "kettle", "flask"}, -90, 90),
+    "spout": ({"kettle"}, 90, 90),
+    "lever": ({"toaster"}, 90, 115),
+    "crown": ({"watch"}, -90, 90),
+    "label": ({"mug", "flask", "can", "jar", "bottle", "box"}, 180, 180),
+    "camera bump": ({"phone"}, 0, 180),
+    "camera module": ({"phone"}, 0, 180),
+}
+
+
+def _occlusion(t, kind):
+    """Bind a visibility change independently of detail framing and lighting."""
+    t = t.replace("-", " ")
+    turning = re.search(
+        r"\b(?:rotat|turn|spin|orbit|arc|revol)\w*\b",
+        re.sub(
+            r"\b(?:no|do not|without|avoid|never) (?:any |product |camera )*(?:rotat|turn|spin|orbit)\w*\b",
+            "",
+            t,
+        ),
+    )
+    features = "|".join(_OCCLUSION_VIEWS) + "|grip"
+    hidden = (
+        r"(?:hidden|occluded|concealed|obscured|invisible|not visible|out of (?:sight|view)|behind)"
+    )
+    shown = r"(?:visible|revealed|exposed|in (?:full )?(?:view|sight))"
+    for mark in re.finditer(rf"\b({features})\b", t):
+        feature = "handle" if mark[1] == "grip" else mark[1]
+        if kind not in _OCCLUSION_VIEWS[feature][0]:
+            continue
+        boundary = rf"[.;]|\b(?:{features}|lighting|light|highlight|shadow|reflection)\b"
+        before = re.split(boundary, t[: mark.start()])[-1]
+        after = re.split(boundary, t[mark.end() :])[0]
+        if (
+            re.search(r"\b(?:never|do not|don't|avoid|without|no|keep) (?:\w+ ){0,4}$", before)
+            or re.match(r" (?:never|does not|doesn't|must not|stays|remains)\b", after)
+            or re.search(
+                r"\b(?:stays?|remains?) (?:fully |completely )?(?:hidden|visible)\b", after
+            )
+        ):
+            continue
+        # Changes of state take precedence over adjectives describing the start.
+        end_cue = r"\b(?:becomes?|ends?(?: up)?|gets?|to|finally|now|then|until) (?:it |it's |is |fully |completely |clearly )*"
+        hide = (
+            re.search(r"\b(?:hides?|hiding|conceals?|obscures?)(?: \w+){0,4} $", before)
+            or re.search(
+                r"\b(?:disappear(?:s|ed|ing)?|vanish(?:es|ed|ing)?|no longer visible|hid(?:e|es|ing) it)\b",
+                after,
+            )
+            or re.search(
+                r"\b(?:goes|slips?|moves?|turns?|rotates?|swings?|slides?) (?:back )?(?:out of (?:sight|view)|behind)\b",
+                after,
+            )
+            or re.search(end_cue + hidden + r"\b", after)
+        )
+        reveal = (
+            re.search(
+                r"\b(?:reveal(?:s|ing)?|exposes?|uncover(?:s|ing)?|until (?:you |we )?can see) (?!(?:the )?(?:whole|entire|full) )(?:\w+ ){0,4}$",
+                before,
+            )
+            or re.search(
+                r"\b(?:appear(?:s|ing)?|emerg(?:es?|ing)|into (?:full )?(?:view|sight)|is revealed|comes? around|shows? (?:up|on))\b",
+                after,
+            )
+            or re.search(end_cue + shown + r"\b", after)
+        )
+        if hide and re.search(r"\binitially (?:hides?|conceals?)\b", before):
+            hide = False
+            reveal = bool(turning)
+        state = re.search(rf"\b{hidden} (?:\w+ ){{0,2}}$", before) or re.match(
+            rf" (?:is |starts? |initially |at first |fully |completely )*{hidden}\b", after
+        )
+        if not (hide or reveal) and turning:
+            ending = re.search(r"\b(?:until|ends? with|finish\w* with)\b", before)
+            if state:
+                hide, reveal = bool(ending), not ending
+            elif ending and re.match(rf" (?:is |fully |clearly )*{shown}\b", after):
+                reveal = True
+        if not (hide or reveal):
+            continue
+        # A pullback or an opening mechanism may reveal detail without a turn.
+        if not (turning or state) and re.search(
+            r"\b(?:pull|doll|zoom|push|lift|open|close up)\w*\b", t
+        ):
+            continue
+        # A side may be given in an adjacent sentence about the same part.
+        # Stop at a different part or a lighting instruction.
+        side_pattern = r"\b(?:on|at|from|to|around|towards?) (?:the |its )?(?:screen |camera |viewer'?s )?(left|right)\b|\bscreen (left|right)\b"
+        stop = rf"\b(?:(?!{mark[1]}\b)(?:{features})|lit|lighting|light|highlight|shadow|reflection|illuminated|key|fill)\b"
+        side_text = re.split(stop, t[mark.end() :])[0]
+        side = re.search(side_pattern, side_text)
+        if hide and not side:
+            earlier = re.split(stop, t[: mark.start()])[-1]
+            side = re.search(rf"\b{mark[1]}\b.{{0,28}}?(?:{side_pattern})", earlier)
+        return {
+            "feature": feature,
+            "start": "visible" if hide else "hidden",
+            "end": "hidden" if hide else "visible",
+            "side": (side[1] or side[2]) if side else None,
+        }
+    return None
+
+
+def _orient_occlusion(shot, motion, constraint, directed):
+    """Solve relative yaw = camera azimuth minus product rotation."""
+    _, hidden, _ = _OCCLUSION_VIEWS[constraint["feature"]]
+    travel = motion["orbit"] - motion["spin"]
+    opening = constraint["start"] == "hidden"
+    side = constraint["side"]
+    lateral = math.sin(math.radians(travel if opening else -travel))
+    if side and abs(lateral) > 1e-6 and (lateral > 0) != (side == "right"):
+        if directed:
+            return False
+        motion["orbit"] *= -1
+        motion["spin"] *= -1
+        travel *= -1
+    if abs(travel) % 360 == 0 or shot["top"] or shot["flat"] or shot["elevation"] == 90:
+        return False
+    # Leave the far pose slightly off the central meridian to avoid grazing
+    # paired mesh seams. For shorter arcs start closer to the silhouette.
+    delta = math.remainder(travel if opening else -travel, 360)
+    # The lever and crown are almost flush with the body. They need more
+    # travel to clear its silhouette than an extended handle or outlet.
+    # Each pair bounds the desired exposed angle and off-axis hidden angle.
+    clearance = {
+        "handle": (60, 25),
+        "spout": (48, 18),
+        "lever": (110, 65),
+        "crown": (90, 45),
+    }
+    feature = constraint["feature"]
+    if feature in clearance:
+        exposed, limit = clearance[feature]
+        minimum = 2 if feature == "handle" else 0
+        offset = min(limit, max(minimum, exposed - abs(delta)))
+        if side and abs(delta) == 180:
+            hidden += limit if side == "left" else -limit
+        else:
+            hidden += math.copysign(offset, delta)
+    shot["yaw"] = hidden if opening else hidden - travel
+    shot["occlusion"] = constraint
+    return True
+
+
 def _shot(t, kind):
     """Separate camera position, product pose and local detail framing."""
     t = t.replace("-", " ")
@@ -460,13 +865,20 @@ def _shot(t, kind):
         return bool(re.search(p, t))
 
     top = has(
-        r"\b(?:overhead (?:view|shot|camera)|top down|bird.s eye|(?:view(?:ed)?|shot|filmed|seen|looking|camera) from above|camera (?:directly )?above|flat lay|directly overhead)\b"
+        r"\b(?:overhead (?:view|shot|camera)|top down|bird.s eye|(?:view(?:ed)?|shot|filmed|seen|looking|camera) from (?:directly )?above|camera (?:directly )?above|flat lay|directly overhead|top view)\b"
     )
     straight = has(
         r"\b(?:front (?:on|view|facing|elevation)|straight (?:on|ahead)|head on|face on|dead cent(?:er|re)|squarely|from the front|faces? (?:the )?camera|frontally)\b"
     )
     angled = has(r"\b(?:three quarters?|3/4|¾)\b")
-    profile = has(r"\b(?:side (?:view|profile|on)|in profile|from the side)\b")
+    profile = has(
+        r"\b(?:side (?:view|profile|on|elevation|shot|angle)|(?:left|right) profile|in profile|profile (?:view|shot)|from (?:the )?(?:(?:left|right) )?side|(?:camera|view(?:ed)?|shot|seen) (?:placed |positioned )?(?:on|at|from) (?:the )?(?:left|right))\b"
+    )
+    elevation = re.search(
+        r"\b(\d{1,2}(?:\.\d+)?)\s*(?:°|deg(?:ree)?s?)\s*(?:above|down(?:ward)?|elevation|high angle|looking down|from above)|\b(?:elevation|elevated|looking down|downward angle|above horizontal) (?:of |by |at )?(\d{1,2}(?:\.\d+)?)\s*(?:°|deg)",
+        t,
+    )
+    tilt = min(90, float(elevation[1] or elevation[2])) if elevation else None
     turn_to = has(
         r"\b(?:to|into|end(?:ing)? (?:on|in|at)) (?:a |the |its )?(?:three quarters?|3/4|¾|side (?:view|profile)|profile|rear|back view)"
     )
@@ -478,11 +890,25 @@ def _shot(t, kind):
         yaw = 0
     elif angled or profile:
         yaw = (90 if profile else 42) * (
-            -1 if has(r"left (?:side|three|3/4)|from (?:the )?left") else 1
+            -1
+            if has(
+                r"left (?:side|profile|three|3/4)|(?:view(?:ed)?|camera|shot|seen) (?:on|at|from) (?:the )?left"
+            )
+            else 1
         )
     elif has(r"\b(?:rear view|back view|from behind|rear facing)\b"):
         yaw = 180
-    if kind in {"mug", "kettle", "pump", "watch", "lamp"} and reverse:
+    # For a vessel whose handle and outlet span the X axis, a generic
+    # profile should show both silhouettes. Named viewpoints retain their yaw.
+    if (
+        profile
+        and kind in {"mug", "kettle", "pump", "flask", "lamp"}
+        and not has(
+            r"(?:left|right) (?:profile|side)|(?:camera|shot|view) from (?:the )?(?:left|right)"
+        )
+    ):
+        yaw = 0
+    if kind in {"mug", "kettle", "lamp", "flask"} and reverse and (not profile or yaw == 0):
         yaw = 180 - (yaw or 0)
     tight = has(
         r"\b(?:macro|tight(?:ly)?|extreme close|detail (?:of|shot)|close (?:up|on)|fills? (?:the )?frame|closeup)\b"
@@ -492,22 +918,37 @@ def _shot(t, kind):
     )
     feature = None
     match = re.search(
-        r"(?:tight(?:ly)?|macro|detail|close ?up|close on|push\w* (?:in )?(?:to|towards?|on)|zoom\w* (?:in )?(?:on|to)|focus on)\b[^.;,]{0,34}?\b(grille?|blades?|rotor|hub|cap|lid|sprayer|nozzle|stopper|top|label|face|dial|lens(?! shift)|spout|handle|rim|base|shade|crown|button)\b",
+        r"(?:tight(?:ly)?|macro|detail|close ?up|close on|push\w* (?:in )?(?:to|towards?|on)|zoom\w* (?:in )?(?:on|to)|focus (?:on|to)|start\w* (?:on|at)|begin\w* (?:on|at)|end\w* on)\b[^.;,]{0,42}?\b(grille?|blades?|rotor|hub|cap|lid|sprayer|nozzle|stopper|pull tab|tab|top|label|face|dial|lens(?! shift)|spout|handle|rim|base|shade|crown|button|switch|earbuds?|earphones?|hinge|keyboard|trackpad|screen|display|keys|wheel|dropper|pipette|pump head|actuator|bulb|flame|wick|lever|knob|tip|bezel|strap|hands|camera bump|camera module|shutter|logo|lettering|nib|indicator|outlet)\b",
         t,
     )
     if match and not re.search(r"\b(?:with|against|and|under|behind|wearing)\b", match[0]):
         feature = match[1]
+    if feature == "top" and re.search(r"\btop (?:down|view|of the frame)\b", t):
+        feature = None
+    high = has(
+        r"\b(?:high angle|looking down|from (?:slightly |just |obliquely )?above|(?:slightly |gently )?elevated|raised (?:camera|view)|(?:camera|viewpoint) (?:is )?(?:high|higher)|downward angle|above eye level)\b"
+    )
+    if has(r"\b(?:above and (?:to )?(?:the )?|high (?:on )?(?:the )?)(?:left|right)\b"):
+        high = True
+        yaw = -40 if has(r"(?:above and (?:to )?(?:the )?|high (?:on )?(?:the )?)left\b") else 40
+    if tilt is None and has(r"\b(?:slightly|just) above (?:the |its )?(?:rim|lip)\b"):
+        tilt = 12
+    if tilt is None and high and has(r"(?:slightly|gently|just) (?:above|elevated|high)"):
+        tilt = 19
     return {
         "yaw": yaw,
-        "top": top,
+        "top": top and tilt is None,
         "turn_to": turn_to,
         "full": full,
         "tight": tight,
         "feature": feature,
         "reverse": reverse,
         "level": straight
+        or profile
         or has(r"\b(?:eye level|level camera|straight back|straight in|horizontal view)\b"),
-        "high": has(r"\b(?:high angle|looking down|from slightly above|view from above)\b"),
+        "high": high or tilt is not None,
+        "elevation": tilt,
+        "profile": profile,
         "low": has(r"\b(?:low angle|from below|looking up)\b"),
         "wide": has(
             r"\b(?:wide shot|wide view|generous space|negative space|plenty of room|wide framing)\b"
@@ -549,7 +990,7 @@ def plan(text: str):
         return bool(re.search(p, t))
 
     context = has(
-        r"\b(product|hero|packshot|commercial|advert|ad|promo|showcase|studio|turntable|tabletop|macro|plinth|pedestal|close[- ]?up|still life|beauty shot|pack shot|catalog|reveal|shot of|orbits?|spins?|rotates?|locked camera|camera push|lid opens|light sweep|on a table|lens[ -]shift|shift the lens|wristwatch|dial|strap|front view|flat lay|photograph|still|sweep|backdrop|surface|background|floor|highlight|turns?|frame|shot|camera|pan|push in|pushes in|pull back|lighting)\b"
+        r"\b(top[ -]down|side (?:profile|view)|overhead (?:view|shot)|elevated view|product|hero|packshot|commercial|advert|ad|promo|showcase|studio|turntable|tabletop|macro|plinth|pedestal|close[- ]?up|still life|beauty shot|pack shot|catalog|reveal|shot of|orbits?|spins?|rotates?|locked camera|camera push|lid opens|light sweep|on a table|lens[ -]shift|shift the lens|wristwatch|dial|strap|front view|flat lay|photograph|still|sweep|backdrop|surface|background|floor|highlight|turns?|frame|shot|camera|pan|push in|pushes in|pull back|lighting)\b"
     )
     if has(
         r"\b(person|man|woman|girl|boy|dog|cat|dancer|robot|astronaut|child|crowd|character|someone)\b"
@@ -581,7 +1022,7 @@ def plan(text: str):
             "speaker": "speaker",
             "mouse": "mouse",
             "can": "(?:a|the|sleek|cold|chilled) can(?= (?:on|with|sits|spins|rotates|against)|$|[,.])",
-            "bottle": "flask",
+            "flask": "flask",
             "gamepad": "controller",
         }.items():
             if has(r"\b(?:" + p + r")\b") and (context or t == k):
@@ -627,8 +1068,10 @@ def plan(text: str):
         kind = "pump"
     if kind == "mug" and has(r"travel|insulated|thermal"):
         kind = "flask"
+    constraint = _occlusion(t, kind)
     if (
-        kind in {"box", "bottle", "watch", "candle", "jar", "mug"}
+        not constraint
+        and kind in {"box", "bottle", "watch", "candle", "jar", "mug"}
         and not context
         and len(t.split()) > 14
         and not has(
@@ -636,9 +1079,12 @@ def plan(text: str):
         )
     ):
         return None
+    if kind == "bottle" and has(r"\b(?:dropper|pipette)\b"):
+        kind = "serum"
     if t in {"bottle", "jar", "watch", "box", "can", "mug"}:
         score = 50
     color, finishes = _appearance(t)
+    matches = _matching_parts(t)
     body_finish = finishes.get("body", [])
     surface_finish = finishes.get("surface", [])
     shot = _shot(t, kind)
@@ -662,9 +1108,23 @@ def plan(text: str):
             else "slate"
         ),
     )
+    seamless = has(
+        r"\b(?:seamless|infinity|cyclorama|edge[- ]?less|unbroken|continuous (?:backdrop|surface|sweep)|(?:solid|plain|uniform|flat) (?:\w+ ){0,2}(?:background|backdrop|studio)|no (?:visible )?(?:horizon|seam|edges?|floor line))\b"
+    )
+    if (
+        "surface" in color
+        and "back" not in color
+        and not {"wood", "stone"}.intersection(surface_finish)
+    ):
+        back = color["surface"]
     if back == "warm ivory":
         back = "ivory"
-    if kind in {"vase", "lamp", "fan"} and not low and "back" not in color:
+    if (
+        kind in {"vase", "lamp", "fan"}
+        and not low
+        and "back" not in color
+        and "surface" not in color
+    ):
         back = "ivory" if not _bright(body) else "warm gray"
     glass = (
         kind in _GLASS
@@ -691,6 +1151,7 @@ def plan(text: str):
         stone="stone" in surface_finish,
         mirror="gloss" in surface_finish and "matte" not in surface_finish,
         sensor=sensor,
+        seamless=seamless,
     )
     for key, pattern in {
         "plinth": r"\b(?:pedestal|plinth|podium|dais|platform|on (?:a |the )?(?:rotating |round )?(?:disc|turntable)|display stand|slab)\b",
@@ -712,6 +1173,29 @@ def plan(text: str):
         "sweep": r"\b(?:light|highlight|reflection|glint|shine|specular|glow|softbox|strip|band of light)s? (?:that |which |slowly |gradually |gently |smoothly |to |should |will |must |is |softly ){0,4}(?:sweep\w*|mov(?:es?|ing)|slid(?:es?|ing)|travel\w*|pass\w*|rak\w*|track\w*|scan\w*|glid\w*)\b|\b(?:moving|sweep\w*|sliding|passing|travel+ing|move|glid\w*) (?:\w+ ){0,4}(?:light|highlight|reflection|glint|softbox)\b",
     }.items():
         flags[key] = has(pattern)
+    if kind == "bottle" and has(
+        r"\bcork(?: stopper)? (?:slowly |gently )?(?:lifts?|pops?|rises?|pulls? out)\b"
+    ):
+        flags["open"] = True
+    if kind in _CLOSE:
+        if (
+            has(
+                r"\b(?:opens|unfolds?|flips? up|swings? (?:back|up|out)|raises?|rises?|opening|lifting)\b"
+            )
+            and has(
+                r"\b(?:lid|laptop|screen|top|case|tab|cap|hinge|stopper|dropper|box|cover|jar|bottle|can)\b"
+            )
+            and not has(r"\b(?:camera|viewpoint|crane) (?:slowly )?(?:rises?|raises?)\b")
+        ):
+            flags["open"] = True
+        if has(
+            r"\b(?:folds? shut|swings? shut|shuts?|descends?|lowers?|folds? down|returns? (?:to )?(?:closed|shut|into place|to the bottle))\b"
+        ) and not has(r"\b(?:camera|viewpoint|crane) (?:slowly )?(?:descends?|lowers?)\b"):
+            flags["close"] = True
+    if has(
+        r"\b(?:button|switch|actuator|lever|pump(?: head)?|shutter) (?:is |gets |slowly |gently |smoothly )*(?:push(?:es|ed)? down|pushed|press\w*|depress\w*|moves? down|goes down|sinks?|travels? down|lowers?|slides? down)\b"
+    ):
+        flags["press"] = True
     flags["plain"] |= not (name or flags["label"])
     flags["top"], flags["low"] = shot["top"], shot["low"]
     flags["label"] &= not flags["plain"]
@@ -723,9 +1207,16 @@ def plan(text: str):
             flags["float"] = False
     if has(r"\b(?:lock|keep|leave) (?:the |its )?(?:lid|cap) (?:on|shut|closed)\b"):
         flags["open"] = False
-    if kind == "lipstick" and has("twist|wind up"):
+    if kind == "lipstick" and has("twist|wind up|rise") and not flags["close"]:
         flags["open"] = True
-    if has(r"no (?:pedestal|plinth|turntable)|without (?:a )?(?:plinth|pedestal)"):
+    if has(
+        r"\b(?:no|without|avoid|hide) (?:a |any |visible |the )*(?:pedestal|plinth|turntable|platform|display stand|base edge|receiver|riser)\b"
+    ) or (
+        seamless
+        and not has(
+            r"\b(?:on|atop|with|over|above) (?:\w+ ){0,5}(?:pedestal|plinth|podium|platform|turntable|slab|display stand)\b"
+        )
+    ):
         flags["plinth"] = False
     if has(
         r"no (?:label|branding|logo|text|writing)|without (?:a )?(?:label|branding|logo|text|writing)"
@@ -749,27 +1240,119 @@ def plan(text: str):
         flags["sweep"] = False
     if has(r"\b(?:no|without) (?:any |a )?(?:droplets|condensation|water beads)\b"):
         flags["wet"] = False
+    if flags["open"] and has(
+        r"\b(?:then |and )?(?:returns?|settles? back|comes? back|drops? back|lowers? back|reseats?|goes back|slides? back) (?:down|on|onto|to|into|in place)\b"
+    ):
+        flags["close"] = True
+    if (
+        kind in _CLOSE
+        and has(r"\b(?:open|lift|raise|unfold) (?:the |its )?(?:laptop|screen|tab|cover)\b")
+        and not has(r"\b(?:an|the|already) open (?:laptop|screen)\b")
+    ):
+        flags["open"] = True
+    if kind in _CLOSE and has(r"\b(?:close|fold) (?:the |its )?(?:laptop|screen|tab|cover)\b"):
+        flags["close"] = True
+    if has(
+        r"\b(?:(?:already|held|stays?|remains?|keep (?:it|the lid)) (?:wide |fully )?open|no opening|(?:do not|does not|never) open)\b"
+    ):
+        flags["open"] = False
+    if (
+        kind in _CLOSE
+        and has(
+            r"\b(?:an|already|shown|sitting|held|stands?|sits?|partially|half|wide|fully)[ -]open (?:laptop|lid|case|box|bottle|jar|cover|can|cap)\b"
+        )
+        and not has(r"\b(?:opens|opening|lifts|swings)\b")
+    ):
+        flags["open"] = False
+    if has(
+        r"\b(?:no|without|never|does not|do not) (?:any |a )?(?:button |switch )?(?:press\w*|depress\w*|click\w*)\b"
+    ):
+        flags["press"] = False
     if sensor:
         for key in ("open", "close", "press", "rack", "float", "sweep", "dof"):
             flags[key] = False
+    windows = _windows(t)
+    interval = _timing(t)
+    default = [1, 96] if len(windows) > 1 else interval
+    joint = windows.get("joint", default)
+    articulation = _articulation(t, kind, flags, joint)
+    power = _power(t, kind, sensor, default)
+    if power:
+        req.append("changing illumination")
+        windows["power"] = [power[0][0], power[-1][0]]
+    if articulation["limited"]:
+        missing.append("hinge angle outside travel")
+    if kind in {"lamp", "flashlight"}:
+        flags["lit"] = not has(
+            r"\b(?:switched off|unlit|turned off|lamp off|light off|off at first|not lit|powered off)\b"
+        ) and (
+            kind == "lamp"
+            or has(r"\b(?:lit|switched on|powered on|light on|glowing|illuminated|shining)\b")
+        )
+        if power:
+            flags["lit"] = bool(power[0][1])
+        elif not sensor and has(
+            r"\b(?:lamp|bulb|flashlight) (?:slowly |gradually )?(?:pulses?|changes? brightness|(?:turns?|switches?|fades?) (?:on|off))\b"
+        ):
+            missing.append("changing illumination")
     action = (flags["open"] or flags["close"]) and kind in _CLOSE
+    if kind in {"bottle", "flask", "jar"} and has(
+        r"\b(?:capless|lidless|(?:no|without) (?:a )?(?:cap|lid))\b"
+    ):
+        action = False
     if kind == "candle" and (flags["lit"] or not has("cap|lid")):
         action = False
     if kind == "perfume" and flags["press"]:
         action = False
-    if kind == "perfume" and has(r"uncapped|without (?:a )?cap|no cap|exposed"):
+    if (
+        kind == "perfume"
+        and has(r"uncapped|without (?:a )?cap|no cap|exposed")
+        and not has(r"cap (?:slowly )?(?:lifts?|rises?|comes off)")
+    ):
         action = False
     if action:
         req.append("moving closure" if kind != "lipstick" else "lipstick mechanism")
-    elif flags["press"] and kind in {"pump", "perfume", "gamepad", "toaster"}:
-        req.append("button travel")
     elif (flags["open"] or flags["close"]) and has("cap|lid|hinge"):
         missing.append("opening mechanism")
+    if not action:
+        articulation["poses"] = []
+    elif flags["open"] and flags["close"]:
+        windows["joint"] = [articulation["poses"][0][0], articulation["poses"][-1][0]]
+    if flags["press"] and kind in {
+        "pump",
+        "perfume",
+        "gamepad",
+        "toaster",
+        "lamp",
+        "flashlight",
+        "toothbrush",
+        "razor",
+        "camera",
+    }:
+        req.append("button travel")
+        held = has(
+            r"\b(?:stays? down|held down|holds? (?:it )?down|remains? (?:depressed|down)|without releas\w*)\b"
+        )
+        count = 2 if has(r"\b(?:twice|two presses|double[- ]click)\b") and not held else 1
+        articulation["actuator"] = _track(
+            joint, returning=not held, hold=has(r"\b(?:hold|pause|dwell)\w*\b"), repeats=count
+        )
     # Isolate local motion and negated instructions before inferring subject turns.
     motion_text = re.sub(
         r"\b(?:no|without|avoid|never|do not|does not|don't|not|zero) (?:any |a |the |camera |product |object |further )*(?:rotat\w*|spin\w*|turn\w*|parallax|orbit\w*|zoom\w*|push\w*|dolly\w*|pan\w*)\b",
         "",
         t,
+    )
+
+    motion_text = re.sub(
+        r"\bturn(?:s|ing)? (?:the )?(?:(?:lamp|light|flashlight|bulb|torch) )?(?:slowly |gradually )?(?:on|off)\b",
+        "",
+        motion_text,
+    )
+    motion_text = re.sub(
+        r"\b(?:cap|lid|button|switch|lever|actuator|pump head|dropper) (?:slowly |gently )?(?:pulls? (?:back|away)|pushes? in|slides? (?:away|back)|turns?|rotates?|spins?)\b",
+        "",
+        motion_text,
     )
 
     def moves(p):
@@ -784,6 +1367,13 @@ def plan(text: str):
             r"(?:blades?|rotor) (?:are |stay |remain |held |perfectly |completely )*(?:still|stationary|fixed|motionless|stopped)|(?:stationary|still|motionless) (?:fan )?blades?"
         )
     )
+    if flags["rotor"]:
+        flags["ramp"] = has(
+            r"\b(?:spins? up|accelerat\w*|speeds? up|starts?|from rest|gains? speed|ramps? up)\b"
+        )
+        flags["coast"] = has(
+            r"\b(?:coasts?|slows? down|stops?|decelerat\w*|winds? down|spins? down)\b"
+        )
     flags["tick"] = (
         kind == "watch"
         and not sensor
@@ -821,9 +1411,14 @@ def plan(text: str):
         spin = True
     if kind == "fan" and rotor and "turntable" not in t and not has(r"(?:whole|entire) fan"):
         spin = False
-    if has(
+    fixed_product = has(
         r"\b(?:stationary|motionless|fixed|static) (?:product|object|hero|turntable)|(?:product|object|bottle|can|hero|kettle|fan|watch|lamp|mug) (?:is |remains |stays |perfectly )*(?:static|still|fixed|stationary|motionless)|(?:no|without|zero) (?:any |product |object )?(?:spin|rotation)|(?:does not|doesn't|do not) (?:spin|rotate|turn)"
+    )
+    if constraint and has(
+        r"\b(?:stationary|motionless|fixed|static) (?!(?:camera|viewpoint|view|shot)\b)(?:\w+ ){0,2}(?:mug|cup|kettle|flask|watch|can|phone|bottle)\b"
     ):
+        fixed_product = True
+    if fixed_product:
         spin = False
     lock = sensor or has(
         r"\b(?:locked(?:[ -]off)?|(?:static|fixed|stationary|steady|still|motionless) (?:camera|viewpoint|view|shot|framing|image|photo)|(?:camera|viewpoint|framing|view) (?:is |stays |remains |perfectly |completely )*(?:fixed|static|still|stationary|steady|motionless)|no camera (?:move\w*|motion|travel)|tripod|still (?:life|product|photograph|render|of)|(?:studio|product|catalog|packshot) still|no motion|no movement|hold (?:the |a |an )?(?:steady|fixed|camera|viewpoint|view|framing))\b"
@@ -832,10 +1427,29 @@ def plan(text: str):
         r"\b(?:static|motionless|still) (?:image|photo|frame|render|life)\b|\b(?:studio )?still of\b"
     ) and not (push or pull or orbit):
         lock = True
+    fixed_view = (
+        shot["yaw"] is not None
+        or shot["top"]
+        or shot["high"]
+        or shot["low"]
+        or shot["level"]
+        or shot["flat"]
+    )
+    if has(
+        r"\b(?:stationary (?:side |front |elevated |wide )?(?:view|camera|shot)|camera (?:does not|doesn't|never) move|camera stays put|keep (?:the )?camera (?:still|stationary|fixed)|fixed viewpoint|(?:from|in) (?:a )?fixed position)\b"
+    ) or (fixed_view and not (orbit or push or pull)):
+        lock = True
     if lock:
         orbit = push = pull = False
     if sensor:
         spin = False
+    if constraint and not (spin or orbit or sensor):
+        if not fixed_product and not has(
+            r"\b(?:no motion|no movement|still life|still image|static image|still photo)\b"
+        ):
+            spin = True
+        elif fixed_product and not lock:
+            orbit = True
     if not any(
         (
             orbit,
@@ -845,6 +1459,7 @@ def plan(text: str):
             lock,
             rotor,
             flags["tick"],
+            power,
             flags["rack"],
             flags["sweep"],
             action,
@@ -877,6 +1492,8 @@ def plan(text: str):
             ),
             motion_text,
         )
+        if constraint:
+            part = re.sub(r"\d+(?:\.\d+)?\s*(?:°|degrees?)\s*(?:above|down|elevation)", "", part)
         deg = re.search(r"(?<!\d)(\d{1,3}(?:\.\d+)?)\s*[- ]?(?:°|deg)", part)
         angle = float(deg[1]) if deg else None
         if angle is None:
@@ -902,16 +1519,43 @@ def plan(text: str):
                 part,
             )
         )
-        return sign * (-1 if reverse else 1) * (angle or default)
+        return sign * (-1 if reverse else 1) * (angle if angle is not None else default)
 
+    sweep = _OCCLUSION_VIEWS[constraint["feature"]][2] if constraint else None
+    if sweep and orbit and spin:
+        sweep /= 2
     motion = {
-        "orbit": degrees("camera", 31, 1) if orbit else 0,
-        "spin": degrees("product", 360 if has("turntable|spin|revolution") else 90, -1)
+        "orbit": degrees("camera", sweep or 31, 1) if orbit else 0,
+        "spin": degrees("product", sweep or (360 if has("turntable|spin|revolution") else 90), -1)
         if spin
         else 0,
         "push": -1 if pull else int(push),
         "lock": lock,
     }
+    if constraint:
+        feature = constraint["feature"]
+        req.append(f"{feature} {constraint['start']} to {constraint['end']}")
+        directed = moves(
+            r"clockwise|(?:right|left)[ -]to[ -](?:left|right)|(?:orbit|turn|rotate|spin|arc)s? (?:to )?(?:the )?(?:left|right)\b"
+        )
+        cap_loop = (
+            kind == "flask"
+            and feature == "handle"
+            and has(
+                r"\b(?:carry(?:ing)?|finger|loop|cap|lid|top)[ -](?:loop|handle)|handle on (?:the )?(?:cap|lid)"
+            )
+        )
+        if (
+            glass
+            or sensor
+            or cap_loop
+            or (feature == "label" and flags["plain"])
+            or not _orient_occlusion(shot, motion, constraint, directed)
+        ):
+            missing.append(f"{feature} visibility transition")
+        elif feature == "spout" and not (shot["high"] or shot["low"] or shot["level"]):
+            # A raised outlet can peek out over the lid at a steep angle.
+            shot["elevation"] = 4
     if sensor:
         req.append("lens shift by caller")
     if flags["rotor"]:
@@ -959,6 +1603,14 @@ def plan(text: str):
     }.items():
         if miss == "exact brand artwork" and flags["plain"] and not has("engraved|exact text"):
             continue
+        if (
+            miss == "changing illumination"
+            and power
+            and not has(
+                r"\b(?:key|studio|rim|background|fill) light (?:turns?|switches?|fades?) (?:on|off)\b"
+            )
+        ):
+            continue
         if miss == "camera travel outside orbit or dolly" and sensor:
             continue
         if has(pat) and not has(r"(?:no|without) (?:a |any )?(?:" + pat + r")"):
@@ -976,7 +1628,29 @@ def plan(text: str):
     if has(r"\b(?:brick|tiled|striped|patterned|checkered) (?:wall|backdrop|floor|surface)\b"):
         missing.append("patterned set")
     if kind == "bottle" and has(r"\b(?:cork|corked|cork stopper)\b"):
-        missing.append("cork stopper")
+        if has(r"\b(?:uncapped|capless|lidless|(?:no|without) (?:a )?(?:cap|lid))\b"):
+            missing.append("cork stopper")
+        else:
+            flags["cork"] = True
+            req.append("cork stopper")
+    if kind == "laptop" and has(
+        r"\b(?:typing|types|webpage|desktop interface|wallpaper|video playing|application|screen shows|screen displays)\b"
+    ):
+        missing.append("display content or interaction")
+    if kind in {"earbuds", "laptop"} and has(r"\b(?:detaches|separates|lifts off|comes off)\b"):
+        missing.append("detachable parts")
+    if kind == "earbuds" and has(
+        r"\b(?:earbuds?|buds?) (?:slowly |gently )?(?:emerge|rise|lift|float|fly|pop out)\w*\b"
+    ):
+        missing.append("earbud extraction")
+    if kind == "lamp" and has(
+        r"\b(?:arm|shade|head) (?:slowly |gently )?(?:bend|tilt|pivot|swing|rotat|lower|rise|extend|swivel)\w*\b"
+    ):
+        missing.append("lamp articulation")
+    if kind in {"laptop", "lamp", "flashlight"} and has(
+        r"\b(?:color changing|colour changing|changes? colou?r|cycles? through|rainbow|strobe)\b"
+    ):
+        missing.append("changing light color or pattern")
     if kind == "fan" and has(r"\b(?:ceiling|tower|bladeless|wall mounted|pedestal) fan\b"):
         missing.append("non-table fan structure")
     if kind == "lamp" and has(r"\b(?:floor|wall|pendant|hanging|ceiling|lava) lamp\b"):
@@ -1056,11 +1730,14 @@ def plan(text: str):
         "finishes": finishes,
         "shot": shot,
         "lighting": lighting,
+        "matching": matches,
+        "articulation": articulation,
+        "power": power,
         "explicit": sorted(color),
         "glass": glass,
         "motion": motion,
-        "window": _timing(t),
-        "windows": _windows(t),
+        "window": interval,
+        "windows": windows,
         "title": name[1] if name and not flags["plain"] else "",
         "text": t,
     }
@@ -1090,6 +1767,228 @@ def _bright(h):
     return sum(a * b for a, b in zip(_rgb(h), (0.24, 0.64, 0.12))) > 0.36
 
 
+# Use object names at construction precision. Blender appends numeric suffixes
+# to repeated parts. Subject overrides prevent a bezel, lid or base elsewhere
+# in the assembly from pulling the close-up off target.
+_LANDMARKS = {
+    "grille": "Front guard|Grille hoop|Grille medallion",
+    "blades": "Blade|Hub",
+    "hub": "Hub inset|Hub trim",
+    "cap": "Cap|Cork stopper|Screw lid|Hollow stopper|Dropper collar|Rubber bulb|Candle cover",
+    "lid": "Lid|Lid shell|Screw lid|Cover|Flip top|Candle cover|Screen housing",
+    "dial": "Dial|Polished bezel|Display",
+    "lens": "Front element|Filter thread|Iris|Camera lens",
+    "label": "Cartouche|Printed patch|Print .*|Badge",
+    "spout": "Spout|Gooseneck|Spout rim",
+    "handle": "Loop handle|Handle|Ergonomic handle|Grip",
+    "rim": "Lip|Rolled seam|Rim|Rolled shade rim|Spout rim",
+    "shade": "Shade|Rolled shade rim",
+    "top": "Screw lid|Hollow stopper|Lid|Cap|Bezel|Lid shell|Cover",
+    "actuator": "Actuator crown|Jet|Spout|Outlet",
+    "button": "Action button|Switch|Shutter|Tactile control|Button|Actuator crown|Side key",
+    "base": "Base|Oval base|Power base|Base ring|Foot|Base seam",
+    "earbuds": "Acoustic pod|Mesh vent|Ear tip|Earbud stem",
+    "hinge": "Clutch|Hinge barrel|Hinge pin",
+    "keyboard": "Keycap|Space bar",
+    "screen": "Display|Rear LCD|Screen glass",
+    "pipette": "Dropper collar|Rubber bulb|Pipette",
+    "tab": "Pull tab|Tab bridge|Rivet",
+    "wheel": "Wheel|Wheel inlay",
+    "bulb": "Opal bulb|Rubber bulb|Emitter",
+    "hands": "Hand|Pinion",
+    "indicator": "Charge indicator|Indicator|Status light|Charge|Power symbol",
+    "knob": "Knob|Browning knob|Speed selector",
+    "tip": "Nib|Pigment|Ear tip|Tuft",
+    "bezel": "Bezel|Polished bezel|Crystal seat",
+    "strap": "Strap|Stitch",
+}
+_ALIASES = {
+    "grill": "grille",
+    "rotor": "blades",
+    "blade": "blades",
+    "logo": "label",
+    "lettering": "label",
+    "stopper": "cap",
+    "sprayer": "actuator",
+    "nozzle": "actuator",
+    "pump head": "actuator",
+    "dropper": "pipette",
+    "face": "dial",
+    "earbud": "earbuds",
+    "earphone": "earbuds",
+    "earphones": "earbuds",
+    "keys": "keyboard",
+    "display": "screen",
+    "pull tab": "tab",
+    "camera bump": "lens",
+    "camera module": "lens",
+    "switch": "button",
+}
+_SUBJECT_MARKS = {
+    ("watch", "crown"): "Crown|Crown knurl",
+    ("watch", "face"): "Dial|Polished bezel|Display",
+    ("phone", "lens"): "Camera lens|Camera platform",
+    ("camera", "dial"): "Mode dial|Knurl",
+    ("fan", "base"): "Oval base|Speed selector",
+    ("can", "rim"): "Lid|Countersink",
+    ("can", "top"): "Lid|Countersink|Pull tab",
+    ("kettle", "lid"): "Lid|Knob|Knob stem",
+    ("kettle", "rim"): "Lid",
+    ("pump", "nozzle"): "Outlet|Spout",
+    ("earbuds", "case"): "Charging cradle|Lid shell",
+    ("tube", "cap"): "Cap|Flip top",
+    ("perfume", "nozzle"): "Actuator crown|Atomizer aperture|Jet",
+    ("perfume", "crown"): "Actuator crown|Crown seal",
+    ("serum", "dropper"): "Rubber bulb|Dropper collar",
+    ("toaster", "button"): "Button",
+}
+
+
+def _landmark(kind, feature):
+    role = _ALIASES.get(feature, feature)
+    pattern = _SUBJECT_MARKS.get(
+        (kind, feature), _SUBJECT_MARKS.get((kind, role), _LANDMARKS.get(role, role))
+    )
+    return re.compile(r"(?:" + pattern + r")(?:\.\d+)?$", re.IGNORECASE) if pattern else None
+
+
+def _visibility_matches(stats, state, side):
+    if not stats["samples"]:
+        return False
+    if state == "hidden":
+        return stats["occluded"] == stats["samples"]
+    if state != "visible" or stats["visible"] * 2 < stats["samples"]:
+        return False
+    if side:
+        return stats["screen_x"] * (1 if side == "right" else -1) > 0.05
+    return True
+
+
+def _view_height(kind, shot, height, articulated):
+    # Depth-facing controls need a sight line over the surrounding lip.
+    default = 10 if height > 3.3 else 16
+    if kind in {"mouse", "gamepad", "earbuds", "laptop"}:
+        default = 23 if articulated else 31
+    elif kind in {"watch", "fan", "phone"}:
+        default = 5
+    elif kind == "can" and articulated:
+        default = 35
+    elif kind in {"box", "kettle", "jar", "flask"} and articulated:
+        default = 22
+    if shot["feature"] in {
+        "tab",
+        "pull tab",
+        "keyboard",
+        "keys",
+        "trackpad",
+        "wheel",
+        "top",
+        "rim",
+        "shutter",
+    }:
+        default = 47
+    if shot["flat"]:
+        default = 66
+    if shot["level"]:
+        default = 0
+    if shot["high"] or shot["low"]:
+        default = 0.25 if shot["low"] else 34
+    if shot.get("elevation") is not None:
+        default = shot["elevation"]
+    return 90 if shot["top"] else default
+
+
+def _support_fit(points, angles, elevation, focal, coverage):
+    """Fit the perspective frustum to support planes of actual hero geometry.
+
+    Each point constrains distance by depth + projected extent / coverage.
+    For one view we can also balance each opposing pair of planes by moving
+    the aim point in the image plane. During turns keep the rotation axis fixed.
+    """
+    import numpy as np
+
+    mid = (points.max(0) + points.min(0)) * 0.5
+    if len(angles) > 1:
+        mid[:2] = 0
+    x, y, z = (points - mid).T
+    sx, sy = 2 * focal / (36 * coverage), 2 * focal / (20.25 * coverage)
+    ce, se = math.cos(elevation), math.sin(elevation)
+    distance = 0
+    for a in angles:
+        ca, sa = math.cos(a), math.sin(a)
+        lateral = x * ca + y * sa
+        depth = x * sa - y * ca
+        vertical = z * ce - depth * se
+        near = depth * ce + z * se
+        if len(angles) > 1:
+            extent = np.maximum(np.abs(lateral) * sx, np.abs(vertical) * sy)
+            distance = max(distance, float((near + extent).max()))
+        else:
+            right, left = float((near + sx * lateral).max()), float((near - sx * lateral).max())
+            top, bottom = float((near + sy * vertical).max()), float((near - sy * vertical).max())
+            distance = max(right + left, top + bottom) * 0.5
+            dx, dy = (right - left) / (2 * sx), (top - bottom) / (2 * sy)
+            mid += np.array((dx * ca - dy * se * sa, dx * sa + dy * se * ca, dy * ce))
+    return mid, distance
+
+
+def _pool_light(hue, surface, height, incidence):
+    """Return linear RGB and full-power spot watts in design units.
+
+    A dielectric reflects some of the illuminant independently of its pigment.
+    Estimate that return, then partially compensate selective absorption. Only
+    attenuate channels, so a colored beam never acquires a missing wavelength.
+    """
+    rgb = _rgb(hue)
+    reflectance = tuple(0.04 + 0.96 * c for c in _rgb(surface))
+    floor = min(reflectance)
+    intensity = max(max(rgb), 1e-6)
+    color = tuple(c / intensity * (floor / r) ** 0.6 for c, r in zip(rgb, reflectance))
+    # Cycles normalizes a spot like an isotropic point. For a diffuse
+    # receiver L = P * reflectance * cos(theta) / (4*pi^2 * distance^2).
+    # Bound gain on very dark receivers and leave headroom on white ones.
+    peak = max(c * r for c, r in zip(color, reflectance))
+    gain = 1.35 / (0.12 + peak)
+    distance = height / incidence
+    return color, gain * (math.tau * distance) ** 2 / incidence
+
+
+def _strip_center(z, height):
+    # The long side of a tracking rectangle is at most vertical. Allow
+    # clearance even at the lowest point on a moving highlight path.
+    return max(z, height * 0.5 + 0.55)
+
+
+def _sweep_mesh(orbit):
+    """Return one inward-facing receiver with a tangent floor-to-wall join.
+
+    For stationary/shift/dolly views the sweep runs across the optical axis.
+    It has no camera-side return, no overlapping plane and no radial triangles
+    across the ground. Keep the bend's smooth normals off the planar receiver
+    with an additional coplanar row. Arcing cameras need the circular version.
+    """
+    bend = [
+        (9 + 3.6 * math.sin(i * math.pi / 96), 3.6 * (1 - math.cos(i * math.pi / 96)))
+        for i in range(49)
+    ]
+    if not orbit:
+        profile = [(-256, 0), (8.75, 0), *bend, (12.6, 4), (12.6, 256)]
+        verts = [(x, y, z) for y, z in profile for x in (-256, 256)]
+        faces = [(i, i + 1, i + 3, i + 2) for i in range(0, len(verts) - 2, 2)]
+        return verts, faces
+    n = 144
+    verts = [(0, 0, 0)]
+    faces = []
+    for j, (r, z) in enumerate([(8.75, 0), *bend, (12.6, 4), (12.6, 128)]):
+        for i in range(n):
+            a = i * math.tau / n
+            verts.append((r * math.sin(a), r * math.cos(a), z))
+            u = 1 + j * n + i
+            v = 1 + j * n + (i + 1) % n
+            faces.append((u - n, v - n, v, u) if j else (0, v, u))
+    return verts, faces
+
+
 class _Studio:
     def __init__(self, bpy, spec, asset, resources):
         import os
@@ -1113,12 +2012,16 @@ class _Studio:
         self.lighting = spec.get("lighting") or _lighting(self.t)
         self.finishes = spec.get("finishes", {})
         self.explicit = spec.get("explicit", [])
+        self.matching = set(spec.get("matching", []))
+        self.act = spec.get("articulation") or _articulation(self.t, self.k, self.f, spec["window"])
+        self.power = spec.get("power", [])
+        self.paths = {}
         self.windows = spec.get("windows", {})
         self.default = [1, 96] if len(self.windows) > 1 else spec["window"]
-        self.start, self.end = self.windows.get("joint", self.default)
         self.asset, self.directory = asset, os.path.abspath(resources)
         self.external, self.animated, self.hero = [], [], []
         self.scale = {
+            "laptop": 0.054,
             "fan": 0.069,
             "lamp": 0.081,
             "vase": 0.055,
@@ -1142,7 +2045,7 @@ class _Studio:
         self.root = self.empty("Product • turn axis")
         self.root.scale = (self.scale,) * 3
         self.parent = self.root
-        self.height, self.width, self.extra = 4.7, 2.6, 0
+        self.height, self.width = 4.7, 2.6
         self.front = -11
         self.depth = 1
         self.hue = self.c["body"]
@@ -1164,7 +2067,12 @@ class _Studio:
             grain=0.065,
             pattern="brush" if "brushed" in self.finishes.get("body", []) else None,
         )
-        self.trim = self.part("trim", self.c["trim"], 0.21, "Edge finish")
+        self.body_material = (
+            self.metal
+            if self.k in {"can", "pen", "flashlight", "laptop", "phone"}
+            or (f["metal"] and self.k in {"flask", "kettle", "watch"})
+            else self.skin
+        )
         self.steel = self.mat("Machined aluminium", "ced2d7", 0.94, 0.235, grain=0.09)
         self.black = self.mat("Soft touch", "111319", 0.07, 0.49, grain=0.13)
         self.dark = self.mat("Obsidian", "0d1016", 0.32, 0.135)
@@ -1172,8 +2080,18 @@ class _Studio:
         self.ink = self.mat(
             "Print", self.c.get("ink", "17212b" if _bright(self.hue) else "fff3da"), 0.12, 0.36
         )
-        self.led = self.mat("Pilot light", "72faff", 0.1, 0.18, emit=2.8)
+        self.led = self.mat("Pilot light", self.c.get("light", "72faff"), 0.1, 0.18, emit=2.8)
         self.glass = self.mat("Optical glass", "f6fbff", 0, 0.045, trans=0.99)
+        if spec["glass"]:
+            tint = (
+                "f6fafa"
+                if f["clear"] or "liquid" in self.c or "body" not in self.explicit
+                else tuple(0.54 + 0.46 * v for v in _rgb(self.hue))
+            )
+            self.body_material = self.mat(
+                "Blown glass", tint, 0, 0.27 if f["frost"] or f["matte"] else 0.055, 0.96
+            )
+        self.trim = self.part("trim", self.c["trim"], 0.21, "Edge finish")
         self.gold = self.mat("Warm alloy", "ecb768", 0.92, 0.22)
         self.label = self.spec["title"]
         self.plain = f["plain"]
@@ -1188,9 +2106,33 @@ class _Studio:
             return 0.126
         return fallback
 
+    def specified(self, role):
+        return role in self.explicit or role in self.finishes or role in self.matching
+
     def part(self, role, default, rough=0.26, name=None):
         cues = self.finishes.get(role, [])
-        hue = self.c.get(role, default)
+        if role in self.matching and role not in self.explicit:
+            default = self.body_material
+            if not cues or set(cues) <= set(self.finishes.get("body", ())):
+                return default
+        hue = self.c[role] if role in self.explicit else default
+        if "wood" in cues and role not in self.explicit:
+            hue = "walnut"
+        if {"glass", "frost", "clear"}.intersection(cues) and role not in self.explicit:
+            hue = "f6fafa"
+        if (
+            "metal" in cues
+            and role not in self.explicit
+            and not isinstance(default, str)
+            and role not in self.matching
+        ):
+            hue = "steel"
+        if (
+            role in self.explicit
+            and hue == self.hue
+            and not set(cues).difference(self.finishes.get("body", ()))
+        ):
+            return self.body_material
         if not isinstance(hue, str):
             if not cues:
                 return default
@@ -1209,13 +2151,24 @@ class _Studio:
             "gunmetal",
         }
         brushed = "brushed" in cues
+        transmissive = bool({"glass", "clear", "frost"}.intersection(cues)) and "opaque" not in cues
+        if (
+            not isinstance(default, str)
+            and role not in self.explicit
+            and not {"opaque", "glass", "wood", "stone", "metal"}.intersection(cues)
+        ):
+            shader = default.node_tree.nodes["Principled BSDF"].inputs
+            metallic = shader["Metallic"].default_value > 0.5
+            transmissive = transmissive or shader["Transmission Weight"].default_value > 0.5
+        pattern = next((p for p in ("wood", "stone") if p in cues), "brush" if brushed else None)
         return self.mat(
             name or role.title() + " finish",
             hue,
-            0.92 if metallic and "opaque" not in cues else 0.045,
-            self.roughness(role, rough),
+            0.92 if metallic and "opaque" not in cues and not transmissive else 0.045,
+            self.roughness(role, 0.28 if "frost" in cues else 0.062 if transmissive else rough),
+            trans=0.95 if transmissive else 0,
             grain=0.085 if brushed else 0.025,
-            pattern="brush" if brushed else None,
+            pattern=pattern,
         )
 
     def has(self, p):
@@ -1501,33 +2454,100 @@ class _Studio:
             self.animated.append(o.name)
 
     def move(self, o, offset=(0, 0, 0), rot=(0, 0, 0), pulse=False):
-        f = self.f
-        if not (f["open"] or f["close"] or pulse):
+        """Drive a rigid assembly in parent space. Retain the sweep for framing."""
+        track = self.act.get("actuator", []) if pulse else self.act["poses"]
+        pos, angles = self.V(o.location), self.V(o.rotation_euler)
+        delta, turn = self.V(offset), self.V(rot)
+        if not track:
+            if not pulse and self.act["rest"]:
+                o.location = pos + delta
+                o.rotation_euler = angles + turn
             return
-        base, a = self.V(o.location), self.V(o.rotation_euler)
-        both = (f["open"] and f["close"]) or pulse
-        for i in range(13):
-            u = i / 12
-            p = (
-                (0.5 - 0.5 * math.cos(math.tau * u))
-                if both
-                else (0.5 - 0.5 * math.cos(math.pi * u))
-            )
-            if not both and f["close"]:
-                p = 1 - p
-            frame = self.start + (self.end - self.start) * u
-            o.location = base + self.V(offset) * p
-            o.rotation_euler = a + self.V(rot) * p
+        self.paths[o] = set()
+        for frame, p in _samples(track):
+            stroke, rotation = _drive(self.act["mode"], p) if not pulse and any(rot) else (p, p)
+            o.location = pos + delta * stroke
+            o.rotation_euler = angles + turn * rotation
             if any(offset):
                 self.key(o, "location", frame)
             if any(rot):
                 self.key(o, "rotation_euler", frame)
-        self.parent = self.root
+            # Pure translations have extrema at key poses. Hinges need
+            # intermediate samples, e.g. the top of an over-centre arc.
+            if any(rot) or p in {0, 1}:
+                self.paths[o].add(frame)
+
+    def hinge(self, o, radius, underside=False):
+        """Move the local origin to the rear seam without shifting the closed pose."""
+        o.location.y += radius
+        for child in o.children:
+            child.location.y -= radius
+        self.move(o, rot=(math.radians(self.act["angle"]) * (1 if underside else -1), 0, 0))
+
+    def switch(self, loc, r, depth, axis="y"):
+        x, y, z = loc
+        knob = self.cyl(
+            "Switch",
+            r,
+            depth,
+            z,
+            self.part("trim", self.black) if self.specified("trim") else self.black,
+            min(depth * 0.27, r * 0.23),
+            x,
+            y,
+            axis,
+        )
+        if self.f["press"]:
+            self.move(
+                knob, (0, depth * 0.43, 0) if axis == "y" else (0, 0, -depth * 0.56), pulse=True
+            )
+        return knob
 
     def cap(self, name, z, r, h, mat, travel=0.9, twist=0):
         o = self.group(name + " • joint", (0, 0, z))
-        self.cyl(name, r, h, h * 0.5, mat, min(0.065, h * 0.12))
-        self.cyl("Lower bevel", r + 0.002, 0.043, 0.058, self.trim)
+        wall = min(0.062, r * 0.12)
+        self.lathe(
+            name,
+            [
+                (r - 0.018, 0),
+                (r, 0.025),
+                (r, h - 0.06),
+                (r - 0.013, h - 0.027),
+                (r - 0.052, h),
+                (0.012, h),
+                (0.012, h - wall),
+                (r - wall - 0.025, h - wall),
+                (r - wall, h - wall - 0.025),
+                (r - wall, 0.012),
+                (r - wall + 0.012, 0),
+            ],
+            mat,
+            seal=False,
+        )
+        self.ring(
+            "Lower bevel", r - 0.003, 0.058, 0.012, mat if self.specified("trim") else self.trim
+        )
+        if self.k in {"bottle", "flask"} and self.has(
+            r"\b(?:carry(?:ing)?|finger|loop|cap|lid|top)[ -](?:loop|handle)|handle on (?:the )?(?:cap|lid)"
+        ):
+            loop = self.part("handle", mat)
+            self.pipe(
+                "Handle",
+                [
+                    (-0.53 * r, 0, h - 0.04),
+                    (-0.54 * r, 0, h + 0.32 * r),
+                    (-0.34 * r, 0, h + 0.62 * r),
+                    (0.34 * r, 0, h + 0.62 * r),
+                    (0.54 * r, 0, h + 0.32 * r),
+                    (0.53 * r, 0, h - 0.04),
+                ],
+                0.126 * r,
+                loop,
+            )
+            for sign in (-1, 1):
+                self.cyl(
+                    "Loop socket", 0.17 * r, 0.12 * r, h + 0.035 * r, loop, 0.014, x=sign * 0.53 * r
+                )
         if "ribbed" in self.finishes.get("trim", []) or (
             self.k == "jar" and "trim" not in self.explicit
         ):
@@ -1544,10 +2564,16 @@ class _Studio:
                     r * math.sin(a),
                     n=8,
                 )
-        self.move(o, (0, 0, travel), (0, 0, twist))
+        if self.act["mode"] == "hinge":
+            self.cyl("Hinge pin", 0.058, 0.42, 0.025, self.trim, y=r, axis="x")
+            self.hinge(o, r)
+        else:
+            if self.act["mode"] == "screw" and twist:
+                self.box(
+                    "Alignment index", (0, -r, h * 0.54), (0.045, 0.014, h * 0.43), self.ink, 0.004
+                )
+            self.move(o, (0, 0, travel), (0, 0, twist if self.act["mode"] == "screw" else 0))
         self.parent = self.root
-        if self.f["open"] or self.f["close"]:
-            self.extra = travel
         return o
 
     def beads(self, r, lo, hi, power=1, depth=1):
@@ -1619,14 +2645,8 @@ class _Studio:
             (r - 0.16, 0.26),
             (r - 0.235, 0.235),
         ]
-        clear = f["clear"] or "liquid" in self.c
         transparent = self.spec["glass"]
-        mat = self.metal if k == "flask" and f["metal"] else self.skin
-        if transparent:
-            tint = "f6fafa" if clear else tuple(0.54 + 0.46 * v for v in _rgb(self.hue))
-            mat = self.mat(
-                "Blown glass", tint, 0, 0.27 if f["frost"] or f["matte"] else 0.055, 0.96
-            )
+        mat = self.body_material
         rib = f["ribbed"] and k not in {"jar", "flask"}
         self.lathe(
             "Reservoir",
@@ -1637,6 +2657,46 @@ class _Studio:
             depth=d,
             flute=0.009 if rib else 0,
         )
+        if k in {"bottle", "flask", "jar", "pump", "serum", "perfume"} and self.specified("base"):
+            foot = self.part("base", mat)
+            self.lathe(
+                "Base ring",
+                [
+                    (r - 0.093, 0.005),
+                    (r - 0.023, 0.044),
+                    (r + 0.008, 0.118),
+                    (r + 0.008, 0.205),
+                    (r + 0.001, 0.224),
+                    (r - 0.026, 0.226),
+                    (r - 0.093, 0.027),
+                ],
+                foot,
+                power=power,
+                depth=d,
+                seal=False,
+            )
+        if (
+            k == "flask"
+            and self.has(r"\b(?:handle|grip)\b")
+            and not self.has(
+                r"\b(?:no|without|carry(?:ing)?|finger|loop|cap|lid|top)[ -](?:a )?(?:handle|grip)|handle on (?:the )?(?:cap|lid)"
+            )
+        ):
+            handle = self.part("handle", mat)
+            self.pipe(
+                "Handle",
+                [
+                    (r - 0.09, 0, side * 0.88),
+                    (r + 0.72, 0, side * 0.88),
+                    (r + 0.878, 0, side * 0.71),
+                    (r + 0.714, 0, side * 0.35),
+                    (r - 0.075, 0, side * 0.25),
+                ],
+                0.14,
+                handle,
+            )
+            for z in (0.25, 0.88):
+                self.cyl("Handle collar", 0.185, 0.149, side * z, handle, 0.042, x=r, axis="x")
         if (transparent or k in {"jar", "candle"}) and not self.has(
             r"\b(?:empty|unfilled|no liquid)\b"
         ):
@@ -1657,7 +2717,7 @@ class _Studio:
                 power=power,
                 depth=d,
             )
-            if k in {"pump", "perfume", "serum"}:
+            if k in {"pump", "perfume"}:
                 self.cyl("Dip tube", 0.038, top - 0.33, (top + 0.41) / 2, self.glass)
         self.beads(r, 0.25, side - 0.1, power, d)
         if f["label"] or (transparent and k != "candle" and not f["plain"]):
@@ -1715,10 +2775,46 @@ class _Studio:
         elif k in {"jar", "flask", "bottle"}:
             h = 0.54 if k == "jar" else 0.73 if k == "flask" else 0.49
             if k == "bottle" and not f["square"]:
-                self.cyl("Bottle finish", neck, 0.68, lip + 0.27, mat, 0.032)
+                self.lathe(
+                    "Bottle finish",
+                    [
+                        (neck, lip - 0.024),
+                        (neck, lip + 0.54),
+                        (neck - 0.008, lip + 0.58),
+                        (neck - 0.067, lip + 0.58),
+                        (neck - 0.076, lip + 0.557),
+                        (neck - 0.076, lip - 0.024),
+                    ],
+                    mat,
+                    seal=False,
+                )
                 lip += 0.58
             if self.has(r"\b(?:uncapped|capless|lidless|(?:no|without) (?:a )?(?:cap|lid))\b"):
                 self.height = lip
+                return
+            if f.get("cork"):
+                # Taper fits the interior diameter and clears the mouth before
+                # the stopper reaches its upper resting position.
+                cork = self.mat("Natural cork", "bf8954", rough=0.71, grain=0.75)
+                plug = self.group("Stopper joint", (0, 0, lip))
+                self.lathe(
+                    "Cork stopper",
+                    [
+                        (neck - 0.098, -0.38),
+                        (neck - 0.081, -0.316),
+                        (neck - 0.077, 0.026),
+                        (neck + 0.025, 0.049),
+                        (neck + 0.047, 0.079),
+                        (neck + 0.047, 0.335),
+                        (neck + 0.018, 0.368),
+                    ],
+                    cork,
+                    power=power,
+                    depth=d,
+                )
+                self.move(plug, (0, 0, 1.18), (0, 0, 0 if square else 0.26))
+                self.height = lip + 0.368
+                self.parent = self.root
                 return
             self.cyl("Neck gasket", neck + 0.013, 0.055, lip - 0.084, self.black)
             for i in range(3):
@@ -1728,9 +2824,7 @@ class _Studio:
                 lip - 0.04,
                 r + 0.012 if k == "jar" else neck + 0.073,
                 h,
-                self.trim
-                if k != "flask" or "trim" in self.explicit or "trim" in self.finishes
-                else self.black,
+                self.trim if k != "flask" or self.specified("trim") else self.black,
                 1,
                 -math.tau,
             )
@@ -1740,6 +2834,7 @@ class _Studio:
             o = self.group("Pipette • joint", (0, 0, lip - 0.103))
             self.cyl("Dropper collar", neck + 0.08, 0.57, 0.285, self.trim, 0.04)
             self.ring("Shadow line", neck + 0.078, 0.093, 0.011, self.black)
+            rubber = self.white if self.has("white cap") or _bright(self.hue) else self.black
             self.lathe(
                 "Rubber bulb",
                 [
@@ -1750,31 +2845,29 @@ class _Studio:
                     (0.16, 1.32),
                     (0.07, 1.35),
                 ],
-                self.white
-                if self.has("white (?:rubber |silicone )?(?:bulb|dropper)|white cap")
-                or _bright(self.hue)
-                else self.black,
+                self.part("bulb", rubber),
             )
             self.lathe(
                 "Pipette",
                 [(0.035, -1.85), (0.082, -1.8), (0.098, -1.62), (0.098, 0.01)],
                 self.glass,
             )
-            self.move(o, (0, 0, 1.54), (0, 0, math.tau))
-            self.extra = 1.54 if f["open"] or f["close"] else 0
+            self.move(o, (0, 0, 2.42), (0, 0, math.tau if self.has("twist|unscrew") else 0))
             self.height = lip + 1.25
         else:
             self.cyl("Ferrule", neck + 0.105, 0.34, lip - 0.07, self.trim, 0.025)
             self.ring("Seal", neck + 0.095, lip + 0.093, 0.014, self.black)
-            self.cyl("Stem", 0.17, 0.32, lip + 0.242, self.steel)
-            button = self.group("Actuator", (0, 0, lip + 0.24))
+            stroke = 0.345 if k == "pump" else 0.176
+            self.cyl("Stem", 0.154, stroke + 0.163, lip + 0.11 + stroke * 0.5, self.steel)
+            self.cyl("Piston guide", 0.209, 0.089, lip + 0.121, self.trim, 0.015)
+            button = self.group("Actuator", (0, 0, lip + 0.16 + stroke))
             self.cyl("Actuator crown", 0.313, 0.46, 0.23, self.trim)
             if k == "pump":
                 self.pipe(
                     "Spout",
                     [(0, 0, 0.36), (0.53, 0, 0.39), (1.06, 0, 0.35), (1.24, 0, 0.24)],
                     0.109,
-                    self.trim,
+                    self.part("spout", self.trim),
                 )
                 self.cyl("Outlet", 0.064, 0.024, 0.165, self.black, x=1.25)
             else:
@@ -1782,14 +2875,16 @@ class _Studio:
                 self.cyl("Jet", 0.043, 0.026, 0.245, self.steel, y=-0.322, axis="y")
             self.parent = self.root
             if f["press"]:
-                self.move(button, (0, 0, -0.133), pulse=True)
-            self.height = lip + 0.7
+                self.move(button, (0, 0, -stroke), pulse=True)
+            self.height = lip + 0.62 + stroke
             if (
                 k == "perfume"
                 and not f["press"]
-                and not self.has("uncapped|without (?:a )?cap|no cap|exposed")
+                and (
+                    self.act["poses"] or not self.has("uncapped|without (?:a )?cap|no cap|exposed")
+                )
             ):
-                cap = self.trim if "trim" in self.explicit or "trim" in self.finishes else self.dark
+                cap = self.trim if self.specified("trim") else self.dark
                 o = self.group("Stopper • joint", (0, 0, lip + 0.11))
                 self.lathe(
                     "Hollow stopper",
@@ -1813,7 +2908,6 @@ class _Studio:
                 self.cyl("Crown seal", 0.24, 0.015, 1, self.trim)
                 self.move(o, (0, 0, 1.24), (0, 0, 0.5))
                 self.height = lip + 1.11
-                self.extra = 1.24 if f["open"] or f["close"] else 0
         self.parent = self.root
 
     def can(self):
@@ -1855,6 +2949,7 @@ class _Studio:
             self.black if self.f["open"] else self.trim,
         )
         self.cyl("Rivet", 0.08, 0.035, h - 0.015, self.steel)
+        tab = self.trim if self.specified("trim") else self.steel
         o = self.group("Tab hinge", (0, 0, h - 0.012))
         self.pipe(
             "Pull tab",
@@ -1866,11 +2961,11 @@ class _Studio:
                 (0.17, -0.17, 0.02),
             ],
             0.064,
-            self.steel,
+            tab,
             True,
         )
-        self.box("Tab bridge", (0, 0.022, 0.016), (0.34, 0.28, 0.061), self.steel, 0.03)
-        self.move(o, rot=(1.23, 0, 0))
+        self.box("Tab bridge", (0, 0.022, 0.016), (0.34, 0.28, 0.061), tab, 0.03)
+        self.move(o, rot=(math.radians(self.act["angle"]), 0, 0))
         self.parent = self.root
         if not self.plain:
             self.mark("FIZZ", "S P A R K", r, 2.58, r * 1.68)
@@ -1891,29 +2986,64 @@ class _Studio:
             self.text("330", 0, -r - 0.012, 0.93, 0.127, self.ink)
         self.beads(r, 0.42, h - 0.5)
 
+    def surface_color(self):
+        c, f = self.c, self.f
+        return c.get(
+            "surface",
+            "walnut" if f["wood"] else "ivory" if f["stone"] and _bright(c["back"]) else c["back"],
+        )
+
     def stage_set(self):
         b, c, f = self.b, self.c, self.f
         self.parent = None
         self.stage = self.empty("Studio • set")
         self.stage.scale = (self.scale,) * 3
         self.parent = self.stage
-        surf = c.get(
-            "surface",
-            "walnut" if f["wood"] else "ivory" if f["stone"] and _bright(c["back"]) else c["back"],
-        )
+        surf = self.surface_color()
         pattern = "wood" if f["wood"] else "stone" if f["stone"] else None
+        # Separate product support from an explicitly requested raised prop.
+        # A colored plinth on a solid backdrop must not recolor the floor.
+        continuous = f.get("seamless")
+        unified = continuous or (not pattern and surf == c["back"])
         material = self.mat(
             "Tabletop",
             surf,
             0.32 if f["mirror"] else 0.03,
             0.125 if f["mirror"] else 0.68 if "matte" in self.finishes.get("surface", []) else 0.52,
-            grain=0.11 if pattern else 0.024,
+            grain=0.11 if pattern else 0 if unified else 0.024,
             pattern=pattern,
         )
-        unified = not pattern and surf == c["back"] and not f["mirror"]
-        back = material if unified else self.mat("Sweep", c["back"], rough=0.77, emit=0.1)
+        if not f["mirror"]:
+            # Avoid a sharp secondary image of studio cards on rough ground.
+            material.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0
+        back = (
+            material
+            if unified
+            and (not f["plinth"] or (surf == c["back"] and not pattern and not f["mirror"]))
+            else self.mat("Sweep", c["back"], rough=0.77, emit=0.1)
+        )
         # Outside faces transmit camera rays when a long-lens dolly crosses the cove.
         nodes, link = back.node_tree.nodes, back.node_tree.links.new
+        if continuous and not f["plinth"] and surf != c["back"]:
+            # Two requested colors on one seamless set transition continuously
+            # over the bend. Height in local units is independent of lens shift.
+            coords = nodes.new("ShaderNodeTexCoord")
+            separate = nodes.new("ShaderNodeSeparateXYZ")
+            ramp = nodes.new("ShaderNodeMapRange")
+            ramp.interpolation_type = "SMOOTHSTEP"
+            ramp.inputs["From Max"].default_value = 3.6
+            gradient = nodes.new("ShaderNodeMixRGB")
+            gradient.inputs[1].default_value = (*_rgb(surf), 1)
+            gradient.inputs[2].default_value = (*_rgb(c["back"]), 1)
+            base_input = nodes["Principled BSDF"].inputs["Base Color"]
+            if base_input.is_linked:
+                link(base_input.links[0].from_socket, gradient.inputs[1])
+            link(coords.outputs["Object"], separate.inputs[0])
+            link(separate.outputs["Z"], ramp.inputs[0])
+            link(ramp.outputs[0], gradient.inputs[0])
+            link(gradient.outputs[0], base_input)
+            for i, node in enumerate((coords, separate, ramp, gradient)):
+                node.location = (-1000 + i * 210, 835)
         mix = nodes.new("ShaderNodeMixShader")
         mix.location = (400, 90)
         geo = nodes.new("ShaderNodeNewGeometry")
@@ -1926,27 +3056,18 @@ class _Studio:
         output = nodes.get("Material Output")
         output.location = (650, 80)
         link(mix.outputs[0], output.inputs[0])
-        if not unified:
-            self.cyl("Stage floor", 9.01, 0.24, -0.12, material, 0.009, n=128)
-        # The normals of the curved set face the subject throughout a full orbit.
-        verts, faces = [], []
-        curve = [
-            (9 + 3.6 * math.sin(i * math.pi / 32), 3.6 * (1 - math.cos(i * math.pi / 32)))
-            for i in range(17)
-        ]
-        curve.append((12.6, 26))
-        if unified:
-            faces.append(tuple(reversed(range(128))))
-        for j, (r, z) in enumerate(curve):
-            for i in range(128):
-                a = i * math.tau / 128
-                verts.append((r * math.sin(a), r * math.cos(a), z))
-                if j:
-                    u, v = (j - 1) * 128 + i, (j - 1) * 128 + (i + 1) % 128
-                    faces.append((u, v, v + 128, u + 128))
+        orbit = bool(self.motion["orbit"])
+        verts, faces = _sweep_mesh(orbit)
         cove = self.mesh("Infinite cove", verts, faces, back)
-        if unified:
-            cove.data.polygons[0].use_smooth = False
+        self.cove = cove
+        if not orbit:
+            cove.rotation_euler.z = math.radians(self.front)
+        if not unified:
+            # A deliberately different tabletop shares the same continuous mesh.
+            cove.data.materials.append(material)
+            for polygon in cove.data.polygons:
+                if all(verts[i][2] == 0 for i in polygon.vertices):
+                    polygon.material_index = 1
         base = 0
         if f["plinth"]:
             radius = max(2.46, 0.62 * self.width, 0.96 * self.depth)
@@ -1992,7 +3113,7 @@ class _Studio:
             key_energy,
             size,
             size * 0.91,
-            c.get("light", "fff8ef"),
+            "fff8ef" if self.power or self.k == "lamp" else c.get("light", "fff8ef"),
         )
         self.light(
             "Bounce",
@@ -2023,15 +3144,22 @@ class _Studio:
         )
         # A separate specular card controls reflection width independently of shadow softness.
         width = 0.53 if scheme["strip"] else 3.9 if scheme["broad"] else 1.18
+        strip_height = max(5.8, self.height * 1.5)
         strip = self.light(
             "Reflection • strip",
-            self.rig(3.7 * side, -4.1, target[2] + 0.95),
+            self.rig(3.7 * side, -4.1, _strip_center(target[2] + 0.95, strip_height)),
             target,
             240 * width**0.64,
             width,
-            max(5.8, self.height * 1.5),
-            c.get("light", "ffffff"),
+            strip_height,
+            "ffffff" if self.power or self.k == "lamp" else c.get("light", "ffffff"),
         )
+        if self.power:
+            # Keep exposure constant across the transition. Let the practical
+            # compete with the studio key without washing out its local pool.
+            for source in self.scene.objects:
+                if source.type == "LIGHT" and source.parent is None:
+                    source.data.energy *= 0.32 if self.k == "lamp" else 0.55
         strip.visible_diffuse = False
         self.sweep = strip if f["sweep"] else None
         if self.k == "candle" and f["lit"]:
@@ -2058,101 +3186,130 @@ class _Studio:
         """Read evaluated vertices without baking modifiers or replacing editable curves."""
         import numpy as np
 
-        clouds = []
-        detail = []
+        clouds, detail = [], []
         feature = self.shot["feature"]
-        names = {
-            "grill": "Front guard|Grille|Hub",
-            "grille": "Front guard|Grille|Hub",
-            "rotor": "Blade|Hub",
-            "blades": "Blade|Hub",
-            "hub": "Hub",
-            "cap": "Stopper|Screw lid|Cap$|Dropper collar|Rubber bulb",
-            "stopper": "Stopper",
-            "lid": "Lid|Screw lid|Cover|Flip top",
-            "face": "Dial|Bezel|Display",
-            "dial": "Dial|Bezel",
-            "lens": "Lens barrel|Front element|Camera lens",
-            "label": "Cartouche|Paper stock|Printed patch|Print",
-            "spout": "Spout|Gooseneck",
-            "rim": "Lip|Rolled seam|Rim",
-            "shade": "Shade",
-            "top": "Screw lid|Stopper|Lid|Cap|Bezel",
-            "sprayer": "Actuator|Jet",
-            "nozzle": "Actuator|Spout",
-        }
-        frames = [1]
-        if self.extra:
-            frames.extend([round((self.start + self.end) / 2), self.end])
-        for frame in frames:
-            self.scene.frame_set(frame)
-            graph = self.b.context.evaluated_depsgraph_get()
-            for obj in self.root.children_recursive:
-                if obj.type not in {"MESH", "CURVE", "FONT"}:
-                    continue
-                ob = obj.evaluated_get(graph)
-                mesh = ob.data if ob.type == "MESH" else ob.to_mesh()
-                vertices = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
-                mesh.vertices.foreach_get("co", vertices)
-                if ob.type != "MESH":
-                    ob.to_mesh_clear()
-                if not len(vertices):
-                    continue
-                world = np.asarray(ob.matrix_world, dtype=np.float32) / self.scale
-                xyz = vertices.reshape(-1, 3) @ world[:3, :3].T + world[:3, 3]
-                clouds.append(xyz)
-                if feature and re.search(names.get(feature, feature), obj.name, re.IGNORECASE):
-                    detail.append(xyz)
+        match = _landmark(self.k, feature)
         self.scene.frame_set(1)
-        xyz = np.concatenate(clouds)
-        return xyz, np.concatenate(detail) if detail else None
+        graph = self.b.context.evaluated_depsgraph_get()
+        moving = {}
+
+        def collect(obj, vertices, graph, include_detail=True):
+            world = np.asarray(obj.evaluated_get(graph).matrix_world, dtype=np.float32) / self.scale
+            xyz = vertices @ world[:3, :3].T + world[:3, 3]
+            clouds.append(xyz)
+            if not include_detail:
+                return
+            if match and match.fullmatch(obj.name):
+                detail.append(xyz)
+            elif feature in {"rim", "top", "base"} and obj.name in {
+                "Thrown ceramic",
+                "Vase",
+                "Reservoir",
+                "Drawn aluminium",
+                "Boiler",
+            }:
+                # A turned rim or foot often belongs to the body mesh. Select
+                # a narrow band instead of a coincidental piece of trim.
+                if feature == "base":
+                    detail.append(xyz[xyz[:, 2] <= xyz[:, 2].min() + 0.24])
+                elif feature == "rim" or self.k in {"mug", "vase"}:
+                    detail.append(xyz[xyz[:, 2] >= xyz[:, 2].max() - 0.14])
+
+        for obj in self.root.children_recursive:
+            if obj.type not in {"MESH", "CURVE", "FONT"}:
+                continue
+            ob = obj.evaluated_get(graph)
+            mesh = ob.data if ob.type == "MESH" else ob.to_mesh()
+            vertices = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+            mesh.vertices.foreach_get("co", vertices)
+            if ob.type != "MESH":
+                ob.to_mesh_clear()
+            if not len(vertices):
+                continue
+            vertices = vertices.reshape(-1, 3)
+            parent = obj
+            while parent != self.root and parent not in self.paths:
+                parent = parent.parent
+            if parent in self.paths:
+                moving[obj] = (vertices, self.paths[parent])
+            else:
+                collect(obj, vertices, graph)
+        # Reuse local evaluated vertices. Only rigidly moving assemblies need
+        # further transforms. Use the actual near-end pose for a dolly reveal.
+        if moving:
+            push = self.motion["push"]
+            endpoint = self.windows.get("camera", self.default)[int(push > 0)]
+            frames = {f for _, times in moving.values() for f in times}
+            if push:
+                frames.add(endpoint)
+            for frame in sorted(frames):
+                self.scene.frame_set(int(frame), subframe=frame % 1)
+                graph = self.b.context.evaluated_depsgraph_get()
+                for obj, (vertices, times) in moving.items():
+                    if frame in times or (push and frame == endpoint):
+                        collect(obj, vertices, graph, not push or frame == endpoint)
+            self.scene.frame_set(1)
+        return np.concatenate(clouds), np.concatenate(detail) if detail else None
 
     def framing(self, data, e):
-        """Fit perspective support planes over the travel range and all closure poses."""
-        import numpy as np
-
         xyz, detail = self.bounds()
         m, s = self.motion, self.shot
-        travel = m["orbit"] - m["spin"]
-        turns = math.ceil(abs(travel) / 12)
-        angles = [math.radians(self.front + travel * i / max(1, turns)) for i in range(turns + 1)]
-        sine, cosine = math.sin(e), math.cos(e)
-        fx, fy = 2 * data.lens / 36, 2 * data.lens / 20.25
+        orbit, spin = m["orbit"], m["spin"]
+        # Relative angles may reverse when spin and orbit are timed separately.
+        lo = min(0, orbit) - max(0, spin)
+        hi = max(0, orbit) - min(0, spin)
+        turns = math.ceil(min(360, hi - lo) / 10)
+        angles = [
+            math.radians(self.front + lo + min(360, hi - lo) * i / max(1, turns))
+            for i in range(turns + 1)
+        ]
 
-        def fit(points, coverage):
-            mid = (points.max(0) + points.min(0)) * 0.5
-            if turns:
-                mid[0:2] = 0
-            x, y, z = (points - mid).T
-            distance = 0
-            for a in angles:
-                ca, sa = math.cos(a), math.sin(a)
-                lateral = x * ca + y * sa
-                depth = x * sa - y * ca
-                vertical = z * cosine - depth * sine
-                near = depth * cosine + z * sine
-                extent = np.maximum(np.abs(lateral) * fx, np.abs(vertical) * fy)
-                distance = max(distance, float(np.max(near + extent / coverage)))
-            return self.V(mid), distance
+        def fit(points, coverage, views=angles):
+            center, distance = _support_fit(points, views, e, data.lens, coverage)
+            return self.V(center), distance
 
         full = 0.68 if s["wide"] else 0.81 if s["full"] else 0.84
         if s["tight"] and not m["push"] and not s["full"]:
             full = 0.91
         center, distance = fit(xyz, full)
+        if self.f["float"]:
+            distance *= 1.12
         if self.f["plinth"]:
             center.z -= 0.08
             distance *= 1.055
         far = (center, distance)
         near = far
+        self.detail_focus = None
+        if detail is not None:
+            # At the near end the product may have turned. Convert the
+            # landmark from object space into its pose at that instant.
+            frame = self.windows.get("camera", self.default)[int(m["push"] > 0)]
+            a, b = self.windows.get("spin", self.default)
+            u = max(0, min(1, (frame - a) / (b - a)))
+            phase = (
+                u
+                if abs(spin) >= 360 or self.has("constant speed|uniformly")
+                else u * u * (3 - 2 * u)
+            )
+            angle = math.radians(spin * phase)
+            if angle and m["push"]:
+                ca, sa = math.cos(angle), math.sin(angle)
+                detail = detail @ ((ca, sa, 0), (-sa, ca, 0), (0, 0, 1))
+            views = (
+                [math.radians(self.front + (orbit if m["push"] > 0 else 0))]
+                if m["push"]
+                else angles
+            )
+            close, dist = fit(detail, 0.86, views)
+            self.detail_focus = close
         if (s["tight"] or s["feature"]) and (m["push"] or not s["full"]):
-            if detail is not None and not turns:
-                close, dist = fit(detail, 0.96)
-                near = (close, max(dist, distance * 0.275))
+            if detail is not None:
+                near = (close, max(dist, distance * 0.235))
             else:
                 near = (center, distance * (0.51 if self.f["macro"] else 0.64 if m["push"] else 1))
         elif m["push"]:
-            near = (center, distance * (0.92 if s["full"] else 0.935))
-            far = (center, distance * (1.19 if s["full"] else 1.26))
+            near = (center, distance * (1 if s["full"] else 0.935))
+            far = (center, distance * (1.23 if s["full"] else 1.26))
         if not m["push"]:
             return near, near
         return (near, far) if m["push"] < 0 else (far, near)
@@ -2171,21 +3328,7 @@ class _Studio:
         data.dof.focus_object = focus
         data.dof.aperture_fstop = 2.2 if f["rack"] else 5.6
         data.dof.aperture_blades = 9
-        elev = 10 if self.height > 3.3 else 16
-        if self.k in {"mouse", "gamepad", "earbuds"}:
-            elev = 29 if not self.extra else 21
-        elif self.k == "can" and (f["open"] or f["close"]):
-            elev = 23
-        elif self.k in {"watch", "fan", "phone"}:
-            elev = 5
-        if s["flat"]:
-            elev = 66
-        if s["level"]:
-            elev = 1.5
-        if s["low"] or s["high"]:
-            elev = 0.25 if s["low"] else 36
-        if s["top"]:
-            elev = 90
+        elev = _view_height(self.k, s, self.height, bool(self.act["poses"] or self.act["rest"]))
         e = math.radians(elev)
         (first, near), (last, far) = self.framing(data, e)
 
@@ -2217,13 +3360,17 @@ class _Studio:
                 if m["orbit"]:
                     self.key(cam, "rotation_euler", frame)
             depth = self.depth * (-1.1 + 2.05 * p if f["rack"] else 0.72 if not s["feature"] else 0)
-            focus.location = (center + vector * depth) * self.scale
+            target = center + vector * depth
+            if self.detail_focus is not None and f["rack"]:
+                target = target.lerp(self.detail_focus, p)
+            focus.location = target * self.scale
             if f["rack"] or m["orbit"] or (first != last and data.dof.use_dof):
                 self.key(focus, "location", slot("focus", u) if f["rack"] else frame)
             if self.sweep:
                 angle = self.lighting["travel"] * (2 * p - 1) * 1.53
                 z = self.base + self.height * 0.51
-                loc = self.V(self.rig(5.6 * math.sin(angle), -5.6 * math.cos(angle), z + 0.38))
+                center = _strip_center(z + 0.38, self.sweep.data.size_y / self.scale)
+                loc = self.V(self.rig(5.6 * math.sin(angle), -5.6 * math.cos(angle), center))
                 self.sweep.location = loc * self.scale
                 self.sweep.rotation_euler = (
                     (self.V((0, 0, z)) - loc).to_track_quat("-Z", "Y").to_euler()
@@ -2231,6 +3378,96 @@ class _Studio:
                 self.key(self.sweep, "location", slot("light", u))
                 self.key(self.sweep, "rotation_euler", slot("light", u))
         self.scene.frame_set(1)
+
+    def _visibility(self, feature, frame):
+        """Trace a bounded set of perspective rays to evaluated landmark faces.
+
+        Only a nearer product part can prove occlusion. Cropping, a miss, or
+        a hit on the set is not evidence that the feature is hidden.
+        """
+        self.scene.frame_set(frame)
+        graph = self.b.context.evaluated_depsgraph_get()
+        camera = self.scene.camera.evaluated_get(graph)
+        origin = camera.matrix_world.translation
+        render = self.scene.render
+        projection = (
+            camera.calc_matrix_camera(graph, x=render.resolution_x, y=render.resolution_y)
+            @ camera.matrix_world.inverted()
+        )
+        match = _landmark(self.k, feature)
+        product = set(self.root.children_recursive)
+        parts = sorted((o for o in product if match.fullmatch(o.name)), key=lambda o: o.name)
+        samples = visible = blocked = 0
+        offsets = []
+        for obj in parts:
+            ob = obj.evaluated_get(graph)
+            mesh = ob.to_mesh()
+            try:
+                count = len(mesh.polygons)
+                size = min(count, max(1, 256 // len(parts)))
+                for i in range(size):
+                    face = mesh.polygons[(2 * i + 1) * count // (2 * size)]
+                    point = ob.matrix_world @ face.center
+                    samples += 1
+                    x, y, z, w = projection @ point.to_4d()
+                    if w <= 0 or max(abs(x), abs(y), abs(z)) > w:
+                        continue
+                    delta = point - origin
+                    direction = delta.normalized()
+                    epsilon = self.scale * 1e-4
+                    hit, location, normal, _, other, _ = self.scene.ray_cast(
+                        graph, origin, direction, distance=delta.length + epsilon
+                    )
+                    # The circular sweep transmits backfaces in stage_set.
+                    # Follow that ray through the near wall, never through props.
+                    if hit and other == self.cove and normal.dot(direction) > 0:
+                        hit, _, _, _, other, _ = self.scene.ray_cast(
+                            graph,
+                            location + direction * epsilon,
+                            direction,
+                            distance=(point - location).length,
+                        )
+                    if not hit or other not in product:
+                        continue
+                    if other in parts:
+                        visible += 1
+                        offsets.append(x / w)
+                    else:
+                        blocked += 1
+            finally:
+                ob.to_mesh_clear()
+        return {
+            "frame": frame,
+            "samples": samples,
+            "visible": visible,
+            "occluded": blocked,
+            "screen_x": sum(offsets) / visible if visible else None,
+        }
+
+    def _verify_occlusion(self, constraint):
+        # Check actual keyed poses, including separate orbit and turn windows.
+        active = [
+            self.windows.get(track, self.default)
+            for track, moving in (
+                ("spin", self.motion["spin"]),
+                ("camera", self.motion["orbit"] or self.motion["push"]),
+            )
+            if moving
+        ]
+        start, end = min(a for a, _ in active), max(b for _, b in active)
+        result = {"feature": constraint["feature"]}
+        try:
+            for key, frame in (("start", start), ("end", end)):
+                stats = self._visibility(constraint["feature"], frame)
+                result[key] = stats
+                if not _visibility_matches(stats, constraint[key], constraint["side"]):
+                    raise ValueError(
+                        f"{constraint['feature']} expected {constraint[key]} at {key} "
+                        f"(side={constraint['side']}, measured={stats})"
+                    )
+        finally:
+            self.scene.frame_set(1)
+        return result
 
     def run(self):
         if self.k in {"perfume", "bottle", "pump", "serum", "flask", "jar", "candle"}:
@@ -2241,6 +3478,8 @@ class _Studio:
             self.kitchen()
         elif self.k in {"earbuds", "headphones", "speaker"}:
             self.audio()
+        elif self.k == "laptop":
+            self.laptop()
         elif self.k in {"gamepad", "mouse", "phone", "watch", "camera"}:
             self.devices()
         elif self.k in {"fan", "lamp", "vase"}:
@@ -2253,6 +3492,23 @@ class _Studio:
             self.front = self.shot["yaw"]
         elif self.shot["flat"]:
             self.front = 0
+        elif self.shot["feature"] and not self.motion["orbit"]:
+            self.front = {
+                "handle": 29,
+                "spout": -27,
+                "crown": 36,
+                "lever": -49,
+                "hinge": 140,
+                "lens": 157 if self.k == "phone" else 7,
+                "camera bump": 157,
+                "camera module": 157,
+                "label": 0,
+                "logo": 0,
+                "lettering": 0,
+                "screen": 0,
+                "dial": 0,
+                "nozzle": 24 if self.k == "pump" else 0,
+            }.get(self.shot["feature"], self.front)
         elif self.motion["orbit"] and abs(self.motion["orbit"]) < 135:
             self.front -= self.motion["orbit"] * 0.5
         if self.shot["flat"]:
@@ -2270,7 +3526,10 @@ class _Studio:
             pose.location.z = -float(points[:, 2].min())
         self.stage_set()
         self.animate()
+        constraint = self.shot.get("occlusion")
+        visibility = self._verify_occlusion(constraint) if constraint else None
         return {
+            **({"feature_visibility": visibility} if visibility else {}),
             "hero": self.hero,
             "hero_geometry": [
                 o.name for o in self.root.children_recursive if o.type in {"MESH", "CURVE", "FONT"}
@@ -2309,12 +3568,12 @@ class _Studio:
             depth=0.69,
         )
         self.cyl("Speed collar", 0.217, 0.056, 0.29, self.trim, 0.017, y=-0.55)
-        self.cyl("Speed selector", 0.19, 0.141, 0.367, self.skin, 0.021, y=-0.55)
+        self.cyl("Speed selector", 0.19, 0.141, 0.367, self.part("knob", base), 0.021, y=-0.55)
         self.box("Detent", (0, -0.669, 0.436), (0.025, 0.094, 0.013), self.ink)
         self.lathe(
             "Column",
             [(0.45, 0.277), (0.427, 0.32), (0.288, 0.48), (0.197, 0.76), (0.194, 3.29)],
-            self.skin,
+            self.part("arm", self.skin),
             (0, 0.663, 0),
         )
         self.cyl("Neck ferrule", 0.209, 0.12, 1.109, self.trim, 0.014, y=0.663)
@@ -2358,11 +3617,13 @@ class _Studio:
             self.bevel(o, 0.017, 3)
         self.cyl("Hub", 0.42, 0.571, 0, blade, 0.078, y=-0.03, axis="y")
         if self.f.get("rotor"):
+            a, b = self.windows.get("spin", self.default)
+            turns = 1.6 if self.has("slowly|gentle|lazy") else 6 if self.has("fast|rapid") else 4
+            direction = -1 if self.has("counter.?clockwise") else 1
             for i in range(33):
-                rotor.rotation_euler.y = (
-                    i * math.tau / 8 * (-1 if self.has("counter.?clockwise") else 1)
-                )
-                self.key(rotor, "rotation_euler", 1 + 95 * i / 32)
+                phase = _rotor_phase(i / 32, self.f.get("ramp"), self.f.get("coast"))
+                rotor.rotation_euler.y = direction * turns * math.tau * phase
+                self.key(rotor, "rotation_euler", a + (b - a) * i / 32)
         self.parent = self.root
         # Paired bowed guards leave the blades visible between radial wires.
         for sign in (-1, 1):
@@ -2389,10 +3650,84 @@ class _Studio:
                 self.ring(
                     "Grille hoop", r, z, 0.022 if r < 1.9 else 0.039, grille, y=sign * y, axis="y"
                 )
-        self.ring("Guard binding", 2.01, z, 0.068, self.trim, axis="y")
+        self.ring(
+            "Guard binding",
+            2.01,
+            z,
+            0.068,
+            self.trim if self.specified("trim") else grille,
+            axis="y",
+        )
         self.cyl("Grille medallion", 0.378, 0.18, z, grille, 0.058, y=-0.561, axis="y")
         self.ring("Hub trim", 0.327, z, 0.015, self.trim, y=-0.65, axis="y")
-        self.cyl("Hub inset", 0.295, 0.026, z, self.skin, 0.012, y=-0.65, axis="y")
+        self.cyl("Hub inset", 0.295, 0.026, z, grille, 0.012, y=-0.65, axis="y")
+
+    def emitter(self, name, loc, *, pitch=0, bezel_radius=None):
+        """Drive a visible diffuser and socket-local lights from one power track."""
+        torch = bezel_radius is not None
+        hue = self.c.get("light", "dceeff" if self.has(r"\bcool\b") or torch else "ffad56")
+        if self.has(r"\bwarm\b") and "light" not in self.explicit:
+            hue = "ffad56"
+        diffuser = self.mat("Opal diffuser", "ede8dc", rough=0.34)
+        bs = diffuser.node_tree.nodes["Principled BSDF"].inputs
+        bs["Emission Color"].default_value = (*_rgb(hue), 1)
+        strength = bs["Emission Strength"]
+        samples = list(_samples(self.power, 12)) or [(1, float(self.f["lit"]))]
+        for frame, p in samples:
+            strength.default_value = (8 if torch else 5.6) * p
+            if self.power:
+                strength.keyframe_insert(data_path="default_value", frame=frame)
+
+        def spot(label, origin, pitch, angle, radius, color, watts, roll=0):
+            data = self.b.data.lights.new(label, "SPOT")
+            data.color = color
+            data.spot_size = math.radians(angle)
+            data.spot_blend = 0.88
+            data.shadow_soft_size = radius * self.scale
+            source = self.obj(label, data, origin)
+            source.rotation_euler = (pitch, 0, roll)
+            for frame, p in samples:
+                data.energy = watts * self.scale**2 * p
+                if self.power:
+                    data.keyframe_insert(data_path="energy", frame=frame)
+            if self.power:
+                self.animated.append(source.name)
+
+        if torch:
+            # Preserve the axial beam. In the resting pose local +Y points
+            # down, so divergent spill from the lower reflector hits the desk.
+            spot(name, loc, math.pi, 34, 0.055, _rgb(hue), 145)
+            if self.shot["flat"]:
+                # Sample both lower quadrants of the reflector. A central
+                # spill alone disappears behind the barrel in axial views.
+                spread = math.radians(54)
+                for sign in (-1, 1):
+                    roll = sign * math.radians(50)
+                    offset = 0.7 * bezel_radius
+                    x, y = -offset * math.sin(roll), offset * math.cos(roll)
+                    incidence = math.sin(spread) * math.cos(roll)
+                    color, watts = _pool_light(
+                        hue, self.surface_color(), bezel_radius - y, incidence
+                    )
+                    spot(
+                        "Reflector spill",
+                        (x, y, loc[2]),
+                        math.pi - spread,
+                        58,
+                        0.052,
+                        color,
+                        0.7 * watts,
+                        roll,
+                    )
+        else:
+            # The task socket already supplies its tilt around Y. A straight
+            # shade instead aims forward past the central post and base.
+            rotation = self.parent.rotation_euler.to_matrix()
+            height = self.parent.location.z + (rotation @ self.V(loc)).z
+            axis = rotation @ self.V((0, math.sin(pitch), -math.cos(pitch)))
+            color, watts = _pool_light(hue, self.surface_color(), height, -axis.z)
+            spot(name, loc, pitch, 52 if pitch else 44, 0.14, color, watts)
+        return diffuser
 
     def lamp(self):
         task = self.has(
@@ -2401,6 +3736,7 @@ class _Studio:
         self.width, self.height, self.depth, self.front = 4.28, 5.47, 1.49, -15
         base = self.part("base", self.skin)
         shade = self.part("shade", self.skin)
+        arm = self.part("arm", self.skin)
         self.cyl("Non-slip pad", 1.067, 0.072, 0.036, self.black)
         self.lathe(
             "Base",
@@ -2416,7 +3752,7 @@ class _Studio:
         )
         self.ring("Base trim", 1.185, 0.111, 0.018, self.trim)
         self.cyl("Switch bezel", 0.123, 0.056, 0.319, self.trim, x=0.48, y=-0.54)
-        self.cyl("Switch", 0.09, 0.074, 0.364, self.black, x=0.48, y=-0.54)
+        self.switch((0.48, -0.54, 0.364), 0.09, 0.074, "z")
         self.cyl("Foot socket", 0.276, 0.254, 0.392, self.trim, 0.056)
         if task:
             joints = [(0, 0, 0.48), (0.915, 0, 3.539), (-0.986, 0, 4.759)]
@@ -2426,15 +3762,15 @@ class _Studio:
                         "Arm",
                         [(x, sign * 0.116, z) for x, _, z in (a, b)],
                         0.073,
-                        self.skin,
+                        arm,
                         poly=True,
                     )
             for x, y, z in joints:
                 self.cyl("Joint", 0.19, 0.433, z, self.trim, 0.042, x, y, "y")
                 self.cyl("Pivot screw", 0.097, 0.461, z, self.dark, 0.019, x, y, "y")
             joint = self.group("Reflector tilt", joints[-1])
-            joint.rotation_euler.y = 0.56
-            self.cyl("Socket", 0.272, 0.682, -0.073, self.skin, 0.09)
+            joint.rotation_euler.y = 0.39
+            self.cyl("Socket", 0.272, 0.682, -0.073, shade, 0.09)
             self.ring("Socket band", 0.276, -0.218, 0.031, self.trim)
             shape = [
                 (1.014, -1.47),
@@ -2449,7 +3785,7 @@ class _Studio:
             self.lathe(
                 "Stem",
                 [(0.221, 0.385), (0.21, 0.529), (0.139, 0.743), (0.139, 3.66), (0.31, 3.92)],
-                self.skin,
+                arm,
             )
             self.cyl("Stem collar", 0.165, 0.24, 3.45, self.trim)
             self.group("Shade assembly", (0, 0, 3.97))
@@ -2471,25 +3807,39 @@ class _Studio:
             "Shade", shape + [(r * 0.96, h - 0.018) for r, h in reversed(shape)], shade, seal=False
         )
         self.ring("Rolled shade rim", shape[0][0], shape[0][1], 0.031, self.trim)
-        glow = not self.has("switched off|unlit|turned off|lamp off")
-        glass = self.mat("Opal diffuser", "ffe4b6", rough=0.38, emit=2.2 if glow else 0)
-        self.ball("Opal bulb", (0, 0, bulb), (0.391, 0.391, 0.37), glass, 48)
-        if glow:
-            self.light(
-                "Reading pool",
-                (0, 0, (bulb - 0.44) / self.scale),
-                (0, 0, (bulb - 2) / self.scale),
-                41,
-                0.37,
-                0.37,
-                "ffca8a",
-                True,
+        if task:
+            self.cyl("Lamp holder", 0.248, 0.69, -0.694, self.white, 0.045)
+            for z in (-0.83, -0.91, -0.99):
+                self.ring("Socket thread", 0.239, z, 0.018, self.steel)
+            # Keep the entire source outside the opal ellipsoid.
+            outlet = bulb - 0.37 - 0.17
+            glass = self.emitter("Reading pool", (0, 0, outlet))
+            self.ball("Opal bulb", (0, 0, bulb), (0.391, 0.391, 0.37), glass, 48)
+        else:
+            # Annular diffuser clears the central support post.
+            self.cyl("Shade hub", 0.312, 0.292, -0.085, self.trim, 0.034)
+            self.cyl("Finial", 0.121, 1.372, 0.608, arm, 0.042)
+            # Place the source under the opal ring, clear of the opaque post.
+            outlet = bulb - 0.155 - 0.17
+            glass = self.emitter("Reading pool", (0, -0.75, outlet), pitch=-0.32)
+            self.lathe(
+                "Opal bulb",
+                [
+                    (1.43, bulb - 0.037),
+                    (1.46, bulb + 0.056),
+                    (1.39, bulb + 0.18),
+                    (0.293, bulb + 0.18),
+                    (0.293, bulb - 0.098),
+                    (0.89, bulb - 0.155),
+                ],
+                glass,
+                seal=False,
             )
         self.parent = self.root
 
     def vase(self):
         self.width, self.height, self.depth, self.front = 3.32, 4.716, 1.66, -12
-        body = self.glass if self.spec["glass"] else self.skin
+        body = self.body_material
         shape = [
             (0.837, 0),
             (0.92, 0.026),
@@ -2511,13 +3861,16 @@ class _Studio:
         inside = [(r - 0.084, z) for r, z in reversed(shape[2:])]
         self.lathe("Vase", shape + inside, body, n=240, flute=0.019 if self.f["ribbed"] else 0)
         self.ring(
-            "Rim", shape[-1][0] - 0.042, 4.71, 0.043, self.trim if "trim" in self.explicit else body
+            "Rim", shape[-1][0] - 0.042, 4.71, 0.043, self.trim if self.specified("trim") else body
         )
 
     def audio(self):
         k = self.k
         if k == "earbuds":
             self.height, self.width, self.depth = 2.72, 4.48, 1.21
+            lid_material = (
+                self.trim if self.specified("trim") and self.has(r"\blid\b") else self.skin
+            )
             self.front = -19
             # A split superellipsoid puts the hinge directly on the back seam.
             shape = [
@@ -2547,22 +3900,23 @@ class _Studio:
             self.cyl("Charge indicator", 0.056, 0.023, 1.26, self.led, y=-1.234, axis="y")
             self.box("Latch", (0, -1.219, 1.594), (0.97, 0.049, 0.071), self.dark, 0.034)
             self.cyl("Clutch", 0.093, 2.26, 1.654, self.trim, y=1.16, axis="x")
+            bud_material = self.part("buds", self.skin)
             for side in (-1, 1):
                 x = 0.985 * side
                 self.ball("Magnetic seat", (x, 0, 1.715), (0.818, 0.796, 0.121), self.black)
                 bud = self.group("Wireless earbud", (x, 0, 1.69))
                 bud.rotation_euler.y = side * 0.24
                 self.cyl(
-                    "Earbud stem", 0.216, 1.05, -0.021, self.skin, 0.099, x=0.27 * side, y=-0.35
+                    "Earbud stem", 0.216, 1.05, -0.021, bud_material, 0.099, x=0.27 * side, y=-0.35
                 )
-                self.ball("Acoustic pod", (0, 0, 0.374), (0.56, 0.575, 0.512), self.skin, 48)
-                self.ball("Ear tip", (-side * 0.456, 0, 0.36), (0.28, 0.389, 0.326), self.skin)
+                self.ball("Acoustic pod", (0, 0, 0.374), (0.56, 0.575, 0.512), bud_material, 48)
+                self.ball("Ear tip", (-side * 0.456, 0, 0.36), (0.28, 0.389, 0.326), bud_material)
                 self.ball(
                     "Mesh vent", (side * 0.108, -0.553, 0.48), (0.237, 0.045, 0.087), self.dark
                 )
                 self.ball("Mic", (side * 0.303, -0.532, 0.184), (0.033, 0.034, 0.065), self.black)
                 self.parent = self.root
-            lid = self.group("Case hinge", (0, 1.17, 1.676))
+            lid = self.group("Case hinge", (0, 0, 1.676))
             self.lathe(
                 "Lid shell",
                 [
@@ -2574,37 +3928,43 @@ class _Studio:
                     (1.956, 0.89),
                     (1.78, 0.993),
                     (1.57, 1.04),
+                    (0.049, 1.04),
+                    (0.049, 0.976),
+                    (1.57, 0.976),
+                    (1.738, 0.916),
+                    (1.858, 0.826),
+                    (2.003, 0.664),
+                    (2.091, 0.412),
+                    (2.112, 0.126),
+                    (2.102, 0.027),
                 ],
-                self.skin,
-                (0, -1.17, 0),
+                lid_material,
+                (0, 0, 0),
                 power=0.58,
                 depth=0.55,
+                seal=False,
             )
             self.lathe(
                 "Lid lining",
-                [(1.99, -0.021), (2.06, 0.002)],
-                self.skin,
-                (0, -1.17, 0),
+                [(2.092, 0.022), (2.102, -0.008), (2.177, -0.008), (2.177, 0.017)],
+                self.trim,
+                (0, 0, 0),
                 power=0.58,
                 depth=0.55,
+                seal=False,
             )
-            for x in (-0.985, 0.985):
-                self.ball("Recess lip", (x, -1.17, -0.026), (0.765, 0.76, 0.053), self.trim)
-                self.ball("Recess", (x, -1.17, -0.05), (0.735, 0.72, 0.049), self.skin)
-            if self.f["open"] or self.f["close"]:
-                self.move(lid, rot=(-1.83, 0, 0))
-                self.extra = 1.49
-            elif not self.has("closed|shut|sealed"):
-                lid.rotation_euler.x = -1.84
-                self.extra = 1.49
+            self.cyl("Lid medallion", 0.086, 0.063, 1.008, lid_material, 0.004)
+            self.hinge(lid, 1.17)
             self.parent = self.root
         elif k == "headphones":
             self.width, self.depth, self.height, self.front = 5.65, 1.12, 5.8, -31
+            pads = self.part("pads", self.black, 0.52)
+            band = self.part("headband", self.skin, 0.44)
             # Sweep a padded band along a semicircle, with independent rails and cups.
             for name, ri, ro, y, mat in [
                 ("Spring steel", 2.334, 2.396, 0.42, self.trim),
-                ("Cushioned headband", 2.145, 2.451, 0.494, self.skin),
-                ("Headband lining", 2.084, 2.192, 0.431, self.black),
+                ("Cushioned headband", 2.145, 2.451, 0.494, band),
+                ("Headband lining", 2.084, 2.192, 0.431, pads),
             ]:
                 limit = 1.62 if name == "Spring steel" else 1.18
                 verts, faces = [], []
@@ -2666,11 +4026,11 @@ class _Studio:
                 for j in range(33):
                     a = math.tau * j / 32
                     profile.append((0.852 + 0.274 * math.cos(a), -0.47 + 0.359 * math.sin(a)))
-                o = self.lathe("Memory foam", profile, self.black, n=80)
+                o = self.lathe("Memory foam", profile, pads, n=80)
                 o.rotation_euler.y = sign * math.pi / 2
                 o.scale.x = 1.31
                 for x in (-0.68, -0.29):
-                    o = self.cyl("Piping", 1.07, 0.014, 0, self.black, 0.005, sign * x, axis="x")
+                    o = self.cyl("Piping", 1.07, 0.014, 0, pads, 0.005, sign * x, axis="x")
                     o.scale.x = 1.31
                 self.cyl("Yoke pin", 0.157, 0.122, 0, self.trim, 0.029, sign * 0.083, -1.086, "y")
                 for j in range(7):
@@ -2689,7 +4049,11 @@ class _Studio:
                 self.parent = self.root
         else:
             self.height, self.width, self.depth, self.front = 4.4, 3, 1.5, -21
-            fabric = self.mat("Woven acoustic mesh", self.hue, 0.14, 0.56, grain=0.79)
+            fabric = self.mat(
+                "Woven acoustic mesh", self.c.get("grille", self.hue), 0.14, 0.56, grain=0.79
+            )
+            if "grille" in self.finishes or "grille" in self.matching:
+                fabric = self.part("grille", fabric, 0.56)
             if self.f["square"] or self.has("bookshelf|rectangular|box speaker"):
                 self.box("Cabinet", (0, 0, 2.2), (3, 2.53, 4.4), self.skin, 0.17)
                 for z, r in [(1.53, 1.14), (3.414, 0.545)]:
@@ -2724,7 +4088,17 @@ class _Studio:
                     self.box(
                         "Wire guide", ((i - 8.5) * 0.247, y, 3.45), (0.023, 0.73, 0.021), self.steel
                     )
-            self.cyl("Browning knob", 0.358, 0.215, 1.27, self.trim, 0.037, 1.817, -1.797, "y")
+            self.cyl(
+                "Browning knob",
+                0.358,
+                0.215,
+                1.27,
+                self.part("knob", self.trim),
+                0.037,
+                1.817,
+                -1.797,
+                "y",
+            )
             for z in (1.03, 1.341, 1.65):
                 self.cyl("Button", 0.117, 0.149, z, self.dark, 0.04, 1.095, -1.766, "y")
             self.box("Carriage slot", (-2.931, 0, 2.026), (0.021, 0.14, 1.67), self.black)
@@ -2757,7 +4131,7 @@ class _Studio:
                     (1.17, 0.369),
                     (0.921, 0.31),
                 ],
-                self.glass if self.spec["glass"] else self.skin,
+                self.body_material,
             )
             self.pipe(
                 "Handle",
@@ -2770,7 +4144,7 @@ class _Studio:
                     (1.437, 0, 0.762),
                 ],
                 0.195,
-                self.part("handle", self.glass if self.spec["glass"] else self.skin),
+                self.part("handle", self.body_material),
             )
             if self.f["coffee"]:
                 self.cyl(
@@ -2784,7 +4158,7 @@ class _Studio:
             self.beads(1.54, 1.11, 3)
             return
         self.width, self.depth, self.height, self.front = 6.31, 1.76, 4.295, 16
-        self.cyl("Power base", 1.631, 0.262, 0.132, self.black, 0.072)
+        self.cyl("Power base", 1.631, 0.262, 0.132, self.part("base", self.black), 0.072)
         self.cyl("Base ring", 1.684, 0.134, 0.269, self.trim, 0.041)
         self.lathe(
             "Boiler",
@@ -2803,7 +4177,7 @@ class _Studio:
                 (1.088, 3.441),
                 (1.245, 3.18),
             ],
-            self.glass if self.spec["glass"] else self.metal if self.f["metal"] else self.skin,
+            self.body_material,
         )
         self.pipe(
             "Loop handle",
@@ -2820,7 +4194,7 @@ class _Studio:
         )
         for z, x in [(3.24, 1.36), (0.842, 1.79)]:
             self.cyl("Handle collar", 0.294, 0.229, z, self.trim, 0.034, x, axis="x")
-        spout = self.part("spout", self.skin)
+        spout = self.part("spout", self.body_material)
         if self.has("goose[ -]?neck|long spout|pour.over|swan neck"):
             self.pipe(
                 "Gooseneck",
@@ -2835,7 +4209,16 @@ class _Studio:
                 0.165,
                 spout,
             )
-            self.cyl("Spout rim", 0.186, 0.081, 3.418, self.trim, 0.016, -3.595, axis="x")
+            self.cyl(
+                "Spout rim",
+                0.186,
+                0.081,
+                3.418,
+                self.trim if self.specified("trim") else spout,
+                0.016,
+                -3.595,
+                axis="x",
+            )
             self.cyl("Spout bore", 0.135, 0.025, 3.418, self.black, 0.007, -3.634, axis="x")
         else:
             length = 1.32 if self.has(r"\b(?:short|stubby|compact) (?:\w+ ){0,2}spout\b") else 1.69
@@ -2887,13 +4270,121 @@ class _Studio:
             self.cyl("Dial hub", 0.047, 0.121, 2.326, self.dark, 0.012, 0, -1.62, "y")
         lid = self.group("Lid joint", (0, 0, 3.625))
         self.cyl(
-            "Lid", 1.217, 0.146, 0.031, self.trim if "trim" in self.explicit else self.skin, 0.066
+            "Lid",
+            1.217,
+            0.146,
+            0.031,
+            self.trim if self.specified("trim") else self.body_material,
+            0.066,
         )
         self.cyl("Knob stem", 0.146, 0.262, 0.201, self.trim)
-        self.ball("Knob", (0, 0, 0.424), (0.336, 0.336, 0.192), self.black)
-        self.move(lid, (0, 0, 0.975))
-        self.extra = 0.975 if self.f["open"] or self.f["close"] else 0
+        knob = self.part("knob", self.part("handle", self.black, 0.43))
+        self.ball("Knob", (0, 0, 0.424), (0.336, 0.336, 0.192), knob)
+        if self.act["mode"] == "hinge":
+            self.cyl("Hinge pin", 0.083, 0.5, 0.063, self.trim, y=1.19, axis="x")
+            self.hinge(lid, 1.19)
+        else:
+            self.move(lid, (0, 0, 0.975))
         self.parent = self.root
+
+    def laptop(self):
+        """Clamshell in a closed reference pose, with the display facing the deck."""
+        self.width, self.depth, self.height, self.front = 6.12, 2.06, 4.37, -28
+        shell = self.body_material
+        keys = self.part("keys", self.black, 0.44)
+        cover = self.trim if self.specified("trim") and self.has(r"\blid\b") else shell
+
+        def panel(name, w, d, z, h, r, material):
+            # Plan radius independent of the small rolled edge of a thin shell.
+            perimeter = []
+            for i, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+                for j in range(9):
+                    a = (i + j / 8) * math.pi / 2
+                    perimeter.append(
+                        (sx * (w / 2 - r) + r * math.cos(a), sy * (d / 2 - r) + r * math.sin(a))
+                    )
+            n = len(perimeter)
+            faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))]
+            for i in range(n):
+                j = (i + 1) % n
+                faces.append((i, j, j + n, i + n))
+            verts = [(x, y, dz) for dz in (-h / 2, h / 2) for x, y in perimeter]
+            return self.bevel(
+                self.mesh(name, verts, faces, material, (0, 0, z)), min(h * 0.31, 0.036)
+            )
+
+        for x in (-2.59, 2.59):
+            for y in (-1.64, 1.64):
+                self.cyl("Rubber foot", 0.175, 0.052, 0.026, self.black, 0.014, x, y)
+        panel("Unibody base", 6.12, 4.12, 0.145, 0.207, 0.243, shell)
+        panel("Edge reveal", 6.097, 4.096, 0.243, 0.014, 0.238, self.dark)
+        panel("Palm rest", 6.12, 4.12, 0.267, 0.045, 0.243, shell)
+        self.box("Keyboard well", (0, 0.556, 0.29), (5.146, 2.29, 0.018), self.dark, 0.008)
+        for row in range(6):
+            # Staggered keys and wider end modifiers, fitted to the same well.
+            weights = (
+                [1.22, 1, 1, 1.25, 5.55, 1.25, 1, 1, 1.22]
+                if row == 0
+                else [1 + 0.22 * (4 - row)] + [1] * 11 + [1.84 - 0.22 * (4 - row)]
+            )
+            x = -2.531
+            for i, weight in enumerate(weights):
+                width = weight * 5.062 / sum(weights)
+                self.box(
+                    "Space bar" if weight > 4 else "Keycap",
+                    (x + width / 2, -0.389 + row * 0.379, 0.313),
+                    (width - 0.027, 0.341 if row < 5 else 0.272, 0.058),
+                    keys,
+                    0.024,
+                )
+                if row == 5 and i == len(weights) - 1:
+                    self.ring("Power key", 0.076, 0.343, 0.008, self.trim, x=x + width / 2, y=1.506)
+                x += width
+        for x in (-2.77, 2.77):
+            for i in range(25):
+                self.box(
+                    "Speaker slot",
+                    (x, -0.406 + 0.081 * i, 0.29),
+                    (0.188, 0.024, 0.009),
+                    self.black,
+                    0.004,
+                )
+        self.box("Trackpad seam", (0, -1.257, 0.292), (2.223, 1.117, 0.013), self.dark, 0.006)
+        self.box("Trackpad", (0, -1.257, 0.299), (2.189, 1.082, 0.014), shell, 0.006)
+        self.box("Finger recess", (0, -2.052, 0.237), (1.064, 0.025, 0.073), self.dark, 0.012)
+        for side in (-1, 1):
+            for y in (0.87, 1.338):
+                self.box(
+                    "Port liner", (side * 3.057, y, 0.168), (0.019, 0.238, 0.077), self.black, 0.009
+                )
+                self.box(
+                    "Port tongue", (side * 3.068, y, 0.168), (0.008, 0.139, 0.02), self.trim, 0.003
+                )
+            self.cyl(
+                "Hinge barrel",
+                0.124,
+                0.806,
+                0.337,
+                self.trim,
+                0.025,
+                x=side * 2.081,
+                y=1.916,
+                axis="x",
+            )
+        self.box("Exhaust", (0, 2.042, 0.185), (3.194, 0.047, 0.092), self.black, 0.021)
+        lid = self.group("Display hinge", (0, 0, 0.368))
+        panel("Screen housing", 6.116, 4.106, 0.084, 0.127, 0.241, cover)
+        panel("Display gasket", 6.002, 3.997, 0.018, 0.029, 0.202, self.black)
+        panel("Screen glass", 5.963, 3.955, 0.001, 0.023, 0.176, self.dark)
+        if not self.has(r"\b(?:off|black screen|blank screen|dark screen|unlit)\b"):
+            screen = self.mat("Display coating", "18345c", 0.16, 0.148, emit=0.18)
+            panel("Display", 5.714, 3.625, -0.012, 0.012, 0.097, screen)
+        self.cyl("Webcam", 0.039, 0.018, -0.012, self.black, 0.005, y=-1.89)
+        self.cyl("Webcam lens", 0.022, 0.012, -0.021, self.steel, 0.004, y=-1.89)
+        self.hinge(lid, 1.916)
+        self.parent = self.root
+        if not (self.act["poses"] or self.act["rest"]):
+            self.height = 0.515
 
     def devices(self):
         k = self.k
@@ -2909,7 +4400,13 @@ class _Studio:
             metal = self.metal if "body" in self.spec.get("explicit", ()) else self.steel
             self.box("Chassis", (0, 0, 1.67), (5.53, 1.836, 3.34), metal, 0.21)
             self.box("Leather wrap", (0, 0, 1.494), (5.563, 1.875, 2.394), leather, 0.19)
-            self.box("Grip", (-2.265, -0.932, 1.485), (0.926, 0.752, 2.446), leather, 0.307)
+            self.box(
+                "Grip",
+                (-2.265, -0.932, 1.485),
+                (0.926, 0.752, 2.446),
+                self.part("handle", leather),
+                0.307,
+            )
             self.box("Finder window", (1.809, -0.929, 3), (0.982, 0.088, 0.426), self.dark, 0.04)
             self.box(
                 "Finder glass",
@@ -2936,7 +4433,10 @@ class _Studio:
                         0.518 * math.cos(a),
                         n=8,
                     )
-                self.cyl("Shutter", 0.256, 0.119, 3.617, self.black, 0.022, x)
+                shutter = self.cyl("Shutter", 0.256, 0.119, 3.617, self.black, 0.022, x)
+                if x < 0 and self.f["press"]:
+                    self.move(shutter, (0, 0, -0.068), pulse=True)
+            barrel = self.part("lens", self.black)
             for i, (r, y, h, mat) in enumerate(
                 [
                     (1.48, 1.04, 0.31, self.steel),
@@ -2949,7 +4449,18 @@ class _Studio:
                     (1.284, 2.505, 0.106, self.dark),
                 ]
             ):
-                self.cyl("Lens barrel " + str(i), r, h, 1.59, mat, 0.023, 0.204, -y, "y", 112)
+                self.cyl(
+                    "Lens barrel " + str(i),
+                    r,
+                    h,
+                    1.59,
+                    barrel if mat == self.black else mat,
+                    0.023,
+                    0.204,
+                    -y,
+                    "y",
+                    112,
+                )
             for i in range(88):
                 a = math.tau * i / 88
                 self.cyl(
@@ -2957,7 +4468,7 @@ class _Studio:
                     0.027,
                     0.501,
                     1.59 + 1.318 * math.cos(a),
-                    self.black,
+                    barrel,
                     0.012,
                     0.204 + 1.318 * math.sin(a),
                     -1.829,
@@ -3056,6 +4567,8 @@ class _Studio:
                 rough=0.49,
                 grain=0.24,
             )
+            if "strap" in self.finishes or "strap" in self.matching:
+                strap = self.part("strap", strap, 0.49)
             dial = self.part("dial", self.metal)
             hands = self.part("hands", self.trim)
             case = self.metal if "body" in self.explicit else self.trim
@@ -3193,7 +4706,17 @@ class _Studio:
             )
             self.ball("Wheel well", (0, -1.03, 1.68), (0.239, 0.523, 0.098), self.dark)
             self.cyl("Wheel", 0.357, 0.244, 1.574, self.black, 0.048, 0, -1.03, "x")
-            self.cyl("Wheel inlay", 0.362, 0.059, 1.574, self.trim, 0.008, 0, -1.03, "x")
+            self.cyl(
+                "Wheel inlay",
+                0.362,
+                0.059,
+                1.574,
+                self.led if self.has("glow|illuminat|backlit") else self.trim,
+                0.008,
+                0,
+                -1.03,
+                "x",
+            )
             for z in (0.663, 0.968):
                 self.box("Thumb key", (-1.45, -0.06, z), (0.096, 0.687, 0.145), self.black)
         else:
@@ -3277,8 +4800,8 @@ class _Studio:
             if f["open"] or f["close"]:
                 hinge = self.group("Flip lid", (0, 0.705, 0.212))
                 self.cyl("Flip top", 0.765, 0.21, -0.101, self.trim, 0.055, y=-0.705)
-                self.move(hinge, rot=(1.24, 0, 0))
-                self.extra = 1.52
+                self.hinge(hinge, 0, underside=True)
+                self.parent = self.root
                 self.rest_raise = 1.52
             if self.plain:
                 return
@@ -3317,10 +4840,7 @@ class _Studio:
                 v.co.z += 0.589 * v.co.x * min(1, max(0, (v.co.z + 0.24) / 0.83))
             if f["open"] or f["close"] or (not f.get("sensor") and self.has("twist|rise|wind up")):
                 bullet.location.z -= 1.127
-                fcopy = self.f
-                self.f = {**f, "open": not f["close"]}
                 self.move(bullet, (0, 0, 1.127), (0, 0, math.tau))
-                self.f = fcopy
             if (
                 self.has("cap|lid")
                 and self.has("closed|capped|cap on")
@@ -3332,7 +4852,7 @@ class _Studio:
                     0.836,
                     2.469,
                     3.36,
-                    self.trim if "trim" in self.explicit else self.dark,
+                    self.trim if self.specified("trim") else self.dark,
                     0.105,
                 )
             elif self.has("cap|lid"):
@@ -3355,10 +4875,26 @@ class _Studio:
             cover = self.group("Pen cap", (0, 0, 3.711))
             self.lathe(
                 "Cap",
-                [(0.354, 0), (0.354, 1.699), (0.312, 1.894), (0.235, 1.942), (0.061, 1.957)],
-                self.trim if "trim" in self.explicit else self.metal,
+                [
+                    (0.354, 0),
+                    (0.354, 1.699),
+                    (0.312, 1.894),
+                    (0.235, 1.942),
+                    (0.014, 1.957),
+                    (0.014, 1.894),
+                    (0.235, 1.884),
+                    (0.305, 1.699),
+                    (0.305, 0),
+                ],
+                self.trim if self.specified("trim") else self.metal,
+                seal=False,
             )
-            self.cyl("Cap band", 0.359, 0.134, 0.089, self.trim)
+            self.lathe(
+                "Cap band",
+                [(0.354, 0.022), (0.359, 0.026), (0.359, 0.146), (0.354, 0.156)],
+                self.trim,
+                seal=False,
+            )
             self.pipe(
                 "Pocket clip",
                 [(0, -0.313, 1.778), (0, -0.441, 1.677), (0, -0.456, 0.477), (0, -0.348, 0.399)],
@@ -3366,7 +4902,6 @@ class _Studio:
                 self.trim,
             )
             self.move(cover, (0, 0, 1.91), (0, 0, 0.516))
-            self.extra = 1.91 if f["open"] or f["close"] else 0
         elif k == "flashlight":
             self.height = 4.59
             self.cyl("Handle", 0.636, 3.27, 1.636, self.metal, 0.062)
@@ -3378,9 +4913,12 @@ class _Studio:
                 self.metal,
             )
             self.cyl("Reflector", 0.869, 0.053, 4.583, self.steel)
-            self.cyl("Emitter", 0.295, 0.059, 4.617, self.led if f["lit"] else self.gold)
-            self.ring("Bezel", 0.965, 4.587, 0.058, self.trim)
-            self.cyl("Switch", 0.232, 0.194, 2.871, self.black, 0.037, y=-0.644, axis="y")
+            rim, tube = 0.965, 0.058
+            optic = self.emitter("Torch beam", (0, 0, 4.72), bezel_radius=rim + tube)
+            self.cyl("Emitter", 0.295, 0.059, 4.617, optic)
+            self.ring("Emitter seat", 0.326, 4.616, 0.024, self.gold)
+            self.ring("Bezel", rim, 4.587, tube, self.trim)
+            self.switch((0, -0.644, 2.871), 0.232, 0.194)
         else:
             brush = k == "toothbrush"
             r = 0.406 if brush else 0.716
@@ -3400,10 +4938,12 @@ class _Studio:
                 depth=0.91,
             )
             self.cyl("Collar", r * 0.849, 0.136, 3.576, self.trim)
-            self.cyl("Switch", r * 0.39, 0.09, 2.579, self.black, 0.026, 0, -r * 0.902, "y")
-            self.ring(
-                "Power symbol", r * 0.211, 2.579, 0.009, self.led, y=-r * 0.902 - 0.049, axis="y"
-            )
+            control = self.group("Control assembly", (0, -r * 0.902, 2.579))
+            self.cyl("Switch", r * 0.39, 0.09, 0, self.black, 0.026, axis="y")
+            self.ring("Power symbol", r * 0.211, 0, 0.009, self.led, y=-0.049, axis="y")
+            if f["press"]:
+                self.move(control, (0, 0.041, 0), pulse=True)
+            self.parent = self.root
             for i in range(3):
                 self.ball("Charge", (0, -r * 0.879, 1.286 + i * 0.182), 0.026, self.led, 16)
             if brush:
@@ -3455,12 +4995,17 @@ class _Studio:
             "Cover",
             (0, 0, 0.183),
             (3.819, 2.778, 0.442),
-            self.trim if "trim" in self.explicit else self.skin,
+            self.trim if self.specified("trim") else self.skin,
             0.039,
         )
         self.box("Foil seam", (0, 0, -0.031), (3.828, 2.79, 0.041), self.trim, 0.009)
-        self.move(lid, (0, 0, 1.354), (0, 0, 0.114))
-        self.extra = 1.354 if self.f["open"] or self.f["close"] else 0
+        if self.act["mode"] == "hinge":
+            self.cyl("Hinge pin", 0.066, 2.46, 0.021, self.trim, y=1.39, axis="x")
+            self.hinge(lid, 1.39)
+        elif self.act["mode"] == "slide":
+            self.move(lid, (self.act["direction"] * 3.28, 0, 0))
+        else:
+            self.move(lid, (0, 0, 1.354))
         self.parent = self.root
 
 

@@ -1,0 +1,13 @@
+{
+  "candidate": "aperture",
+  "search_s": 11.54,
+  "replay_upper_s": {
+    "optics": 1,
+    "general": 2,
+    "previous": 1
+  },
+  "comparison_upper_s": {
+    "g-procedural": 22,
+    "g-hybrid": 16
+  }
+}

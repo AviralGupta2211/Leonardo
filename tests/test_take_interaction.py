@@ -4,7 +4,10 @@ import json
 import math
 import runpy
 import unittest
+from collections import defaultdict
+from itertools import pairwise
 from pathlib import Path
+from unittest.mock import Mock
 
 API = runpy.run_path(
     str(Path(__file__).resolve().parents[1] / "experiments" / "take_interaction.py")
@@ -214,6 +217,465 @@ class InteractionDynamics(unittest.TestCase):
         self.assertTrue(plan("A stamp lifts from wax leaving a logo and letters.")["unhandled"])
 
 
+class ContactAndFraming(unittest.TestCase):
+    def test_frame_sampled_arcs(self):
+        for kind in ("rubber", "metal", "felt", "stone"):
+            for count in range(1, 7):
+                s = plan(f"A {kind} ball drops and bounces {count} times then settles.")
+                with self.subTest(kind=kind, count=count):
+                    self.assertFalse(s["unhandled"])
+                    model = API["rebound_schedule"](s)
+                    heights = [API["bounce_state"](model, i / 24)[0] for i in range(96)]
+                    # Count separated runs in the actual cadence, excluding the drop.
+                    runs = sum(a == 0 and b > 0 for a, b in pairwise(heights))
+                    self.assertEqual(runs, count)
+                    prev = model["drop_m"]
+                    for e in model["events"][:-1]:
+                        peak = heights[e["apex_frame"] - 1]
+                        self.assertAlmostEqual(peak, e["sampled_apex_m"])
+                        self.assertLess(peak, prev)
+                        self.assertGreater(peak, 0.01)
+                        self.assertAlmostEqual(heights[e["contact_frame"] - 1], 0)
+                        prev = peak
+                    self.assertEqual(heights[-1], 0)
+
+    def test_retiming_preserves_cues_or_flags_conflict(self):
+        p = plan("A ball hits the floor at frame 49 and bounces four times.")
+        model = API["rebound_schedule"](p)
+        self.assertEqual(model["events"][0]["begin"], 2)
+        self.assertGreater(model["start"], 0)
+        self.assertFalse(p["unhandled"])
+        p = plan("A ball drops at frame 1, hits at frame 80 and rebounds five times by frame 89.")
+        self.assertEqual(p["t"]["start"], 0)
+        self.assertTrue(p["unhandled"])
+        self.assertTrue(
+            plan("A ball drops at frame 35 and hits the ground at frame 20.")["unhandled"]
+        )
+        self.assertTrue(plan("A ball hits at frame 25 and bounces again at frame 60.")["unhandled"])
+
+    def test_timed_transfer_and_cascade(self):
+        s = plan(
+            "A red ball rolls across a smooth floor into a stationary blue ball at frame 36. "
+            "The first ball stops and the blue ball rolls away."
+        )
+        self.assertEqual((s["count"], s["t"]["start"], s["t"]["hit"]), (2, 0, 35 / 24))
+        self.assertFalse(s["unhandled"])
+        self.assertTrue(s["stop_mover"])
+        s = plan("A small stone falls into water at 1.5 seconds, creating ripples.")
+        self.assertEqual((s["t"]["start"], s["t"]["hit"]), (0, 1.5))
+        s = plan(
+            "A row of 12 white dominoes. The first is tipped at 0.5s and the last falls at 3.5s."
+        )
+        model = API["cascade_schedule"](s)
+        self.assertEqual(model["times"][0], 0.5)
+        self.assertAlmostEqual(model["settled"], 3.5)
+        self.assertEqual(
+            plan("At frame 12 a row of six upright dominoes begins falling.")["count"], 6
+        )
+        self.assertTrue(plan("A curved line of ten dominoes topples.")["unhandled"])
+
+    def test_timed_runout_and_direction(self):
+        s = plan("A glass ball drops straight down, bounces twice and then slides for one second.")
+        self.assertTrue(s["vertical_drop"] and s["after_roll"])
+        self.assertFalse(s["unhandled"] or s["rolling"] or s["t"]["hit_explicit"])
+        model = API["rebound_schedule"](s)
+        self.assertAlmostEqual(model["events"][-1]["leave"], s["t"]["end"] - 1)
+        for speed in (-0.2, 0.0, 0.3):
+            braking = API["braking"]
+            self.assertEqual(braking(speed, -0.1, 2), 0)
+            self.assertAlmostEqual(braking(speed, 0.000001, 2) * 1e6, speed, places=6)
+            self.assertAlmostEqual(braking(speed, 2.1, 2), speed)
+        self.assertEqual(braking(0, 0, 0), 0)
+        s = plan(
+            "A ball falls from frame 1, strikes at frame 25 and rebounds twice, settling at frame 85."
+        )
+        self.assertAlmostEqual(API["rebound_schedule"](s)["events"][-1]["leave"], 3.5)
+
+    def test_energy_and_count(self):
+        self.assertEqual(plan("A ball falls and hits the ground three times.")["bounces"], 2)
+        self.assertEqual(plan("A ball bounces on the table twice then rests.")["bounces"], 2)
+        for phrase, ratio in (
+            ("half as high", 0.5),
+            ("losing 30% of its height", 0.7),
+            ("coefficient of restitution 0.8", 0.64),
+        ):
+            s = plan(f"A ball bounces three times, {phrase}.")
+            model = API["rebound_schedule"](s)
+            prev = model["drop_m"]
+            for event in model["events"][:-1]:
+                self.assertAlmostEqual(event["apex_m"] / prev, ratio)
+                prev = event["apex_m"]
+        heavy, light = [
+            API["rebound_schedule"](plan(f"A rubber ball makes two {word} damped bounces."))[
+                "restitution"
+            ]
+            for word in ("heavily", "lightly")
+        ]
+        self.assertLess(heavy, light)
+
+    def test_constrained_cascade(self):
+        for n in (2, 7, 20):
+            for spacing in ("closely spaced", "widely spaced"):
+                s = plan(f"A row of {n} {spacing} red dominoes topples from right to left.")
+                self.assertTrue(s["reverse"])
+                model = API["cascade_schedule"](s)
+                pose = API["cascade_angles"]
+                self.assertEqual(len(model["times"]), n)
+                self.assertLessEqual(model["settled"], s["t"]["end"] + 1e-8)
+                for i, t in enumerate(model["times"][1:], 1):
+                    angles = pose(model, t)
+                    self.assertAlmostEqual(angles[i - 1], model["onset"])
+                    self.assertAlmostEqual(angles[i], 0)
+                    self.assertGreater(pose(model, t + 0.0001)[i], 0)
+                    self.assertAlmostEqual(
+                        API["TILE_HEIGHT"] * math.sin(angles[i - 1]) + API["TILE_DEPTH"],
+                        model["pitch"],
+                    )
+                for f in range(96):
+                    angles = pose(model, f / 24)
+                    for a, b in pairwise(angles):
+                        # Separating axes of both tilted faces.
+                        gap1 = (
+                            model["pitch"] * math.cos(b)
+                            - API["TILE_DEPTH"]
+                            - API["TILE_HEIGHT"] * max(0, math.sin(a - b))
+                        )
+                        gap2 = model["pitch"] * math.cos(a) - API["TILE_DEPTH"] * math.cos(a - b)
+                        self.assertGreaterEqual(max(gap1, gap2), -1e-8)
+                self.assertAlmostEqual(pose(model, API["END"])[-1], math.pi / 2)
+
+    def test_tile_roles(self):
+        p = plan("A row of eight wooden blocks falls one after another.")
+        self.assertEqual(
+            (p["kind"], p["plain_tiles"], p["count"], p["tilemat"]), ("domino", True, 8, "wood")
+        )
+        p = plan("A red ball hits a line of nine alternating white and black dominoes at frame 25.")
+        self.assertEqual(p["tile_colors"], ["white", "black"])
+        self.assertAlmostEqual(API["cascade_schedule"](p)["times"][0], 1)
+        self.assertEqual(p["color"], "red")
+
+    def test_tile_face_language(self):
+        p = plan(
+            "A short row of plain black dominoes topples on pale wood. Camera tracks alongside."
+        )
+        self.assertEqual((p["count"], p["tilecolor"], p["move"]), (6, "black", "follow"))
+        self.assertEqual((p["table"], p["table_color"]), ("wood", "cream"))
+        self.assertTrue(p["plain_tiles"])
+        self.assertFalse(p["unhandled"])
+        for text in (
+            "Eight blank dominoes fall.",
+            "Solid black dominoes fall.",
+            "Plain, matte black dominoes fall.",
+            "Dominoes with plain faces fall.",
+            "A line of dominoes without any white pips falls.",
+            "A blue ball hits a row of pip-free black dominoes.",
+            "The dominoes are all plain black and topple in sequence.",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(plan(text)["plain_tiles"])
+        p = plan("A short row of eight black dominoes topples on a plain white table.")
+        self.assertEqual(p["count"], 8)
+        self.assertFalse(p["plain_tiles"])
+        p = plan("Black, blank dominoes topple on glossy white ceramic tiles.")
+        self.assertEqual((p["tilecolor"], p["plain_tiles"]), ("black", True))
+        self.assertEqual((p["finishes"]["tile"], p["finishes"]["table"]), ("", "glossy"))
+        self.assertFalse(plan("Plain black dominoes with white pips fall.")["plain_tiles"])
+        self.assertFalse(plan("Red dominoes fall on a plain tile floor.")["plain_tiles"])
+        self.assertFalse(plan("Red dominoes fall against a blank backdrop.")["plain_tiles"])
+        self.assertIn("specific markings", plan("Numbered dominoes topple.")["unhandled"])
+
+    def test_uniform_tile_shader(self):
+        stage = Mock(s=plan("Plain black dominoes topple."), surfaces={})
+        material = stage.b.data.materials.new.return_value
+        nodes = material.node_tree.nodes
+        inputs = defaultdict(Mock)
+        nodes.get.return_value.inputs = inputs
+        make = API["Stage"].mat
+        make(stage, "ceramic", "black", role="tile")
+        self.assertGreaterEqual(material.roughness, 0.6)
+        self.assertEqual(inputs["Coat Weight"].default_value, 0)
+        self.assertLess(inputs["Specular IOR Level"].default_value, 0.5)
+        self.assertLess(max(inputs["Base Color"].default_value[:3]), 0.02)
+        nodes.new.assert_not_called()
+        stage.s = plan("Glossy black plastic dominoes topple on a matte floor.")
+        make(stage, stage.s["tilemat"], stage.s["tilecolor"], role="tile")
+        self.assertLess(material.roughness, 0.15)
+        self.assertGreater(inputs["Coat Weight"].default_value, 0)
+
+    def assert_in_frame(self, dx, dy, dz, yaw, pitch, distance):
+        horizontal = dx * math.cos(yaw) + dy * math.sin(yaw)
+        toward = dx * math.sin(yaw) - dy * math.cos(yaw)
+        vertical = dz * math.cos(pitch) - toward * math.sin(pitch)
+        depth = distance - dz * math.sin(pitch) - toward * math.cos(pitch)
+        self.assertGreater(depth, 0)
+        self.assertLessEqual(
+            max(abs(horizontal), abs(vertical) * 16 / 9) * 59 / (36 * depth), 0.425001
+        )
+
+    def test_cascade_tracking(self):
+        h, d = API["TILE_HEIGHT"], API["TILE_DEPTH"]
+        for n, spacing, direction, striker in (
+            (3, "closely spaced", 1, False),
+            (6, "", 1, False),
+            (6, "", -1, True),
+            (8, "widely spaced", -1, False),
+            (10, "", 1, False),
+            (20, "widely spaced", -1, False),
+        ):
+            row = f"{n} {spacing} plain black dominoes"
+            text = (
+                f"A ball rolls into {row}. Low camera tracks the cascade."
+                if striker
+                else f"A row of {row} topples. Track the cascade."
+            )
+            s = plan(text)
+            stage = Mock(s=s, direction=direction, facts={}, envelopes=[])
+            ball = Mock()
+            stage.prop.return_value = ball, 0.025, 0.025
+            API["domino_scene"](stage)
+            if striker:
+                stage.prop.assert_called_once()
+                _, push, _ = stage.animate.call_args.args
+                radius = stage.prop.call_args.args[3]
+                push(ball, s["t"]["hit"])
+                pivot = stage.box.call_args_list[0].args[1][0]
+                self.assertAlmostEqual(direction * (pivot - ball.location[0]), d + radius)
+            self.assertEqual(stage.box.call_count, n)
+            stage.ball.assert_not_called()
+            path = API["camera_path"](
+                s,
+                stage.width,
+                stage.center,
+                stage.yaw,
+                stage.elevation,
+                stage.follow,
+                stage.envelopes,
+            )
+            self.assertEqual(len({p[3] for p in path}), 1)
+            gate = path[0][3] * 36 / 59
+            self.assertLess(gate, 0.8)
+            aims = [direction * p[0][0] for p in path]
+            self.assertGreater(aims[-1] - aims[0], 0.12 * gate)
+            self.assertTrue(all(b >= a - 1e-9 for a, b in pairwise(aims)))
+            model = API["cascade_schedule"](s)
+            for frame, (aim, yaw, pitch, distance) in enumerate(path):
+                t = frame / API["FPS"]
+                if striker:
+                    push(ball, t)
+                    for corner in range(8):
+                        delta = [
+                            v - aim[j] + (radius if corner & (1 << j) else -radius)
+                            for j, v in enumerate(ball.location)
+                        ]
+                        self.assert_in_frame(*delta, yaw, pitch, distance)
+                angles = API["cascade_angles"](model, t)
+                active = max((i for i, at in enumerate(model["times"]) if at <= t), default=0)
+                # Project the actual rotating tile corners, independently of the
+                # camera envelope. Long chains must retain both sides of a hit.
+                for i, theta in enumerate(angles):
+                    if n > 10 and abs(i - active) > 1:
+                        continue
+                    _, pivot, (_, width, _), *_ = stage.box.call_args_list[i].args
+                    for corner in range(8):
+                        x = -d if corner & 1 else 0
+                        y = width / 2 if corner & 2 else -width / 2
+                        z = h if corner & 4 else 0
+                        dx = (
+                            pivot[0]
+                            + direction * (x * math.cos(theta) + z * math.sin(theta))
+                            - aim[0]
+                        )
+                        dz = z * math.cos(theta) - x * math.sin(theta) - aim[2]
+                        self.assert_in_frame(dx, y, dz, yaw, pitch, distance)
+
+    def test_coupled_skid(self):
+        p = plan("A green sphere slides for half a second then rolls to a stop on smooth ice.")
+        self.assertTrue(p["slip_to_roll"] and p["rolling"])
+        self.assertEqual(p["slip_span"], 0.5)
+        self.assertTrue(plan("A ball rolls without sliding.")["rolling"])
+        self.assertFalse(plan("A ball slides without rolling.")["rolling"])
+        for inertia in (0.4, 0.5):
+
+            def motion(t, inertia=inertia):
+                return API["skid_motion"](t, 0.3, inertia, True)
+
+            x, arc = motion(0.3)
+            self.assertGreater(x, arc)
+            self.assertAlmostEqual(motion(1)[0], 1)
+            self.assertAlmostEqual(motion(1)[0] - motion(1)[1], x - arc)
+            for index in (0, 1):
+                self.assertAlmostEqual(
+                    (motion(0.3)[index] - motion(0.299999)[index]) * 1e6,
+                    (motion(0.300001)[index] - motion(0.3)[index]) * 1e6,
+                    places=4,
+                )
+
+    def test_rail_contact(self):
+        r = 0.038
+        for i in range(-12, 9):
+            d = i * 0.01
+            x, z, theta = API["rail_pose"](d, 0.285, r, r, True)
+            x0, z0, _ = API["ramp_path"](d - r * theta, 0.285)
+            self.assertAlmostEqual(math.hypot(x - x0, z - z0), r)
+            x, z, theta = API["rail_pose"](d, 0.285, r, r, False)
+            for side in (-1, 1):
+                xx = x - r * math.sin(theta) + side * r * math.cos(theta)
+                zz = z - r * math.cos(theta) - side * r * math.sin(theta)
+                if xx < -0.16 * math.sin(0.285):
+                    surface = 0.16 * (1 - math.cos(0.285)) - (
+                        xx + 0.16 * math.sin(0.285)
+                    ) * math.tan(0.285)
+                else:
+                    surface = 0.16 - math.sqrt(0.16**2 - min(0, xx) ** 2)
+                self.assertAlmostEqual(zz, surface, places=7)
+
+    def test_contact_and_impulse(self):
+        r = 0.038
+        h = r * 0.115
+        span, z = API["contact_span"]("sphere", "cylinder", r, r, h)
+        self.assertLess(span, 2 * r)
+        x = API["strike_offset"](span, r, h, r)
+        self.assertAlmostEqual(math.hypot(x, r - z), r)
+        self.assertAlmostEqual(x + API["strike_offset"](span, h, r, r), span)
+        self.assertLessEqual(z, 2 * h)
+        edge = h * 0.15
+        self.assertAlmostEqual(math.hypot(span - r + edge, r - 2 * h + edge), r + edge)
+        for name, mass in (("ball", 1), ("wooden block", 6 / math.pi)):
+            p = plan(f"A ball rolls into a stationary {name}.")
+            u, v = API["collision_speeds"](p, False, False, 0.24)
+            self.assertAlmostEqual(u + mass * v, 0.24)
+            self.assertLess(u * u + mass * v * v, 0.24**2)
+
+    def test_independent_surfaces(self):
+        p = plan(
+            "A shiny red ball rolls into a matte blue cube on a rough white stone floor. A low camera tracks the ball at floor level."
+        )
+        self.assertEqual(
+            (p["table_color"], p["table"], p["view"], p["move"]),
+            ("white", "stone", "low", "follow"),
+        )
+        self.assertEqual(
+            [p["finishes"][k] for k in ("mover", "receiver", "table")], ["glossy", "matte", "rough"]
+        )
+        p = plan("A blue marble rolls down a polished oak ramp onto a matte black floor.")
+        self.assertEqual((p["ramp_color"], p["table_color"]), ("oak", "black"))
+        self.assertEqual((p["finishes"]["ramp"], p["finishes"]["table"]), ("glossy", "matte"))
+        p = plan("A blue sphere bounces twice on polished marble.")
+        self.assertFalse(p["unhandled"])
+        self.assertEqual(p["table"], "stone")
+
+    def test_perspective_safety(self):
+        for move in ("follow", "locked", "in", "orbit"):
+            s = {"move": move, "view": "low", "kind": "bounce"}
+
+            def follow(t):
+                return (0.2 * math.cos(t), 0.12 + 0.09 * math.cos(7 * t))
+
+            def bounds(t, follow=follow):
+                x, z = follow(t)
+                return ((x, 0, z), (0.04, 0.04, 0.04))
+
+            path = API["camera_path"](s, 0.3, (0, 0, 0.12), 12, 20, follow, [bounds])
+            for i, (center, yaw, pitch, dist) in enumerate(path):
+                (x, y, z), _ = bounds(i / 24)
+                for corner in range(8):
+                    dx, dy, dz = [
+                        v - center[j] + (0.04 if corner & (1 << j) else -0.04)
+                        for j, v in enumerate((x, y, z))
+                    ]
+                    self.assert_in_frame(dx, dy, dz, yaw, pitch, dist)
+            if move == "follow":
+                self.assertNotEqual(path[0][0], path[-1][0])
+                self.assertEqual(len({sample[3] for sample in path}), 1)
+
+    def test_water_response(self):
+        p = plan("A drop falls into a blue pool, producing gentle ripples without a splash.")
+        self.assertFalse(p["splash"])
+        self.assertEqual(p["water_color"], "blue")
+        wave = API["water_response"]
+        self.assertEqual(wave(0, -0.001), 0)
+        self.assertEqual(wave(0.3, 0.1), 0)
+        self.assertLess(wave(0, 0.105), 0)
+        self.assertGreater(wave(0, 0.418), 0)
+        self.assertGreater(wave(0.113, 1), wave(0.226, 2))
+        for drop in (True, False):
+
+            def bottom(t, drop=drop):
+                z, _, scale = API["entry_state"](t, 0, 1, 0.011, 0.059, drop)
+                return z - 0.011 * scale
+
+            self.assertAlmostEqual(bottom(1), 0)
+            self.assertAlmostEqual(bottom(0.999999), -bottom(1.000001), places=10)
+            self.assertGreater(bottom(4), -0.059)
+
+
+def evaluated_contacts(bpy):
+    """Small CPU geometry probes, no rendering, saving or external assets."""
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+
+    def sample(scene, t):
+        frame = 1 + 24 * t
+        scene.frame_set(int(frame), subframe=frame - int(frame))
+
+    for description in (
+        "Low camera follows a glossy rubber ball bouncing five times on a matte black floor.",
+        "A row of five blank wooden dominoes topples right to left in side view.",
+        "A black puck slides across white ice and hits a red ball.",
+        "A low camera follows a glass marble rolling down an oak ramp onto a flat table.",
+        "A white ball rolls left down a wooden incline, then hits a blue ball on the flat table.",
+    ):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        scene = bpy.context.scene
+        scene.cycles.device = "CPU"
+        scene.render.resolution_x, scene.render.resolution_y = 640, 360
+        s = plan(description)
+        facts = API["build"](s, "procedural", "")
+        json.dumps(facts, allow_nan=False)
+        assert not facts["unhandled"], facts["unhandled"]
+        heroes = [scene.objects[name] for name in facts["hero"]]
+        if s["kind"] == "bounce":
+            assert heroes[0].active_material.roughness < 0.15
+            assert scene.objects["Worktop"].active_material.roughness > 0.6
+            assert len(facts["contacts"]) == 6
+            for event in facts["contacts"]:
+                sample(scene, event["peak_s"])
+                hero = heroes[0]
+                assert abs(hero.location.z - 0.038 * hero.scale.z) < 0.00005
+        if s["kind"] == "domino":
+            for event in facts["contacts"][:-1]:
+                sample(scene, event["time_s"])
+                first, second = [scene.objects[n] for n in event["bodies"]]
+                tip = first.matrix_world @ Vector((0, 0, API["TILE_HEIGHT"]))
+                local = second.matrix_world.inverted() @ tip
+                assert abs(local.x - API["TILE_DEPTH"]) < 0.00001
+                assert abs(second.rotation_euler.y) < 0.00001
+        if s["kind"] == "collision":
+            onset = facts["contacts"][0]["time_s"]
+            sample(scene, onset)
+            span = abs(heroes[1].location.x - heroes[0].location.x)
+            if s["runout"]:
+                assert abs(span - 0.076) < 1e-5
+                x = heroes[1].location.x
+                sample(scene, onset + 0.1)
+                assert heroes[1].location.x < x
+            else:
+                assert abs(span - facts["contact_span_m"]) < 1e-5 and span < 0.076
+        for frame in (1, 9, 23, 41, 60, 78, 96):
+            scene.frame_set(frame)
+            for hero in heroes:
+                for corner in hero.bound_box:
+                    v = world_to_camera_view(
+                        scene, scene.camera, hero.matrix_world @ Vector(corner)
+                    )
+                    assert v.z > 0 and 0.01 < v.x < 0.99 and 0.01 < v.y < 0.99, (
+                        description,
+                        frame,
+                        tuple(v),
+                    )
+        print("Checked geometry", s["kind"], flush=True)
+
+
 def evaluated_dynamics(bpy):
     def at(t):
         f = 1 + 24 * t
@@ -368,6 +830,7 @@ if __name__ == "__main__":
 
     if "bpy" in sys.modules:
         native()
+        evaluated_contacts(sys.modules["bpy"])
         evaluated_dynamics(sys.modules["bpy"])
     else:
         unittest.main()
