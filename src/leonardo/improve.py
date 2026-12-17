@@ -1,0 +1,250 @@
+"""A bounded feedback controller. Only validated, versioned scalar edits can be learned."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import subprocess
+import time
+from dataclasses import asdict
+from pathlib import Path
+
+from .blender.runner import locate_blender, run_blender
+from .learning.repair_memory import RepairMemory
+from .photometry import measure_frames
+from .repair import (
+    CONTRACT,
+    EDGE,
+    GAP,
+    LUMA,
+    MAX_WHITE,
+    MIN_HEIGHT,
+    calibration,
+    decision,
+    propose,
+    summarize,
+)
+from .schemas import ScenePlan
+
+
+def digest(path):
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def write(path, record):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
+    tmp.replace(path)
+
+
+def cpu():
+    import os
+
+    times = os.times()
+    return times.user + times.system + times.children_user + times.children_system
+
+
+def observe(path, manifest):
+    """Re-evaluate the saved project and its PNGs without passing the plan."""
+    project = Path(manifest["blend_file"])
+    measure = Path(__file__).with_name("blender") / "measure.py"
+    geometry = path / "geometry.json"
+    start = time.perf_counter()
+    with (path / "observer.log").open("x") as log:
+        result = subprocess.run(
+            [
+                manifest["blender_executable"],
+                "--background",
+                "--factory-startup",
+                "--disable-autoexec",
+                str(project),
+                "--python-exit-code",
+                "1",
+                "--python",
+                str(measure),
+                "--",
+                str(geometry),
+            ],
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            timeout=240,
+            check=False,
+        )
+    if result.returncode or not geometry.is_file():
+        raise RuntimeError(f"Geometry observer failed. See {path / 'observer.log'}")
+    data = json.loads(geometry.read_text())
+    rows = data["frames"]
+    count = manifest["artifact_integrity"]["frame_count"]
+    if [r["frame"] for r in rows] != list(range(1, count + 1)):
+        raise ValueError("Incomplete geometry evidence")
+    photos = measure_frames(path / "frames", {r["frame"]: r["bbox"] for r in rows})
+    write(path / "photometry.json", photos)
+    stats = summarize(rows, photos)
+    return stats, data, time.perf_counter() - start
+
+
+def take(plan, root, index, exe):
+    start = time.perf_counter()
+    t_cpu = cpu()
+    path = root / f"take-{index:02d}"
+    manifest = run_blender(plan, path, blender=exe)
+    stats, geo, inspection = observe(path, manifest)
+    count = len(geo["frames"])
+    files = [
+        path / "scene-plan.json",
+        Path(manifest["blend_file"]),
+        path / "geometry.json",
+        path / "photometry.json",
+        *sorted((path / "frames").glob("frame_*.png")),
+    ]
+    if manifest.get("video_file"):
+        files.append(Path(manifest["video_file"]))
+    sums = {str(file.relative_to(path)): digest(file) for file in files}
+    write(path / "checksums.json", sums)
+    record = {
+        "id": path.name,
+        "plan": manifest["plan_sha256"],
+        "project": manifest["project_sha256"],
+        "hashes": digest(path / "checksums.json"),
+        "blender": geo["version"],
+        "engine": plan.render.engine,
+        "lens_mm": geo["lens_mm"],
+        "exposure_ev": manifest["reopened"]["exposure_ev"],
+        "measurements": asdict(stats),
+        "defects": stats.defects(),
+        "cost": {
+            "wall_s": round(time.perf_counter() - start, 4),
+            "cpu_s": round(cpu() - t_cpu, 4),
+            "render_process_s": manifest["render_seconds"],
+            "observer_s": round(inspection, 4),
+            "frames": count,
+            "pixel_samples": count * plan.render.width * plan.render.height * plan.render.samples,
+        },
+    }
+    return stats, record
+
+
+def validate_take(root, record):
+    folder = root / record["id"]
+    path = folder / "checksums.json"
+    if digest(path) != record["hashes"] or any(
+        digest(folder / name) != expected for name, expected in json.loads(path.read_text()).items()
+    ):
+        raise RuntimeError(f"Take mutated: {folder.name}")
+
+
+def improve(
+    plan: ScenePlan,
+    output: Path,
+    *,
+    memory: Path | None = None,
+    limit: int = 6,
+    blender: str | None = None,
+    use_memory: bool = True,
+):
+    """Keep each candidate, compare with the incumbent, and promote on final validation."""
+    started = time.perf_counter()
+    t_cpu = cpu()
+    plan.validate()
+    if not 0 <= limit <= 12:
+        raise ValueError("Choose a repair limit from 0 to 12")
+    if not {"torso", "foot_L", "foot_R", "visor"} <= {p.name for p in plan.components}:
+        raise ValueError("This observer requires the First Light robot")
+    root = Path(output).expanduser().resolve()
+    if root.exists():
+        raise ValueError("Choose a new output directory")
+    exe = locate_blender(blender)
+    root.mkdir(parents=True)
+    db = RepairMemory(memory or root / "repair.sqlite3")
+    context = f"{CONTRACT}/{plan.render.engine}/AgX"
+    start_read, base = take(plan, root, 0, exe)
+    report = {
+        "contract": context,
+        "render": asdict(plan.render),
+        "limits": {
+            "world_gap": GAP,
+            "min_margin": EDGE,
+            "min_height": MIN_HEIGHT,
+            "median_p95": LUMA,
+            "max_white_fraction": MAX_WHITE,
+            "edits": limit,
+        },
+        "takes": [base],
+        "selected": base["id"],
+        "memory_enabled": use_memory,
+        "status": "in_progress",
+        "human_edits_inside_loop": 0,
+    }
+    current = plan
+    read = start_read
+    incumbent = base
+    write(root / "report.json", report)
+    print(base["id"], base["defects"], flush=True)
+    attempts = {}
+    learned = []
+    for i in range(1, limit + 1):
+        if not read.defects():
+            break
+        skill = read.defects()[0]
+        key = (incumbent["plan"], skill)
+        retry = attempts.get(key, 0)
+        if retry >= 2:
+            report["reason"] = "Backtracking did not resolve the conflict"
+            break
+        prior = db.recall(skill, context) if use_memory and not retry else None
+        action = propose(current, read, skill, prior, 0.5**retry)
+        if action is None:
+            report["reason"] = f"No safe {skill} adjustment in the allowed controls"
+            break
+        candidate = action.apply(current)
+        new, row = take(candidate, root, i, exe)
+        accepted, reason = decision(read, new, action)
+        row.update(
+            parent=incumbent["id"], proposal=asdict(action), accepted=accepted, reason=reason
+        )
+        report["takes"].append(row)
+        coefficient = calibration(read, new, action)
+        converged = accepted and skill not in new.defects() and math.isfinite(coefficient)
+        learned.append((row, coefficient, converged))
+        if accepted:
+            current, read, incumbent = candidate, new, row
+            report["selected"] = row["id"]
+        else:
+            attempts[key] = retry + 1
+        write(root / "report.json", report)
+        print(row["id"], skill, action.source, accepted, row["defects"], flush=True)
+    for row in report["takes"]:
+        validate_take(root, row)
+    success = not read.defects()
+    if not success and "reason" not in report:
+        report["reason"] = "Edit budget exhausted"
+    for row, coefficient, converged in learned:
+        skill = row["proposal"]["skill"]
+        promoted = success and converged and coefficient > 0
+        db.record(
+            skill=skill,
+            context=context,
+            parameter=coefficient,
+            accepted=promoted,
+            evidence=row["hashes"],
+            seconds=row["cost"]["wall_s"],
+        )
+        row["skill_evidence"] = {"promoted": promoted, "coefficient": coefficient}
+    report.update(
+        status="passed" if success else "unresolved",
+        preserved=True,
+        baseline_defects=start_read.defects(),
+        remaining=read.defects(),
+        totals={
+            "elapsed_s": round(time.perf_counter() - started, 4),
+            "cpu_s": round(cpu() - t_cpu, 4),
+            **{
+                key: round(sum(t["cost"][key] for t in report["takes"]), 4)
+                for key in ("render_process_s", "observer_s", "frames", "pixel_samples")
+            },
+        },
+    )
+    write(root / "report.json", report)
+    return report

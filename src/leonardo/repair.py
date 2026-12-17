@@ -1,0 +1,150 @@
+"""Small reversible actions for the First Light robot. All lengths are world units."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, replace
+from statistics import median
+
+from .benchmarks import translate
+from .schemas import ScenePlan
+
+GAP = 0.002
+EDGE = 0.075
+TARGET_EDGE = 0.095
+MIN_HEIGHT = 0.64
+LUMA = (0.60, 0.78)
+MAX_WHITE = 0.015
+CONTRACT = "first-light-v1"
+
+
+@dataclass(frozen=True)
+class Reading:
+    gap: float
+    spread: float
+    worst_gap: float
+    supported: bool
+    margin: float
+    height: float
+    p95: float
+    white: float
+    margin_frame: int
+    white_frame: int
+
+    def errors(self) -> dict[str, float]:
+        return {
+            "contact": max(0.0, self.worst_gap - GAP, float(not self.supported)),
+            "framing": max(0.0, EDGE - self.margin, MIN_HEIGHT - self.height),
+            "exposure": max(0.0, LUMA[0] - self.p95, self.p95 - LUMA[1], self.white - MAX_WHITE),
+        }
+
+    def defects(self):
+        return [key for key, value in self.errors().items() if value > 0]
+
+
+def summarize(frames, photos):
+    if not frames or [r["frame"] for r in frames] != [p["frame"] for p in photos]:
+        raise ValueError("No matching per-frame evidence")
+    gaps = [r["gaps"][foot] for r in frames for foot in ("foot_L", "foot_R")]
+    margins = []
+    heights = []
+    for row in frames:
+        x, y, u, v = row["bbox"]
+        if not all(map(math.isfinite, (x, y, u, v))) or x >= u or y >= v:
+            raise ValueError("Invalid projection")
+        margins.append(min(x, y, 1 - u, 1 - v))
+        heights.append(v - y)
+    if not all(map(math.isfinite, gaps)) or not all(
+        0 <= p[key] <= 1 for p in photos for key in ("p95", "clip_fraction")
+    ):
+        raise ValueError("Invalid measurement")
+    worst = max(photos, key=lambda row: row["clip_fraction"])
+    return Reading(
+        median(gaps),
+        max(gaps) - min(gaps),
+        max(map(abs, gaps)),
+        all(row["supported"] is True for row in frames),
+        min(margins),
+        min(heights),
+        median(p["p95"] for p in photos),
+        worst["clip_fraction"],
+        frames[margins.index(min(margins))]["frame"],
+        worst["frame"],
+    )
+
+
+@dataclass(frozen=True)
+class Action:
+    skill: str
+    parameter: float
+    change: float
+    source: str
+
+    def apply(self, plan: ScenePlan) -> ScenePlan:
+        if not math.isfinite(self.change):
+            raise ValueError("Nonfinite edit")
+        if self.skill == "contact" and abs(self.change) <= 0.50:
+            return translate(plan, self.change)
+        if self.skill == "framing" and abs(self.change) <= 35:
+            return replace(plan, lens_mm=plan.lens_mm + self.change)
+        if self.skill == "exposure" and abs(self.change) <= 4:
+            return replace(plan, exposure_ev=plan.exposure_ev + self.change)
+        raise ValueError("Edit outside allowed range")
+
+
+def propose(
+    plan: ScenePlan, read: Reading, skill: str, recalled: float | None = None, damping: float = 1.0
+) -> Action | None:
+    """Infer the correction from observations. Abstain when one control cannot work."""
+    if skill not in read.defects():
+        return None
+    source = "memory" if recalled is not None else "analytic"
+    if skill == "contact":
+        if read.spread > 2 * GAP or not read.supported or abs(read.gap) > 0.50:
+            return None
+        gain = 1.0 if recalled is None else min(1.0, max(0.9, recalled))
+        delta = -gain * read.gap
+    elif skill == "framing":
+        # A centered perspective projection scales linearly with focal length.
+        gain = TARGET_EDGE if recalled is None else min(0.12, max(0.08, recalled))
+        radius = 0.5 - read.margin
+        if radius <= 0 or (0.5 - EDGE) / radius * read.height < MIN_HEIGHT:
+            return None
+        scale = max(MIN_HEIGHT / read.height, (0.5 - gain) / radius)
+        delta = plan.lens_mm * (scale - 1)
+        if abs(delta) > 35 or not 10 <= plan.lens_mm + delta <= 200:
+            return None
+    elif skill == "exposure":
+        # Observe response in display space. AgX is nonlinear, so always remeasure.
+        gain = 0.19 if recalled is None else min(0.40, max(0.06, recalled))
+        delta = (sum(LUMA) / 2 - read.p95) / gain
+        if read.white > MAX_WHITE:
+            delta = min(delta, -0.5)
+        delta = max(-4.0, min(4.0, delta))
+        if abs(plan.exposure_ev + delta) > 8:
+            return None
+    else:
+        raise ValueError("Unknown control")
+    return Action(skill, gain, delta * damping, source)
+
+
+def decision(before: Reading, after: Reading, action: Action) -> tuple[bool, str]:
+    prior, now = before.errors(), after.errors()
+    if now[action.skill] >= prior[action.skill] - 1e-7:
+        return False, "target did not improve"
+    for key in prior:
+        if key == action.skill:
+            continue
+        if not prior[key] and now[key]:
+            return False, f"new {key} defect"
+        if key == "contact" and now[key] > prior[key] + 1e-6:
+            return False, "worse support"
+    return True, "target improved with passing checks preserved"
+
+
+def calibration(before: Reading, after: Reading, action: Action) -> float:
+    if action.skill == "exposure" and abs(action.change) > 1e-6:
+        return (after.p95 - before.p95) / action.change
+    if action.skill == "framing":
+        return after.margin
+    return -action.change / before.gap if before.gap else 1.0

@@ -195,7 +195,8 @@ def main():
     camera.name = "Leonardo_Camera"
     target = Vector(spec["camera_target"])
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
-    camera.data.lens = 55
+    camera.data.lens = spec.get("lens_mm", 55.0)
+    scene.view_settings.exposure = spec.get("exposure_ev", 0.0)
     scene.camera = camera
     if hero:
         for t, offset in [(0, (0, 0, 0)), (0.57, (-4.55, 0.36, -0.11)), (1, (-8.55, 0.24, 0.23))]:

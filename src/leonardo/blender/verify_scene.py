@@ -34,6 +34,11 @@ def verify(root):
         scene.render.resolution_percentage,
     ) != (settings["width"], settings["height"], 100):
         raise ValueError("Render size does not match plan")
+    if (
+        abs(scene.camera.data.lens - spec.get("lens_mm", 55.0)) > 1e-4
+        or abs(scene.view_settings.exposure - spec.get("exposure_ev", 0.0)) > 1e-4
+    ):
+        raise ValueError("Lens/exposure do not match plan")
     poses = {}
     for frame in sorted({1, max(1, end // 2), end}):
         scene.frame_set(frame)
@@ -58,6 +63,8 @@ def verify(root):
     result = {
         "plan_sha256": digest,
         "version": bpy.app.version_string,
+        "lens_mm": scene.camera.data.lens,
+        "exposure_ev": scene.view_settings.exposure,
         "camera": scene.camera.name,
         "lights": sorted(obj.name for obj in scene.objects if obj.type == "LIGHT"),
         "engine": scene.render.engine,

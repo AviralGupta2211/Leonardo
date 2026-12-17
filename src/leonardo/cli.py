@@ -92,6 +92,29 @@ def render(args):
     return 0
 
 
+def run_improvement(args):
+    from .benchmarks import challenge
+    from .improve import improve
+
+    plan = (
+        ScenePlan.load(args.plan)
+        if args.plan
+        else challenge(args.case, args.width, args.frames, args.samples)
+    )
+    report = improve(
+        plan,
+        args.out,
+        memory=args.memory,
+        limit=args.limit,
+        blender=args.blender,
+        use_memory=not args.cold,
+    )
+    print(
+        json.dumps({k: report[k] for k in ("status", "selected", "remaining", "totals")}, indent=2)
+    )
+    return 0 if report["status"] == "passed" else 3
+
+
 def parser():
     parser_instance = argparse.ArgumentParser(
         prog="leonardo",
@@ -127,6 +150,22 @@ def parser():
     common(render_parser)
     render_parser.add_argument("--blender")
     render_parser.set_defaults(func=render)
+
+    loop = subparsers.add_parser("improve", help="Verify and repair a First Light mechanical shot")
+    source = loop.add_mutually_exclusive_group()
+    source.add_argument("--plan")
+    source.add_argument(
+        "--case", choices=["studio", "original", "reverse", "transfer", "uneven"], default="studio"
+    )
+    loop.add_argument("--out", required=True)
+    loop.add_argument("--memory", help="SQLite database to persist and reuse repair parameters")
+    loop.add_argument("--cold", action="store_true", help="Disable recall during this run")
+    loop.add_argument("--width", type=int, default=640)
+    loop.add_argument("--frames", type=int, default=24)
+    loop.add_argument("--samples", type=int, default=8)
+    loop.add_argument("--limit", type=int, default=6)
+    loop.add_argument("--blender")
+    loop.set_defaults(func=run_improvement)
 
     skill_parser = subparsers.add_parser("skill-record")
     skill_parser.add_argument("--db", default="output/skills.sqlite3")

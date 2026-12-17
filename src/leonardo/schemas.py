@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -64,12 +65,18 @@ class ScenePlan:
     camera_target: tuple[float, float, float] = (0.0, 0.0, 2.4)
     seed: int = 41
     plan_version: str = "1"
+    lens_mm: float = 55.0
+    exposure_ev: float = 0.0
 
     def validate(self) -> None:
         if not self.name.strip() or not self.brief.strip():
             raise ValueError("Scene name and brief are required.")
         if Path(self.name).name != self.name or self.name in (".", ".."):
             raise ValueError("Scene name must be a filename, not a path.")
+        if not math.isfinite(self.lens_mm) or not 10 <= self.lens_mm <= 200:
+            raise ValueError("Expected a 10 to 200 mm lens.")
+        if not math.isfinite(self.exposure_ev) or abs(self.exposure_ev) > 8:
+            raise ValueError("Exposure must be within eight stops.")
         self.render.validate()
         names = [c.name for c in self.components]
         if len(names) != len(set(names)):
