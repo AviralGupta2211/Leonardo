@@ -64,6 +64,49 @@ def test_ripples_are_oblique_irregular_and_steeper_on_the_left():
         assert 10 < b - shifted < 45
 
 
+def _ripple_profile(depth):
+    # Sample every 5 mm. Subtract the chord across 10 cm to remove the
+    # broad shoulder and swales without relying on the wave generator.
+    p = _profile(depth)[::5]
+    return [h - (a + b) / 2 for a, h, b in zip(p, p[10:], p[20:])]
+
+
+def test_ripple_crests_begin_and_end_inside_the_apron():
+    def peaks(depth):
+        p = _ripple_profile(depth)
+        return [i for i in range(1, len(p) - 1) if p[i - 1] < p[i] > p[i + 1]]
+
+    def unmatched(row, adjacent):
+        # Allow 40 mm of bending per 25 mm mesh row. Ignore outermost
+        # peaks so fronts drifting across the sample edges never count.
+        return sum(min(abs(i - j) for j in adjacent) > 8 for i in row[1:-1])
+
+    starts = ends = 0
+    for far, near in pairwise(peaks(i / 40) for i in range(16, 67)):
+        starts += unmatched(near, far)
+        ends += unmatched(far, near)
+    assert starts >= 3 and ends >= 3
+
+
+def test_smooth_patches_interrupt_but_do_not_replace_the_ripples():
+    # Sample 20 cm spans across the visible face. Smooth sand persists
+    # over multiple rows and breaks up different parts of the slope.
+    smooth = set()
+    rippled = total = 0
+    for row in range(6, 22):
+        p = _ripple_profile(row / 10)
+        for x_cm in range(-140, 141, 20):
+            i = len(p) // 2 + 2 * x_cm
+            relief = max(map(abs, p[i - 20 : i + 20]))
+            if relief < 0.001:
+                smooth.add((row, x_cm))
+            rippled += relief > 0.003
+            total += 1
+    patches = {x for r, x in smooth if (r - 1, x) in smooth and (r + 1, x) in smooth}
+    assert patches and min(patches) < 0 < max(patches)
+    assert rippled > 0.75 * total
+
+
 def test_low_sun_casts_separate_narrow_shadows():
     # Scan towards -X, carrying the horizon of the terrain along a grazing
     # ray. A normal map on a smooth slope cannot pass this check.
@@ -87,6 +130,7 @@ def terrain():
 
 def test_connected_upward_mesh_matches_height_and_covers_the_foreground(terrain):
     vertices, faces = terrain
+    assert (len(vertices), len(faces)) == (121_180, 240_500)
     assert len(faces) < 300_000
     boundary = set()
     for a, b, c in faces:
@@ -155,9 +199,11 @@ def test_standalone_worker_links_only_the_shaded_mesh(monkeypatch, terrain):
     tree.nodes = nodes
     shader = SimpleNamespace(inputs=defaultdict(Mock))
     nodes.__getitem__ = Mock(return_value=shader)
+    created = defaultdict(list)
 
     def node(kind):
         item = SimpleNamespace(inputs=defaultdict(Mock), outputs=defaultdict(Mock))
+        created[kind].append(item)
         if kind == "ShaderNodeValToRGB":
             item.color_ramp = SimpleNamespace(elements=[Mock(), Mock()])
         return item
@@ -168,6 +214,7 @@ def test_standalone_worker_links_only_the_shaded_mesh(monkeypatch, terrain):
     mesh = bpy.data.meshes.new.return_value
     mesh.from_pydata.assert_called_once_with(terrain[0], [], terrain[1], shade_flat=False)
     mesh.set_sharp_from_angle.assert_called_once()
+    bpy.data.materials.new.assert_called_once_with("Sand.GarnetCopper")
     mesh.materials.append.assert_called_once_with(mat)
     bpy.data.objects.new.assert_called_once_with("Hero.Dune", mesh)
     scene.collection.objects.link.assert_called_once_with(obj)
@@ -176,3 +223,26 @@ def test_standalone_worker_links_only_the_shaded_mesh(monkeypatch, terrain):
     targets = [call.args[1] for call in tree.links.new.call_args_list]
     assert shader.inputs["Base Color"] in targets
     assert shader.inputs["Normal"] in targets
+
+    # Trace the three spatial scales through to the shader. The finest
+    # grains should drive the bump even in geometrically smooth patches.
+    sources = {dst: src for src, dst in (call.args for call in tree.links.new.call_args_list)}
+    (coords,) = created["ShaderNodeTexCoord"]
+    textures = created["ShaderNodeTexNoise"]
+    scales = sorted(tex.inputs["Scale"].default_value for tex in textures)
+    assert len(scales) == 3 and scales[0] < 5 and 20 < scales[1] < 80 and scales[2] > 300
+    for tex in textures:
+        assert sources[tex.inputs["Vector"]] is coords.outputs["Object"]
+    (bump,) = created["ShaderNodeBump"]
+    finest = max(textures, key=lambda tex: tex.inputs["Scale"].default_value)
+    assert sources[bump.inputs["Height"]] is finest.outputs["Fac"]
+    assert sources[shader.inputs["Normal"]] is bump.outputs["Normal"]
+
+    (ramp,) = created["ShaderNodeValToRGB"]
+    assert sources[shader.inputs["Base Color"]] is ramp.outputs["Color"]
+    colours = {sources[ramp.inputs["Fac"]]}
+    for mix in reversed(created["ShaderNodeMixRGB"]):
+        assert 0 < mix.inputs[0].default_value < 1
+        colours.remove(mix.outputs["Color"])
+        colours.update(sources[mix.inputs[i]] for i in (1, 2))
+    assert colours == {tex.outputs["Fac"] for tex in textures}

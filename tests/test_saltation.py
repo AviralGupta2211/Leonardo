@@ -61,6 +61,53 @@ def _project(x, y, z):
     )
 
 
+@pytest.mark.parametrize("layer", sand._SHEETS, ids=lambda layer: layer.name)
+def test_eddies_turn_the_texture_and_stretch_neighbouring_parcels(layer):
+    faces, weights, flow, positions = sand._sheet(layer, ridge)
+    # Follow edges along the wind in the opaque interior. Rolled filaments
+    # double back locally, while neighbouring parcels converge and separate.
+    edges = [(a, b) for a, b, _, _ in faces if min(weights[a], weights[b]) > 0.38]
+    assert sum(flow[3 * b] < flow[3 * a] for a, b in edges) > 0.05 * len(edges)
+    before, after = list(positions(57)), list(positions(74))
+    dx = [q[0] - p[0] for p, q in zip(before, after)]
+    stretch = [dx[b] - dx[a] for a, b in edges]
+    assert min(stretch) < -0.002 and max(stretch) > 0.002
+    assert max(dx) < 0
+
+
+@pytest.mark.parametrize("layer", sand._SHEETS, ids=lambda layer: layer.name)
+def test_projected_rolls_keep_quads_unfolded_after_launch(layer):
+    faces, _, _, positions = sand._sheet(layer, ridge)
+
+    def area(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+
+    for frame in range(layer.opacity[0][0] + 1, layer.opacity[-1][0] + 1):
+        points = [_project(*p) for p in positions(frame)]
+        for i, j, k, m in faces:
+            a, b, c, d = points[i], points[j], points[k], points[m]
+            # Either diagonal may be used to triangulate a quad.
+            assert min(area(a, b, c), area(a, c, d), area(a, b, d), area(b, c, d)) > 0
+
+
+def test_high_fines_lead_the_veil_over_a_grounded_foot():
+    sheets = {layer.name: sand._sheet(layer, ridge) for layer in sand._SHEETS}
+
+    def visible(name, frame):
+        _, weights, _, positions = sheets[name]
+        for (x, y, z), weight in zip(positions(frame), weights):
+            if weight > 0.5:
+                screen_x, screen_z = _project(x, y, z)
+                yield screen_x, screen_z - _project(x, *ridge(x))[1]
+
+    for frame in (64, 74):
+        feather = list(visible("Feather", frame))
+        front = min(x for x, _ in visible("Veil", frame))
+        assert min(x for x, _ in feather) < front - 0.03
+        assert min(gap for x, gap in feather if x < front) > 0.08
+        assert 0 < min(gap for _, gap in visible("Spindrift", frame)) < 0.02
+
+
 def test_locked_camera_has_a_broad_but_thin_sky_silhouette_moving_left():
     def straight(x):
         return 0.0, 2.18 + 0.30 * x
@@ -172,6 +219,13 @@ def test_build_links_only_editable_gust_meshes_with_keyed_surface_opacity():
         "Gust.Spindrift",
         "Gust.Grains",
     ]
+    veil = objects[1]
+
+    def mean_x(frame):
+        coords = veil.poses[f"Frame {frame}"].data.foreach_set.call_args.args[1]
+        return mean(coords[::3])
+
+    assert mean_x(55) - mean_x(70) > 1.0
     for obj, timing in zip(objects, [s.opacity for s in sand._SHEETS] + [sand._HOPS]):
         first, last = timing[0][0], timing[-1][0]
         assert not obj.visible_shadow and not obj.visible_diffuse
