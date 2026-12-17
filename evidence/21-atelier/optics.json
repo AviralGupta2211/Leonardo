@@ -1,0 +1,24 @@
+[
+  {
+    "id": "g",
+    "group": "optics",
+    "sensor": "right",
+    "brief": "Create a realistic four-second studio shot of a glossy yellow ceramic mug with a rounded handle against a seamless light gray backdrop. Keep the whole mug visible. Hold the viewpoint, mug and soft lighting fixed. Shift the framing smoothly 90 pixels to the right, then 58 pixels up, without parallax.",
+    "requirements": [
+      "A single unmarked glossy yellow mug with a rounded handle stays fully visible against the light gray backdrop.",
+      "The mug's shape, highlights and soft shadow remain unchanged.",
+      "The framing shifts smoothly right and then up, with the entire scene moving together."
+    ]
+  },
+  {
+    "id": "h",
+    "group": "optics",
+    "sensor": "left",
+    "brief": "Create a realistic four-second studio shot of a matte blue soap dispenser with a matching pump on a seamless cream background. Keep the entire dispenser in view. Hold the viewpoint, dispenser and soft lighting fixed. Shift the framing smoothly 90 pixels to the left, then 58 pixels down, without parallax.",
+    "requirements": [
+      "A single unmarked matte blue dispenser and its matching pump stay fully visible against the cream background.",
+      "The pump position, surface shading and soft shadow remain unchanged.",
+      "The framing shifts smoothly left and then down, with the entire scene moving together."
+    ]
+  }
+]

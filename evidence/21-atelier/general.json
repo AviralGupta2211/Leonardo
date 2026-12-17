@@ -1,0 +1,62 @@
+[
+  {
+    "id": "a",
+    "group": "product",
+    "brief": "Show a matte yellow desk lamp on a blue studio tabletop. The lamp switches on, casting a warm pool of light on the table. Hold a steady side view. Realistic CGI, 4 seconds, 24 fps, 640x360.",
+    "requirements": [
+      "A matte yellow desk lamp stands on a blue tabletop.",
+      "The initially unlit lamp casts a warm pool of light when it switches on.",
+      "The camera remains stationary in a side view."
+    ]
+  },
+  {
+    "id": "b",
+    "group": "product",
+    "brief": "Film a glossy dark green ceramic mug against a plain white studio background. The mug slowly turns until its hidden handle comes into view. Keep the camera fixed slightly above the rim. Realistic CGI, 4 seconds, 24 fps, 640x360.",
+    "requirements": [
+      "A glossy dark green ceramic mug appears against a white background.",
+      "The mug rotates from hiding its handle to clearly revealing it.",
+      "The fixed camera looks slightly down into the mug."
+    ]
+  },
+  {
+    "id": "c",
+    "group": "nature",
+    "brief": "Show a white daisy with a yellow center on a slender green stem against a softly blurred meadow. The stem bends gently in the breeze. Slowly move the camera closer to the flower. Realistic CGI, 4 seconds, 24 fps, 640x360.",
+    "requirements": [
+      "A white daisy with a yellow center and green stem stands against a blurred meadow.",
+      "The stem visibly bends to one side.",
+      "The camera gradually moves closer to the flower."
+    ]
+  },
+  {
+    "id": "d",
+    "group": "nature",
+    "brief": "Capture the edge of a turquoise sea meeting smooth golden sand. A small wave spreads a thin fringe of white foam up the beach. Keep the camera still and looking straight down. Realistic CGI, 4 seconds, 24 fps, 640x360.",
+    "requirements": [
+      "Turquoise water meets smooth golden sand.",
+      "A wave carries a visible fringe of white foam farther onto the sand.",
+      "The shot maintains a stationary overhead view."
+    ]
+  },
+  {
+    "id": "e",
+    "group": "interaction",
+    "brief": "A red rubber ball drops onto a bare gray concrete floor and bounces once. Use a fixed low side view that shows the entire bounce. Realistic CGI, 4 seconds, 24 fps, 640x360.",
+    "requirements": [
+      "A red rubber ball appears above a bare gray concrete floor.",
+      "The ball falls, contacts the floor and rebounds once.",
+      "A stationary low side view keeps the full bounce in frame."
+    ]
+  },
+  {
+    "id": "f",
+    "group": "interaction",
+    "brief": "Show a short row of plain black dominoes standing on a pale wooden table. The first domino tips over and knocks down the rest in sequence. Track alongside the falling row. Realistic CGI, 4 seconds, 24 fps, 640x360.",
+    "requirements": [
+      "Plain black dominoes stand in a row on pale wood.",
+      "Each falling domino knocks over the next until the row is down.",
+      "The camera travels alongside the row in the direction of the falling dominoes."
+    ]
+  }
+]
