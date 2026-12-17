@@ -1,0 +1,47 @@
+{
+  "search": {
+    "expression": "lamp position - size /",
+    "seed": 71,
+    "pairs": 80,
+    "tested": 192,
+    "matches": 2,
+    "same": 35
+  },
+  "search_s": 0.022116415901109576,
+  "epsilon": 1e-05,
+  "frames": 96,
+  "rays_per_frame": 20736,
+  "order": [
+    "dense",
+    "cached",
+    "cached",
+    "dense"
+  ],
+  "durations_s": [
+    6.766235125018284,
+    3.450129749951884,
+    3.4363821670413017,
+    6.666851707966998
+  ],
+  "dense_mean_s": 6.716543416492641,
+  "cached_mean_s": 3.443255958496593,
+  "identical_repeat": true,
+  "traced_frames": [
+    1,
+    21,
+    22,
+    49,
+    50,
+    76,
+    77
+  ],
+  "changes_vs_first": {
+    "21": 2432,
+    "76": 2431,
+    "49": 189
+  },
+  "mismatched_frames": [],
+  "dense_sha256": "2bcfb3b9bc9e5fbf50dd71e4e9277a6b32873af74a42f345d03193eacb229dd5",
+  "cached_sha256": "2bcfb3b9bc9e5fbf50dd71e4e9277a6b32873af74a42f345d03193eacb229dd5",
+  "passed": true
+}

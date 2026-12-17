@@ -1,0 +1,123 @@
+{
+  "passed": true,
+  "frames_checked": 96,
+  "rays": {
+    "Ray.00": {
+      "transform_keyframes": 216,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.42964743459917265,
+      "max_stroke_error_m": 0.0014473049633059176,
+      "max_projection_drift_mm": 0.0004013036992742213,
+      "max_shifted_projection_drift_mm": 41.00013316564355
+    },
+    "Ray.01": {
+      "transform_keyframes": 258,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.5863741194649977,
+      "max_stroke_error_m": 0.0014617971614594438,
+      "max_projection_drift_mm": 0.0004019936861537998,
+      "max_shifted_projection_drift_mm": 55.80998046763694
+    },
+    "Ray.02": {
+      "transform_keyframes": 198,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.3567967992054482,
+      "max_stroke_error_m": 0.0014946180313266666,
+      "max_projection_drift_mm": 0.00036792346158184586,
+      "max_shifted_projection_drift_mm": 37.15017778445046
+    },
+    "Ray.03": {
+      "transform_keyframes": 228,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.33539970495742166,
+      "max_stroke_error_m": 0.0014977427765163753,
+      "max_projection_drift_mm": 0.0002951102257313306,
+      "max_shifted_projection_drift_mm": 37.24868531010033
+    },
+    "Ray.04": {
+      "transform_keyframes": 198,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.3556285512077165,
+      "max_stroke_error_m": 0.0014543023035087366,
+      "max_projection_drift_mm": 0.0002904726792358998,
+      "max_shifted_projection_drift_mm": 49.473688681911185
+    },
+    "Ray.05": {
+      "transform_keyframes": 198,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.348473564025501,
+      "max_stroke_error_m": 0.0014799491091928019,
+      "max_projection_drift_mm": 0.0003798462210487357,
+      "max_shifted_projection_drift_mm": 50.442368767487196
+    },
+    "Ray.06": {
+      "transform_keyframes": 216,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.42964744543739125,
+      "max_stroke_error_m": 0.0014473386073339256,
+      "max_projection_drift_mm": 0.00033049364119560064,
+      "max_shifted_projection_drift_mm": 63.39056308488722
+    },
+    "Ray.07": {
+      "transform_keyframes": 204,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.36481274911126305,
+      "max_stroke_error_m": 0.001459671302924015,
+      "max_projection_drift_mm": 0.00031696329453755485,
+      "max_shifted_projection_drift_mm": 50.44240440441545
+    },
+    "Ray.08": {
+      "transform_keyframes": 198,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.3567967863690438,
+      "max_stroke_error_m": 0.0014946364281307467,
+      "max_projection_drift_mm": 0.00036016112921942066,
+      "max_shifted_projection_drift_mm": 45.91992299508177
+    },
+    "Ray.09": {
+      "transform_keyframes": 234,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.3607783491002324,
+      "max_stroke_error_m": 0.0014738877272648665,
+      "max_projection_drift_mm": 0.0003504090796666146,
+      "max_shifted_projection_drift_mm": 37.24869036456467
+    },
+    "Ray.10": {
+      "transform_keyframes": 198,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.35562853444568837,
+      "max_stroke_error_m": 0.001454337887033752,
+      "max_projection_drift_mm": 0.00037671773707089617,
+      "max_shifted_projection_drift_mm": 35.13983926637158
+    },
+    "Ray.11": {
+      "transform_keyframes": 264,
+      "mesh_children": 19,
+      "vertices_per_frame": 304,
+      "max_center_travel_m": 0.6043667378077819,
+      "max_stroke_error_m": 0.001437280972999666,
+      "max_projection_drift_mm": 0.00034460639589835,
+      "max_shifted_projection_drift_mm": 55.809988372049474
+    }
+  },
+  "rays_checked": 12,
+  "mesh_children": 228,
+  "vertices_per_frame": 3648,
+  "transform_keyframes": 2610,
+  "vertices_checked": 350208,
+  "max_center_travel_m": 0.6043667378077819,
+  "max_stroke_error_m": 0.0014977427765163753,
+  "max_projection_drift_mm": 0.0004019936861537998,
+  "max_shifted_projection_drift_mm": 63.39056308488722
+}

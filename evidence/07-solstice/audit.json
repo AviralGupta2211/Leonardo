@@ -1,0 +1,19 @@
+{
+  "frame_count": 96,
+  "distinct_pngs": 96,
+  "png_sequence_sha256": "3ea3a951a49108662f6f80d18edc0b207d41d3bb91566e7052d0da0426ee311e",
+  "samples": {
+    "frame_0001.png": "c2d0430e4e0933cbde04be55f0674006116de68c23e28d220b464df294be6771",
+    "frame_0049.png": "21a1ea293e3e3e8661eadd46dded869709af520c82130e490e7abf67702146f2"
+  },
+  "project_sha256": "fa84c5559bb7b7ddf23dcc79a8595a7c2b1c322d405ff14ace1c211d8607947a",
+  "movie_sha256": "8179ee239b28100d52f027c21f01c489badcabf5c0b39c3ec7cc83580736154d",
+  "animation_sha256": "a6cde784737a25faedbeca87794cd8768923e44f6463008dcc7d3afb14f7a93f",
+  "recipe_sha256": "944ac030cb0b5cb462587ad12206415eb65ecc0cafcc9a55d98d977c400e9507",
+  "reports": {
+    "render": "a7e307e4381509db67dca34bb9243bff5e84a325bf4ad825f338739f2565df1d",
+    "verify": "c9ec2e939207fe4527a0d69ef718fae72463e7443569f80e3629c3de06dec39a",
+    "mask": "3d173fe142c02527cdecbda1fd4b710d33c67ade81924c8b91f86538e14e6330",
+    "benchmark": "474467fd56ab1e96504f90795a43d794403bb2bf1c7e23fc1389dcab16cc37f7"
+  }
+}

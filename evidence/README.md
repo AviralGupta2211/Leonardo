@@ -11,6 +11,10 @@ The runnable entry point is `leonardo improve`. Read the [setup](../README.md), 
 | [5 · Temporal continuity](05-continuity/README.md) | Can the system locate the offending key without rewriting the move? | Both observers located frame 47. Only one sensor key changed |
 | [6 · Original shot](06-original/README.md) | Do the controls also work on the untouched input plan? | Under the chosen criteria the first combined candidate passed |
 
+## Beyond repairs
+
+[Stage 7 · Solstice](07-solstice/README.md) searches for two point-light transforms, minimizes keyframes and learns a cache comparison for direct shadow masks. These experiments have their own timing and quality checks.
+
 ## Measuring the work
 
 The 15 original episode reports (excluding the subsequent strict serial rerun) cover 49 takes and 1,464 rendered frames. Their measured wall times sum to 409.69 s. The total includes the two intentional abstention runs and rejected takes. It excludes the separate pilot, development, review, tests, comparison-video assembly and GitHub operations. CPU time sums host and child process time. Render process time includes Blender startup, building, saving and rendering. Scheduled pixel samples approximate work. These are neither GPU counters nor energy measurements.

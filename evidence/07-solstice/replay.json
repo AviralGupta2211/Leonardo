@@ -1,0 +1,92 @@
+{
+  "search": null,
+  "load_or_search_s": 0.00015404191799461842,
+  "trials": {
+    "stroke": {
+      "held_out": {
+        "seed": 8041,
+        "cases": 64,
+        "positive_cases": 32,
+        "negative_cases": 32,
+        "invalid_cases": 0,
+        "vertex_pairs": 512,
+        "off_axis_pairs": 512,
+        "tolerance_mm": 1e-06,
+        "max_travel_error_mm": 4.440892098500626e-13,
+        "max_transverse_mm": 4.440892098500626e-13,
+        "max_drift_mm": 3.972054645195637e-12,
+        "off_axis_max_mm": 392.7862579525433,
+        "passed": true
+      },
+      "rigid": {
+        "seed": 8041,
+        "cases": 64,
+        "positive_cases": 32,
+        "negative_cases": 32,
+        "invalid_cases": 0,
+        "vertex_pairs": 512,
+        "off_axis_pairs": 512,
+        "tolerance_mm": 1e-06,
+        "max_travel_error_mm": 4.440892098500626e-13,
+        "max_transverse_mm": 4.440892098500626e-13,
+        "max_drift_mm": 123.5104320277836,
+        "off_axis_max_mm": 520.0038064892127,
+        "passed": false
+      },
+      "static": {
+        "seed": 8041,
+        "cases": 64,
+        "positive_cases": 32,
+        "negative_cases": 32,
+        "invalid_cases": 0,
+        "vertex_pairs": 512,
+        "off_axis_pairs": 512,
+        "tolerance_mm": 1e-06,
+        "max_travel_error_mm": 1296.223368624247,
+        "max_transverse_mm": 0.0,
+        "max_drift_mm": 0.0,
+        "off_axis_max_mm": 0.0,
+        "passed": false
+      }
+    },
+    "flux": {
+      "held_out": {
+        "passed": true,
+        "max_flux_error": 1.1102230246251565e-15,
+        "max_angular_error": 2.9893669801409083e-16,
+        "cases": 64,
+        "vertex_pairs": 192,
+        "invalid_cases": 0
+      },
+      "rigid": {
+        "passed": false,
+        "max_flux_error": 0.057262391342854047,
+        "max_angular_error": 0.05638780826001146,
+        "cases": 64,
+        "vertex_pairs": 192,
+        "invalid_cases": 0
+      },
+      "static": {
+        "passed": false,
+        "max_flux_error": 0.2742926755223476,
+        "max_angular_error": 0.0,
+        "cases": 64,
+        "vertex_pairs": 192,
+        "invalid_cases": 0
+      }
+    }
+  },
+  "animation": {
+    "dense_poses": 1152,
+    "sparse_poses": 435,
+    "dense_transform_keys": 6912,
+    "sparse_transform_keys": 2610,
+    "tolerance_mm": 1.5,
+    "max_sparse_error_mm": 1.4977392204760243,
+    "max_uniform_error_mm": 4.240915608978768,
+    "uniform_failed_tracks": 12,
+    "bake_and_compare_s": 0.01682666689157486
+  },
+  "total_s": 0.04747470887377858,
+  "manual_edits_in_search": 0
+}
