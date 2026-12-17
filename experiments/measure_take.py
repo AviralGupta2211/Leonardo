@@ -175,7 +175,12 @@ def measure(
         # language rejection, outside the interval, without exporting stderr.
         if record["returncode"] == 2 and not out.exists():
             try:
-                interpret(brief)
+                if "--directed" in extra:
+                    from leonardo.studio.intent import parse
+
+                    validate(parse(brief))
+                else:
+                    interpret(brief)
             except ValueError:
                 record["status"] = "unsupported"
     except (OSError, ValueError, KeyError, TypeError, ArithmeticError):
