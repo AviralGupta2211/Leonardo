@@ -97,8 +97,16 @@ def build(bpy, root, settings):
     device = film.configure(scene, settings)
     scene.cycles.transparent_max_bounces = 12
     scene["brief"] = settings["brief"]
-    dunes.build(scene)
-    layers = saltation.build(scene, dunes.ridge, dunes.height)
+    if settings.get("particles"):
+        from functools import partial
+
+        import drift_grains
+
+        dunes.build(scene, fine=True)
+        layers = drift_grains.build(scene, dunes.ridge, partial(dunes.height, fine=True))
+    else:
+        dunes.build(scene)
+        layers = saltation.build(scene, dunes.ridge, dunes.height)
     sky(scene)
     bpy.ops.object.light_add(type="SUN", location=SUN)
     sun = bpy.context.object
