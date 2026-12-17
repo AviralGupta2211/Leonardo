@@ -7,6 +7,7 @@ from pathlib import Path
 from leonardo.studio.runtime import cpu, read, write
 
 from .measure_take import measure
+from .studio_evidence import collect
 from .study import compare_runs
 
 BRIEF = "A horizontal lens shift across a blue teapot and mug in daylight"
@@ -38,23 +39,33 @@ def pair(
         folder = out / method
         record = measure(folder, brief, extra=("--reuse",) if method == "reuse" else (), **options)
         if record["selected"]:
-            take = folder / record["selected"]
-            detail = read(take / "render.json")
-            record["sensor"] = detail.get("sensor")
-            record["hashes"] = read(take / "checksums.json")
-            record["expansion_s"] = read(folder / "report.json")["takes"][0]["expansion_s"]
+            try:
+                audited = collect(folder)["run"]
+                if audited["selected"] != record["selected"]:
+                    raise ValueError("Unexpected selection")
+                take = folder / record["selected"]
+                detail = read(take / "render.json")
+                record["sensor"] = detail.get("sensor")
+                record["hashes"] = read(take / "checksums.json")
+                record["expansion_s"] = read(folder / "report.json")["takes"][0]["expansion_s"]
+            except (OSError, RuntimeError, ValueError, KeyError, TypeError, IndexError) as err:
+                record.update(status="error", evidence_error=type(err).__name__)
         rows[method] = record
         write(out / f"{method}.json", record)
     start = time.perf_counter()
-    comparison = None
+    comparison = error = None
     if all(r["status"] in {"technical_pass", "unresolved"} for r in rows.values()):
-        comparison = compare_runs(out / "full", out / "reuse", frames, width)
+        try:
+            comparison = compare_runs(out / "full", out / "reuse", frames, width, variable="reuse")
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError) as err:
+            error = type(err).__name__
     report = {
         "brief": brief,
         "settings": options,
         "order": list(rows),
         "runs": rows,
         "comparison": comparison,
+        "comparison_error": error,
         "comparison_s": time.perf_counter() - start,
         "matched_quality": "inconclusive",
         "total_s": time.perf_counter() - started,
@@ -77,9 +88,13 @@ def main():
     result = pair(**vars(p.parse_args()))
     for method, row in result["runs"].items():
         print(method, row["status"], round(row["wall_s"], 3))
-    print("Technical comparison", (result["comparison"] or {}).get("passed"))
+    print("Technical comparison", (result["comparison"] or {}).get("protocol_passed"))
     if not result["comparison"]:
         raise SystemExit(2)
+    if not result["comparison"]["protocol_passed"] or any(
+        r["status"] != "technical_pass" for r in result["runs"].values()
+    ):
+        raise SystemExit(3)
 
 
 if __name__ == "__main__":

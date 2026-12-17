@@ -128,3 +128,23 @@ def test_unsupported_cli_without_renderer(tmp_path):
     if sys.platform in ("darwin", "linux"):
         assert record["peak_rss_bytes"] > 0
     assert str(tmp_path) not in json.dumps(record, allow_nan=False)
+
+
+@pytest.mark.parametrize("seconds", [None, 4.5])
+def test_late_error_preserves_partial_measurements(tmp_path, monkeypatch, seconds):
+    out = tmp_path / "run"
+
+    def run(argv):
+        folder = out / "take-00"
+        folder.mkdir(parents=True)
+        if seconds:
+            (folder / "render.json").write_text(json.dumps({"render_s": seconds}))
+        (out / "report.json").write_text(
+            json.dumps({"plan": interpret("A mug"), "status": "error", "takes": []})
+        )
+        return 1, 123
+
+    monkeypatch.setattr(mt, "_run", run)
+    record = mt.measure(out, "A mug", **OPTIONS)
+    assert record["take_count"] == 1 and record["render_s"] == seconds
+    assert record["status"] == "error" and record["known_render_s"] == (seconds or 0)

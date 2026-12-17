@@ -42,7 +42,7 @@ def identifier(brief):
     return hashlib.sha256(brief.encode()).hexdigest()
 
 
-def compare_runs(a, b, frames, width):
+def compare_runs(a, b, frames, width, *, variable="samples"):
     ar, br = read(a / "report.json"), read(b / "report.json")
     first, second = a / ar["selected"], b / br["selected"]
     if ar["plan"] != br["plan"]:
@@ -50,12 +50,26 @@ def compare_runs(a, b, frames, width):
 
     def context(take):
         settings = read(take / "settings.json")
-        for key in ("samples", "reuse"):
-            settings.pop(key, None)
+        settings.setdefault("reuse", False)
+        if variable not in {"samples", "reuse"}:
+            raise ValueError("Unknown variable")
+        value = settings.pop(variable, None)
+        if (variable == "samples" and (type(value) is not int or value < 1)) or (
+            variable == "reuse" and type(value) is not bool
+        ):
+            raise ValueError("Invalid trial setting")
+        if settings.get("width") != width or settings.get("frames") != frames:
+            raise ValueError("Mismatched resolution or duration")
         rendered = read(take / "render.json")
         return settings, {k: rendered[k] for k in ("engine", "version", "device", "assets")}
 
-    if context(first) != context(second):
+    first_value = read(first / "settings.json").get(variable, False)
+    second_value = read(second / "settings.json").get(variable, False)
+    if (
+        first_value == second_value
+        or context(first) != context(second)
+        or (variable == "reuse" and (first_value is not False or second_value is not True))
+    ):
         raise ValueError("Mismatched device, settings or resources")
     return compare(first / "frames", second / "frames", frames, (width, width * 9 // 16))
 
@@ -104,6 +118,7 @@ def experiment(
     }
     write(out / "inputs.json", manifest)
     jobs = []
+    paired = 0
     for key, mode, order in panel(briefs, assets, [REFERENCE, *candidates], seed):
         brief = briefs[key]
         request = {"scene": key, "assets": mode, "reference": REFERENCE}
@@ -127,7 +142,10 @@ def experiment(
             selected = choose(model, request)
             if selected not in order:
                 raise ValueError("Unregistered schedule")
-            order = [s for s in order if s in {REFERENCE, selected}]
+            order = [REFERENCE]
+            if selected != REFERENCE:
+                order = [REFERENCE, selected] if paired % 2 == 0 else [selected, REFERENCE]
+                paired += 1
         job = {
             **request,
             "planning_s": time.perf_counter() - before,
@@ -209,6 +227,13 @@ def train(report):
                     "metrics": attempt.get("metrics"),
                 }
             )
+    for row in rows:
+        if (
+            row["samples"] != row["reference"]
+            and row["metrics"]
+            and "protocol_passed" not in row["metrics"]
+        ):
+            raise ValueError("Missing block-level measurements")
     return {"model": fit(rows), "cross_validation": benchmark(rows)}
 
 
