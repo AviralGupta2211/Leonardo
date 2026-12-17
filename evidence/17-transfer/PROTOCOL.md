@@ -1,0 +1,5 @@
+# Frozen follow-up on unfamiliar briefs
+
+Use engine, assets and planner at `0601fcd662cfc8fa31d67bb9d0b574c3fd5a1e08` and the [third-panel protocol](../11-drafts/PROTOCOL.md). A new independent author receives only broad categories, duration, frame rate and practical device constraint. No prior prompts, output examples or code. Preserve their exact text, order and visible requirements. Seal before invoking the planner. Treat all six as retired once exposed.
+
+Use the normal draft compiler on every prompt, even when another module might produce a better result. Run procedural then hybrid without repairs, 640 × 360, 12 frames, eight samples, Metal, no inference or network access inside the runs. Charge failures. Count projects, technical passes, physics and unresolved requirements. Recompute the saved evidence for each completed run. A half-second preview cannot qualify full motion or a creative pass. This is a coverage check with no speed claim. Do not alter the previous seven-brief comparison.
