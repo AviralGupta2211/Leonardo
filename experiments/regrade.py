@@ -51,11 +51,15 @@ def score(before, after):
     # Apply that allowance per frame and retain the raw measured minimum.
     lifted = all(b - a >= 1 / 255 - math.ulp(b) for a, b in zip(before, after, strict=True))
     original, edited = error(before), error(after)
+    # Reject ties after normalized frame means, subtraction and averaging.
+    # Even 1/5 of one code in one pixel at 4096x2304 across 240 frames
+    # changes MAE by more than 3e-13. The target is 112.2 codes.
+    improved = original - edited > 4 * math.ulp(1.0)
     return {
         "original_mae": original,
         "edited_mae": edited,
         "minimum_lift": min(b - a for a, b in zip(before, after, strict=True)),
-        "passed": lifted and edited < original,
+        "passed": lifted and improved,
     }
 
 

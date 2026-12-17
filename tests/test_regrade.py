@@ -56,6 +56,13 @@ def test_score_requires_registered_frames(before, after):
         regrade.score(before, after)
 
 
+def test_equal_fractional_code_error_cannot_qualify_on_roundoff():
+    result = regrade.score([109.1 / 255, 109.3 / 255], [115.1 / 255, 115.3 / 255])
+    assert result["minimum_lift"] > 1 / 255
+    assert not result["passed"]
+    assert regrade.score([109.1 / 255, 109.3 / 255], [115.1 / 255, 115.299 / 255])["passed"]
+
+
 def test_score_requires_a_full_code_on_every_frame_even_when_mae_improves():
     before = [0.2, 0, 0.3]
     result = regrade.score(before, [0.4, 1 / 255, 0.45])
