@@ -1,0 +1,90 @@
+"""Versioned, JSON-serializable contracts between planning and graphics backends."""
+from __future__ import annotations
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+import json
+
+@dataclass(frozen=True)
+class RenderSettings:
+    width: int = 960
+    height: int = 540
+    fps: int = 24
+    duration_seconds: float = 4.0
+    samples: int = 24
+    engine: str = "BLENDER_EEVEE_NEXT"
+
+    def validate(self) -> None:
+        if not 64 <= self.width <= 8192 or not 64 <= self.height <= 8192:
+            raise ValueError("Render dimensions must be between 64 and 8192.")
+        if not 1 <= self.fps <= 120:
+            raise ValueError("FPS must be between 1 and 120.")
+        if not 0.1 <= self.duration_seconds <= 120:
+            raise ValueError("Duration must be between 0.1 and 120 seconds.")
+        if not 1 <= self.samples <= 4096:
+            raise ValueError("Samples must be between 1 and 4096.")
+
+@dataclass(frozen=True)
+class ComponentSpec:
+    name: str
+    kind: str
+    parent: str | None = None
+    dimensions: tuple[float,float,float] = (1.0,1.0,1.0)
+    location: tuple[float,float,float] = (0.0,0.0,0.0)
+    rotation: tuple[float,float,float] = (0.0,0.0,0.0)
+    material: str = "titanium"
+    bevel: float = 0.04
+    metadata: dict[str,Any] = field(default_factory=dict)
+
+    def validate(self) -> None:
+        if not self.name.strip(): raise ValueError("Component name cannot be empty.")
+        if self.kind not in {"cube","cylinder","sphere","torus","empty"}:
+            raise ValueError(f"Unsupported component kind: {self.kind}")
+        if self.kind != "empty" and any(v <= 0 for v in self.dimensions):
+            raise ValueError(f"Component dimensions must be positive: {self.name}")
+        if self.bevel < 0: raise ValueError(f"Bevel cannot be negative: {self.name}")
+
+@dataclass(frozen=True)
+class ScenePlan:
+    name: str
+    brief: str
+    style: str = "cinematic industrial realism"
+    components: tuple[ComponentSpec,...] = ()
+    render: RenderSettings = field(default_factory=RenderSettings)
+    camera_location: tuple[float,float,float] = (8.5,-13.0,7.0)
+    camera_target: tuple[float,float,float] = (0.0,0.0,2.4)
+    seed: int = 41
+    plan_version: str = "1"
+
+    def validate(self) -> None:
+        if not self.name.strip() or not self.brief.strip(): raise ValueError("Scene name and brief are required.")
+        self.render.validate()
+        names=[c.name for c in self.components]
+        if len(names)!=len(set(names)): raise ValueError("Component names must be unique.")
+        known=set(names); parents={}
+        for c in self.components:
+            c.validate()
+            if c.parent is not None and c.parent not in known:
+                raise ValueError(f"Component '{c.name}' references unknown parent '{c.parent}'.")
+            parents[c.name]=c.parent
+        for name in parents:
+            seen=set(); current=name
+            while current is not None:
+                if current in seen: raise ValueError(f"Component hierarchy contains a parent cycle at '{current}'.")
+                seen.add(current); current=parents.get(current)
+
+    def to_dict(self) -> dict[str,Any]:
+        return asdict(self)
+
+    def save(self,path: str | Path) -> Path:
+        self.validate(); target=Path(path); target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_text(json.dumps(self.to_dict(),indent=2),encoding="utf-8"); return target
+
+    @classmethod
+    def load(cls,path: str | Path) -> "ScenePlan":
+        raw=json.loads(Path(path).read_text(encoding="utf-8"))
+        raw["render"]=RenderSettings(**raw.get("render",{}))
+        raw["components"]=tuple(ComponentSpec(**{**c,"dimensions":tuple(c.get("dimensions",(1,1,1))),"location":tuple(c.get("location",(0,0,0))),"rotation":tuple(c.get("rotation",(0,0,0)))}) for c in raw.get("components",[]))
+        raw["camera_location"]=tuple(raw.get("camera_location",(8.5,-13,7)))
+        raw["camera_target"]=tuple(raw.get("camera_target",(0,0,2.4)))
+        plan=cls(**raw); plan.validate(); return plan
