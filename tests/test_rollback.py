@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -77,3 +78,11 @@ def test_failure_persists_incumbent_and_cost(tmp_path, monkeypatch):
     r = json.loads((tmp_path / "job/report.json").read_text())
     assert r["status"] == "error" and r["selected"] == "0"
     assert r["failure"]["index"] == 1 and "elapsed_s" in r["totals"]
+
+
+def test_serial_never_attaches_a_backdrop_to_an_exposure_retry(tmp_path, monkeypatch):
+    mock_job(monkeypatch, [light(0.25), replace(light(0.64), seam=10), light(0.64)])
+    result = improve.improve(challenge("transfer", 640, 24, 8), tmp_path / "job", batch=False)
+    assert result["status"] == "passed"
+    assert not result["takes"][1]["accepted"]
+    assert not any("companion_edit" in row for row in result["takes"])

@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 
-from ..evaluation import inspect_render
+from ..evaluation import ArtifactError, inspect_render
 from ..schemas import ScenePlan
 
 
@@ -97,9 +97,9 @@ def run_blender(
         try:
             data = json.loads(path.read_text())
         except (OSError, ValueError) as exc:
-            raise RuntimeError(f"Missing or unreadable {path.name}") from exc
+            raise ArtifactError(f"Missing or unreadable {path.name}") from exc
         if not isinstance(data, dict) or data.get("plan_sha256") != plan_hash:
-            raise RuntimeError(f"Invalid {path.name} for this plan")
+            raise ArtifactError(f"Invalid {path.name} for this plan")
         return data
 
     plan_hash = digest(spec)
@@ -113,12 +113,12 @@ def run_blender(
         completion.get("component_count"),
         completion.get("render_engine"),
     ) != (1, expected, len(plan.components), plan.render.engine):
-        raise RuntimeError("Blender completion does not match plan")
+        raise ArtifactError("Blender completion does not match plan")
     report = inspect_render(
         out, expected, size=(plan.render.width, plan.render.height), blend_name=blend.name
     )
     if not report.passed:
-        raise RuntimeError(f"Output validation failed: {report}")
+        raise ArtifactError(f"Output validation failed: {report}")
     verifier = script.with_name("verify_scene.py")
     launch(
         [

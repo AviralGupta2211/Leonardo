@@ -10,12 +10,16 @@ import time
 from dataclasses import asdict, replace
 from pathlib import Path
 
+from PIL import Image
+
 from .blender.runner import locate_blender, run_blender
 from .continuity import THRESHOLD, inspect_motion
+from .evaluation import ArtifactError, verify_png
 from .horizon import seam
 from .learning.repair_memory import RepairMemory
 from .photometry import measure_frames
 from .repair import (
+    CATEGORIES,
     CONTRACT,
     EDGE,
     GAP,
@@ -81,15 +85,40 @@ def observe(path, manifest):
     data = json.loads(geometry.read_text())
     rows = data["frames"]
     count = manifest["artifact_integrity"]["frame_count"]
-    if [r["frame"] for r in rows] != list(range(1, count + 1)):
-        raise ValueError("Incomplete geometry evidence")
-    photos = measure_frames(path / "frames", {r["frame"]: r["bbox"] for r in rows})
-    for photo in photos:
-        photo["seam"] = seam(path / "frames" / f"frame_{photo['frame']:04d}.png")
+    stats, photos, peaks = evaluate_frames(path / "frames", rows, count)
     write(path / "photometry.json", photos)
-    peaks = inspect_motion(path / "frames", rows)
     write(path / "motion.json", peaks)
-    stats = summarize(rows, photos)
+    return stats, data, time.perf_counter() - start
+
+
+def evaluate_frames(folder, rows, count):
+    """Backend-neutral observer for numbered RGB(A) PNGs and measured frame records."""
+    folder = Path(folder)
+    expected = [f"frame_{i:04d}.png" for i in range(1, count + 1)]
+    if count < 2 or [r.get("frame") for r in rows] != list(range(1, count + 1)):
+        raise ArtifactError("Incomplete geometry evidence")
+    if sorted(p.name for p in folder.glob("frame_*.png")) != sorted(expected):
+        raise ArtifactError("Incomplete image sequence")
+    size = previous = None
+    frozen = 0
+    for name, row in zip(expected, rows, strict=True):
+        try:
+            size, pixels = verify_png(folder / name, size)
+        except (SyntaxError, ValueError, OSError, Image.DecompressionBombError) as exc:
+            raise ArtifactError(f"Invalid image {name}") from exc
+        if previous != pixels:
+            origin = row["bbox"]
+        elif not frozen and any(
+            abs(a - b) * extent > 1
+            for a, b, extent in zip(origin, row["bbox"], size * 2, strict=True)
+        ):
+            frozen = row["frame"]
+        previous = pixels
+    photos = measure_frames(folder, {r["frame"]: r["bbox"] for r in rows})
+    for photo in photos:
+        photo["seam"] = seam(folder / f"frame_{photo['frame']:04d}.png")
+    peaks = inspect_motion(folder, rows)
+    stats = replace(summarize(rows, photos), frozen_at=frozen)
     if peaks:
         peak = max(peaks, key=lambda p: abs(p["projected_shift"]))
         stats = replace(
@@ -98,7 +127,7 @@ def observe(path, manifest):
             jump_frame=peak["frame"],
             jump_confirmed=peak["confirmed"],
         )
-    return stats, data, time.perf_counter() - start
+    return stats, photos, peaks
 
 
 def take(plan, root, index, exe):
@@ -188,7 +217,11 @@ def improve(
         except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
             report.update(
                 status="error",
-                failure={"index": index, "kind": type(exc).__name__},
+                failure={
+                    "index": index,
+                    "kind": type(exc).__name__,
+                    "code": getattr(exc, "code", "execution"),
+                },
                 totals={
                     "elapsed_s": round(time.perf_counter() - started, 4),
                     "cpu_s": round(cpu() - t_cpu, 4),
@@ -199,7 +232,13 @@ def improve(
                 validate_take(root, prior_take)
             raise
 
-    report = {"takes": [], "selected": None, "status": "starting"}
+    report = {
+        "categories": CATEGORIES,
+        "contract": CONTRACT,
+        "takes": [],
+        "selected": None,
+        "status": "starting",
+    }
     context = f"{CONTRACT}/{plan.render.engine}/AgX"
     start_read, base = attempt(plan, 0)
     report = {
@@ -219,7 +258,9 @@ def improve(
         "selected": base["id"],
         "memory_enabled": use_memory,
         "learning_enabled": learn,
-        "audit_version": 2,
+        "audit_version": 3,
+        "categories": CATEGORIES,
+        "combined_edits_enabled": batch,
         "status": "in_progress",
         "human_edits_inside_loop": 0,
     }
@@ -283,7 +324,7 @@ def improve(
         if retry >= 2:
             report["reason"] = "Backtracking did not resolve the conflict"
             break
-        compound = key in sweep_retries
+        compound = batch and key in sweep_retries
         prior = db.recall(skill, context) if use_memory and (not retry or compound) else None
         action = propose(current, read, skill, prior, 1.0 if compound else 0.5**retry)
         if action is None and prior is not None:

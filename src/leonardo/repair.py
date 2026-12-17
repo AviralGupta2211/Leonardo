@@ -16,7 +16,16 @@ MIN_HEIGHT = 0.64
 LUMA = (0.60, 0.78)
 MAX_WHITE = 0.015
 MAX_SEAM = 5.0
-CONTRACT = "first-light-v2"
+CONTRACT = "first-light-v3"
+CATEGORIES = {
+    "contact": "geometry",
+    "exposure": "lighting",
+    "motion": "motion",
+    "framing": "composition",
+    "horizon": "composition",
+    "continuity": "continuity",
+    "artifact_integrity": "artifact_integrity",
+}
 
 
 @dataclass(frozen=True)
@@ -36,9 +45,11 @@ class Reading:
     jump: float = 0.0
     jump_frame: int = 0
     jump_confirmed: bool = False
+    frozen_at: int = 0
 
     def errors(self) -> dict[str, float]:
         return {
+            "motion": float(bool(self.frozen_at)),
             "contact": max(0.0, self.worst_gap - GAP, float(not self.supported)),
             "continuity": abs(self.jump),
             "framing": max(0.0, EDGE - self.margin, MIN_HEIGHT - self.height),
@@ -118,7 +129,7 @@ def propose(
     plan: ScenePlan, read: Reading, skill: str, recalled: float | None = None, damping: float = 1.0
 ) -> Action | None:
     """Infer the correction from observations. Abstain when one control cannot work."""
-    if skill not in read.defects():
+    if skill == "motion" or skill not in read.defects():
         return None
     source = "memory" if recalled is not None else "analytic"
     if skill == "contact":

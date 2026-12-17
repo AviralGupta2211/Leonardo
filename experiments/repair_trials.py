@@ -34,7 +34,7 @@ def main():
             memory=opts.memory,
             learn=False,
             use_memory=mode != "cold",
-            batch=mode == "warm",
+            batch=mode != "serial",
             refine=False,  # preserve the published stage 3 baseline
         )
         if digest(opts.memory) != fingerprint:
