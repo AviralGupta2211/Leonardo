@@ -15,6 +15,11 @@ ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,r_fr
 
 ## Recorded local evidence
 
+During review, `leonardo doctor` reported Blender 4.5.18 LTS at
+`$HOME/Applications/Blender.app/Contents/MacOS/Blender` (home path abbreviated),
+Python 3.15.3 on Darwin and FFmpeg at `/usr/local/bin/ffmpeg`. The log records
+the saved file reopening and Blender exiting. It includes a locale fallback to C.
+
 - Apple M3 Pro, 18 GiB unified memory, macOS 14.6.1. Native arm64 Blender, EEVEE, 48 samples and AgX. Host Python 3.15.3 under x86_64 translation. The sandboxed graphics startup failed. The render used the native macOS graphics session.
 - Blender took 53.007 seconds. Total time including verification and encoding was 56.33 seconds. This is one run with warm caches and no comparison against other machines.
 - All 96 frames decoded at 1280 × 720. Every file had a distinct SHA-256. FFprobe decoded 96 H.264 frames at 24 fps over 4.000 seconds. Frame 48 was inspected for complete framing, visible core and joint placement.

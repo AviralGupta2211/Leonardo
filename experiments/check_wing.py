@@ -34,6 +34,7 @@ def measure(root):
         raise ValueError("This experiment needs parallel rays and an orthographic view")
     light = sun.matrix_world.to_3x3() @ Vector((0, 0, 1))
     view = scene.camera.matrix_world.inverted()
+    scale = scene.camera.data.ortho_scale
     data = {}
     for f in range(1, 97):
         scene.frame_set(f)
@@ -49,13 +50,14 @@ def measure(root):
             bodies.append((m.to_3x3(), (view @ p).xy, xy.xy))
         if (
             sun.matrix_world.to_3x3() @ Vector((0, 0, 1)) != light
+            or scene.camera.data.ortho_scale != scale
             or scene.camera.matrix_world.inverted() != view
         ):
             raise ValueError("Camera or light direction changed")
         hits = witness(scene, deps, light)
         wrong = witness(scene, deps, Matrix.Rotation(0.314159, 3, "Z") @ light) if f == 47 else None
         data[f] = (bodies, hits, wrong)
-    return data, light, view, scene["rail_stroke_mm"]
+    return data, light, (view, scale), scene["rail_stroke_mm"]
 
 
 def distance(a, b):

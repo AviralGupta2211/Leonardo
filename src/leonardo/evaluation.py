@@ -36,6 +36,11 @@ def inspect_render(
             empty.append(str(path))
             continue
         try:
+            # Pillow can stop at the IEND header without checking its final CRC.
+            with path.open("rb") as stream:
+                stream.seek(-12, 2)
+                if stream.read() != bytes.fromhex("0000000049454e44ae426082"):
+                    raise ValueError("Missing or invalid PNG end chunk")
             with Image.open(path, formats=["PNG"]) as image:
                 if size and image.size != size:
                     raise ValueError("Unexpected image dimensions")
