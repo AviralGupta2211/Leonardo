@@ -58,8 +58,8 @@ def _budget_used(metrics):
         if not _number(value) or not _number(limit):
             return None
         if name == "min_ssim":
-            floor = metrics.get("min_block_ssim", value)
-            if not _number(floor) or floor > 1:
+            floor = metrics.get("min_block_ssim")
+            if not _number(floor) or floor > 1 or value > 1:
                 return None
             value = min(value, floor)
             value, limit = 1 - value, 1 - limit
@@ -71,6 +71,10 @@ def _budget_used(metrics):
 
 
 def _assess(row):
+    if row["family"] == "kinetic":
+        physics = row.get("physics")
+        if not isinstance(physics, dict) or physics.get("status") != "pass":
+            return "failed", None
     if row["samples"] == row["reference"]:
         return ("passed" if row["passed"] else "failed"), None
     metrics = row.get("metrics")
@@ -81,7 +85,7 @@ def _assess(row):
         not row["passed"]
         or metrics.get("passed") is False
         or metrics.get("defects")
-        or metrics.get("protocol_passed", True) is not True
+        or metrics.get("protocol_passed") is not True
     ):
         return "failed", ratio
     if metrics.get("passed") is not True or ratio is None:

@@ -28,7 +28,24 @@ def stub_run(out, brief, *, samples, repairs, status="technical_pass", **setting
     write(take / "settings.json", asdict(cfg))
     write(
         take / "render.json",
-        {"engine": "CYCLES", "version": "4.5", "device": cfg.device, "assets": {}},
+        {
+            "engine": "CYCLES",
+            "version": "4.5",
+            "device": cfg.device,
+            "assets": {},
+            "samples": samples,
+        },
+    )
+    write(
+        take / "geometry.json",
+        {
+            "passed": True,
+            "resolution": [cfg.width, cfg.width * 9 // 16],
+            "frame_end": cfg.frames,
+            "engine": "CYCLES",
+            "version": "4.5",
+            "render_samples": samples,
+        },
     )
     # Only the cheapest hybrid take exceeds the comparison limits.
     offset = 30 if samples == 4 and cfg.assets == "hybrid" else int(samples != REFERENCE)
@@ -201,6 +218,8 @@ def test_unregistered_prediction_rejected_before_any_take(tmp_path, selection):
         ("settings", "reuse", True),
         ("settings", "framing", 1.1),
         ("render", "engine", "OTHER"),
+        ("render", "samples", 12),
+        ("geometry", "render_samples", 12),
         ("render", "version", "4.6"),
         ("render", "device", "METAL"),
         ("render", "assets", {"wood.jpg": "different"}),
@@ -256,6 +275,8 @@ def test_scan_comparison_controls_samples_and_orders_arms(tmp_path):
     cfg = read(path)
     cfg["reuse"] = True
     path.write_text(json.dumps(cfg))
+    record = b / "take-00/render.json"
+    record.write_text(json.dumps({**read(record), "sensor": {"width": 296}}))
     assert study.compare_runs(a, b, 2, 256, variable="reuse")["protocol_passed"]
     for first, second, variable in [(a, b, "samples"), (b, a, "reuse"), (a, b, "device")]:
         with pytest.raises(ValueError):
@@ -273,3 +294,12 @@ def test_block_failure_cannot_train_sample_selector(tmp_path):
             if "metrics" in item:
                 item["metrics"]["protocol_passed"] = False
     assert study.train(report)["cross_validation"]["non_reference"] == 0
+
+
+def test_train_requires_physics_for_every_kinetic_attempt(tmp_path):
+    report = study.experiment(tmp_path / "pilot", study.TRAINING, run=stub_run, **OPTIONS)
+    for job in report["jobs"]:
+        job["family"] = "kinetic"
+        for row in job["attempts"]:
+            row["run"]["physics"] = {"status": "pass" if row["samples"] == 12 else "inconclusive"}
+    assert study.train(report)["cross_validation"]["speedup"] is None

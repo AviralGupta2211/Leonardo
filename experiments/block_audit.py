@@ -6,6 +6,7 @@ from pathlib import Path
 
 from leonardo.studio.runtime import Settings, cpu, read, sha, write
 
+from .studio_evidence import collect
 from .study import compare_runs
 
 
@@ -39,6 +40,7 @@ def replay(a, b, output):
             sha(take / f) != h for f, h in hashes.items()
         ):
             raise ValueError("Changed take")
+        collect(root)
         identity.append(cost["evidence"])
         plans.append(read(take / "plan.json"))
         settings.append({"reuse": False, **cfg})
