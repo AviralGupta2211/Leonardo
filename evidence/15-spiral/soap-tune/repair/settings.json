@@ -1,0 +1,13 @@
+{
+  "assets": "procedural",
+  "basis": true,
+  "brief": "Could you do a crisp overhead product shot of an open round tin of mint-green shaving soap on a dark walnut table? I\u2019d like a raised spiral in the soap and a matching brushed aluminum lid lying face up to the right. Center the pair with a narrow strip of wood showing between them. Keep the camera locked straight down and both pieces still. Under cool, soft light, have a broad white reflection sweep slowly across the lid from left to right so the circular brushing catches the light. I\u2019m rendering on a laptop and need a single realistic take lasting 4 seconds at 24 fps.",
+  "device": "METAL",
+  "ev": 0.0,
+  "frames": 96,
+  "framing": 1.0,
+  "reuse": false,
+  "samples": 16,
+  "watts": 0.0325,
+  "width": 640
+}

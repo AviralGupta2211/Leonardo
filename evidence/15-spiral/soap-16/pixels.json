@@ -1,0 +1,39 @@
+{
+  "defect_frames": {
+    "bright": 56
+  },
+  "defects": [
+    "bright"
+  ],
+  "frames": 96,
+  "max_black_clip": 0.0,
+  "max_change": 0.0014446789518276447,
+  "max_drift": 0.0808067684378278,
+  "max_mean_luma": 0.6132935389433551,
+  "max_p95": 0.9764705882352941,
+  "max_spike": 0.0,
+  "max_white_clip": 0.04471354166666667,
+  "mean_luma": 0.6066267777763593,
+  "median_change": 0.0013720573105785523,
+  "min_contrast": 0.25413074186270806,
+  "min_mean_luma": 0.5950276245915033,
+  "min_p95": 0.9372549019607843,
+  "moving": true,
+  "p95": 0.9686274509803922,
+  "passed": false,
+  "repeated_frames": [],
+  "thresholds": {
+    "max_black_clip": 0.5,
+    "max_change": 0.04,
+    "max_mean_luma": 0.93,
+    "max_p95": 0.97,
+    "max_spike": 0.025,
+    "max_white_clip": 0.04,
+    "min_contrast": 0.01,
+    "min_drift": 0.0002,
+    "min_mean_luma": 0.07,
+    "min_p95": 0.24
+  },
+  "visual_review_required": true,
+  "worst_frame": 56
+}

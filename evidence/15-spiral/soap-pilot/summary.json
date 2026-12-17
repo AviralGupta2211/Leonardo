@@ -1,0 +1,9 @@
+{
+  "cpu_s": 0.33,
+  "creative_acceptance": "incomplete",
+  "error": "RuntimeError",
+  "failed_stage": "render",
+  "human_edits_inside_loop": 0,
+  "status": "error",
+  "total_s": 0.43722074991092086
+}

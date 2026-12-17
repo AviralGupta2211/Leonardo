@@ -1,0 +1,57 @@
+{
+  "status": "inconclusive",
+  "records": [
+    {
+      "mapping_sha256": "7ae3aa363470352f5438351ad71a235b90bd37711f08d26a95444b7b4e075ca7",
+      "judge": "pearl1",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The broad reflection progresses steadily from the left at frame 1, through the center at frames 48\u201349, to the right at frame 96. Both pieces and the camera remain stationary.",
+        "realism": "Convincing metallic rims, soft contact shadows and dimensional mint soap. The lid has a believable radial sheen, although its circular brushing is exceptionally faint. The walnut grain looks somewhat blurred.",
+        "brief_fidelity": "Accurate centered overhead composition with a raised spiral, matching face-up lid and approximately 22 pixels of exposed wood between them. Cool soft lighting and the requested four-second, 24 fps duration are present.",
+        "artifacts": "The lid loses much of its surface definition around frames 40\u201356. No obvious geometry distortion, camera drift, abrupt lighting jumps or repeated frames."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The white reflection advances continuously across the lid, reaching the midpoint at frames 48\u201349 and settling toward the right by frames 90\u201396. The framing and objects remain fixed.",
+        "realism": "The fine concentric brushing becomes particularly visible in the upper-left portion of the lid at frames 85\u201396, lending the aluminum greater material detail. The soap has convincing rounded relief, although the wood remains somewhat soft.",
+        "brief_fidelity": "The mint-green spiral, silver lid, narrow wood gap and symmetric overhead arrangement closely match the brief. The cool, broad reflection completes its sweep across the single four-second, 24 fps take.",
+        "artifacts": "Some loss of texture beneath the brightest part of the reflection around frame 48. The fine brushing remains coherent in the closing frames. No obvious discontinuities, deformation or positional jitter."
+      },
+      "quality": "B better",
+      "reason": "B has a slight advantage because its circular brushing catches the light more visibly, especially at frames 89\u201396. Composition, timing and stability are otherwise extremely close. I inspected all 192 numbered frames in sequence, examined full-resolution details and verified that every decoded movie frame matched its corresponding PNG. I could not watch either complete movie in motion at playback speed."
+    },
+    {
+      "mapping_sha256": "7ae3aa363470352f5438351ad71a235b90bd37711f08d26a95444b7b4e075ca7",
+      "judge": "pearl2",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The broad reflection advances continuously from left to right, crossing the lid center around frames 48\u201349. Camera, tin and lid remain stationary.",
+        "realism": "Convincing metallic rim highlights and soft contact shadows. The soap has believable raised relief, although the wood grain appears somewhat blurred and the lid finish exceptionally smooth.",
+        "brief_fidelity": "Centered overhead composition with the mint spiral on the left, matching face-up lid on the right and a narrow wood gap. Correct four-second duration at 24 fps.",
+        "artifacts": "No visible jumps, geometry distortion or distracting flicker across the numbered frames. Circular brushing becomes particularly faint around frames 40\u201355."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The reflection progresses steadily across the lid, reaching the center around frames 48\u201349 and settling toward the right by frame 96. Both objects remain fixed.",
+        "realism": "The soft metallic sheen and subtle concentric brushing, especially in the upper-left portion of the lid around frames 85\u201396, give the aluminum convincing surface detail. The walnut remains somewhat soft.",
+        "brief_fidelity": "Matches the requested overhead arrangement, narrow separation, mint-green raised spiral and cool moving reflection. Correct four-second duration at 24 fps.",
+        "artifacts": "No conspicuous discontinuities or edge instability. Slight surface irregularity near the inner lid rim is visible under close inspection but is unobtrusive."
+      },
+      "quality": "B better",
+      "reason": "B has a slight advantage because its circular brushing catches the light more visibly toward the end of the sweep. Composition, motion and soap appearance are otherwise extremely close. I inspected all 192 numbered frames and both complete decoded movie sequences, but could not watch either movie in real-time motion."
+    }
+  ],
+  "issues": [
+    "Ballot 1 - Unconfirmed watched_both_in_full",
+    "Ballot 2 - Unconfirmed watched_both_in_full",
+    "Need exactly two qualifying independent judges"
+  ],
+  "mapping_sha256": "7ae3aa363470352f5438351ad71a235b90bd37711f08d26a95444b7b4e075ca7"
+}

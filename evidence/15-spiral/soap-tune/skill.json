@@ -1,0 +1,8 @@
+{
+  "evidence": "f6db75b632e3bcff329b064d42558a99f40b1769967579e48a4fb127ebf3501d",
+  "measured_assets": "procedural",
+  "operation": "set_strip_power",
+  "scope": "spiral",
+  "source": "b65f5a590680f17cd86467e4def03bdaf5c3a022d4598d7de29f6da9bae0c211",
+  "watts": 0.0325
+}

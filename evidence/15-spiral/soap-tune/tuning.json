@@ -1,0 +1,13 @@
+{
+  "cpu_s": 18.220000000000002,
+  "creative_acceptance": "incomplete",
+  "human_edits_inside_loop": 0,
+  "original": "b65f5a590680f17cd86467e4def03bdaf5c3a022d4598d7de29f6da9bae0c211",
+  "original_s": 14.954969916958362,
+  "original_watts": 0.13,
+  "proposed_watts": 0.0325,
+  "repair": "f6db75b632e3bcff329b064d42558a99f40b1769967579e48a4fb127ebf3501d",
+  "selected": "repair",
+  "status": "technical_pass",
+  "total_s": 16.82614800008014
+}
