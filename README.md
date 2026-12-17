@@ -1,5 +1,7 @@
 # Leonardo
 
+[Studio](docs/STUDIO.md) turns a bounded English brief into an editable Cycles shot, reopens the project and checks rendered frames offline. [Daylight study](evidence/08-studio/README.md) records the production trials, including a rejected repair.
+
 [Solstice](evidence/07-solstice/README.md) shows how a bounded arithmetic search derived two motion controls and a shadow reuse test. Run `python -m leonardo.discovery --out output/search` after installation to reproduce the host experiment. The editable Cycles scene and verification steps are linked there.
 
 **Autonomous graphics intelligence and production research engine.**
@@ -8,7 +10,7 @@ Leonardo is an experimental system for planning, constructing, animating, render
 
 Blender is the first production backend—not the architecture's boundary. The project keeps planning, scene data, execution, evaluation, and skill measurement separate from any single DCC application or rendering engine.
 
-> **Prototype / milestone 0.1.** This is an engineering foundation, not a claim of autonomous studio-quality VFX. It includes a deterministic brief planner, structured scene schemas, a Blender background execution boundary, a procedural articulated-mechanical demo, render artifact checks, and a SQLite ledger for benchmarking reusable techniques. It does not yet include a connected LLM, an aesthetic vision critic, neural rendering, or autonomous self-modification.
+> **Prototype / milestone 0.1.** This is an engineering foundation, not a claim of autonomous studio-quality VFX. It includes a deterministic brief planner, structured scene schemas, a Blender background execution boundary, a procedural articulated-mechanical demo, render artifact checks, and a SQLite ledger for benchmarking reusable techniques. The original mechanical planner remains available. Studio adds three families of generated scenes. A local vision model can supply optional observations, with separate technical checks and no automatic certification of artistic quality.
 
 See the [engineering plan](docs/Leonardo-engineering-plan.md), [review prompts](docs/PARALLEL_REVIEW.md), [first render evidence](docs/FIRST_LIGHT.md) and [the wing experiment](experiments/README.md).
 

@@ -1,0 +1,193 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "push",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "tabletop",
+        "fps": 24.0,
+        "frame_end": 6,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.007000000216066837,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.46543155575124284,
+          "min_margin": 0.2226591611201929,
+          "top_z": 0.1080000028014183
+        },
+        "hero_count": 1,
+        "material_count": 10,
+        "mesh_count": 51,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 1.750490087936928e-07,
+          "camera_translation_m": 0.027773754818834262,
+          "camera_translation_relative": 0.14238458337925664,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 64,
+        "passed": true,
+        "render_samples": 4,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "b233f2abd4c860a6b3e5158f5895a11ade5af476ca475e195bba58ebb0fe9ec3",
+        "frames/frame_0002.png": "929d6aaab13486078f0cd405c4edab4b876075db157ca419517aba07eb8278f3",
+        "frames/frame_0003.png": "8bfd8db9d986202307db4f61eb6dc86b430c4646eaf33575b5feb2ace6ff7cb5",
+        "frames/frame_0004.png": "1b153c1839057201bac4cdf096b8fbe38630eca7aee669e7faede578a0e607af",
+        "frames/frame_0005.png": "f859e15613684cfc1fb211e021295ae114b13735a437dda7a93caf0ac28b385c",
+        "frames/frame_0006.png": "916570f845ceca095ec98ef0f2ef566bba222745d4c0330609b68051de66f37b",
+        "geometry.json": "04a94ec7501b5f1077a129cfe6ec2b4f58f55d497a6bc474ea9433ee1d0df688",
+        "pixels.json": "b44e9e919c21a8e8442809c711f5db840d8f9a1465faab76b5ec9ac67d897e7c",
+        "plan.json": "bef13b29385f4350a75df9d1149dd5c55c21748bb3ea6e775844077f58879589",
+        "preview.mp4": "8c214bc07d158579869fdef5625d4fa24134a110ce650683b2d4e7a44acc3431",
+        "render.json": "ecb824c93324e7f2cf996d57da17f146c3962a5a4017afa69f179d1cd104df67",
+        "settings.json": "d5e47a6aac45a5fbf2eb32715fc30cdfe5d530c40d5ecfa621f26c402d1be7c3",
+        "shot.blend": "7bdc8d33927ee05aa2cc28e02d2128325e93d06295097e1ab18eb8382e418436"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "6",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 6,
+        "max_black_clip": 0.00453125,
+        "max_change": 0.04375485405067377,
+        "max_drift": 0.08114283264746228,
+        "max_p95": 0.7803921568627451,
+        "max_spike": 0.0,
+        "max_white_clip": 0.00017361111111111112,
+        "mean_luma": 0.37425254175744377,
+        "median_change": 0.0232759294561446,
+        "min_contrast": 0.1903668581944786,
+        "min_p95": 0.6941176470588235,
+        "moving": true,
+        "p95": 0.7431372549019608,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.11637964728072299,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 4
+      },
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 6,
+        "max_black_clip": 0.00453125,
+        "max_change": 0.04375485405067377,
+        "max_drift": 0.08114283264746228,
+        "max_mean_luma": 0.4121026177832244,
+        "max_p95": 0.7803921568627451,
+        "max_spike": 0.0,
+        "max_white_clip": 0.00017361111111111112,
+        "mean_luma": 0.37425254175744377,
+        "median_change": 0.0232759294561446,
+        "min_contrast": 0.1903668581944786,
+        "min_mean_luma": 0.33760396241830065,
+        "min_p95": 0.6941176470588235,
+        "moving": true,
+        "p95": 0.7431372549019608,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.11637964728072299,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 4
+      }
+    }
+  ],
+  "report_sha256": "35402a95818474d551ecd0add5f2837a9686b759a230f06a160476321fbd7ccc",
+  "run": {
+    "cpu_s": 13.209999999999999,
+    "elapsed_s": 119.888934541028,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "brief": "A slow push in on a glazed ceramic mug, brushed metal spoon and linen under moving daylight",
+      "camera": "push",
+      "family": "tabletop",
+      "hue": "default",
+      "light": "daylight",
+      "moving_light": true,
+      "seed": 41,
+      "speed": 0.3,
+      "subjects": [
+        "mug"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 13.19,
+        "defects": [],
+        "evidence": "9d80f9067463b5f971c2abbdd0512c527d1a302ff427d4ffb3c91af51bebe84c",
+        "margin": 0.2226591611201929,
+        "p95": 0.7431372549019608,
+        "project": "7bdc8d33927ee05aa2cc28e02d2128325e93d06295097e1ab18eb8382e418436",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798",
+            "wood.jpg": "460dd08d240f4a1f02982415048c3c5c200f385db212da18dc7e2df68bf4d0be"
+          },
+          "build_s": 0.26322391582652926,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 64,
+          "plan_sha256": "bef13b29385f4350a75df9d1149dd5c55c21748bb3ea6e775844077f58879589",
+          "render_s": 112.44370058411732,
+          "samples": 4,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 6,
+          "framing": 1.0,
+          "samples": 4,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 119.85909516690299
+      }
+    ]
+  }
+}
