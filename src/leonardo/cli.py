@@ -39,7 +39,7 @@ def parser():
     def common(x):
         x.add_argument("--out",default="output/scene"); x.add_argument("--width",type=int,default=960); x.add_argument("--height",type=int,default=540); x.add_argument("--fps",type=int,default=24); x.add_argument("--duration",type=float,default=4); x.add_argument("--samples",type=int,default=24)
     q=sub.add_parser("plan"); q.add_argument("brief"); common(q); q.set_defaults(func=plan)
-    r=sub.add_parser("render"); g=r.add_mutually_exclusive_group(required=True); g.add_argument("brief",nargs="?"); g.add_argument("--plan"); common(r); r.add_argument("--blender"); r.set_defaults(func=render)
+    r=sub.add_parser("render"); r.add_argument("brief",nargs="?"); r.add_argument("--plan"); common(r); r.add_argument("--blender"); r.set_defaults(func=render)
     s=sub.add_parser("skill-record"); s.add_argument("--db",default="output/skills.sqlite3"); s.add_argument("--name",required=True); s.add_argument("--variant",required=True); s.add_argument("--quality",type=float,required=True); s.add_argument("--seconds",type=float,required=True); s.add_argument("--compute",type=float,default=0); s.add_argument("--notes",default="")
     def record(a):
         i=SkillStore(a.db).record(SkillExperiment(a.name,a.variant,a.quality,a.seconds,a.compute,a.notes)); print(f"Recorded experiment {i}"); return 0
