@@ -73,6 +73,7 @@ def experiment(
     model=None,
     repairs=0,
     run=measure,
+    evaluation=False,
 ):
     if not briefs or len({identifier(b) for b in briefs.values()}) != len(briefs):
         raise ValueError("Expected distinct briefs")
@@ -99,7 +100,7 @@ def experiment(
         "repairs": repairs,
         "candidates": list(candidates),
         "model": model,
-        "type": "evaluation" if model else "pilot",
+        "type": "evaluation" if model is not None or evaluation else "pilot",
     }
     write(out / "inputs.json", manifest)
     jobs = []
@@ -174,6 +175,7 @@ def experiment(
         jobs.append(job)
         write(out / f"{key}-{mode}.json", job)
     report = {
+        "type": manifest["type"],
         "input_sha256": sha(out / "inputs.json"),
         "jobs": jobs,
         "total_s": time.perf_counter() - start,
@@ -190,6 +192,8 @@ def experiment(
 def train(report):
     if any(j["status"] != "measured" for j in report["jobs"]):
         raise ValueError("Incomplete reference panel")
+    if report.get("type") != "pilot":
+        raise ValueError("Training accepts only labelled development pilots")
     rows = []
     for j in report["jobs"]:
         for attempt in j["attempts"]:
@@ -229,6 +233,7 @@ def main():
         candidates=args.samples,
         device=args.device,
         repairs=args.repairs,
+        evaluation=bool(args.briefs),
         model=read(args.model)["model"] if args.model else None,
     )
     if not args.briefs and not args.model:
