@@ -1,0 +1,23 @@
+{
+  "assets": [
+    "procedural",
+    "hybrid"
+  ],
+  "briefs": {
+    "glaze": "Orbit around a blue bowl under moving daylight",
+    "tea": "A teapot in moving daylight, camera pulls back",
+    "vase": "A slow push in toward a white vase under moving daylight"
+  },
+  "candidates": [
+    4,
+    8
+  ],
+  "device": "METAL",
+  "frames": 5,
+  "model": null,
+  "reference": 12,
+  "repairs": 0,
+  "seed": 41,
+  "type": "pilot",
+  "width": 480
+}
