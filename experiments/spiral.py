@@ -81,6 +81,47 @@ def run(folder, cfg, *, watts=0.13, basis=False, blender=None):
     return row
 
 
+def validate_basis(folder, enabled, row, settings):
+    recorded = row["render"]["basis"]
+    if not enabled:
+        if recorded is not None or (folder / "basis").exists():
+            raise ValueError("Expected a full render")
+        return
+    files = read(folder / "checksums.json")
+    paths = sorted((folder / "basis").glob("*.exr"))
+    hashes = {p.relative_to(folder).as_posix(): sha(p) for p in paths}
+    if (
+        len(paths) != 7
+        or not recorded
+        or recorded["basis_count"] != 7
+        or recorded["frame_count"] != 96
+        or recorded["color_space"] != "Linear Rec.709"
+        or recorded["width"] != settings["width"]
+        or recorded["height"] != settings["width"] * 9 // 16
+        or recorded["sigma"] != 0.82
+        or recorded["energy"] != settings["watts"]
+        or hashes != recorded["source_sha256"]
+        or any(files.get(name) != digest for name, digest in hashes.items())
+        or sum(p.stat().st_size for p in paths) != recorded["basis_bytes"]
+    ):
+        raise ValueError("Inconsistent strip responses")
+
+
+def compare_runs(reference, candidate, out):
+    from .shot_pair import measure
+
+    return measure(
+        reference,
+        candidate,
+        out,
+        indicator="basis",
+        witness="glint",
+        detector=glint.inspect,
+        moving=True,
+        validate=validate_basis,
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
