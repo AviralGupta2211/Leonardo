@@ -15,6 +15,108 @@ API = runpy.run_path(
 plan = API["plan"]
 
 
+class GuidedContacts(unittest.TestCase):
+    def test_capture_law(self):
+        capture = API["capture_state"]
+        for gap, start, hit in ((0.1, 0.5, 2.5), (0.041, 0, 1.2)):
+            self.assertEqual(capture(-1, start, hit, gap), (gap, 0))
+            states = [capture(start + (hit - start) * i / 80, start, hit, gap) for i in range(80)]
+            for (a, u), (b, v) in pairwise(states):
+                self.assertGreater(a, b)
+                self.assertLess(u, v)
+                self.assertGreater(b, 0)
+            for time in (hit, hit + 0.001, API["END"]):
+                self.assertEqual(capture(time, start, hit, gap), (0, 0))
+        with self.assertRaises(ValueError):
+            capture(1, 1, 1, 0.1)
+
+    def test_magnetic_roles(self):
+        desk = plan(
+            "A paper clip on a smooth wooden desk slides toward a magnet and sticks. The paper clip remains still."
+        )
+        self.assertEqual(desk["table"], "wood")
+        sheet = plan("A paper clip on white paper slides toward a red bar magnet.")
+        self.assertEqual(sheet["table"], "paper")
+        s = plan(
+            "Overhead, a glossy blue horseshoe magnet with brushed steel tips attracts a silver paper clip across a matte maple desk. It slides from the right at frame 13 and sticks at frame 55."
+        )
+        self.assertEqual(s, json.loads(json.dumps(s)))
+        self.assertFalse(s["unhandled"])
+        self.assertEqual(
+            (s["kind"], s["shape"], s["color"], s["mat"]), ("magnet", "clip", "silver", "metal")
+        )
+        self.assertEqual(
+            (s["othercolor"], s["table_color"], s["pole_color"]), ("blue", "maple", "steel")
+        )
+        self.assertEqual(
+            [s["finishes"][role] for role in ("receiver", "table", "pole")],
+            ["glossy", "matte", "satin"],
+        )
+        self.assertEqual((s["t"]["start"], s["t"]["hit"], s["view"]), (0.5, 2.25, "overhead"))
+        self.assertTrue(s["reverse"])
+        for noun, shape in (
+            ("paperclip", "clip"),
+            ("steel washer", "ring"),
+            ("iron block", "cube"),
+            ("ball bearing", "sphere"),
+        ):
+            s = plan(f"A {noun} is drawn to a green bar magnet over two seconds.")
+            self.assertEqual(
+                (s["shape"], s["magnet_form"], s["othercolor"]), (shape, "bar", "green")
+            )
+            self.assertFalse(s["unhandled"])
+        self.assertIsNone(plan("A camera moves over a stationary paper clip and magnet."))
+        self.assertTrue(plan("A magnet attracts three paper clips.")["unhandled"])
+        timed = plan("A steel paperclip is pulled to a red magnet over two seconds.")
+        self.assertEqual(timed["t"]["hit"] - timed["t"]["start"], 2)
+        reverse = plan("On the left a red horseshoe magnet attracts a clip on the right.")
+        self.assertTrue(reverse["reverse"])
+
+    def test_thread_clearance_and_impacts(self):
+        for noun in (
+            "thick painted orange wooden ring",
+            "thin steel washer",
+            "glossy blue plastic hoop",
+        ):
+            s = plan(
+                f"A {noun} is released at frame 13 over a tall brass spindle and lands at frame 61 on a matte walnut base on a white stone table. Slightly elevated camera."
+            )
+            self.assertFalse(s["unhandled"])
+            self.assertEqual(
+                (s["othercolor"], s["base"], s["table_color"]),
+                ("brass", ["wood", "walnut"], "white"),
+            )
+            self.assertEqual((s["finishes"]["base"], s["elevation"]), ("matte", 19))
+            self.assertEqual((s["t"]["start"], s["t"]["hit"]), (0.5, 2.5))
+            model = API["thread_schedule"](s)
+            gap = API["thread_gap"]
+            self.assertGreater(model["clearance"], 0)
+            self.assertGreater(model["support"], 0)
+            self.assertGreater(gap(model, 0), model["height"])
+            self.assertAlmostEqual(gap(model, model["enter"]), model["height"])
+            self.assertAlmostEqual(
+                gap(model, model["through"]), model["height"] - model["thickness"]
+            )
+            self.assertAlmostEqual(gap(model, 1.5), 0.75 * model["drop"])
+            self.assertEqual(gap(model, 2.5), 0)
+            self.assertEqual(gap(model, API["END"]), 0)
+            with self.assertRaises(ValueError):
+                API["thread_schedule"]({**s, "peg_height_m": 0.001})
+        s = plan("A red ring drops over a dowel, bounces once and settles at frame 73.")
+        model = API["thread_schedule"](s)
+        hit, rest = model["impacts"]
+        self.assertAlmostEqual(rest, 3)
+        painted = plan("A wooden ring painted red drops over a peg from frame 13 to frame 49.")
+        self.assertEqual((painted["color"], painted["painted"]), ("red", True))
+        self.assertEqual((painted["t"]["start"], painted["t"]["hit"]), (0.5, 2))
+        self.assertAlmostEqual(
+            API["thread_gap"](model, (hit + rest) / 2), model["drop"] * s["restitution"] ** 2
+        )
+        self.assertTrue(
+            plan("A ring drops over a peg at frame 50 and lands at frame 20.")["unhandled"]
+        )
+
+
 class Grammar(unittest.TestCase):
     def test_imperative_tracking(self):
         for text in (
@@ -924,6 +1026,69 @@ def evaluated_dynamics(bpy):
         print("Evaluated", facts["family"], flush=True)
 
 
+def evaluated_guided_contacts(bpy):
+    """Measure evaluated surfaces and the camera gate without rendering."""
+    from mathutils import Vector
+
+    for prompt in (
+        "Overhead, a red horseshoe magnet with bare tips pulls a silver paper clip across an oak desk. It sticks at frame 53.",
+        "A steel paperclip slides from the right to a blue bar magnet. Camera follows it.",
+        "A steel bearing rolls to a horseshoe magnet and sticks. Low side view.",
+        "A thick painted yellow wooden ring drops over a wooden peg onto a round base. Slightly elevated view.",
+        "A blue plastic hoop falls down a brass spindle onto a square walnut base. Orbit around the scene.",
+        "A thin iron washer slides over a post and lands on the base. Overhead push in.",
+        "Track a green ring falling over an oak peg and landing on a base. Low angle.",
+    ):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        s = plan(prompt)
+        assert not s["unhandled"], (prompt, s["unhandled"])
+        facts = API["build"](s, "procedural", "")
+        scene = bpy.context.scene
+        bodies = [scene.objects[n] for n in facts["hero"]]
+        mover, fixed = bodies[:2]
+        assert not facts["external"] and facts["contacts"]
+        magnetic = s["kind"] == "magnet"
+        hit = facts["contacts"][0]["frame"]
+        graph = bpy.context.evaluated_depsgraph_get()
+
+        def vertices(obj, graph=graph):
+            evaluated = obj.evaluated_get(graph)
+            return [evaluated.matrix_world @ v.co for v in evaluated.data.vertices]
+
+        if magnetic:
+            assert len(fixed.data.materials) == 2 and fixed.data.materials[1].metallic == 1
+            assert any(p.material_index == 1 for p in fixed.data.polygons)
+            assert abs(min(v.z for v in vertices(fixed))) < 1e-6
+        else:
+            assert min(math.hypot(v.x, v.y) for v in vertices(mover)) > max(
+                math.hypot(v.x, v.y) for v in vertices(fixed)
+            )
+            assert abs(min(v.z for v in vertices(bodies[2]))) < 1e-6
+        for frame in sorted({1, 17, 34, 72, 96, hit, hit - 0.5, hit + 0.25}):
+            scene.frame_set(int(frame), subframe=frame - int(frame))
+            camera = scene.camera.matrix_world.inverted()
+            for ob in bodies:
+                obj = ob.evaluated_get(graph)
+                for corner in obj.bound_box:
+                    p = camera @ (obj.matrix_world @ Vector(corner))
+                    assert max(abs(p.x), abs(p.y) * 16 / 9) < -p.z * 18 / 59, (prompt, frame, p)
+            points = vertices(mover)
+            if magnetic:
+                sign = 1 if s["reverse"] else -1
+                assert abs(min(p.z for p in points)) < 1e-6
+                gap = min(sign * p.x for p in points) - max(sign * p.x for p in vertices(fixed))
+            else:
+                gap = min(p.z for p in points) - max(p.z for p in vertices(bodies[2]))
+            assert gap > 1e-6 if frame < hit else abs(gap) < 1e-6, (prompt, frame, gap)
+        point = Vector(facts["contacts"][0]["point_m"])
+        for ob in (mover, bodies[-1]):
+            obj = ob.evaluated_get(graph)
+            local = obj.matrix_world.inverted() @ point
+            ok, closest, _, _ = obj.closest_point_on_mesh(local)
+            assert ok and (closest - local).length < 1e-6, (prompt, ob.name, closest, local)
+        print("Checked guided contact", prompt, flush=True)
+
+
 def native():
     import bpy
 
@@ -992,5 +1157,6 @@ if __name__ == "__main__":
         evaluated_contacts(sys.modules["bpy"])
         evaluated_dynamics(sys.modules["bpy"])
         evaluated_directed_contacts(sys.modules["bpy"])
+        evaluated_guided_contacts(sys.modules["bpy"])
     else:
         unittest.main()

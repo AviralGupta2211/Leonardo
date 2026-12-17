@@ -166,13 +166,15 @@ def optical_pair(root, stem, candidate, summary, passed, rows, groups, budget):
     }
 
 
-def collect(root):
+def collect(root, *, optics_only=False):
     budget = read(root / "costs.json")
     candidate = budget["candidate"]
     if candidate not in ("adaptive", "aperture"):
         raise ValueError("Unknown method")
-    previous = batch(root, "previous", ["on"], budget["replay_upper_s"]["previous"])[0]
-    general = batch(root, "general", ["off", "on"], budget["replay_upper_s"]["general"])[0]
+    general = previous = None
+    if not optics_only:
+        previous = batch(root, "previous", ["on"], budget["replay_upper_s"]["previous"])[0]
+        general = batch(root, "general", ["off", "on"], budget["replay_upper_s"]["general"])[0]
     optics, passed, rows, groups = batch(
         root, "optics", ["direct", "bilinear", candidate], budget["replay_upper_s"]["optics"]
     )
@@ -180,14 +182,16 @@ def collect(root):
     paired = {
         k: optical_pair(root, k, candidate, optics, passed, rows, groups, budget) for k in stems
     }
-    ids = general["successes"]["on"]
+    ids = None if optics_only else general["successes"]["on"]
 
     def count(check):
         return sorted({k.split("-")[0] for k, p in paired.items() if check(p)})
 
     return {
         "coverage": ids,
-        "groups": sorted({r["group"] for r in read(root / "general.json") if r["id"] in ids}),
+        "groups": None
+        if optics_only
+        else sorted({r["group"] for r in read(root / "general.json") if r["id"] in ids}),
         "transfer": count(lambda p: p.get("transfer")),
         "kernel_transfer": count(lambda p: p.get("kernel_transfer")),
         "matched": {
@@ -203,6 +207,15 @@ def collect(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("receipts", type=Path)
+    parser.add_argument(
+        "--optics-only", action="store_true", help="Leave general coverage explicitly unmeasured"
+    )
+    args = parser.parse_args()
     print(
-        json.dumps(collect(parser.parse_args().receipts), allow_nan=False, indent=2, sort_keys=True)
+        json.dumps(
+            collect(args.receipts, optics_only=args.optics_only),
+            allow_nan=False,
+            indent=2,
+            sort_keys=True,
+        )
     )

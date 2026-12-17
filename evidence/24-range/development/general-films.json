@@ -1,0 +1,602 @@
+{
+  "physical_runs": 6,
+  "policy_runs": 6,
+  "results": {
+    "a-procedural-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "product",
+        "misses": [],
+        "plan_sha256": "354033121e5742ecb720c5c23fb70c2fd630f542c3880ce11e57c1dd4d02eb6d",
+        "subject": "suitcase"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "f80125afe5f442f165abf980d95ef3e8d5a6f236d00de0c51351c2fb4f8cecb2",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.00015625,
+        "max_change": 0.0005225354030501089,
+        "max_drift": 0.0022929400669732913,
+        "max_mean_luma": 0.6050527641612201,
+        "max_p95": 0.7176470588235294,
+        "max_spike": 0.0,
+        "max_white_clip": 4.774305555555556e-05,
+        "mean_luma": 0.6047235299791213,
+        "median_change": 0.0003752118131203098,
+        "min_contrast": 0.1703841654886281,
+        "min_mean_luma": 0.60455366625817,
+        "min_p95": 0.7176470588235294,
+        "moving": true,
+        "p95": 0.7176470588235294,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 48
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 0.7141840277777778,
+        "sequence_sha256": "8d1d797d14c5c44c577ebe70e1112411b65fdad2a4bd377d8aa784b59c76a511"
+      },
+      "project": "4c34490311c61ab11dfeda10defd2e0cf263412b4cb98c94858510ae3465be9f",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 2,
+        "external": [],
+        "heroes": 70
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 0.6181062909308821,
+        "check": 0.8069551668595523,
+        "direct": 62.23766395798884,
+        "encode": 0.5191321668680757,
+        "plan": 0.02227991702966392,
+        "preview": 1.863899040967226,
+        "reopen": 1.899629124905914
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 0.1390234375,
+        "sequence_sha256": "4280103fbb5bdd8f21d24f43d062760a7b8406072a58b4eee9115c80186bdbcb"
+      },
+      "timing": {
+        "cpu_s": 71.64999999999999,
+        "exit": 0,
+        "wall_s": 68.08037175005302
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "ab30b150301b0d30c41db5e17d03ea0d44c8aa67001b9a8aa5f1d1421f954a94"
+      }
+    },
+    "b-procedural-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "product",
+        "misses": [],
+        "plan_sha256": "bd50c23d7b26802bc09e9ab140bfff6401403a84d7154590b698517c232715f4",
+        "subject": "shoe"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "b22421e12cb4d5eb48f24cf9b0e69a153241a63098f7ffa649b16e14d6674556",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0008637152777777778,
+        "max_change": 0.004004213568143307,
+        "max_drift": 0.07571152818123134,
+        "max_mean_luma": 0.750685372412854,
+        "max_p95": 0.8156862745098039,
+        "max_spike": 0.0,
+        "max_white_clip": 8.680555555555556e-06,
+        "mean_luma": 0.7239581007171387,
+        "median_change": 0.0030455070402646655,
+        "min_contrast": 0.11934397705138607,
+        "min_mean_luma": 0.6955606277233116,
+        "min_p95": 0.8117647058823529,
+        "moving": true,
+        "p95": 0.8156862745098039,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 51
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 13.228472222222223,
+        "sequence_sha256": "678942bc4ba7d5338fc549674dd24eb1eef1f5c77679934a28a7ee68a4501f47"
+      },
+      "project": "87666bdd9d93084d726dbdc17e0aa014afa288f25a9abc326a3f31759a19a139",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 1,
+        "external": [],
+        "heroes": 20
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 1.0501636669505388,
+        "check": 0.8868207079358399,
+        "direct": 66.82261708308943,
+        "encode": 0.6658887499943376,
+        "plan": 0.017401625169441104,
+        "preview": 1.8134993331041187,
+        "reopen": 1.2069995000492781
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 1.2120182291666666,
+        "sequence_sha256": "d15af4c4e64e066a21b1b5b605ac11b859d0e06be3261c57e00ca559e565c72c"
+      },
+      "timing": {
+        "cpu_s": 73.38000000000001,
+        "exit": 0,
+        "wall_s": 72.59298554086126
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "4048378a9424935a6fa42f3de502ed54e9a49c4652f66de586ba9a27df28dd97"
+      }
+    },
+    "c-procedural-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "nature",
+        "misses": [],
+        "plan_sha256": "27a966fb884fe04a9cf326e3b4188b60958b4546a8b2df6b3cb427a182918ba1",
+        "subject": "icicle"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "27f7da22deadeb60937b6e92af6747ccca244639583fd5538d1c5556fec7c1df",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0,
+        "max_change": 0.002692737331558138,
+        "max_drift": 0.029224726155894457,
+        "max_mean_luma": 0.43790267565359475,
+        "max_p95": 0.5176470588235295,
+        "max_spike": 0.0,
+        "max_white_clip": 8.680555555555556e-06,
+        "mean_luma": 0.43122853583707793,
+        "median_change": 0.0007554667957718068,
+        "min_contrast": 0.0971820464918772,
+        "min_mean_luma": 0.42364105051742923,
+        "min_p95": 0.5176470588235295,
+        "moving": true,
+        "p95": 0.5176470588235295,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 49
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 4.104548611111111,
+        "sequence_sha256": "9cb451ea7bdd97985cca1804da0e6b0bd23c3ce73de377b790935dde7ee4de35"
+      },
+      "project": "0912694c56a7a88ffc71505ea81cb96aaea170ba3837880ced6b1c04ef66aa34",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 3,
+        "external": [],
+        "heroes": 2
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 1.2684057501610368,
+        "check": 0.7724080830812454,
+        "direct": 54.182492959080264,
+        "encode": 0.8199780418071896,
+        "plan": 0.024921665899455547,
+        "preview": 2.094017708906904,
+        "reopen": 1.0596515419892967
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 0.7221788194444444,
+        "sequence_sha256": "ef4d27254d64f7159b337e18973ac0c58f43dfee6de59c4fe20d7f2a76a5a0ef"
+      },
+      "timing": {
+        "cpu_s": 72.19999999999999,
+        "exit": 0,
+        "wall_s": 60.340322624891996
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "1a7ebe9c009be11882ade64be086fb2cf3017d13f81318c2b705cb0b0cdc2a21"
+      }
+    },
+    "d-procedural-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "nature",
+        "misses": [],
+        "plan_sha256": "4e1a13e36929afaaa0b38a2f0ce2084f4a1d56b2d969e0d22159fc88529d1dd4",
+        "subject": "mountains"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "476af17fe2b7f3c843c6292ce39ad74219f03d522bab52ab9ce58680309a0a7a",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0,
+        "max_change": 0.00090890522875817,
+        "max_drift": 0.005563876785282014,
+        "max_mean_luma": 0.6271646412037037,
+        "max_p95": 0.7333333333333333,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.6267095201723629,
+        "median_change": 0.0007084392398934884,
+        "min_contrast": 0.1105911340254548,
+        "min_mean_luma": 0.6262463916122004,
+        "min_p95": 0.7294117647058823,
+        "moving": true,
+        "p95": 0.7294117647058823,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 36
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 1.2499826388888888,
+        "sequence_sha256": "a45a2a96cec9949c1ece83298ee1a0b6c91937cfac6eae43f70bb294cb3924f5"
+      },
+      "project": "05780e9225c0bb2463bce4ab82ec44a66a2d103fa3644fdf136168167c4727f9",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 1,
+        "external": [],
+        "heroes": 2
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 1.06604441604577,
+        "check": 0.9208821670617908,
+        "direct": 73.61080129188485,
+        "encode": 0.5340010412037373,
+        "plan": 0.01486141700297594,
+        "preview": 3.899178166873753,
+        "reopen": 1.799014125019312
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 0.24345052083333332,
+        "sequence_sha256": "5ac43248d5f658cb0edd8736bcaa50da5fd60b7bc245d0a541c9cd035a73a5ce"
+      },
+      "timing": {
+        "cpu_s": 104.67000000000004,
+        "exit": 0,
+        "wall_s": 81.96569745894521
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "85f00dff72756df296657c313635114ff06d2673d60b86f0b45c15833813f1e7"
+      }
+    },
+    "e-procedural-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "interaction",
+        "misses": [],
+        "plan_sha256": "ea43becda568009d8f1b07b8704da2cbd12d3a1a80fd2eb895a1b7f7cbe0a71e",
+        "subject": "magnetic capture"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "d169e616c1c116dd82ab27279e8471544845d8407aae2109217312427f6a88dd",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0,
+        "max_change": 0.0035517151819575567,
+        "max_drift": 0.007643112543371257,
+        "max_mean_luma": 0.4952324005991285,
+        "max_p95": 0.7137254901960784,
+        "max_spike": 1.8911885741951099e-07,
+        "max_white_clip": 3.90625e-05,
+        "mean_luma": 0.49464109537405815,
+        "median_change": 5.04316953118696e-07,
+        "min_contrast": 0.1517469005868178,
+        "min_mean_luma": 0.4937843647875817,
+        "min_p95": 0.7098039215686275,
+        "moving": true,
+        "p95": 0.7137254901960784,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 50
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 1.99609375,
+        "sequence_sha256": "3fa8c9bc06df9a3c3f7058cd0d7a6bd9b9f257bd5908372fc0d8e4b9b8d4c446"
+      },
+      "project": "1694b349239dde6c0a3e5c36101eea76858b7633441b15913dff848bdfce4571",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 1,
+        "external": [],
+        "heroes": 2,
+        "recovery_source": "none"
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 1.0598331668879837,
+        "check": 1.050898791057989,
+        "direct": 63.881641834042966,
+        "encode": 1.2936107921414077,
+        "plan": 0.015042375074699521,
+        "preview": 1.707004375057295,
+        "reopen": 0.733177333837375
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 0.9671484375,
+        "sequence_sha256": "f0c6ff2d43c1837284394f29e9a10eb4c8a65cc8640cf06d7b3375862cb18c74"
+      },
+      "timing": {
+        "cpu_s": 70.12,
+        "exit": 0,
+        "wall_s": 69.85431066690944
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "77f4ddd0435c372980b617cdce49720bc629a0643a350914ce6336e519dce48b"
+      }
+    },
+    "f-procedural-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "interaction",
+        "misses": [],
+        "plan_sha256": "e88bd761f8dc260da3462af9693d088483bfb32fa6c6c19b1169e3af063b8182",
+        "subject": "guided ring drop"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "994bad8a155192f6a6a9841be34669f155c2820595e3fae14cbe355dbcfd93f3",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0,
+        "max_change": 0.008946267550229968,
+        "max_drift": 0.031270866113935286,
+        "max_mean_luma": 0.34873333673747275,
+        "max_p95": 0.6470588235294118,
+        "max_spike": 2.52158476559348e-07,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.3377516506530274,
+        "median_change": 3.1519809569918503e-07,
+        "min_contrast": 0.14799809285732934,
+        "min_mean_luma": 0.3319811751089325,
+        "min_p95": 0.5647058823529412,
+        "moving": true,
+        "p95": 0.5647058823529412,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 35
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 5.9925,
+        "sequence_sha256": "cbcbc9c32968e6555297284fd3df138d419a413cfef9a1e87d9531fc39351a62"
+      },
+      "project": "ac977017bbf85a6b62c30d84c4652c83db0b348174a92b79b81f4359d8f31a11",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 1,
+        "external": [],
+        "heroes": 3,
+        "recovery_source": "none"
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 1.20948545797728,
+        "check": 0.9592219998594373,
+        "direct": 60.444800541969016,
+        "encode": 1.1966851658653468,
+        "plan": 0.014915541047230363,
+        "preview": 1.9797716250177473,
+        "reopen": 0.8879939999897033
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 2.153103298611111,
+        "sequence_sha256": "ed2315d4be214ee0479d951acb837d215fd04370e31b460c8c9634599604c5a8"
+      },
+      "timing": {
+        "cpu_s": 69.76999999999992,
+        "exit": 0,
+        "wall_s": 66.8165189169813
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "4ddabfac3420ecf19dcc87c5fb5c07cc4cc71561e7718af77817bfe1a7f7f85d"
+      }
+    }
+  },
+  "sources": {
+    "aperture": null,
+    "filter": "32f0672143d05ee7f06607dda1cf9f4a736065f4aa56b5d090c1fcd4e211c6ec",
+    "panel": "5d8e07bd95a94da85d2046551b3d53df6120bf4d5a10d44eed874e81de843849",
+    "phase": null,
+    "recovery": "44ba16fa3072a76007ad56c9d01a8593af6f331cb09bb0347a9d3d9a0810253c",
+    "sensor_samples": 64
+  },
+  "timing": {
+    "setup_s": 0.002336875069886446,
+    "wall_s": 419.66078300005756
+  }
+}
