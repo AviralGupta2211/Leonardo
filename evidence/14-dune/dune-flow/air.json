@@ -1,0 +1,71 @@
+{
+  "limits": {
+    "active_fraction": 0.018,
+    "max_foreground_change": 0.2,
+    "max_quiet_fraction": 0.006,
+    "max_right_y": 0.46,
+    "middle_frames": [
+      40,
+      80
+    ],
+    "min_active_middle": 12,
+    "min_active_run": 8,
+    "min_centroid_shift": 0.04,
+    "min_channel_delta": 10,
+    "min_left_y": 0.54,
+    "min_near_share": 0.6,
+    "min_new_share": 0.1,
+    "min_rise": 0.18,
+    "min_supported_columns": 0.8,
+    "near_crest_height": 0.2,
+    "peak_fraction": [
+      0.035,
+      0.3
+    ],
+    "peak_frames": [
+      44,
+      76
+    ],
+    "quiet_from": 93,
+    "quiet_through": 32,
+    "sky_fraction": [
+      0.25,
+      0.75
+    ]
+  },
+  "measurements": {
+    "active_middle": 26,
+    "active_span_middle": [
+      53,
+      78
+    ],
+    "analysis_size": [
+      320,
+      180
+    ],
+    "centroid_direction": "left",
+    "centroid_end_x": 0.40852,
+    "centroid_shift": -0.1351,
+    "centroid_start_x": 0.54362,
+    "early_max": 0.0,
+    "final_fraction": 0.0,
+    "late_max": 0.0,
+    "left_y": 0.72778,
+    "longest_active_run": 26,
+    "max_foreground_change": 0.0,
+    "near_share": 0.98067,
+    "new_share": 0.24595,
+    "peak_fraction": 0.13452,
+    "peak_frame": 64,
+    "right_y": 0.29722,
+    "rise": 0.43056,
+    "size": [
+      640,
+      360
+    ],
+    "sky_fraction": 0.51227,
+    "supported_columns": 1.0
+  },
+  "reasons": [],
+  "status": "pass"
+}
