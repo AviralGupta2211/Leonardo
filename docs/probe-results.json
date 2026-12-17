@@ -1,0 +1,66 @@
+{
+  "wing": {
+    "directional": {
+      "max_drift_mm": 3.6230712748823524e-14,
+      "landmark_pairs": 2688
+    },
+    "vertical_baseline": {
+      "max_drift_mm": 41.29116128180464,
+      "landmark_pairs": 2688
+    },
+    "rotated_old_axis": {
+      "max_drift_mm": 7.9135422901376815,
+      "landmark_pairs": 2688
+    },
+    "rotated_new_axis": {
+      "max_drift_mm": 5.123796534383003e-14,
+      "landmark_pairs": 2688
+    },
+    "point_lamp_single_anchor": {
+      "max_drift_mm": 16.223739987099815,
+      "landmark_pairs": 2688
+    },
+    "random_100_worst_mm": 3.4224270219716276e-13,
+    "max_projected_mm_for_32mm_rail": 31.65229481972194,
+    "projected_mm_if_aligned": 0.0,
+    "40mm_screen_request_possible": false
+  },
+  "arms": [
+    {
+      "link_lengths_mm": [
+        55,
+        42,
+        28
+      ],
+      "unverified_one_step_tip_error_mm": 1.482328936484581,
+      "max_corrected_tip_error_mm": 9.306205158261252e-10,
+      "corrections": 137,
+      "rotation_degrees": 15.000000000000009,
+      "max_heading_error_degrees": 3.180554681463517e-14
+    },
+    {
+      "link_lengths_mm": [
+        60,
+        30,
+        35
+      ],
+      "unverified_one_step_tip_error_mm": 1.9532928503112674,
+      "max_corrected_tip_error_mm": 9.372932765076653e-10,
+      "corrections": 155,
+      "rotation_degrees": 14.999999999999996,
+      "max_heading_error_degrees": 2.5444437451708134e-14
+    },
+    {
+      "link_lengths_mm": [
+        40,
+        58,
+        21
+      ],
+      "unverified_one_step_tip_error_mm": 1.1222910258208223,
+      "max_corrected_tip_error_mm": 8.551733921973593e-10,
+      "corrections": 96,
+      "rotation_degrees": 14.999999999999982,
+      "max_heading_error_degrees": 2.5444437451708134e-14
+    }
+  ]
+}
