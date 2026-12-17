@@ -67,6 +67,7 @@ class ScenePlan:
     plan_version: str = "1"
     lens_mm: float = 55.0
     exposure_ev: float = 0.0
+    studio_sweep: bool = False
 
     def validate(self) -> None:
         if not self.name.strip() or not self.brief.strip():
@@ -77,6 +78,8 @@ class ScenePlan:
             raise ValueError("Expected a 10 to 200 mm lens.")
         if not math.isfinite(self.exposure_ev) or abs(self.exposure_ev) > 8:
             raise ValueError("Exposure must be within eight stops.")
+        if not isinstance(self.studio_sweep, bool):
+            raise TypeError("studio_sweep must be a boolean")
         self.render.validate()
         names = [c.name for c in self.components]
         if len(names) != len(set(names)):

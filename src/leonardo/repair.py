@@ -15,7 +15,8 @@ TARGET_EDGE = 0.095
 MIN_HEIGHT = 0.64
 LUMA = (0.60, 0.78)
 MAX_WHITE = 0.015
-CONTRACT = "first-light-v1"
+MAX_SEAM = 5.0
+CONTRACT = "first-light-v2"
 
 
 @dataclass(frozen=True)
@@ -30,11 +31,14 @@ class Reading:
     white: float
     margin_frame: int
     white_frame: int
+    seam: float = 0.0
+    seam_frame: int = 1
 
     def errors(self) -> dict[str, float]:
         return {
             "contact": max(0.0, self.worst_gap - GAP, float(not self.supported)),
             "framing": max(0.0, EDGE - self.margin, MIN_HEIGHT - self.height),
+            "horizon": self.seam if self.seam >= MAX_SEAM else 0.0,
             "exposure": max(0.0, LUMA[0] - self.p95, self.p95 - LUMA[1], self.white - MAX_WHITE),
         }
 
@@ -58,6 +62,7 @@ def summarize(frames, photos):
         0 <= p[key] <= 1 for p in photos for key in ("p95", "clip_fraction")
     ):
         raise ValueError("Invalid measurement")
+    stripe = max(photos, key=lambda p: p.get("seam", 0))
     worst = max(photos, key=lambda row: row["clip_fraction"])
     return Reading(
         median(gaps),
@@ -70,6 +75,8 @@ def summarize(frames, photos):
         worst["clip_fraction"],
         frames[margins.index(min(margins))]["frame"],
         worst["frame"],
+        stripe.get("seam", 0),
+        stripe["frame"],
     )
 
 
@@ -87,6 +94,8 @@ class Action:
             return translate(plan, self.change)
         if self.skill == "framing" and abs(self.change) <= 35:
             return replace(plan, lens_mm=plan.lens_mm + self.change)
+        if self.skill == "horizon" and self.change == 1:
+            return replace(plan, studio_sweep=True)
         if self.skill == "exposure" and abs(self.change) <= 4:
             return replace(plan, exposure_ev=plan.exposure_ev + self.change)
         raise ValueError("Edit outside allowed range")
@@ -114,6 +123,11 @@ def propose(
         delta = plan.lens_mm * (scale - 1)
         if abs(delta) > 35 or not 10 <= plan.lens_mm + delta <= 200:
             return None
+    elif skill == "horizon":
+        if plan.studio_sweep:
+            return None
+        gain, delta = 1.0, 1.0
+        damping = 1.0
     elif skill == "exposure":
         # Observe response in display space. AgX is nonlinear, so always remeasure.
         gain = 0.19 if recalled is None else min(0.40, max(0.06, recalled))
@@ -130,6 +144,20 @@ def propose(
 
 def decision(before: Reading, after: Reading, action: Action) -> tuple[bool, str]:
     prior, now = before.errors(), after.errors()
+
+    # Independent gates prevent one metric hiding a regression in another.
+    def residuals(r):
+        return {
+            "contact_gap": (max(0.0, r.worst_gap - GAP), 1e-5),
+            "support": (float(not r.supported), 0.0),
+            "edge": (max(0.0, EDGE - r.margin), 0.005),
+            "size": (max(0.0, MIN_HEIGHT - r.height), 0.005),
+            "underexposed": (max(0.0, LUMA[0] - r.p95), 0.025),
+            "overexposed": (max(0.0, r.p95 - LUMA[1]), 0.025),
+            "clipping": (max(0.0, r.white - MAX_WHITE), 0.002),
+            "horizon": (r.errors()["horizon"], 2.0),
+        }
+
     if now[action.skill] >= prior[action.skill] - 1e-7:
         return False, "target did not improve"
     for key in prior:
@@ -139,6 +167,11 @@ def decision(before: Reading, after: Reading, action: Action) -> tuple[bool, str
             return False, f"new {key} defect"
         if key == "contact" and now[key] > prior[key] + 1e-6:
             return False, "worse support"
+    earlier = residuals(before)
+    for key, (error, tolerance) in residuals(after).items():
+        previous = earlier[key][0]
+        if error > previous + (tolerance if previous else 0.0):
+            return False, f"regressed {key}"
     return True, "target improved with passing checks preserved"
 
 
@@ -147,4 +180,6 @@ def calibration(before: Reading, after: Reading, action: Action) -> float:
         return (after.p95 - before.p95) / action.change
     if action.skill == "framing":
         return after.margin
+    if action.skill == "horizon":
+        return 1.0
     return -action.change / before.gap if before.gap else 1.0

@@ -7,10 +7,11 @@ import json
 import math
 import subprocess
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from .blender.runner import locate_blender, run_blender
+from .horizon import seam
 from .learning.repair_memory import RepairMemory
 from .photometry import measure_frames
 from .repair import (
@@ -18,6 +19,7 @@ from .repair import (
     EDGE,
     GAP,
     LUMA,
+    MAX_SEAM,
     MAX_WHITE,
     MIN_HEIGHT,
     calibration,
@@ -80,6 +82,8 @@ def observe(path, manifest):
     if [r["frame"] for r in rows] != list(range(1, count + 1)):
         raise ValueError("Incomplete geometry evidence")
     photos = measure_frames(path / "frames", {r["frame"]: r["bbox"] for r in rows})
+    for photo in photos:
+        photo["seam"] = seam(path / "frames" / f"frame_{photo['frame']:04d}.png")
     write(path / "photometry.json", photos)
     stats = summarize(rows, photos)
     return stats, data, time.perf_counter() - start
@@ -143,6 +147,7 @@ def improve(
     limit: int = 6,
     blender: str | None = None,
     use_memory: bool = True,
+    learn: bool = True,
 ):
     """Keep each candidate, compare with the incumbent, and promote on final validation."""
     started = time.perf_counter()
@@ -157,9 +162,31 @@ def improve(
         raise ValueError("Choose a new output directory")
     exe = locate_blender(blender)
     root.mkdir(parents=True)
-    db = RepairMemory(memory or root / "repair.sqlite3")
+    # A cold run must never write into the training ledger.
+    db = RepairMemory(memory if memory and use_memory else root / "repair.sqlite3")
+    if not use_memory:
+        learn = False
+
+    def attempt(candidate, index):
+        try:
+            return take(candidate, root, index, exe)
+        except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            report.update(
+                status="error",
+                failure={"index": index, "kind": type(exc).__name__},
+                totals={
+                    "elapsed_s": round(time.perf_counter() - started, 4),
+                    "cpu_s": round(cpu() - t_cpu, 4),
+                },
+            )
+            write(root / "report.json", report)
+            for prior_take in report["takes"]:
+                validate_take(root, prior_take)
+            raise
+
+    report = {"takes": [], "selected": None, "status": "starting"}
     context = f"{CONTRACT}/{plan.render.engine}/AgX"
-    start_read, base = take(plan, root, 0, exe)
+    start_read, base = attempt(plan, 0)
     report = {
         "contract": context,
         "render": asdict(plan.render),
@@ -169,11 +196,14 @@ def improve(
             "min_height": MIN_HEIGHT,
             "median_p95": LUMA,
             "max_white_fraction": MAX_WHITE,
+            "seam_trigger": MAX_SEAM,
             "edits": limit,
         },
         "takes": [base],
         "selected": base["id"],
         "memory_enabled": use_memory,
+        "learning_enabled": learn,
+        "audit_version": 2,
         "status": "in_progress",
         "human_edits_inside_loop": 0,
     }
@@ -183,6 +213,7 @@ def improve(
     write(root / "report.json", report)
     print(base["id"], base["defects"], flush=True)
     attempts = {}
+    sweep_retries = set()
     learned = []
     for i in range(1, limit + 1):
         if not read.defects():
@@ -193,26 +224,40 @@ def improve(
         if retry >= 2:
             report["reason"] = "Backtracking did not resolve the conflict"
             break
-        prior = db.recall(skill, context) if use_memory and not retry else None
-        action = propose(current, read, skill, prior, 0.5**retry)
+        compound = key in sweep_retries
+        prior = db.recall(skill, context) if use_memory and (not retry or compound) else None
+        action = propose(current, read, skill, prior, 1.0 if compound else 0.5**retry)
+        if action is None and prior is not None:
+            action = propose(current, read, skill)
         if action is None:
             report["reason"] = f"No safe {skill} adjustment in the allowed controls"
             break
         candidate = action.apply(current)
-        new, row = take(candidate, root, i, exe)
+        if compound:
+            candidate = replace(candidate, studio_sweep=True)
+        new, row = attempt(candidate, i)
+        if compound:
+            row["companion_edit"] = "studio_sweep"
         accepted, reason = decision(read, new, action)
         row.update(
             parent=incumbent["id"], proposal=asdict(action), accepted=accepted, reason=reason
         )
         report["takes"].append(row)
         coefficient = calibration(read, new, action)
-        converged = accepted and skill not in new.defects() and math.isfinite(coefficient)
-        learned.append((row, coefficient, converged))
+        converged = (
+            accepted and not compound and skill not in new.defects() and math.isfinite(coefficient)
+        )
+        # Keep the empirical response as a hypothesis. The only reusable
+        # coefficient is the exact parameter that drove a successful full step.
+        row["observed_response"] = coefficient
+        learned.append((row, action.parameter, converged and (retry == 0)))
         if accepted:
             current, read, incumbent = candidate, new, row
             report["selected"] = row["id"]
         else:
             attempts[key] = retry + 1
+            if reason == "new horizon defect" and not current.studio_sweep:
+                sweep_retries.add(key)
         write(root / "report.json", report)
         print(row["id"], skill, action.source, accepted, row["defects"], flush=True)
     for row in report["takes"]:
@@ -222,7 +267,9 @@ def improve(
         report["reason"] = "Edit budget exhausted"
     for row, coefficient, converged in learned:
         skill = row["proposal"]["skill"]
-        promoted = success and converged and coefficient > 0
+        promoted = success and converged and coefficient > 0 and learn
+        if not learn:
+            continue
         db.record(
             skill=skill,
             context=context,

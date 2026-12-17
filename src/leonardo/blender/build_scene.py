@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -31,6 +32,36 @@ def mat(name, color, metallic=0.7, roughness=0.28, emission=0.0):
         principled.inputs["Emission Color"].default_value = (*color, 1)
         principled.inputs["Emission Strength"].default_value = emission
     return material
+
+
+def cyclorama(z):
+    """Continuous curved floor and backdrop around the full camera move."""
+    # Roll a radius-six quarter-circle around the platform. The camera path
+    # stays inside this radius. Faces point toward the stage.
+    profile = [
+        (17 + 6 * math.sin(t), z + 6 * (1 - math.cos(t)))
+        for t in (j * math.pi / 48 for j in range(25))
+    ]
+    profile.append((23, z + 38))
+    n = 128
+    points = [
+        (r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n), height)
+        for r, height in profile
+        for i in range(n)
+    ]
+    faces = [tuple(range(n))]
+    for j in range(len(profile) - 1):
+        for i in range(n):
+            a, b = j * n + i, j * n + (i + 1) % n
+            faces.append((a, a + n, b + n, b))
+    mesh = bpy.data.meshes.new("Studio cove")
+    mesh.from_pydata(points, [], faces)
+    mesh.update()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    floor = bpy.data.objects.new("Stage", mesh)
+    bpy.context.collection.objects.link(floor)
+    return floor
 
 
 def main():
@@ -185,9 +216,13 @@ def main():
             ring = bpy.context.object
             ring.name = f"Inlay_{i}"
             ring.data.materials.append(materials["brass" if i != 1 else "chrome"])
-    bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, -0.14 if hero else 0.01))
-    floor = bpy.context.object
-    floor.name = "Stage"
+    floor_z = -0.14 if hero else 0.01
+    if spec.get("studio_sweep", False):
+        floor = cyclorama(floor_z)
+    else:
+        bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, floor_z))
+        floor = bpy.context.object
+        floor.name = "Stage"
     floor.data.materials.append(mat("Stage", (0.012, 0.018, 0.027), 0.25, 0.48))
 
     bpy.ops.object.camera_add(location=tuple(spec["camera_location"]))
