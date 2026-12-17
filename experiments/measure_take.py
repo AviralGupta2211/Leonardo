@@ -14,9 +14,9 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from leonardo.studio import contacts
+from leonardo.studio import motion
 from leonardo.studio.language import interpret, validate
-from leonardo.studio.runtime import Settings
+from leonardo.studio.runtime import Settings, verify_draft
 
 
 def _run(argv):
@@ -77,15 +77,18 @@ def _collect(out, record):
     if plan["family"] == "kinetic":
         start = time.perf_counter()
         geometry = json.loads((out / selected / "geometry.json").read_text())
-        physics = contacts.audit(plan, geometry)
+        physics = motion.audit(plan, geometry)
         record["audit_s"] = time.perf_counter() - start
         json.dumps(physics, allow_nan=False)
         record["physics"] = physics
 
     passed = not defects
+    draft = verify_draft(report)
+    if draft:
+        record["creative_acceptance"] = "incomplete"
     expected = "technical_pass" if passed else "unresolved"
     if (
-        record["returncode"] == (0 if passed else 3)
+        record["returncode"] == ((4 if draft else 0) if passed else 3)
         and report["status"] == expected
         and take["technical_pass"] is passed
     ):
@@ -175,7 +178,11 @@ def measure(
         # language rejection, outside the interval, without exporting stderr.
         if record["returncode"] == 2 and not out.exists():
             try:
-                if "--directed" in extra:
+                if "--draft" in extra:
+                    from leonardo.studio.draft import compile_brief
+
+                    compile_brief(brief)
+                elif "--directed" in extra:
                     from leonardo.studio.intent import parse
 
                     validate(parse(brief, strict=True))

@@ -374,11 +374,42 @@ _ENUMS = {
 _FIELDS = {"version", "brief", "subjects", "moving_light", "speed", "seed", *_ENUMS}
 
 
+def validate_effects(plan):
+    if __package__:
+        from .pigment import PALETTE
+    else:
+        from pigment import PALETTE
+
+    effects = plan["effects"]
+    if type(effects) is not dict:
+        raise ValueError("Expected an effects dictionary")
+    needs = {
+        "steam": "mug",
+        "waterfall": "river",
+        "hook": "domino",
+        "settle": "bounce",
+        "terminal": "domino",
+        "cap": "bottle",
+        "overhead": "domino",
+        "overlap": "bottle",
+    }
+    for name, value in effects.items():
+        if type(name) is not str or name not in needs or needs[name] not in plan["subjects"]:
+            raise ValueError(f"Effect is incompatible with this shot: {name}")
+        if name in ("terminal", "cap"):
+            if type(value) is not str or value not in PALETTE:
+                raise ValueError(f"Unknown effect pigment for {name}")
+        elif type(value) is not bool:
+            raise ValueError(f"Expected a boolean effect for {name}")
+    if effects.get("overlap") and "vase" not in plan["subjects"]:
+        raise ValueError("The overlap study needs a bottle and vase")
+
+
 def validate(plan: dict) -> dict:
     """Check the closed v1 JSON format without coercing or overwriting edits."""
     if (
         type(plan) is not dict
-        or not _FIELDS <= plan.keys() <= _FIELDS | {"count", "direction", "art"}
+        or not _FIELDS <= plan.keys() <= _FIELDS | {"count", "direction", "art", "effects"}
         or any(type(k) is not str for k in plan)
     ):
         raise ValueError(f"Expected shot fields {', '.join(sorted(_FIELDS))}.")
@@ -417,6 +448,8 @@ def validate(plan: dict) -> dict:
         plan["camera"] != "pan" or type(plan["direction"]) is not int or plan["direction"] != -1
     ):
         raise ValueError("Only a left pan takes direction -1.")
+    if "effects" in plan:
+        validate_effects(plan)
     if "art" in plan:
         if __package__:
             from .intent import validate_art

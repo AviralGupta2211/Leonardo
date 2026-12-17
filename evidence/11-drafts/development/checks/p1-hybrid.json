@@ -1,0 +1,255 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "push",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "tabletop",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.0,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.6477820200407025,
+          "min_margin": 0.145180598874104,
+          "top_z": 0.19769999384880066
+        },
+        "hero_count": 6,
+        "material_count": 7,
+        "mesh_count": 7,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 1.1920928955078128e-07,
+          "camera_translation_m": 0.06646860064641756,
+          "camera_translation_relative": 0.23268370036379143,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 13,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "e05ef1eab658e96d27dca9a90baa7b4f9239cc3b2aa59408dd9413bbe77cb5b9",
+        "frames/frame_0002.png": "2276cc71346416adb1dbb4096faff6f92ecfa9d4a85ab5cd5e3e61614e8d3db6",
+        "frames/frame_0003.png": "a5a1a9b353b9b72ce210ad037ad66476e6c168146b87cdc40036ebf8a8caae9e",
+        "frames/frame_0004.png": "1f740c61dd3ba922cfd0c4f9f7a2af8d796ca0dfae268f9f8731893eaf892d02",
+        "frames/frame_0005.png": "2aece756c88726e47556d990e3d5916b91303c8abc992a2602bd0be2d55b1f09",
+        "frames/frame_0006.png": "2019a51dd5e70dbc68ea33feac96b0f6cec7547671007e4b18a39d0fa9f14de6",
+        "frames/frame_0007.png": "19f811ee0d9b6ee43d4b4e3114ae7c6f444fc51c84f82b6b4d26ad3cdf21f29a",
+        "frames/frame_0008.png": "21e5543fddea913dacda90ddd29b91990da9ca2b24f6b4551c18a47eb908bdd8",
+        "frames/frame_0009.png": "0f5d4e84f67977f95e7476c169175efc9d4f8ea1e27e54ce70e05932df51e2d4",
+        "frames/frame_0010.png": "996b414b88c9684e5a49a41ff413c49ea42cf5444572f01a151a9fb67a490859",
+        "frames/frame_0011.png": "9f4b3032856b3ca93f55a0539f893848657af1b082a188f8d6919c246efeff1d",
+        "frames/frame_0012.png": "778d9cf71b052333bf83cd85625e5fd0e68a1d016c13b25b7e694299ea5e4ade",
+        "geometry.json": "f5aee04dbf65077f6c772b91e9e1d8217205dcea02f5ed12795cdebb91f1c8ef",
+        "pixels.json": "63f84951216ae1478a58dd60099786ba64c444cac9978fcab5236e44b02be6e6",
+        "plan.json": "e2a0162714f22947c91de1ec114ccb74f8ca2329d8552ef2d8b0ebca102cc0ac",
+        "preview.mp4": "d24692ab9dea6489e71eddedc499530acfaa7396c3fca9ded55a86e1eab45bff",
+        "render.json": "5d20f92872de5cbc457f1e6f08dd938c612effa2e04545947d8cc30a24fc94a9",
+        "settings.json": "cb6d937a3b3e958cb40ee12566bb71c896e46a42d8c9364d5009c04bd69ae10f",
+        "shot.blend": "b5741363500427cbbe6cfc4020e3a3f8daf1f30fad71242276dc1fbe7202bf5d"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.0,
+        "max_change": 0.004884183611716292,
+        "max_drift": 0.02100568365206165,
+        "max_mean_luma": 0.6663143892973856,
+        "max_p95": 0.7529411764705882,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.6660897430442084,
+        "median_change": 0.0036812615992899214,
+        "min_contrast": 0.1399419628846203,
+        "min_mean_luma": 0.6658123808551198,
+        "min_p95": 0.7529411764705882,
+        "moving": true,
+        "p95": 0.7529411764705882,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 7
+      }
+    }
+  ],
+  "report_sha256": "c97cc4af0f058aabdd528fd8a3b2881b527d55aa0936d5a43d13ed0fc335cac7",
+  "run": {
+    "cpu_s": 11.96,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "palette": {
+            "mug": "yellow"
+          },
+          "sun": "left",
+          "surface": "stone"
+        },
+        "brief": "For a four-second CGI shot at 24 fps, push in slowly on a butter-yellow mug on a dark slate tabletop. Keep the handle on the right. Let a thin curl of steam catch the early morning light coming in from the left.",
+        "camera": "push",
+        "effects": {
+          "steam": true
+        },
+        "family": "tabletop",
+        "hue": "default",
+        "light": "daylight",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 0.6,
+        "subjects": [
+          "mug"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {},
+          "render_timing": [
+            "four second",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "For a four-second CGI shot at 24 fps"
+        },
+        {
+          "controls": {
+            "art.palette.mug": "yellow",
+            "art.surface": "stone",
+            "camera": "push",
+            "speed": 0.6,
+            "subjects": [
+              "mug"
+            ]
+          },
+          "status": "partial",
+          "text": "push in slowly on a butter-yellow mug on a dark slate tabletop"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "Keep the handle on the right"
+        },
+        {
+          "controls": {
+            "art.sun": "left",
+            "effects.steam": true,
+            "light": "daylight"
+          },
+          "status": "partial",
+          "text": "Let a thin curl of steam catch the early morning light coming in from the left"
+        }
+      ],
+      "unresolved": [
+        "Check render settings and details \u2014 For a four-second CGI shot at 24 fps",
+        "Review \u2014 push in slowly on a butter-yellow mug on a dark slate tabletop",
+        "Review \u2014 Keep the handle on the right",
+        "Review \u2014 Let a thin curl of steam catch the early morning light coming in from the left"
+      ]
+    },
+    "elapsed_s": 14.017118958057836,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "palette": {
+          "mug": "yellow"
+        },
+        "sun": "left",
+        "surface": "stone"
+      },
+      "brief": "For a four-second CGI shot at 24 fps, push in slowly on a butter-yellow mug on a dark slate tabletop. Keep the handle on the right. Let a thin curl of steam catch the early morning light coming in from the left.",
+      "camera": "push",
+      "effects": {
+        "steam": true
+      },
+      "family": "tabletop",
+      "hue": "default",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 0.6,
+      "subjects": [
+        "mug"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 11.950000000000003,
+        "defects": [],
+        "evidence": "44e98e46a178efe81902084eadeac012da5146eb4e3ce577eb06a00b268dbfd7",
+        "expansion_s": 0.0,
+        "margin": 0.145180598874104,
+        "p95": 0.7529411764705882,
+        "project": "b5741363500427cbbe6cfc4020e3a3f8daf1f30fad71242276dc1fbe7202bf5d",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798",
+            "wood.jpg": "460dd08d240f4a1f02982415048c3c5c200f385db212da18dc7e2df68bf4d0be"
+          },
+          "build_s": 0.05783016700297594,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 13,
+          "plan_sha256": "e2a0162714f22947c91de1ec114ccb74f8ca2329d8552ef2d8b0ebca102cc0ac",
+          "render_s": 11.497884082840756,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 14.001409207936376
+      }
+    ]
+  }
+}

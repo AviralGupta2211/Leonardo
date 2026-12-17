@@ -1,0 +1,66 @@
+{
+  "p1": [
+    "One continuous four-second shot with a photorealistic appearance.",
+    "A single unlabeled amber glass bottle stands slightly right of center.",
+    "The bottle has a squat oval body and a thick glass base.",
+    "The brass cap has visible ribs.",
+    "The tabletop is cream limestone and the wall behind it is plain peach.",
+    "Low sunlight strikes the bottle from behind on the right.",
+    "A honey-colored patch of transmitted light falls on the stone to the left of the bottle.",
+    "The bottle stays still as the camera moves slowly straight toward it at the height of its shoulders.",
+    "The final frame shows the entire bottle with narrow margins above the cap and below the base."
+  ],
+  "p2": [
+    "One continuous four-second shot with a realistic appearance.",
+    "The camera looks straight down and stays fixed.",
+    "An open round tin holds mint-green shaving soap with a raised spiral.",
+    "A matching brushed aluminum lid lies face up to the right of the tin.",
+    "The pair is centered on a dark walnut tabletop with a narrow strip of wood visible between the pieces.",
+    "The tin and lid remain stationary.",
+    "The overall light is soft and cool.",
+    "A broad white reflection moves slowly from left to right across the lid.",
+    "The moving reflection reveals the circular grain of the brushed metal."
+  ],
+  "n1": [
+    "One continuous four-second shot with a lifelike appearance.",
+    "The viewpoint is close to water level in a shaded woodland brook.",
+    "A large mossy rock occupies the left foreground at the start.",
+    "A low ledge of wet gray stone crosses the middle distance.",
+    "A narrow curtain of water falls from the right side of the ledge into the pool.",
+    "Ripples travel across the pool toward the camera.",
+    "A shaft of morning sunlight illuminates the falling water against dark green woods.",
+    "The camera glides slowly to the right.",
+    "The foreground rock passes out of view, revealing more of the pool."
+  ],
+  "n2": [
+    "One continuous four-second shot with a photorealistic appearance and a fixed viewpoint.",
+    "The camera looks along the sharp crest of a red sand dune.",
+    "The crest rises diagonally from the lower left to the upper right.",
+    "Clear pale blue sky appears above the ridge.",
+    "Low evening light casts a thin dark edge along each of the fine parallel ripples on the near slope.",
+    "Around the two-second mark, a gust lifts a thin veil of sand from the crest.",
+    "The airborne sand moves from right to left against the sky.",
+    "The veil of sand thins out before the shot ends."
+  ],
+  "k1": [
+    "One continuous four-second shot with a realistic appearance and a fixed camera.",
+    "Six plain wooden dominoes form a straight, evenly spaced row on a charcoal tabletop.",
+    "The first five dominoes from the left are ivory and the rightmost is red.",
+    "The low viewpoint shows the tops of the standing dominoes and keeps the whole row in frame.",
+    "Soft light from the upper left casts short shadows to the right.",
+    "The shot opens as the leftmost domino starts tipping toward the other five standing pieces.",
+    "Each falling domino visibly strikes the next, progressing left to right until the red one falls.",
+    "The entire row lies still for the final second."
+  ],
+  "k2": [
+    "One continuous four-second shot with a photorealistic appearance and a fixed camera.",
+    "A square of blue fabric is stretched across a low wooden frame.",
+    "A bright yellow rubber ball drops onto the center of the fabric.",
+    "The viewpoint is just above the front edge of the frame, showing the dip in the fabric in profile.",
+    "The ball stays in view from release onward.",
+    "Light from the right reveals the folds in the cloth against a plain light gray background.",
+    "The fabric dips under the ball on impact and springs back as the ball rises.",
+    "The ball bounces a second time to a lower height than the first bounce.",
+    "At the end the ball rests in a shallow hollow in the fabric."
+  ]
+}

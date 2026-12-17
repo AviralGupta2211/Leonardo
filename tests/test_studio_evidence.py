@@ -7,6 +7,7 @@ import pytest
 from PIL import Image, ImageStat
 
 from experiments import studio_evidence as evidence
+from leonardo.studio.images import observe
 from leonardo.studio.language import interpret
 from leonardo.studio.runtime import Settings, read, sha, write
 
@@ -85,7 +86,7 @@ def run(root, *attempts, plan=None, count=1):
             "camera": plan["camera"],
         }
         write(folder / "geometry.json", geometry)
-        pixels = evidence.observe(folder / "frames", 2, (256, 144), plan["family"] == "kinetic")
+        pixels = observe(folder / "frames", 2, (256, 144), plan["family"] == "kinetic")
         write(folder / "pixels.json", pixels)
         item = {
             "take": folder.name,
@@ -340,7 +341,7 @@ def scan(root, plan=None):
             )
         )
     save(folder / "geometry.json", geometry)
-    save(folder / "pixels.json", evidence.observe(folder / "frames", 3, (256, 144)))
+    save(folder / "pixels.json", observe(folder / "frames", 3, (256, 144)))
     reseal_render(root, report)
     return report
 
@@ -429,4 +430,32 @@ def test_recheck_saved_scan_geometry(tmp_path, field):
     save(path, geometry)
     reseal_render(tmp_path, report)
     with pytest.raises(ValueError, match="projection|motion"):
+        evidence.collect(tmp_path)
+
+
+@pytest.mark.parametrize("damage", ["verdict", "coverage", "plan", "omitted", "lost", "invalid"])
+def test_replay_cannot_elevate_a_partial_draft(tmp_path, damage):
+    from leonardo.studio.draft import compile_brief
+
+    draft = compile_brief(
+        "A blue mug on a table. Keep the camera locked. Give it a smooth surface."
+    )
+    report = run(tmp_path, PASS, plan=draft["plan"])
+    report.update(draft=draft, creative_acceptance="incomplete")
+    save(tmp_path / "report.json", report)
+    evidence.collect(tmp_path)
+    if damage == "verdict":
+        report["creative_acceptance"] = "accepted"
+    elif damage == "coverage":
+        report["draft"]["coverage"] = "complete"
+    elif damage == "plan":
+        report["draft"]["plan"]["seed"] = 89
+    elif damage == "lost":
+        report["draft"]["unresolved"] = report["draft"]["unresolved"][:1]
+    elif damage == "invalid":
+        report["draft"]["requirements"][0]["status"] = "accepted"
+    else:
+        del report["draft"]
+    save(tmp_path / "report.json", report)
+    with pytest.raises(ValueError):
         evidence.collect(tmp_path)

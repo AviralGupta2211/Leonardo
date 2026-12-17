@@ -1,0 +1,263 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "pan",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "landscape",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.0,
+          "cropped_frames": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.047253067271046736,
+          "min_height": 1.8004306968517023,
+          "min_margin": -0.9488826934258952,
+          "top_z": 22.908245086669922
+        },
+        "hero_count": 9,
+        "material_count": 12,
+        "mesh_count": 269,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 0.05323095701053023,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 271,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "1394aef57bb8fcc3b878be4ddb55e4048aaeb70843fd4e8d484508a9a128257a",
+        "frames/frame_0002.png": "e653b054869d9efd9625f0a6391132fca0a98fed98cbb16112eec84a3d610cdc",
+        "frames/frame_0003.png": "252678a9a53d5b239e341346f8dcf59b3f1de350170e071ac86a818053694f24",
+        "frames/frame_0004.png": "3f7aae4ae0ba640cf359bd20bade67dfc3d591456f8c867df0a0f07b7511a3ae",
+        "frames/frame_0005.png": "84dfa9ea7d192f1ec87ae338ed63a3cb106eca152355708c5b2d5747f0938971",
+        "frames/frame_0006.png": "bcc4260b556c91c7ca3d1fbd2dab2ff665b5e99ab5da2a9610982bf0abbfe478",
+        "frames/frame_0007.png": "2855db3acee9e307c6611e44ea235339cb240e8b375929cd49989152e23e3bf4",
+        "frames/frame_0008.png": "6d2bf00e556778dcfd3dba16e00fa037fbdf943af8b625f473d410401bfbab0a",
+        "frames/frame_0009.png": "228779049450d35d29410308ce167408a74f41371acbfd829a48186ef9966f4e",
+        "frames/frame_0010.png": "0dee9d3e9b6e1cb3f221fec88adc45303a3fac83e8e0ccf312c21070868c0a3b",
+        "frames/frame_0011.png": "926155cf3bd0ed904b30cf16817e29557d500b354cd3b4e4b62a37ca3a34399e",
+        "frames/frame_0012.png": "a617854389b2b0fba149df40ba1745fca3d98cc014c82ae79a1fe1f0fc9d6d32",
+        "geometry.json": "d84a8bd5ec787da87cd976cf4f6305637903b2c375e848724f11b6de5610baf7",
+        "pixels.json": "030226a6c7369268e6f93b209a174561c1b82580dfc41e9778bca55f42c61c1e",
+        "plan.json": "585b7201048d09e34d5db0b6d5df93eaafd9f8dbe44f1ed0a549bb3a4f937e70",
+        "preview.mp4": "989346b981fe261ff17e4dfce05ec697919410940bd65d7f9c4a78baa7bf3a52",
+        "render.json": "9b1f79447a4ad33b0e3c64157bac1d19b079d1e981cd576525b0e81686cb49d0",
+        "settings.json": "cb6d937a3b3e958cb40ee12566bb71c896e46a42d8c9364d5009c04bd69ae10f",
+        "shot.blend": "155ae90c0504f16b01060dd23d976509622eb7e7ed51bad2cd7057898dc62d5b"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.0008723958333333333,
+        "max_change": 0.039146910050028245,
+        "max_drift": 0.08689923242959735,
+        "max_mean_luma": 0.323166087962963,
+        "max_p95": 0.5568627450980392,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.32275381121777413,
+        "median_change": 0.031036610889211648,
+        "min_contrast": 0.1700506618323882,
+        "min_mean_luma": 0.3221572712418301,
+        "min_p95": 0.5568627450980392,
+        "moving": true,
+        "p95": 0.5568627450980392,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.15518305444605823,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 7
+      }
+    }
+  ],
+  "report_sha256": "fb97e1c290184b9e9c8b212b04f2bd5d7bf9940c519848c2f9e05d4a6bdfa3c9",
+  "run": {
+    "cpu_s": 15.120000000000005,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "brief": "Make a four-second CGI landscape at 24 fps in bright midday sun. Pan left, following a fast river upstream through a pine forest. Bring a small waterfall into view from the left, spilling between two mossy boulders.",
+        "camera": "pan",
+        "direction": -1,
+        "effects": {
+          "waterfall": true
+        },
+        "family": "landscape",
+        "hue": "default",
+        "light": "daylight",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "river",
+          "forest"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "light": "daylight"
+          },
+          "render_timing": [
+            "four second",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "Make a four-second CGI landscape at 24 fps in bright midday sun"
+        },
+        {
+          "controls": {
+            "camera": "pan",
+            "direction": -1
+          },
+          "status": "partial",
+          "text": "Pan left"
+        },
+        {
+          "controls": {
+            "subjects": [
+              "river",
+              "forest"
+            ]
+          },
+          "status": "partial",
+          "text": "following a fast river upstream through a pine forest"
+        },
+        {
+          "controls": {
+            "effects.waterfall": true
+          },
+          "status": "partial",
+          "text": "Bring a small waterfall into view from the left"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "spilling between two mossy boulders"
+        }
+      ],
+      "unresolved": [
+        "Check render settings and details \u2014 Make a four-second CGI landscape at 24 fps in bright midday sun",
+        "Review \u2014 Pan left",
+        "Review \u2014 following a fast river upstream through a pine forest",
+        "Review \u2014 Bring a small waterfall into view from the left",
+        "Review \u2014 spilling between two mossy boulders"
+      ]
+    },
+    "elapsed_s": 15.654763916041702,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "brief": "Make a four-second CGI landscape at 24 fps in bright midday sun. Pan left, following a fast river upstream through a pine forest. Bring a small waterfall into view from the left, spilling between two mossy boulders.",
+      "camera": "pan",
+      "direction": -1,
+      "effects": {
+        "waterfall": true
+      },
+      "family": "landscape",
+      "hue": "default",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "river",
+        "forest"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 15.019999999999996,
+        "defects": [],
+        "evidence": "9019150a4cdf2cb638495d030e3113cf317286b366f0ccf0f3d81583eacdb442",
+        "expansion_s": 0.0,
+        "margin": -0.9488826934258952,
+        "p95": 0.5568627450980392,
+        "project": "155ae90c0504f16b01060dd23d976509622eb7e7ed51bad2cd7057898dc62d5b",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+          },
+          "build_s": 1.0680847910698503,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 271,
+          "plan_sha256": "585b7201048d09e34d5db0b6d5df93eaafd9f8dbe44f1ed0a549bb3a4f937e70",
+          "render_s": 10.731983708916232,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 15.55942404200323
+      }
+    ]
+  }
+}

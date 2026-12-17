@@ -38,6 +38,8 @@ def offsets(width, frames, speed):
 
 
 def validate_reuse(plan):
+    if plan.get("effects", {}).get("steam"):
+        raise ValueError("Animated steam requires per-frame light transport")
     if plan["family"] != "tabletop" or plan["moving_light"] or plan["camera"] != "scan":
         raise ValueError("Sensor reuse needs a static tabletop scene and a lens scan")
 

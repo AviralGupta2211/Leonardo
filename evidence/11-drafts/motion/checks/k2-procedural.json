@@ -1,0 +1,1286 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "locked",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "kinetic",
+        "fps": 24.0,
+        "frame_end": 96,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.13999995589256287,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.7109585190286796,
+          "min_margin": 0.09218507913751628,
+          "top_z": 1.4279959201812744
+        },
+        "hero_count": 9,
+        "material_count": 6,
+        "mesh_count": 29,
+        "motion": {
+          "camera_moved": false,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 1.2071276742207495,
+          "projection_change": 0.0
+        },
+        "object_count": 33,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "00af7425285ec2e137c3833e84e9123abe2653561c067d6c564689ae6d5f5d87",
+        "frames/frame_0002.png": "494494cecc6c59502677eb7fd24e617dbc62b7cad6025a0973be836aea32ddf7",
+        "frames/frame_0003.png": "eb08e6e31c465b5dc86570c0aff8ce384b99c4a80c4ed396ee409f04d771a354",
+        "frames/frame_0004.png": "5497fb56c59c590bf73757ea94dd642efa01d6d7d444e24e63c61aeb09fba2e1",
+        "frames/frame_0005.png": "73bff45ec90f19d2bc7d5ec1a14913557e55e77d2992d74eb0815c832ed11e03",
+        "frames/frame_0006.png": "602466a98b98695c874ce918989d8cffd669044905cba30f96cac21ef9b7adf9",
+        "frames/frame_0007.png": "a344e4e6340ac0156c14a45f1b3e53b1922eedcf37669a57bac598ec9dbfccfb",
+        "frames/frame_0008.png": "ea39586f112ac06fb2fa1b783c8236ccb7ebbf688568c95773b8328299ca0d60",
+        "frames/frame_0009.png": "0822eada840e33ca33e5ff67c6b9a6169db28cc9b7f047deec02de36a03b9379",
+        "frames/frame_0010.png": "76cc579642a673dc035fd2f3c2ed6acedbeeff3d05e55fe10402f1277c7b1df1",
+        "frames/frame_0011.png": "91f3dee49b02b7ee1053670ad7806050db8bd4c810b19e17e908c2c7c8b28d3f",
+        "frames/frame_0012.png": "9fe44514c68a2617e504205a3dfbd9cfd08bce6e836ce76c928b689a926f9afc",
+        "frames/frame_0013.png": "ee883c64174ca6311a2f4165d4829806d7b1f2aecb45fbfdb2fd6b07e73fa20a",
+        "frames/frame_0014.png": "e109cb1c18c7062a5b604014b63e01d94920f0f17dc9498a7033a3e06b705ab2",
+        "frames/frame_0015.png": "a5d3094db92fab44fd15c1f53bb89e1c9f0f0c3ff12ca2cec767e3455d2b8f44",
+        "frames/frame_0016.png": "0b59b4913d02153a5927b0ef6cb97a11cd15de4f1acc1b20da86155d3b49c9d3",
+        "frames/frame_0017.png": "c7a2ae1cb58302a93ada39fefc0796af7185925e184389f768884136c77115c8",
+        "frames/frame_0018.png": "5761642038022d4770d6e4ea4a95a10c9150c3c998dd6a0a337b811f5a7a6e96",
+        "frames/frame_0019.png": "34085d676c057a54e44e6416bd95144dd2bf3b0ad8d1436ea0141506df988421",
+        "frames/frame_0020.png": "5229299fced77ee7beb4a156e1369ea564111a0b07e0bffbf6869ee039327067",
+        "frames/frame_0021.png": "75b869432854b8cfe49140febfaacd6166fdfb307f88d6a60d0d66d3fd0bcbe7",
+        "frames/frame_0022.png": "725037d6280a828a088ee48b3e88d472919ee3f8defedb76513447148e31dba0",
+        "frames/frame_0023.png": "aa6911e0a486b27182e01740feccfdb91202d01da3280b3a4fe6c07cd0174db5",
+        "frames/frame_0024.png": "b8280bc727dad75be9f39777603f3582bd9d7a390d40fb5721718379d36b28b2",
+        "frames/frame_0025.png": "15d2eaa0eb1bb9afb9d0079ad6b67bb2114fe4322231c21f08b5872e5a074777",
+        "frames/frame_0026.png": "fd025e43b08905e6f7a9cb14967364cba3c4c2dc7b4b9b240ba92dd2b53f0d9f",
+        "frames/frame_0027.png": "471bdceaf57857ee4cc91cb74db94f4461313c103f06a9ad09942078f020f653",
+        "frames/frame_0028.png": "68cf556b2f09f1dfdb23034b4a86e51b749068c699ad1c96d9111d566c3ef797",
+        "frames/frame_0029.png": "abbc14109fea1cea728973fde1b4ce6d8be33986a13de55e14ce151611b2701e",
+        "frames/frame_0030.png": "eba4a210a812377769c2402523667472b620149a29d5ec2307e53417f6e0114d",
+        "frames/frame_0031.png": "21bfb8a6d922e8c073f35c575ddac89f438c81a0b4a8078c001a9570d5bdb4ce",
+        "frames/frame_0032.png": "f1f4477643b2734e1cd063f44ad7dac5abf18a5cf623d76d1abe28effb946862",
+        "frames/frame_0033.png": "f0e503b0f8f15dc996ee13c8f968fd1cba94fd667cdf0fe5a334de30ff69a9fc",
+        "frames/frame_0034.png": "0d4e3a981d160ec3313488006b239e9b3d1bb5f28fde0bcd52d4ad0a26ef17c6",
+        "frames/frame_0035.png": "cc5e6a62d80c84f0f574e1ac4a677413ef31d47c18ed99b276e05ff409d7f71d",
+        "frames/frame_0036.png": "d3d0af6f50613b45b4ccce027582ba1fb9cbb416ad9efb4129ca55125351512c",
+        "frames/frame_0037.png": "b005a42a6a06208d5dc4802c83c211c064afb9cb603d9b9fed850d8c30976697",
+        "frames/frame_0038.png": "146f214349388c74da63a8b2e7947947fc56242f3a26473e228e249e844e606b",
+        "frames/frame_0039.png": "369b6ac001eb956d2e710066f2b477c35053662f458e9e003105f287074196a3",
+        "frames/frame_0040.png": "bf96bd0fba555edfeaedf10ae2d2d19b67c813b89ed8bc3163cfdc87267cd92a",
+        "frames/frame_0041.png": "5130f4a35ab40bd16ab4ae5ff54793a40b30e08bd7a2ac2c73f8feee49a8973d",
+        "frames/frame_0042.png": "6f776adea61c788b109c9e68b3f99f8b70da97b1d6020936e7867e812d2e1143",
+        "frames/frame_0043.png": "64e9aa8a6336866b738bcfdea53e899cd7d2af698f20d566e3d0b1b216e4ead2",
+        "frames/frame_0044.png": "17c303447e6ba3c0a64f17ee35ddc78c424cb2a2c28d88b84ea9b995707c46fe",
+        "frames/frame_0045.png": "ea0ba200d97e59fee2e4e714cec59db18c63ac806b3f1bcab55e4f0bd8c74a4a",
+        "frames/frame_0046.png": "d607634c41b66d096fdf81c32b81c9b8d7e0dcc6a602b7f571be13865279cc0d",
+        "frames/frame_0047.png": "294e92c36bf8be8b9dd4f1520e4a69d888ebeaa5a6ac7c1c20012dcdaf2d02c7",
+        "frames/frame_0048.png": "7688b0e3b5462a3585b06564dac5d28f34bad219d22b4560d41b625303549191",
+        "frames/frame_0049.png": "a201cbbd73a2014800cac227cffcc42a202c0c91f707948a146dbfa0d5c0d0d7",
+        "frames/frame_0050.png": "0278eee247ecebee62dde613e337f2de1ccd7b6acbc3ea000c3bdb0579b240ee",
+        "frames/frame_0051.png": "2282a5c1edaf81f6496e3a19044bcab94e64f2483782c431db43fce254a7b55d",
+        "frames/frame_0052.png": "1ec16604be593e71cfc0a4c57b03cb43303df6754836d8b71456745fd1252aa5",
+        "frames/frame_0053.png": "d6e9cc8512fd67c95dec5db4ce518ad7311695cc0b67a480e53ffbbea58b59cd",
+        "frames/frame_0054.png": "4ab886b14829ed8833848ce5552b6b3592f55d7df104ec85b555cb34d430cd7e",
+        "frames/frame_0055.png": "0ed054f97cfb382b85b8e1f996df56ba5a2c07f23c96c7588b87af8c79de31c8",
+        "frames/frame_0056.png": "e172ccab8bc86bda27c50c0b7311370b1895c569ee3104b10c676b571b506f75",
+        "frames/frame_0057.png": "8a76950e087124459bbbca1091e662542cbcdabc344fa2d01433a5a840a09ee8",
+        "frames/frame_0058.png": "9b52538d75356d62c773aed3b40bf01a7f9139ee24602499d46768e1b401f0d8",
+        "frames/frame_0059.png": "814b1a7db95e806e8d482b6b9d9d5b757cf3196a36a17218efd09d54ec34583e",
+        "frames/frame_0060.png": "fdda4d9ede03f180c9769b010ed96555c7306129c8824bfb0d458e6a6c2f9526",
+        "frames/frame_0061.png": "5cc421f66c51e9cf4054915bd7f7461a97e4d78545041174cf697e46f0e59884",
+        "frames/frame_0062.png": "7698fc3599668973e1cb3b7d3700da7473f7fbbd47949c65c2e526ce39e7e59a",
+        "frames/frame_0063.png": "a43767921232116a2b69273a7af4fe1527c0083d0a9b1531eebc68dd0df9e85c",
+        "frames/frame_0064.png": "d1bbcc701dbe19d0be3bcb9fbd2a89a5a10a84b8e3c62ce6f3441a0c93f4f3fc",
+        "frames/frame_0065.png": "b28b834d2c31627b4688b6015e403ca31e7c0585be22f2984a815c280f84ce7d",
+        "frames/frame_0066.png": "63e1f4fae22dd94722959b95e80be61e515e120bc0f0b3a5b83ea091e2cf66e4",
+        "frames/frame_0067.png": "7809959b48eba0e90eaa9ba12a02ad7d6a0d65cb2bb9625804cc1d3bd6ebe779",
+        "frames/frame_0068.png": "caa597ee4a92b189e19093cad831e79c6ff240f7913852de1633ec8d68acfdda",
+        "frames/frame_0069.png": "253cb853a491e4c4bd07ba8bb6507eec4f30e06680655f79c4f2cd75326bec6b",
+        "frames/frame_0070.png": "477cd2fea3524841c29573beb6709565fd4eaf9c2fdf4e2ffde47e59dea51802",
+        "frames/frame_0071.png": "03e83137a5722fc96c3e0c4793bb7ce5a59dee0b248d2ee0f6b032d488b94964",
+        "frames/frame_0072.png": "355fdbe2b3f74c101d3da82e38fa6d2308b3c1b668412fcb4aea0b06b350166a",
+        "frames/frame_0073.png": "f9ba9059483f329f9d5c98b61ba652b9d6d2034bfd305361380d91fdf3578ade",
+        "frames/frame_0074.png": "37cc2cca26d17ee611069f3993ecbd58a7814df5e20c20b0352a9de766b7d02c",
+        "frames/frame_0075.png": "4a18ba008cad721cce08489c98842a327f1d2a87b581a6ece53557d149bc6a83",
+        "frames/frame_0076.png": "61a14b57d1a11814a0106c914f085fdd0396985708ee7992d43a52594dd70134",
+        "frames/frame_0077.png": "29478a629d1b98b141507e794beea9eedf65ef30adb49015547fe112acbe3eff",
+        "frames/frame_0078.png": "ba64a86dd5f5bfacf4184ae481de030aac2c4248cabf5ff9f4f8de57f5ecca61",
+        "frames/frame_0079.png": "df7de2aa4b88b9e677c7d94730eacc7c287a3003e4396af1a6a569fb02f0dd04",
+        "frames/frame_0080.png": "6635a1d4f956b932b5873b51c121f490d512b99a9136f94d8464b20a53ca56f3",
+        "frames/frame_0081.png": "e3893938800c5afd82316f565b1959a9af818928e7a639e6540f3130024984eb",
+        "frames/frame_0082.png": "764c102ede5eca0c4ef7d706392a4db2c84bde738665c12d78a0c0624ceb9378",
+        "frames/frame_0083.png": "78ae0714f1e14c80c6326ef600ad2348de2b394d46c683693beeb848bafb098a",
+        "frames/frame_0084.png": "75b96a7dd718f45e61d4610e7824bad57afd9038990219dbf4580fec64519ed6",
+        "frames/frame_0085.png": "19314a8a5c8064eb5009268f1506bd5d5d7e962d51b8eb8d9844afb3b81a41da",
+        "frames/frame_0086.png": "5cab35fc11762217cee199a2c1030dd186605a952f81f29dc680b0435565767a",
+        "frames/frame_0087.png": "8671417101b5a17d43308fe23f90328e701a2c2548c1a5bc8d8a9e118f85a75c",
+        "frames/frame_0088.png": "66feefd850b4b6d63a33ac1377036c10050e1ca88a57dc3a4e90c6fc9470e99f",
+        "frames/frame_0089.png": "3c48d0c64ee0db4f73129b518797641447679f85012e48abd1d949f4b1187683",
+        "frames/frame_0090.png": "f5dcf67e680d61bef3d8ebf98734bbc5a00a5fcf3b1f0a259a9898dab5e1029e",
+        "frames/frame_0091.png": "084174845f31a69625ba3c7970c45775e401f0ee96e89d4e2c7fcbdf72071d7b",
+        "frames/frame_0092.png": "cc5fac19547e3d0e8275facd45d134476236d7ddf95f204898bf8e9b421a80dd",
+        "frames/frame_0093.png": "e3f8c6e42fdb7157f5955918bfe943209aa8d7b08b5ab78b97263c24f88a00e2",
+        "frames/frame_0094.png": "73df299af6bc23d1eea08e0482b2a6c72ec7c683855fe282254bc936acd9aa9d",
+        "frames/frame_0095.png": "c5931cda51b067912fd0d12cd46f395b5ff3aa27a531b153574f7165f213d0bd",
+        "frames/frame_0096.png": "ddd28594bf5b07bb57b00fe84d2b87e1cb6b387a64bc2454c95bd537bcf0a560",
+        "geometry.json": "7801964f7b6da4cdd421f25df3fcd8563a25924db1f279b87e58b79c88e29b12",
+        "pixels.json": "992ec0f76f08e5e227e4a209a2a03d60262978e2e4a19882735d44290884691e",
+        "plan.json": "861be46f458edff6f51591872964fb0f9803d57e062092b3ebc15589e9aa200f",
+        "preview.mp4": "8a0ec8e97acfd20ec2cd1cc3569331a5c2bbfafad344705e9f074901a4defd2b",
+        "render.json": "c9c563fdd2b9c84f9f1c7baecb72899155f30c8b7ab70fddc5137b45c9735bb8",
+        "settings.json": "6534842e70a836df0bfb966ad05f45a1b8bb5a46e57bc153ff572e407cf75f8e",
+        "shot.blend": "618ae4df30c83bd7da6b49fc365397c558d46c03f7e92d763bf1b3ecd01dd9d0"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "96",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": {
+        "checks": [
+          {
+            "check": "hook layout",
+            "pitch_m": [
+              0.9400001764297485,
+              0.9399999976158142,
+              0.939999982714653,
+              0.9400000721216202,
+              0.8283804502354037,
+              0.8283804905864252,
+              0.8283804976062046,
+              0.8283804171774339
+            ],
+            "signed_turns_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -18.73874942437703,
+              -44.999993439408115,
+              -45.000009802478765,
+              -44.999988841655984
+            ],
+            "status": "pass",
+            "subject": "domino"
+          },
+          {
+            "check": "flat terminal tile",
+            "error_m": 1.4901161193847656e-08,
+            "final_height_m": 0.1900000274181366,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.012800000756978989
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004269629716873169,
+            "frame": 84,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0008109565462549707,
+            "frame": 5,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "signed progress",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 3.067931399996581e-08,
+            "frame": 11,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 1"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.43554553389549255,
+            "footprint_change_m": 1.092389822006232,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "travel_m": 0.6598833799362209
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004516690969467163,
+            "frame": 16,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 2"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009224383146783585,
+            "frame": 16,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "signed progress",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 2.9627058125167455e-08,
+            "frame": 22,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 2"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.4364660978317261,
+            "footprint_change_m": 1.0923109650611942,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "travel_m": 0.6597323715686825
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.00045652687549591064,
+            "frame": 34,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 3"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009691127009524059,
+            "frame": 34,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "signed progress",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 2.8602578552618935e-08,
+            "frame": 33,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 3"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.44009947776794434,
+            "footprint_change_m": 1.0919915437698429,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "travel_m": 0.6591331958770779
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.00039017200469970703,
+            "frame": 54,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 4"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.003824055254894173,
+            "frame": 35,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0007845134120864045,
+            "frame": 39,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "signed progress",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 3.102360121047607e-08,
+            "frame": 45,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 4"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.45434486865997314,
+            "footprint_change_m": 1.0906193554401462,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "travel_m": 0.6567237377166775
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.00045637786388397217,
+            "frame": 50,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 5"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009329211800236826,
+            "frame": 50,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "signed progress",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 3.148667501734247e-08,
+            "frame": 56,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 5"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.5086820721626282,
+            "footprint_change_m": 1.0835828781127996,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "travel_m": 0.6466314792633084
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0003863871097564697,
+            "frame": 57,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 6"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0007782103599162952,
+            "frame": 57,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "signed progress",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 8.880556906096833e-08,
+            "frame": 61,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 6"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.5086752027273178,
+            "footprint_change_m": 1.0827726317548958,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "travel_m": 0.6466328971679417
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.000456199049949646,
+            "frame": 71,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 7"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009684875414450143,
+            "frame": 71,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "signed progress",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 1.1875684352428181e-07,
+            "frame": 61,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 7"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.5083603113889694,
+            "footprint_change_m": 1.0836331695318484,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "travel_m": 0.6466955617070308
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004572868347167969,
+            "frame": 72,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 8"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.000924074004724792,
+            "frame": 72,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "signed progress",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 6.552207733942399e-08,
+            "frame": 89,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 8"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.4945344179868698,
+            "footprint_change_m": 1.085067432825906,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "travel_m": 0.6493993056687201
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004550069570541382,
+            "frame": 86,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 9"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009657330375336761,
+            "frame": 86,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "signed progress",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 9"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.1900000274181366,
+            "footprint_change_m": 1.090000033378601,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "travel_m": 0.6869999766349792
+          },
+          {
+            "check": "ordered onset",
+            "frame": 13,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 13,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.0688880681991835
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 13,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 24,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 24,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.07213237881662925
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 24,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 36,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 36,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.06459036096930504
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 36,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 47,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 47,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.06824990315365413
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 47,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 54,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 54,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.0727478563785553
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 54,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 61,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 61,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.06919925630624008
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 61,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 69,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 69,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.07577639818191528
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 69,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 76,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 76,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.07271172197757318
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 76,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "cascade coverage",
+            "first_motion_frames": [
+              2,
+              13,
+              24,
+              36,
+              47,
+              54,
+              61,
+              69,
+              76
+            ],
+            "status": "pass",
+            "subject": "domino"
+          }
+        ],
+        "counterexamples": [],
+        "effect": "hook",
+        "fps": 24.0,
+        "frames": 96,
+        "inconclusive": [],
+        "limitations": [
+          "Sampled hero bounds cannot establish mesh contact, subframe motion or exact orientation.",
+          "Camera composition, color, materials and support meshes are outside this audit.",
+          "One second is the minimum for a pass. Missing end states fail from two seconds onward.",
+          "The fit assumes equal upright rounded tiles. Box overlap cannot prove impulse transfer."
+        ],
+        "mode": "domino",
+        "status": "pass"
+      },
+      "pixels": {
+        "defect_frames": {
+          "dark": 4
+        },
+        "defects": [
+          "dark"
+        ],
+        "frames": 96,
+        "max_black_clip": 0.004652777777777777,
+        "max_change": 0.005518299140643912,
+        "max_drift": 0.08044321895424836,
+        "max_mean_luma": 0.1745318797657952,
+        "max_p95": 0.4823529411764706,
+        "max_spike": 0.00048452251270878714,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.13553957560310004,
+        "median_change": 0.0028428346647300894,
+        "min_contrast": 0.09447702025497669,
+        "min_mean_luma": 0.11167948325163399,
+        "min_p95": 0.2235294117647059,
+        "moving": true,
+        "p95": 0.4470588235294118,
+        "passed": false,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 4
+      }
+    }
+  ],
+  "report_sha256": "a361f9d3c679016063a38a94e60a288a7d2ca5dabefb7250b43112065915c733",
+  "run": {
+    "cpu_s": 67.56,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "eye": "high",
+          "palette": {
+            "domino": "ivory"
+          },
+          "surface": "green_felt"
+        },
+        "brief": "Create a four-second CGI shot at 24 fps from directly overhead. A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night. Keep the camera still as the first tile tips at the bottom right. Let the fall travel around the bend and knock the lone orange domino flat at the far end.",
+        "camera": "locked",
+        "effects": {
+          "hook": true,
+          "overhead": true,
+          "terminal": "orange"
+        },
+        "family": "kinetic",
+        "hue": "white",
+        "light": "moonlight",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "domino"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "art.eye": "high",
+            "effects.overhead": true
+          },
+          "render_timing": [
+            "four second",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "Create a four-second CGI shot at 24 fps from directly overhead"
+        },
+        {
+          "controls": {
+            "art.palette.domino": "ivory",
+            "art.surface": "green_felt",
+            "effects.hook": true,
+            "light": "moonlight",
+            "subjects": [
+              "domino"
+            ]
+          },
+          "status": "partial",
+          "text": "A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night"
+        },
+        {
+          "controls": {
+            "camera": "locked"
+          },
+          "status": "partial",
+          "text": "Keep the camera still as the first tile tips at the bottom right"
+        },
+        {
+          "controls": {
+            "effects.hook": true
+          },
+          "status": "partial",
+          "text": "Let the fall travel around the bend"
+        },
+        {
+          "controls": {
+            "effects.terminal": "orange",
+            "subjects": [
+              "domino"
+            ]
+          },
+          "status": "partial",
+          "text": "knock the lone orange domino flat at the far end"
+        }
+      ],
+      "unresolved": [
+        "Check render settings and details \u2014 Create a four-second CGI shot at 24 fps from directly overhead",
+        "Review \u2014 A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night",
+        "Review \u2014 Keep the camera still as the first tile tips at the bottom right",
+        "Review \u2014 Let the fall travel around the bend",
+        "Review \u2014 knock the lone orange domino flat at the far end"
+      ]
+    },
+    "elapsed_s": 55.81351379211992,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "eye": "high",
+        "palette": {
+          "domino": "ivory"
+        },
+        "surface": "green_felt"
+      },
+      "brief": "Create a four-second CGI shot at 24 fps from directly overhead. A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night. Keep the camera still as the first tile tips at the bottom right. Let the fall travel around the bend and knock the lone orange domino flat at the far end.",
+      "camera": "locked",
+      "effects": {
+        "hook": true,
+        "overhead": true,
+        "terminal": "orange"
+      },
+      "family": "kinetic",
+      "hue": "white",
+      "light": "moonlight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "domino"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "unresolved",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 67.5,
+        "defects": [
+          "dark"
+        ],
+        "evidence": "55c3d8f73d33e8dd0b706e973abed4e4fa6592ef04362149e2217d4de35f0a8d",
+        "expansion_s": 0.0,
+        "margin": 0.09218507913751628,
+        "p95": 0.4470588235294118,
+        "project": "618ae4df30c83bd7da6b49fc365397c558d46c03f7e92d763bf1b3ecd01dd9d0",
+        "render": {
+          "assets": {},
+          "build_s": 0.030109999934211373,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 33,
+          "plan_sha256": "861be46f458edff6f51591872964fb0f9803d57e062092b3ebc15589e9aa200f",
+          "render_s": 53.224371707998216,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 96,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": false,
+        "wall_s": 55.74911812506616
+      }
+    ]
+  }
+}

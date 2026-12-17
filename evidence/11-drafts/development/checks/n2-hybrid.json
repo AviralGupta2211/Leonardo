@@ -1,0 +1,252 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "pull",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "landscape",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": -3.0,
+          "cropped_frames": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.4442915455501268,
+          "min_height": 0.9130621566671392,
+          "min_margin": -0.8374989881260491,
+          "top_z": 91.56558990478516
+        },
+        "hero_count": 3,
+        "material_count": 5,
+        "mesh_count": 6,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 6.603165181253702,
+          "camera_translation_relative": 0.002944848569226812,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 8,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "53dc79f32a7151a4a71e6634a1a8b5230894632965fcf6d12c71636ec6436878",
+        "frames/frame_0002.png": "223a3344de1c0d93d390cb6ee62d76cf71f435326fb3c1de447dc28fcd105694",
+        "frames/frame_0003.png": "e0daafe8528fd64714227eca0840ee76dc578daca30731ce164afb0071ec021a",
+        "frames/frame_0004.png": "77f6ea33a1ba92bb20c38c0350e3d3e49d1ba2152de3bf5b6bc47d0b7bdd2b8c",
+        "frames/frame_0005.png": "36c64f2f8a85656f412d6340cf4af6035470ae9522ae88fa91c470c2f912f217",
+        "frames/frame_0006.png": "773eac3d0b9cb7109ce9ff8bd55c1a09a596f54345e0457b4b0987639ef55c9e",
+        "frames/frame_0007.png": "e243faf5c8687371e5c7459fc668c08004c253b91f5022663bf371a317a70f60",
+        "frames/frame_0008.png": "8f11aea414fbc61aa12416a55bfbc051a8d30859dfeca5a6e7170a55834f5c1a",
+        "frames/frame_0009.png": "a9d0cf149e0f74ebef3bd4e54fd01d9db384bdda348c53ad08823f83b80644d2",
+        "frames/frame_0010.png": "b3bff19b49b4cc72da4b5210fed528bfefd35a432978e7c3944c9e3a222e1445",
+        "frames/frame_0011.png": "8f39a4812528152e01eb642b212f8a8919df4bf5f3ba92b2261fc89d11d22f10",
+        "frames/frame_0012.png": "ed9897cc0a8705f6beaca29643817dcecc4f2b650771e79a9185ccc494549906",
+        "geometry.json": "98336447a6f71305d7081b23ec0d28ba9e6bd49c9507475cbdf727f6243afe81",
+        "pixels.json": "de112094639361c0dc09b1548a51e790abf7f6575a3a81d3c3d4f87144ac1a99",
+        "plan.json": "9c65e61cb6c41f465d5fbc78a031803b75f5958ff30ec71ed46a2471281dfa9d",
+        "preview.mp4": "d1c2d254c49e051694e5f5f6df913fffa1a231b3067e6cf16b0721f0e28d3cd9",
+        "render.json": "3b75a67c69d9465774fa6696d03b013dcdd5d494f55e48a1b859ee297f9ebae7",
+        "settings.json": "cb6d937a3b3e958cb40ee12566bb71c896e46a42d8c9364d5009c04bd69ae10f",
+        "shot.blend": "00276438b8f699fa4eb2cc2ba7089f4123c0af6932dceb48e8b21cf1d0cc263e"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.0001171875,
+        "max_change": 0.008797998366013072,
+        "max_drift": 0.02313743141289437,
+        "max_mean_luma": 0.26233980119825706,
+        "max_p95": 0.40784313725490196,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.2584930300245098,
+        "median_change": 0.006872264080529332,
+        "min_contrast": 0.11606175472112897,
+        "min_mean_luma": 0.254966111791939,
+        "min_p95": 0.403921568627451,
+        "moving": true,
+        "p95": 0.40784313725490196,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 8
+      }
+    }
+  ],
+  "report_sha256": "bda43dce207eb4ed582d758d77556745e043de6fe0fe3380b04d689a96ee38c0",
+  "run": {
+    "cpu_s": 16.5,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "sky": "pink",
+          "still_water": true
+        },
+        "brief": "Open on the pink reflection of a snowy peak in a still lake at sunset. Pull back until the whole mountain and its upside-down twin share the frame. Give the move four seconds in CGI at 24 fps.",
+        "camera": "pull",
+        "family": "landscape",
+        "hue": "default",
+        "light": "sunset",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "mountain",
+          "lake"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "art.sky": "pink",
+            "art.still_water": true,
+            "light": "sunset",
+            "subjects": [
+              "mountain",
+              "lake"
+            ]
+          },
+          "status": "partial",
+          "text": "Open on the pink reflection of a snowy peak in a still lake at sunset"
+        },
+        {
+          "controls": {
+            "camera": "pull",
+            "subjects": [
+              "mountain"
+            ]
+          },
+          "status": "partial",
+          "text": "Pull back until the whole mountain and its upside-down twin share the frame"
+        },
+        {
+          "controls": {},
+          "render_timing": [
+            "four seconds",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "Give the move four seconds in CGI at 24 fps"
+        }
+      ],
+      "unresolved": [
+        "Review \u2014 Open on the pink reflection of a snowy peak in a still lake at sunset",
+        "Review \u2014 Pull back until the whole mountain and its upside-down twin share the frame",
+        "Check render settings and details \u2014 Give the move four seconds in CGI at 24 fps"
+      ]
+    },
+    "elapsed_s": 17.47850733390078,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "sky": "pink",
+        "still_water": true
+      },
+      "brief": "Open on the pink reflection of a snowy peak in a still lake at sunset. Pull back until the whole mountain and its upside-down twin share the frame. Give the move four seconds in CGI at 24 fps.",
+      "camera": "pull",
+      "family": "landscape",
+      "hue": "default",
+      "light": "sunset",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "mountain",
+        "lake"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 16.409999999999997,
+        "defects": [],
+        "evidence": "69c5f408700a6df3baa3e2770d91235d041e5edb55081d65b61f3dc5abe2478f",
+        "expansion_s": 0.0,
+        "margin": -0.8374989881260491,
+        "p95": 0.40784313725490196,
+        "project": "00276438b8f699fa4eb2cc2ba7089f4123c0af6932dceb48e8b21cf1d0cc263e",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+          },
+          "build_s": 1.2998180829454213,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 8,
+          "plan_sha256": "9c65e61cb6c41f465d5fbc78a031803b75f5958ff30ec71ed46a2471281dfa9d",
+          "render_s": 10.757273625116795,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 17.370989750139415
+      }
+    ]
+  }
+}

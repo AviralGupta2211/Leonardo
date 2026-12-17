@@ -1,0 +1,2239 @@
+{
+  "accepted": 0,
+  "cpu_s": 147.15,
+  "device": "METAL",
+  "frames": 12,
+  "input_sha256": "2b20b74d2ab0bf0b9023fa2180c2e7d9f381c415c860aaeff2a8eb6ed539bdd2",
+  "jobs": {
+    "k1-hybrid": {
+      "attempts": 1,
+      "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+      "checksums": "d61584843f172f2bd4b576c72a63560012206f4326aef91005fd8802a7abba05",
+      "cpu_s": 11.66000000000001,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "bare_ground": true,
+            "eye": "low",
+            "palette": {
+              "bounce": "cobalt"
+            },
+            "surface": "pale_wood"
+          },
+          "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+          "camera": "locked",
+          "count": 1,
+          "effects": {
+            "settle": true
+          },
+          "family": "kinetic",
+          "hue": "blue",
+          "light": "sunset",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "bounce"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.eye": "low"
+            },
+            "render_timing": [
+              "four seconds",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Hold a low side view for four seconds of CGI at 24 fps"
+          },
+          {
+            "controls": {
+              "light": "sunset"
+            },
+            "status": "partial",
+            "text": "In late afternoon sunlight"
+          },
+          {
+            "controls": {
+              "art.bare_ground": true,
+              "art.palette.bounce": "cobalt",
+              "art.surface": "pale_wood",
+              "count": 1,
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "drop one cobalt blue rubber ball onto a pale wooden floor"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "Have it bounce straight up a little less each time"
+          },
+          {
+            "controls": {
+              "effects.settle": true
+            },
+            "status": "partial",
+            "text": "come to rest before the shot ends"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 Hold a low side view for four seconds of CGI at 24 fps",
+          "Review \u2014 In late afternoon sunlight",
+          "Review \u2014 drop one cobalt blue rubber ball onto a pale wooden floor",
+          "Review \u2014 Have it bounce straight up a little less each time",
+          "Review \u2014 come to rest before the shot ends"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "bounce"
+          },
+          {
+            "check": "constant spherical extents",
+            "error_m": 7.152557373046875e-07,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.0025800002217292784
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "above ground",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "vertical path",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.810027122497559,
+            "samples": 10,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 6,
+            "min_acceleration_m_s2": -9.810052871704102,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "fixed horizontal position",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "descending rebound heights",
+            "fitted_apices_m": [],
+            "flight_frames": 12,
+            "minimum_drop_m": 0.001,
+            "resolution_m": 0.017025434027777776,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "initial descent",
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "rest on support",
+            "final_bottom_m": 0.1958593726158142,
+            "required_frames": 4,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tail_range_m": 0.48539066314697266,
+            "tolerance_m": 0.002
+          }
+        ],
+        "counterexamples": [],
+        "effect": "settle",
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "bounce"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "descending rebound heights",
+            "fitted_apices_m": [],
+            "flight_frames": 12,
+            "minimum_drop_m": 0.001,
+            "resolution_m": 0.017025434027777776,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "rest on support",
+            "final_bottom_m": 0.1958593726158142,
+            "required_frames": 4,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tail_range_m": 0.48539066314697266,
+            "tolerance_m": 0.002
+          }
+        ],
+        "limitations": [
+          "Sampled hero bounds cannot establish mesh contact, subframe motion or exact orientation.",
+          "Camera composition, color, materials and support meshes are outside this audit.",
+          "One second is the minimum for a pass. Missing end states fail from two seconds onward.",
+          "Spin is unobservable. Rapid final rebounds may be unresolved. Pad height is inferred."
+        ],
+        "mode": "bounce",
+        "status": "inconclusive"
+      },
+      "planning_s": 0.002919707912951708,
+      "project": "32492fcded02f6fa36845b7361e043ab80fa1554861a1af502092a62794da826",
+      "render_s": 10.210724458796903,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 11.968227041885257
+    },
+    "k1-procedural": {
+      "attempts": 1,
+      "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+      "checksums": "e8399c30e2259406cb37f14d91fad1d1f1140da8d23622d6f69996372d4e7bca",
+      "cpu_s": 9.900000000000006,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "bare_ground": true,
+            "eye": "low",
+            "palette": {
+              "bounce": "cobalt"
+            },
+            "surface": "pale_wood"
+          },
+          "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+          "camera": "locked",
+          "count": 1,
+          "effects": {
+            "settle": true
+          },
+          "family": "kinetic",
+          "hue": "blue",
+          "light": "sunset",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "bounce"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.eye": "low"
+            },
+            "render_timing": [
+              "four seconds",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Hold a low side view for four seconds of CGI at 24 fps"
+          },
+          {
+            "controls": {
+              "light": "sunset"
+            },
+            "status": "partial",
+            "text": "In late afternoon sunlight"
+          },
+          {
+            "controls": {
+              "art.bare_ground": true,
+              "art.palette.bounce": "cobalt",
+              "art.surface": "pale_wood",
+              "count": 1,
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "drop one cobalt blue rubber ball onto a pale wooden floor"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "Have it bounce straight up a little less each time"
+          },
+          {
+            "controls": {
+              "effects.settle": true
+            },
+            "status": "partial",
+            "text": "come to rest before the shot ends"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 Hold a low side view for four seconds of CGI at 24 fps",
+          "Review \u2014 In late afternoon sunlight",
+          "Review \u2014 drop one cobalt blue rubber ball onto a pale wooden floor",
+          "Review \u2014 Have it bounce straight up a little less each time",
+          "Review \u2014 come to rest before the shot ends"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "bounce"
+          },
+          {
+            "check": "constant spherical extents",
+            "error_m": 7.152557373046875e-07,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.0025800002217292784
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "above ground",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "vertical path",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.810027122497559,
+            "samples": 10,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 6,
+            "min_acceleration_m_s2": -9.810052871704102,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "fixed horizontal position",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "descending rebound heights",
+            "fitted_apices_m": [],
+            "flight_frames": 12,
+            "minimum_drop_m": 0.001,
+            "resolution_m": 0.017025434027777776,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "initial descent",
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "rest on support",
+            "final_bottom_m": 0.1958593726158142,
+            "required_frames": 4,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tail_range_m": 0.48539066314697266,
+            "tolerance_m": 0.002
+          }
+        ],
+        "counterexamples": [],
+        "effect": "settle",
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "bounce"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "descending rebound heights",
+            "fitted_apices_m": [],
+            "flight_frames": 12,
+            "minimum_drop_m": 0.001,
+            "resolution_m": 0.017025434027777776,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "rest on support",
+            "final_bottom_m": 0.1958593726158142,
+            "required_frames": 4,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tail_range_m": 0.48539066314697266,
+            "tolerance_m": 0.002
+          }
+        ],
+        "limitations": [
+          "Sampled hero bounds cannot establish mesh contact, subframe motion or exact orientation.",
+          "Camera composition, color, materials and support meshes are outside this audit.",
+          "One second is the minimum for a pass. Missing end states fail from two seconds onward.",
+          "Spin is unobservable. Rapid final rebounds may be unresolved. Pad height is inferred."
+        ],
+        "mode": "bounce",
+        "status": "inconclusive"
+      },
+      "planning_s": 0.004172665998339653,
+      "project": "342617a3c986f6fe36aa60f9d83ac9ae0a87d8aa24df7d006785d70a884988ca",
+      "render_s": 7.390608916990459,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 8.928747207857668
+    },
+    "k2-hybrid": {
+      "attempts": 1,
+      "brief": "Create a four-second CGI shot at 24 fps from directly overhead. A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night. Keep the camera still as the first tile tips at the bottom right. Let the fall travel around the bend and knock the lone orange domino flat at the far end.",
+      "checksums": "536431594862195e99d1d045da344d204c7f3538a47e4bac7c27e18551975087",
+      "cpu_s": 9.800000000000011,
+      "creative_acceptance": "incomplete",
+      "defects": [
+        "dark"
+      ],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "eye": "high",
+            "palette": {
+              "domino": "ivory"
+            },
+            "surface": "green_felt"
+          },
+          "brief": "Create a four-second CGI shot at 24 fps from directly overhead. A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night. Keep the camera still as the first tile tips at the bottom right. Let the fall travel around the bend and knock the lone orange domino flat at the far end.",
+          "camera": "locked",
+          "effects": {
+            "hook": true,
+            "overhead": true,
+            "terminal": "orange"
+          },
+          "family": "kinetic",
+          "hue": "white",
+          "light": "moonlight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "domino"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.eye": "high",
+              "effects.overhead": true
+            },
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Create a four-second CGI shot at 24 fps from directly overhead"
+          },
+          {
+            "controls": {
+              "art.palette.domino": "ivory",
+              "art.surface": "green_felt",
+              "effects.hook": true,
+              "light": "moonlight",
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night"
+          },
+          {
+            "controls": {
+              "camera": "locked"
+            },
+            "status": "partial",
+            "text": "Keep the camera still as the first tile tips at the bottom right"
+          },
+          {
+            "controls": {
+              "effects.hook": true
+            },
+            "status": "partial",
+            "text": "Let the fall travel around the bend"
+          },
+          {
+            "controls": {
+              "effects.terminal": "orange",
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "knock the lone orange domino flat at the far end"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 Create a four-second CGI shot at 24 fps from directly overhead",
+          "Review \u2014 A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night",
+          "Review \u2014 Keep the camera still as the first tile tips at the bottom right",
+          "Review \u2014 Let the fall travel around the bend",
+          "Review \u2014 knock the lone orange domino flat at the far end"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "domino"
+          },
+          {
+            "check": "hook layout",
+            "pitch_m": [
+              0.9400001764297485,
+              0.9399999976158142,
+              0.939999982714653,
+              0.9400000721216202,
+              0.8283804502354037,
+              0.8283804905864252,
+              0.8283804976062046,
+              0.8283804171774339
+            ],
+            "signed_turns_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -18.73874942437703,
+              -44.999993439408115,
+              -45.000009802478765,
+              -44.999988841655984
+            ],
+            "status": "pass",
+            "subject": "domino"
+          },
+          {
+            "check": "flat terminal tile",
+            "error_m": 0.0,
+            "final_height_m": 1.2800000756978989,
+            "status": "inconclusive",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.012800000756978989
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004070699214935303,
+            "frame": 8,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 3.570738054085369e-08,
+            "frame": 7,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 1"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.9269631654024124,
+            "footprint_change_m": 0.9093722105026323,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "travel_m": 0.5082878470420872
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004498213529586792,
+            "frame": 11,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 2"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 2"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 1.2709816694259644,
+            "footprint_change_m": 0.3345000743865967,
+            "intermediate_pose": true,
+            "status": "inconclusive",
+            "subject": "Hero.Domino 2",
+            "travel_m": 0.1729280948638916
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 3"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 4"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 5"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 6"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 7"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 8"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 9"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "ordered onset",
+            "frame": 9,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 9,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.10582554340364228
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 9,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "cascade coverage",
+            "first_motion_frames": [
+              2,
+              9,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "status": "inconclusive",
+            "subject": "domino"
+          }
+        ],
+        "counterexamples": [],
+        "effect": "hook",
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "domino"
+          },
+          {
+            "check": "flat terminal tile",
+            "error_m": 0.0,
+            "final_height_m": 1.2800000756978989,
+            "status": "inconclusive",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.012800000756978989
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 1.2709816694259644,
+            "footprint_change_m": 0.3345000743865967,
+            "intermediate_pose": true,
+            "status": "inconclusive",
+            "subject": "Hero.Domino 2",
+            "travel_m": 0.1729280948638916
+          },
+          {
+            "check": "cascade coverage",
+            "first_motion_frames": [
+              2,
+              9,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "status": "inconclusive",
+            "subject": "domino"
+          }
+        ],
+        "limitations": [
+          "Sampled hero bounds cannot establish mesh contact, subframe motion or exact orientation.",
+          "Camera composition, color, materials and support meshes are outside this audit.",
+          "One second is the minimum for a pass. Missing end states fail from two seconds onward.",
+          "The fit assumes equal upright rounded tiles. Box overlap cannot prove impulse transfer."
+        ],
+        "mode": "domino",
+        "status": "inconclusive"
+      },
+      "planning_s": 0.002273542108014226,
+      "project": "7b2e44008c1b7692a6f5a2fff89f16d20b5f72b983f75b7a829c19bcf5dbe57b",
+      "render_s": 7.510094332974404,
+      "selected": "take-00",
+      "status": "unresolved",
+      "wall_s": 8.809088708134368
+    },
+    "k2-procedural": {
+      "attempts": 1,
+      "brief": "Create a four-second CGI shot at 24 fps from directly overhead. A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night. Keep the camera still as the first tile tips at the bottom right. Let the fall travel around the bend and knock the lone orange domino flat at the far end.",
+      "checksums": "2f55a489d22e39af6d02538a64a8912885cbee9c8f77f328bc8e6c353962a0c6",
+      "cpu_s": 10.019999999999996,
+      "creative_acceptance": "incomplete",
+      "defects": [
+        "dark"
+      ],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "eye": "high",
+            "palette": {
+              "domino": "ivory"
+            },
+            "surface": "green_felt"
+          },
+          "brief": "Create a four-second CGI shot at 24 fps from directly overhead. A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night. Keep the camera still as the first tile tips at the bottom right. Let the fall travel around the bend and knock the lone orange domino flat at the far end.",
+          "camera": "locked",
+          "effects": {
+            "hook": true,
+            "overhead": true,
+            "terminal": "orange"
+          },
+          "family": "kinetic",
+          "hue": "white",
+          "light": "moonlight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "domino"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.eye": "high",
+              "effects.overhead": true
+            },
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Create a four-second CGI shot at 24 fps from directly overhead"
+          },
+          {
+            "controls": {
+              "art.palette.domino": "ivory",
+              "art.surface": "green_felt",
+              "effects.hook": true,
+              "light": "moonlight",
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night"
+          },
+          {
+            "controls": {
+              "camera": "locked"
+            },
+            "status": "partial",
+            "text": "Keep the camera still as the first tile tips at the bottom right"
+          },
+          {
+            "controls": {
+              "effects.hook": true
+            },
+            "status": "partial",
+            "text": "Let the fall travel around the bend"
+          },
+          {
+            "controls": {
+              "effects.terminal": "orange",
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "knock the lone orange domino flat at the far end"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 Create a four-second CGI shot at 24 fps from directly overhead",
+          "Review \u2014 A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night",
+          "Review \u2014 Keep the camera still as the first tile tips at the bottom right",
+          "Review \u2014 Let the fall travel around the bend",
+          "Review \u2014 knock the lone orange domino flat at the far end"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "domino"
+          },
+          {
+            "check": "hook layout",
+            "pitch_m": [
+              0.9400001764297485,
+              0.9399999976158142,
+              0.939999982714653,
+              0.9400000721216202,
+              0.8283804502354037,
+              0.8283804905864252,
+              0.8283804976062046,
+              0.8283804171774339
+            ],
+            "signed_turns_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -18.73874942437703,
+              -44.999993439408115,
+              -45.000009802478765,
+              -44.999988841655984
+            ],
+            "status": "pass",
+            "subject": "domino"
+          },
+          {
+            "check": "flat terminal tile",
+            "error_m": 0.0,
+            "final_height_m": 1.2800000756978989,
+            "status": "inconclusive",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.012800000756978989
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004070699214935303,
+            "frame": 8,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 3.570738054085369e-08,
+            "frame": 7,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 1"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.9269631654024124,
+            "footprint_change_m": 0.9093722105026323,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "travel_m": 0.5082878470420872
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004498213529586792,
+            "frame": 11,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 2"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 2"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 1.2709816694259644,
+            "footprint_change_m": 0.3345000743865967,
+            "intermediate_pose": true,
+            "status": "inconclusive",
+            "subject": "Hero.Domino 2",
+            "travel_m": 0.1729280948638916
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 3"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 4"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 5"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 6"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 7"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 8"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 9"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "ordered onset",
+            "frame": 9,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 9,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.10582554340364228
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 9,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "cascade coverage",
+            "first_motion_frames": [
+              2,
+              9,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "status": "inconclusive",
+            "subject": "domino"
+          }
+        ],
+        "counterexamples": [],
+        "effect": "hook",
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "domino"
+          },
+          {
+            "check": "flat terminal tile",
+            "error_m": 0.0,
+            "final_height_m": 1.2800000756978989,
+            "status": "inconclusive",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.012800000756978989
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 1.2709816694259644,
+            "footprint_change_m": 0.3345000743865967,
+            "intermediate_pose": true,
+            "status": "inconclusive",
+            "subject": "Hero.Domino 2",
+            "travel_m": 0.1729280948638916
+          },
+          {
+            "check": "cascade coverage",
+            "first_motion_frames": [
+              2,
+              9,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "status": "inconclusive",
+            "subject": "domino"
+          }
+        ],
+        "limitations": [
+          "Sampled hero bounds cannot establish mesh contact, subframe motion or exact orientation.",
+          "Camera composition, color, materials and support meshes are outside this audit.",
+          "One second is the minimum for a pass. Missing end states fail from two seconds onward.",
+          "The fit assumes equal upright rounded tiles. Box overlap cannot prove impulse transfer."
+        ],
+        "mode": "domino",
+        "status": "inconclusive"
+      },
+      "planning_s": 0.004660250153392553,
+      "project": "c37b4d2d910f95e31f7453daa1a5f4909357df9f4a68e7995fb2c594ecb2c6b4",
+      "render_s": 7.705824750009924,
+      "selected": "take-00",
+      "status": "unresolved",
+      "wall_s": 9.01152762514539
+    },
+    "n1-hybrid": {
+      "attempts": 1,
+      "brief": "Make a four-second CGI landscape at 24 fps in bright midday sun. Pan left, following a fast river upstream through a pine forest. Bring a small waterfall into view from the left, spilling between two mossy boulders.",
+      "checksums": "9019150a4cdf2cb638495d030e3113cf317286b366f0ccf0f3d81583eacdb442",
+      "cpu_s": 15.209999999999994,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "brief": "Make a four-second CGI landscape at 24 fps in bright midday sun. Pan left, following a fast river upstream through a pine forest. Bring a small waterfall into view from the left, spilling between two mossy boulders.",
+          "camera": "pan",
+          "direction": -1,
+          "effects": {
+            "waterfall": true
+          },
+          "family": "landscape",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "river",
+            "forest"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "light": "daylight"
+            },
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Make a four-second CGI landscape at 24 fps in bright midday sun"
+          },
+          {
+            "controls": {
+              "camera": "pan",
+              "direction": -1
+            },
+            "status": "partial",
+            "text": "Pan left"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "river",
+                "forest"
+              ]
+            },
+            "status": "partial",
+            "text": "following a fast river upstream through a pine forest"
+          },
+          {
+            "controls": {
+              "effects.waterfall": true
+            },
+            "status": "partial",
+            "text": "Bring a small waterfall into view from the left"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "spilling between two mossy boulders"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 Make a four-second CGI landscape at 24 fps in bright midday sun",
+          "Review \u2014 Pan left",
+          "Review \u2014 following a fast river upstream through a pine forest",
+          "Review \u2014 Bring a small waterfall into view from the left",
+          "Review \u2014 spilling between two mossy boulders"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.0022839170414954424,
+      "project": "155ae90c0504f16b01060dd23d976509622eb7e7ed51bad2cd7057898dc62d5b",
+      "render_s": 10.731983708916232,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 15.751023416873068
+    },
+    "n1-procedural": {
+      "attempts": 1,
+      "brief": "Make a four-second CGI landscape at 24 fps in bright midday sun. Pan left, following a fast river upstream through a pine forest. Bring a small waterfall into view from the left, spilling between two mossy boulders.",
+      "checksums": "1ebf1df73335837abc65f222e5624c4b00063941fd0b6575c2e9eccb8dcad6db",
+      "cpu_s": 14.670000000000002,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "brief": "Make a four-second CGI landscape at 24 fps in bright midday sun. Pan left, following a fast river upstream through a pine forest. Bring a small waterfall into view from the left, spilling between two mossy boulders.",
+          "camera": "pan",
+          "direction": -1,
+          "effects": {
+            "waterfall": true
+          },
+          "family": "landscape",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "river",
+            "forest"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "light": "daylight"
+            },
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Make a four-second CGI landscape at 24 fps in bright midday sun"
+          },
+          {
+            "controls": {
+              "camera": "pan",
+              "direction": -1
+            },
+            "status": "partial",
+            "text": "Pan left"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "river",
+                "forest"
+              ]
+            },
+            "status": "partial",
+            "text": "following a fast river upstream through a pine forest"
+          },
+          {
+            "controls": {
+              "effects.waterfall": true
+            },
+            "status": "partial",
+            "text": "Bring a small waterfall into view from the left"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "spilling between two mossy boulders"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 Make a four-second CGI landscape at 24 fps in bright midday sun",
+          "Review \u2014 Pan left",
+          "Review \u2014 following a fast river upstream through a pine forest",
+          "Review \u2014 Bring a small waterfall into view from the left",
+          "Review \u2014 spilling between two mossy boulders"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.0025271670892834663,
+      "project": "bc76c759100e95b4022ea9cbb6617ab4b07270f2a9a5777a94d74bc88985dcf6",
+      "render_s": 9.100702916039154,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 14.045429834164679
+    },
+    "n2-hybrid": {
+      "attempts": 1,
+      "brief": "Open on the pink reflection of a snowy peak in a still lake at sunset. Pull back until the whole mountain and its upside-down twin share the frame. Give the move four seconds in CGI at 24 fps.",
+      "checksums": "69c5f408700a6df3baa3e2770d91235d041e5edb55081d65b61f3dc5abe2478f",
+      "cpu_s": 16.599999999999994,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "sky": "pink",
+            "still_water": true
+          },
+          "brief": "Open on the pink reflection of a snowy peak in a still lake at sunset. Pull back until the whole mountain and its upside-down twin share the frame. Give the move four seconds in CGI at 24 fps.",
+          "camera": "pull",
+          "family": "landscape",
+          "hue": "default",
+          "light": "sunset",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "mountain",
+            "lake"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.sky": "pink",
+              "art.still_water": true,
+              "light": "sunset",
+              "subjects": [
+                "mountain",
+                "lake"
+              ]
+            },
+            "status": "partial",
+            "text": "Open on the pink reflection of a snowy peak in a still lake at sunset"
+          },
+          {
+            "controls": {
+              "camera": "pull",
+              "subjects": [
+                "mountain"
+              ]
+            },
+            "status": "partial",
+            "text": "Pull back until the whole mountain and its upside-down twin share the frame"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four seconds",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Give the move four seconds in CGI at 24 fps"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 Open on the pink reflection of a snowy peak in a still lake at sunset",
+          "Review \u2014 Pull back until the whole mountain and its upside-down twin share the frame",
+          "Check render settings and details \u2014 Give the move four seconds in CGI at 24 fps"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.002225375035777688,
+      "project": "00276438b8f699fa4eb2cc2ba7089f4123c0af6932dceb48e8b21cf1d0cc263e",
+      "render_s": 10.757273625116795,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 17.582614499842748
+    },
+    "n2-procedural": {
+      "attempts": 1,
+      "brief": "Open on the pink reflection of a snowy peak in a still lake at sunset. Pull back until the whole mountain and its upside-down twin share the frame. Give the move four seconds in CGI at 24 fps.",
+      "checksums": "0f6d695e05df7fdd3cb589fe89b31b393789fd63510422dd595a614cc0e3ded5",
+      "cpu_s": 15.290000000000006,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "sky": "pink",
+            "still_water": true
+          },
+          "brief": "Open on the pink reflection of a snowy peak in a still lake at sunset. Pull back until the whole mountain and its upside-down twin share the frame. Give the move four seconds in CGI at 24 fps.",
+          "camera": "pull",
+          "family": "landscape",
+          "hue": "default",
+          "light": "sunset",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "mountain",
+            "lake"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.sky": "pink",
+              "art.still_water": true,
+              "light": "sunset",
+              "subjects": [
+                "mountain",
+                "lake"
+              ]
+            },
+            "status": "partial",
+            "text": "Open on the pink reflection of a snowy peak in a still lake at sunset"
+          },
+          {
+            "controls": {
+              "camera": "pull",
+              "subjects": [
+                "mountain"
+              ]
+            },
+            "status": "partial",
+            "text": "Pull back until the whole mountain and its upside-down twin share the frame"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four seconds",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Give the move four seconds in CGI at 24 fps"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 Open on the pink reflection of a snowy peak in a still lake at sunset",
+          "Review \u2014 Pull back until the whole mountain and its upside-down twin share the frame",
+          "Check render settings and details \u2014 Give the move four seconds in CGI at 24 fps"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.0024560829624533653,
+      "project": "4dc60d3f31ebf03f0f227bd4be7e035c2fbe6c6988588c3fef82f00fb0d9afaf",
+      "render_s": 8.217915291897953,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 14.462249499978498
+    },
+    "p1-hybrid": {
+      "attempts": 1,
+      "brief": "For a four-second CGI shot at 24 fps, push in slowly on a butter-yellow mug on a dark slate tabletop. Keep the handle on the right. Let a thin curl of steam catch the early morning light coming in from the left.",
+      "checksums": "44e98e46a178efe81902084eadeac012da5146eb4e3ce577eb06a00b268dbfd7",
+      "cpu_s": 11.98,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "palette": {
+              "mug": "yellow"
+            },
+            "sun": "left",
+            "surface": "stone"
+          },
+          "brief": "For a four-second CGI shot at 24 fps, push in slowly on a butter-yellow mug on a dark slate tabletop. Keep the handle on the right. Let a thin curl of steam catch the early morning light coming in from the left.",
+          "camera": "push",
+          "effects": {
+            "steam": true
+          },
+          "family": "tabletop",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 0.6,
+          "subjects": [
+            "mug"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {},
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "For a four-second CGI shot at 24 fps"
+          },
+          {
+            "controls": {
+              "art.palette.mug": "yellow",
+              "art.surface": "stone",
+              "camera": "push",
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ]
+            },
+            "status": "partial",
+            "text": "push in slowly on a butter-yellow mug on a dark slate tabletop"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Keep the handle on the right"
+          },
+          {
+            "controls": {
+              "art.sun": "left",
+              "effects.steam": true,
+              "light": "daylight"
+            },
+            "status": "partial",
+            "text": "Let a thin curl of steam catch the early morning light coming in from the left"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 For a four-second CGI shot at 24 fps",
+          "Review \u2014 push in slowly on a butter-yellow mug on a dark slate tabletop",
+          "Review \u2014 Keep the handle on the right",
+          "Review \u2014 Let a thin curl of steam catch the early morning light coming in from the left"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.003036667127162218,
+      "project": "b5741363500427cbbe6cfc4020e3a3f8daf1f30fad71242276dc1fbe7202bf5d",
+      "render_s": 11.497884082840756,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 14.040865583112463
+    },
+    "p1-procedural": {
+      "attempts": 1,
+      "brief": "For a four-second CGI shot at 24 fps, push in slowly on a butter-yellow mug on a dark slate tabletop. Keep the handle on the right. Let a thin curl of steam catch the early morning light coming in from the left.",
+      "checksums": "aff5d16e2a3608ba566dcae52223ff2fff7655fbcc4655add47e4bbe56a73ba3",
+      "cpu_s": 10.93,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "palette": {
+              "mug": "yellow"
+            },
+            "sun": "left",
+            "surface": "stone"
+          },
+          "brief": "For a four-second CGI shot at 24 fps, push in slowly on a butter-yellow mug on a dark slate tabletop. Keep the handle on the right. Let a thin curl of steam catch the early morning light coming in from the left.",
+          "camera": "push",
+          "effects": {
+            "steam": true
+          },
+          "family": "tabletop",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 0.6,
+          "subjects": [
+            "mug"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {},
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "For a four-second CGI shot at 24 fps"
+          },
+          {
+            "controls": {
+              "art.palette.mug": "yellow",
+              "art.surface": "stone",
+              "camera": "push",
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ]
+            },
+            "status": "partial",
+            "text": "push in slowly on a butter-yellow mug on a dark slate tabletop"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Keep the handle on the right"
+          },
+          {
+            "controls": {
+              "art.sun": "left",
+              "effects.steam": true,
+              "light": "daylight"
+            },
+            "status": "partial",
+            "text": "Let a thin curl of steam catch the early morning light coming in from the left"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 For a four-second CGI shot at 24 fps",
+          "Review \u2014 push in slowly on a butter-yellow mug on a dark slate tabletop",
+          "Review \u2014 Keep the handle on the right",
+          "Review \u2014 Let a thin curl of steam catch the early morning light coming in from the left"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.005544207990169525,
+      "project": "99b30fdb2c00d5911b3970d873710aa0613b0b36207045cbcbf4c34249c0310d",
+      "render_s": 9.92748275003396,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 11.892777667148039
+    },
+    "p2-hybrid": {
+      "attempts": 1,
+      "brief": "At dusk, set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase. Start with the bottle covering the lower left edge of the vase. Orbit to the right until a sliver of blue backdrop shows between them. Render four seconds of CGI at 24 fps.",
+      "checksums": "70d103ba7dc707d689fe499caa9dae804c9866ac035e8bdbf1cd58d58f413f80",
+      "cpu_s": 10.420000000000002,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "palette": {
+              "vase": "peach"
+            },
+            "sky": "blue",
+            "surface": "pale"
+          },
+          "brief": "At dusk, set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase. Start with the bottle covering the lower left edge of the vase. Orbit to the right until a sliver of blue backdrop shows between them. Render four seconds of CGI at 24 fps.",
+          "camera": "orbit",
+          "effects": {
+            "cap": "black",
+            "overlap": true
+          },
+          "family": "tabletop",
+          "hue": "default",
+          "light": "sunset",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "bottle",
+            "vase"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "light": "sunset"
+            },
+            "status": "unverified",
+            "text": "At dusk"
+          },
+          {
+            "controls": {
+              "art.palette.vase": "peach",
+              "art.surface": "pale",
+              "effects.cap": "black",
+              "effects.overlap": true,
+              "subjects": [
+                "bottle",
+                "vase"
+              ]
+            },
+            "status": "partial",
+            "text": "set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase"
+          },
+          {
+            "controls": {
+              "effects.overlap": true,
+              "subjects": [
+                "bottle",
+                "vase"
+              ]
+            },
+            "status": "partial",
+            "text": "Start with the bottle covering the lower left edge of the vase"
+          },
+          {
+            "controls": {
+              "art.sky": "blue",
+              "camera": "orbit"
+            },
+            "status": "partial",
+            "text": "Orbit to the right until a sliver of blue backdrop shows between them"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four seconds",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Render four seconds of CGI at 24 fps"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase",
+          "Review \u2014 Start with the bottle covering the lower left edge of the vase",
+          "Review \u2014 Orbit to the right until a sliver of blue backdrop shows between them",
+          "Check render settings and details \u2014 Render four seconds of CGI at 24 fps"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.002893500030040741,
+      "project": "86bdb0deb29d4beb0294d3cb75fefbb5170cc7b0c2968c8d8a18a2e262357c75",
+      "render_s": 7.420566374901682,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 9.560133542167023
+    },
+    "p2-procedural": {
+      "attempts": 1,
+      "brief": "At dusk, set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase. Start with the bottle covering the lower left edge of the vase. Orbit to the right until a sliver of blue backdrop shows between them. Render four seconds of CGI at 24 fps.",
+      "checksums": "02745c3a75655df558d11e124512221a2a816ddd61290b096fbe92b0dc7e4718",
+      "cpu_s": 10.66,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "palette": {
+              "vase": "peach"
+            },
+            "sky": "blue",
+            "surface": "pale"
+          },
+          "brief": "At dusk, set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase. Start with the bottle covering the lower left edge of the vase. Orbit to the right until a sliver of blue backdrop shows between them. Render four seconds of CGI at 24 fps.",
+          "camera": "orbit",
+          "effects": {
+            "cap": "black",
+            "overlap": true
+          },
+          "family": "tabletop",
+          "hue": "default",
+          "light": "sunset",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "bottle",
+            "vase"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "light": "sunset"
+            },
+            "status": "unverified",
+            "text": "At dusk"
+          },
+          {
+            "controls": {
+              "art.palette.vase": "peach",
+              "art.surface": "pale",
+              "effects.cap": "black",
+              "effects.overlap": true,
+              "subjects": [
+                "bottle",
+                "vase"
+              ]
+            },
+            "status": "partial",
+            "text": "set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase"
+          },
+          {
+            "controls": {
+              "effects.overlap": true,
+              "subjects": [
+                "bottle",
+                "vase"
+              ]
+            },
+            "status": "partial",
+            "text": "Start with the bottle covering the lower left edge of the vase"
+          },
+          {
+            "controls": {
+              "art.sky": "blue",
+              "camera": "orbit"
+            },
+            "status": "partial",
+            "text": "Orbit to the right until a sliver of blue backdrop shows between them"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four seconds",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Render four seconds of CGI at 24 fps"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase",
+          "Review \u2014 Start with the bottle covering the lower left edge of the vase",
+          "Review \u2014 Orbit to the right until a sliver of blue backdrop shows between them",
+          "Check render settings and details \u2014 Render four seconds of CGI at 24 fps"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.0038361670449376106,
+      "project": "cdc5fcb3a80f59f2cdeef86839861bc59c59cf217cdc66ab5d7ca99247b5c135",
+      "render_s": 7.803524499991909,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 10.075212042080238
+    }
+  },
+  "repairs": 0,
+  "samples": 8,
+  "total_s": 146.13380758394487,
+  "width": 640
+}

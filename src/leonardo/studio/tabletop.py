@@ -9,6 +9,14 @@ The camera rig and lighting live in film.py. No brief text is read here.
 import random
 from math import cos, pi, radians, sin, tau
 
+if __package__:
+    from .pigment import rgb
+else:  # film.py imports the worker modules directly.
+    from pigment import rgb
+
+_COFFEE_Z = 0.0954
+_STEAM_HEIGHT = 0.102
+
 PALETTE = {
     "default": (0.055, 0.205, 0.185),
     "amber": (0.42, 0.14, 0.025),
@@ -330,12 +338,118 @@ def vessel(kind, xy, glaze, clay, bronze, coffee, glass):
             (0.053, 0.098),
             (0.052, 0.096),
             (0.051, 0.0955),
-            (0.047, 0.0954),
-            (0, 0.0954),
+            (0.047, _COFFEE_Z),
+            (0, _COFFEE_Z),
         ],
         coffee,
     )
     return 0.108
+
+
+def _steam(scene, xy):
+    """Advect one scattering plume in mug-local metres. No simulation cache."""
+    import bpy
+
+    mat = bpy.data.materials.new("Steam")
+    mat.use_nodes = True
+    tree = mat.node_tree
+    tree.nodes.remove(tree.nodes["Principled BSDF"])
+    link = tree.links.new
+
+    def vector(op, x, y, source, operand):
+        node = texture(mat, "VectorMath", x, y)
+        node.operation = op
+        link(source, node.inputs[0])
+        if isinstance(operand, tuple):
+            node.inputs[1].default_value = operand
+        else:
+            link(operand, node.inputs[1])
+        return node
+
+    coords = texture(mat, "TexCoord", -2400).outputs["Object"]
+    height = texture(mat, "SeparateXYZ", -2150, -300)
+    link(coords, height.inputs[0])
+    z = height.outputs["Z"]
+
+    # Sample the field below each point as time advances, so both the bend
+    # and the smaller eddies rise together at 6 cm/s even on a locked shot.
+    flow = vector("ADD", -2150, 300, coords, (0, 0, 0))
+    flow.label = "Updraft (m)"
+    offset = flow.inputs[1]
+    for frame in (scene.frame_start, scene.frame_end):
+        elapsed = (frame - scene.frame_start) / scene.render.fps
+        offset.default_value = (0, 0, -0.060 * elapsed)
+        offset.keyframe_insert("default_value", index=2, frame=frame)
+    for key in tree.animation_data.action.fcurves[0].keyframe_points:
+        key.interpolation = "LINEAR"
+
+    # Different wavelengths across and into the shot keep the curl asymmetric.
+    moving = texture(mat, "SeparateXYZ", -1930, 540)
+    link(flow.outputs[0], moving.inputs[0])
+    phase = vector("MULTIPLY_ADD", -1730, 540, moving.outputs["Z"], (94, 71, 0))
+    phase.inputs[2].default_value = (0, 1.4, 0)
+    curl = texture(mat, "VectorMath", -1530, 540)
+    curl.operation = "SINE"
+    link(phase.outputs[0], curl.inputs[0])
+    noise = texture(mat, "TexNoise", -1930, 100)
+    link(flow.outputs[0], noise.inputs["Vector"])
+    noise.inputs["Scale"].default_value = 75
+    noise.inputs["Detail"].default_value = 1.5
+    eddy = vector("MULTIPLY_ADD", -1600, 100, noise.outputs["Color"], (1, 1, 0))
+    eddy.inputs[2].default_value = (-0.5, -0.5, 0)
+    bend = vector("ADD", -1290, 460, curl.outputs[0], eddy.outputs[0])
+
+    def spread(label, y, base, tip):
+        node = texture(mat, "MapRange", -1290, y)
+        node.label = label
+        link(z, node.inputs["Value"])
+        node.inputs["From Max"].default_value = _STEAM_HEIGHT
+        node.inputs["To Min"].default_value = base
+        node.inputs["To Max"].default_value = tip
+        return node.outputs[0]
+
+    drift = spread("Drift (m)", 100, 0.001, 0.011)
+    radius = spread("Radius (m)", -230, 0.006, 0.015)
+    axis = vector("MULTIPLY", -1060, 460, bend.outputs[0], drift)
+    point = vector("MULTIPLY", -1060, 100, coords, (1, 1, 0))
+    distance = vector("DISTANCE", -850, 460, point.outputs[0], axis.outputs[0])
+    falloff = texture(mat, "MapRange", -640, 460)
+    falloff.interpolation_type = "SMOOTHSTEP"
+    link(distance.outputs["Value"], falloff.inputs["Value"])
+    link(radius, falloff.inputs["From Max"])
+    falloff.inputs["To Min"].default_value = 1
+    falloff.inputs["To Max"].default_value = 0
+
+    # Dissipate above the rim. The thin volume catches the rig's existing
+    # back light by forward scattering, with no emissive or surface layer.
+    fade = texture(mat, "MapRange", -850, -150)
+    fade.interpolation_type = "SMOOTHSTEP"
+    link(z, fade.inputs["Value"])
+    fade.inputs["From Min"].default_value = 0.025
+    fade.inputs["From Max"].default_value = _STEAM_HEIGHT
+    fade.inputs["To Min"].default_value = 34
+    fade.inputs["To Max"].default_value = 0
+    strength = texture(mat, "Math", -600, -100)
+    strength.operation = "MULTIPLY"
+    link(fade.outputs[0], strength.inputs[0])
+    link(noise.outputs["Fac"], strength.inputs[1])
+    density = texture(mat, "Math", -380, 230)
+    density.operation = "MULTIPLY"
+    link(falloff.outputs[0], density.inputs[0])
+    link(strength.outputs[0], density.inputs[1])
+    scatter = texture(mat, "VolumeScatter", -150, 230)
+    scatter.inputs["Color"].default_value = (0.98, 0.99, 1, 1)
+    scatter.inputs["Anisotropy"].default_value = 0.32
+    link(density.outputs[0], scatter.inputs["Density"])
+    link(scatter.outputs[0], tree.nodes["Material Output"].inputs["Volume"])
+
+    # Bound the ray march to the expanding plume. The hull encloses even
+    # the maximum lateral excursion (1.5 * sqrt(2) * drift + radius).
+    profile = [(0, 0), (0.009, 0), (0.040, _STEAM_HEIGHT), (0, _STEAM_HEIGHT)]
+    plume = turn("Coffee steam", xy, profile, mat, detail=20)
+    # Keep the volume boundary off the coplanar liquid surface.
+    plume.location.z = _COFFEE_Z + 0.0003
+    return plume.location.z + _STEAM_HEIGHT
 
 
 def linen(center, mat, stripe):
@@ -424,17 +538,15 @@ def _glass(color, tinted=False):
     return glass
 
 
-def _colors(hue, pigment=None):
+def _colors(hue, pigment=None, *, reveal=False):
     """Return glaze and glass, retaining amber crystal for the default bottle."""
     if pigment is not None:
-        if __package__:
-            from .pigment import rgb
-        else:
-            from pigment import rgb
-
         color = rgb(pigment)
         return color, color
     color = PALETTE[hue]
+    if reveal and hue == "default":
+        # Leave the foreground crystal untinted unless a color was specified.
+        return color, (1.0, 1.0, 1.0)
     return color, (0.74, 0.39, 0.14) if hue == "default" else color
 
 
@@ -516,11 +628,32 @@ def _layout(subjects, gap=0.060):
     return [(center - width / 2, 0.0) for center in centers], width
 
 
-def _view(plan, width, height):
+def _reveal_layout(plan):
+    """Stage only a two-piece reveal on the standard rightward orbit."""
+    subjects = plan["subjects"]
+    if not (
+        plan.get("effects", {}).get("overlap")
+        and len(subjects) == 2
+        and set(subjects) == {"bottle", "vase"}
+        and plan["camera"] == "orbit"
+        and plan.get("direction", 1) == 1
+        and plan.get("art", {}).get("eye") in (None, "side")
+    ):
+        return None
+
+    # At mid-orbit the bounding circles just touch in projection. Stagger
+    # them by 48 mm in depth for ~9 mm parallax either way at +/-0.19 rad.
+    bottle, vase = _REACH["bottle"][2], _REACH["vase"][2]
+    positions = {"bottle": (-vase, -0.024), "vase": (bottle, 0.024)}
+    return [positions[kind] for kind in subjects], 2 * (bottle + vase)
+
+
+def _view(plan, width, height, *, reveal=False):
     # Look across +Y so handles on +X read on the right. Fit the projected
     # depth as well as height, especially for high angles and orbit endpoints.
-    eye = plan["art"].get("eye")
-    tilt = radians({None: 20, "high": 50, "side": 0, "low": 0}[eye])
+    eye = plan.get("art", {}).get("eye")
+    # A shallow angle lets the wall show through the opening above the table.
+    tilt = radians({None: 3 if reveal else 20, "high": 50, "side": 0, "low": 0}[eye])
     motion, speed = plan["camera"], plan["speed"]
     swing = 0.19 * speed if motion == "orbit" else 0
     depth = 2 * max(_REACH[k][2] for k in plan["subjects"]) + width * sin(swing)
@@ -539,10 +672,13 @@ def _view(plan, width, height):
 def build(scene, plan, wood=None):
     import bpy
 
-    # World tint belongs to film.world. Keep every other staging choice intact.
+    effects = plan.get("effects", {})
+    layout = _reveal_layout(plan)
+    reveal = layout is not None
+    # Sky controls the environment and reveal wall, never the staging.
     art = {key: value for key, value in plan.get("art", {}).items() if key != "sky"}
     if not art:
-        color, crystal = _colors(plan["hue"])
+        color, crystal = _colors(plan["hue"], reveal=reveal)
         glaze = _glaze(color)
     clay = finish(
         material("Biscuit", (0.4, 0.25, 0.14)), 550, (0.26, 0.15, 0.07), (0.55, 0.39, 0.21), 0.00021
@@ -572,13 +708,16 @@ def build(scene, plan, wood=None):
         )
         shader(text).inputs["Sheen Weight"].default_value = 0.34
         stripe = material("Dyed yarn", (0.018, 0.047, 0.058), 0.9)
-    wall = finish(
-        material("Lime plaster", (0.4, 0.28, 0.16), 0.86),
-        18,
-        (0.29, 0.236, 0.168),
-        (0.53, 0.44, 0.33),
-        0.0013,
-    )
+    if reveal and "sky" in plan.get("art", {}):
+        wall = material("Painted backdrop", rgb(plan["art"]["sky"]), 0.86)
+    else:
+        wall = finish(
+            material("Lime plaster", (0.4, 0.28, 0.16), 0.86),
+            18,
+            (0.29, 0.236, 0.168),
+            (0.53, 0.44, 0.33),
+            0.0013,
+        )
     ground = _surface(art["surface"], wood) if "surface" in art else _walnut(wood)
     mesh("Ground", [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [(0, 1, 2, 3)], ground, False)
     mesh(
@@ -589,32 +728,41 @@ def build(scene, plan, wood=None):
         False,
     )
     subjects = plan["subjects"]
-    if art:
+    span = 0.275 * (len(subjects) - 1)
+    if layout:
+        centers, width = layout
+    elif art:
         centers, width = _layout(subjects)
     else:
-        span = 0.275 * (len(subjects) - 1)
         centers = [(0.275 * i - span / 2, 0.035 * (i % 2)) for i in range(len(subjects))]
     heights = []
     for kind, xy in zip(subjects, centers):
+        # Only the stopper uses the bottle glaze. Keep the glass, brass and
+        # shared glaze for any following vessels independent of the cap.
+        cap = effects.get("cap") if kind == "bottle" else None
         if art:
             pigment = art.get("palette", {}).get(kind)
-            color, crystal = _colors(plan["hue"], pigment)
-            glaze = _glaze(color, "Kiln glaze." + kind.title())
+            color, crystal = _colors(plan["hue"], pigment, reveal=reveal)
+            if not cap:
+                glaze = _glaze(color, "Kiln glaze." + kind.title())
             glass = _glass(crystal, pigment is not None) if kind == "bottle" else None
+        finish_mat = _glaze(rgb(cap), "Bottle cap") if cap else glaze
         group = bpy.data.objects.new("Assembly." + kind.title(), None)
         bpy.context.collection.objects.link(group)
         group.empty_display_type = "CIRCLE"
         group.empty_display_size = 0.085
         group.location = (*xy, 0)
         prior = set(scene.objects)
-        heights.append(vessel(kind, xy, glaze, clay, bronze, coffee, glass))
+        heights.append(vessel(kind, xy, finish_mat, clay, bronze, coffee, glass))
+        if kind == "mug" and effects.get("steam"):
+            heights.append(_steam(scene, xy))
         # Parts were designed in world space. Set local origins under the
         # vessel's own pivot so the entire assembly remains easy to move.
         for part in set(scene.objects) - prior:
             part.parent = group
             part.location -= group.location
     if art:
-        return _view(plan, width, max(heights))
+        return _view(plan, width, max(heights), reveal=reveal)
 
     from mathutils import Vector
 
@@ -691,6 +839,8 @@ def build(scene, plan, wood=None):
             bud.rotation_euler = (0.38, -0.52, theta)
             bud.location += Vector((cos(theta) * 0.036, sin(theta) * 0.036, 0.022))
             bud.data.materials.append(leaf)
+    if reveal:
+        return _view(plan, width, max(heights), reveal=True)
     target = (0.024, -0.014, max(heights) * 0.49)
     distance = 0.78 + span * 1.6 + (max(heights) - 0.11) * 1.05
     return target, (0.18 * distance, -0.93 * distance, target[2] + 0.36 * distance), 58.0

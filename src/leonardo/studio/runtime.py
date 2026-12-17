@@ -12,8 +12,8 @@ from pathlib import Path
 
 from ..blender.runner import locate_blender
 from ..evaluation import inspect_render
-from .images import observe
 from .language import interpret, validate
+from .motion import inspect_pixels
 
 HERE = Path(__file__).resolve().parent
 
@@ -150,8 +150,7 @@ def take(path, plan, cfg, exe):
         or sha(project) != project_id
     ):
         raise RuntimeError("Saved scene failed verification")
-    moving = plan["camera"] != "locked" or plan["moving_light"] or plan["family"] == "kinetic"
-    pixels = observe(path / "frames", cfg.frames, size, moving)
+    pixels = inspect_pixels(path / "frames", cfg, plan, geometry)
     write(path / "pixels.json", pixels)
     movie(path)
     defects = list(pixels["defects"])
@@ -192,6 +191,47 @@ def proposal(cfg, measurement):
     return None
 
 
+# Two published requirement lists from the pre-transition parser at
+# 10e0d52. Accept only their complete canonical payloads, including plan,
+# clause statuses and every unresolved entry. Never accept a partial match.
+_EARLY_DRAFTS = {
+    "5c13dfc94fee414491cdac045ed459e6f913435a6cec0d56390adf054472cecc",
+    "c24d0c741e900d836b2809e77f9b00e7ac8502a5794ef1ffdd1d7d93fd451187",
+}
+
+
+def verify_draft(report):
+    if "draft" not in report:
+        if "creative_acceptance" in report:
+            raise ValueError("Unexpected creative verdict")
+        return False
+    draft = report["draft"]
+    if (
+        not isinstance(draft, dict)
+        or report.get("creative_acceptance") != "incomplete"
+        or draft.get("plan") != report["plan"]
+        or not isinstance(draft.get("requirements"), list)
+        or not draft["requirements"]
+        or not isinstance(draft.get("unresolved"), list)
+        or not all(isinstance(v, str) and v.strip() for v in draft["unresolved"])
+        or draft.get("coverage") != ("partial" if draft["unresolved"] else "unverified")
+        or any(
+            not isinstance(row, dict) or row.get("status") == "partial" and not draft["unresolved"]
+            for row in draft["requirements"]
+        )
+    ):
+        raise ValueError("Inconsistent draft record")
+    from .draft import compile_brief
+
+    plan = report["plan"]
+    canonical = json.dumps(draft, sort_keys=True, allow_nan=False)
+    if hashlib.sha256(canonical.encode()).hexdigest() not in _EARLY_DRAFTS:
+        expected = compile_brief(plan["brief"], plan["seed"])
+        if canonical != json.dumps(expected, sort_keys=True, allow_nan=False):
+            raise ValueError("Changed coverage, requirements or unresolved instructions")
+    return True
+
+
 def preserve(folder, record):
     manifest = folder / "checksums.json"
     if sha(manifest) != record["evidence"] or any(
@@ -200,10 +240,14 @@ def preserve(folder, record):
         raise RuntimeError(f"Take changed during evaluation: {folder.name}")
 
 
-def run(plan, out, cfg, *, blender=None, repairs=1):
+def run(plan, out, cfg, *, blender=None, repairs=1, draft=None):
     start, start_cpu = time.perf_counter(), cpu()
     plan = validate(plan)
     cfg.check()
+    if draft is not None and (
+        draft.get("plan") != plan or draft.get("coverage") not in ("partial", "unverified")
+    ):
+        raise ValueError("Unverified draft record and validated plan must agree")
     if plan["camera"] == "scan" or cfg.reuse:
         from .sensor import offsets, validate_reuse
 
@@ -225,6 +269,10 @@ def run(plan, out, cfg, *, blender=None, repairs=1):
         "takes": [],
         "human_edits_inside_loop": 0,
     }
+    if draft is not None:
+        report["draft"] = draft
+        report["creative_acceptance"] = "incomplete"
+        verify_draft(report)
     incumbent = None
     try:
         for i in range(repairs + 1):
@@ -260,7 +308,15 @@ def run(plan, out, cfg, *, blender=None, repairs=1):
 
 def command(args):
     start = time.perf_counter()
-    if args.plan:
+    draft = None
+    if args.draft:
+        if args.plan or args.sky is not None or args.speed is not None or args.revision:
+            raise ValueError("Draft directly from an original brief without overrides")
+        from .draft import compile_brief
+
+        draft = compile_brief(args.brief, seed=args.seed)
+        plan = validate(draft["plan"])
+    elif args.plan:
         plan = validate(read(Path(args.plan)))
     elif args.directed:
         from .intent import parse
@@ -279,25 +335,36 @@ def command(args):
     if args.speed is not None:
         plan = validate(dict(plan, speed=args.speed))
     if args.plan_only:
-        print(json.dumps(plan, indent=2, allow_nan=False))
+        print(json.dumps(draft or plan, indent=2, allow_nan=False))
         return 0
     if not args.out:
         raise ValueError("Choose a fresh output folder with --out")
     cfg = Settings(
         args.width, args.frames, args.samples, args.device, args.assets, args.ev, reuse=args.reuse
     )
-    result = run(plan, args.out, cfg, blender=args.blender, repairs=args.repairs)
+    result = run(plan, args.out, cfg, blender=args.blender, repairs=args.repairs, draft=draft)
     print(
         json.dumps(
             {
                 "selected": result["selected"],
                 "status": result["status"],
+                **(
+                    {
+                        "coverage": draft["coverage"],
+                        "unresolved": draft["unresolved"],
+                        "creative_acceptance": "incomplete",
+                    }
+                    if draft
+                    else {}
+                ),
                 "command_s": time.perf_counter() - start,
                 "output": args.out,
             }
         )
     )
-    return 0 if result["status"] == "technical_pass" else 3
+    if result["status"] != "technical_pass":
+        return 3
+    return 4 if draft else 0
 
 
 def add_command(subparsers):
@@ -305,7 +372,13 @@ def add_command(subparsers):
     source = p.add_mutually_exclusive_group(required=True)
     source.add_argument("brief", nargs="?")
     source.add_argument("--plan")
-    p.add_argument("--directed", action="store_true", help="Read multi-sentence art direction")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--draft",
+        action="store_true",
+        help="Make a partial study with an explicit list of unresolved directions",
+    )
+    mode.add_argument("--directed", action="store_true", help="Read multi-sentence art direction")
     p.add_argument("--plan-only", action="store_true")
     p.add_argument("--out")
     p.add_argument("--blender")

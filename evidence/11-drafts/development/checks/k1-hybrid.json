@@ -1,0 +1,410 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "locked",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "kinetic",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.1958593726158142,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.28446870987365847,
+          "min_margin": 0.16939734765175862,
+          "top_z": 2.086250066757202
+        },
+        "hero_count": 1,
+        "material_count": 2,
+        "mesh_count": 2,
+        "motion": {
+          "camera_moved": false,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.6917401782584234,
+          "projection_change": 0.0
+        },
+        "object_count": 6,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "262f0e423cf6afe0f1d205cc599c75a8fdc68429339f63d93ac3eeaabcbf072f",
+        "frames/frame_0002.png": "d3ee6759f5525c6e975d8a924c270391f6296408b021718423a7f7bac51c0d2a",
+        "frames/frame_0003.png": "25693b6c44dffa0744b265c6a88735119af1c32126d3a484f3a8b00627197fbe",
+        "frames/frame_0004.png": "8fc241d46479afe25471ec55570ca1eb527e4b3dd7c85cad2d25dd4a0af1ee00",
+        "frames/frame_0005.png": "17e29305b61e441f809783e90514b674a48e99f6f532a5ef684c121a9a973de0",
+        "frames/frame_0006.png": "3d5501f80fa29306dd061024baaee5db3a8342e7c108e9a0d668a32007011ca4",
+        "frames/frame_0007.png": "7d9d21c67b093deef12adc4f9846e858acfcb198079efd381b3cbeaa47a594d4",
+        "frames/frame_0008.png": "011e512c737ec7f3f5c7ce86069e4ba592d4937f79929f83db837870ccb6b2b7",
+        "frames/frame_0009.png": "324777dbdc90364757a93836b40ffd86fe2050347fb28550a72a32498633dd16",
+        "frames/frame_0010.png": "7af6d613141ba08819406cf3d89aa11632e296350f6aa2131b11facb7f657c82",
+        "frames/frame_0011.png": "00e3579b429687472114a9b03dcea58cbdbfca72418201582ef095993ef1b5e9",
+        "frames/frame_0012.png": "bcff377e398439a823ae87bf4f124eea061bcb5a0ea694cc2fe342ab37ff52ac",
+        "geometry.json": "8a11a5f339bd2089199e8f313310d4644bebf5d38f694e119c43b5332c1f93e1",
+        "pixels.json": "b554dc1ed53f50c650ab8deda1bc893a36dedb6c816c75337ab0b75729758eac",
+        "plan.json": "e162d56978d10496d24df079f776a332f669f6365ae785d2bea5b8d271440f8f",
+        "preview.mp4": "7086cca4c598d45eecc14c22caff7ba265d5382dd616a821b0c3b52971d77531",
+        "render.json": "d489e89bc2f2359bea9664d5a6304ebce39cf79d82b62e2ac6cbe59b59541647",
+        "settings.json": "cb6d937a3b3e958cb40ee12566bb71c896e46a42d8c9364d5009c04bd69ae10f",
+        "shot.blend": "32492fcded02f6fa36845b7361e043ab80fa1554861a1af502092a62794da826"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": {
+        "checks": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "bounce"
+          },
+          {
+            "check": "constant spherical extents",
+            "error_m": 7.152557373046875e-07,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.0025800002217292784
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "above ground",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "vertical path",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.810027122497559,
+            "samples": 10,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 6,
+            "min_acceleration_m_s2": -9.810052871704102,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "fixed horizontal position",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "descending rebound heights",
+            "fitted_apices_m": [],
+            "flight_frames": 12,
+            "minimum_drop_m": 0.001,
+            "resolution_m": 0.017025434027777776,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "initial descent",
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "rest on support",
+            "final_bottom_m": 0.1958593726158142,
+            "required_frames": 4,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tail_range_m": 0.48539066314697266,
+            "tolerance_m": 0.002
+          }
+        ],
+        "counterexamples": [],
+        "effect": "settle",
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "time coverage",
+            "reason": "Less than one second or four frames",
+            "status": "inconclusive",
+            "subject": "bounce"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "descending rebound heights",
+            "fitted_apices_m": [],
+            "flight_frames": 12,
+            "minimum_drop_m": 0.001,
+            "resolution_m": 0.017025434027777776,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "rest on support",
+            "final_bottom_m": 0.1958593726158142,
+            "required_frames": 4,
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tail_range_m": 0.48539066314697266,
+            "tolerance_m": 0.002
+          }
+        ],
+        "limitations": [
+          "Sampled hero bounds cannot establish mesh contact, subframe motion or exact orientation.",
+          "Camera composition, color, materials and support meshes are outside this audit.",
+          "One second is the minimum for a pass. Missing end states fail from two seconds onward.",
+          "Spin is unobservable. Rapid final rebounds may be unresolved. Pad height is inferred."
+        ],
+        "mode": "bounce",
+        "status": "inconclusive"
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.0,
+        "max_change": 0.007748956063907045,
+        "max_drift": 0.01904849259662713,
+        "max_mean_luma": 0.4963764127178649,
+        "max_p95": 0.7647058823529411,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.4955758016748366,
+        "median_change": 0.004117432724118453,
+        "min_contrast": 0.1951701019914382,
+        "min_mean_luma": 0.49324404275599126,
+        "min_p95": 0.7647058823529411,
+        "moving": true,
+        "p95": 0.7647058823529411,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 12
+      }
+    }
+  ],
+  "report_sha256": "8fd9346e4294aa01c197492ba68e2194b234d62ef4eded706e574071a40d8926",
+  "run": {
+    "cpu_s": 11.640000000000015,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "bare_ground": true,
+          "eye": "low",
+          "palette": {
+            "bounce": "cobalt"
+          },
+          "surface": "pale_wood"
+        },
+        "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+        "camera": "locked",
+        "count": 1,
+        "effects": {
+          "settle": true
+        },
+        "family": "kinetic",
+        "hue": "blue",
+        "light": "sunset",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "bounce"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "art.eye": "low"
+          },
+          "render_timing": [
+            "four seconds",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "Hold a low side view for four seconds of CGI at 24 fps"
+        },
+        {
+          "controls": {
+            "light": "sunset"
+          },
+          "status": "partial",
+          "text": "In late afternoon sunlight"
+        },
+        {
+          "controls": {
+            "art.bare_ground": true,
+            "art.palette.bounce": "cobalt",
+            "art.surface": "pale_wood",
+            "count": 1,
+            "subjects": [
+              "bounce"
+            ]
+          },
+          "status": "partial",
+          "text": "drop one cobalt blue rubber ball onto a pale wooden floor"
+        },
+        {
+          "controls": {
+            "subjects": [
+              "bounce"
+            ]
+          },
+          "status": "partial",
+          "text": "Have it bounce straight up a little less each time"
+        },
+        {
+          "controls": {
+            "effects.settle": true
+          },
+          "status": "partial",
+          "text": "come to rest before the shot ends"
+        }
+      ],
+      "unresolved": [
+        "Check render settings and details \u2014 Hold a low side view for four seconds of CGI at 24 fps",
+        "Review \u2014 In late afternoon sunlight",
+        "Review \u2014 drop one cobalt blue rubber ball onto a pale wooden floor",
+        "Review \u2014 Have it bounce straight up a little less each time",
+        "Review \u2014 come to rest before the shot ends"
+      ]
+    },
+    "elapsed_s": 11.948221624828875,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "bare_ground": true,
+        "eye": "low",
+        "palette": {
+          "bounce": "cobalt"
+        },
+        "surface": "pale_wood"
+      },
+      "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+      "camera": "locked",
+      "count": 1,
+      "effects": {
+        "settle": true
+      },
+      "family": "kinetic",
+      "hue": "blue",
+      "light": "sunset",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "bounce"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 11.620000000000019,
+        "defects": [],
+        "evidence": "d61584843f172f2bd4b576c72a63560012206f4326aef91005fd8802a7abba05",
+        "expansion_s": 0.0,
+        "margin": 0.16939734765175862,
+        "p95": 0.7647058823529411,
+        "project": "32492fcded02f6fa36845b7361e043ab80fa1554861a1af502092a62794da826",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+          },
+          "build_s": 0.12068762513808906,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 6,
+          "plan_sha256": "e162d56978d10496d24df079f776a332f669f6365ae785d2bea5b8d271440f8f",
+          "render_s": 10.210724458796903,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 11.932779707945883
+      }
+    ]
+  }
+}

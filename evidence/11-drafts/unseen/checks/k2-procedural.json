@@ -1,0 +1,382 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "locked",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "kinetic",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.19007103145122528,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.28585305344385736,
+          "min_margin": 0.12260109361694704,
+          "top_z": 2.242116689682007
+        },
+        "hero_count": 1,
+        "material_count": 5,
+        "mesh_count": 6,
+        "motion": {
+          "camera_moved": false,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.829400116908568,
+          "projection_change": 0.0
+        },
+        "object_count": 12,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "1ebe3033d3c3546d68498bab5b9e129a9242c9689ecaac0e1a5a85d2880fe226",
+        "frames/frame_0002.png": "217f67a8f8668f374c40d38d592098023a713e30ea598dbc942b18c796bfdede",
+        "frames/frame_0003.png": "8943d2917e8bf8324b38055ffee977fb084e786d09a8fceeed4f99a3fc4d433a",
+        "frames/frame_0004.png": "bbd68b439ffb77f9ac3403c9dc21a10bbacad045a3fd443549d35956206abe85",
+        "frames/frame_0005.png": "e80fe00893265620336d56e0990500aee4743d34dc73917e7e5b64d5ff1461c7",
+        "frames/frame_0006.png": "d4fec7205247bf824c8957c90139c258276ffcdd93074af500169dc60d893d57",
+        "frames/frame_0007.png": "9de84440ca38b8b424b11b19eeeac5a1d27f22fa71888c238ff9df3d01fa58f5",
+        "frames/frame_0008.png": "77372efe41cb155d4aaca082cf763cde10268c1279dabb18ff2f69f96e730876",
+        "frames/frame_0009.png": "06833604c83a35fe6b1cac1122725eabbfd81f2f63655ec076a8c442a3b1ba8a",
+        "frames/frame_0010.png": "aee836e9786dcfa6e401fc8ccd0f125664e8cfaf259421aebd7827b598837941",
+        "frames/frame_0011.png": "42349ed5d6601736242969a11aa810478252f9be3dca4d21567b0172fc842c6d",
+        "frames/frame_0012.png": "4e538e982328652d687caff6304ae913878a1919154804f0c5992e03832dd3dc",
+        "geometry.json": "db132163f3ad3a230b51f234e4303ebceed185f1d8ba7a6faab8bceea398f02a",
+        "pixels.json": "56f76e3454fe002c14964d8cbd7a2512a93736e444d13f113cef36555e50913f",
+        "plan.json": "1e9cb289c9f1ee25d59383c85d8718d2b7fb7adbf79e40a88005231fdd5603cf",
+        "preview.mp4": "da808c84a983fa0043b263d0bc8bf65f0839b3d459982fd225c32ce77fa2bab4",
+        "render.json": "99e1aa5c924fa4317bdcb02f966cb550527cb737dcbd9cdcc9c3b61fe9ad849f",
+        "settings.json": "e538d7cbf1cebca4bb2e93e06ea4dfb65cf2df9e5e1fb5a7453a72034173c456",
+        "shot.blend": "8e66e4ba8a677f18e1f079668846609b1cb57eab125e8989bd8ea3bf6438dfb0"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": {
+        "checks": [
+          {
+            "check": "constant spherical extents",
+            "error_m": 0.0005613416433334351,
+            "frame": 11,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002579574286937714
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 1.043081283569336e-07,
+            "frame": 6,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "vertical path",
+            "error_m": 1.1920928955078125e-07,
+            "frame": 5,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.809986352920532,
+            "samples": 9,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 6,
+            "min_acceleration_m_s2": -9.810052871704102,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          }
+        ],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "bounce",
+        "model": "Vertical free fall and passive impacts on inferred horizontal pads",
+        "status": "inconclusive"
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.0005815972222222222,
+        "max_change": 0.012610634531590413,
+        "max_drift": 0.022648937404179777,
+        "max_mean_luma": 0.44640902437363833,
+        "max_p95": 0.6588235294117647,
+        "max_spike": 0.009294246247881869,
+        "max_white_clip": 0.00030381944444444445,
+        "mean_luma": 0.444762558437727,
+        "median_change": 0.00862791747357379,
+        "min_contrast": 0.13143882892639075,
+        "min_mean_luma": 0.4415463984204793,
+        "min_p95": 0.6588235294117647,
+        "moving": true,
+        "p95": 0.6588235294117647,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04313958736786895,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 11
+      }
+    }
+  ],
+  "report_sha256": "8647353b2be4394e4c9c247add1d550b2c40f4d981553403be3d9eb18dfaf76e",
+  "run": {
+    "cpu_s": 9.849999999999994,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "eye": "side",
+          "palette": {
+            "bounce": "yellow"
+          },
+          "sky": "gray",
+          "sun": "right"
+        },
+        "brief": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame. I want to see the cloth dip under the ball, spring back and toss it up, then give it a second, smaller bounce. By the end the ball should be sitting in a shallow hollow in the cloth. Shoot from just above the front edge of the frame so we can see the dip in profile and keep the ball in view from release. Light it from the right to bring out the folds against a plain light gray background. Make this a single locked-off, photorealistic shot, four seconds at 24 fps, for a laptop render.",
+        "camera": "locked",
+        "count": 1,
+        "family": "kinetic",
+        "hue": "default",
+        "light": "daylight",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "bounce"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "art.palette.bounce": "yellow",
+            "count": 1,
+            "subjects": [
+              "bounce"
+            ]
+          },
+          "status": "partial",
+          "text": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame"
+        },
+        {
+          "controls": {
+            "count": 1
+          },
+          "status": "partial",
+          "text": "I want to see the cloth dip under the ball"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "spring back and toss it up"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "give it a second"
+        },
+        {
+          "controls": {
+            "subjects": [
+              "bounce"
+            ]
+          },
+          "status": "partial",
+          "text": "smaller bounce"
+        },
+        {
+          "controls": {
+            "count": 1
+          },
+          "status": "partial",
+          "text": "By the end the ball should be sitting in a shallow hollow in the cloth"
+        },
+        {
+          "controls": {
+            "art.eye": "side"
+          },
+          "status": "partial",
+          "text": "Shoot from just above the front edge of the frame so we can see the dip in profile"
+        },
+        {
+          "controls": {
+            "count": 1
+          },
+          "status": "partial",
+          "text": "keep the ball in view from release"
+        },
+        {
+          "controls": {
+            "art.sky": "gray",
+            "art.sun": "right"
+          },
+          "status": "partial",
+          "text": "Light it from the right to bring out the folds against a plain light gray background"
+        },
+        {
+          "controls": {
+            "camera": "locked"
+          },
+          "status": "partial",
+          "text": "Make this a single locked-off"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "photorealistic shot"
+        },
+        {
+          "controls": {},
+          "render_timing": [
+            "four seconds",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "four seconds at 24 fps"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "for a laptop render"
+        }
+      ],
+      "unresolved": [
+        "Review \u2014 Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame",
+        "Review \u2014 I want to see the cloth dip under the ball",
+        "Review \u2014 spring back and toss it up",
+        "Review \u2014 give it a second",
+        "Review \u2014 smaller bounce",
+        "Review \u2014 By the end the ball should be sitting in a shallow hollow in the cloth",
+        "Review \u2014 Shoot from just above the front edge of the frame so we can see the dip in profile",
+        "Review \u2014 keep the ball in view from release",
+        "Review \u2014 Light it from the right to bring out the folds against a plain light gray background",
+        "Review \u2014 Make this a single locked-off",
+        "Review \u2014 photorealistic shot",
+        "Check render settings and details \u2014 four seconds at 24 fps",
+        "Review \u2014 for a laptop render"
+      ]
+    },
+    "elapsed_s": 8.715695834020153,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "eye": "side",
+        "palette": {
+          "bounce": "yellow"
+        },
+        "sky": "gray",
+        "sun": "right"
+      },
+      "brief": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame. I want to see the cloth dip under the ball, spring back and toss it up, then give it a second, smaller bounce. By the end the ball should be sitting in a shallow hollow in the cloth. Shoot from just above the front edge of the frame so we can see the dip in profile and keep the ball in view from release. Light it from the right to bring out the folds against a plain light gray background. Make this a single locked-off, photorealistic shot, four seconds at 24 fps, for a laptop render.",
+      "camera": "locked",
+      "count": 1,
+      "family": "kinetic",
+      "hue": "default",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "bounce"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 9.83999999999999,
+        "defects": [],
+        "evidence": "21a4a6c4c9da9793b65b25f72640951e0ab4eae46a8a1a142b81cd636317534e",
+        "expansion_s": 0.0,
+        "margin": 0.12260109361694704,
+        "p95": 0.6588235294117647,
+        "project": "8e66e4ba8a677f18e1f079668846609b1cb57eab125e8989bd8ea3bf6438dfb0",
+        "render": {
+          "assets": {},
+          "build_s": 0.10446958290413022,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 12,
+          "plan_sha256": "1e9cb289c9f1ee25d59383c85d8718d2b7fb7adbf79e40a88005231fdd5603cf",
+          "render_s": 7.197678792057559,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 8.703878874890506
+      }
+    ]
+  }
+}
