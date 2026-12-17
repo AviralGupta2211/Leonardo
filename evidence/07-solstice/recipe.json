@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "programs": {
+    "stroke": {
+      "mode": "stroke",
+      "vector": "difference",
+      "translation": "input distance /",
+      "scale": "one t +"
+    },
+    "flux": {
+      "mode": "flux",
+      "vector": "difference",
+      "translation": "input sqrt input - input /",
+      "scale": "one t +"
+    }
+  }
+}
