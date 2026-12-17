@@ -86,9 +86,10 @@ def main():
             obj = bpy.context.object
 
         obj.name = component["name"]
-        obj.data.materials.append(
-            materials.get(component["material"], materials["titanium"])
-        )
+        if obj.type == "MESH":
+            obj.data.materials.append(
+                materials.get(component["material"], materials["titanium"])
+            )
         if component.get("bevel", 0) and obj.type == "MESH":
             modifier = obj.modifiers.new("Machined edge radii", "BEVEL")
             modifier.width = min(component["bevel"], 0.08)
