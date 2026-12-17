@@ -25,7 +25,9 @@ def verify(root: Path):
             raise ValueError(f"Digest mismatch for {name}")
 
 
-def complete(root: Path, prompt: str, options: list[str], *, metal=True, timeout=180):
+def complete(
+    root: Path, prompt: str, options: list[str], *, metal=True, timeout=180, examples=False
+):
     if not prompt.isascii() or len(prompt) > 4096 or "<" in prompt or ">" in prompt:
         raise ValueError("Expected a plain bounded controller prompt")
     if not options or any(not s.isalnum() or not s.isascii() for s in options):
@@ -33,6 +35,12 @@ def complete(root: Path, prompt: str, options: list[str], *, metal=True, timeout
     root = root.resolve()
     grammar = "root ::= " + " | ".join(json.dumps(s) for s in options)
     text = "<｜User｜>" + prompt + "<｜Assistant｜><think>\n\n</think>\n\n"
+    if examples:
+        text = (
+            "<｜User｜>Classify camera errors in pixels using the examples. "
+            "Emit 1 for a fault and 0 for normal motion.<｜Assistant｜><think>\n\n</think>\n\n"
+            + prompt
+        )
     with tempfile.TemporaryDirectory(prefix="leonardo-deep-") as tmp:
         Path(tmp, "input.txt").write_text(text, encoding="utf-8")
         args = [
@@ -101,7 +109,6 @@ def complete(root: Path, prompt: str, options: list[str], *, metal=True, timeout
         "peak_rss": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
         "log_sha256": hashlib.sha256(result.stderr.encode()).hexdigest(),
         "metal_reported": any(
-            "offloaded 29/29 layers to GPU" in line
-            for line in result.stderr.splitlines()
+            "offloaded 29/29 layers to GPU" in line for line in result.stderr.splitlines()
         ),
     }

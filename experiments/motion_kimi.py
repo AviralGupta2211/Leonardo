@@ -149,37 +149,59 @@ def experts(x, p):
     return mix.astype(x.dtype) + dense(x, p + "shared_experts.")
 
 
-def forward(x, cache):
+def block(x, lengths, i):
     n = x.shape[0]
-    offset = 0 if not cache else cache[0][0].shape[2]
+
+    def rotate(a, start):
+        return mx.fast.rope(a, 64, traditional=True, base=800000.0, scale=1.0, offset=start)
+
+    if lengths:
+        if sum(lengths) != n or min(lengths) <= 0:
+            raise ValueError("Invalid group shape")
+        # Each branch sees only its own history and the common image.
+        cuts = np.cumsum(lengths).tolist()
 
     def rope(a):
-        return mx.fast.rope(a, 64, traditional=True, base=800000.0, scale=1.0, offset=offset)
+        if not lengths:
+            return rotate(a, 0)
+        parts = mx.split(a, cuts[:-1], axis=2)
+        return mx.concatenate(
+            [rotate(p, 0 if j == 0 else lengths[0]) for j, p in enumerate(parts)], axis=2
+        )
+
+    def attend(q, k, v):
+        return mx.fast.scaled_dot_product_attention(q, k, v, scale=192**-0.5, mask=mask)
 
     mask = "causal" if n > 1 else None
-    for i in range(27):
-        layer = LM + f"layers.{i}."
-        p = layer + "self_attn."
-        a = rms(x, layer + "input_layernorm")
-        q = linear(a, p + "q_proj").reshape(n, 16, 192).transpose(1, 0, 2)[None]
-        q = mx.concatenate([q[..., :128], rope(q[..., 128:])], axis=-1)
-        compressed = linear(a, p + "kv_a_proj_with_mqa")
-        latent = rms(compressed[:, :512], p + "kv_a_layernorm", 1e-6)
-        kv = linear(latent, p + "kv_b_proj").reshape(n, 16, 256).transpose(1, 0, 2)[None]
-        pos = rope(compressed[None, None, :, 512:])
-        k = mx.concatenate([kv[..., :128], mx.broadcast_to(pos, (1, 16, n, 64))], -1)
-        v = kv[..., 128:]
-        if offset:
-            k = mx.concatenate([cache[i][0], k], 2)
-            v = mx.concatenate([cache[i][1], v], 2)
-            cache[i] = (k, v)
-        else:
-            cache.append((k, v))
-        out = mx.fast.scaled_dot_product_attention(q, k, v, scale=192**-0.5, mask=mask)
-        x = x + linear(out[0].transpose(1, 0, 2).reshape(n, -1), p + "o_proj")
-        z = rms(x, layer + "post_attention_layernorm")
-        x = x + (experts if i else dense)(z, layer + "mlp.")
-    return linear(rms(x[-1:], LM + "norm"), "language_model.lm_head")[0]
+    layer = LM + f"layers.{i}."
+    p = layer + "self_attn."
+    a = rms(x, layer + "input_layernorm")
+    q = linear(a, p + "q_proj").reshape(n, 16, 192).transpose(1, 0, 2)[None]
+    q = mx.concatenate([q[..., :128], rope(q[..., 128:])], axis=-1)
+    compressed = linear(a, p + "kv_a_proj_with_mqa")
+    latent = rms(compressed[:, :512], p + "kv_a_layernorm", 1e-6)
+    kv = linear(latent, p + "kv_b_proj").reshape(n, 16, 256).transpose(1, 0, 2)[None]
+    pos = rope(compressed[None, None, :, 512:])
+    k = mx.concatenate([kv[..., :128], mx.broadcast_to(pos, (1, 16, n, 64))], -1)
+    v = kv[..., 128:]
+    if lengths:
+        qs, ks, vs = (mx.split(t, cuts[:-1], axis=2) for t in (q, k, v))
+        outs = [attend(qs[0], ks[0], vs[0])]
+        for j in range(1, len(lengths)):
+            outs.append(
+                attend(
+                    qs[j],
+                    mx.concatenate([ks[0], ks[j]], axis=2),
+                    mx.concatenate([vs[0], vs[j]], axis=2),
+                )
+            )
+        out = mx.concatenate(outs, axis=2)
+    else:
+        out = attend(q, k, v)
+    x = x + linear(out[0].transpose(1, 0, 2).reshape(n, -1), p + "o_proj")
+    z = rms(x, layer + "post_attention_layernorm")
+    x = x + (experts if i else dense)(z, layer + "mlp.")
+    return x
 
 
 def tokenizer():
@@ -215,47 +237,78 @@ def finite_argmax(candidates):
     return mx.argmax(candidates).item()
 
 
-def constrained(logits, choices, tokenizer, cache):
-    # Walk the token trie greedily. Allow im_end only for a complete option.
-    live = [(tokenizer.encode_ordinary(label) + [163586], label) for label in choices]
-    while len(live) > 1:
-        allowed = sorted({seq[0] for seq, _ in live})
-        token = allowed[finite_argmax(logits[mx.array(allowed)])]
-        live = [(seq[1:], label) for seq, label in live if seq[0] == token]
-        if len(live) > 1:
-            logits = forward(embed([token]), cache)
-    return live[0][1]
-
-
-def request(row, tokenizer):
-    t = time.perf_counter()
-    pre, post = prompt_tokens(tokenizer, row["prompt"], row["options"])
-    if len(pre) + len(post) > 2048:
-        raise ValueError("Prompt including chat and option tokens exceeds 2048 tokens")
-    visual = vision(row["image"])
+def grouped(rows, tokenizer):
+    """One image, independent single-token decisions, shared vision and projections."""
+    if not 1 <= len(rows) <= 5 or len({r["image"] for r in rows}) != 1:
+        raise ValueError("Expected up to five questions for one image")
+    prefixes = []
+    suffixes = []
+    options = []
+    for row in rows:
+        pre, post = prompt_tokens(tokenizer, row["prompt"], row["options"])
+        prefixes.append(pre)
+        suffixes.append(post)
+        ids = [tokenizer.encode_ordinary(name) for name in row["options"]]
+        if not all(len(seq) == 1 for seq in ids):
+            raise ValueError("Grouped inference requires single-token labels")
+        options.append([seq[0] for seq in ids])
+    if any(p != prefixes[0] for p in prefixes):
+        raise ValueError("Unmatched prefix")
+    visual = vision(rows[0]["image"])
     mx.eval(visual)
-    v = time.perf_counter()
-    x = mx.concatenate([embed(pre), visual, embed(post)], axis=0)
-    cache = []
-    for j in range(0, x.shape[0], 256):
-        logits = forward(x[j : j + 256], cache)
-        mx.eval(logits)
-    a = time.perf_counter()
-    answer = constrained(logits, row["options"], tokenizer, cache)
+    prefix = mx.concatenate([embed(prefixes[0]), visual], axis=0)
+    inputs = mx.concatenate([prefix, *[embed(ids) for ids in suffixes]], axis=0)
+    if len(inputs) > 800:
+        raise ValueError("Batch too large")
+    lengths = [len(prefix), *[len(ids) for ids in suffixes]]
+    mx.eval(inputs)
+    return inputs, lengths, options
+
+
+def release(*prefixes):
+    for key in list(W):
+        if key.startswith(prefixes):
+            del W[key]
+
+
+def panel(groups, tokenizer):
+    """Stream one layer across every group before releasing its parameters."""
+    activations, shapes, choices = [], [], []
+    for rows in groups:
+        x, lengths, ids = grouped(rows, tokenizer)
+        activations.append(x)
+        shapes.append(lengths)
+        choices.extend(ids)
+    vision.cache_clear()
+    release("vision_tower.", "multi_modal_projector.", LM + "embed_tokens.")
     print(
         json.dumps(
             {
-                "image_tokens": len(visual),
-                "prompt_tokens": len(x),
-                "vision_s": round(v - t, 3),
-                "prefill_s": round(a - v, 3),
-                "row_s": round(time.perf_counter() - t, 3),
+                "input_s": time.perf_counter() - START,
+                "groups": len(groups),
+                "tokens": sum(map(len, activations)),
             }
         ),
         file=sys.stderr,
         flush=True,
     )
-    return {"id": row["id"], "response": answer}
+    for i in range(27):
+        for j, lengths in enumerate(shapes):
+            activations[j] = block(activations[j], lengths if len(lengths) > 2 else None, i)
+            mx.eval(activations[j])
+        release(LM + f"layers.{i}.")
+    selected = [
+        xs[mx.array([int(t) - 1 for t in np.cumsum(lengths)[1:]])]
+        for xs, lengths in zip(activations, shapes, strict=True)
+    ]
+    logits = linear(rms(mx.concatenate(selected, axis=0), LM + "norm"), "language_model.lm_head")
+    mx.eval(logits)
+    output = []
+    rows = [row for group in groups for row in group]
+    for row, ids, values in zip(rows, choices, logits, strict=True):
+        pos = finite_argmax(values[mx.array(ids)])
+        output.append({"id": row["id"], "response": row["options"][pos]})
+    return output
 
 
 def load():
@@ -263,7 +316,6 @@ def load():
         W.update(mx.load("model/" + f))
     if len(W) != 1280:
         raise RuntimeError("Unexpected tensor count")
-    mx.eval(W)
     return tokenizer()
 
 
@@ -293,12 +345,17 @@ def main():
         file=sys.stderr,
         flush=True,
     )
-    output = [request(row, tokenizer_obj) for row in rows]
+    from itertools import groupby
+
+    groups = [list(g) for _, g in groupby(rows, key=lambda r: r["image"])]
+    if not 1 <= len(groups) <= 24:
+        raise ValueError("Expected 1 to 24 groups")
+    output = panel(groups, tokenizer_obj)
     mx.synchronize()
     print(
         json.dumps(
             {
-                "device_type": "gpu" if mx.default_device() == mx.gpu else "cpu",
+                "device_type": "gpu" if mx.default_device().type == mx.gpu else "cpu",
                 "worker_s": round(time.perf_counter() - START, 3),
                 "mlx_peak_GiB": round(mx.get_peak_memory() / GIB, 3),
                 "rss_peak_GiB": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / GIB, 3),

@@ -78,6 +78,41 @@ def prompt(role, observation, *, representation="raw"):
     )
 
 
+def key_prompt(role, observation, index, *, compare=False, examples=False):
+    """One independent decision for each interior frame, never preselected."""
+    if role not in ROLES or type(index) is not int or not 2 <= index <= 6:
+        raise ValueError("Unknown key")
+    data = track(observation["camera" if role == "deepseek" else "aligned"])
+    u, v = data[index - 1]
+    a, b = residuals(data)[index - 1]
+    if examples:
+        if role == "kimi":
+            return (
+                "A stable camera may drift a few pixels, but a jump of tens of pixels is a defect. "
+                f"Is a displacement of {math.hypot(a, b):g} pixels a defect?"
+            )
+        return (
+            "Offset (1,0): 0\nOffset (0,-40): 1\nOffset (0,0): 0\n"
+            f"Offset (30,0): 1\nOffset (0,2): 0\nOffset ({a:g},{b:g}): "
+        )
+    if compare:
+        return (
+            f"The camera in frame {index} is supposed to be at ({u - a:g}, {v - b:g}). "
+            f"It is now at ({u:g}, {v:g}). Is it displaced? Answer Yes or No."
+        )
+    if role == "deepseek":
+        return (
+            "Should this camera key be replaced? Keep a key if distance from the intended pan "
+            "is tiny. Replace if it is large. "
+            f"Distance: {math.hypot(a, b):g} pixels."
+        )
+    return (
+        f"Inspect frame {index}. Background registration in the images measured a "
+        f"distance of {math.hypot(a, b):g} pixels from a steady pan. "
+        "Flag large displacements. Ignore tiny ones and subject motion. Is this a camera fault?"
+    )
+
+
 def decode(text):
     if type(text) is not str or text.strip() not in LABELS:
         raise ValueError("The entire response must be one action label")

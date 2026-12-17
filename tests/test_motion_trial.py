@@ -276,3 +276,39 @@ def test_start_marker_prevents_retry(monkeypatch, tmp_path):
         trial.predict(tmp_path, "deepseek", tmp_path, False)
     with pytest.raises(FileExistsError):
         trial.predict(tmp_path, "deepseek", tmp_path, False)
+
+
+@pytest.mark.parametrize("role", ["deepseek", "kimi"])
+@pytest.mark.parametrize("mode", ["keys", "pairs", "examples"])
+def test_independent_key_decisions(tmp_path, role, mode):
+    job = {"observations": {"a_b": example()}, "representation": mode}
+    (tmp_path / "sheets").mkdir()
+    (tmp_path / "sheets/a_b.png").write_bytes(b"test")
+    requests = trial.make_requests(tmp_path, job, role)
+    assert [req["id"] for req in requests] == ["a_b_" + str(i) for i in range(2, 7)]
+    positive, negative = (
+        ("Replace", "Keep") if role == "deepseek" and mode == "keys" else ("Yes", "No")
+    )
+    if mode == "examples" and role == "deepseek":
+        positive, negative = "1", "0"
+    rows = [
+        {"id": req["id"], "response": positive if i in (3, 4) else negative}
+        for i, req in enumerate(requests, 2)
+    ]
+    assert trial.validate_responses(requests, rows)["a_b"]["label"] == "34"
+    with pytest.raises(ValueError):
+        trial.validate_responses(requests[:-1], rows[:-1])
+    rows[-1]["response"] = positive
+    with pytest.raises(ValueError):
+        trial.validate_responses(requests, rows)
+    rows[-1]["response"] = "bad"
+    with pytest.raises(ValueError):
+        trial.validate_responses(requests, rows)
+
+
+def test_geometric_controls_are_independent():
+    x = example()
+    x["aligned"] = [[0, 0]] * 7
+    results = policy.arms(x, "0", "0")
+    assert results["geometric"] == x["baseline"]
+    assert results["camera_geometric"]["frames"] == [3, 4]

@@ -21,7 +21,7 @@ from pathlib import Path
 
 from . import motion_deepseek as deep
 from .motion_observe import observe
-from .motion_policy import LABELS, ROLES, arms, decode, prompt, safe_id
+from .motion_policy import LABELS, ROLES, arms, decode, key_prompt, prompt, safe_id
 
 VERSION = 1
 TIME_LIMIT = 1200
@@ -139,6 +139,19 @@ def check_job(dest):
 def make_requests(dest, job, role):
     requests = []
     for name, item in sorted(job["observations"].items()):
+        mode = job["representation"]
+        if mode in ("keys", "pairs", "examples"):
+            for i in range(2, 7):
+                pair = mode == "pairs"
+                query = key_prompt(role, item, i, compare=pair, examples=mode == "examples")
+                choices = ["Yes", "No"] if pair or role == "kimi" else ["Keep", "Replace"]
+                if mode == "examples" and role == "deepseek":
+                    choices = ["0", "1"]
+                req = {"id": f"{safe_id(name)}_{i}", "prompt": query, "options": choices}
+                if role == "kimi":
+                    req["image"] = str((dest / "sheets" / (name + ".png")).resolve())
+                requests.append(req)
+            continue
         question = prompt(role, item, representation=job["representation"])
         request = {"id": safe_id(name), "prompt": question, "options": list(LABELS)}
         if role == "kimi":
@@ -215,12 +228,28 @@ def validate_responses(requests, responses):
     if type(responses) is not list or len(requests) != len(responses):
         raise ValueError("Missing or extra answers")
     checked = {}
+    votes = {}
     for req, answer in zip(requests, responses, strict=True):
         if req["id"] != answer["id"] or req["id"] in checked:
             raise ValueError("Misaligned or repeated answer")
         code = answer["response"].strip()
+        if code not in req["options"]:
+            raise ValueError("Decision outside request choices")
+        if tuple(req["options"]) != LABELS:
+            base, number = req["id"].rsplit("_", 1)
+            row = votes.setdefault(base, {})
+            if number in row or number not in ("2", "3", "4", "5", "6"):
+                raise ValueError("Invalid frame or repeated decision")
+            row[number] = (code in ("Yes", "Replace", "1"), signature(req))
+            continue
         decode(code)
         checked[req["id"]] = {"label": code, "request_sha256": signature(req)}
+    for key, group in votes.items():
+        if key in checked or len(group) != 5:
+            raise ValueError("Incomplete frame decisions")
+        label = "".join(n for n in sorted(group) if group[n][0]) or "0"
+        decode(label)
+        checked[key] = {"label": label, "request_sha256": digest(group)}
     return checked
 
 
@@ -257,6 +286,7 @@ def predict(dest, role, root, metal, sealed=None):
                 request["prompt"],
                 request["options"],
                 metal=metal,
+                examples=job["representation"] == "examples",
                 timeout=min(180, remaining(deadline)),
             )
             outputs.append({"id": request["id"], **answer})
@@ -624,7 +654,11 @@ def main():
     start = cli.add_parser("prepare")
     start.add_argument("panel", type=Path)
     start.add_argument("dest", type=Path)
-    start.add_argument("--representation", choices=("raw", "residual", "distance"), default="raw")
+    start.add_argument(
+        "--representation",
+        choices=("raw", "residual", "distance", "keys", "pairs", "examples"),
+        default="raw",
+    )
     start.add_argument("--purpose", choices=("development", "qualification"), default="development")
     predict = cli.add_parser("predict")
     predict.add_argument("dest", type=Path)
@@ -637,7 +671,11 @@ def main():
     predict.add_argument("--seal")
     freeze = cli.add_parser("seal")
     freeze.add_argument("folder", type=Path)
-    freeze.add_argument("--representation", choices=("raw", "residual", "distance"), required=True)
+    freeze.add_argument(
+        "--representation",
+        choices=("raw", "residual", "distance", "keys", "pairs", "examples"),
+        required=True,
+    )
     freeze.add_argument("--cpu", action="store_true")
     check = cli.add_parser("qualify")
     check.add_argument("folder", type=Path)
