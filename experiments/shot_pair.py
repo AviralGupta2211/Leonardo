@@ -1,5 +1,6 @@
 """Compare two intact run directories from the same controlled generator."""
 
+import math
 import time
 from pathlib import Path
 
@@ -11,6 +12,17 @@ from .studio_evidence import verify_movie
 
 def audit(folder, indicator, enabled, witness, detector, moving):
     row = read(folder / "summary.json")
+    for key in ("total_s", "cpu_s"):
+        t = row[key]
+        if (
+            type(t) not in (float, int)
+            or not math.isfinite(t)
+            or t < 0
+            or (key == "total_s" and t == 0)
+        ):
+            raise ValueError("Invalid recorded time")
+    if row["total_s"] < row["render"].get("render_s", 0) + row["render"].get("build_s", 0):
+        raise ValueError("Incomplete recorded time")
     manifest = folder / "checksums.json"
     if sha(manifest) != row["manifest"]:
         raise ValueError("Mismatched manifest")

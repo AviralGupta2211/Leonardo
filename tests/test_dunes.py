@@ -107,17 +107,32 @@ def test_smooth_patches_interrupt_but_do_not_replace_the_ripples():
     assert rippled > 0.75 * total
 
 
-def test_low_sun_casts_separate_narrow_shadows():
+def _shadows(y, z):
     # Scan towards -X, carrying the horizon of the terrain along a grazing
     # ray. A normal map on a smooth slope cannot pass this check.
     horizon = float("-inf")
     shadow = []
     for i in range(1500, -1501, -1):
         x = i / 1000
-        elevation = dunes.height(x, -1 - 0.15 * x) - 0.40 * x
+        elevation = dunes.height(x, -1 + y * x) - z * x
         shadow.append(elevation < horizon - 0.0001)
         horizon = max(horizon, elevation)
     widths_mm = [len(list(run)) for dark, run in groupby(shadow) if dark]
+    return widths_mm, shadow
+
+
+def test_render_sun_profile():
+    from leonardo.studio.dune_film import SUN
+
+    x, y, z = SUN
+    widths, shadow = _shadows(y / x, z / x)
+    assert len(widths) == 8
+    assert 0.044 < sum(shadow) / len(shadow) < 0.046
+
+
+def test_low_sun_casts_separate_narrow_shadows():
+    # Additional lower-angle stress test, separate from the render.
+    widths_mm, shadow = _shadows(-0.15, 0.40)
     assert 19 <= len(widths_mm) <= 30
     assert 0.12 < sum(shadow) / len(shadow) < 0.36
     assert max(widths_mm) < 75
