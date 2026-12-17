@@ -1,3 +1,4 @@
+import subprocess
 import sys
 
 import pytest
@@ -75,3 +76,23 @@ def test_replay_seals_and_rejects_tampering(tmp_path, monkeypatch):
     (folder / "frames/frame_0001.png").write_bytes(b"corrupt")
     with pytest.raises(ValueError, match="Changed take"):
         block_audit.replay(a, b, tmp_path / "no.json")
+
+
+def test_ffprobe_failure_does_not_abort_pair(tmp_path, monkeypatch):
+    def arm(folder, *args, **kwargs):
+        run(folder, PASS)
+        return {"status": "technical_pass", "wall_s": 5.2, "selected": "take-00"}
+
+    def fail(*args):
+        raise subprocess.CalledProcessError(1, "ffprobe")
+
+    monkeypatch.setattr(scan_study, "measure", arm)
+    monkeypatch.setattr("experiments.studio_evidence.verify_movie", fail)
+    result = scan_study.pair(tmp_path / "pair")
+    assert len(result["runs"]) == 2
+    for row in result["runs"].values():
+        assert (
+            row["wall_s"] == 5.2
+            and row["status"] == "error"
+            and row["evidence_error"] == "CalledProcessError"
+        )
