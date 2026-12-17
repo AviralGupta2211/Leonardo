@@ -89,18 +89,20 @@ def inspect(exe, project, folder, label):
     return read(output)
 
 
-def stage(exe, source, path, original, cfg, source_id):
+def stage(exe, source, path, original, cfg, source_id, *, curve=None, cache=None):
     start, process = time.perf_counter(), cpu()
     path.mkdir()
     name = path.name
-    edit = [0.0] * cfg.frames if name == "capture" else ramp(cfg.frames)
+    edit = (
+        [0.0] * cfg.frames if name == "capture" else (ramp(cfg.frames) if curve is None else curve)
+    )
     job = path.parent / (name + "-job.json")
     write(
         job,
         {
             "mode": name,
             "root": str(path),
-            "cache": str(path.parent / "capture"),
+            "cache": str(path.parent / "capture" if cache is None else cache),
             "device": cfg.device,
             "exposures": edit,
         },

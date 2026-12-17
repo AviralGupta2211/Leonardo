@@ -1,0 +1,57 @@
+{
+  "status": "inconclusive",
+  "records": [
+    {
+      "mapping_sha256": "956f9e4ee29e758e8db430e7c8ffbfc8f07a8d7c26110c020c5b12e507f508b7",
+      "judge": "jade1",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The rim widens by about 8% from frames 1 to 96. The spoon tip moves steadily down and right, with very little movement at either end. No visible camera jump.",
+        "realism": "At 39\u201358 the light catches the left wall of the mug and its foot. The rim glints against the darker liquid. The softer streaks inside the spoon bowl give it a convincing brushed finish.",
+        "brief_fidelity": "All three subjects stay in view. A soft band of shade travels up the striped linen while the shot brightens smoothly. The lower-right tabletop gains about 1.1 stops in estimated display luminance from 1 to 96.",
+        "artifacts": "The linen looks a little stiff where the thin stripe narrows over the front fold. The stripe and the gold rim stay continuous through the light change, with no obvious tearing or ghosting."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The spoon tip advances from about x=1094 at frame 1 to 1114 at 48 and 1135 at 96. The mug grows gradually against the softer background vase. The objects stay planted.",
+        "realism": "The mottled teal glaze retains detail under the curved handle highlights. At 58\u201377 the spoon casts a narrow shadow below its raised shaft that closes up at the tip. The cloth folds are slightly regular.",
+        "brief_fidelity": "The ceramic, satin metal with fine brush lines and striped linen remain distinct. The mug face dims briefly at 65\u201371 as shade passes, while overall brightness keeps rising. A linen patch gains about 0.96 stops in estimated display luminance from 1 to 96.",
+        "artifacts": "At 86\u201396 the bright spoon handle loses a little surface detail, but its outline and the bowl highlight remain readable. No obvious double edges or breakup in the handle opening."
+      },
+      "quality": "comparable",
+      "reason": "Both have the same gentle push, moving shadows and believable material response. Corresponding frames differ by about 0.53 levels RMS per 8-bit channel, with no visible advantage. I inspected all 96 losslessly decoded frames per reel in ordered strips, native-size crops and selected full PNGs without continuous playback. The patch estimates assume sRGB. Moving daylight and tone mapping prevent independent verification of exactly one stop of camera exposure."
+    },
+    {
+      "mapping_sha256": "956f9e4ee29e758e8db430e7c8ffbfc8f07a8d7c26110c020c5b12e507f508b7",
+      "judge": "jade2",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The push eases in and out. From frames 1 to 96 the mug rim widens from about 305 to 329 pixels and the spoon tip travels down and right. The cup stays planted.",
+        "realism": "The narrow glints around the rim and handle follow the curved glaze. Around frames 37\u201348 the left side catches warm light and the shadow extends right across the wood. The spoon bowl has faint directional brushing.",
+        "brief_fidelity": "The glazed mug, satin metal spoon and striped linen stay clearly in view. A soft band of shade crosses the cloth while the whole shot brightens smoothly. Moving daylight prevents an exact one-stop measurement from the images.",
+        "artifacts": "The linen edge looks slightly stiff and the shadow under the spoon bowl is very dark even at frame 96. I saw no distracting jumps, broken outlines or slipping textures in the strips."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The spoon tip moves from roughly x=1095 to x=1135 as the mug grows in frame. The approach is subtle at the ends and more apparent through frames 25\u201372. The handle and liquid line hold their shape.",
+        "realism": "The soft reflection in the brushed bowl contrasts convincingly with the sharp highlights on the glazed handle. In frames 49\u201372 the shadow moves up the linen and the inner handle brightens. The foot stays in contact with the table.",
+        "brief_fidelity": "All three materials read clearly. The daylight moves across the tabletop and the exposure appears to rise smoothly through frame 96, with the strongest lift around frames 37\u201343. The lighting change makes the precise stop count uncertain.",
+        "artifacts": "The cloth looks a little rigid at the striped corner and the bowl casts a dense black crescent. The fine rim and stripes remain continuous, with no obvious flicker or warping in the frame sequence."
+      },
+      "quality": "comparable",
+      "reason": "Both pass visually. The camera move, passing shadows and material detail are effectively indistinguishable. Sampled mean brightness rose every frame in both, and corresponding RGB samples differed by about 0.28 on a 0\u2013255 scale on average. I inspected all 96 losslessly decoded frames per reel in ordered strips, native-size crops and selected full PNGs. I could not assess real-time playback."
+    }
+  ],
+  "issues": [
+    "Ballot 1 - Unconfirmed watched_both_in_full",
+    "Ballot 2 - Unconfirmed watched_both_in_full",
+    "Need exactly two qualifying independent judges"
+  ],
+  "mapping_sha256": "956f9e4ee29e758e8db430e7c8ffbfc8f07a8d7c26110c020c5b12e507f508b7"
+}
