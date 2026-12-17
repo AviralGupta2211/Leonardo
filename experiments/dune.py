@@ -84,6 +84,30 @@ def run(folder, cfg, blender=None, *, reuse_clear=False):
     return row
 
 
+def compare_runs(reference, candidate, out):
+    from .shot_pair import measure
+
+    def validate(folder, enabled, row, settings):
+        audit_trace(folder, enabled)
+        air = read(folder / "air.json")
+        if (
+            row["status"] == "technical_pass"
+            and air["measurements"].get("centroid_direction") != "left"
+        ):
+            raise ValueError("Leftward movement unconfirmed")
+
+    return measure(
+        reference,
+        candidate,
+        out,
+        indicator="reuse_clear",
+        witness="air",
+        detector=sand_check.inspect,
+        moving=False,
+        validate=validate,
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
