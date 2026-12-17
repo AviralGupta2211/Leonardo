@@ -1,0 +1,474 @@
+{
+  "g40p": {
+    "brief": "g",
+    "preparation_s": 6.669204292120412,
+    "blind_review_s": 31,
+    "combined_upper_s": 38,
+    "assessments": {
+      "g-procedural-aperture": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "The curved blue body remains fully visible, but the wheel is black and silver. Faceted geometry and the raised-looking seam reduce realism. Stable gray setting, lighting, focus and contact shadow. Left edge approximately x=163,149,118,87,73, consistent with a smooth 90-pixel horizontal shift and no visible parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible blue curved shell, but the wheel is black with a silver stripe. Visible silhouette faceting and raised center seam weaken realism. Stable gray setting, soft contact shadow, angle and focus. Smooth leftward shift, estimated left edge x=163,149,118,87,73 px, with no visible vertical movement or parallax."
+        }
+      ],
+      "g-procedural-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "The black-and-silver wheel fails the matching-blue requirement. Visible angular shell contours and an unnatural button seam detract from the finish. Consistent framing, lighting, focus and grounded shadow. Left edge approximately x=163,149,118,87,73, moving smoothly left without visible vertical drift or parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible blue curved shell, but the wheel is black with a silver stripe. Angular shell contours and protruding center seam diminish realism. Consistent studio lighting, focus and grounded shadow. Smooth leftward shift, estimated left edge x=163,149,118,87,73 px, without visible vertical drift or parallax."
+        }
+      ],
+      "g-procedural-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Fully framed blue body, but the wheel is black with a silver stripe. Faceted shell contours and the raised-looking button seam weaken realism. Stable studio lighting, focus and contact shadow. Left edge approximately x=163,149,118,87,73 across the five checkpoints, with smooth easing and no visible vertical drift or parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible blue curved shell, but the wheel is black with a silver stripe. Faceted contours and raised center seam undermine realism. Stable gray studio, contact shadow, focus and lighting. Smooth leftward shift, estimated left edge x=163,149,118,87,73 px, with fixed height and no visible parallax."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "g-procedural-aperture",
+          "g-procedural-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-procedural-aperture",
+          "g-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-procedural-bilinear",
+          "g-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "g40h": {
+    "brief": "g",
+    "preparation_s": 6.549582999898121,
+    "blind_review_s": 31,
+    "combined_upper_s": 38,
+    "assessments": {
+      "g-hybrid-aperture": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "Fully visible curved blue body, but wheel is black and silver. Conspicuously faceted shell and raised center seam undermine realism. Stable gray studio, lighting, focus and contact shadow. Smooth leftward motion, estimated center x=365,352,321,289,275 at sampled frames, constant y≈180, no visible parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible matte blue curved body with a mismatched black-and-silver wheel. Visible shell faceting and raised-looking center seam compromise realism. Stable studio, focus and grounded shadow. Seam tip x≈518,505,474,443,428 at y≈266. Smooth 90 px leftward shift without visible parallax."
+        }
+      ],
+      "g-hybrid-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "Fully visible curved blue body, but wheel is black and silver. Pronounced shell faceting and raised center seam remain visible. Stable studio conditions and contact shadow. Smooth leftward motion, estimated center x=365,352,321,289,275, constant y≈180, no visible parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible curved blue body, but black-and-silver wheel fails the color requirement. Angular shell contour and protruding center seam look artificial. Lighting, contact shadow and viewpoint remain stable. Seam tip x≈518,505,474,443,428 at y≈266. Smooth 90 px leftward shift without visible parallax."
+        }
+      ],
+      "g-hybrid-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "Fully visible curved blue body, but wheel is black and silver. Visible polygonal contours and protruding center seam compromise the finished appearance. Stable studio conditions and contact shadow. Smooth leftward motion, estimated center x=365,352,321,289,275, constant y≈180, no visible parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible matte blue curved body, but wheel is black with a silver stripe. Faceted shell and raised-looking center seam weaken realism. Stable gray studio, contact shadow and focus. Seam tip x≈518,505,474,443,428 at y≈266 across the five samples. Smooth 90 px leftward shift without visible parallax."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "g-hybrid-aperture",
+          "g-hybrid-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-hybrid-aperture",
+          "g-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-hybrid-bilinear",
+          "g-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "h40p": {
+    "brief": "h",
+    "preparation_s": 6.233364790910855,
+    "blind_review_s": 34,
+    "combined_upper_s": 41,
+    "assessments": {
+      "h-procedural-aperture": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Complete upright mustard vase with believable glaze, rounded body and narrow neck. Consistent frontal view, soft highlight, cream surroundings and grounded shadow. Rim y≈28,36,56,76,86, x≈320 throughout. Smooth 58px descent without visible drift or parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully framed rounded vase with slender neck, glossy mustard finish and convincing contact shadow. Slight contour angularity and softness, consistent throughout. Cream studio and reflections remain fixed relative to the vase. Rim y≈27→85, base y≈275→333, x≈320. Smooth eased descent without visible parallax."
+        }
+      ],
+      "h-procedural-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully framed glossy mustard vase with rounded belly, slender neck and convincing contact shadow. Lighting, reflections, focus and cream setting remain stable. Rim y≈28,36,56,76,86, x≈320 throughout. Smooth 58px descent with no visible horizontal motion or parallax. Minor contour angularity."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully visible glossy mustard vase with rounded belly and slender neck. Slightly angular contours, but convincing glaze and floor contact. Stable cream setting, highlights, shadow and focus. Rim y≈27→85, base y≈275→333, x≈320 throughout. Smooth eased 58 px descent without visible drift or parallax."
+        }
+      ],
+      "h-procedural-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully visible glossy mustard vase with rounded belly and slender neck. Stable cream studio, broad reflections and convincing floor contact. Rim y≈28,36,56,76,86 at sampled frames, x≈320 throughout. Smooth 58px descent without visible parallax. Slight contour faceting is minor."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Complete upright mustard vase with believable glossy reflections and grounded base. Mild contour angularity. Frontal view, cream surroundings, lighting and focus remain stable. Rim y≈27→85 and base y≈275→333 at x≈320. Smooth 58 px descent without visible drift or parallax."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "h-procedural-aperture",
+          "h-procedural-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "h-procedural-aperture",
+          "h-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "h-procedural-bilinear",
+          "h-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "h40h": {
+    "brief": "h",
+    "preparation_s": 5.7797866249457,
+    "blind_review_s": 27,
+    "combined_upper_s": 33,
+    "assessments": {
+      "h-hybrid-aperture": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully visible glossy mustard vase with rounded belly and slender neck. Stable cream setting, broad reflections and grounded shadow. Estimated rim y=28,36,56,76,86 at the five checkpoints, x≈320 throughout. Smooth 58 px descent without visible parallax. Slight contour faceting is minor."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully visible glossy mustard vase with rounded belly and slender neck. Stable cream studio, broad reflections, focus and grounded shadow. Rim y≈27→85, base y≈275→333, center x≈320. Smooth 58 px descent without visible drift or parallax. Slight silhouette faceting is minor."
+        }
+      ],
+      "h-hybrid-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully framed rounded vase with narrow neck, credible glossy mustard glaze and attached base shadow. Consistent cream studio, reflections, viewpoint and focus. Estimated rim y=28,36,56,76,86, x≈320 throughout. Smooth 58 px descent without visible parallax or material artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Fully visible rounded mustard vase with slender neck, clear glossy reflections and convincing base contact. Lighting, cream surroundings, angle and focus remain stable. Rim y≈27→85, base y≈275→333, center x≈320. Smooth 58 px descent without visible drift or parallax."
+        }
+      ],
+      "h-hybrid-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Convincing glossy mustard ceramic, complete silhouette and secure floor contact. Lighting, cream background, focus and frontal angle remain stable. Estimated rim y=28,36,56,76,86, x≈320 throughout. Smooth 58 px descent with no visible lateral drift or parallax."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Convincing glossy mustard ceramic form, fully framed throughout. Consistent frontal view, cream setting, highlights and floor contact. Rim y≈27→85, base y≈275→333, center x≈320. Smooth 58 px descent with no visible lateral movement, parallax or material artifacts."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "h-hybrid-aperture",
+          "h-hybrid-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "h-hybrid-aperture",
+          "h-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "h-hybrid-bilinear",
+          "h-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}

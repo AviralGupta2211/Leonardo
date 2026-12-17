@@ -1,0 +1,180 @@
+{
+  "coverage": [
+    "f"
+  ],
+  "general": {
+    "accepted_attempts": [
+      "f-hybrid-off",
+      "f-hybrid-on",
+      "f-procedural-off",
+      "f-procedural-on"
+    ],
+    "aliases": 12,
+    "attempts": 12,
+    "controller_s": 1061.9567167919595,
+    "machine_s": {
+      "hybrid": 536.6754836658947,
+      "procedural": 525.1829021247104
+    },
+    "replay_upper_s": 2,
+    "review_upper_s": 193,
+    "shared_s": 0.09833100135438144,
+    "successes": {
+      "off": [
+        "f"
+      ],
+      "on": [
+        "f"
+      ]
+    },
+    "verified_frames": 1152
+  },
+  "groups": [
+    "interaction"
+  ],
+  "kernel_transfer": [
+    "h"
+  ],
+  "matched": {
+    "10": [],
+    "100": [],
+    "2": [
+      "h"
+    ]
+  },
+  "optics": {
+    "accepted_attempts": [
+      "h-hybrid-aperture",
+      "h-hybrid-bilinear",
+      "h-hybrid-direct",
+      "h-procedural-aperture",
+      "h-procedural-bilinear",
+      "h-procedural-direct"
+    ],
+    "aliases": 0,
+    "attempts": 12,
+    "controller_s": 971.7383143750485,
+    "machine_s": {
+      "hybrid": 545.1209475833457,
+      "procedural": 426.5506278730463
+    },
+    "replay_upper_s": 1,
+    "review_upper_s": 150,
+    "shared_s": 0.06673891865648329,
+    "successes": {
+      "aperture": [
+        "h"
+      ],
+      "bilinear": [
+        "h"
+      ],
+      "direct": [
+        "h"
+      ]
+    },
+    "verified_frames": 1152
+  },
+  "pairs": {
+    "g-hybrid": {
+      "both_accepted": false,
+      "charged_candidate_s": 72.65883983578533,
+      "charged_reference_s": 276.0589025421068,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": false,
+      "machine_s": {
+        "g-hybrid-aperture": 23.592100917128846,
+        "g-hybrid-bilinear": 22.809647375019267,
+        "g-hybrid-direct": 238.0589025421068
+      },
+      "matched_ratio": null,
+      "pixel_match": true,
+      "review_upper_s": 38,
+      "search_payback_uses": null,
+      "transfer": false,
+      "verification_upper_s": 10
+    },
+    "g-procedural": {
+      "both_accepted": false,
+      "charged_candidate_s": 65.16504437662661,
+      "charged_reference_s": 216.45932366605848,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": false,
+      "machine_s": {
+        "g-procedural-aperture": 19.098305457970127,
+        "g-procedural-bilinear": 20.78059950005263,
+        "g-procedural-direct": 178.45932366605848
+      },
+      "matched_ratio": null,
+      "pixel_match": true,
+      "review_upper_s": 38,
+      "search_payback_uses": null,
+      "transfer": false,
+      "verification_upper_s": 7
+    },
+    "h-hybrid": {
+      "both_accepted": true,
+      "charged_candidate_s": 60.35477500176057,
+      "charged_reference_s": 252.63628549990244,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": true,
+      "machine_s": {
+        "h-hybrid-aperture": 20.28803608310409,
+        "h-hybrid-bilinear": 20.735975166084245,
+        "h-hybrid-direct": 219.63628549990244
+      },
+      "matched_ratio": null,
+      "pixel_match": false,
+      "review_upper_s": 33,
+      "search_payback_uses": null,
+      "transfer": true,
+      "verification_upper_s": 6
+    },
+    "h-procedural": {
+      "both_accepted": true,
+      "charged_candidate_s": 70.12241937662475,
+      "charged_reference_s": 210.23374008294195,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": true,
+      "machine_s": {
+        "h-procedural-aperture": 21.055680457968265,
+        "h-procedural-bilinear": 17.92297870805487,
+        "h-procedural-direct": 169.23374008294195
+      },
+      "matched_ratio": 2.998095929260296,
+      "pixel_match": true,
+      "review_upper_s": 41,
+      "search_payback_uses": 1,
+      "transfer": true,
+      "verification_upper_s": 7
+    }
+  },
+  "previous": {
+    "accepted_attempts": [
+      "f-hybrid-on",
+      "f-procedural-on"
+    ],
+    "aliases": 0,
+    "attempts": 12,
+    "controller_s": 1025.2714484161697,
+    "machine_s": {
+      "hybrid": 512.0326143740676,
+      "procedural": 513.2103711678647
+    },
+    "replay_upper_s": 2,
+    "review_upper_s": 354,
+    "shared_s": 0.028462874237447977,
+    "successes": {
+      "on": [
+        "f"
+      ]
+    },
+    "verified_frames": 1152
+  },
+  "transfer": [
+    "h"
+  ]
+}
