@@ -2,10 +2,13 @@
 
 from itertools import pairwise, product
 from math import cos, hypot, pi, sin, sqrt, tau
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
 from leonardo.studio import kinetic as k
+from leonardo.studio.language import interpret, validate
 
 
 @pytest.mark.parametrize("drop", k._DROPS)
@@ -119,13 +122,17 @@ def test_dominoes_only_tip_after_contact():
     assert k._dominoes(k._FINISH + 1) == pytest.approx(k._dominoes(k._FINISH))
 
 
-@pytest.mark.parametrize("count", [2, 45, 96, 240])
+@pytest.mark.parametrize("count", [2, 41, 42, 45, 96, 240])
 def test_cascade_interpolation_and_endpoints(count):
     poses = list(k._cascade((count - 1) / 24))
     assert poses[0][0] == 1 and poses[-1][0] == count
     assert poses[0][1][0] < poses[-1][1][0]
-    if count >= 45:
-        assert poses[-1][1][-1] == pytest.approx(pi / 2)
+    frames = dict(poses)
+    for frame in range(2, count + 1):
+        assert frames[frame] != pytest.approx(frames[frame - 1])
+    if count >= 42:
+        assert frames[count - 1][-1] < pi / 2
+        assert frames[count][-1] == pytest.approx(pi / 2)
     for (f, a), (g, b) in pairwise(poses):
         assert 0 < g - f <= 1
         assert all(x <= y + 1e-10 for x, y in zip(a, b))
@@ -190,11 +197,22 @@ def test_composition_survives_camera_travel(mode):
 
 
 def test_explicit_ball_count():
-    from leonardo.studio.language import interpret
-
     assert k.ball_count("a bouncing red ball", "bounce") == 1
     assert k.ball_count("two blue bouncing balls", "bounce") == 2
     assert k.ball_count("bouncing spheres", "bounce") == 3
     assert k.ball_count("rolling marble", "roll") == 1
     with pytest.raises(ValueError):
         interpret("three rolling balls")
+
+
+@pytest.mark.parametrize(
+    ("brief", "builder"), [("one bouncing ball", "_bounce"), ("one rolling marble", "_rolling")]
+)
+def test_builder_uses_edited_count(monkeypatch, brief, builder):
+    plan = validate(dict(interpret(brief), count=2))
+    build_balls = Mock()
+    monkeypatch.setattr(k, "_ground", Mock())
+    monkeypatch.setattr(k, "_Finishes", Mock())
+    monkeypatch.setattr(k, builder, build_balls)
+    k.build(SimpleNamespace(frame_end=96), plan)
+    assert build_balls.call_args.args[-1] == 2

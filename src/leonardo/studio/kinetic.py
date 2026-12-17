@@ -4,7 +4,6 @@ The motion models are independent of Blender. Bake them to ordinary transform
 keys so the saved shot needs neither a physics cache nor Python on playback.
 """
 
-import re
 from bisect import bisect_right
 from itertools import pairwise
 from math import acos, asin, atan2, cos, hypot, pi, sin, sqrt, tau
@@ -367,22 +366,12 @@ def _plinth(m, x, length, depth, top):
 
 
 def ball_count(brief, mode):
-    """Select a supported arrangement from an explicit number or plural noun."""
-    limit = 3 if mode == "bounce" else 2
-    words = brief.casefold()
-    match = re.search(
-        r"\b(one|two|three|four|five|\d+)\s+(?:[a-z]+\s+){0,3}(?:balls?|spheres?|marbles?)\b",
-        words,
-    )
-    if match:
-        word = match[1]
-        n = int(word) if word.isdigit() else ["", "one", "two", "three", "four", "five"].index(word)
-        if not 1 <= n <= limit:
-            raise ValueError(f"Expected 1 to {limit} balls for {mode}")
-        return n
-    if re.search(r"\b(ball|sphere|marble)\b", words):
-        return 1
-    return limit
+    """Compatibility helper for callers with a brief rather than a plan."""
+    if __package__:
+        from .language import ball_count
+    else:
+        from language import ball_count
+    return ball_count(brief, mode)
 
 
 def _bounce(m, rng, duration, count):
@@ -553,16 +542,15 @@ def _domino_x(i):
 
 
 def _cascade(duration):
-    # Begin during the first tilt. For long takes use uniform slow motion,
-    # reserving a short hold at the end. Short takes show a real-time excerpt.
+    # Begin during the first tilt. Stretch the fall to the last frame of long
+    # takes. Short takes show a real-time excerpt.
     start = 0.78 * _STEP
-    rate = min(1.0, (_FINISH - start) / (0.95 * duration))
+    rate = min(1.0, (_FINISH - start) / duration)
     events = [(i * _STEP - start) / rate for i in range(1, _COUNT)]
     # Key the contact change as the faces become parallel. Otherwise the
     # linear chord between frames briefly opens a gap between the last tiles.
     parallel = (_COUNT - 1) * _STEP + _TIMES[_ANGLES.index(_PARALLEL)]
     events.append((parallel - start) / rate)
-    events.append((_FINISH - start) / rate)
     for frame, t in _samples(duration, events):
         yield frame, _dominoes(start + rate * t)
 
@@ -596,6 +584,6 @@ def build(scene, plan):
     _ground()
     args = [_Finishes(plan["hue"]), Random(plan["seed"]), (scene.frame_end - 1) / _FPS]
     if mode in {"bounce", "roll"}:
-        args.append(ball_count(plan["brief"], mode))
+        args.append(plan["count"])
     builders[mode](*args)
     return _VIEWS[mode]

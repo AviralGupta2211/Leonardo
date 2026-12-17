@@ -59,12 +59,19 @@ _SUBJECTS = {
     },
 }
 _LIMITS = {"tabletop": 3, "landscape": 4, "kinetic": 1}
+_BALL_LIMITS = {"bounce": 3, "roll": 2}
 _DEFAULT_CAMERA = {"tabletop": "push", "landscape": "pan", "kinetic": "locked"}
 _SUBJECT = _lexicon({key: expr for family in _SUBJECTS.values() for key, expr in family.items()})
 
 _DOLLY = (
     r"(?:doll(?:y|ies|ying)|zoom(?:s|ing)?|(?:track|drift|creep)(?:s|ing)?|"
     r"(?:mov|glid|slid)(?:e[sd]?|ing))"
+)
+_LATERAL = rf"(?:{_DOLLY}|sweep(?:s|ing)?)"
+_PAN_PATH = r"(?:from )?(?:left to right|right to left)"
+_DIRECTED_PAN = re.compile(
+    rf"\b(?:(?:pan(?:s|ning)?|{_LATERAL}) (?:{_PAN_PATH}|(?:to (?:the )?)?(?:left|right))|"
+    rf"(?:left|right) pan|camera {_PAN_PATH})\b"
 )
 _CAMERA = _lexicon(
     {
@@ -85,8 +92,7 @@ _CAMERA = _lexicon(
             r"rotating camera|camera rotates"
         ),
         "pan": (
-            r"pan(?:s|ning)?|camera (?:left to right|right to left)|"
-            rf"(?:{_DOLLY}|sweep(?:s|ing)?) (?:across|over|past|left|right|sideways|laterally)|"
+            rf"pan(?:s|ning)?|{_LATERAL} (?:across|over|past|sideways|laterally)|"
             r"(?:lateral|sideways) (?:dolly|slide|track|move|tracking shot)|tracking shot"
         ),
         "push": (
@@ -154,6 +160,8 @@ _NUMBER = r"[+-]?(?:[0-9]*\.)?[0-9]+"
 _MULTIPLIER = re.compile(
     rf"(?<![\w.])(?:speed\s*[:=]?\s*({_NUMBER})\s*[x×]?|({_NUMBER})\s*[x×])(?!\w)"
 )
+_COUNTS = {"single": 1, "one": 1, "two": 2, "pair": 2, "three": 3, "trio": 3, "four": 4, "five": 5}
+_QUANTITY = re.compile(rf"(?<![\w.])(?:{_NUMBER}|{'|'.join(_COUNTS)})\b")
 
 
 def _words(source: str) -> frozenset[str]:
@@ -244,9 +252,60 @@ def _lighting(text: str) -> tuple[str, bool, str]:
     lights, _ = _extract(_LIGHT, text)
     text = _FIXED_LIGHT.sub(" ", text)
     text, moving = _MOVING_LIGHT.subn(" ", text)
+    # Keep "track in daylight" from leaving a spurious "track in" camera cue.
+    text = re.sub(rf"\b(tracks?) in (?=(?:soft |bright |warm )?{_LIGHT.pattern})", r"\1 ", text)
     cues = [light for light in lights if light != "daylight"]
     light = _one(cues, "daylight", "light")
     return light, bool(moving), _LIGHT.sub(" ", text)
+
+
+def _quantity(text: str) -> int | None:
+    word = _one(_QUANTITY.findall(text), None, "quantity")
+    if word is None:
+        return None
+    if "." in word:
+        raise ValueError("Expected a whole number of objects.")
+    return _COUNTS[word] if word in _COUNTS else int(word)
+
+
+def _ball_count(text: str, mode: str) -> int:
+    # Look up to the noun, regardless of how many modifiers precede it.
+    noun = re.search(r"\b(?:ball|sphere|marble)s?\b", text)
+    count = _quantity(text[: noun.start()] if noun else text)
+    if count is not None:
+        return count
+    return 1 if noun and not noun[0].endswith("s") else _BALL_LIMITS[mode]
+
+
+def _check_ball_count(count: int | None, mode: str) -> None:
+    limit = _BALL_LIMITS[mode]
+    if type(count) is not int or not 1 <= count <= limit:
+        raise ValueError(f"Expected count to be an integer from 1 to {limit} for {mode}.")
+
+
+def ball_count(brief: str, mode: str) -> int:
+    """Support standalone count requests without treating speed as a quantity."""
+    count = _ball_count(_MULTIPLIER.sub(" ", _normalize(brief)), mode)
+    _check_ball_count(count, mode)
+    return count
+
+
+def _check_tabletop_counts(text: str) -> None:
+    # Bare aliases can describe the same vessel (e.g. "perfume flask").
+    seen = {}
+    end = 0
+    for match in _SUBJECT.finditer(text):
+        prefix = text[end : match.start()]
+        count = _quantity(prefix)
+        previous = seen.get(match.lastgroup)
+        if (
+            count not in (None, 1)
+            or previous == match[0]
+            or (previous and (count or re.search(r"\b(?:a|an|another)\b", prefix)))
+        ):
+            raise ValueError("Only one of each tabletop subject is supported.")
+        seen[match.lastgroup] = match[0]
+        end = match.end()
 
 
 def _subjects(text: str) -> tuple[str, list[str]]:
@@ -261,6 +320,8 @@ def _subjects(text: str) -> tuple[str, list[str]]:
             "Unsupported subject. Specify a tabletop object, landscape or kinetic action."
         )
     family = next(name for name, choices in _SUBJECTS.items() if subjects[0] in choices)
+    if family == "tabletop":
+        _check_tabletop_counts(text)
     details = _DETAILS[family]
     if family == "kinetic":
         details |= _ACTION_DETAILS[subjects[0]]
@@ -278,23 +339,29 @@ def interpret(brief: str, seed: int = 41) -> dict:
     light, moving, text = _lighting(text)
     hues, text = _extract(_HUE, text)
     speeds, text = _extract(_SPEED, text)
-    cameras, text = _extract(_CAMERA, " ".join(text.split()))
+    text = " ".join(text.split())
+    # Only attach a direction to the camera phrase itself, never a light or ball.
+    pan = _one(_DIRECTED_PAN.findall(text), "", "pan direction")
+    cameras, text = _extract(_CAMERA, _DIRECTED_PAN.sub("pan", text))
     family, subjects = _subjects(text)
 
-    return validate(
-        {
-            "version": 1,
-            "brief": brief,
-            "family": family,
-            "subjects": subjects,
-            "camera": _one(cameras, _DEFAULT_CAMERA[family], "camera move"),
-            "light": light,
-            "moving_light": moving,
-            "hue": hues[0] if hues else "default",
-            "speed": _one(rates or [_EXTENT[s] for s in speeds], 1.0, "camera speed"),
-            "seed": seed,
-        }
-    )
+    plan = {
+        "version": 1,
+        "brief": brief,
+        "family": family,
+        "subjects": subjects,
+        "camera": _one(cameras, _DEFAULT_CAMERA[family], "camera move"),
+        "light": light,
+        "moving_light": moving,
+        "hue": hues[0] if hues else "default",
+        "speed": _one(rates or [_EXTENT[s] for s in speeds], 1.0, "camera speed"),
+        "seed": seed,
+    }
+    if subjects[0] in _BALL_LIMITS:
+        plan["count"] = _ball_count(text, subjects[0])
+    if pan.endswith("left") or pan == "left pan":
+        plan["direction"] = -1
+    return validate(plan)
 
 
 _ENUMS = {
@@ -308,8 +375,12 @@ _FIELDS = {"version", "brief", "subjects", "moving_light", "speed", "seed", *_EN
 
 def validate(plan: dict) -> dict:
     """Check the closed v1 JSON format without coercing or overwriting edits."""
-    if type(plan) is not dict or plan.keys() != _FIELDS or any(type(k) is not str for k in plan):
-        raise ValueError(f"Expected exactly the shot fields {', '.join(sorted(_FIELDS))}.")
+    if (
+        type(plan) is not dict
+        or not _FIELDS <= plan.keys() <= _FIELDS | {"count", "direction"}
+        or any(type(k) is not str for k in plan)
+    ):
+        raise ValueError(f"Expected shot fields {', '.join(sorted(_FIELDS))}.")
     if type(plan["version"]) is not int or plan["version"] != 1:
         raise ValueError("Expected shot version 1.")
     text = _normalize(plan["brief"])
@@ -337,10 +408,12 @@ def validate(plan: dict) -> dict:
         raise ValueError("Camera speed must be a float between 0.2 and 2.0.")
     if type(plan["seed"]) is not int or not 0 <= plan["seed"] <= 1_000_000:
         raise ValueError("Seed must be an integer between 0 and 1000000.")
-    if family == "kinetic" and subjects[0] in {"bounce", "roll"}:
-        if __package__:
-            from .kinetic import ball_count
-        else:
-            from kinetic import ball_count
-        ball_count(plan["brief"], subjects[0])
+    if subjects[0] in _BALL_LIMITS:
+        _check_ball_count(plan.get("count"), subjects[0])
+    elif "count" in plan:
+        raise ValueError("Only bounce and roll shots take a count.")
+    if "direction" in plan and (
+        plan["camera"] != "pan" or type(plan["direction"]) is not int or plan["direction"] != -1
+    ):
+        raise ValueError("Only a left pan takes direction -1.")
     return plan

@@ -112,6 +112,96 @@ def test_speed_only_changes_camera_extent_and_accepts_bounds():
 
 
 @pytest.mark.parametrize(
+    ("brief", "count"),
+    [
+        ("orbit at 1.5x around two bright blue rubber bouncing balls", 2),
+        ("bouncing spheres", 3),
+        ("3 small red rubber balls bounce", 3),
+        ("a rolling marble", 1),
+        ("a pair of rolling marbles", 2),
+        ("rolling balls at speed 1", 2),
+    ],
+)
+def test_ball_count_is_part_of_the_plan(brief, count):
+    shot = interpret(brief)
+    assert type(shot["count"]) is int and shot["count"] == count
+    assert validate(json.loads(json.dumps(shot))) == shot
+
+
+def test_speed_before_subject_is_not_a_count():
+    shot = interpret("orbit at speed 2 around one bouncing ball")
+    assert (shot["camera"], shot["speed"], shot["count"]) == ("orbit", 2.0, 1)
+
+
+@pytest.mark.parametrize(("brief", "too_many"), [("one bouncing ball", 4), ("one rolling ball", 3)])
+def test_ball_count_is_required_and_editable(brief, too_many):
+    plan = interpret(brief)
+    plan.pop("count")
+    with pytest.raises(ValueError, match="count"):
+        validate(plan)
+    for value in (0, -1, True, 1.0, "2", None, too_many):
+        with pytest.raises(ValueError, match="count"):
+            validate(dict(plan, count=value))
+    edited = dict(plan, count=2, brief="four bright blue rubber bouncing balls")
+    assert validate(edited) is edited
+
+
+@pytest.mark.parametrize("brief", ["a mug", "lake", "dominoes", "pendulum"])
+def test_other_subjects_forbid_count(brief):
+    shot = interpret(brief)
+    assert "count" not in shot
+    with pytest.raises(ValueError, match="count"):
+        validate(dict(shot, count=1))
+
+
+def test_track_is_a_noun_on_the_race():
+    shot = interpret("A green ball rolling along a track in daylight")
+    assert (shot["camera"], shot["light"], shot["count"]) == ("locked", "daylight", 1)
+    assert interpret("a ball rolling on a wooden track in soft daylight")["camera"] == "locked"
+    assert interpret("track in on a rolling ball")["camera"] == "push"
+
+
+@pytest.mark.parametrize(
+    "brief",
+    [
+        "pan left across a lake",
+        "a left pan over the lake",
+        "camera right to left over a lake",
+        "slowly slide left past a mug",
+        "pan from right to left across two bouncing balls",
+    ],
+)
+def test_explicit_left_pan(brief):
+    shot = interpret(brief)
+    assert shot["camera"] == "pan"
+    assert shot["direction"] == -1
+
+
+@pytest.mark.parametrize(
+    "brief",
+    [
+        "pan right over a lake",
+        "pan left to right past a mug",
+        "forest",
+        "a ball rolls right to left",
+        "a lake, light moves from right to left",
+        "a mug on the left",
+    ],
+)
+def test_default_direction_is_implicit(brief):
+    assert "direction" not in interpret(brief)
+
+
+def test_validate_direction_only_allows_left_pan():
+    shot = interpret("pan over a lake")
+    for value in (1, True, 0, -2, -1.0, "-1", None):
+        with pytest.raises(ValueError, match="direction"):
+            validate(dict(shot, direction=value))
+    with pytest.raises(ValueError, match="direction"):
+        validate(dict(shot, camera="push", direction=-1))
+
+
+@pytest.mark.parametrize(
     "brief",
     [
         None,
@@ -132,6 +222,15 @@ def test_speed_only_changes_camera_extent_and_accepts_bounds():
         "a lake and a vase",
         "a bottle beside dominoes",
         "a pendulum and a rolling ball",
+        "four bright blue rubber bouncing balls",
+        "0 small rubber balls bounce",
+        "1.5 rolling balls",
+        "orbit at speed 2 around 3 shiny blue glass rolling spheres",
+        "two mugs",
+        "3 bright blue ceramic cups",
+        "a pair of vases",
+        "a mug and another cup",
+        "mug and mug",
         "dominoes and a ball",
         "mug, vase, bowl and kettle",
         "no mug",

@@ -4,14 +4,17 @@ Boxes are in bottom-left image coordinates, after near/far clipping but before
 image cropping. Visibility means a mesh face intersects the camera frustum with
 positive projected area. Occlusion and shading need the actual rendered images.
 
+Tabletop framing includes the evaluated surfaces of entire vessel assemblies.
 Each frame's samples count face vertices once per mesh. Clipped samples include
 both depth and image clipping. Motion is relative to the first visible pose,
 scaled by the initial world bounding box diagonal of each part for hero motion
 and of their union for camera translation.
 """
 
+import hashlib
 import json
 import math
+import re
 import sys
 from array import array
 from itertools import pairwise
@@ -20,6 +23,126 @@ from pathlib import Path
 
 # Ignore floating-point noise in dimensionless displacements.
 MOTION_EPSILON = 1e-5
+
+
+def _expected_heroes(plan):
+    """Mirror the builders' object identities independently of the saved tags."""
+    subjects = plan["subjects"]
+    if plan["family"] == "kinetic":
+        (action,) = subjects
+        if action in ("bounce", "roll"):
+            count = plan.get("count")
+            limit = 3 if action == "bounce" else 2
+            if type(count) is not int or not 1 <= count <= limit:
+                raise ValueError(f"Invalid {action} count")
+            if action == "bounce":
+                # A single ball occupies the middle pad, a pair the outer pads.
+                pads = {1: (2,), 2: (1, 3), 3: (1, 2, 3)}
+                return {f"Hero.Rebound {i}" for i in pads[count]}
+            return {f"Hero.Roller {i}" for i in range(1, count + 1)}
+        prefix, count = {"pendulum": ("Bob", 5), "domino": ("Domino", 9)}[action]
+        return {f"Hero.{prefix} {i}" for i in range(1, count + 1)}
+
+    parts = {
+        "tabletop": {
+            "mug": ("Mug",),
+            "bowl": ("Bowl",),
+            "vase": ("Vase",),
+            "teapot": ("Teapot", "Lid"),
+            "bottle": ("Bottle", "Atomizer", "Stopper"),
+        },
+        "landscape": {
+            "mountain": ("Mountain.Divide", "Mountain.Spurs"),
+            "forest": ("Forest.Spruce",),
+            "river": ("River",),
+            "lake": ("Lake",),
+        },
+    }[plan["family"]]
+    return {f"Hero.{part}" for subject in subjects for part in parts[subject]}
+
+
+def _identity(name):
+    # The forest builder selects a variable number of specimen trees.
+    if re.fullmatch(r"Hero\.Forest\.Spruce\.\d{3}", name):
+        return "Hero.Forest.Spruce"
+    return name
+
+
+def _in_assembly(obj):
+    parent = obj.parent
+    while parent is not None:
+        if parent.type == "EMPTY" and parent.name.startswith("Assembly."):
+            return True
+        parent = parent.parent
+    return False
+
+
+def _framing_objects(scene, plan, errors):
+    expected = _expected_heroes(plan)
+    found = set()
+    objects = []
+    for obj in scene.objects:
+        if obj.name.startswith("Hero."):
+            if obj.type != "MESH":
+                errors.append(f"Expected a hero mesh for {obj.name}")
+                continue
+            found.add(_identity(obj.name))
+        elif not (
+            plan["family"] == "tabletop" and obj.type in {"MESH", "CURVE"} and _in_assembly(obj)
+        ):
+            continue
+        objects.append(obj)
+    if found != expected:
+        errors.append(
+            f"Missing heroes {sorted(expected - found)}, unexpected {sorted(found - expected)}"
+        )
+    return objects
+
+
+def _uses_texture(owner, node_type, image):
+    """An orphaned packed image cannot satisfy a shader dependency."""
+    if not owner or not owner.use_nodes:
+        return False
+    stack = [n for n in owner.node_tree.nodes if getattr(n, "is_active_output", False)]
+    seen = set()
+    while stack:
+        node = stack.pop()
+        if node in seen or node.mute:
+            continue
+        seen.add(node)
+        if node.type == node_type and node.image == image:
+            return True
+        for socket in node.inputs:
+            stack.extend(link.from_node for link in socket.links if not link.is_muted)
+    return False
+
+
+def _check_assets(bpy, family, mode, errors):
+    scene = bpy.context.scene
+    if mode not in ("procedural", "hybrid") or scene.get("assets") != mode:
+        errors.append(f"Saved asset path does not match settings ({mode})")
+    expected = {}
+    if mode == "hybrid":
+        expected["sky.hdr"] = (scene.world, "TEX_ENVIRONMENT")
+        if family == "tabletop":
+            ground = scene.objects.get("Ground")
+            expected["wood.jpg"] = (ground.active_material if ground else None, "TEX_IMAGE")
+    for image in bpy.data.images:
+        if image.source == "VIEWER":
+            continue  # Blender's Render Result and Viewer Node
+        name = Path(image.filepath).name
+        if image.source != "FILE" or name not in expected:
+            errors.append(f"Unexpected texture {image.name}")
+            continue
+        owner, node_type = expected.pop(name)
+        packed = image.packed_file
+        resource = Path(__file__).with_name("resources") / name
+        if not packed or packed.data != resource.read_bytes():
+            errors.append(f"Missing or incorrect packed texture {name}")
+        if not _uses_texture(owner, node_type, image):
+            errors.append(f"Disconnected texture {name}")
+    for name in expected:
+        errors.append(f"Missing packed texture {name}")
 
 
 def _clip(polygon, axis, limit, keep_above):
@@ -66,8 +189,7 @@ def _union(boxes):
     return [(min if i < half else max)(axis) for i, axis in enumerate(zip(*boxes, strict=True))]
 
 
-def _world_vertices(obj):
-    mesh = obj.data
+def _world_vertices(obj, mesh):
     if not mesh.vertices or not mesh.polygons:
         raise ValueError(f"Empty hero mesh {obj.name}")
     # Loose vertices cannot contribute to either the silhouette or the motion.
@@ -191,6 +313,27 @@ def _render_objects(layer):
         yield from _render_objects(child)
 
 
+def _sun_direction(renderable, graph):
+    suns = []
+    for original in renderable:
+        if original.type != "LIGHT":
+            continue
+        obj = original.evaluated_get(graph)
+        if not obj.hide_render and not obj.is_holdout and obj.data.type == "SUN":
+            suns.append(obj)
+    if len(suns) != 1 or suns[0].name != "Daylight":
+        raise ValueError("Expected one renderable Daylight Sun")
+    sun = suns[0]
+    if not 0 < sun.data.energy < math.inf or not any(c > 0 for c in sun.data.color):
+        raise ValueError("Inactive Daylight Sun")
+    # A Sun emits along local -Z. Translation, roll and scale are not a sweep.
+    direction = [-sun.matrix_world[i][2] for i in range(3)]
+    length = math.hypot(*direction)
+    if not 0 < length < math.inf:
+        raise ValueError("Invalid Sun direction")
+    return [v / length for v in direction]
+
+
 def _displacement(reference, world, bounds):
     """Largest world-space excursion in units of the part's initial diagonal."""
     first, box = reference
@@ -202,12 +345,8 @@ def _displacement(reference, world, bounds):
     return distance / math.dist(box[:3], box[3:])
 
 
-def _frame(context, number, objects, references):
-    scene = context.scene
-    scene.frame_set(number)
-    graph = context.evaluated_depsgraph_get()
+def _frame(scene, number, graph, renderable, objects, references):
     transform, row = _camera(scene, graph)
-    renderable = set(_render_objects(context.view_layer.layer_collection))
     heroes = {}
     for original in objects:
         if original not in renderable:
@@ -215,9 +354,19 @@ def _frame(context, number, objects, references):
         obj = original.evaluated_get(graph)
         if obj.hide_render or obj.is_holdout or not obj.visible_camera:
             continue
-        world = _world_vertices(obj)
+        # Evaluated meshes already include modifiers. Tessellate beveled curves
+        # on the evaluated object and release the temporary mesh even on failure.
+        curve = obj.type == "CURVE"
+        mesh = obj.to_mesh() if curve else obj.data
+        try:
+            if mesh is None:
+                raise ValueError(f"Missing evaluated geometry for {obj.name}")
+            world = _world_vertices(obj, mesh)
+            hero = _project(mesh, world, transform, *row["clip_range"])
+        finally:
+            if curve:
+                obj.to_mesh_clear()
         bounds = _bounds(world.values(), 3)
-        hero = _project(obj.data, world, transform, *row["clip_range"])
         hero["world_bounds"] = bounds
         hero["relative_motion"] = 0.0
         if hero["visible"]:
@@ -283,15 +432,62 @@ def _motion(rows):
     }
 
 
-def inspect_scene(bpy, plan, count, width):
+def _check_render(context, settings, count, width):
+    scene = context.scene
+    render = scene.render
+    fps = render.fps / render.fps_base
+    if (scene.frame_start, scene.frame_end, scene.frame_step, fps) != (1, count, 1, 24):
+        yield f"Expected frames 1 through {count} at 24 fps with step 1"
+    if (render.resolution_x, render.resolution_y, render.resolution_percentage) != (
+        width,
+        width * 9 // 16,
+        100,
+    ):
+        yield f"Expected {width} x {width * 9 // 16} at 100%"
+    if render.use_border:
+        border = [
+            render.border_min_x,
+            render.border_min_y,
+            render.border_max_x,
+            render.border_max_y,
+        ]
+        if border != [0, 0, 1, 1]:
+            yield f"Render border {border} changes the output"
+    if not context.view_layer.use:
+        yield "Active view layer disabled for rendering"
+    if render.engine != "CYCLES":
+        yield "Expected Cycles render engine"
+    else:
+        cycles = scene.cycles
+        if cycles.device != {"CPU": "CPU", "METAL": "GPU"}[settings["device"]]:
+            yield "Cycles device does not match settings"
+        samples = settings["samples"]
+        if (
+            cycles.samples != samples
+            or context.view_layer.samples not in (0, samples)
+            or cycles.use_adaptive_sampling
+            or cycles.time_limit
+        ):
+            yield f"Expected {samples} fixed Cycles samples"
+    if not math.isclose(scene.view_settings.exposure, settings["ev"], abs_tol=1e-5):
+        yield "Exposure does not match settings"
+    if (render.image_settings.file_format, render.image_settings.color_mode) != ("PNG", "RGB"):
+        yield "Expected RGB PNG output"
+
+
+def inspect_scene(bpy, plan, count, width, *, settings, plan_sha256):
     if not 2 <= count <= 240 or width * 9 // 16 < 1:
         raise ValueError("Invalid frame count or width")
     scene = bpy.context.scene
     render = scene.render
-    # A tagged part may have an untagged animated parent, or untagged trim of
-    # its own. Only designated mesh surfaces contribute to the union.
-    objects = [obj for obj in scene.objects if obj.type == "MESH" and obj.name.startswith("Hero.")]
     rows, errors = [], []
+    if scene.get("plan_sha256") != plan_sha256:
+        errors.append("Saved plan SHA-256 does not match plan file")
+    if (settings["frames"], settings["width"]) != (count, width):
+        errors.append("Frame count or width disagrees with settings.json")
+    _check_assets(bpy, plan["family"], settings["assets"], errors)
+    objects = _framing_objects(scene, plan, errors)
+    required = {obj.name for obj in objects if obj.name.startswith("Hero.")}
     report = {
         "passed": False,
         "errors": errors,
@@ -314,38 +510,55 @@ def inspect_scene(bpy, plan, count, width):
             {s.material for o in scene.objects for s in o.material_slots if s.material}
         ),
     }
-    if (scene.frame_start, scene.frame_end, scene.frame_step, report["fps"]) != (1, count, 1, 24):
-        errors.append(f"Expected frames 1 through {count} at 24 fps with step 1")
-    if report["resolution"] != [width, width * 9 // 16] or render.resolution_percentage != 100:
-        errors.append(f"Expected {width} x {width * 9 // 16} at 100%")
-    if render.use_border and render.use_crop_to_border:
-        border = [
-            render.border_min_x,
-            render.border_min_y,
-            render.border_max_x,
-            render.border_max_y,
-        ]
-        if border != [0, 0, 1, 1]:
-            errors.append(f"Render border {border} changes the output size")
-
     references = {}
+    sun_reference = None
+    render_errors = set()
     for number in range(1, count + 1):
+        scene.frame_set(number)
+        graph = bpy.context.evaluated_depsgraph_get()
+        for error in _check_render(bpy.context, settings, count, width):
+            if error not in render_errors:
+                errors.append(f"Frame {number}: {error}")
+                render_errors.add(error)
+        renderable = set(_render_objects(bpy.context.view_layer.layer_collection))
         try:
-            row = _frame(bpy.context, number, objects, references)
+            direction = _sun_direction(renderable, graph)
+            if sun_reference is not None:
+                moved = math.dist(sun_reference, direction) > MOTION_EPSILON
+                if moved != plan["moving_light"]:
+                    errors.append(
+                        f"Frame {number}: Sun direction {'changed' if moved else 'did not change'}"
+                    )
+            if sun_reference is None or plan["moving_light"]:
+                sun_reference = direction
+            row = _frame(scene, number, graph, renderable, objects, references)
         except ValueError as exc:
             errors.append(f"Frame {number}: {exc}")
             rows.append({"frame": number, "bbox": None, "error": str(exc)})
             continue
         rows.append(row)
+        missing = required - row["heroes"].keys()
+        if missing:
+            errors.append(f"Frame {number}: non-renderable heroes {sorted(missing)}")
+        visible = {_identity(name) for name, hero in row["heroes"].items() if hero["visible"]}
+        outside = {_identity(name) for name in required} - visible
+        if outside:
+            errors.append(f"Frame {number}: heroes outside view {sorted(outside)}")
         if not row["visible_hero_count"]:
             errors.append(f"Frame {number}: no hero surface in view")
 
     valid = [r for r in rows if r.get("visible_hero_count")]
     if valid:
         motion = report["motion"] = _motion(valid)
+        changed = motion["projection_change"] > MOTION_EPSILON
+        if changed and plan["camera"] != "scan":
+            errors.append("Unexpected camera projection change")
         if plan["camera"] == "locked":
-            if motion["camera_moved"] or motion["projection_change"] > MOTION_EPSILON:
-                errors.append("Locked camera moved or changed projection")
+            if motion["camera_moved"]:
+                errors.append("Locked camera moved")
+        elif plan["camera"] == "scan":
+            if not changed:
+                errors.append("No camera projection change for scan")
         elif not motion["camera_moved"]:
             errors.append("No camera motion")
         if plan["family"] == "kinetic" and motion["hero_motion"] <= MOTION_EPSILON:
@@ -375,8 +588,17 @@ def main():
         try:
             import bpy
 
-            plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
-            report = inspect_scene(bpy, plan, int(count), int(width))
+            path = Path(plan_path)
+            raw = path.read_bytes()
+            settings = json.loads(path.with_name("settings.json").read_text(encoding="utf-8"))
+            report = inspect_scene(
+                bpy,
+                json.loads(raw),
+                int(count),
+                int(width),
+                settings=settings,
+                plan_sha256=hashlib.sha256(raw).hexdigest(),
+            )
             payload = json.dumps(report, allow_nan=False)
         except Exception as exc:
             json.dump(
