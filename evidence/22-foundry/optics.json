@@ -1,0 +1,24 @@
+[
+  {
+    "id": "g",
+    "group": "optics",
+    "sensor": "right",
+    "brief": "Create a realistic 4-second CGI product shot at 24 fps and 640x360. Show a glossy yellow ceramic mug with a curved handle against a plain light gray studio background. Keep the entire unmarked mug and its soft shadow in view. Hold the mug, viewpoint, focus and lighting fixed. The only movement is a smooth shift of the framing 90 pixels to the right over the full shot. The whole image slides left together with no vertical drift, zoom or parallax.",
+    "requirements": [
+      "The glossy yellow mug and its curved handle remain fully visible against the plain light gray background, with no markings or other objects.",
+      "The mug stays still and retains the same viewing angle, size, sharpness, highlights and soft shadow.",
+      "The image slides smoothly 90 pixels left over the full shot, with no vertical movement or parallax."
+    ]
+  },
+  {
+    "id": "h",
+    "group": "optics",
+    "sensor": "up",
+    "brief": "Create a realistic 4-second CGI product shot at 24 fps and 640x360. Show a low, round brushed aluminum tin with its lid closed against a plain dusty blue studio background. Keep the entire unmarked tin in view, with the lid seam clearly visible. Hold the tin, viewpoint, focus and lighting fixed. The only movement is a smooth shift of the framing 58 pixels upward over the full shot. The whole image slides down together with no sideways drift, zoom or parallax.",
+    "requirements": [
+      "The closed brushed aluminum tin remains fully visible against the plain dusty blue background, with a clear lid seam and no markings or other objects.",
+      "The tin stays still and retains the same viewing angle, size, sharpness and reflections.",
+      "The image slides smoothly 58 pixels down over the full shot, with no sideways movement or parallax."
+    ]
+  }
+]
