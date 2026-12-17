@@ -139,8 +139,11 @@ def _take(folder, item, plan):
         raise ValueError("Unexpected Studio manifest or timeline")
     preserve(folder, item)
     render = read(folder / "render.json")
+    geometry = read(folder / "geometry.json")
     if (
-        not _same(read(folder / "plan.json"), plan)
+        geometry.get("passed") is not True
+        or not _same(geometry.get("render_samples"), cfg.samples)
+        or not _same(read(folder / "plan.json"), plan)
         or not _same(render, item["render"])
         or item["project"] != manifest["shot.blend"]
         or render["plan_sha256"] != manifest["plan.json"]
