@@ -97,3 +97,19 @@ def test_inverted_and_overwritten_paths(pair, tmp_path):
     with pytest.raises(ValueError, match="fresh"):
         measure(a, b)
     assert read(tmp_path / "measurement.json") == read(a / "summary.json")
+
+
+@pytest.mark.parametrize(
+    "field,value", [("total_s", -1), ("total_s", 0), ("cpu_s", -1), ("cpu_s", True)]
+)
+def test_invalid_times(pair, field, value):
+    make, measure = pair
+    a, b = make("a", False), make("b", True)
+    path = b / "summary.json"
+    data = read(path)
+    data[field] = value
+    import json
+
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="recorded time"):
+        measure(a, b)

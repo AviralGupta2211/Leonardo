@@ -6,6 +6,8 @@ import sys
 import time
 from pathlib import Path
 
+SUN = (1, -0.12, 0.52)
+
 
 def sky(scene):
     scene.world.use_nodes = True
@@ -98,7 +100,7 @@ def build(bpy, root, settings):
     dunes.build(scene)
     layers = saltation.build(scene, dunes.ridge, dunes.height)
     sky(scene)
-    bpy.ops.object.light_add(type="SUN", location=(1, -0.12, 0.52))
+    bpy.ops.object.light_add(type="SUN", location=SUN)
     sun = bpy.context.object
     sun.name = "Last light"
     sun.rotation_euler = (-sun.location).to_track_quat("-Z", "Y").to_euler()
