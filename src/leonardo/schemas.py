@@ -68,6 +68,8 @@ class ScenePlan:
     lens_mm: float = 55.0
     exposure_ev: float = 0.0
     studio_sweep: bool = False
+    # Optional sensor offsets sampled at integer frames, in sensor widths.
+    shift_x: tuple[float, ...] = ()
 
     def validate(self) -> None:
         if not self.name.strip() or not self.brief.strip():
@@ -81,6 +83,12 @@ class ScenePlan:
         if not isinstance(self.studio_sweep, bool):
             raise TypeError("studio_sweep must be a boolean")
         self.render.validate()
+        if self.shift_x:
+            frames = max(2, round(self.render.duration_seconds * self.render.fps))
+            if len(self.shift_x) != frames or not all(
+                math.isfinite(x) and abs(x) <= 0.25 for x in self.shift_x
+            ):
+                raise ValueError("Provide one horizontal shift per frame, up to a quarter width")
         names = [c.name for c in self.components]
         if len(names) != len(set(names)):
             raise ValueError("Component names must be unique.")
@@ -117,6 +125,7 @@ class ScenePlan:
     def load(cls, path: str | Path) -> ScenePlan:
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
         raw["render"] = RenderSettings(**raw.get("render", {}))
+        raw["shift_x"] = tuple(raw.get("shift_x", ()))
         raw["components"] = tuple(
             ComponentSpec(
                 **{

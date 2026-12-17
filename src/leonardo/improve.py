@@ -11,6 +11,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 
 from .blender.runner import locate_blender, run_blender
+from .continuity import THRESHOLD, inspect_motion
 from .horizon import seam
 from .learning.repair_memory import RepairMemory
 from .photometry import measure_frames
@@ -86,7 +87,17 @@ def observe(path, manifest):
     for photo in photos:
         photo["seam"] = seam(path / "frames" / f"frame_{photo['frame']:04d}.png")
     write(path / "photometry.json", photos)
+    peaks = inspect_motion(path / "frames", rows)
+    write(path / "motion.json", peaks)
     stats = summarize(rows, photos)
+    if peaks:
+        peak = max(peaks, key=lambda p: abs(p["projected_shift"]))
+        stats = replace(
+            stats,
+            jump=peak["projected_shift"],
+            jump_frame=peak["frame"],
+            jump_confirmed=peak["confirmed"],
+        )
     return stats, data, time.perf_counter() - start
 
 
@@ -102,6 +113,7 @@ def take(plan, root, index, exe):
         Path(manifest["blend_file"]),
         path / "geometry.json",
         path / "photometry.json",
+        path / "motion.json",
         *sorted((path / "frames").glob("frame_*.png")),
     ]
     if manifest.get("video_file"):
@@ -200,6 +212,7 @@ def improve(
             "median_p95": LUMA,
             "max_white_fraction": MAX_WHITE,
             "seam_trigger": MAX_SEAM,
+            "abrupt_horizontal_motion": THRESHOLD,
             "edits": limit,
         },
         "takes": [base],

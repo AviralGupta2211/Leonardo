@@ -39,6 +39,10 @@ def verify(root):
         or abs(scene.view_settings.exposure - spec.get("exposure_ev", 0.0)) > 1e-4
     ):
         raise ValueError("Lens/exposure do not match plan")
+    for frame, value in enumerate(spec.get("shift_x", ()), 1):
+        scene.frame_set(frame)
+        if abs(scene.camera.data.shift_x - value) > 1e-5:
+            raise ValueError(f"Wrong sensor offset at frame {frame}")
     poses = {}
     for frame in sorted({1, max(1, end // 2), end}):
         scene.frame_set(frame)

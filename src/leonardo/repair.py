@@ -33,10 +33,14 @@ class Reading:
     white_frame: int
     seam: float = 0.0
     seam_frame: int = 1
+    jump: float = 0.0
+    jump_frame: int = 0
+    jump_confirmed: bool = False
 
     def errors(self) -> dict[str, float]:
         return {
             "contact": max(0.0, self.worst_gap - GAP, float(not self.supported)),
+            "continuity": abs(self.jump),
             "framing": max(0.0, EDGE - self.margin, MIN_HEIGHT - self.height),
             "horizon": self.seam if self.seam >= MAX_SEAM else 0.0,
             "exposure": max(0.0, LUMA[0] - self.p95, self.p95 - LUMA[1], self.white - MAX_WHITE),
@@ -86,6 +90,7 @@ class Action:
     parameter: float
     change: float
     source: str
+    frame: int = 0
 
     def apply(self, plan: ScenePlan) -> ScenePlan:
         if not math.isfinite(self.change):
@@ -94,6 +99,14 @@ class Action:
             return translate(plan, self.change)
         if self.skill == "framing" and abs(self.change) <= 35:
             return replace(plan, lens_mm=plan.lens_mm + self.change)
+        if (
+            self.skill == "continuity"
+            and 1 < self.frame < len(plan.shift_x)
+            and abs(self.change) <= 0.25
+        ):
+            track = list(plan.shift_x)
+            track[self.frame - 1] += self.change
+            return replace(plan, shift_x=tuple(track))
         if self.skill == "horizon" and self.change == 1:
             return replace(plan, studio_sweep=True)
         if self.skill == "exposure" and abs(self.change) <= 4:
@@ -113,6 +126,16 @@ def propose(
             return None
         gain = 1.0 if recalled is None else min(1.0, max(0.9, recalled))
         delta = -gain * read.gap
+    elif skill == "continuity":
+        if not read.jump_confirmed or not 1 < read.jump_frame < len(plan.shift_x):
+            return None
+        i = read.jump_frame - 1
+        predicted = (plan.shift_x[i - 1] + plan.shift_x[i + 1]) / 2
+        movement = predicted - plan.shift_x[i]
+        # The editable key must explain the independently observed displacement.
+        if abs(movement - read.jump) > 0.02 or abs(movement) > 0.25:
+            return None
+        return Action(skill, 1.0, movement, source, read.jump_frame)
     elif skill == "framing":
         # A centered perspective projection scales linearly with focal length.
         gain = TARGET_EDGE if recalled is None else min(0.12, max(0.08, recalled))
@@ -180,7 +203,7 @@ def calibration(before: Reading, after: Reading, action: Action) -> float:
         return (after.p95 - before.p95) / action.change
     if action.skill == "framing":
         return after.margin
-    if action.skill == "horizon":
+    if action.skill in {"horizon", "continuity"}:
         return 1.0
     return -action.change / before.gap if before.gap else 1.0
 

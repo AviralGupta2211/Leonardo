@@ -20,6 +20,17 @@ def challenge(case: str, width: int, frames: int, samples: int) -> ScenePlan:
     plan = BriefPlanner().plan(
         "First light", width=width, height=width * 9 // 16, duration=frames / 24, samples=samples
     )
+    if case == "jolt":
+        if frames < 6:
+            raise ValueError("Motion challenge needs at least six frames")
+        # The smooth base track should survive repair of one anomalous key.
+        import math
+
+        track = [0.02 * math.sin(math.tau * i / (frames - 1)) for i in range(frames)]
+        track[round((frames - 1) * 0.48)] += 0.125
+        return replace(
+            plan, shift_x=tuple(track), lens_mm=48.0, studio_sweep=True, exposure_ev=0.35
+        )
     if case == "original":
         return plan
     if case == "train":

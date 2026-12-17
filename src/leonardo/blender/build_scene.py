@@ -233,6 +233,13 @@ def main():
     camera.data.lens = spec.get("lens_mm", 55.0)
     scene.view_settings.exposure = spec.get("exposure_ev", 0.0)
     scene.camera = camera
+    if spec.get("shift_x"):
+        for frame, shift in enumerate(spec["shift_x"], 1):
+            camera.data.shift_x = shift
+            camera.data.keyframe_insert("shift_x", frame=frame)
+        for curve in camera.data.animation_data.action.fcurves:
+            for key in curve.keyframe_points:
+                key.interpolation = "LINEAR"
     if hero:
         for t, offset in [(0, (0, 0, 0)), (0.57, (-4.55, 0.36, -0.11)), (1, (-8.55, 0.24, 0.23))]:
             camera.location = Vector(spec["camera_location"]) + Vector(offset)

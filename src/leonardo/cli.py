@@ -158,7 +158,7 @@ def parser():
     source.add_argument("--plan")
     source.add_argument(
         "--case",
-        choices=["studio", "original", "reverse", "transfer", "uneven", "train"],
+        choices=["studio", "original", "reverse", "transfer", "uneven", "train", "jolt"],
         default="studio",
     )
     loop.add_argument("--out", required=True)
