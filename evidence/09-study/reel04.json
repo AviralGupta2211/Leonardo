@@ -1,0 +1,58 @@
+{
+  "status": "inconclusive",
+  "records": [
+    {
+      "mapping_sha256": "d474660550765bfd7d55ee885d7d5b6ae7a9a670a46eb716a4002152997edd4e",
+      "judge": "clem1",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The lid knob moves left about 180 pixels from frames 1 to 96. Steps grow from one pixel near the ends to mostly three near the middle. The spoon and distant vase track with it at fixed heights, consistent with a horizontal lens shift.",
+        "realism": "Broad white reflections follow the fluted shoulder and narrow along the spout. The soft light on the wood and the shadows under the mug foot and spoon give the objects convincing weight. The shadow beneath the pot looks a little too black.",
+        "brief_fidelity": "The lidded blue teapot and matching filled mug remain clearly separated in soft daylight. Even at frame 96 the whole spout is visible against the pale cloth.",
+        "artifacts": "At full size the thin gold rim looks slightly stepped, especially along the front left of the mug at frame 39. The glaze pattern and reflections stay fixed on the ceramics through frames 59\u201364. I saw no flicker or warping."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The mug handle travels about 180 pixels left from frames 1 to 96, faster through frames 39\u201358 than at either end. The teapot, cloth and background move together without visible vertical drift or a change in scale.",
+        "realism": "At frames 20 and 77 the bright curved rim, level dark liquid and soft shadow extending from the mug handle read well in diffuse daylight. The repeated, flat leaf shapes in the vase look somewhat artificial.",
+        "brief_fidelity": "The blue glaze, distinct lid, rising spout and open handles keep both subjects instantly recognizable. The horizontal shift brings the filled mug closer to center while retaining the whole teapot.",
+        "artifacts": "A small pale reflection on the lower front of the mug strengthens around frames 36\u201337 and brightens sharply at 61 compared with 60 and 63. The tiny glints on the lid knob also vary across 59\u201364. The outlines stay intact."
+      },
+      "quality": "A better",
+      "reason": "Both pass on framing, motion and believable daylight. A has a slight edge because its reflections stay steady as the scene shifts. B's brief changes on the mug draw attention in close comparison. I inspected all 96 losslessly decoded frames per reel in ordered strips and checked native-size details. I could not assess how noticeable the changes are at playback speed."
+    },
+    {
+      "mapping_sha256": "d474660550765bfd7d55ee885d7d5b6ae7a9a670a46eb716a4002152997edd4e",
+      "judge": "clem2",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The lid knob travels left from about x=480 to x=300 over frames 1\u201396. The shift advances one pixel per frame near the ends and mostly two or three through the middle, with no vertical bob.",
+        "realism": "Broad daylight reflections follow the fluting on the pot. Soft shadows under the mug foot and spoon anchor them to the wood. The sprig and cloth look a little stiff.",
+        "brief_fidelity": "The lidded blue teapot and matching filled mug remain clearly separated and wholly visible, including the spout at frame 96. The uniform horizontal shift preserves perspective.",
+        "artifacts": "After aligning the shift, the overlapping pixels match frame 1 throughout. The fine gold rims and glaze remain steady. The whole-pixel steps are slightly mechanical, but I found no tearing or ghosting."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The spoon, mug and background vase move left together by about 180 pixels from frames 1\u201396, faster around 40\u201355 and slowing near the end. The mug rim stays level.",
+        "realism": "The narrow reflection on the dark liquid, bright spoon bowl and softer sheen on the wood read as distinct materials under diffuse daylight. Both vessels sit convincingly on the table.",
+        "brief_fidelity": "The ribbed blue pot, curved spout and matching blue mug stay prominent throughout the horizontal reframing. Neither handle is cropped or obscured.",
+        "artifacts": "A small pale reflection on the front of the mug strengthens around frames 35\u201338 and flashes brighter at 61 than at 60 or 62. The rim and silhouette hold their shape. This is a minor local flicker."
+      },
+      "quality": "A better",
+      "reason": "Both pass on framing, lighting and plausible horizontal lens shift. A has a small edge because its glaze highlights stay steady while the spot on B's mug pulses under otherwise steady light. I reviewed all 96 frames per reel in order as losslessly decoded tiled strips and checked native-size details. I could not assess real-time playback."
+    }
+  ],
+  "issues": [
+    "Pair or mapping changed",
+    "Ballot 1 - Unconfirmed watched_both_in_full",
+    "Ballot 2 - Unconfirmed watched_both_in_full",
+    "Need exactly two qualifying independent judges"
+  ],
+  "mapping_sha256": "d474660550765bfd7d55ee885d7d5b6ae7a9a670a46eb716a4002152997edd4e"
+}
