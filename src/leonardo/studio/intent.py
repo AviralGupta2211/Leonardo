@@ -355,6 +355,14 @@ def _object_directions(text):
 def _check_cascade(text):
     # The first hinge is at the left end and all hinges rotate towards +X.
     # A pan's direction field cannot change that animation.
+    error = "Unsupported domino direction. The row only topples left to right."
+    # Check timing before consuming the location of the starting tile. Keep
+    # independent instructions about the last tile in their own clause.
+    for clause in re.split(r"[.!?;,]|\b(?:and|then|while|until)\b", text):
+        clause = re.sub(r"\bfirst to last\b", " ", clause)
+        start = re.search(r"\b(?:leftmost|(?:on|at|from) (?:the )?left|first)\b", clause)
+        if start and re.search(r"\b(?:last|final|end (?:on|at)|after (?:the )?\w+)\b", clause):
+            raise ValueError(error)
     text = re.sub(
         r"\b(?:(?:from )?(?:the )?left (?:side )?to (?:the )?right|"
         r"(?:from|on|at) (?:the )?left|(?:to|towards?) (?:the )?right|"
@@ -363,10 +371,18 @@ def _check_cascade(text):
         text,
     )
     if re.search(r"\b(?:left|right|rightmost|front|back|diagonally|vertical)\b", text):
-        raise ValueError("Unsupported domino direction. The row only topples left to right.")
+        raise ValueError(error)
 
 
 _VESSEL = rf"(?: (?:a|an|the))?{_MODIFIERS.pattern}{language._SUBJECT.pattern}"
+# Match a local list on either side of the order cue, including definite
+# references. Use the same aliases as the v1 grammar, without named groups.
+_VESSEL_NAMES = "|".join(language._SUBJECTS["tabletop"].values())
+_ITEM = rf"(?: (?:a|an|the))?{_MODIFIERS.pattern}(?:{_VESSEL_NAMES})\b"
+_LIST = rf"{_ITEM}(?:,?(?: and)?(?: then)?{_ITEM})+"
+_ORDER = re.compile(r"\b(?:from )?left to right\b")
+_PREFIX_LIST = re.compile(rf"[,:]?(?: place| put| set| show)?{_LIST}")
+_SUFFIX_LIST = re.compile(rf"{_LIST}(?:,?(?: both)? (?:arranged|placed|positioned))?,? $")
 # "Between their outlines" describes spacing, not a middle vessel.
 _SIDE = re.compile(
     r"\b(?:(left|right)(?:most|(?: hand)?(?: side)?( of)?)|middle|center|centre|"
@@ -386,7 +402,16 @@ def _check_tabletop(text, subjects):
         " ",
         text,
     )
-    text = re.sub(r"\b(?:from )?left to right\b", " ", text)
+    for cue in _ORDER.finditer(text):
+        vessels = _PREFIX_LIST.match(text, cue.end()) or _SUFFIX_LIST.search(
+            " " + text[: cue.start()]
+        )
+        if not vessels:
+            raise ValueError("Unsupported tabletop placement. Specify a left-to-right list.")
+        slots = [subjects.index(m.lastgroup) for m in language._SUBJECT.finditer(vessels[0])]
+        if slots != sorted(set(slots)):
+            raise ValueError("Unsupported tabletop placement. Name vessels from left to right.")
+    text = _ORDER.sub(" ", text)
     if re.search(
         rf"\b(?:behind|in front of|underneath|on top of|under|above|below){_VESSEL}|"
         r"\bin (?:the )?(?:foreground|background)\b",
@@ -406,6 +431,11 @@ def _check_tabletop(text, subjects):
                 continue
             if len(subjects) != 3 or subject != subjects[1]:
                 raise ValueError("Unsupported tabletop placement. Name the middle vessel second.")
+            if side[0] == "between":
+                pair = re.match(_LIST, text[side.end() :])
+                ends = [m.lastgroup for m in language._SUBJECT.finditer(pair[0])] if pair else []
+                if len(ends) != 2 or set(ends) != {subjects[0], subjects[2]}:
+                    raise ValueError("Unsupported tabletop placement. Name both outer vessels.")
         elif side[2]:
             if not after or re.search(r"[.,;!?]", text[side.end() : after.start()]):
                 raise ValueError("Unsupported tabletop placement. Name both vessels.")

@@ -539,7 +539,8 @@ def _view(plan, width, height):
 def build(scene, plan, wood=None):
     import bpy
 
-    art = plan.get("art", {})
+    # World tint belongs to film.world. Keep every other staging choice intact.
+    art = {key: value for key, value in plan.get("art", {}).items() if key != "sky"}
     if not art:
         color, crystal = _colors(plan["hue"])
         glaze = _glaze(color)
