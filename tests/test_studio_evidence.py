@@ -431,3 +431,30 @@ def test_recheck_saved_scan_geometry(tmp_path, field):
     reseal_render(tmp_path, report)
     with pytest.raises(ValueError, match="projection|motion"):
         evidence.collect(tmp_path)
+
+
+@pytest.mark.parametrize("damage", ["verdict", "coverage", "plan", "omitted"])
+def test_replay_cannot_elevate_a_partial_draft(tmp_path, damage):
+    report = run(tmp_path, PASS)
+    report.update(
+        draft={
+            "coverage": "partial",
+            "plan": dict(report["plan"]),
+            "requirements": [{"status": "partial"}],
+            "unresolved": ["surface"],
+        },
+        creative_acceptance="incomplete",
+    )
+    save(tmp_path / "report.json", report)
+    evidence.collect(tmp_path)
+    if damage == "verdict":
+        report["creative_acceptance"] = "accepted"
+    elif damage == "coverage":
+        report["draft"]["coverage"] = "complete"
+    elif damage == "plan":
+        report["draft"]["plan"]["seed"] = 89
+    else:
+        del report["draft"]
+    save(tmp_path / "report.json", report)
+    with pytest.raises(ValueError):
+        evidence.collect(tmp_path)

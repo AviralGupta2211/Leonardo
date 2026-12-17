@@ -254,3 +254,10 @@ def test_invalid_sampling_metadata(change):
 
 def test_equal_rebound_heights_are_not_damping():
     _fails(SETTLE, _drop(restitution=1), "descending rebound heights")
+
+
+def test_cannot_lift_and_hover_after_rest():
+    report = _drop()
+    for i in range(60, 80):
+        _move(_box(report, i, "Hero.Rebound 2"), 2, 0.016)
+    _fails(SETTLE, report, "unresolved support")

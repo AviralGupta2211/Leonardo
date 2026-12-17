@@ -191,6 +191,30 @@ def proposal(cfg, measurement):
     return None
 
 
+def verify_draft(report):
+    if "draft" not in report:
+        if "creative_acceptance" in report:
+            raise ValueError("Unexpected creative verdict")
+        return False
+    draft = report["draft"]
+    if (
+        not isinstance(draft, dict)
+        or report.get("creative_acceptance") != "incomplete"
+        or draft.get("plan") != report["plan"]
+        or not isinstance(draft.get("requirements"), list)
+        or not draft["requirements"]
+        or not isinstance(draft.get("unresolved"), list)
+        or not all(isinstance(v, str) and v.strip() for v in draft["unresolved"])
+        or draft.get("coverage") != ("partial" if draft["unresolved"] else "unverified")
+        or any(
+            not isinstance(row, dict) or row.get("status") == "partial" and not draft["unresolved"]
+            for row in draft["requirements"]
+        )
+    ):
+        raise ValueError("Inconsistent draft record")
+    return True
+
+
 def preserve(folder, record):
     manifest = folder / "checksums.json"
     if sha(manifest) != record["evidence"] or any(
@@ -231,6 +255,7 @@ def run(plan, out, cfg, *, blender=None, repairs=1, draft=None):
     if draft is not None:
         report["draft"] = draft
         report["creative_acceptance"] = "incomplete"
+        verify_draft(report)
     incumbent = None
     try:
         for i in range(repairs + 1):

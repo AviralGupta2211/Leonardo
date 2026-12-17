@@ -76,3 +76,9 @@ def test_changing_pose_or_light_invalidates_hold(field):
 def test_effects_have_motion_even_if_camera_locked(fx):
     plan = dict(SETTLE, family="tabletop" if fx == "steam" else "landscape", effects={fx: True})
     assert "frozen" in measure(plan, rows(), [5, 7])["defects"]
+
+
+@pytest.mark.parametrize("name", ["lake", "river"])
+def test_animated_water_needs_motion_with_a_locked_camera(name):
+    plan = {"family": "landscape", "camera": "locked", "moving_light": False, "subjects": [name]}
+    assert "frozen" in measure(plan, rows(), [5, 7])["defects"]
