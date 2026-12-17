@@ -1,0 +1,57 @@
+{
+  "cpu_s": 73.75,
+  "creative_acceptance": "incomplete",
+  "human_edits_inside_loop": 0,
+  "plan": {
+    "ball": "yellow rubber",
+    "brief": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame. I want to see the cloth dip under the ball, spring back and toss it up, then give it a second, smaller bounce. By the end the ball should be sitting in a shallow hollow in the cloth. Shoot from just above the front edge of the frame so we can see the dip in profile and keep the ball in view from release. Light it from the right to bring out the folds against a plain light gray background. Make this a single locked-off, photorealistic shot, four seconds at 24 fps, for a laptop render.",
+    "camera": "locked",
+    "fps": 24,
+    "frame": "wood",
+    "frames": 96,
+    "light_from": "right",
+    "review": [
+      "Fixed colors, scale, framing and response. Review any additional direction in the original text."
+    ],
+    "sheet": "blue textile",
+    "status": "partial",
+    "subject": "elastic_support"
+  },
+  "search_s": 0.10833979118615389,
+  "selected": "take-00",
+  "status": "technical_pass",
+  "takes": [
+    {
+      "accepted": true,
+      "cpu_s": 73.58,
+      "defects": [],
+      "evidence": "75161c0539aed54c6ed7630eb6003c948158cd8e850f1f9b5b561edab0e68e5b",
+      "margin": 0.11615211725952013,
+      "p95": 0.7529411764705882,
+      "physics": "pass",
+      "project": "6d333a7a0681866daa48c0dcb204547edb1d77152dad201375ac9c725a29e5a1",
+      "render": {
+        "build_s": 0.10540649993345141,
+        "device": "Apple M3 Pro (GPU - 18 cores)",
+        "engine": "CYCLES",
+        "objects": 15,
+        "render_s": 65.67022270802408,
+        "samples": 8,
+        "version": "4.5.18 LTS"
+      },
+      "settings": {
+        "assets": "procedural",
+        "device": "METAL",
+        "ev": 0.0,
+        "frames": 96,
+        "framing": 1.0,
+        "reuse": false,
+        "samples": 8,
+        "width": 640
+      },
+      "take": "take-00",
+      "wall_s": 71.71292783296667
+    }
+  ],
+  "total_s": 71.88388199987821
+}

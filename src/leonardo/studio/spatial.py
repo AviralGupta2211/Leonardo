@@ -73,6 +73,14 @@ def _settle(checks, name, poses, fps, radius, ground, incomplete):
     if ground:
         support = 0.0
     if support is not None:
+        if not ground:
+            _limit(
+                checks,
+                "inferred support clearance",
+                name,
+                (max(0, support - h) for h in z),
+                _SUPPORT,
+            )
         for hit in hits:
             _check(
                 checks,

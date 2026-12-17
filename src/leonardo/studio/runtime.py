@@ -191,6 +191,15 @@ def proposal(cfg, measurement):
     return None
 
 
+# Two published requirement lists from the pre-transition parser at
+# 10e0d52. Accept only their complete canonical payloads, including plan,
+# clause statuses and every unresolved entry. Never accept a partial match.
+_EARLY_DRAFTS = {
+    "5c13dfc94fee414491cdac045ed459e6f913435a6cec0d56390adf054472cecc",
+    "c24d0c741e900d836b2809e77f9b00e7ac8502a5794ef1ffdd1d7d93fd451187",
+}
+
+
 def verify_draft(report):
     if "draft" not in report:
         if "creative_acceptance" in report:
@@ -212,6 +221,14 @@ def verify_draft(report):
         )
     ):
         raise ValueError("Inconsistent draft record")
+    from .draft import compile_brief
+
+    plan = report["plan"]
+    canonical = json.dumps(draft, sort_keys=True, allow_nan=False)
+    if hashlib.sha256(canonical.encode()).hexdigest() not in _EARLY_DRAFTS:
+        expected = compile_brief(plan["brief"], plan["seed"])
+        if canonical != json.dumps(expected, sort_keys=True, allow_nan=False):
+            raise ValueError("Changed coverage, requirements or unresolved instructions")
     return True
 
 

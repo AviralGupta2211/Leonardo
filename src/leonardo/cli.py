@@ -129,7 +129,10 @@ def parser():
     )
     subparsers = parser_instance.add_subparsers(dest="command", required=True)
 
+    from .studio import softshot
     from .studio.runtime import add_command
+
+    softshot.add_command(subparsers)
 
     add_command(subparsers)
     doctor_parser = subparsers.add_parser("doctor")
