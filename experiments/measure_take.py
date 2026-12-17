@@ -178,7 +178,7 @@ def measure(
                 if "--directed" in extra:
                     from leonardo.studio.intent import parse
 
-                    validate(parse(brief))
+                    validate(parse(brief, strict=True))
                 else:
                     interpret(brief)
             except ValueError:

@@ -265,7 +265,7 @@ def command(args):
     elif args.directed:
         from .intent import parse
 
-        plan = validate(parse(args.brief, seed=args.seed))
+        plan = validate(parse(args.brief, seed=args.seed, strict=True))
     else:
         plan = interpret(args.brief, seed=args.seed)
     if args.revision:

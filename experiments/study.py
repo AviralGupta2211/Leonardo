@@ -122,7 +122,8 @@ def experiment(
     if directed:
         from leonardo.studio.intent import parse
 
-        planner = parse
+        def planner(brief):
+            return parse(brief, strict=True)
     else:
         planner = interpret
     jobs = []
