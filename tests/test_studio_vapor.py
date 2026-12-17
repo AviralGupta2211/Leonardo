@@ -98,7 +98,8 @@ def _plan(*subjects):
         "camera": "orbit",
         "speed": 1.0,
         "hue": "default",
-        "art": {"sky": "navy"},
+        # Explicit key light selects the directed set independently of sky edits.
+        "art": {"sky": "navy", "sun": "right"},
     }
 
 
