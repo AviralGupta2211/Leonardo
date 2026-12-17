@@ -7,6 +7,7 @@ import pytest
 from PIL import Image, ImageStat
 
 from experiments import studio_evidence as evidence
+from leonardo.studio.images import observe
 from leonardo.studio.language import interpret
 from leonardo.studio.runtime import Settings, read, sha, write
 
@@ -85,7 +86,7 @@ def run(root, *attempts, plan=None, count=1):
             "camera": plan["camera"],
         }
         write(folder / "geometry.json", geometry)
-        pixels = evidence.observe(folder / "frames", 2, (256, 144), plan["family"] == "kinetic")
+        pixels = observe(folder / "frames", 2, (256, 144), plan["family"] == "kinetic")
         write(folder / "pixels.json", pixels)
         item = {
             "take": folder.name,
@@ -340,7 +341,7 @@ def scan(root, plan=None):
             )
         )
     save(folder / "geometry.json", geometry)
-    save(folder / "pixels.json", evidence.observe(folder / "frames", 3, (256, 144)))
+    save(folder / "pixels.json", observe(folder / "frames", 3, (256, 144)))
     reseal_render(root, report)
     return report
 

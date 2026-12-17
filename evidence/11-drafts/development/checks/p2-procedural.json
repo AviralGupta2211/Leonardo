@@ -1,0 +1,269 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "orbit",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "tabletop",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.0,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.7309764500362514,
+          "min_margin": 0.10586050215618492,
+          "top_z": 0.2199999988079071
+        },
+        "hero_count": 6,
+        "material_count": 6,
+        "mesh_count": 8,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 0.3799999910788573,
+          "camera_translation_m": 0.33953022956848145,
+          "camera_translation_relative": 0.9271984238957249,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 14,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "bff40816ca4128432e2ea68d2222f0cc9de014ddeacab3d25d544f9915dc4ffd",
+        "frames/frame_0002.png": "d38b9390b8e41a206733296c526c6c741f7ede4713fdbc2a1572cfef6c6921ef",
+        "frames/frame_0003.png": "7800072f1ec023877f0fd80672dea857c5dc471692c55a68ffff990714d19768",
+        "frames/frame_0004.png": "bc704abb79b36c1a509a0af0e746bd617a0808ff9175f515d5cb74485074f1f3",
+        "frames/frame_0005.png": "8e1b6ac3c58444775e198950bd8a6f627ce216a4129b101c8a5042118b4b74f7",
+        "frames/frame_0006.png": "9d393539f69a9e2fce306d02ceb23511832ffbcb9f822a1590bdeba247ad95e9",
+        "frames/frame_0007.png": "22e038b1bc3ce2964768b200d52777a4dce60fa05a576c56d65bebb484f87ad7",
+        "frames/frame_0008.png": "47650431f974588384d12e526aac63a2fffcb76c9d28d9a59db11eea7c349c59",
+        "frames/frame_0009.png": "b5dd824de72710796207f32a52df1e2a2d190f4b5630f878c52d0bc8041d20d4",
+        "frames/frame_0010.png": "cf013d00af147b3adc19cb5803625744c6b754d2a7d83d36f6bef21b3c1a6dab",
+        "frames/frame_0011.png": "5cb4e7f3dc2fa86c13a0ba64781f267d8e433da112cf42206b6d215b70e8373e",
+        "frames/frame_0012.png": "bddb6a189f63c7f131017fac4e361e7f0e32e52eb2da88ca3e3c107541640f29",
+        "geometry.json": "2556da78904668717cbcebbb1732300ca61dc8a25bf6cfa23c2606b4d5ed9bb3",
+        "pixels.json": "6cbec4b2f56a56ec87e500ce3447177a76ab15b342070eba85f9b864d5be3603",
+        "plan.json": "37bb7dfbac6cfe78a5eee97e2305e89e385ebbe9c5474779b21718cbed805c58",
+        "preview.mp4": "a76f4392fcf5d9ad10a3074a29bdb116af5a36348be56c258e10d81be733c8f6",
+        "render.json": "e181edeea43ad021c3daafea3e1f27897c7f20ce7123b408e3b4ca87a3b36f4b",
+        "settings.json": "e538d7cbf1cebca4bb2e93e06ea4dfb65cf2df9e5e1fb5a7453a72034173c456",
+        "shot.blend": "cdc5fcb3a80f59f2cdeef86839861bc59c59cf217cdc66ab5d7ca99247b5c135"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.0004123263888888889,
+        "max_change": 0.013024237472766884,
+        "max_drift": 0.061441438715403855,
+        "max_mean_luma": 0.5030837758714597,
+        "max_p95": 0.8,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.5007454781681191,
+        "median_change": 0.010436965424029694,
+        "min_contrast": 0.2840422052594749,
+        "min_mean_luma": 0.49876419526143795,
+        "min_p95": 0.796078431372549,
+        "moving": true,
+        "p95": 0.8,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.05218482712014847,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 6
+      }
+    }
+  ],
+  "report_sha256": "4e35a481fe36edb6547b5efec44b1605f5581783c9d9cd128aa0c267b14912d9",
+  "run": {
+    "cpu_s": 10.650000000000002,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "palette": {
+            "vase": "peach"
+          },
+          "sky": "blue",
+          "surface": "pale"
+        },
+        "brief": "At dusk, set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase. Start with the bottle covering the lower left edge of the vase. Orbit to the right until a sliver of blue backdrop shows between them. Render four seconds of CGI at 24 fps.",
+        "camera": "orbit",
+        "effects": {
+          "cap": "black",
+          "overlap": true
+        },
+        "family": "tabletop",
+        "hue": "default",
+        "light": "sunset",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "bottle",
+          "vase"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "light": "sunset"
+          },
+          "status": "unverified",
+          "text": "At dusk"
+        },
+        {
+          "controls": {
+            "art.palette.vase": "peach",
+            "art.surface": "pale",
+            "effects.cap": "black",
+            "effects.overlap": true,
+            "subjects": [
+              "bottle",
+              "vase"
+            ]
+          },
+          "status": "partial",
+          "text": "set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase"
+        },
+        {
+          "controls": {
+            "effects.overlap": true,
+            "subjects": [
+              "bottle",
+              "vase"
+            ]
+          },
+          "status": "partial",
+          "text": "Start with the bottle covering the lower left edge of the vase"
+        },
+        {
+          "controls": {
+            "art.sky": "blue",
+            "camera": "orbit"
+          },
+          "status": "partial",
+          "text": "Orbit to the right until a sliver of blue backdrop shows between them"
+        },
+        {
+          "controls": {},
+          "render_timing": [
+            "four seconds",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "Render four seconds of CGI at 24 fps"
+        }
+      ],
+      "unresolved": [
+        "Review \u2014 set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase",
+        "Review \u2014 Start with the bottle covering the lower left edge of the vase",
+        "Review \u2014 Orbit to the right until a sliver of blue backdrop shows between them",
+        "Check render settings and details \u2014 Render four seconds of CGI at 24 fps"
+      ]
+    },
+    "elapsed_s": 10.054806041996926,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "palette": {
+          "vase": "peach"
+        },
+        "sky": "blue",
+        "surface": "pale"
+      },
+      "brief": "At dusk, set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase. Start with the bottle covering the lower left edge of the vase. Orbit to the right until a sliver of blue backdrop shows between them. Render four seconds of CGI at 24 fps.",
+      "camera": "orbit",
+      "effects": {
+        "cap": "black",
+        "overlap": true
+      },
+      "family": "tabletop",
+      "hue": "default",
+      "light": "sunset",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "bottle",
+        "vase"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 10.629999999999999,
+        "defects": [],
+        "evidence": "02745c3a75655df558d11e124512221a2a816ddd61290b096fbe92b0dc7e4718",
+        "expansion_s": 0.0,
+        "margin": 0.10586050215618492,
+        "p95": 0.8,
+        "project": "cdc5fcb3a80f59f2cdeef86839861bc59c59cf217cdc66ab5d7ca99247b5c135",
+        "render": {
+          "assets": {},
+          "build_s": 0.07504841685295105,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 14,
+          "plan_sha256": "37bb7dfbac6cfe78a5eee97e2305e89e385ebbe9c5474779b21718cbed805c58",
+          "render_s": 7.803524499991909,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 10.03675995906815
+      }
+    ]
+  }
+}

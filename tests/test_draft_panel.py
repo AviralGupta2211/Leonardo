@@ -3,6 +3,7 @@ from unittest.mock import patch
 import pytest
 
 from experiments import draft_panel as panel
+from leonardo.studio import motion
 
 
 def test_trial_unknown_and_late_failure(tmp_path):
@@ -19,8 +20,8 @@ def test_trial_unknown_and_late_failure(tmp_path):
 @pytest.mark.parametrize("variant", ["hook", "settle", "legacy"])
 def test_select_audit(variant):
     with (
-        patch.object(panel.contacts, "audit") as standard,
-        patch.object(panel.spatial, "audit") as special,
+        patch.object(motion.contacts, "audit") as standard,
+        patch.object(motion.spatial, "audit") as special,
     ):
         plan = {"family": "kinetic", "effects": {variant: True}}
         panel.inspect(plan, {})
@@ -28,3 +29,10 @@ def test_select_audit(variant):
             (1, 0) if variant == "legacy" else (0, 1)
         )
         assert panel.inspect({"family": "tabletop"}, {}) is None
+
+
+def test_malformed_runner_preserves_cost(tmp_path):
+    row = panel.trial(
+        tmp_path, "blue mug", panel.Settings(), runner=lambda *args, **kwargs: {"takes": None}
+    )
+    assert row["status"] == "error" and row["wall_s"] >= 0 and row["error"] == "TypeError"

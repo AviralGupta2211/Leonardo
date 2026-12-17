@@ -5,7 +5,7 @@ assuming a straight tipping plane or including a stationary tail in a fit to
 free fall. No builder, plan prose, aggregate motion or render verdict is used.
 """
 
-from itertools import accumulate, pairwise
+from itertools import pairwise
 from math import atan2, ceil, degrees, dist, hypot
 from statistics import median
 
@@ -22,7 +22,8 @@ def _settle(checks, name, poses, fps, radius, ground, incomplete):
 
     # Below one frame's gravitational second difference, a complete arc
     # spans fewer than three intervals. Don't count these as resolved hits.
-    resolution = max(_SUPPORT, _GRAVITY / fps**2)
+    step = _GRAVITY / fps**2
+    resolution = max(_SUPPORT, step)
     end = max((i + 1 for i, v in enumerate(z) if v > floor + resolution), default=0)
     flight = []
     if end >= 3:
@@ -50,15 +51,19 @@ def _settle(checks, name, poses, fps, radius, ground, incomplete):
     )
     if len(z) > 1:
         _check(checks, "initial descent", name, z[1] < z[0] if z[1] != z[0] else incomplete)
-    if 2 <= end < len(z):
-        # Cropping must not hide a snap straight from an apex to rest.
-        excess = z[end] - 2 * z[end - 1] + z[end - 2] + _GRAVITY / fps**2
+    # Even unresolved contacts can only add upward impulse. Check every
+    # second difference omitted from the flight fit, including its boundary.
+    start = max(1, end - 1)
+    if start < len(z) - 1:
+        excess, i = min(
+            (z[i + 1] - 2 * z[i] + z[i - 1] + step, i) for i in range(start, len(z) - 1)
+        )
         _check(
             checks,
             "landing continuity",
             name,
             excess >= -_MM,
-            end,
+            i + 1,
             excess_m=excess,
             tolerance_m=_MM,
         )
@@ -141,6 +146,13 @@ def _tilt_error(first, pose, arm, base):
     )
 
 
+def _retreat(progress):
+    peak = 0.0
+    for d in progress:
+        peak = max(peak, d)
+        yield peak - d
+
+
 def _hook(checks, tracks, incomplete):
     if len(tracks) < 4:
         raise ValueError("Need enough adjacent tiles to resolve a bend")
@@ -204,15 +216,13 @@ def _hook(checks, tracks, incomplete):
                 (_tilt_error(first, p, arm, base) for p in poses),
                 6 * _MM,
             )
-        _limit(
-            checks,
-            "no retreat",
-            name,
-            (high - d for high, d in zip(accumulate(travel, max), travel)),
-            _SUPPORT,
-        )
+        _limit(checks, "no retreat", name, _retreat(travel), _SUPPORT)
         dx, dy = last.x - first.x, last.y - first.y
         if travel[-1] > _SUPPORT:
+            # Reflection through the opening centre preserves both radial
+            # travel and collinearity. Project onto the oriented tipping axis.
+            progress = (((p.x - first.x) * dx + (p.y - first.y) * dy) / travel[-1] for p in poses)
+            _limit(checks, "signed progress", name, _retreat(progress), _SUPPORT)
             _limit(
                 checks,
                 "fixed tipping direction",

@@ -214,12 +214,17 @@ class VaporTests(TestCase):
             right = min(x for x, _ in _project(v, view, 0.19))
             self.assertGreater(right - left, 0.005)
 
+    def test_speed_edit_keeps_reveal_staging(self):
+        pair = dict(_plan("bottle", "vase"), effects={"overlap": True})
+        original = table._reveal_layout(pair)
+        self.assertIsNotNone(original)
+        self.assertEqual(table._reveal_layout(dict(pair, speed=0.5)), original)
+
     def test_unsupported_moves_and_groups_retain_their_layout(self):
         pair = _plan("bottle", "vase")
         for plan in (
             dict(pair, camera="push"),
             dict(pair, direction=-1),
-            dict(pair, speed=0.6),
             dict(pair, art={"eye": "high"}),
             _plan("bottle", "vase", "mug"),
             _plan("bottle", "bowl"),

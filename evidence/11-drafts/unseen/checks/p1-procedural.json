@@ -1,0 +1,271 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "push",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "tabletop",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.0,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.6164675615136781,
+          "min_margin": 0.1418866144614852,
+          "top_z": 0.1940000057220459
+        },
+        "hero_count": 4,
+        "material_count": 5,
+        "mesh_count": 6,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 1.1920928955078128e-07,
+          "camera_translation_m": 0.10878423918981356,
+          "camera_translation_relative": 0.45186840122355443,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 11,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "28e63bd3511a0a46a958ebbfadb1a5e546608951b2d4321df8a9b13604c67947",
+        "frames/frame_0002.png": "8714a8e6c9b5802b71a04267aa0c75ad474cbe04d7b8fc348de98bf9d030a6fa",
+        "frames/frame_0003.png": "8ecffed27a109bce14cad3d09210e4765597d20ebd7a4306ea63468ea70b9117",
+        "frames/frame_0004.png": "174d03f1500be52cb1bbfb1c5a975833a8b3c1fec37dfbde8e7e363bac53e676",
+        "frames/frame_0005.png": "e0824121e372d2e2ca175fb6a55f0047b9ac85117d7c9c0f63f88142859eeed4",
+        "frames/frame_0006.png": "e855cdc48099b8a57578c0c905db1a7eb28765b87579857a468e858e735a1c58",
+        "frames/frame_0007.png": "c049fc8c80b399bf00366f136abf724baef80bf037566c75b5110d03d1578b72",
+        "frames/frame_0008.png": "f0140bd67b6229697c5fc47622356026e6fb189eba403e36fe6d81ec860ac858",
+        "frames/frame_0009.png": "1056b87d33ffb6e77453500177f7fbff6877e5d7e4f2326438c6d7dc52222476",
+        "frames/frame_0010.png": "fdd1117290e7316f83376ec0682916031cb3ca2d83769831d43ae2542b55db02",
+        "frames/frame_0011.png": "a986758470b8ce6a45bc32a902df4ec806128ab1766f2268e7e6b9baec152557",
+        "frames/frame_0012.png": "451fb3538a7073c3ef35b9a7dbffe81dfc72dd4003478921922b07a11d267f30",
+        "geometry.json": "5796c827d3591dc63d8a9b63343e6c1dd573f9d1ec6be4c237126216812e44a7",
+        "pixels.json": "b832887db081019255fd3f302048044404cb7864a3003ee90a31ed6a74672dc0",
+        "plan.json": "8aee88bf626b193d8d187eaec87e342561206c0313e1f63653bf1e9e564322c0",
+        "preview.mp4": "cd175db62bfaf85fbc3cf9f649ead304a6251cd9bb883c6f6551ffcb5607c2e9",
+        "render.json": "9994f69c8daa8a98000234861885e20e91ab7159218bdf1392ec7e1db3cf8679",
+        "settings.json": "e538d7cbf1cebca4bb2e93e06ea4dfb65cf2df9e5e1fb5a7453a72034173c456",
+        "shot.blend": "6ef066c4c7db4aad40736b9a5e26a57e0d9665cb01b3956fceb1babf1a1f2b33"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 6.944444444444444e-05,
+        "max_change": 0.00782353193334947,
+        "max_drift": 0.024830801662228674,
+        "max_mean_luma": 0.44340767973856204,
+        "max_p95": 0.5882352941176471,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.4405136747117828,
+        "median_change": 0.006017572924231421,
+        "min_contrast": 0.15485171405776807,
+        "min_mean_luma": 0.43751361655773424,
+        "min_p95": 0.5843137254901961,
+        "moving": true,
+        "p95": 0.5843137254901961,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 7
+      }
+    }
+  ],
+  "report_sha256": "3e762248462d80e58f77f30750bd8fa4888732431a96287616787b30bfc7e37f",
+  "run": {
+    "cpu_s": 9.87,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "palette": {
+            "bottle": "amber"
+          },
+          "sun": "low"
+        },
+        "brief": "I want a warm tabletop product shot of a single unlabeled amber glass bottle. Give it a squat oval body, a thick glass base and a ribbed brass cap. Stand it a little right of center on cream limestone against a plain peach wall. Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left. Keep the bottle still and ease the camera straight in at shoulder height on the bottle, ending with just a little room above the cap and below the base. Make it one photorealistic four-second shot at 24 fps that I can render on a laptop.",
+        "camera": "push",
+        "family": "tabletop",
+        "hue": "amber",
+        "light": "daylight",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "bottle"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "art.palette.bottle": "amber",
+            "subjects": [
+              "bottle"
+            ]
+          },
+          "status": "partial",
+          "text": "I want a warm tabletop product shot of a single unlabeled amber glass bottle"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "Give it a squat oval body"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "a thick glass base and a ribbed brass cap"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "Stand it a little right of center on cream limestone against a plain peach wall"
+        },
+        {
+          "controls": {
+            "art.sun": "low",
+            "light": "daylight",
+            "subjects": [
+              "bottle"
+            ]
+          },
+          "status": "partial",
+          "text": "Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left"
+        },
+        {
+          "controls": {
+            "subjects": [
+              "bottle"
+            ]
+          },
+          "status": "partial",
+          "text": "Keep the bottle still and ease the camera straight in at shoulder height on the bottle"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "ending with just a little room above the cap and below the base"
+        },
+        {
+          "controls": {},
+          "render_timing": [
+            "four second",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "Make it one photorealistic four-second shot at 24 fps that I can render on a laptop"
+        }
+      ],
+      "unresolved": [
+        "Review \u2014 I want a warm tabletop product shot of a single unlabeled amber glass bottle",
+        "Review \u2014 Give it a squat oval body",
+        "Review \u2014 a thick glass base and a ribbed brass cap",
+        "Review \u2014 Stand it a little right of center on cream limestone against a plain peach wall",
+        "Review \u2014 Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left",
+        "Review \u2014 Keep the bottle still and ease the camera straight in at shoulder height on the bottle",
+        "Review \u2014 ending with just a little room above the cap and below the base",
+        "Check render settings and details \u2014 Make it one photorealistic four-second shot at 24 fps that I can render on a laptop"
+      ]
+    },
+    "elapsed_s": 9.134015041170642,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "palette": {
+          "bottle": "amber"
+        },
+        "sun": "low"
+      },
+      "brief": "I want a warm tabletop product shot of a single unlabeled amber glass bottle. Give it a squat oval body, a thick glass base and a ribbed brass cap. Stand it a little right of center on cream limestone against a plain peach wall. Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left. Keep the bottle still and ease the camera straight in at shoulder height on the bottle, ending with just a little room above the cap and below the base. Make it one photorealistic four-second shot at 24 fps that I can render on a laptop.",
+      "camera": "push",
+      "family": "tabletop",
+      "hue": "amber",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "bottle"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 9.86,
+        "defects": [],
+        "evidence": "7c984c93b52e6cb0f960e4d99361f27e75170c888f2e6885c1e27d9f775bdb7f",
+        "expansion_s": 0.0,
+        "margin": 0.1418866144614852,
+        "p95": 0.5843137254901961,
+        "project": "6ef066c4c7db4aad40736b9a5e26a57e0d9665cb01b3956fceb1babf1a1f2b33",
+        "render": {
+          "assets": {},
+          "build_s": 0.024709499906748533,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 11,
+          "plan_sha256": "8aee88bf626b193d8d187eaec87e342561206c0313e1f63653bf1e9e564322c0",
+          "render_s": 7.769074333133176,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 9.123300332808867
+      }
+    ]
+  }
+}

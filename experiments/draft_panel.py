@@ -6,17 +6,9 @@ import json
 import time
 from pathlib import Path
 
-from leonardo.studio import contacts, spatial
 from leonardo.studio.draft import compile_brief
+from leonardo.studio.motion import audit as inspect
 from leonardo.studio.runtime import Settings, cpu, preserve, read, run, write
-
-
-def inspect(plan, geometry):
-    if plan["family"] != "kinetic":
-        return None
-    effects = plan.get("effects", {})
-    specialized = effects.get("hook") or effects.get("settle")
-    return (spatial if specialized else contacts).audit(plan, geometry)
 
 
 def trial(path, brief, cfg, *, repairs=0, runner=run):
@@ -52,7 +44,16 @@ def trial(path, brief, cfg, *, repairs=0, runner=run):
             result["reason"] = str(err)
         else:
             result["error"] = type(err).__name__
-    except (RuntimeError, KeyError, OSError, StopIteration) as err:
+    except (
+        RuntimeError,
+        KeyError,
+        OSError,
+        StopIteration,
+        TypeError,
+        AttributeError,
+        IndexError,
+        ArithmeticError,
+    ) as err:
         result.update(status="error", error=type(err).__name__)
     result.update(wall_s=time.perf_counter() - start, cpu_s=cpu() - process)
     return result

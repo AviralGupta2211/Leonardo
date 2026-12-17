@@ -12,8 +12,8 @@ from pathlib import Path
 
 from ..blender.runner import locate_blender
 from ..evaluation import inspect_render
-from .images import observe
 from .language import interpret, validate
+from .motion import inspect_pixels
 
 HERE = Path(__file__).resolve().parent
 
@@ -150,8 +150,7 @@ def take(path, plan, cfg, exe):
         or sha(project) != project_id
     ):
         raise RuntimeError("Saved scene failed verification")
-    moving = plan["camera"] != "locked" or plan["moving_light"] or plan["family"] == "kinetic"
-    pixels = observe(path / "frames", cfg.frames, size, moving)
+    pixels = inspect_pixels(path / "frames", cfg, plan, geometry)
     write(path / "pixels.json", pixels)
     movie(path)
     defects = list(pixels["defects"])

@@ -1,0 +1,291 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "pan",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "landscape",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": -0.901091456413269,
+          "cropped_frames": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.07389087780996598,
+          "min_height": 5.683109145809951,
+          "min_margin": -5.481552864669399,
+          "top_z": 19.51728057861328
+        },
+        "hero_count": 9,
+        "material_count": 9,
+        "mesh_count": 237,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 0.031440216333973654,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 239,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "70948b7c08604a8e563c8ebb075893617c6b43f1ced60e2e4cfaadc6e9bf19fe",
+        "frames/frame_0002.png": "9390367b58d628382301ed9473fa981f6083350383c8bd0d782917a03fba6fbc",
+        "frames/frame_0003.png": "d967d88285b96d0acedbbe6fb403f617f1971358e4c9afb86e85f71d0c1ebbed",
+        "frames/frame_0004.png": "f38e5d2cdbb092955965b57aa34258d9cd64faaea1110196b19ab0001597d577",
+        "frames/frame_0005.png": "84435bb900ceca8747855c2f86fed644c873541bdeb93a86e5b03a61dd9b00a6",
+        "frames/frame_0006.png": "7c4ee04529864531a2db0fc78875e15c68ba3b01e4d663f19aaa23425afa6abc",
+        "frames/frame_0007.png": "c5a2dfe111393eb7b2ef1961c29126df6250c3f754c8e09bb9f7fc5e17b912e3",
+        "frames/frame_0008.png": "e4fd6060250a33fc4ca436769dc86d232d5f4c4ac4a0ce418e735bf68ff6fc19",
+        "frames/frame_0009.png": "73bef32f108d0361e3dc33a83f624c8c65b80fa0a7b52b5cf155c01a404d3405",
+        "frames/frame_0010.png": "9a8cfee296142ce87a7ca4bc8a32b0c0d79b8221bdc813af2838ad949ebb3588",
+        "frames/frame_0011.png": "99d898243a159a8a9fb2910fe9d7800a9bad48cd8734f6ab6fcf63d3998dfdc9",
+        "frames/frame_0012.png": "c163f41e422f9f5d8b90bfa0824f401ced7b4514a1f89c5754b81478f75f19c9",
+        "geometry.json": "c7692e2de1ec88f2d2fce493b811ca9d6f1853c6b761bcdeca1cdd111df611e4",
+        "pixels.json": "249be6bb387993e9c1c05cbe7f79776425c1fc54ca2bb612472207a7e18ae017",
+        "plan.json": "8abdb2f74435aea8776abfbf54a26ad65fb84b372453dad6f1b42c50a6b50cd1",
+        "preview.mp4": "ba9d033fe2b135517352c68a9bb17700826577ac2ef1459c0ff8754b05c325fd",
+        "render.json": "18b3f2a8f63ff5ad8c670cee524aafc71db72a2c1e9cfaea119312e7cd5176c1",
+        "settings.json": "cb6d937a3b3e958cb40ee12566bb71c896e46a42d8c9364d5009c04bd69ae10f",
+        "shot.blend": "c99ac5914cf43ab88644519b3e0d8edc456be08ddb366f3f85f18bf1a0789654"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.014730902777777779,
+        "max_change": 0.024005297849592513,
+        "max_drift": 0.062045673464859195,
+        "max_mean_luma": 0.309774050245098,
+        "max_p95": 0.5450980392156862,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.3092396400689906,
+        "median_change": 0.01830910090373598,
+        "min_contrast": 0.16516095131903422,
+        "min_mean_luma": 0.30873910675381266,
+        "min_p95": 0.5450980392156862,
+        "moving": true,
+        "p95": 0.5450980392156862,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.0915455045186799,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 7
+      }
+    }
+  ],
+  "report_sha256": "38118ff1b0a398de8d434cf95cfd8f89cd02f8ed026c861ffac8201acf08428c",
+  "run": {
+    "cpu_s": 13.990000000000009,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "palette": {
+            "forest": "green"
+          }
+        },
+        "brief": "Take me right down to the water in a shady woodland brook. Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance. On the right, a narrow curtain of water spills over the ledge and sends ripples toward us. Let a shaft of morning sun pick out the falling water against the dark green woods. Glide slowly to the right so the near rock slips out of view and we see more of the pool. I\u2019d like one continuous, lifelike 4-second shot at 24 fps, small enough to render on a laptop.",
+        "camera": "pan",
+        "family": "landscape",
+        "hue": "default",
+        "light": "daylight",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 0.6,
+        "subjects": [
+          "forest",
+          "river"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "subjects": [
+              "forest",
+              "river"
+            ]
+          },
+          "status": "partial",
+          "text": "Take me right down to the water in a shady woodland brook"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "On the right"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "a narrow curtain of water spills over the ledge and sends ripples toward us"
+        },
+        {
+          "controls": {
+            "art.palette.forest": "green",
+            "light": "daylight",
+            "subjects": [
+              "forest"
+            ]
+          },
+          "status": "partial",
+          "text": "Let a shaft of morning sun pick out the falling water against the dark green woods"
+        },
+        {
+          "controls": {
+            "camera": "pan",
+            "speed": 0.6
+          },
+          "status": "partial",
+          "text": "Glide slowly to the right so the near rock slips out of view and we see more of the pool"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "I\u2019d like one continuous"
+        },
+        {
+          "controls": {},
+          "render_timing": [
+            "4 second",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "lifelike 4-second shot at 24 fps"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "small enough to render on a laptop"
+        }
+      ],
+      "unresolved": [
+        "Review \u2014 Take me right down to the water in a shady woodland brook",
+        "Review \u2014 Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance",
+        "Review \u2014 On the right",
+        "Review \u2014 a narrow curtain of water spills over the ledge and sends ripples toward us",
+        "Review \u2014 Let a shaft of morning sun pick out the falling water against the dark green woods",
+        "Review \u2014 Glide slowly to the right so the near rock slips out of view and we see more of the pool",
+        "Review \u2014 I\u2019d like one continuous",
+        "Check render settings and details \u2014 lifelike 4-second shot at 24 fps",
+        "Review \u2014 small enough to render on a laptop"
+      ]
+    },
+    "elapsed_s": 13.334894916974008,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "palette": {
+          "forest": "green"
+        }
+      },
+      "brief": "Take me right down to the water in a shady woodland brook. Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance. On the right, a narrow curtain of water spills over the ledge and sends ripples toward us. Let a shaft of morning sun pick out the falling water against the dark green woods. Glide slowly to the right so the near rock slips out of view and we see more of the pool. I\u2019d like one continuous, lifelike 4-second shot at 24 fps, small enough to render on a laptop.",
+      "camera": "pan",
+      "family": "landscape",
+      "hue": "default",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 0.6,
+      "subjects": [
+        "forest",
+        "river"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 13.910000000000004,
+        "defects": [],
+        "evidence": "6e863ef567ef8ee4e60fe510b4c34b0ecc205b2ee7f7c6d261e4112e74c40230",
+        "expansion_s": 0.0,
+        "margin": -5.481552864669399,
+        "p95": 0.5450980392156862,
+        "project": "c99ac5914cf43ab88644519b3e0d8edc456be08ddb366f3f85f18bf1a0789654",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+          },
+          "build_s": 0.98604187509045,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 239,
+          "plan_sha256": "8abdb2f74435aea8776abfbf54a26ad65fb84b372453dad6f1b42c50a6b50cd1",
+          "render_s": 8.447977541945875,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 13.243177541065961
+      }
+    ]
+  }
+}

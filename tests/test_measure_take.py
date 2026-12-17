@@ -155,3 +155,28 @@ def test_directed_input_not_blamed_for_setup_failure(tmp_path, monkeypatch):
     cfg = {**OPTIONS, "width": 257, "extra": ("--directed",)}
     result = mt.measure(tmp_path / "run", "A mug for 4 seconds", **cfg)
     assert result["status"] == "error"
+
+
+def test_draft_exit_four_is_not_a_creative_acceptance(tmp_path, monkeypatch):
+    from leonardo.studio.draft import compile_brief
+
+    out = tmp_path / "example"
+    brief = "Blue mug with steam"
+    draft = compile_brief(brief)
+    report = {
+        "draft": draft,
+        "creative_acceptance": "incomplete",
+        "plan": draft["plan"],
+        "status": "technical_pass",
+        "selected": "take-00",
+        "takes": [attempt(0, 1.1, [])],
+    }
+
+    def launch(argv):
+        out.mkdir()
+        (out / "report.json").write_text(json.dumps(report))
+        return 4, 4096
+
+    monkeypatch.setattr(mt, "_run", launch)
+    result = mt.measure(out, brief, **OPTIONS, extra=("--draft",))
+    assert result["status"] == "technical_pass" and result["creative_acceptance"] == "incomplete"

@@ -12,9 +12,8 @@ from pathlib import Path
 from PIL import Image, ImageStat
 
 from leonardo.evaluation import verify_png
-from leonardo.studio.contacts import audit
-from leonardo.studio.images import observe
 from leonardo.studio.language import validate
+from leonardo.studio.motion import audit, inspect_pixels
 from leonardo.studio.runtime import Settings, preserve, proposal, read, write
 from leonardo.studio.sensor import check_projection, offsets, validate_reuse
 
@@ -317,9 +316,8 @@ def collect(root, *, allow_legacy_count=False):
         margin = _verify_geometry(geometry, plan, render, cfg, count)
         _verify_reuse(folder, plan, cfg, render.get("sensor"), geometry)
         physics = audit(plan, geometry) if plan["family"] == "kinetic" else None
+        pixels = inspect_pixels(folder / "frames", cfg, plan, geometry, physics)
         del geometry["frames"]
-        moving = plan["camera"] != "locked" or plan["moving_light"] or plan["family"] == "kinetic"
-        pixels = observe(folder / "frames", cfg.frames, (cfg.width, cfg.width * 9 // 16), moving)
         defects = list(pixels["defects"])
         if plan["family"] != "landscape" and margin < 0.015:
             defects.append("framing")

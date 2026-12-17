@@ -12,9 +12,11 @@ from . import intent, language
 
 # Keep decimals intact. Split coordinated instructions, but leave noun lists
 # together so that e.g. colors on either side of "and" retain their targets.
+_SEQUENCE = re.compile(r"\b(?:(?:and|but)\s+)?then\b\s*", re.IGNORECASE)
 _BREAK = re.compile(
-    r"[,;!?\n]+|\.(?!\d)|\b(?:and |but )?(?:then |and (?=(?:let|keep|make|have|"
-    r"show|give|set|bring|pull|push|pan|orbit|move|hold|turn|drop|knock|come)\b))",
+    rf"[,;!?\n]+|\.(?!\d)|(?P<sequence>{_SEQUENCE.pattern})|"
+    r"\b(?:and |but )?and (?=(?:let|keep|make|have|show|give|set|bring|pull|push|"
+    r"pan|orbit|move|hold|turn|drop|knock|come)\b)",
     re.IGNORECASE,
 )
 _TIME = re.compile(
@@ -38,7 +40,8 @@ class _Clause:
     cues: dict = field(default_factory=dict)
 
     def __post_init__(self):
-        text = language._normalize(self.source)
+        # Parse controls independently of the transition retained in source.
+        text = _SEQUENCE.sub("", language._normalize(self.source), count=1)
         self.timing = _TIME.findall(text)
         text = _TIME.sub(" ", text)
         text = _NEGATIVE.sub(" ", text)
@@ -75,6 +78,17 @@ class _Clause:
         return row
 
 
+def _clauses(brief):
+    """Keep temporal links on the following requirement, including across newlines."""
+    start = 0
+    for separator in _BREAK.finditer(brief):
+        if source := brief[start : separator.start()].strip():
+            yield _Clause(source)
+        start = separator.start() if separator["sequence"] else separator.end()
+    if source := brief[start:].strip():
+        yield _Clause(source)
+
+
 _BALL = re.compile(r"\b(?:ball|sphere|marble)s?\b")
 # Contexts where a subject alias is a material, camera direction or adjective.
 _INCIDENTAL = re.compile(
@@ -82,11 +96,14 @@ _INCIDENTAL = re.compile(
     r"roll (?:the )?camera|camera roll|(?:pine|fir|spruce) (?=wood|table|floor|desk|plank)|"
     r"(?:coffee|tea) cup (?=sleeve)|(?:bottle|mug|vase) (?=opener|factory|painting))\b"
 )
-# A locative complement cannot rescue a missing hero ("track a fox by
-# a lake"). Look at the head of the preceding phrase, not all its modifiers.
+# Check the noun before a predicate as well as before a setting or prop.
+# Otherwise a contextual verb can hide the actor in "a fox stands by a lake".
 _BOUNDARY = re.compile(
-    r"\b(?:by|near|beside|behind|alongside|past|over|through|under|between|along|"
-    r"with|holding|carrying|passing|crossing|reflected|looks? at|against|across|above|below|"
+    rf"\b(?:{language._ADVERB}(?:is|are|was|were|sit(?:s|ting)?|stand(?:s|ing)?|"
+    r"rest(?:s|ing)?|stays?|remains?|faces?|facing|holds?|held|placed|positioned|located|"
+    r"looks? at|looks|looking|watches|watching|falls|rises|lands|drops|comes|moves)|"
+    r"by|near|beside|behind|alongside|past|over|through|under|between|along|"
+    r"with|holding|carrying|passing|crossing|reflected|against|across|above|below|"
     r"in|at|on|of|from|into|"
     r"next to|in front of|towards?|among|around|inside|outside|beyond|down|up)\b"
 )
@@ -404,7 +421,7 @@ def compile_brief(brief: str, seed: int = 41) -> dict:
     Unresolved entries retain the full context of approximate or dropped cues.
     """
     language._normalize(brief)
-    clauses = [_Clause(s.strip()) for s in _BREAK.split(brief) if s.strip()]
+    clauses = list(_clauses(brief))
     subjects = _subjects(clauses)
     plan, method = _base(brief, seed, subjects)
     selected = _compose(plan, clauses)
@@ -412,7 +429,12 @@ def compile_brief(brief: str, seed: int = 41) -> dict:
     unresolved = []
     for row in requirements:
         if row["status"] == "partial":
-            reason = "Check render settings and details" if "render_timing" in row else "Review"
+            if _SEQUENCE.match(row["text"]):
+                reason = "Review sequence"
+                if "render_timing" in row:
+                    reason += " and render settings"
+            else:
+                reason = "Check render settings and details" if "render_timing" in row else "Review"
             unresolved.append(f"{reason} — {row['text']}")
     return {
         "plan": language.validate(plan),

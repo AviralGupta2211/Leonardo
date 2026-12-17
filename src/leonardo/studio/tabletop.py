@@ -637,7 +637,6 @@ def _reveal_layout(plan):
         and set(subjects) == {"bottle", "vase"}
         and plan["camera"] == "orbit"
         and plan.get("direction", 1) == 1
-        and plan["speed"] == 1.0
         and plan.get("art", {}).get("eye") in (None, "side")
     ):
         return None

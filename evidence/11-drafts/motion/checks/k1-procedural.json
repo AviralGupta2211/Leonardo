@@ -1,0 +1,640 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "locked",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "kinetic",
+        "fps": 24.0,
+        "frame_end": 96,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.0,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.28446870987365847,
+          "min_margin": 0.13679221795012775,
+          "top_z": 2.086250066757202
+        },
+        "hero_count": 1,
+        "material_count": 2,
+        "mesh_count": 2,
+        "motion": {
+          "camera_moved": false,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.8232279645329378,
+          "projection_change": 0.0
+        },
+        "object_count": 6,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "cd8aaa563ff3089f999bd8702ffec2a97655298ed881454601b885adf893563f",
+        "frames/frame_0002.png": "fd5113277928bd26a3a7b8019cd11bf0d883c6e549d0dce9ddf07df24b8bc190",
+        "frames/frame_0003.png": "000ce6f479c59b7954ffbbd1a5fa5bd88afe7b54594142c968c81a79bd00d86d",
+        "frames/frame_0004.png": "29bc80516d74cd977b602c03bdb44eb0e4edaa0586e9e58d8fdb32569afdf421",
+        "frames/frame_0005.png": "e356f4b495a7847a7d332371a03cd43a4c8d960bbb4b53e21017a3bdff3998c0",
+        "frames/frame_0006.png": "4e4f586d7d338334c3012ed84ee906998b570fd803bac6ad26c123a72e2757b8",
+        "frames/frame_0007.png": "63321aa4a36faf00d220561fe8604e3829468605d1e3767f1e29e6c1120a29df",
+        "frames/frame_0008.png": "b1772cb81aa1ef107794f485a632329f748a57e182f33cc6fafd295b13cd87b3",
+        "frames/frame_0009.png": "e538f5108cb8da31e699e331ee3621772ea0a2b07312c97508e9470b1799faab",
+        "frames/frame_0010.png": "be6ef596eb56ee9065c96c6bb2da8609cd8975592b4b907453d9795f5b2cbd2a",
+        "frames/frame_0011.png": "fd8aadd5fe235cd70a1da1ae25897af3924e3dd5e0e15842bdce97b1aa2e4cbc",
+        "frames/frame_0012.png": "fddfad4faf49af877aaca04fa6aa250a89bfc8fee5893f72c66ead4e806df900",
+        "frames/frame_0013.png": "cf263207db20ea77e031a3e1bafc5bc90975641fd95f9056c054b1cc0281a8f6",
+        "frames/frame_0014.png": "4e3c555bd158053ff4ffa1f7c3fbdb4167675f1fa324f775b5e20706c7b01439",
+        "frames/frame_0015.png": "11cca12ca523fbba16def008dad75f42e6e3a0be97ebd669bc34ab7b51e200e8",
+        "frames/frame_0016.png": "f25bee3b396d6beb247bb9c88246c978a8812d84cb95f56e5b0017a34687d56d",
+        "frames/frame_0017.png": "a81283d04e60f9946e50527056e1c1613dcdf4db2a362662528247a896753e61",
+        "frames/frame_0018.png": "36a1ef59b037144801048d7639d467e0fdaddd4d8163f81eee0c7e747b963f3f",
+        "frames/frame_0019.png": "8e4c81876f938d2ca297cf8e2308cd528b448a86c4796f8f3145fa8910485e3a",
+        "frames/frame_0020.png": "5091ac200a01cb0539bff8915669315de521949459507a2c77a53c7c59c1cee8",
+        "frames/frame_0021.png": "00d10726eb892fcd867ff2ac27324a55a6cffa140b10e672e44162e815c840d1",
+        "frames/frame_0022.png": "e0c6eb1f529cb1f2ffef4428f36b4f73eef405781d9fa024b566c2605aad0173",
+        "frames/frame_0023.png": "2de76ad43e0400419a80f27fc7c961e2635dd72f5990bfd9de931b2f51452013",
+        "frames/frame_0024.png": "019b3dbabdd121a0c6a0d00e0ca944b479024d0fab2b3bfca2fa35bc1035797c",
+        "frames/frame_0025.png": "e998ab443ec108b8124f5fd0dc12573c715cf436f4bdf8802f3da85e2b363e4d",
+        "frames/frame_0026.png": "165fa549f136ae2ec8d5fa890d2f6cf5daf4fe39b9e0695b9790bbd1a34065d3",
+        "frames/frame_0027.png": "d37b667534f7e6bdfcc7303c0851c5aec8a43c8b434951da16a9d2672e3aacab",
+        "frames/frame_0028.png": "206365fafdc40626aad9176ecc7483c7920dda4379865918c1dd9bd688980e77",
+        "frames/frame_0029.png": "6ca59f60e2cb26472c83c385cf7a426deac451c553b9ca8b20f31163203ae9bb",
+        "frames/frame_0030.png": "b6c1e436f11dc34b2a2fbe086f55b7af0a527b07c9eccd0325fa8f6a4ec65c36",
+        "frames/frame_0031.png": "4a6bf3013e181fc0980f784c7b07981c5900412c1b9ede37d051641b193d1b3f",
+        "frames/frame_0032.png": "2c81e22363d14fd1fe6183b1fee17d796cb990ebf27d1eb6ae01fa4a3f491381",
+        "frames/frame_0033.png": "afee65042ef584c0df597a075b108c6c225955b8cab5909c4ed19545e3cc6d78",
+        "frames/frame_0034.png": "09e95053000714a47989f07e796c22de9da3684f5285afeac93e59ca79f4a8bf",
+        "frames/frame_0035.png": "f92f8f0bc6ae5b93c93d4278f4d904ad76028021a297f14a5f1866d19e4a2fda",
+        "frames/frame_0036.png": "661147ddb94b23433bc0899df56a2d991fe56ffc79c444a5aa528a27d58b5ce7",
+        "frames/frame_0037.png": "202d9d66c2235d8c6ba6c8de692a10460c281e368bf9f03291b02e2b79907a7c",
+        "frames/frame_0038.png": "7f46b7a0f2f1d130937b3faed4ee5c07f492c8ea25f8675bc18b2236ee48239f",
+        "frames/frame_0039.png": "f6d8da1aadce151569b6f2c5975e7bc8c90e1133b134582dc7cf541161423f3b",
+        "frames/frame_0040.png": "ca52ba40f166024188581f9561bc1cc8d02ee6de5431d09043d315665cd93e4c",
+        "frames/frame_0041.png": "5f6c06e7c2366eb33b1dc6c08801a1d8948e99285182438a781bc2815357ec02",
+        "frames/frame_0042.png": "17e6b8226991fa9da55eaaf028fd8cc378cbeb4952ac9e4275af67f75a377370",
+        "frames/frame_0043.png": "a0656be4b2f9c372be94f289d189a5bd92e85e14b68dfbd6f870a901173396a8",
+        "frames/frame_0044.png": "e9ba46305a9dd5f0e20474782ef3af75f2b37e17e0f70dc68ba50622ce4552d3",
+        "frames/frame_0045.png": "bc90e49cdbef309e74b4a376fdf48a694bcf807603b5cc73b92d607fda79f2e5",
+        "frames/frame_0046.png": "56e41f738409be757febd629868588e0af31a95fb1128d65f85783028b87cd79",
+        "frames/frame_0047.png": "a74a7e4841cea98df8d48d18822495f763384a4cfe0d168c14316514c16a959f",
+        "frames/frame_0048.png": "ac75da3dd77e03dd8a69ead485d81d856eb1e9b11aa0dfe8f204348bbc322bff",
+        "frames/frame_0049.png": "eb552491ca0e8ec786a7890a83f31d36279769bdc76a0adaa3b551c7962a11c6",
+        "frames/frame_0050.png": "910c51fdde871406082e9498bc74ee80dee348a6b35d914cd1e34624fec50b79",
+        "frames/frame_0051.png": "ce70f725ee3b1fdb99aebbaca8fe55594111958d1a8509c241b583982f68ecd1",
+        "frames/frame_0052.png": "d8867c2079b7da393f089cd93ec1fa3051dd727a465627ea935c85e1b6683de2",
+        "frames/frame_0053.png": "a2992485eeb2b28601098660440763e68df61ce8b244b6e7e86c5220b8ace612",
+        "frames/frame_0054.png": "660e3344933ae647f48d76bd6e20f823106695f9ca211d0d17032d85660275eb",
+        "frames/frame_0055.png": "c7513b5bbf251fffd62185dcb4469f5dae4e693bec441e0dcf074eff78ec5342",
+        "frames/frame_0056.png": "23b8e8a213a89baeb00f02d35dbbafc3c4e6c59f751316b5fd0035b772efcacb",
+        "frames/frame_0057.png": "455fc773aec2c59cda2bd2c49fe5176385c47f2e80073cdcd91a7c184c81df5f",
+        "frames/frame_0058.png": "d48c2a69d9847fd43f43407a6f75c43f6169384558bbbd225d0f5fdfc3bf4d4b",
+        "frames/frame_0059.png": "c3f961149555b33ece6ccd7bf090e0d70bc331c9d854596cbe14c1dd6a5cbe9c",
+        "frames/frame_0060.png": "74e531cb5c3980a04dfbbc0f96e3888a82c639c61e1aa04e95bae40aa0353b03",
+        "frames/frame_0061.png": "93035cc009ca895ab7ddcf13835d10839ec49138d8545eebf4d3ba12c498fa50",
+        "frames/frame_0062.png": "ceb0f6b22951a233daa2cf4b0dfd381717381fc88ef24f99f31a17ece152486e",
+        "frames/frame_0063.png": "c4c744573185e0bad7071afe9ab6dcdc94cb2f64d6831df05cd3f323bb090900",
+        "frames/frame_0064.png": "d7150c9dc8a03d3c97525f072c6b7cb3f22e87fc18b6865997430420053f0a45",
+        "frames/frame_0065.png": "152e66c2c32e902096fdde1f7b73dae99ec0af72c3964d66cfc2618db4038833",
+        "frames/frame_0066.png": "6ce58b7536b1ccaf66e30bca0f9ea91b4c48b614d59e6de9c3f8d82b049c3491",
+        "frames/frame_0067.png": "a9dc29fa4247313dab152f4a197109077341a82ccee1d136418e1280c93da419",
+        "frames/frame_0068.png": "7612c9f8f07a1ae87b7190be94a9b881b4b4ff70f3460faa98ce4e477f659186",
+        "frames/frame_0069.png": "6440b76bd7ea6eb8630bcf678003784e8656f2e7f4134aaf4d5e92991fe40b37",
+        "frames/frame_0070.png": "ff9b902bd0b36da0a76550d9d29cd24fd8a5b0e54163117704e196bcaf2d63fd",
+        "frames/frame_0071.png": "3e7adfab6cac4ed457c8a7ae460cd1fae744ea84069023544272aa3e5200ab6b",
+        "frames/frame_0072.png": "5cf2b33d3f9bb7d86573ccee647d4e7aa1bf86d1f6c525b947c6f97270f6bbae",
+        "frames/frame_0073.png": "2f04f216abf2c1649ed3692dbfe51391f70a7cfd59b9d27a3eb6f5ad95bfa6b7",
+        "frames/frame_0074.png": "f0b7c9b91dc4701c29bc872d710b20325fa8bd996b7ef13f0e4ce5421b6d26a3",
+        "frames/frame_0075.png": "875f9cf85709ca1728a0adeafda745596640c120e7b35f86446001a073449278",
+        "frames/frame_0076.png": "b40820b00f7f4a8d57a4065eff4982eef06f376196fb095673aab2f3ec7088b4",
+        "frames/frame_0077.png": "af953d9620500d839e6d00b663fbc82b3c7154897d74076a855bed795b7c7f8e",
+        "frames/frame_0078.png": "47170fb7df9d4821bdbf7c9ec91369fbfd696f9f0d6744c2e59266a3bb3e15bb",
+        "frames/frame_0079.png": "f39dc490f05a9f70114ee071e53c29245051f53321f8257011d1ee4d4c536257",
+        "frames/frame_0080.png": "d737658ed2cc25afdc3b54b29f8e3d26393714943baa8d5070ed687462bf0659",
+        "frames/frame_0081.png": "80036ac4ab34d1f016dc4054533ce115d72d0d6da6854a5befdcee8e41b248df",
+        "frames/frame_0082.png": "d505431221e1c99ec54b161ad85a85fbc1783cfced15965ffe5eb437231212ed",
+        "frames/frame_0083.png": "bf753f35f087cb2656ae2927e51240541ff439c252f50ee8437d8cee1f2e06bd",
+        "frames/frame_0084.png": "88b89929cf5dfd5abe03c7613621db59061f0cc95a53cbf952e04cd7e7bcd2e0",
+        "frames/frame_0085.png": "142d985f68323d9c40bde19040382ee9294d98e8389416fb1984e72f00c51bfd",
+        "frames/frame_0086.png": "b8acfb5692b05e79811c3153476f8e876595cb5c609c472211fe6cdb2b30bc1a",
+        "frames/frame_0087.png": "df1c59a16b350e78cfc5e1c7038379838f65583d12e9f03c5c4b8c1ce47d5202",
+        "frames/frame_0088.png": "7cca4937a14a7cdf41d3848c4b3fa6a7bcd132138731d9d495346e63ca776e6d",
+        "frames/frame_0089.png": "85cf465a832a7f0df7220382cf704915292e3805ab242d00bbf1bb07e7d2993a",
+        "frames/frame_0090.png": "04a3e73f39d1a2473d34b4a2acab175c74cad36fbc09e2c835fdcc54fa8f6421",
+        "frames/frame_0091.png": "4d4032114c799c34d9e85b750521133b392299c16d3c07e75479aa0a02a22936",
+        "frames/frame_0092.png": "6a586875c3a2954b6ace58ca82ed17ac999bcc20aa254a293194af4faf910cd4",
+        "frames/frame_0093.png": "41e36dbf74298163d450b67b95fd0eca2deb87e6aff8c374dd7fb4c032ade51e",
+        "frames/frame_0094.png": "2e6905064d5bda60164244ac2f129fbdf0329e48abf7648ebfaf3e43b2fb7016",
+        "frames/frame_0095.png": "2d835cffdbf852f81a795bda3e9402f236e05327b398ab89ff68ebde25abef31",
+        "frames/frame_0096.png": "6ce017f490f721b997cc6d21eaa92defa2bb364f3c1684aaa34d8708b503cf56",
+        "geometry.json": "87c29aacc531b80b9c4c7825da5ed65860386adbca561ca2095518deb512d89b",
+        "pixels.json": "64703f001c1412c7240db33f1c8ce5acf818a8a16a1d2d49da2133e6ad193452",
+        "plan.json": "e162d56978d10496d24df079f776a332f669f6365ae785d2bea5b8d271440f8f",
+        "preview.mp4": "eb5940ca431e7a37a12da52c6a61a3e8bff10b3bb0a762dafdd74b9ec7083b64",
+        "render.json": "a51835103d938b2fc7ffecaad3808f90ecabdcff0e778c092c9fef327ac5eefd",
+        "settings.json": "6534842e70a836df0bfb966ad05f45a1b8bb5a46e57bc153ff572e407cf75f8e",
+        "shot.blend": "21f937360a4e9cd30360bd3e6960c4e6f93ceabcc2fa4e58ff80c34a665a1859"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "96",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": {
+        "checks": [
+          {
+            "check": "constant spherical extents",
+            "error_m": 6.556510925292969e-07,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.0025800000429153443
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "above ground",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "vertical path",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.80998420715332,
+            "samples": 62,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 17,
+            "min_acceleration_m_s2": -9.810070037841797,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [
+              {
+                "frame": 13.0,
+                "incoming_m_s": -4.904929435857137,
+                "outgoing_m_s": 3.7277293568929037,
+                "support_z_m": 0.0
+              },
+              {
+                "frame": 31.23998901706145,
+                "incoming_m_s": -3.7276908261276507,
+                "outgoing_m_s": 2.8329566877705634,
+                "support_z_m": 2.5802543410203237e-06
+              },
+              {
+                "frame": 45.102377834904765,
+                "incoming_m_s": -2.833034754473505,
+                "outgoing_m_s": 2.152991201235317,
+                "support_z_m": 2.9381699826785046e-06
+              },
+              {
+                "frame": 55.63783400641034,
+                "incoming_m_s": -2.1530230592073187,
+                "outgoing_m_s": 1.6362899257678598,
+                "support_z_m": 2.1110757521623086e-06
+              },
+              {
+                "frame": 63.64475987864336,
+                "incoming_m_s": -1.636260876799274,
+                "outgoing_m_s": 1.2435500787569593,
+                "support_z_m": 2.108128012537e-06
+              },
+              {
+                "frame": 69.73003611479349,
+                "incoming_m_s": -1.2435157418432818,
+                "outgoing_m_s": 0.945073499693176,
+                "support_z_m": 2.144554923141223e-06
+              },
+              {
+                "frame": 74.3547815835853,
+                "incoming_m_s": -0.94506387969276,
+                "outgoing_m_s": 0.7181972025114227,
+                "support_z_m": 2.332445518203781e-06
+              }
+            ],
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 13.0,
+            "incoming_m_s": -4.904929435857137,
+            "outgoing_m_s": 3.7277293568929037,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 31.23998901706145,
+            "incoming_m_s": -3.7276908261276507,
+            "outgoing_m_s": 2.8329566877705634,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 45.102377834904765,
+            "incoming_m_s": -2.833034754473505,
+            "outgoing_m_s": 2.152991201235317,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 55.63783400641034,
+            "incoming_m_s": -2.1530230592073187,
+            "outgoing_m_s": 1.6362899257678598,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 63.64475987864336,
+            "incoming_m_s": -1.636260876799274,
+            "outgoing_m_s": 1.2435500787569593,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 69.73003611479349,
+            "incoming_m_s": -1.2435157418432818,
+            "outgoing_m_s": 0.945073499693176,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 74.3547815835853,
+            "incoming_m_s": -0.94506387969276,
+            "outgoing_m_s": 0.7181972025114227,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "above inferred support",
+            "error_m": 2.144554923141223e-06,
+            "frame": 13,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed horizontal position",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "descending rebound heights",
+            "fitted_apices_m": [
+              0.7084970993275574,
+              0.4091939446591834,
+              0.2363381538342193,
+              0.13651168957642967,
+              0.07884531406629379,
+              0.04553868649448627,
+              0.02629884933668651
+            ],
+            "flight_frames": 77,
+            "minimum_drop_m": 0.001,
+            "resolution_m": 0.017025434027777776,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "initial descent",
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "landing continuity",
+            "excess_m": -5.788554085627701e-06,
+            "frame": 79,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "impact on support",
+            "frame": 13.0,
+            "impact_z_m": 0.0,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 31.23998901706145,
+            "impact_z_m": 2.5802543410203237e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 45.102377834904765,
+            "impact_z_m": 2.9381699826785046e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 55.63783400641034,
+            "impact_z_m": 2.1110757521623086e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 63.64475987864336,
+            "impact_z_m": 2.108128012537e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 69.73003611479349,
+            "impact_z_m": 2.144554923141223e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 74.3547815835853,
+            "impact_z_m": 2.332445518203781e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rest on support",
+            "final_bottom_m": 0.0,
+            "required_frames": 4,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tail_range_m": 0.0,
+            "tolerance_m": 0.002
+          }
+        ],
+        "counterexamples": [],
+        "effect": "settle",
+        "fps": 24.0,
+        "frames": 96,
+        "inconclusive": [],
+        "limitations": [
+          "Sampled hero bounds cannot establish mesh contact, subframe motion or exact orientation.",
+          "Camera composition, color, materials and support meshes are outside this audit.",
+          "One second is the minimum for a pass. Missing end states fail from two seconds onward.",
+          "Spin is unobservable. Rapid final rebounds may be unresolved. Pad height is inferred."
+        ],
+        "mode": "bounce",
+        "status": "pass"
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.00016927083333333334,
+        "max_change": 0.010011321915597516,
+        "max_drift": 0.020383734769628018,
+        "max_mean_luma": 0.44081341911764704,
+        "max_p95": 0.7490196078431373,
+        "max_spike": 0.005327099975792785,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.43538387593897515,
+        "median_change": 0.001770152505446623,
+        "min_contrast": 0.17179184001534728,
+        "min_mean_luma": 0.43234960511982573,
+        "min_p95": 0.7490196078431373,
+        "moving": true,
+        "p95": 0.7490196078431373,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 13
+      }
+    }
+  ],
+  "report_sha256": "1b3a0b6e34dcb0e9ec3d27c488c32b7db3460ecb443b5402b71da7587aec4e1e",
+  "run": {
+    "cpu_s": 66.64,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "bare_ground": true,
+          "eye": "low",
+          "palette": {
+            "bounce": "cobalt"
+          },
+          "surface": "pale_wood"
+        },
+        "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+        "camera": "locked",
+        "count": 1,
+        "effects": {
+          "settle": true
+        },
+        "family": "kinetic",
+        "hue": "blue",
+        "light": "sunset",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "bounce"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "art.eye": "low"
+          },
+          "render_timing": [
+            "four seconds",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "Hold a low side view for four seconds of CGI at 24 fps"
+        },
+        {
+          "controls": {
+            "light": "sunset"
+          },
+          "status": "partial",
+          "text": "In late afternoon sunlight"
+        },
+        {
+          "controls": {
+            "art.bare_ground": true,
+            "art.palette.bounce": "cobalt",
+            "art.surface": "pale_wood",
+            "count": 1,
+            "subjects": [
+              "bounce"
+            ]
+          },
+          "status": "partial",
+          "text": "drop one cobalt blue rubber ball onto a pale wooden floor"
+        },
+        {
+          "controls": {
+            "subjects": [
+              "bounce"
+            ]
+          },
+          "status": "partial",
+          "text": "Have it bounce straight up a little less each time"
+        },
+        {
+          "controls": {
+            "effects.settle": true
+          },
+          "status": "partial",
+          "text": "come to rest before the shot ends"
+        }
+      ],
+      "unresolved": [
+        "Check render settings and details \u2014 Hold a low side view for four seconds of CGI at 24 fps",
+        "Review \u2014 In late afternoon sunlight",
+        "Review \u2014 drop one cobalt blue rubber ball onto a pale wooden floor",
+        "Review \u2014 Have it bounce straight up a little less each time",
+        "Review \u2014 come to rest before the shot ends"
+      ]
+    },
+    "elapsed_s": 55.41592691699043,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "bare_ground": true,
+        "eye": "low",
+        "palette": {
+          "bounce": "cobalt"
+        },
+        "surface": "pale_wood"
+      },
+      "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+      "camera": "locked",
+      "count": 1,
+      "effects": {
+        "settle": true
+      },
+      "family": "kinetic",
+      "hue": "blue",
+      "light": "sunset",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "bounce"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 66.57,
+        "defects": [],
+        "evidence": "5034f8c0a3727af59a475839f2ef1326b5ba2fcb7a5216c742b7a03fab3cf39c",
+        "expansion_s": 0.0,
+        "margin": 0.13679221795012775,
+        "p95": 0.7490196078431373,
+        "project": "21f937360a4e9cd30360bd3e6960c4e6f93ceabcc2fa4e58ff80c34a665a1859",
+        "render": {
+          "assets": {},
+          "build_s": 0.09495654189959168,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 6,
+          "plan_sha256": "e162d56978d10496d24df079f776a332f669f6365ae785d2bea5b8d271440f8f",
+          "render_s": 51.82520420802757,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 96,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 55.3545567500405
+      }
+    ]
+  }
+}
