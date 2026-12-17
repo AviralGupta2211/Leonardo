@@ -197,15 +197,20 @@ def _animation(scene, owners):
 
 
 def _mesh(mesh):
-    """Hash coordinates and connectivity in bulk, including face shading and slot assignment."""
+    """Hash evaluated topology, positions, material slots and shading in mesh order."""
     h = hashlib.sha256()
-    for items, field, width, code in (
+    fields = [
         (mesh.vertices, "co", 3, "f"),
         (mesh.edges, "vertices", 2, "i"),
         (mesh.loops, "vertex_index", 1, "i"),
         (mesh.polygons, "loop_start", 1, "i"),
         (mesh.polygons, "material_index", 1, "i"),
-    ):
+    ]
+    # Blender 4.5 exposes evaluated split normals per corner, including custom values.
+    normals = getattr(mesh, "corner_normals", None)
+    if normals is not None:
+        fields.append((normals, "vector", 3, "f"))
+    for items, field, width, code in fields:
         values = array(code, [0]) * (width * len(items))
         items.foreach_get(field, values)
         if sys.byteorder != "little":
@@ -213,6 +218,20 @@ def _mesh(mesh):
         h.update(len(values).to_bytes(8, "little"))
         h.update(values)
     h.update(bytes(p.use_smooth for p in mesh.polygons))
+
+    # Sharpness can change without changing the normals on coplanar faces.
+    sharp = bytes(getattr(e, "use_edge_sharp", False) for e in mesh.edges)
+    if any(sharp):
+        h.update(b"use_edge_sharp")
+        h.update(sharp)
+    attributes = getattr(mesh, "attributes", {})
+    for name in ("sharp_edge", "sharp_face"):
+        attr = attributes.get(name)
+        if attr is not None:
+            h.update(name.encode())
+            h.update(bytes(item.value for item in attr.data))
+    if getattr(mesh, "has_custom_normals", False):
+        h.update(b"custom_normals")
     return h.hexdigest()
 
 
