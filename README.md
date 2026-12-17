@@ -10,6 +10,14 @@ Blender is the first production backend—not the architecture's boundary. The p
 
 See the [engineering plan](docs/Leonardo-engineering-plan.md), [review prompts](docs/PARALLEL_REVIEW.md), [first render evidence](docs/FIRST_LIGHT.md) and [the wing experiment](experiments/README.md).
 
+## Run a verified improvement loop
+
+After installation, run `leonardo improve --case studio --out output/studio --memory output/repairs.sqlite3`. To apply the same controller to an existing First Light plan, replace `--case studio` with `--plan path/to/scene-plan.json`. Use a new output directory. The [six-stage experiment log](evidence/README.md) includes matched comparisons and measured limitations.
+
+The controller reopens each editable project and measures actual foot clearance, support, camera bounds, PNG brightness, a studio horizon seam and isolated horizontal jumps. It proposes a bounded change, renders another take and evaluates the result again. A successful controller run returns 0. An unresolved constraint or exhausted budget returns 3 and retains the original. Validation or setup errors are failures. Read `report.json` for the selected take, rejected candidates, costs and remaining defects.
+
+The default limit is six proposals. Set `--limit 0` for baseline measurement only, `--cold` to isolate a benchmark from training, `--frozen` to read verified settings without recording any more, and `--serial` to test one control at a time. Use separate output folders for each run. The SQLite ledger stores scalar parameters paired with code in the repository. No model download or external API is needed.
+
 ## First vertical slice
 
 The first target is a short, editable mechanical cinematic: interpret a brief, generate a structured plan, construct an articulated assembly in Blender, animate it, render a reviewable sequence, and record the run. The initial goal is reliable autonomous execution and measurable iteration—not immediate photorealistic parity with a major VFX studio.
