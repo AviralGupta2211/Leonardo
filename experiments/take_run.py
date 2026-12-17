@@ -18,7 +18,15 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageStat
 
-from experiments import draft_panel, take_interaction, take_lattice, take_nature, take_product
+from experiments import (
+    draft_panel,
+    take_adaptive,
+    take_bank,
+    take_interaction,
+    take_lattice,
+    take_nature,
+    take_product,
+)
 from leonardo.evaluation import ArtifactError
 from leonardo.studio.images import observe
 from leonardo.studio.runtime import Settings, cpu, read, run, write
@@ -26,7 +34,9 @@ from leonardo.studio.runtime import Settings, cpu, read, run, write
 ROOT = Path(__file__).resolve().parents[1]
 CURVE = ROOT / "evidence/19-press/validation.json"
 FILTER = ROOT / "evidence/20-studio/filter.json"
-GATES = ("bilinear", "learned")
+PHASE = ROOT / "evidence/21-atelier/phase.json"
+BANKS = ("linear4", "phase4")
+GATES = ("bilinear", "learned", "adaptive", *BANKS)
 MODES = ("legacy", "off", "on", "direct", *GATES, "probe")
 DIRECTIONS = ("left", "right", "up", "down")
 
@@ -59,7 +69,11 @@ def plan(brief, enabled):
         and spec["soft"] != "rubber"
     ):
         spec["recovery"] = read(CURVE)["results"]["offline"]["depths"][35:-1]
-    return {"family": family, "spec": spec, "scores": {k: v["score"] for k, v in choices.items()}}
+    return {
+        "family": family,
+        "spec": spec,
+        "scores": {k: v["score"] for k, v in choices.items()},
+    }
 
 
 def settings(row, mode):
@@ -70,7 +84,10 @@ def settings(row, mode):
         raise ValueError("Mismatch between workload and renderer")
     if not isinstance(row["brief"], str) or not 1 <= len(row["brief"]) <= 1600:
         raise ValueError("Invalid brief")
-    return sensor, 64 if sensor else 16
+    quality = row.get("sensor_samples", 64)
+    if type(quality) is not int or quality not in (64, 128):
+        raise ValueError("Invalid optical sample count")
+    return sensor, quality if sensor else 16
 
 
 def inspect(folder, probes=False):
@@ -223,14 +240,24 @@ def attempt(row, out, asset, mode, blender, result, stop):
         if label != "build":
             cmd.append(str(shot))
         script = label if label in ("build", "reopen") else "render"
-        cmd.extend(["--python", str(ROOT / "experiments" / f"take_{script}.py"), "--", str(req)])
+        cmd.extend(
+            [
+                "--python",
+                str(ROOT / "experiments" / f"take_{script}.py"),
+                "--",
+                str(req),
+            ]
+        )
         process(cmd, out / (label + ".log"), stop)
 
     if mode == "legacy":
         with phase(result, "legacy"):
             cfg = Settings(640, 96, samples, "METAL", asset)
             result["legacy"] = draft_panel.trial(
-                out / "old", row["brief"], cfg, runner=partial(run, blender=str(blender))
+                out / "old",
+                row["brief"],
+                cfg,
+                runner=partial(run, blender=str(blender)),
             )
         legacy = result["legacy"]
         if "selected" not in legacy:
@@ -281,7 +308,12 @@ def attempt(row, out, asset, mode, blender, result, stop):
     with phase(result, "reopen"):
         invoke(
             "reopen",
-            {"facts": facts, "samples": samples, "asset": asset, "output": str(out / "audit.json")},
+            {
+                "facts": facts,
+                "samples": samples,
+                "asset": asset,
+                "output": str(out / "audit.json"),
+            },
         )
         audit = read(out / "audit.json")
         result["audit"] = {
@@ -341,17 +373,27 @@ def attempt(row, out, asset, mode, blender, result, stop):
                 return "preview rejected"
     if mode == "probe":
         return "development"
-    render = "gate" if mode in GATES else "direct"
+    render = "bank" if mode in BANKS else "gate" if mode in GATES else "direct"
     with phase(result, render):
         invoke(render, {"dest": str(folder), "mode": render})
         meta = result["renderer"] = read(folder / (render + ".json"))
         if meta["samples"] != samples or not meta["adapter"]:
             raise ValueError("Unexpected render settings")
-    if mode in GATES:
+    if mode in BANKS:
         with phase(result, "reconstruct"):
-            weights = read(FILTER)["weights"] if mode == "learned" else None
+            weights = read(PHASE)["weights"] if mode == "phase4" else None
+            result["capture"] = []
+            for n in range(4):
+                src = folder / f"phase_{n}.png"
+                result["capture"].append(sha(src))
+                src.rename(out / src.name)
+            take_bank.develop(out, folder, meta, weights)
+    elif mode in GATES:
+        with phase(result, "reconstruct"):
+            weights = read(FILTER)["weights"] if mode != "bilinear" else None
             result["capture"] = sha(folder / "capture.png")
-            take_lattice.develop(folder / "capture.png", folder, meta["offsets"], weights)
+            developer = take_adaptive if mode == "adaptive" else take_lattice
+            developer.develop(folder / "capture.png", folder, meta["offsets"], weights)
             (folder / "capture.png").rename(out / "capture.png")
     with phase(result, "check"):
         result["timeline"] = inspect(folder)
@@ -394,7 +436,13 @@ def measure(row, out, asset, mode, blender):
     finally:
         result.update(wall_s=time.perf_counter() - start, cpu_s=cpu() - proc)
         write(out / "result.json", result)
-    print(out.name, result["status"], result["stage"], round(result["wall_s"], 3), flush=True)
+    print(
+        out.name,
+        result["status"],
+        result["stage"],
+        round(result["wall_s"], 3),
+        flush=True,
+    )
     return result
 
 
@@ -425,7 +473,7 @@ def jobs(rows, modes, assets):
                 yield row, asset, mode, ident, equivalent
 
 
-def isolated(row, folder, asset, mode, blender):
+def isolated(row, folder, asset, mode, blender, sensor_samples=64):
     """Charge interpreter startup and result serialization to every trial."""
     start, proc = time.perf_counter(), cpu()
     argv = [
@@ -433,7 +481,13 @@ def isolated(row, folder, asset, mode, blender):
         "-m",
         "experiments.take_run",
         "--one",
-        json.dumps({"brief": row["brief"], "sensor": row.get("sensor", "")}),
+        json.dumps(
+            {
+                "brief": row["brief"],
+                "sensor": row.get("sensor", ""),
+                "sensor_samples": sensor_samples,
+            }
+        ),
         str(folder),
         asset,
         mode,
@@ -445,7 +499,11 @@ def isolated(row, folder, asset, mode, blender):
         except subprocess.TimeoutExpired:
             os.killpg(child.pid, signal.SIGKILL)
             child.wait()
-    return {"wall_s": time.perf_counter() - start, "cpu_s": cpu() - proc, "exit": child.returncode}
+    return {
+        "wall_s": time.perf_counter() - start,
+        "cpu_s": cpu() - proc,
+        "exit": child.returncode,
+    }
 
 
 def main():
@@ -461,9 +519,13 @@ def main():
     args.add_argument("dest", type=Path)
     args.add_argument("--blender", type=Path, required=True)
     args.add_argument(
-        "--assets", choices=("procedural", "hybrid"), nargs="+", default=["procedural", "hybrid"]
+        "--assets",
+        choices=("procedural", "hybrid"),
+        nargs="+",
+        default=["procedural", "hybrid"],
     )
     args.add_argument("--modes", choices=MODES, nargs="+")
+    args.add_argument("--sensor-samples", type=int, choices=(64, 128), default=64)
     cfg = args.parse_args()
     if len(set(cfg.assets)) != len(cfg.assets) or (
         cfg.modes and len(set(cfg.modes)) != len(cfg.modes)
@@ -481,6 +543,8 @@ def main():
         {
             "panel": sha(cfg.panel),
             "filter": sha(FILTER),
+            "sensor_samples": cfg.sensor_samples,
+            "phase": sha(PHASE) if any(m == "phase4" for _, _, m, _, _ in queue) else None,
             "recovery": sha(CURVE),
             "jobs": [[ident, alias] for *_, ident, alias in queue],
         },
@@ -489,7 +553,14 @@ def main():
     times = {}
     for row, asset, mode, ident, alias in queue:
         if not alias:
-            times[ident] = isolated(row, dest / ident, asset, mode, cfg.blender.resolve())
+            times[ident] = isolated(
+                row,
+                dest / ident,
+                asset,
+                mode,
+                cfg.blender.resolve(),
+                cfg.sensor_samples,
+            )
             write(dest / (ident + ".json"), times[ident])
     write(
         dest / "timing.json",

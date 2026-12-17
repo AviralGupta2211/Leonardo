@@ -23,7 +23,7 @@ def projection_error(reference, plate, offset):
     return max(errors)
 
 
-def optical(scene, bpy, folder, meta):
+def optical(scene, bpy, folder, meta, *, bank=False):
     """Record one ray lattice at twice the density, with a 64 px guard band."""
     camera = scene.camera
     lens = camera.data
@@ -87,9 +87,29 @@ def optical(scene, bpy, folder, meta):
     meta["max_projection_error_px"] = max(
         projection_error(ref, plate, off) for ref, off in zip(projections, positions, strict=True)
     )
-    r.filepath = str(folder / "capture.png")
     meta.update(offsets=positions, nominal_lens=original, gate_lens=lens.lens)
-    bpy.ops.render.render(write_still=True)
+    if not bank:
+        r.filepath = str(folder / "capture.png")
+        bpy.ops.render.render(write_still=True)
+        return
+    # The same entrance pupil and full-pixel Cycles filter for each fractional phase.
+    span = [max(abs(row[i]) for row in positions) for i in range(2)]
+    if min(span) > 1e-5 or max(span) < 1:
+        raise ValueError("Expected one nonconstant shift axis")
+    axis = int(span[1] > span[0])
+    r.resolution_x, r.resolution_y = 768, 488
+    error = meta["max_projection_error_px"]
+    for phase in range(4):
+        x, y = (phase / 4, 0) if axis == 0 else (0, phase / 4)
+        lens.shift_x = centers[0] * ratio + x / 768
+        lens.shift_y = centers[1] * ratio - y / 768
+        bpy.context.view_layer.update()
+        matrix = camera.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=768, y=488)
+        for ref, (dx, dy) in zip(projections, positions, strict=True):
+            error = max(error, projection_error(ref, matrix, (dx - x, dy - y)))
+        r.filepath = str(folder / f"phase_{phase}.png")
+        bpy.ops.render.render(write_still=True)
+    meta.update(axis=axis, max_projection_error_px=error, phase_count=4)
 
 
 def render(job):
@@ -109,9 +129,13 @@ def render(job):
         raise RuntimeError("Metal unavailable")
     scene.cycles.device = "GPU"
     scene.render.use_persistent_data = True
-    meta = {"adapter": name, "samples": scene.cycles.samples, "blender": bpy.app.version_string}
-    if job["mode"] == "gate":
-        optical(scene, bpy, folder, meta)
+    meta = {
+        "adapter": name,
+        "samples": scene.cycles.samples,
+        "blender": bpy.app.version_string,
+    }
+    if job["mode"] in ("gate", "bank"):
+        optical(scene, bpy, folder, meta, bank=job["mode"] == "bank")
     elif job["mode"] == "preview":
         scene.render.resolution_percentage = 50
         scene.cycles.samples = 3
