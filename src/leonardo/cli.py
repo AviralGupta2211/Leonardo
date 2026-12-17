@@ -129,6 +129,9 @@ def parser():
     )
     subparsers = parser_instance.add_subparsers(dest="command", required=True)
 
+    from .studio.runtime import add_command
+
+    add_command(subparsers)
     doctor_parser = subparsers.add_parser("doctor")
     doctor_parser.add_argument("--blender")
     doctor_parser.set_defaults(func=doctor)

@@ -1,0 +1,547 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "locked",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "kinetic",
+        "fps": 24.0,
+        "frame_end": 9,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.3950045108795166,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.17657119665783505,
+          "min_margin": 0.18660910856986757,
+          "top_z": 1.0669820308685303
+        },
+        "hero_count": 5,
+        "material_count": 6,
+        "mesh_count": 46,
+        "motion": {
+          "camera_moved": false,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.6116158199016277,
+          "projection_change": 0.0
+        },
+        "object_count": 67,
+        "passed": true,
+        "render_samples": 3,
+        "resolution": [
+          512,
+          288
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "543dee9f41725078a903e1f72a8da8e4abe471a9155a873d40f110e42770b8df",
+        "frames/frame_0002.png": "7de06ae3b562085406855053cfea90e5bf44e16d96ea15097e1aea70af6d4cc2",
+        "frames/frame_0003.png": "d4a20b4584c94a81ceabd16856d3c1688ca09ac1dc8b7101f8f9f3b8c6e7e822",
+        "frames/frame_0004.png": "c4f7267b74faa94318c859fbc02a1aeb2f1979207c4ac6ca2a41a63f6d950117",
+        "frames/frame_0005.png": "8cc9308ff5da28ed8d679f13405f1bf342d983f3ddc759cb1333032377192b26",
+        "frames/frame_0006.png": "dbeab8b103fe2865b19f46fc07dc7d99d95d84710a528fbeea90ba587e08a3fb",
+        "frames/frame_0007.png": "6e6c7fdd30551e5e79f6bedfb7797b8e3d9d7accfe4926fb6dcaac02a80be6a4",
+        "frames/frame_0008.png": "f964ac159907a82af929f3621666c7ac6738d77b924a6b4a24adf3ae51428c3a",
+        "frames/frame_0009.png": "edf8b53be423d0fcc6c39ee9e0b54cbec123da72cf0299bb974b41cb57b83089",
+        "geometry.json": "21c694d3b140d5b158e65e8897d5e91531bda7c5dc72a4947311f874d03bea05",
+        "pixels.json": "773b89ba71011aae116a4f7001ecfd98e253db1b9e92665df3e8d4b6f6ecc45a",
+        "plan.json": "86e65773fec59d771772c7d383e08476bbb80499bf0717d39f12b938b96d9e9a",
+        "preview.mp4": "34d97ecb6657aabe634942efabd558f09d8537d30fa8be5758989731b4439ee8",
+        "render.json": "23e5424a5151a9b12288f66956e1c5aaec485b12cffa2f3268d1d20bd3a01efd",
+        "settings.json": "f4bb8e01000e54b7048d1bcc5c26425b34a685dcde2b8f17c02bd88aec038fa8",
+        "shot.blend": "3275f31344867efafeaf86f96cd4a9214d59eb94634b8953616a24d1e90c63a7"
+      },
+      "movie": {
+        "height": 288,
+        "nb_read_frames": "9",
+        "r_frame_rate": "24/1",
+        "width": 512
+      },
+      "original_pixels": null,
+      "physics": {
+        "checks": [
+          {
+            "check": "constant spherical extents",
+            "error_m": 0.0003477036952972412,
+            "frame": 8,
+            "status": "pass",
+            "subject": "Hero.Bob 1",
+            "tolerance_m": 0.0014699720442295074
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 1",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "constant spherical extents",
+            "error_m": 8.925795555114746e-06,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 2",
+            "tolerance_m": 0.0014699988216161728
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "constant spherical extents",
+            "error_m": 8.925795555114746e-06,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 3",
+            "tolerance_m": 0.0014699988216161728
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 3",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "constant spherical extents",
+            "error_m": 8.910894393920898e-06,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 4",
+            "tolerance_m": 0.0014699987769126893
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 4",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "constant spherical extents",
+            "error_m": 8.910894393920898e-06,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 5",
+            "tolerance_m": 0.0014699987769126893
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 5",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 1",
+              "Hero.Bob 2"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 1",
+              "Hero.Bob 3"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 1",
+              "Hero.Bob 4"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 1",
+              "Hero.Bob 5"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 2",
+              "Hero.Bob 3"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 2",
+              "Hero.Bob 4"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 2",
+              "Hero.Bob 5"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 3",
+              "Hero.Bob 4"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 3",
+              "Hero.Bob 5"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 4",
+              "Hero.Bob 5"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "stationary middle",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "stationary middle",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 3",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "stationary middle",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 4",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "touching middle",
+            "error_m": 4.023313522338867e-07,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 2",
+              "Hero.Bob 3"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "touching middle",
+            "error_m": 4.023313522338867e-07,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 3",
+              "Hero.Bob 4"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "outward swing from contact",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed circular path",
+            "error_m": 7.099467880244958e-08,
+            "frame": 3,
+            "status": "pass",
+            "subject": "Hero.Bob 1",
+            "tolerance_m": 0.001
+          },
+          {
+            "centre_xz_m": [
+              -0.9799988655363421,
+              1.9300023892414675
+            ],
+            "check": "centre above arc",
+            "radius_m": 1.2900026095401238,
+            "status": "pass",
+            "subject": "Hero.Bob 1"
+          },
+          {
+            "check": "tangential gravity",
+            "frame": 7,
+            "gravity_m_s2": 9.790267309951952,
+            "peak_residual_m_s2": 0.008639698721342182,
+            "samples": 7,
+            "status": "pass",
+            "subject": "Hero.Bob 1"
+          },
+          {
+            "check": "outward swing from contact",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "circular path",
+            "reason": "Insufficient measurable curvature",
+            "status": "inconclusive",
+            "subject": "Hero.Bob 5"
+          },
+          {
+            "check": "aligned cradle",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned cradle",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned cradle",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned cradle",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned cradle",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Bob 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "one active end",
+            "error_m": 4.172325134277344e-07,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Bob 1",
+              "Hero.Bob 2",
+              "Hero.Bob 3",
+              "Hero.Bob 4",
+              "Hero.Bob 5"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impulse transfer",
+            "reason": "No bracketed handoff",
+            "status": "inconclusive",
+            "subject": [
+              "Hero.Bob 1",
+              "Hero.Bob 2",
+              "Hero.Bob 3",
+              "Hero.Bob 4",
+              "Hero.Bob 5"
+            ]
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 9,
+        "inconclusive": [
+          {
+            "check": "circular path",
+            "reason": "Insufficient measurable curvature",
+            "status": "inconclusive",
+            "subject": "Hero.Bob 5"
+          },
+          {
+            "check": "impulse transfer",
+            "reason": "No bracketed handoff",
+            "status": "inconclusive",
+            "subject": [
+              "Hero.Bob 1",
+              "Hero.Bob 2",
+              "Hero.Bob 3",
+              "Hero.Bob 4",
+              "Hero.Bob 5"
+            ]
+          }
+        ],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "pendulum",
+        "model": "Planar simple pendulums with a stationary touching middle",
+        "status": "inconclusive"
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 9,
+        "max_black_clip": 0.0030924479166666665,
+        "max_change": 0.0024244407124989916,
+        "max_drift": 0.00679516662632131,
+        "max_mean_luma": 0.4787155650020425,
+        "max_p95": 0.6431372549019608,
+        "max_spike": 0.0,
+        "max_white_clip": 7.459852430555556e-05,
+        "mean_luma": 0.47857556976783766,
+        "median_change": 0.001981839546518196,
+        "min_contrast": 0.1632286025454953,
+        "min_mean_luma": 0.47849948193252995,
+        "min_p95": 0.6431372549019608,
+        "moving": true,
+        "p95": 0.6431372549019608,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 9
+      }
+    }
+  ],
+  "report_sha256": "494517eed30d67decc2341e553226a1a3080cde354c57cfb67ead76dcb767d4f",
+  "run": {
+    "cpu_s": 15.669999999999998,
+    "elapsed_s": 89.67113024997525,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "brief": "A pendulum swinging in daylight",
+      "camera": "locked",
+      "family": "kinetic",
+      "hue": "default",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "pendulum"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 15.639999999999999,
+        "defects": [],
+        "evidence": "1363c2add9920aef9adb96db771f01d120e3ad294a738d8c40ee8b44abfe35ee",
+        "margin": 0.18660910856986757,
+        "p95": 0.6431372549019608,
+        "project": "3275f31344867efafeaf86f96cd4a9214d59eb94634b8953616a24d1e90c63a7",
+        "render": {
+          "assets": {},
+          "build_s": 2.4823082499206066,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 67,
+          "plan_sha256": "86e65773fec59d771772c7d383e08476bbb80499bf0717d39f12b938b96d9e9a",
+          "render_s": 63.543539667036384,
+          "samples": 3,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 9,
+          "framing": 1.0,
+          "samples": 3,
+          "width": 512
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 89.64172358298674
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "brief": "A slow push in on a glazed ceramic mug, brushed metal spoon and linen under moving daylight",
+  "input_count": 96,
+  "samples": {
+    "A": "frame_0001.png",
+    "B": "frame_0033.png",
+    "C": "frame_0064.png",
+    "D": "frame_0096.png"
+  },
+  "sheet_sha256": "df7899ce04fec1235816c30c9f3bb565e8fd971f5d9d531ee6c2637ffc9da855",
+  "runner": "llama-b13404/llama-mtmd-cli",
+  "model": "Qwen3VL-2B-Instruct-Q8_0.gguf",
+  "projector": "mmproj-Qwen3VL-2B-Instruct-F16.gguf",
+  "device_request": "cpu",
+  "inference_seconds": 231.292,
+  "critique": {
+    "evidence": "The subject is a teal glazed ceramic mug, a brushed metal spoon, and a linen napkin on a wooden table.",
+    "reason": "The subject is present in all panels.",
+    "fit": "matches",
+    "suggestion": "The lighting appears to be consistent across panels, with no indication of a slow push or motion.",
+    "uncertainty": "The lighting is uniform, but the exact nature of the 'moving daylight' is not clear."
+  },
+  "limitations": "Advisory only. The model can invent details. Sampled stills cannot establish smooth motion, timing, physical accuracy or unseen defects."
+}

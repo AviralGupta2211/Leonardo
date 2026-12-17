@@ -1,0 +1,828 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "locked",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "kinetic",
+        "fps": 24.0,
+        "frame_end": 96,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.13999995589256287,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.487865968822942,
+          "min_margin": 0.14168953094109527,
+          "top_z": 1.4280009269714355
+        },
+        "hero_count": 9,
+        "material_count": 6,
+        "mesh_count": 42,
+        "motion": {
+          "camera_moved": false,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 1.207127713554274,
+          "projection_change": 0.0
+        },
+        "object_count": 46,
+        "passed": true,
+        "render_samples": 2,
+        "resolution": [
+          320,
+          180
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "9fa1598463002f852afede5ab27d459998c8c3b86dcf41b7bac1a8aef551ba3d",
+        "frames/frame_0002.png": "20fbdb5869b02b42e837b9c72f6074b14c8e754ec8669c399158c5c61a276d09",
+        "frames/frame_0003.png": "a912d347ab67bc67885e05fb7879584946e88e4ce3264ab3bf77ddf68730cc1b",
+        "frames/frame_0004.png": "06c58ac3ee20e0bb5f8458cf4e77ffbe669ee0bd88bae7ebb22c3bf3ed3c432f",
+        "frames/frame_0005.png": "11b8af8cf88a84196570cff8e61e499d5743b4afdbcd49581df40d4664a912f0",
+        "frames/frame_0006.png": "f0b7f1c7cf5e0d92b76f8d14a8a8393fde5c36fc6080647bde3b472baf51fd24",
+        "frames/frame_0007.png": "921ca1b54971630f90fc5fe8813fad979618bcef3302aaf808399e58addd0db9",
+        "frames/frame_0008.png": "4442eedf9de572aa9116d1e6a23e69af52b618eeaceb18261004b1b864294e3f",
+        "frames/frame_0009.png": "6b528ca6c4ec1c6ca80a8c01f1887278260b965d70490803277b58dea4b90fc0",
+        "frames/frame_0010.png": "34be6c6ac8611ebbbdd7bb39104cb8ed8b38470805b12d49da84345b9b1d00ad",
+        "frames/frame_0011.png": "67a386fc99bf1f52371495775c36dfeb0ebea72fc12923731f5d527976ea4435",
+        "frames/frame_0012.png": "e567f4733bb85169c712a9889da4b9a380185a24bd722f2b30c6a802514f4d3f",
+        "frames/frame_0013.png": "8d8e9e62b6c8b541dca86eec3bb032e64e10d5024121848e11fd4fa38dc99a20",
+        "frames/frame_0014.png": "79672136e2efd3473999ba1ab5ea6f58ddb430f5124266cddfe5a51b4835e068",
+        "frames/frame_0015.png": "5326cf4481524c93e511e366855bdeaf4d9a854e47516428aef43836314c2a51",
+        "frames/frame_0016.png": "275fa1bab420a4ab531ac711c37fe32e91494eacafe70be130abf2eb311b9d0e",
+        "frames/frame_0017.png": "a45d200729d43687c3bc05bed348abdaefd64da550dbf387943c70ce94d724a8",
+        "frames/frame_0018.png": "24493417586d10f5a04ff1ae644a2b69f81486fac1ffd227c0880ca07ae27197",
+        "frames/frame_0019.png": "6027707fa005b87d80e9dd929ee0b90e6ffb80ea70edf14f44ecaba75365c845",
+        "frames/frame_0020.png": "3b04332b3a716e2f6a3910ec0640c2d046b3b11a46fb4f2e213ca2e10cc926bd",
+        "frames/frame_0021.png": "b8429485976b1c2f46a9d94963c41da8c8f3afa3dddf895aa9f11f831ba1d668",
+        "frames/frame_0022.png": "ac3f628970487a9c576141e8b1d190a35c3471f988d31e37fc1aa991c67f22af",
+        "frames/frame_0023.png": "23a11f250477e288c7db0d6537079475570a73fe0eafa0e4f161539461fc63d8",
+        "frames/frame_0024.png": "c4be6ae9d8ad3060cf51a2de35253d2b4d10facf67697362e8410612d730c661",
+        "frames/frame_0025.png": "2d6913999b50a101ec5eac7afc9276532a9743ff7b91f7b44dcfb6f5eb215337",
+        "frames/frame_0026.png": "dc6aff504a71720999c2237f52e266b4fa722afcae7b5622b4ce104619b594c0",
+        "frames/frame_0027.png": "e50ca66e4ddf1f2adc09c0050d87984754ba67443b43d5451698629c2abafc0a",
+        "frames/frame_0028.png": "aa92047c841c0621174889de155492753326170f1e80800978fc3615237034b5",
+        "frames/frame_0029.png": "872593ffae4c992c4ddad4a2e7aeec176a71616ce32a8d1599eed3070e9c91ba",
+        "frames/frame_0030.png": "4bf384f214bf2685d0a0281f383be8ff3486b81775cd4117aee3bbba91d216ba",
+        "frames/frame_0031.png": "341227aa9091c2fcd893a203cb1703604dcceae2eaa59fe315229ed5cc711a13",
+        "frames/frame_0032.png": "337308433bee3ff6f5498e63f6e754f486f3a71595886653a6935741154f8795",
+        "frames/frame_0033.png": "8d67156fb03b4a2c983021ded5eb8801be55a407fd4d07575c1ea523d6ccfb35",
+        "frames/frame_0034.png": "c5391f0c0dccb6db4be121dfd2fdecbca9d1a379ca074d09c0f90f74b978e6c4",
+        "frames/frame_0035.png": "9beba8ca19f4178837426e4232577c5bb38c09e57d44206698c9c450c8d5ca21",
+        "frames/frame_0036.png": "d3d5e6ebe93f49b7bca9160f3ceb79fe3ad682e4f7dcf791c1d8b250a316c1b9",
+        "frames/frame_0037.png": "3da00aa51b76e9509f33e194d0fe47aec164f464fd61d0958144410d18792767",
+        "frames/frame_0038.png": "ebfb70388fc04aef10f6520b63f5b34e353e138e548743aac286b37d0cc75e13",
+        "frames/frame_0039.png": "95615bd0109134469745fba97a4611bf29aa19b50013a1360757d0bf0f3ccefa",
+        "frames/frame_0040.png": "2894fb6bea41964411b61e567b984ea7cbbac64557bb1c5c8ebeb6ce11ccb2fa",
+        "frames/frame_0041.png": "a11127a1b1aefb32a0ab2cc8e83eec35216d270a244b98e4ca047e75b63b7e42",
+        "frames/frame_0042.png": "781b3259f180a318d6c159145240de58c5610e3318a796c808008b02935daa19",
+        "frames/frame_0043.png": "857373a98b148408e3f13bd99faf106f2e2434762889e46ea92e0c49e659bb1b",
+        "frames/frame_0044.png": "8b9caf3cad40102300fb686ea179a4fa8f414da802665a9ea987e9db5293d50e",
+        "frames/frame_0045.png": "9528ad631e511aa40421666ce3ccb60d76998c261288aa59af147174a3876c93",
+        "frames/frame_0046.png": "2f6522a8a32464d8036a0a72e773352c55d19227a1c6db9c7c7185eefd4ac8a2",
+        "frames/frame_0047.png": "bb84c8079e50554a37aafa0fa890a1b4054dfd98283d5ff8af3395308f0e16ea",
+        "frames/frame_0048.png": "b6f32bc2d859540607243b0297523bfe5658c10870f8f82354c0697d420f8c2c",
+        "frames/frame_0049.png": "b7e72835b71bb2ad3f66ed99075c8099a44d6527f70416f422ff2bfbed86205a",
+        "frames/frame_0050.png": "10c6601ffc511b6bbaa29dc10e3eb2492304d6508b6af8d359b3e19b8a8c89fd",
+        "frames/frame_0051.png": "fd307940132ab7fe61c63703f9547da961a7f8d59671b409cae1a09e44909dd3",
+        "frames/frame_0052.png": "bf958c3541292a195cd07131297a48f87b202f924f7617e4df38dc95ca2d070c",
+        "frames/frame_0053.png": "0827ec016134d116b5313ace0330a09a2bdacb3a8ad710c45bcfb45b0162e10c",
+        "frames/frame_0054.png": "9837d9012c408ace1c03c3ae06bb374062734b129f028e008114dc163d4291ab",
+        "frames/frame_0055.png": "bd6492e500c57d67805a17aae787d5ba3466e7edf603d5a0ddff02d9e7b0ba48",
+        "frames/frame_0056.png": "03b673b817b5d2f876e983a687a76d8b1ad690c6db68b23cd91ecf48736800c3",
+        "frames/frame_0057.png": "79fe745c2cc9316a0d9861c4683c961eb3cc199e50f8092985f538da28360a13",
+        "frames/frame_0058.png": "f22da7f8e50ff6574394e0b04007005c9a112c867371d5dc8900670e6bc945e7",
+        "frames/frame_0059.png": "6c1293c8577bf63ac46b9c34021b52bed4505da3f62f5d3d872ccda462d1282f",
+        "frames/frame_0060.png": "2b32ea2b50811454f2f2f5e1b74465e47d621103851cf6801d577377bfcc64a2",
+        "frames/frame_0061.png": "25c6a71d2ada43e77463e6d6eba7bc607552d029f4f106b4310059d8a42c7282",
+        "frames/frame_0062.png": "1978f2ee599311c1689ac60ea012190283ccb75da3e8c150849a7614f95132fb",
+        "frames/frame_0063.png": "d6789e32b61bf0be0155dcea39f6cbe54014ff2f830aca94e822aca7c25bdb41",
+        "frames/frame_0064.png": "c49597bc80192690404908d656ed8890a36c6a21e587331f035c5a0bc288bd77",
+        "frames/frame_0065.png": "6cd52c4fbb64961ecd4726322ebdf9cdf6d0245b69a59b8ee382cfe56f63bd5f",
+        "frames/frame_0066.png": "54a37c658c4edbc0a7bb24e869842683c826142e0e041e15f74ec61e912719e3",
+        "frames/frame_0067.png": "da703cf073435d541180be61a738ff35e9223600743f336a9f2953d942f824f8",
+        "frames/frame_0068.png": "e49911369bd61bea7eb765de78fcdf305be028f7c6e495023b5bbb24b973649b",
+        "frames/frame_0069.png": "2dc86f5ec5615e756d0bbcebf4a3fb3dc94877d8c2edd592c24baa90c9e4493d",
+        "frames/frame_0070.png": "8f5974aeb560dc0c1c2ac2010af4f3fb2b7ad90d3b7f37f8f457daf74cbf54d2",
+        "frames/frame_0071.png": "5897da15199923b9a253f788e41ba2e38b35734e18c58ee2f9d4a62ffd71f387",
+        "frames/frame_0072.png": "f59504bb402f9492fbe45275bf8e348bbd1dcdaba6fec26f5ca2f62a8be4e20a",
+        "frames/frame_0073.png": "24c5f848054a7d755315f3d9dc3bb89c67bc7e434e2fb7689579a2d7e80e291c",
+        "frames/frame_0074.png": "cd70016bc580f3dc9ad9848bbd4605016fa3abaef283b7212ce0ae850d4e1d2c",
+        "frames/frame_0075.png": "64479153930b1da7c8a4c33bd3aae2c0aa83d41e662d21c79f11728b348add6d",
+        "frames/frame_0076.png": "6da088020d703b9c7de9fd105c7a820eda6bc86e7e6b7879af5804297a7ea563",
+        "frames/frame_0077.png": "7365f011e07e3822e245c00464becd7d7b92c5cc105895dec8b1ebbc78607319",
+        "frames/frame_0078.png": "43bed88007eaf2fdc453cf1313dea5fe07003cc78a89f191f3a140e877053e4d",
+        "frames/frame_0079.png": "50537d86b6d020df21166b22912f1796c0ac95218a0eda6bc7978b2164c86fbd",
+        "frames/frame_0080.png": "bafe6601c37f8e171759f570c0cda04afb34f4d9c598f54c738dfb04074497cd",
+        "frames/frame_0081.png": "391158e391237fe5a994490fb8f0d640792617c4bdf0f24ebb923cfb9d9eac95",
+        "frames/frame_0082.png": "cede2f958116035bd51b6c483b8b97af72b615c79581825a30d995f839ddff48",
+        "frames/frame_0083.png": "b914b43e9f928d1eb93847ba7ee41cbe6c5c0db0a07ffbfec53586b6c06f610d",
+        "frames/frame_0084.png": "d615eb611b8b277497683ee5b161342ba69604aaca13e76661f6181a97cbeaa0",
+        "frames/frame_0085.png": "38be2bab54d6e56db0f683f097379e5beb98fd2c62fb577b7d45d1cb173fe442",
+        "frames/frame_0086.png": "cff3b103af1ea9bf0d9f49d51cf6b7375797487af45939fd7434f1f9883058fa",
+        "frames/frame_0087.png": "7a2ff7fdd217d0082260e79acbb74290ed0086e13f92edccdff41d1ba0fe9ac1",
+        "frames/frame_0088.png": "38b08c5b75349b87deccef479681b90cb386ddb84639a5e024b50d912c5aec16",
+        "frames/frame_0089.png": "89e76ddb0b2eceb50c4ce6abcf13de5db039c31753b643ec2937817046a42318",
+        "frames/frame_0090.png": "22cdeb6627d00976fc0c29352f9f0e1a7da1ed8442bf247dbb73686a70fa86c6",
+        "frames/frame_0091.png": "47cad04567042667a0cb08a51dd54352d19cc5bcae3cec4941cac4f81b354fc9",
+        "frames/frame_0092.png": "cb7a64ca51a63e96d749ba7c60010c89fd00b8b8a8063781472eb7c60200f8e6",
+        "frames/frame_0093.png": "c0b7fa82942a5657e9e07ba7fb237bfb83ab990901bb120d444a533357a875ab",
+        "frames/frame_0094.png": "539cde7918328b7a31af8222313d1db51a181f8a34c51022ab9e8e829777bf80",
+        "frames/frame_0095.png": "fd2fc30aa1259993c158830d4d5fb61f623af8325239e0ef0e65d677373c45b5",
+        "frames/frame_0096.png": "924c3349f1f2f94d527ff2d44e882d0b76c6eee1d5cc5b8322b6fc240b3528b7",
+        "geometry.json": "db2ab111cb3da7f4eb7a6509c0d41481e1addc91d237b5b8f40bcda5d2105a71",
+        "pixels.json": "ab818a28e7189b7525395f2a14ce655e7a3c87c1b0e455b77e903736fd442c8e",
+        "plan.json": "b5a4c68521518e6e2454219aef24cf513e633197d5a33ea914ae39f1324ac8a1",
+        "preview.mp4": "70d631dda6c8b3453efb9ebc1e830c20dffae43b728cb80b9c6425f423f6f9d1",
+        "render.json": "7e5cd5ba25ffa7872327d7b99153b6d9e0f9f4e6a2e63843e58639ea70bbfcfc",
+        "settings.json": "ffebb0ad2f694506aa4f82aa984192cf9b6d22be8608474c1ea9b8270d2e229d",
+        "shot.blend": "5b07f3d987e7bddc35025ecfc28f421ce0206c680bffa0e35382f646ba26cabb"
+      },
+      "movie": {
+        "height": 180,
+        "nb_read_frames": "96",
+        "r_frame_rate": "24/1",
+        "width": 320
+      },
+      "original_pixels": null,
+      "physics": {
+        "checks": [
+          {
+            "check": "common support plane",
+            "error_m": 0.00045965611934661865,
+            "frame": 30,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.00045055150985717773,
+            "frame": 39,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0004387497901916504,
+            "frame": 48,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.00043039023876190186,
+            "frame": 56,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0004551112651824951,
+            "frame": 47,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0004566013813018799,
+            "frame": 74,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.00046102702617645264,
+            "frame": 81,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0003935098648071289,
+            "frame": 73,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0004360675811767578,
+            "frame": 88,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rounded tile fit",
+            "estimated_bevel_m": 0.024132138588194386,
+            "height_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2",
+              "Hero.Domino 3",
+              "Hero.Domino 4",
+              "Hero.Domino 5",
+              "Hero.Domino 6",
+              "Hero.Domino 7",
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "thickness_m": 0.19000005722045898
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0008170218663695467,
+            "frame": 30,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0001770814574935109,
+            "frame": 92,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0007991138257902736,
+            "frame": 39,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00021155557027530136,
+            "frame": 92,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0007756107458558592,
+            "frame": 48,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00021155557027530136,
+            "frame": 92,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0007861974400764325,
+            "frame": 26,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00021155557027530136,
+            "frame": 92,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0008425389540652195,
+            "frame": 35,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00021160616129972665,
+            "frame": 92,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0008500439112041173,
+            "frame": 44,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00021160478056908572,
+            "frame": 92,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0008197606403042013,
+            "frame": 81,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00021161694545868137,
+            "frame": 94,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0007329174366609847,
+            "frame": 62,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00021404353198262172,
+            "frame": 96,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0007694480140355564,
+            "frame": 88,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00026424695683413546,
+            "frame": 96,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 3,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 3.355506903535144e-05,
+            "frame": 4,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 12,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 3.3390443740177744e-05,
+            "frame": 12,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 21,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 3.3522168854549506e-05,
+            "frame": 21,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 30,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 3.352952932850206e-05,
+            "frame": 30,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 39,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 3.348877175124443e-05,
+            "frame": 39,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 48,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 3.3455280528615905e-05,
+            "frame": 49,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 56,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 3.351981146437755e-05,
+            "frame": 56,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 65,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 3.5810351081411174e-05,
+            "frame": 96,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "impact chain",
+            "first_tilt_frames": [
+              1,
+              3,
+              12,
+              21,
+              30,
+              39,
+              48,
+              56,
+              65
+            ],
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2",
+              "Hero.Domino 3",
+              "Hero.Domino 4",
+              "Hero.Domino 5",
+              "Hero.Domino 6",
+              "Hero.Domino 7",
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ]
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 96,
+        "inconclusive": [],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "domino",
+        "model": "Forward tipping rounded tiles on a common inferred deck, allowing slow motion",
+        "status": "pass"
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.007100694444444444,
+        "max_change": 0.004554738562091503,
+        "max_drift": 0.0884012143952231,
+        "max_mean_luma": 0.5575275735294117,
+        "max_p95": 0.6901960784313725,
+        "max_spike": 0.0,
+        "max_white_clip": 8.680555555555556e-05,
+        "mean_luma": 0.5243740851375273,
+        "median_change": 0.0037608806382635356,
+        "min_contrast": 0.17912472592087178,
+        "min_mean_luma": 0.49311015795206975,
+        "min_p95": 0.6549019607843137,
+        "moving": true,
+        "p95": 0.6705882352941176,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 40
+      }
+    }
+  ],
+  "report_sha256": "e0f572a3e94730de187df33e71b93b95c2625f651ffdeaf60c2a591341248936",
+  "run": {
+    "cpu_s": 30.330000000000002,
+    "elapsed_s": 24.586878625210375,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "brief": "A row of dominoes toppling in daylight",
+      "camera": "locked",
+      "family": "kinetic",
+      "hue": "default",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "domino"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 30.3,
+        "defects": [],
+        "evidence": "afe742895144c7f19ef4042c673e95a5a1e091a08086a33abc258bf51d0a765b",
+        "margin": 0.14168953094109527,
+        "p95": 0.6705882352941176,
+        "project": "5b07f3d987e7bddc35025ecfc28f421ce0206c680bffa0e35382f646ba26cabb",
+        "render": {
+          "assets": {},
+          "build_s": 0.02578837494365871,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 46,
+          "plan_sha256": "b5a4c68521518e6e2454219aef24cf513e633197d5a33ea914ae39f1324ac8a1",
+          "render_s": 22.639381000073627,
+          "samples": 2,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 96,
+          "framing": 1.0,
+          "samples": 2,
+          "width": 320
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 24.55863287509419
+      }
+    ]
+  }
+}

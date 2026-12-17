@@ -1,0 +1,224 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "push",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "kinetic",
+        "fps": 24.0,
+        "frame_end": 8,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.5436906218528748,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.30831245757578074,
+          "min_margin": 0.09287753448914343,
+          "top_z": 1.5149248838424683
+        },
+        "hero_count": 1,
+        "material_count": 6,
+        "mesh_count": 6,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 3.725290298461914e-08,
+          "camera_translation_m": 0.8966566172779257,
+          "camera_translation_relative": 0.5951188930249273,
+          "epsilon": 1e-05,
+          "hero_motion": 0.24186351178228843,
+          "projection_change": 0.0
+        },
+        "object_count": 13,
+        "passed": true,
+        "render_samples": 3,
+        "resolution": [
+          512,
+          288
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "7b2d430a3ab5df8b396bda3172ceff4c98242ee3cbd38e3fac936eea9b672cbc",
+        "frames/frame_0002.png": "a6b9d4b9058580bc08da2d7c90a4dad0e0f4ac6225f213134128c123f13325ed",
+        "frames/frame_0003.png": "63ba280820174ee07721f7ed01b83cfb0b7616a3c68d50d3c6808354b5eeba64",
+        "frames/frame_0004.png": "e31b04b811f23b16388893f2c5cdca5f85244fc5b93f43414e72ee5be61c69a1",
+        "frames/frame_0005.png": "ac5b1fc0f3c32cc8fbaeebe6c262dc78cb459dcfc9bf342c4ea83c802037def3",
+        "frames/frame_0006.png": "5a54ecf7bd9f3cd3c7d618d76041738f1f20839547688eadea1eb223600a9bee",
+        "frames/frame_0007.png": "34179256c783f074752ba4cb32c85f289e3df34b1692a2d48fd7384240363cd8",
+        "frames/frame_0008.png": "b823a9facda60cb9148c24b8828c3a6d56a8373b69283b3f44ff03507fcb100a",
+        "geometry.json": "c58b983a0114ea982e946f85a43a4af670b5fdf3f646ccf360853749d293142d",
+        "pixels.json": "c0c4b8a46f60bc29bf4363ff535fbf745c6094ae54030eeb0c4072f317d7c45c",
+        "plan.json": "8f088930bfa514f6913bf2870d16888f24a0f1990a1bac56bf31969df660d1fd",
+        "preview.mp4": "42f73df0c52d59b9d3ef15fcf4579f0b33e27e4e8f23bd95ae34cda3a3e343f2",
+        "render.json": "0b9d46d1b3f3471b5d585e577db717d19e7b76ef9e6ca4789435361dca8be889",
+        "settings.json": "0148f2d9fb35dcad3a1308f77e03f2dfc80770b4aeb40c9cff25a86a8b8e0268",
+        "shot.blend": "1818e2498c78b5cba7a71b1a99d6f23bcd6836ab36c13625fd996dfecbdf5ee7"
+      },
+      "movie": {
+        "height": 288,
+        "nb_read_frames": "8",
+        "r_frame_rate": "24/1",
+        "width": 512
+      },
+      "original_pixels": null,
+      "physics": {
+        "checks": [
+          {
+            "check": "constant spherical extents",
+            "error_m": 0.00036522746086120605,
+            "frame": 8,
+            "status": "pass",
+            "subject": "Hero.Roller 1",
+            "tolerance_m": 0.002609927326440811
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Roller 1",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "fixed circular path",
+            "error_m": 9.234104103583718e-08,
+            "frame": 4,
+            "status": "pass",
+            "subject": "Hero.Roller 1",
+            "tolerance_m": 0.001
+          },
+          {
+            "centre_xz_m": [
+              -3.7319594639040332e-06,
+              2.8699946693378906
+            ],
+            "check": "centre above arc",
+            "radius_m": 2.2149937134132305,
+            "status": "pass",
+            "subject": "Hero.Roller 1"
+          },
+          {
+            "check": "tangential gravity",
+            "frame": 7,
+            "gravity_m_s2": 9.807798252803652,
+            "peak_residual_m_s2": 0.0012351290430183681,
+            "samples": 6,
+            "status": "pass",
+            "subject": "Hero.Roller 1"
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 8,
+        "inconclusive": [],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "roll",
+        "model": "Uniform solid spheres on inferred circular tracks, assuming no slip",
+        "status": "pass"
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 8,
+        "max_black_clip": 0.0012749565972222222,
+        "max_change": 0.032655027031388686,
+        "max_drift": 0.10168259047446139,
+        "max_mean_luma": 0.5484333512050653,
+        "max_p95": 0.8549019607843137,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0001220703125,
+        "mean_luma": 0.5373806922264348,
+        "median_change": 0.02622662490922295,
+        "min_contrast": 0.23362525642022067,
+        "min_mean_luma": 0.5289452380344499,
+        "min_p95": 0.8549019607843137,
+        "moving": true,
+        "p95": 0.8549019607843137,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.13113312454611475,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 5
+      }
+    }
+  ],
+  "legacy_count": {
+    "missing_field": "count",
+    "observed_count": 1,
+    "source": "pre-fix geometry"
+  },
+  "report_sha256": "1b9cc0923a14f934bcf7a485eb24bc2d8e5d510122b33b6cf82bb6019677abd5",
+  "run": {
+    "cpu_s": 9.28,
+    "elapsed_s": 20.037478958023712,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "brief": "A green ball rolling along a track in daylight",
+      "camera": "push",
+      "family": "kinetic",
+      "hue": "green",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "roll"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 9.26,
+        "defects": [],
+        "evidence": "c39d56e92625da60df465fc89c91de66d06b979573a70d0eaf51aa695f585b42",
+        "margin": 0.09287753448914343,
+        "p95": 0.8549019607843137,
+        "project": "1818e2498c78b5cba7a71b1a99d6f23bcd6836ab36c13625fd996dfecbdf5ee7",
+        "render": {
+          "assets": {},
+          "build_s": 0.28352387505583465,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 13,
+          "plan_sha256": "8f088930bfa514f6913bf2870d16888f24a0f1990a1bac56bf31969df660d1fd",
+          "render_s": 14.624425958143547,
+          "samples": 3,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 8,
+          "framing": 1.0,
+          "samples": 3,
+          "width": 512
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 20.02512308396399
+      }
+    ]
+  }
+}

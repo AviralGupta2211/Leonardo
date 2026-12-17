@@ -1,0 +1,394 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "locked",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "kinetic",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.19007103145122528,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.3028956248255432,
+          "min_margin": 0.10389397272379286,
+          "top_z": 2.242116689682007
+        },
+        "hero_count": 3,
+        "material_count": 6,
+        "mesh_count": 16,
+        "motion": {
+          "camera_moved": false,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.829516162261422,
+          "projection_change": 0.0
+        },
+        "object_count": 26,
+        "passed": true,
+        "render_samples": 4,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "6425d842cb29ff58a42db78d4136fe5b4ca0385e6dbdf958ce34cd4636cd4d2e",
+        "frames/frame_0002.png": "38dadfa5b376711a4aa06cca7930ba62497abece2f418aae7e2e489b6d6aa2de",
+        "frames/frame_0003.png": "265bf5fd5c532fcefc98c7f1331368f1201b9d56b5580b04a11a2c8afb7aaa07",
+        "frames/frame_0004.png": "888cb79665ad21c1b8ce5f79a9b4792f9cd415de2dc90848a13c5b93127e9606",
+        "frames/frame_0005.png": "217bb54c1928431b35a9fc85ecf2ea79eb10b649ae238819ac3c22f2787ed32a",
+        "frames/frame_0006.png": "c6477ac2cb9bd89b165753d9f5df6f1e92b25c18238b94a18b7acfe3b9eb0650",
+        "frames/frame_0007.png": "c4f66ab2fc69dfda25246cd4ced953522567151ee068ad71debbfba9eb92c7ee",
+        "frames/frame_0008.png": "39dd6d0971f343449e1686da7b1fb60dde6edb29bc92d35d4aa5c1133e3be2f5",
+        "frames/frame_0009.png": "7b98413e7bd3b0bfb1518ba01e802d3da16cd5007879c304ada3aa504d0042dc",
+        "frames/frame_0010.png": "731889ccc9edbdb19821917882e1599507045f3c7fe77248e1351dfc133d08ff",
+        "frames/frame_0011.png": "23e282a044bff0309ade2e039b91f674bb6fafa7969eee53f3867723dabdbc9b",
+        "frames/frame_0012.png": "00edab287d14f812c6e519db71b3c797f0616f8364c99bac2f2f7b6482b6f70b",
+        "geometry.json": "36d36f8945c24ea84f69ee8d98450e1a9f3fb841e0aa1c2a4e05d9619e9053a0",
+        "pixels.json": "7c5a038920b5519f53a2f3eba656efc47ce23dd4e2cf4d3ca73eca050f1e5390",
+        "plan.json": "10b3d82b49980a7eb13f12aab0ac9afb24cc9ed5d8009001833773774126ebb4",
+        "preview.mp4": "fffd0247c46e4aec6cb227b3a7b8494f9dd68524a7df4e95869d6b2accf4605a",
+        "render.json": "975130844406396b1d405da10de4374d7ee021c25d652634ea950a7c376271f1",
+        "settings.json": "a130142aa03ace1618cd76b8539655635ab4352a295940824fab8c139fda90eb",
+        "shot.blend": "88ca134697e70511fcc0abd68bcb340c3ca3356e8cc554c3b033bf631ea09abe"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": {
+        "checks": [
+          {
+            "check": "constant spherical extents",
+            "error_m": 0.0004772990942001343,
+            "frame": 11,
+            "status": "pass",
+            "subject": "Hero.Rebound 1",
+            "tolerance_m": 0.0017996817380189897
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 1.7508864402770996e-07,
+            "frame": 10,
+            "status": "pass",
+            "subject": "Hero.Rebound 1",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "constant spherical extents",
+            "error_m": 0.0004533827304840088,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002579574465751648
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 1.1175870895385742e-07,
+            "frame": 5,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "constant spherical extents",
+            "error_m": 0.00044943392276763916,
+            "frame": 4,
+            "status": "pass",
+            "subject": "Hero.Rebound 3",
+            "tolerance_m": 0.002039917141199112
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 1.9371509552001953e-07,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Rebound 3",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Rebound 1",
+              "Hero.Rebound 2"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Rebound 1",
+              "Hero.Rebound 3"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "sphere penetration",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Rebound 2",
+              "Hero.Rebound 3"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "vertical path",
+            "error_m": 1.7881393432617188e-07,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Rebound 1",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.810001373291016,
+            "samples": 8,
+            "status": "pass",
+            "subject": "Hero.Rebound 1",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 3,
+            "min_acceleration_m_s2": -9.810035705566406,
+            "status": "pass",
+            "subject": "Hero.Rebound 1"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [
+              {
+                "frame": 5.337420707217031,
+                "incoming_m_s": -4.225305082951343,
+                "outgoing_m_s": 3.8872295855260335,
+                "support_z_m": 0.44005523363019045
+              }
+            ],
+            "status": "pass",
+            "subject": "Hero.Rebound 1"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 5.337420707217031,
+            "incoming_m_s": -4.225305082951343,
+            "outgoing_m_s": 3.8872295855260335,
+            "status": "pass",
+            "subject": "Hero.Rebound 1"
+          },
+          {
+            "check": "above inferred support",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "vertical path",
+            "error_m": 2.086162567138672e-07,
+            "frame": 10,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.809986352920532,
+            "samples": 9,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 6,
+            "min_acceleration_m_s2": -9.810052871704102,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "vertical path",
+            "error_m": 1.1920928955078125e-07,
+            "frame": 7,
+            "status": "pass",
+            "subject": "Hero.Rebound 3",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.810001373291016,
+            "samples": 9,
+            "status": "pass",
+            "subject": "Hero.Rebound 3",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 7,
+            "min_acceleration_m_s2": -9.810052871704102,
+            "status": "pass",
+            "subject": "Hero.Rebound 3"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 3"
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 3"
+          }
+        ],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "bounce",
+        "model": "Vertical free fall and passive impacts on inferred horizontal pads",
+        "status": "inconclusive"
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.0011892361111111112,
+        "max_change": 0.02047432270233196,
+        "max_drift": 0.045663441559751466,
+        "max_mean_luma": 0.5055353009259259,
+        "max_p95": 0.6431372549019608,
+        "max_spike": 0.004318150871459692,
+        "max_white_clip": 0.0003515625,
+        "mean_luma": 0.5032962367238561,
+        "median_change": 0.01887191862341644,
+        "min_contrast": 0.13734762998687397,
+        "min_mean_luma": 0.5019889025054466,
+        "min_p95": 0.6431372549019608,
+        "moving": true,
+        "p95": 0.6431372549019608,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.09435959311708221,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 5
+      }
+    }
+  ],
+  "legacy_count": {
+    "missing_field": "count",
+    "observed_count": 3,
+    "source": "pre-fix geometry"
+  },
+  "report_sha256": "96e798bba82f3fc26e7e2ddea7e51d2c7b8db8431a58178ef31ad701c9b1accf",
+  "run": {
+    "cpu_s": 17.089999999999996,
+    "elapsed_s": 29.878799250116572,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "brief": "A bouncing red ball under soft daylight, locked camera",
+      "camera": "locked",
+      "family": "kinetic",
+      "hue": "red",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "bounce"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 17.069999999999997,
+        "defects": [],
+        "evidence": "3ca2f53fde678353d8feb43a057626ea0effa0f17246ffca611acdf1d74bce7b",
+        "margin": 0.10389397272379286,
+        "p95": 0.6431372549019608,
+        "project": "88ca134697e70511fcc0abd68bcb340c3ca3356e8cc554c3b033bf631ea09abe",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+          },
+          "build_s": 0.5492165840696543,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 26,
+          "plan_sha256": "10b3d82b49980a7eb13f12aab0ac9afb24cc9ed5d8009001833773774126ebb4",
+          "render_s": 21.095542415976524,
+          "samples": 4,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 12,
+          "framing": 1.0,
+          "samples": 4,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 29.856173458043486
+      }
+    ]
+  }
+}

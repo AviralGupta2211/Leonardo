@@ -1,0 +1,167 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "pan",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "landscape",
+        "fps": 24.0,
+        "frame_end": 4,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": -3.0,
+          "cropped_frames": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.4368699362978539,
+          "min_height": 0.991024229988614,
+          "min_margin": -0.8933350926350525,
+          "top_z": 91.56558990478516
+        },
+        "hero_count": 3,
+        "material_count": 5,
+        "mesh_count": 6,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 0.052013254756153,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 8,
+        "passed": true,
+        "render_samples": 3,
+        "resolution": [
+          480,
+          270
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "9d27cf0af3027b5cdc35759ecf1bd7ec28065b02be1eb3d78dc8271157869d21",
+        "frames/frame_0002.png": "63e2d440015c6de953379e729d0f58605ed4709b03f6033f0d70710a19019daa",
+        "frames/frame_0003.png": "1235119a52254ff6d483fdddc80216426902b204884571bbe7b776ea66ab7c2d",
+        "frames/frame_0004.png": "a0750ce553fd1faa36691e1037f5fdc98502d661fb24bbe51edaa1aa679023bf",
+        "geometry.json": "8719b549db1b89ab5e6586e3cec810ea5ebc805a07b4476624ab6ecd20ef57ed",
+        "pixels.json": "8f495958d6b683f8017f88d486ee7e22421f21e33af525bab4e73a68218429c9",
+        "plan.json": "ff525a9f2c8f20d34f1418f618cd77f067788747111842e752fe23b3354cc828",
+        "preview.mp4": "7ba6778e6e97934dc833c3d420e72837d70742002ebd5405c1c6432c88da904b",
+        "render.json": "b63e40a591b2d042e4ac9b6ac4cceb0407ce64fed7e20e7d810608475b2a536b",
+        "settings.json": "478f24c83994a36fc3cbf80d9f7f2bdc232ec2f3eee23ba0ecec771c34e6c1c7",
+        "shot.blend": "2a84836282210b25add401a26beed85508de4748ade599be69515405ffdf0b7c"
+      },
+      "movie": {
+        "height": 270,
+        "nb_read_frames": "4",
+        "r_frame_rate": "24/1",
+        "width": 480
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 4,
+        "max_black_clip": 0.0,
+        "max_change": 0.028090517328330507,
+        "max_drift": 0.0367265038731542,
+        "max_mean_luma": 0.2619275296538368,
+        "max_p95": 0.403921568627451,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.2617257247034616,
+        "median_change": 0.021593591140159768,
+        "min_contrast": 0.12702589924727253,
+        "min_mean_luma": 0.2615256293875575,
+        "min_p95": 0.4,
+        "moving": true,
+        "p95": 0.4019607843137255,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.10796795570079884,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 3
+      }
+    }
+  ],
+  "report_sha256": "d0cb56c405746a0d764f57dbce632679d09d764344c21aefb61e76fadd36d551",
+  "run": {
+    "cpu_s": 6.660000000000001,
+    "elapsed_s": 6.534422624856234,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "brief": "Pan left across a mountain lake at sunset",
+      "camera": "pan",
+      "direction": -1,
+      "family": "landscape",
+      "hue": "default",
+      "light": "sunset",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "mountain",
+        "lake"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 6.590000000000001,
+        "defects": [],
+        "evidence": "33ec8987a19675c8f2aa7d34f74a27192b393f3f222574127c79127406312ef0",
+        "margin": -0.8933350926350525,
+        "p95": 0.4019607843137255,
+        "project": "2a84836282210b25add401a26beed85508de4748ade599be69515405ffdf0b7c",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+          },
+          "build_s": 1.2512760839890689,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 8,
+          "plan_sha256": "ff525a9f2c8f20d34f1418f618cd77f067788747111842e752fe23b3354cc828",
+          "render_s": 2.495164082851261,
+          "samples": 3,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 4,
+          "framing": 1.0,
+          "samples": 3,
+          "width": 480
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 6.4509045840241015
+      }
+    ]
+  }
+}

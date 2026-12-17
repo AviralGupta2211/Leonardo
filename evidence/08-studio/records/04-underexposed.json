@@ -1,0 +1,300 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "push",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "tabletop",
+        "fps": 24.0,
+        "frame_end": 4,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.007000000216066837,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.457556132081429,
+          "min_margin": 0.21779858027031573,
+          "top_z": 0.1080000028014183
+        },
+        "hero_count": 1,
+        "material_count": 10,
+        "mesh_count": 51,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 4.2146848510894035e-08,
+          "camera_translation_m": 0.055547509637668524,
+          "camera_translation_relative": 0.28476916675851327,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 64,
+        "passed": true,
+        "render_samples": 3,
+        "resolution": [
+          480,
+          270
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "10bd19f2e0e44a48b8339f7f14f40de6613e830f3560a1262ecc57b75cd06c8e",
+        "frames/frame_0002.png": "486990cd4a816a288302e32a767a7c4ae25747764ad5c2b9806ba45b0b58102c",
+        "frames/frame_0003.png": "e5cbca889d5f48a7c2d907138f9c388d1cdda7b08cb97fb205f97fc62c0b6347",
+        "frames/frame_0004.png": "8f26db2038ebc785824ee2fb901c29b7737cbfb30853dfade9e3d0ea19dffc82",
+        "geometry.json": "bbdc7320546906f3d44a9687846886619f385a091f466179309a2c823aab2d7a",
+        "pixels.json": "8e03c4a0373f90ae5aa532add767c0e49057bbffed3660568123ab7f6fbd0e8f",
+        "plan.json": "1637832bad03458baa96cc87b6287726f5a7b6ce31c5af900c94fbe06579ae83",
+        "preview.mp4": "78d306e46ab44cadf578f42f166bbdb72971025688d92d6fd7174fecdd689651",
+        "render.json": "8088a3d528aa2aa05244d61c808b4b659b49f1fffbf9c7fbe9364af1131ba4b9",
+        "settings.json": "a24a8e053c4e636f48e0ca9426669cfc2820ea30f0fee4389a35a7b881d89bb2",
+        "shot.blend": "ccf7c0382782e8bb18ecd61ac9da5ed10359e0c6ee1b3ba771ff6b5f254ff23d"
+      },
+      "movie": {
+        "height": 270,
+        "nb_read_frames": "4",
+        "r_frame_rate": "24/1",
+        "width": 480
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {
+          "dark": 1
+        },
+        "defects": [
+          "dark"
+        ],
+        "frames": 4,
+        "max_black_clip": 0.7494212962962963,
+        "max_change": 0.013675310659243121,
+        "max_drift": 0.01718371762285161,
+        "max_mean_luma": 0.033521514161220047,
+        "max_p95": 0.09411764705882353,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.024324845679012348,
+        "median_change": 0.008254344690551118,
+        "min_contrast": 0.02158921435144491,
+        "min_mean_luma": 0.016781257564754296,
+        "min_p95": 0.050980392156862744,
+        "moving": true,
+        "p95": 0.07254901960784313,
+        "passed": false,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04127172345275559,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 1
+      }
+    },
+    {
+      "geometry": {
+        "camera": "push",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "tabletop",
+        "fps": 24.0,
+        "frame_end": 4,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.007000000216066837,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.457556132081429,
+          "min_margin": 0.21779858027031573,
+          "top_z": 0.1080000028014183
+        },
+        "hero_count": 1,
+        "material_count": 10,
+        "mesh_count": 51,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 4.2146848510894035e-08,
+          "camera_translation_m": 0.055547509637668524,
+          "camera_translation_relative": 0.28476916675851327,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 64,
+        "passed": true,
+        "render_samples": 3,
+        "resolution": [
+          480,
+          270
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "a8db6894656d061943fcec324888fbd004a8e9b4b825ec20954cb61dd954218c",
+        "frames/frame_0002.png": "e43117a3cd57fcd8191d6187006d428c97ae61386f2e7491001b18acc1cb25ab",
+        "frames/frame_0003.png": "c48de82ca67761a9f3ad69748947e3005c8edf92c33e55ba21df07865133addd",
+        "frames/frame_0004.png": "dcec9121f14b48471367b4c2944aeade25f80877cabbbad36164170505a9e488",
+        "geometry.json": "bbdc7320546906f3d44a9687846886619f385a091f466179309a2c823aab2d7a",
+        "pixels.json": "43b1890f5b0758946e1b96a90e86d2cb031230ceea209e0023ab10201c6978d8",
+        "plan.json": "1637832bad03458baa96cc87b6287726f5a7b6ce31c5af900c94fbe06579ae83",
+        "preview.mp4": "8cc5eefe5c31f746a036cc2131decc8c2132c2da9d9ac50f666b23cb63994f83",
+        "render.json": "80ec0f21ce843d01a1c1e46e64dfa359dc2b497ed80fead3bdab777526f0b043",
+        "settings.json": "c3671a4441e0ed589f03b6fcd8668d63236f1b9ab500c116e17d32d31a408f11",
+        "shot.blend": "3aaebdd1b1249ef238b59a20fbea57a6db520253a5f0b0d61777157fa56bbb3d"
+      },
+      "movie": {
+        "height": 270,
+        "nb_read_frames": "4",
+        "r_frame_rate": "24/1",
+        "width": 480
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {
+          "dark": 1
+        },
+        "defects": [
+          "dark"
+        ],
+        "frames": 4,
+        "max_black_clip": 0.06665123456790123,
+        "max_change": 0.0380108100338901,
+        "max_drift": 0.04797939108771081,
+        "max_mean_luma": 0.13387248850157346,
+        "max_p95": 0.28627450980392155,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.10809478637133865,
+        "median_change": 0.021439081033648028,
+        "min_contrast": 0.06075757792944628,
+        "min_mean_luma": 0.08688217138707335,
+        "min_p95": 0.18823529411764706,
+        "moving": true,
+        "p95": 0.23529411764705882,
+        "passed": false,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.10719540516824014,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 1
+      }
+    }
+  ],
+  "report_sha256": "b24d08672e7d544ed88ec180f987ae4f3ee1db9b043a6a7e212a5744df2fff83",
+  "run": {
+    "cpu_s": 12.709999999999999,
+    "elapsed_s": 21.265652749920264,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "brief": "A slow push in on a glazed ceramic mug, brushed metal spoon and linen under moving daylight",
+      "camera": "push",
+      "family": "tabletop",
+      "hue": "default",
+      "light": "daylight",
+      "moving_light": true,
+      "seed": 41,
+      "speed": 0.6,
+      "subjects": [
+        "mug"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "unresolved",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 6.81,
+        "defects": [
+          "dark"
+        ],
+        "evidence": "dcc6079c6aa0376c90774d4c4183e819b0141674201121e3df5778fcda024ca3",
+        "margin": 0.21779858027031573,
+        "p95": 0.07254901960784313,
+        "project": "ccf7c0382782e8bb18ecd61ac9da5ed10359e0c6ee1b3ba771ff6b5f254ff23d",
+        "render": {
+          "assets": {},
+          "build_s": 0.6113357921130955,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 64,
+          "plan_sha256": "1637832bad03458baa96cc87b6287726f5a7b6ce31c5af900c94fbe06579ae83",
+          "render_s": 8.586876540910453,
+          "samples": 3,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": -5.0,
+          "frames": 4,
+          "framing": 1.0,
+          "samples": 3,
+          "width": 480
+        },
+        "take": "take-00",
+        "technical_pass": false,
+        "wall_s": 12.475577333010733
+      },
+      {
+        "accepted": false,
+        "cpu_s": 5.87,
+        "defects": [
+          "dark"
+        ],
+        "evidence": "03c59971438070d8b1d88d19b10ad587bcf5db7561212b2a59814dab2d676f41",
+        "margin": 0.21779858027031573,
+        "p95": 0.23529411764705882,
+        "project": "3aaebdd1b1249ef238b59a20fbea57a6db520253a5f0b0d61777157fa56bbb3d",
+        "render": {
+          "assets": {},
+          "build_s": 0.30356758390553296,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 64,
+          "plan_sha256": "1637832bad03458baa96cc87b6287726f5a7b6ce31c5af900c94fbe06579ae83",
+          "render_s": 5.995220458135009,
+          "samples": 3,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": -3.0,
+          "frames": 4,
+          "framing": 1.0,
+          "samples": 3,
+          "width": 480
+        },
+        "take": "take-01",
+        "technical_pass": false,
+        "wall_s": 8.757332457927987
+      }
+    ]
+  }
+}
