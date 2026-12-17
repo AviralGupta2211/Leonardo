@@ -1,0 +1,9 @@
+{
+  "engine": "CYCLES",
+  "samples": 8,
+  "version": "4.5.18 LTS",
+  "device": "Apple M3 Pro (GPU - 18 cores)",
+  "build_s": 0.10540649993345141,
+  "render_s": 65.67022270802408,
+  "objects": 15
+}

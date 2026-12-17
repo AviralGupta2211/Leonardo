@@ -1,0 +1,10 @@
+{
+  "assets": "procedural",
+  "device": "METAL",
+  "ev": 0.0,
+  "frames": 96,
+  "framing": 1.0,
+  "reuse": false,
+  "samples": 16,
+  "width": 1280
+}

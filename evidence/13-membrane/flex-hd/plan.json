@@ -1,0 +1,15 @@
+{
+  "ball": "yellow rubber",
+  "brief": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame. I want to see the cloth dip under the ball, spring back and toss it up, then give it a second, smaller bounce. By the end the ball should be sitting in a shallow hollow in the cloth. Shoot from just above the front edge of the frame so we can see the dip in profile and keep the ball in view from release. Light it from the right to bring out the folds against a plain light gray background. Make this a single locked-off, photorealistic shot, four seconds at 24 fps, for a laptop render.",
+  "camera": "locked",
+  "fps": 24,
+  "frame": "wood",
+  "frames": 96,
+  "light_from": "right",
+  "review": [
+    "Fixed colors, scale, framing and response. Review any additional direction in the original text."
+  ],
+  "sheet": "blue textile",
+  "status": "partial",
+  "subject": "elastic_support"
+}
