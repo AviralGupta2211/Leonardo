@@ -214,11 +214,33 @@ class ProductTest(unittest.TestCase):
 
 
 class FormedProductTest(unittest.TestCase):
+    def test_capture_lens_is_not_the_subject(self):
+        for subject, name in (
+            ("cardboard box", "box"),
+            ("digital camera", "camera"),
+            ("phone", "phone"),
+            ("speaker", "speaker"),
+            ("pen", "pen"),
+        ):
+            for text in (
+                f"Show a rotating {subject} on a white studio floor. Use a 50mm lens.",
+                f"Through an 85mm prime lens, film a rotating {subject} on a white studio floor.",
+                f"Studio close-up of a {subject} with a 35mm macro lens.",
+            ):
+                with self.subTest(text=text):
+                    self.assertEqual(plan(text)["subject"], name)
+        self.assertIsNone(plan("Show a stationary raincoat on the studio floor. Use a 50mm lens."))
+        self.assertEqual(
+            plan("Show a black 35mm lens on white. Use a 90mm prime lens.")["subject"], "lens"
+        )
+
     def test_standalone_optics_and_camera_language(self):
         for text, subject in [
             ("A silver 35mm prime lens with a rubber focus ring", "lens"),
             ("Close up of a black lens with a silver focus ring", "lens"),
             ("A mirrorless camera with a 50mm prime lens", "camera"),
+            ("A camera with a 50mm lens", "camera"),
+            ("A camera with a lens in a studio", "camera"),
             ("An unmarked phone with a raised camera lens", "phone"),
             ("A studio shot of a brass wedding band", "ring"),
             ("Round brushed aluminum mint tin", "tin"),

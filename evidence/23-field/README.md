@@ -42,6 +42,10 @@ The controller times include planning, startup, materials, builds, any retries, 
 
 No eligible pair incurred a comparison charge. The [cost file](costs.json) retains the inherited 11.54 s search estimate from [study 3](../22-foundry/README.md). There was no new fitting. The three controllers took 485.51 s for 36 physical attempts covering 48 policy results. Only four movies completed, with 384 verified frames and eight blind decisions. Eight projects were built, four of them preview only. CPU tests and engineering could overlap single-GPU rendering. Hardware energy, development labor and reviewer compute are unknown. The extra receipt times are conservative rounded charges.
 
+## Correction after scoring
+
+Independent review identified a product recognition regression. A direction such as “Use a 50mm lens” could make the planner replace the intended subject with the lens itself. The follow-up change excludes capture instructions from subject identification and tests standalone lens products, cameras and five affected product types. This does not implement arbitrary focal length instructions. The frozen trial and its scores are unchanged. Use the sealed revision for the original measurements.
+
 ## Replay
 
 Use the [fourth protocol](../../docs/TAKE_STUDY_4.md) from the sealed version. Inputs are the two JSON panels here. Apple M3 Pro with 18 GPU cores, Blender 4.5.18 LTS on Metal, Python 3.11.14 arm64, NumPy 2.2.6 and Pillow 12.2.0. Both general controllers requested 16 samples per pixel. Optics requested 128. Target 640 × 360 at 24 fps for four seconds. The local package includes all editable projects, previews where available and complete films. Output digests, wall times and reviewer decisions can vary on repetition. From the repository root, replay the aggregate results without rendering.

@@ -1018,6 +1018,17 @@ def _shot(t, kind):
     }
 
 
+def _subject_words(text):
+    """Exclude taking-lens instructions only from product identification."""
+    return re.sub(
+        r"\b(?:(?:use|using|through|with|via|on|fit|mount|choose) (?:an? |the )?"
+        r"(?:(?:[\d./-]+(?:\s?mm)?|f/[\d.]+|camera|wide[- ]angle|prime|zoom|telephoto|macro|portrait|fixed|cinema|standard|photographic|normal|anamorphic) ){0,5}?|(?:taking|shooting|filming) )"
+        r"lens\b(?! (?:barrel|cap|hood|case|cloth|adapter))",
+        "taking optics",
+        text,
+    )
+
+
 def plan(text: str):
     """Extract only product subjects whose geometry is implemented here."""
     if not isinstance(text, str) or not text.strip():
@@ -1068,9 +1079,14 @@ def plan(text: str):
             "flask": r"(?:travel|thermal|insulated) (?:coffee )?mug",
             **{k: v for k, v in kinds.items() if k != "flask"},
         }
-    kind = next((k for k, p in kinds.items() if has(r"\b(?:" + p + r")\b")), None)
-    if kind in {None, "ring"} and has(
-        r"\blens (?:barrel|with (?:a |an |its )?(?:\w+ ){0,4}(?:focus ring|zoom ring|aperture|front element|barrel))\b"
+    subject = _subject_words(t)
+
+    def identifies(pattern):
+        return re.search(r"\b(?:" + pattern + r")\b", subject)
+
+    kind = next((k for k, p in kinds.items() if identifies(p)), None)
+    if kind in {None, "ring"} and identifies(
+        r"lens (?:barrel|with (?:a |an |its )?(?:\w+ ){0,4}(?:focus ring|zoom ring|aperture|front element|barrel))"
     ):
         kind = "lens"
     if kind == "lens" and has(r"\bcamera (?:body|with|fitted|featuring|wearing|and)\b"):
@@ -1084,7 +1100,7 @@ def plan(text: str):
         for k, p in {
             "phone": "phone",
             "watch": "watch",
-            "camera": "camera (?:body|with (?:a )?lens|on (?:a )?(?:plinth|pedestal))",
+            "camera": "camera (?:body|taking optics|with (?:a )?lens|on (?:a )?(?:plinth|pedestal))",
             "box": "box|packaging",
             "pen": "pen",
             "speaker": "speaker",
@@ -1096,7 +1112,7 @@ def plan(text: str):
             "flask": "flask",
             "gamepad": "controller",
         }.items():
-            if has(r"\b(?:" + p + r")\b") and (context or t == k):
+            if identifies(p) and (context or t == k):
                 kind, score = k, 52
                 break
     if not kind:
