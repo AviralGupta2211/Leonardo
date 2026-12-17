@@ -4,7 +4,7 @@
 
 [Watch the daylight shot](evidence/08-studio/records/03-hybrid.mp4) · [Ball on fabric](evidence/13-membrane/flex-hd/preview.mp4) · [Reflection sweep](evidence/15-spiral/soap-turned/preview.mp4) · [Windblown sand](evidence/16-particles/dust-hd/preview.mp4)
 
-The original [seven-brief comparison](evidence/09-study/README.md) produced **0 of 7 qualifying pairs in each asset path**. Failed prompts and visual defects count. A subsequent [direction test](evidence/10-direction/README.md) and [draft test](evidence/11-drafts/README.md) increased editable coverage on disclosed requests. In the third independent panel five of six prompts per path produced files. None met every creative requirement.
+The original [seven-brief comparison](evidence/09-study/README.md) produced **0 of 7 qualifying pairs in each asset path**. Failed prompts and visual defects count. A subsequent [direction test](evidence/10-direction/README.md) and [draft test](evidence/11-drafts/README.md) increased editable coverage on disclosed requests. In the third independent panel five of six prompts per path produced files. None met every creative requirement. A [fourth independent panel](evidence/17-transfer/README.md) then produced zero projects for six new subjects in either mode. All twelve requests stopped before rendering.
 
 | Question | Evidence and reproduction |
 |---|---|

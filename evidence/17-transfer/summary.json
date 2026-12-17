@@ -1,0 +1,121 @@
+{
+  "accepted": 0,
+  "cpu_s": 0.010000000000000009,
+  "device": "METAL",
+  "frames": 12,
+  "input_sha256": "e180e1a632bf53220399d1ac5997a82ca8e16c6057e5fe7a50b571c20d8933ab",
+  "jobs": {
+    "k1-hybrid": {
+      "brief": "Track alongside a red toy car with white spoked wheels as it rolls down a wooden ramp onto a blue floor. Have it plow into a pyramid of six wooden cubes stacked three, two, one and send them tumbling apart.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported primary subject before a setting or prop.",
+      "status": "unsupported",
+      "wall_s": 0.00023391703143715858
+    },
+    "k1-procedural": {
+      "brief": "Track alongside a red toy car with white spoked wheels as it rolls down a wooden ramp onto a blue floor. Have it plow into a pyramid of six wooden cubes stacked three, two, one and send them tumbling apart.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported primary subject before a setting or prop.",
+      "status": "unsupported",
+      "wall_s": 0.00038979086093604565
+    },
+    "k2-hybrid": {
+      "brief": "Give me a steady three-quarter close-up of a brass cylinder hanging from a thin cord. Lower it onto a thick block of mint-green memory foam, let it press a deep dent into the top, then lift it clear so we can watch the dent slowly fill back in.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported primary subject before a setting or prop.",
+      "status": "unsupported",
+      "wall_s": 0.0002412910107523203
+    },
+    "k2-procedural": {
+      "brief": "Give me a steady three-quarter close-up of a brass cylinder hanging from a thin cord. Lower it onto a thick block of mint-green memory foam, let it press a deep dent into the top, then lift it clear so we can watch the dent slowly fill back in.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported primary subject before a setting or prop.",
+      "status": "unsupported",
+      "wall_s": 0.00025200005620718
+    },
+    "n1-hybrid": {
+      "brief": "Glide just above the water around a headland of dark hexagonal basalt columns at sunset. As the rocks slide out of view, reveal a low orange sun over the open sea and its reflection broken into bright flecks by the ripples.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported subject. Specify a vessel, landscape or kinetic action.",
+      "status": "unsupported",
+      "wall_s": 0.0002455830108374357
+    },
+    "n1-procedural": {
+      "brief": "Glide just above the water around a headland of dark hexagonal basalt columns at sunset. As the rocks slide out of view, reveal a low orange sun over the open sea and its reflection broken into bright flecks by the ripples.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported subject. Specify a vessel, landscape or kinetic action.",
+      "status": "unsupported",
+      "wall_s": 0.0002988330088555813
+    },
+    "n2-hybrid": {
+      "brief": "Frame a small orb web between two blades of grass in cool morning light. Keep the camera still and pull focus from the nearer blade to a string of dewdrops on the silk. Leave the distant foliage soft and dotted with green circles of light.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported subject. Specify a vessel, landscape or kinetic action.",
+      "status": "unsupported",
+      "wall_s": 0.0002683750353753567
+    },
+    "n2-procedural": {
+      "brief": "Frame a small orb web between two blades of grass in cool morning light. Keep the camera still and pull focus from the nearer blade to a string of dewdrops on the silk. Leave the distant foliage soft and dotted with green circles of light.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported subject. Specify a vessel, landscape or kinetic action.",
+      "status": "unsupported",
+      "wall_s": 0.0002803751267492771
+    },
+    "p1-hybrid": {
+      "brief": "Make a cheerful studio shot of a butter-yellow toaster with rounded corners on a seamless powder-blue set. Start facing the long side, then arc upward toward the end with the black lever to reveal two empty slots in the chrome top.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported subject. Specify a vessel, landscape or kinetic action.",
+      "status": "unsupported",
+      "wall_s": 0.00026975013315677643
+    },
+    "p1-procedural": {
+      "brief": "Make a cheerful studio shot of a butter-yellow toaster with rounded corners on a seamless powder-blue set. Start facing the long side, then arc upward toward the end with the black lever to reveal two empty slots in the chrome top.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported subject. Specify a vessel, landscape or kinetic action.",
+      "status": "unsupported",
+      "wall_s": 0.0013390418607741594
+    },
+    "p2-hybrid": {
+      "brief": "I want a macro shot of a silver mechanical pencil resting diagonally on charcoal drawing paper. Track from the exposed graphite point to the diamond pattern on the metal grip. Use hard light from the left to bring out the grain of the paper.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported primary subject before a setting or prop.",
+      "status": "unsupported",
+      "wall_s": 0.0002572080120444298
+    },
+    "p2-procedural": {
+      "brief": "I want a macro shot of a silver mechanical pencil resting diagonally on charcoal drawing paper. Track from the exposed graphite point to the diamond pattern on the metal grip. Use hard light from the left to bring out the grain of the paper.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported primary subject before a setting or prop.",
+      "status": "unsupported",
+      "wall_s": 0.000330416951328516
+    }
+  },
+  "repairs": 0,
+  "samples": 8,
+  "total_s": 0.006138334050774574,
+  "width": 640
+}
