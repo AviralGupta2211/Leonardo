@@ -1,4 +1,5 @@
 """Versioned, JSON-serializable contracts between planning and graphics backends."""
+
 from __future__ import annotations
 
 import json
@@ -17,6 +18,8 @@ class RenderSettings:
     engine: str = "BLENDER_EEVEE_NEXT"
 
     def validate(self) -> None:
+        if self.engine not in {"CYCLES", "BLENDER_EEVEE_NEXT"}:
+            raise ValueError("Unsupported render engine.")
         if not 64 <= self.width <= 8192 or not 64 <= self.height <= 8192:
             raise ValueError("Render dimensions must be between 64 and 8192.")
         if not 1 <= self.fps <= 120:
@@ -65,6 +68,8 @@ class ScenePlan:
     def validate(self) -> None:
         if not self.name.strip() or not self.brief.strip():
             raise ValueError("Scene name and brief are required.")
+        if Path(self.name).name != self.name or self.name in (".", ".."):
+            raise ValueError("Scene name must be a filename, not a path.")
         self.render.validate()
         names = [c.name for c in self.components]
         if len(names) != len(set(names)):
@@ -74,18 +79,14 @@ class ScenePlan:
         for c in self.components:
             c.validate()
             if c.parent is not None and c.parent not in known:
-                raise ValueError(
-                    f"Component '{c.name}' references unknown parent '{c.parent}'."
-                )
+                raise ValueError(f"Component '{c.name}' references unknown parent '{c.parent}'.")
             parents[c.name] = c.parent
         for name in parents:
             seen = set()
             current = name
             while current is not None:
                 if current in seen:
-                    raise ValueError(
-                        f"Component hierarchy contains a parent cycle at '{current}'."
-                    )
+                    raise ValueError(f"Component hierarchy contains a parent cycle at '{current}'.")
                 seen.add(current)
                 current = parents.get(current)
 

@@ -1,11 +1,13 @@
 """Minimal procedural articulated robot scene builder, executed inside Blender."""
+
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 
 def args():
@@ -86,10 +88,11 @@ def main():
             obj = bpy.context.object
 
         obj.name = component["name"]
+        if kind in {"sphere", "torus"}:
+            for face in obj.data.polygons:
+                face.use_smooth = True
         if obj.type == "MESH":
-            obj.data.materials.append(
-                materials.get(component["material"], materials["titanium"])
-            )
+            obj.data.materials.append(materials.get(component["material"], materials["titanium"]))
         if component.get("bevel", 0) and obj.type == "MESH":
             modifier = obj.modifiers.new("Machined edge radii", "BEVEL")
             modifier.width = min(component["bevel"], 0.08)
@@ -98,23 +101,91 @@ def main():
         obj.rotation_euler = component.get("rotation", (0, 0, 0))
         objects[component["name"]] = obj
 
+    # Version 1 describes WORLD rest poses. Snapshot them before any parenting
+    # so an arbitrary ordering of the components produces the same local poses.
+    bpy.context.view_layer.update()
+    rest = {name: obj.matrix_world.copy() for name, obj in objects.items()}
     for component in spec["components"]:
-        if component.get("parent"):
-            objects[component["name"]].parent = objects[component["parent"]]
+        parent, name = component.get("parent"), component["name"]
+        if parent:
+            obj = objects[name]
+            obj.parent = objects[parent]
+            obj.matrix_parent_inverse = Matrix.Identity(4)
+            obj.matrix_basis = rest[parent].inverted() @ rest[name]
 
     scene = bpy.context.scene
     end = max(2, round(spec["render"]["duration_seconds"] * spec["render"]["fps"]))
     scene.frame_end = end
 
-    for name in ("shoulder_L", "shoulder_R", "chest_core"):
-        if name in objects:
-            obj = objects[name]
-            obj.rotation_euler[1] = -0.08 if name.endswith("L") else 0.08
-            obj.keyframe_insert("rotation_euler", frame=1)
-            obj.rotation_euler[1] = 0
-            obj.keyframe_insert("rotation_euler", frame=end)
+    # The last frame is the authored rest pose. Arms wake in sequence,
+    # the visor looks toward the lens, then the shoulders settle.
+    def pose(name, axis, keys):
+        if name not in objects:
+            return
+        obj = objects[name]
+        base = obj.rotation_euler[axis]
+        for t, offset in keys:
+            obj.rotation_euler[axis] = base + offset
+            obj.keyframe_insert("rotation_euler", index=axis, frame=1 + (end - 1) * t)
 
-    bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.05))
+    for side, sign, delay in (("L", 1, 0.05), ("R", -1, 0)):
+        pose(
+            f"shoulder_{side}",
+            1,
+            [
+                (0, sign * 0.03),
+                (0.21 + delay, sign * 0.03),
+                (0.49 + delay, sign * 0.83),
+                (0.65 + delay, sign * 0.67),
+                (0.91, sign * 0.04),
+                (1, 0),
+            ],
+        )
+        pose(
+            f"elbow_{side}",
+            0,
+            [(0, 0), (0.26 + delay, 0), (0.59 + delay, -1.37), (0.73 + delay, -1.29), (1, 0)],
+        )
+    pose("head", 2, [(0, -0.46), (0.18, -0.46), (0.44, 0.49), (0.78, 0.44), (1, 0)])
+    pose("head", 0, [(0, 0.26), (0.17, 0.26), (0.37, -0.08), (0.54, 0), (1, 0)])
+
+    hero = "visor" in objects and "torso" in objects
+    if hero:
+        power = materials["energy"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+        for t, strength in (
+            (0, 0.04),
+            (0.12, 0.04),
+            (0.18, 7),
+            (0.24, 1.8),
+            (0.41, 4.8),
+            (0.85, 3),
+            (1, 3),
+        ):
+            power.default_value = strength
+            power.keyframe_insert(data_path="default_value", frame=1 + (end - 1) * t)
+        # A fixed pedestal catches the feet. Metallic index rings give the
+        # camera move a visible foreground reference.
+        bpy.ops.mesh.primitive_cylinder_add(
+            vertices=144, radius=2.76, depth=0.15, location=(0, 0, -0.065)
+        )
+        base = bpy.context.object
+        base.name = "Dais"
+        base.data.materials.append(mat("Slate", (0.038, 0.063, 0.082), 0.56, 0.32))
+        bevel = base.modifiers.new("Turned lip", "BEVEL")
+        bevel.width = 0.041
+        bevel.segments = 4
+        for i, radius in enumerate((1.29, 2.31, 2.36, 2.65)):
+            bpy.ops.mesh.primitive_torus_add(
+                major_radius=radius,
+                minor_radius=0.012,
+                major_segments=144,
+                minor_segments=8,
+                location=(0, 0, 0.006),
+            )
+            ring = bpy.context.object
+            ring.name = f"Inlay_{i}"
+            ring.data.materials.append(materials["brass" if i != 1 else "chrome"])
+    bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, -0.14 if hero else 0.01))
     floor = bpy.context.object
     floor.name = "Stage"
     floor.data.materials.append(mat("Stage", (0.012, 0.018, 0.027), 0.25, 0.48))
@@ -126,6 +197,12 @@ def main():
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera.data.lens = 55
     scene.camera = camera
+    if hero:
+        for t, offset in [(0, (0, 0, 0)), (0.57, (-4.55, 0.36, -0.11)), (1, (-8.55, 0.24, 0.23))]:
+            camera.location = Vector(spec["camera_location"]) + Vector(offset)
+            camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+            camera.keyframe_insert("location", frame=1 + (end - 1) * t)
+            camera.keyframe_insert("rotation_euler", frame=1 + (end - 1) * t)
 
     lights = [
         ("Key", (4, -7, 8), 1800, 7, (0.68, 0.82, 1)),
@@ -141,10 +218,16 @@ def main():
         light.data.size = size
         light.data.color = color
         light.rotation_euler = (
-            Vector((0, 0, 2.3)) - light.location
-        ).to_track_quat("-Z", "Y").to_euler()
+            (Vector((0, 0, 2.3)) - light.location).to_track_quat("-Z", "Y").to_euler()
+        )
 
     scene.render.engine = spec["render"].get("engine", "BLENDER_EEVEE_NEXT")
+    samples = spec["render"]["samples"]
+    if scene.render.engine == "CYCLES":
+        scene.cycles.samples = samples
+        scene.cycles.seed = spec["seed"]
+    else:
+        scene.eevee.taa_render_samples = samples
     scene.render.resolution_x = spec["render"]["width"]
     scene.render.resolution_y = spec["render"]["height"]
     scene.render.resolution_percentage = 100
@@ -153,7 +236,12 @@ def main():
     scene.render.filepath = str(output / "frames" / "frame_")
     scene.render.threads_mode = "AUTO"
     scene.world.color = (0.025, 0.025, 0.025)
+    if hero:
+        scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.021, 0.037, 1)
+        scene.view_settings.look = "AgX - Medium High Contrast"
 
+    scene["plan_sha256"] = hashlib.sha256(Path(arguments.spec).read_bytes()).hexdigest()
+    scene.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(arguments.blend).resolve()))
     bpy.ops.render.render(animation=True)
 
@@ -163,6 +251,7 @@ def main():
         "frame_end": scene.frame_end,
         "render_engine": scene.render.engine,
         "component_count": len(spec["components"]),
+        "plan_sha256": scene["plan_sha256"],
     }
     (output / "blender-completion.json").write_text(
         json.dumps(marker, indent=2),
