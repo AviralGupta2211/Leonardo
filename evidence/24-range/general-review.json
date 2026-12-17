@@ -1,0 +1,362 @@
+{
+  "a40": {
+    "brief": "a",
+    "preparation_s": 3.57561399997212,
+    "blind_review_s": 26,
+    "combined_upper_s": 30,
+    "assessments": {
+      "a-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing polished gold, glossy deep red and pale pink. No visible slanted red tip in frames 1–16. A rounded sliver emerges around frame 20, then rises smoothly with rotation. Tip y≈86, 61, 31, 17 at frames 24, 48, 72, 96. Steady side close-up, consistent contact and shadows."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Lighter polished gold, pale pink and grounded contact shadow. No discernible slanted red tip throughout frames 1–16. Smooth subsequent rise and rotation, with tip y≈86,60,30,17 at frames 24,48,72,96. Camera remains fixed at x≈320. The lipstick has similarly implausible mirror-like metallic reflections."
+        }
+      ],
+      "a-procedural-off": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Rich polished gold, glossy deep red and pale pink with soft studio shadows. Opening frames show only the dark rim, with no discernible slanted lipstick tip. Subsequent rise and rotation are smooth. Tip y≈86, 61, 31, 17 at frames 24, 48, 72, 96. Camera and tube remain steady with credible contact."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            true
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Polished gold and pale pink are convincing. The opening shows a flat dark rim with no discernible slanted red tip for frames 1–16. Subsequent rise and rotation are smooth, with tip y≈86,60,30,17 at frames 24,48,72,96. Camera remains fixed at x≈320. The lipstick's mirror-like reflections resemble metallic lacquer more than cosmetic wax."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "a-hybrid-on",
+          "a-procedural-off"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "c40": {
+    "brief": "c",
+    "preparation_s": 5.957606292096898,
+    "blind_review_s": 40,
+    "combined_upper_s": 46,
+    "assessments": {
+      "c-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Brighter red bloom with a distinct dark center, but insufficient meadow blur. Waxy petals and angular grass undermine realism. The stem bends and rebounds smoothly, with flower center x≈319→384→311→319. Framing gradually tightens, with the stem base shifting from y≈326 to 336. No obvious motion discontinuities."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Brighter lighting improves visibility, but sharply defined grass competes with the red, dark-centered bloom. The stem visibly bends and rebounds, with flower center x≈319→384→319 px. The camera gradually pushes closer, with stem base y≈326→336 px. Plastic-looking petals and faceted foliage undermine realism. No major rendering discontinuities."
+        }
+      ],
+      "c-procedural-off": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Red, dark-centered bloom stands out, but the grass remains sharply defined. Glossy petals and angular foliage look artificial. The stem bends smoothly right and rebounds, with flower center x≈319→384→311→319. Framing gradually tightens, with the stem base shifting from y≈326 to 336. No obvious motion discontinuities."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Red bloom and dark center stand out, but the background remains densely detailed and insufficiently blurred. The attached stem bends smoothly right, with flower center x≈319→384→319 px. Framing gradually enlarges, with stem base y≈326→336 px. Glossy petals and angular vegetation look artificial. No major rendering discontinuities."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "c-hybrid-on",
+          "c-procedural-off"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "d40": {
+    "brief": "d",
+    "preparation_s": 4.914589916821569,
+    "blind_review_s": 40,
+    "combined_upper_s": 45,
+    "assessments": {
+      "d-hybrid-off": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Dark mountain ridge and peach-toned dawn sky are visible. The orange sun emerges smoothly but continues beyond half visibility around frame 40. By frame 96 the entire disk is visible, centered near (422,123), approximately 27 px clear of the ridge. The wide view is stationary, but the sunrise ridge sits near y=160 instead of the lower third. Coherent lighting and geometry, with no material temporal artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Dark ridges against a peach horizon. The sun starts hidden, passes half visibility around frame 40 and ends fully exposed at (422,123), roughly 27 px clear of the ridge. Camera remains locked, but the sunrise ridge sits near y=160, above the lower third (y≥240). Flat mountain faces, angular snow patches and a uniformly colored sun look stylized. Smooth motion without material artifacts."
+        }
+      ],
+      "d-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Dark mountain ridge against a peach-toned dawn sky. The orange sun rises smoothly from hidden, passes half visibility around frame 40, then becomes fully exposed. At frame 96 its center is approximately (422,123), with its bottom 27 px above the ridge. Camera remains locked, but the sunrise ridge lies near y=160, well above the lower-third boundary at y=240. Believable atmospheric depth and lighting, with no material temporal artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Dark ridges against a peach horizon. The initially hidden sun passes half visibility around frame 40 and finishes fully exposed at (422,123), roughly 27 px above the ridge. The wide camera stays stationary, but the sunrise ridge is near y=160, above the lower third (y≥240). Flat mountain shading, angular snow patches and a uniformly colored disk limit realism. Smooth motion without material artifacts."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "d-hybrid-off",
+          "d-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "e40": {
+    "brief": "e",
+    "preparation_s": 5.227189291967079,
+    "blind_review_s": 19,
+    "combined_upper_s": 25,
+    "assessments": {
+      "e-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "No white rail. Puck moves only leftward, approximately x=514→396→293→198→156. Fixed overhead framing keeps it visible, but no contact or rebound occurs. Flat appearance, changing diameter and detached circular shadows undermine realism."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "No white rail. The disk moves left throughout, from approximately (514,153) to (156,203), without contact or reversal. Framing appears fixed overhead and the disk stays visible, but no rebound is shown. Flat coloration, changing diameter and a conspicuous detached shadow undermine realism."
+        }
+      ],
+      "e-procedural-off": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "No white rail. Same leftward trajectory, approximately x=514→396→293→198→156. Fixed overhead framing keeps it visible, but no contact or rebound occurs. Cleaner shadows than 001, though changing diameter and inconsistent surface contact make the puck appear airborne."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "No white rail. The disk moves left throughout, from approximately (514,153) to (156,203), without contact or reversal. Framing appears fixed overhead and the disk stays visible, but no rebound is shown. Changing diameter, inconsistent grounding and weak material definition make the disk appear to float."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "e-hybrid-on",
+          "e-procedural-off"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "f40": {
+    "brief": "f",
+    "preparation_s": 3.8666589171625674,
+    "blind_review_s": 43,
+    "combined_upper_s": 47,
+    "assessments": {
+      "f-hybrid-off": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Dark metal cube descends vertically near x=318, contacts the yellow foam around frame 10 and settles by frame 17. The compression remains clearly visible through frame 96. Fixed elevated three-quarter framing, believable materials, lighting and contact. No material artifacts visible."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Dark reflective cube falls vertically, contacts the thick yellow foam around frame 10 and settles by approximately frame 17. Its upper front edge descends from y≈65 to y≈132. The clearly visible indentation persists through frame 96. Fixed elevated three-quarter view, convincing materials and contact shadows, no significant artifacts."
+        }
+      ],
+      "f-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Dark reflective cube falls vertically near x=318, contacts the thick yellow foam around frame 10 and settles by frame 17. A pronounced indentation persists through frame 96. Fixed elevated three-quarter view, convincing reflections, foam texture and contact shading. No material artifacts visible."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Dark metallic cube drops straight down with contact around frame 10 and settles around frame 17. Its upper front edge moves from y≈65 to y≈132. Foam visibly compresses and retains the depression through frame 96. Stable elevated three-quarter framing, believable reflections and foam texture, no significant artifacts."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "f-hybrid-off",
+          "f-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}

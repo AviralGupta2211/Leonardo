@@ -146,6 +146,7 @@ def clamp(x, lo=0.0, hi=1.0):
 
 def timing(s, kind):
     """Attach time cues to actions. A shot length is separate from an action duration."""
+    guided = kind in ("magnet", "thread")
     defaults = {
         "pad": 0.68,
         "water": 0.94,
@@ -174,6 +175,11 @@ def timing(s, kind):
         "start": r"begin|start|roll|slid|glid|drop|fall|swing|move",
         "hit": r"hit|land|impact|contact|collid|strik|struck|compress|press|touch|meet|descend|lower|sink|bounc",
     }
+    if guided:
+        cues["start"] += r"|attract|accelerat|approach|draw|descend"
+        cues["hit"] += r"|stick|attach|snap|latch|catch|reach|seat"
+        # Descent starts the flight. Contact is with the support below the guide.
+        cues["hit"] = cues["hit"].replace("|descend", "")
     verbs = re.compile(
         r"\b(?:" + "|".join(f"(?P<{key}>{v})" for key, v in cues.items()) + r")\w*\b"
     )
@@ -253,12 +259,23 @@ def timing(s, kind):
                 and op
             ):
                 t["end"] = t["start"] + val
-            elif verb == "start" and kind in ("bounce", "water") and op:
+            elif (
+                guided
+                and verb in ("start", "release", "hit", "end")
+                and op
+                or verb == "start"
+                and kind in ("bounce", "water")
+                and op
+            ):
                 t["hit"] = t["start"] + val
+                if guided:
+                    t["start_explicit"] = True
             continue
         if verb == "start" and kind == "domino" and op == "by":
             verb = "end"
-        if op == "from" or (verb == "release" and kind != "pad"):
+        if guided and op in ("to", "until") and verb != "hold":
+            verb = "end"
+        elif op == "from" or (verb == "release" and kind != "pad"):
             verb = "start"
         elif op in ("to", "until") or verb == "hold":
             verb = (
@@ -270,7 +287,13 @@ def timing(s, kind):
             )
         elif verb == "recover" or (kind in ("travel", "spin") and op == "by"):
             verb = "end"
-        if kind in ("bounce", "water", "domino", "collision") and verb == "hit" and "hit" in t:
+        if guided and verb == "start" and op == "by":
+            verb = "hit"
+        if (
+            (guided or kind in ("bounce", "water", "domino", "collision"))
+            and verb == "hit"
+            and "hit" in t
+        ):
             if has(r"final|last|settles?|rest", before[-36:]):
                 verb = "end"
             else:
@@ -298,7 +321,9 @@ def timing(s, kind):
     start = t["start"] = clamp(t["start"], 0, END - 0.35)
     end = t["end"] = clamp(t["end"], start + 0.3, END)
     t["hit_explicit"] = "hit" in t
-    t["hit"] = clamp(t.get("hit", start + defaults.get(kind, 0)), start + 0.08, end - 0.1)
+    t["hit"] = clamp(
+        t.get("hit", start + defaults.get(kind, 0)), start + 0.08, end if guided else end - 0.1
+    )
     if (
         start != bounds[0]
         or bounds[1] is not None
@@ -745,6 +770,65 @@ def tile_cues(s, count, misses):
     return re.sub(rf"\bat ({instant}),? {event}\b|\b{event} at ({instant})\b", capture, s), cues
 
 
+def guided_pair(s, motion):
+    """Resolve the free body first, independent of active/passive word order."""
+    magnet = has(r"magnets?|electromagnets?", s)
+    clip = has(r"(?:paper ?|wire )clips?", s) or has(r"clips?(?! (?:of|showing|featuring))", s)
+    ring = has(r"rings?|washers?|hoops?|annul(?:us|i)|collars?|torus|tori|donuts?|doughnuts?", s)
+    peg = has(r"pegs?|dowels?|posts?|spindles?|pins?|rods?|poles?|shafts?", s)
+    if magnet and has(
+        r"attract\w*|pull\w*|draw\w*|slid\w*|snaps?|snapping|stick\w*|cling\w*|attach\w*|glid\w*|accelerat\w*|latch\w*|mov\w*|approach\w*",
+        motion,
+    ):
+        mover = (
+            clip
+            or ring
+            or has(r"ball bearings?|bearings?|balls?|spheres?|cubes?|blocks?|pucks?|dis[ck]s?", s)
+        )
+        if mover:
+            shape = "clip" if clip else "ring" if ring else label(SHAPE, mover[0], "cube")
+            return "magnet", mover, shape, magnet
+    if (
+        ring
+        and peg
+        and has(
+            r"drop\w*|fall\w*|descend\w*|slid\w*|slip\w*|glid\w*|thread\w*|land\w*|settle\w*|lower\w*|releas\w*|plummet\w*|sink\w*",
+            motion,
+        )
+    ):
+        return "thread", ring, "ring", peg
+    return None
+
+
+def component_description(s, match):
+    """Isolate the local finish, including post-nominal paint and material cues."""
+    before = re.split(
+        r"\b(?:above|below|around|towards?|beneath|attract\w*|draw\w*|near|supporting|facing|holding)\b",
+        modifiers(s, match.start()),
+    )[-1]
+    after = re.match(
+        r" (?:made (?:of|from)|painted|is|of|colou?red|finished in|with (?:an? )?)([^,.;]+)",
+        s[match.end() :],
+    )
+    if after and not re.match(
+        r" with (?:\w+ ){0,5}(?:poles?|tips?|ends?|prongs?|base|peg|clips?|rings?)\b",
+        s[match.end() :],
+    ):
+        extra = re.split(
+            r"\b(?:above|below|over|around|on|at|from|and|with|to|the|a|an|into|towards?|near|attract\w*|"
+            + ACT
+            + r")\b",
+            after[1],
+        )[0]
+        if not has(
+            r"poles?|tips?|ends?|prongs?|base|peg|clips?|rings?|desk|table|background", extra
+        ):
+            before += " " + extra
+            if after[0].startswith(" painted "):
+                before += " painted"
+    return before.strip()
+
+
 def plan(text: str):
     """Recognise coupled motions with at least one identifiable participant."""
     s = re.sub(r"\s+", " ", re.sub(r"[-_/\u2010-\u2014]", " ", text.lower())).strip()
@@ -806,8 +890,11 @@ def plan(text: str):
         dom = has(r"tiles|blocks|slabs", s)
         plain_tiles = bool(dom)
     action = has(ACT, s_motion)
-    if not action and not (
-        (cradle and "newton" in s) or (dom and has("cascade|chain reaction", s))
+    guided = guided_pair(s, s_motion)
+    if (
+        not action
+        and not guided
+        and not ((cradle and "newton" in s) or (dom and has("cascade|chain reaction", s)))
     ):
         return None
     props = []
@@ -943,7 +1030,13 @@ def plan(text: str):
     ):
         props[0], props[1] = props[1], props[0]
     swing_strike = r"hit\w*|strik\w*|knock\w*|collid\w*|taps?|bump\w*|smack\w*|swings? (?:\w+ ){0,2}(?:into|against)"
-    if cradle and ("newton" in s or (not pad and not wet and not dom)):
+    if guided:
+        kind, free, form, anchor = guided
+        props = [
+            (free.start(), free.end(), form, free[0]),
+            (anchor.start(), anchor.end(), kind if kind == "magnet" else "peg", anchor[0]),
+        ]
+    elif cradle and ("newton" in s or (not pad and not wet and not dom)):
         kind = "cradle"
     elif dom:
         kind = "domino"
@@ -1000,7 +1093,9 @@ def plan(text: str):
         s,
     ):
         misses.append("fine particle or fluid detail")
-    if kind != "cradle" and has(r"suspend\w*|hang\w*|strings?|ropes?|cords?", s):
+    if kind != "cradle" and (
+        has(r"strings?|ropes?|cords?", s) or kind != "thread" and has(r"suspend\w*|hang\w*", s)
+    ):
         misses.append("suspension or tether")
     if has("slow motion|slowmo|slowly|slow", s):
         speed = 0.7
@@ -1025,6 +1120,8 @@ def plan(text: str):
     if shape == "cube" and has(r"roll\w*|tumb\w*", s) and not has("slide|sliding|slides", s):
         return None
     basic = {
+        "clip": "metal",
+        "ring": "metal" if kind == "magnet" or noun.startswith("washer") else "wood",
         "sphere": "rubber",
         "tile": "ceramic",
         "roller": "wood",
@@ -1057,7 +1154,7 @@ def plan(text: str):
     if noun.startswith(("baseball", "softball", "volleyball", "football")):
         mat = "leather"
     tile_attrs = tile_description(s, dom) if dom else ""
-    prefix = description(s, props[0])
+    prefix = component_description(s, free) if guided else description(s, props[0])
     if kind == "cradle" and (not j or len(props) == 1 and has(swing_strike, s[:_i])):
         prefix = modifiers(s, cradle.start())
     if shape == "tile":
@@ -1096,6 +1193,9 @@ def plan(text: str):
         m
         for m in re.finditer(r"\b(?:" + base_pat + r")\b", s)
         if not (cradle and m[0] in ("plinth", "base"))
+        and not (m[0] == "paper" and re.match(r" clips?\b", s[m.end() :]))
+        and not (kind == "thread" and m[0] in ("plinth", "base", "platform", "board"))
+        and not (guided and free.start() <= m.start() < free.end())
         and not (pad and 0 <= m.start() - pad.start() < len(pad[0]) + 2)
         and not (wet and m[0] == "surface" and has(WET, modifiers(s, m.start())))
         and not (
@@ -1118,7 +1218,10 @@ def plan(text: str):
     base = ""
     if surfaces:
         # A later mention of "the floor" should not erase its earlier description.
-        descriptions = [surface_description(s, b) for b in surfaces]
+        descriptions = [
+            component_description(s, b) + " " + b[0] if guided else surface_description(s, b)
+            for b in surfaces
+        ]
         base = next(
             (
                 d
@@ -1135,7 +1238,7 @@ def plan(text: str):
             "incline",
         ):
             base = descriptions[-1]
-    else:
+    elif not guided:
         for m in re.finditer(r"\b(?:on|across|onto|over|along|down|off) (?:a |the )?([^.,]+)", s):
             desc = re.split(r"\b(?:and|with|from|against|under|then|at|for|" + ACT + r")\b", m[1])[
                 0
@@ -1201,6 +1304,14 @@ def plan(text: str):
         more = surface_description(s, wall)
     othermat = label(FINISH, more, mat if target == shape else basic.get(target, "stone"))
     othercolor = color(more, col if target == shape else defaults[othermat])
+    if guided:
+        more = component_description(s, anchor)
+        if kind == "magnet":
+            othermat = "metal"
+            othercolor = color(more, "red")
+        else:
+            othermat = label(FINISH, more, "wood")
+            othercolor = color(more, "maple" if othermat == "wood" else defaults[othermat])
     if kind == "collision" and len(props) == 1 and not wall:
         colors = re.findall(
             r"\b(?:" + "|".join(COLORS) + r")\b",
@@ -1415,7 +1526,7 @@ def plan(text: str):
         )
     ):
         t["end"] = END - 0.4
-    if rest and t["hit"] > t["end"] - 0.1 and not preloaded:
+    if rest and t["hit"] > t["end"] - 0.1 and not preloaded and not guided:
         t["end"] = END
     after_roll = kind == "bounce" and bool(
         has(r"(?:then|before|and|finally|starts? to) (?:\w+ ){0,2}(?:roll|slid)\w*", s_motion)
@@ -1578,7 +1689,14 @@ def plan(text: str):
         stay = True
     if has("centimeters?|millimeters?|metres?|cm|mm|inches|kilograms?|kg", s):
         misses.append("exact physical dimensions or mass")
-    if kind == "pad":
+    if guided:
+        subject = "magnetic capture" if kind == "magnet" else "guided ring drop"
+        req = [f"{col} {mat} {noun}", f"{othercolor} {othermat} {anchor[0]}", f"{table} support"]
+        if kind == "magnet":
+            req.extend(["accelerating approach", "sustained pole contact"])
+        else:
+            req.extend(["clear bore passes over guide", "seated on base"])
+    elif kind == "pad":
         subject = shape + " on " + substrate
         req = [
             col + " " + mat + " " + shape,
@@ -1866,6 +1984,8 @@ def plan(text: str):
         "focus": bool(has("macro|shallow|depth of field|bokeh|close up", s)),
         "permanent": permanent,
     }
+    if guided:
+        configure_guided(spec, s, free, anchor, prefix, more, defaults)
     if kind == "collision":
         requested = rebound_loss(s)
         if requested is None and has(
@@ -2015,6 +2135,183 @@ def plan(text: str):
     return spec
 
 
+def configure_guided(spec, s, free, anchor, prefix, more, defaults):
+    """Bind each surface and solve the release/impact constraints in shot time."""
+    magnet = spec["kind"] == "magnet"
+    misses = spec["unhandled"]
+    t = spec["t"]
+    spec["stay"] = spec["rest"] = True
+    spec["vertical_drop"] = not magnet
+    spec["elevation"] = (
+        19 if has(r"slightly (?:elevated|above|high)|just above|slight elevation", s) else 32
+    )
+    if has(
+        r"from directly above|straight overhead|viewed from above|bird(?:s|.s)? eye|top view", s
+    ):
+        spec["view"] = "overhead"
+    if has(r"rings|hoops|washers|magnets|pegs|dowels|posts|spindles|clips|several|multiple", s):
+        misses.append("multiple guided bodies")
+    if has(
+        r"spin(?:s|ning)?|wobbl\w*|off cent\w*|tilt\w*|rotat\w*|toss\w*|throw\w*|repel\w*|repulsion|ricochet\w*",
+        s,
+    ):
+        misses.append("motion outside axial capture")
+    if magnet:
+        spec["magnet_form"] = "bar" if has(r"bar|rectangular|straight|block", more) else "horseshoe"
+        tips = has(r"tips?|poles?|ends?|prongs?", s)
+        tip_desc = component_description(s, tips) if tips else ""
+        spec["pole_color"] = color(tip_desc, "steel")
+        spec["finishes"]["pole"] = finish(tip_desc) or "satin"
+        spec["requirements"].append(spec["magnet_form"] + " magnet with exposed poles")
+        spec["gap_m"] = 0.043 if has("nearby|short distance|small gap|close by", s) else 0.092
+        # Reverse means that the moving part starts on screen right.
+        if not has(r"(?:from|to|towards?) (?:the )?(?:left|right)|(?:left|right)wards?", s):
+            for part, fixed in ((free, False), (anchor, True)):
+                placement = has(r"left|right", modifiers(s, part.start())) or re.match(
+                    r" (?:sits |rests |is |lies )?(?:on|at) (?:the )?(left|right)\b",
+                    s[part.end() :],
+                )
+                if placement:
+                    spec["reverse"] = ("right" in placement[0]) != fixed
+                    break
+        spec["rolling"] = spec["shape"] == "sphere" and not has(r"slid\w*|glid\w*", s)
+        if spec["rolling"]:
+            spec["requirements"][3] = "accelerating roll"
+        if has(
+            r"lift\w*|levitat\w*|jump\w*|bounc\w*|detach\w*|separat\w*|both (?:move|slide)|magnet (?:moves|slides|approaches)",
+            s,
+        ):
+            misses.append("motion beyond fixed-pole attraction")
+        if spec["mat"] != "metal" or has("brass|copper|alumini?um|gold", prefix):
+            misses.append("magnetic response requires a ferromagnetic core")
+    else:
+        foot = has(r"base|plinth|pedestal|platform|board|stand", s)
+        desc = component_description(s, foot) if foot else ""
+        substrate = label(FINISH, desc, "wood")
+        spec["base"] = [
+            substrate,
+            color(desc, "beech" if substrate == "wood" else defaults[substrate]),
+        ]
+        spec["finishes"]["base"] = finish(desc)
+        spec["square_base"] = bool(has("square|rectangular", desc))
+        spec["requirements"].append(" ".join(reversed(spec["base"])) + " base")
+        spec["thickness_m"] = (
+            0.026
+            if has("thick|chunky|wide", prefix)
+            else 0.006
+            if has("thin|slim", prefix) or free[0].startswith("washer")
+            else 0.018
+        )
+        spec["painted"] = bool(has(r"paint\w*|lacquer\w*", prefix))
+        if spec["painted"] and not color(prefix, ""):
+            spec["color"] = "teal"
+            spec["requirements"][0] = f"teal {spec['mat']} {free[0]}"
+        spec["peg_height_m"] = (
+            0.123 if has("tall|long", more) else 0.06 if has("short|stubby", more) else 0.088
+        )
+        spec["bounces"] = rebound_count(s, misses) if has(r"bounc\w*|rebound\w*|hops?", s) else 0
+        if spec["bounces"] and not has(
+            r"once|twice|thrice|times|(?:\d+|one|two|three|four|five|six) (?:\w+ )?(?:bounces|rebounds)",
+            s,
+        ):
+            spec["bounces"] = 1
+        if has(r"jams?|wedges?|stuck|misses|snag(?:s|ged)|hangs? up|roll\w*", s):
+            misses.append("interrupted guide passage")
+
+    start = t["start"] if t["start_explicit"] else min(0.38, t["end"] * 0.15)
+    duration = (1.68 if magnet else 1.15) / spec["speed"]
+    restitution = 0.22
+    # Each ballistic rebound consumes twice the approach time times e**i.
+    ratio = 1 + 2 * sum(restitution**i for i in range(1, spec["bounces"] + 1))
+    if t["hit_explicit"]:
+        hit = t["hit"]
+        if not t["start_explicit"]:
+            start = max(0, min(start, hit - duration))
+    else:
+        span = t["end"] - start
+        hit = start + (span if t["end_explicit"] else min(duration * ratio, span)) / ratio
+    t["release"] = t["start"] = start
+    t["hit"] = hit
+    spec["restitution"] = restitution
+    settled = start + (hit - start) * ratio
+    if settled > t["end"] + 1e-7:
+        misses.append("insufficient time for requested rebounds")
+    if t.get("exact_end") and abs(settled - t["end"]) > 1 / FPS:
+        misses.append("settling time conflicts with first contact")
+    if hit - start < 2 / FPS or (
+        spec["bounces"] and 2 * (hit - start) * restitution ** spec["bounces"] < 2 / FPS
+    ):
+        misses.append("insufficient frames for contact motion")
+
+
+def capture_state(time, start, hit, distance, softness=0.42):
+    """Remaining gap and closing speed for a short-range, attractive force.
+
+    The shifted separation q obeys q'' = -k / q**3, starting at rest.
+    A finite pole offset regularizes the force. At impact a perfectly
+    inelastic constraint takes over, with no penetration or reverse drift.
+    """
+    if not (start < hit and distance > 0 and 0 < softness < 1):
+        raise ValueError("invalid attraction interval, distance or pole offset")
+    if time <= start:
+        return distance, 0.0
+    if time >= hit:
+        return 0.0, 0.0
+    u = max(0, (time - start) / (hit - start))
+    q = sqrt(1 - (1 - softness**2) * u**2)
+    return distance * (1 + softness) * (1 - u**2) / (q + softness), distance * (
+        1 + softness
+    ) * u / ((hit - start) * q)
+
+
+def thread_schedule(spec):
+    """Resolve the two guide crossings, clearance, normal impacts and rest."""
+    t = spec["t"]
+    start, hit = t["start"], t["hit"]
+    height, thickness = spec["peg_height_m"], spec["thickness_m"]
+    peg, bore, outer = 0.011, 0.018, 0.046
+    base, seat = 0.062, 0.016
+    drop = height + 0.034
+    # The faceted bore and seat have smaller inradii than circumradii.
+    clearance = bore * cos(pi / 128) - peg
+    support = (base - 0.005) * cos(pi / 128) - outer
+    if min(clearance, support, height - thickness, outer - bore, thickness, hit - start) <= 0:
+        raise ValueError("ring cannot clear the guide and seat on its support")
+    gravity = 2 * drop / (hit - start) ** 2
+    impacts = [hit]
+    for i in range(1, spec["bounces"] + 1):
+        impacts.append(impacts[-1] + 2 * (hit - start) * spec["restitution"] ** i)
+    return {
+        "start": start,
+        "impacts": impacts,
+        "gravity": gravity,
+        "drop": drop,
+        "enter": start + sqrt(2 * (drop - height) / gravity),
+        "through": start + sqrt(2 * (drop - height + thickness) / gravity),
+        "clearance": clearance,
+        "support": support,
+        "seat": seat,
+        "base": base,
+        "outer": outer,
+        "bore": bore,
+        "peg": peg,
+        "height": height,
+        "thickness": thickness,
+    }
+
+
+def thread_gap(model, time):
+    """Signed-normal distance above the seat, including optional free rebounds."""
+    impacts = model["impacts"]
+    g = model["gravity"]
+    if time < impacts[0]:
+        return max(0, model["drop"] - 0.5 * g * max(0, time - model["start"]) ** 2)
+    for begin, end in pairwise(impacts):
+        if time < end:
+            return 0.5 * g * (time - begin) * (end - time)
+    return 0.0
+
+
 def smooth(x):
     x = clamp(x)
     return x * x * (3 - 2 * x)
@@ -2114,6 +2411,10 @@ def camera_path(spec, width, center, yaw_deg, elevation, follow, envelopes):
                 # small minimum for very short chains.
                 weight = 1.0
                 size = 3.25 * TILE_HEIGHT
+            elif spec["kind"] in ("magnet", "thread"):
+                # Follow the free part while retaining its fixed counterpart.
+                weight = 0.32
+                size *= 0.85
             elif spec["kind"] == "collision":
                 weight = 0.48
                 size *= 0.78
@@ -2122,7 +2423,7 @@ def camera_path(spec, width, center, yaw_deg, elevation, follow, envelopes):
             else:
                 size *= 0.72
             aim[0] += weight * (x - center[0])
-            aim[2] += 0.54 * (z - center[2])
+            aim[2] += (0.24 if spec["kind"] == "thread" else 0.54) * (z - center[2])
         factor = {"in": 1.19 - 0.24 * u, "out": 0.96 + 0.23 * u}.get(move, 1.0)
         distance = size * 59 / 36 * factor
         boxes = [box(time) for box in envelopes]
@@ -2745,7 +3046,7 @@ class Stage:
         for i in (-1, 1):
             card = self.box(
                 "Flag",
-                (i * w * 1.6, 0.23 * w, 0.66 * w),
+                (i * w * 1.6, 0.23 * w, 0.78 * w),
                 (w * 0.005, w * 1.2, w * 1.34),
                 self.mat("felt", "black"),
                 0,
@@ -3237,13 +3538,316 @@ def impression_scene(a):
     )
 
 
+def eased_band(inner, outer, half, edge):
+    """Closed, counterclockwise radial section. Both bearing faces remain flat."""
+    edge = min(edge, half * 0.84, (outer - inner) * 0.4)
+    return [
+        (r + edge * cos(angle), z + edge * sin(angle))
+        for corner, (r, z) in enumerate(
+            (
+                (outer - edge, -half + edge),
+                (outer - edge, half - edge),
+                (inner + edge, half - edge),
+                (inner + edge, -half + edge),
+            )
+        )
+        for i in range(9)
+        for angle in [(corner - 1 + i / 8) * pi / 2]
+    ]
+
+
+def thread_scene(a):
+    s = a.s
+    m = thread_schedule(s)
+    seat, height, peg = m["seat"], m["height"], m["peg"]
+    base, outer, half = m["base"], m["outer"], m["thickness"] / 2
+    ring_mat = a.mat(s["mat"], s["color"], True)
+    if s["painted"] and s["mat"] == "wood":
+        # Pigment obscures most of the grain but preserves the tactile wood pores.
+        ring_mat = ring_mat.copy()
+        ring_mat.name = "Painted " + ring_mat.name
+        for node in ring_mat.node_tree.nodes:
+            if node.type == "VALTORGB":
+                for el in node.color_ramp.elements:
+                    el.color = tuple(
+                        0.8 * x + 0.2 * y for x, y in zip(rgb(s["color"]), el.color, strict=True)
+                    )
+    ring = a.hero(
+        a.lathe(
+            "Ring · eased bore",
+            (0, 0, 0),
+            eased_band(m["bore"], outer, half, 0.0045),
+            ring_mat,
+            n=128,
+            closed=True,
+        )
+    )
+    peg_mat = a.mat(s["othermat"], s["othercolor"], role="receiver")
+    crown = 0.005
+    post = a.hero(
+        a.lathe(
+            "Guide · peg",
+            (0, 0, seat),
+            [
+                (peg - 0.0006, 0),
+                (peg, 0.0006),
+                (peg, height - crown),
+                *(
+                    (
+                        peg - crown + crown * cos(i * pi / 24),
+                        height - crown + crown * sin(i * pi / 24),
+                    )
+                    for i in range(1, 13)
+                ),
+            ],
+            peg_mat,
+            n=128,
+        )
+    )
+    foot = a.mat(*s["base"], role="base")
+    if s["square_base"]:
+        support = a.box("Base", (0, 0, seat / 2), (2 * base, 2 * base, seat), foot, 0.003)
+    else:
+        # Turned foot, recessed reveal and rounded shoulder below the flat seat.
+        support = a.lathe(
+            "Base · turned seat",
+            (0, 0, 0),
+            [
+                (base - 0.005, 0),
+                (base - 0.004, 0),
+                (base - 0.002, 0.0015),
+                (base - 0.002, 0.003),
+                (base - 0.003, 0.0036),
+                (base - 0.003, 0.0044),
+                (base - 0.001, 0.005),
+                (base, 0.006),
+                (base, seat - 0.004),
+                *(
+                    (
+                        base - 0.004 + 0.004 * cos(i * pi / 20),
+                        seat - 0.004 + 0.004 * sin(i * pi / 20),
+                    )
+                    for i in range(1, 11)
+                ),
+                (base - 0.005, seat),
+            ],
+            foot,
+            n=128,
+        )
+    a.hero(support)
+    impacts = m["impacts"]
+    start, enter, through = m["start"], m["enter"], m["through"]
+
+    def center(time):
+        return seat + half + thread_gap(m, time)
+
+    def drop(ob, time):
+        ob.location.z = center(time)
+
+    extras = [start, enter, through, *impacts, *((u + v) / 2 for u, v in pairwise(impacts))]
+    a.animate(ring, drop, extras)
+    a.phase("Suspended above guide", 0, start)
+    a.phase("Free fall", start, enter)
+    a.phase("Crown passes through bore", enter, through, radial_clearance_m=m["clearance"])
+    a.phase("Descent along peg", through, impacts[0])
+    for i, time in enumerate(impacts):
+        if time > END:
+            break
+        a.contact(time, ring, support, point_m=[(outer + m["bore"]) / 2, 0, seat], normal=[0, 0, 1])
+        if i + 1 < len(impacts):
+            a.phase("Rebound", time, impacts[i + 1])
+    a.phase("Seated", impacts[-1], END)
+    a.facts.update(
+        gravity_m_s2=m["gravity"],
+        settled_s=impacts[-1],
+        guide=post.name,
+        bore_radius_m=m["bore"],
+        peg_radius_m=peg,
+        radial_clearance_m=m["clearance"],
+        entry_s=enter,
+        through_s=through,
+        seat_z_m=seat,
+        support_margin_m=m["support"],
+    )
+    a.elevation, a.yaw = s["elevation"], 10
+    a.center = (0, 0, (center(0) + half) / 2)
+    a.width = 2.3 * base
+    a.follow = lambda time: (0, center(time))
+    a.envelopes = [
+        lambda time: ((0, 0, center(time)), (outer, outer, half)),
+        lambda time: ((0, 0, seat / 2), (base, base, seat / 2)),
+        lambda time: ((0, 0, seat + height / 2), (peg, peg, height / 2)),
+    ]
+
+
+def magnet_body(a, length, spread, width, height):
+    """Sweep a single solid yoke. The two unpainted pole shoes share its topology."""
+    s = a.s
+    tip = 0.013
+    if spread:
+        path = [(0, 1, 0), (-tip, 1, 0)]
+        path += [(-length, cos(i * pi / 64), -sin(i * pi / 64)) for i in range(65)]
+        path += [(-tip, -1, 0), (0, -1, 0)]
+    else:
+        path = [(x, -1, 0) for x in (-length, -length + tip, -tip, 0)]
+    verts = []
+    for x, ny, nx in path:
+        for side, z in ((1, 0), (-1, 0), (-1, height), (1, height)):
+            r = spread + side * width / 2
+            verts.append((x + r * nx, r * ny, z))
+    faces = [(0, 3, 2, 1)]
+    for i in range(0, len(verts) - 4, 4):
+        for k in range(4):
+            j = (k + 1) % 4
+            faces.append((i + k, i + j, i + j + 4, i + k + 4))
+    faces.append(tuple(range(len(verts) - 4, len(verts))))
+    coating = "metal" if has(FINISH["metal"], s["othercolor"]) else "ceramic"
+    ob = a.mesh(
+        s["magnet_form"].title() + " magnet",
+        verts,
+        faces,
+        a.mat(coating, s["othercolor"], role="receiver"),
+        smooth_faces=False,
+    )
+    ob.data.materials.append(a.mat("metal", s["pole_color"], role="pole"))
+    for p in ob.data.polygons:
+        if p.index < 5 or p.index >= len(faces) - 5:
+            p.material_index = 1
+        if spread and 5 <= p.index < len(faces) - 5 and p.index % 2 == 0:
+            p.use_smooth = True
+    return a.bevel(ob, 0.00065)
+
+
+def wire_clip(a, material, wire, radius, straight):
+    """Sweep round wire along three nested tangent bends with separated free ends."""
+    pitch = wire * 2.8
+    path = [(-straight + 2 * pitch, -radius, 1, 0)]
+    for x, y, r, side in (
+        (straight, 0, radius, 1),
+        (-straight, pitch / 2, radius - pitch / 2, -1),
+        (straight - pitch, 0, radius - pitch, 1),
+    ):
+        for i in range(41):
+            angle = pi * (i / 40 - 0.5)
+            path.append(
+                (
+                    x + side * r * cos(angle),
+                    y + side * r * sin(angle),
+                    -side * sin(angle),
+                    side * cos(angle),
+                )
+            )
+    path.append((-straight + pitch, radius - pitch, -1, 0))
+    n = 16
+    verts = [
+        (
+            x + wire * dy * cos(tau * k / n),
+            y - wire * dx * cos(tau * k / n),
+            wire * sin(tau * k / n),
+        )
+        for x, y, dx, dy in path
+        for k in range(n)
+    ]
+    faces = [
+        (i + k, i + n + k, i + n + (k + 1) % n, i + (k + 1) % n)
+        for i in range(0, len(verts) - n, n)
+        for k in range(n)
+    ]
+    faces.extend((tuple(range(n)), tuple(reversed(range(len(verts) - n, len(verts))))))
+    ob = a.mesh("Paper clip · bent wire", verts, faces, material)
+    for p in list(ob.data.polygons)[-2:]:
+        p.use_smooth = False
+    return ob
+
+
+def magnet_scene(a):
+    s = a.s
+    t = s["t"]
+    start, hit, gap = t["start"], t["hit"], s["gap_m"]
+    sign = -a.direction  # Local +X points out through the pole face.
+    yaw = pi if sign < 0 else 0
+    spread = 0.024 if s["magnet_form"] == "horseshoe" else 0
+    length, width, height = (0.043, 0.018, 0.016) if spread else (0.079, 0.026, 0.016)
+    depth = length + (spread + width / 2 if spread else 0)
+    mat = a.mat(s["mat"], s["color"], True)
+    offset = 0
+    if s["shape"] == "clip":
+        wire, radius, straight = 0.00112, 0.0085, 0.017
+        obj = wire_clip(a, mat, wire, radius, straight)
+        offset = wire * 1.4
+        reach, across, half = straight + radius + wire - offset, radius + wire, wire
+        extent = across + straight
+    else:
+        reach = across = extent = 0.013
+        half = 0.003
+        if s["shape"] == "ring":
+            obj = a.lathe(
+                "Washer", (0, 0, 0), eased_band(0.006, reach, half, 0.001), mat, closed=True
+            )
+        elif s["shape"] == "sphere":
+            half = reach
+            # The rotating silhouette must stay within a micron of both
+            # support planes, including at the truncated polar caps.
+            obj = a.ball("Bearing", (0, 0, 0), reach, mat, detail=288)
+        elif s["shape"] == "cube":
+            half = reach = extent = across = 0.009
+            obj = a.box("Block", (0, 0, 0), (2 * reach,) * 3, mat, 0.001)
+        else:
+            obj = a.cyl("Disc", (0, 0, 0), reach, 2 * half, mat)
+    if not 0.00065 < half < height - 0.00065:
+        raise ValueError("approach would miss the flat pole face")
+    a.hero(obj)
+    magnet = a.hero(magnet_body(a, length, spread, width, height))
+    magnet.rotation_euler.z = obj.rotation_euler.z = yaw
+    pole_y = -spread
+
+    def location(time):
+        remaining, _ = capture_state(time, start, hit, gap)
+        return (sign * (remaining + reach), pole_y - sign * offset, half)
+
+    def slide(ob, time):
+        ob.location = location(time)
+        if s["rolling"]:
+            ob.rotation_euler.y = (abs(ob.location.x) - reach - gap) / reach
+
+    a.animate(obj, slide, [start, hit])
+    a.phase("At rest", 0, start)
+    a.phase("Magnetic approach", start, hit, initial_gap_m=gap)
+    a.phase("Attached", hit, END)
+    a.contact(hit, obj, magnet, point_m=[0, pole_y, half], normal=[sign, 0, 0], leave_s=END)
+    a.facts.update(
+        settled_s=hit,
+        initial_gap_m=gap,
+        support="Worktop",
+        pole_face_x_m=0,
+        contact_reach_m=reach,
+        support_height_m=half,
+        restitution=0.0,
+    )
+    a.width = (gap + reach + extent + depth) * 1.12
+    a.center = (sign * (gap + reach + extent - depth) / 2, 0, height / 2)
+    a.elevation, a.yaw = s["elevation"], 0
+    a.follow = lambda time: location(time)[0]
+    a.envelopes = [
+        lambda time: (
+            (-sign * depth / 2, 0, height / 2),
+            (depth / 2, spread + width / 2, height / 2),
+        ),
+        lambda time: (location(time), (extent, across, half)),
+    ]
+
+
 def build(spec: dict, asset: str, resources: str):
     """Populate the current empty file. Rendering, output and persistence belong to the caller."""
     import bpy
 
     a = Stage(bpy, spec, asset, resources)
     kind = spec["kind"]
-    if spec.get("soft_bounce"):
+    if kind == "magnet":
+        magnet_scene(a)
+    elif kind == "thread":
+        thread_scene(a)
+    elif spec.get("soft_bounce"):
         obj, _, h = a.prop("sphere", spec["mat"], spec["color"], 0.038, "Mover")
         bounce_scene(a, obj, 0.038, h)
     elif spec.get("impression"):

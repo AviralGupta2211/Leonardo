@@ -1,0 +1,974 @@
+{
+  "capture": "518519be9548a7d520a7f0041bc11cfac81421800fa6d0a4df29df87dbbe516f",
+  "movie": "ed3f7d8fc76b68e8798a025aa466715bfd37c508b8328e140a78a03ca9a5ce1d",
+  "inspect": [
+    51,
+    33,
+    31,
+    70,
+    17
+  ],
+  "rows": [
+    {
+      "frame": 1,
+      "min_block_ssim": 0.9587330877179535,
+      "min_block_xyxy": [
+        352,
+        256,
+        368,
+        272
+      ]
+    },
+    {
+      "frame": 2,
+      "min_block_ssim": 0.9582680358917488,
+      "min_block_xyxy": [
+        352,
+        256,
+        368,
+        272
+      ]
+    },
+    {
+      "frame": 3,
+      "min_block_ssim": 0.9601315200402033,
+      "min_block_xyxy": [
+        352,
+        256,
+        368,
+        272
+      ]
+    },
+    {
+      "frame": 4,
+      "min_block_ssim": 0.9473215352747952,
+      "min_block_xyxy": [
+        352,
+        256,
+        368,
+        272
+      ]
+    },
+    {
+      "frame": 5,
+      "min_block_ssim": 0.9366436658172304,
+      "min_block_xyxy": [
+        352,
+        256,
+        368,
+        272
+      ]
+    },
+    {
+      "frame": 6,
+      "min_block_ssim": 0.965172371714384,
+      "min_block_xyxy": [
+        352,
+        256,
+        368,
+        272
+      ]
+    },
+    {
+      "frame": 7,
+      "min_block_ssim": 0.9625010837839851,
+      "min_block_xyxy": [
+        352,
+        256,
+        368,
+        272
+      ]
+    },
+    {
+      "frame": 8,
+      "min_block_ssim": 0.9703030992604672,
+      "min_block_xyxy": [
+        352,
+        256,
+        368,
+        272
+      ]
+    },
+    {
+      "frame": 9,
+      "min_block_ssim": 0.9734199561518269,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 10,
+      "min_block_ssim": 0.9755153464482299,
+      "min_block_xyxy": [
+        352,
+        80,
+        368,
+        96
+      ]
+    },
+    {
+      "frame": 11,
+      "min_block_ssim": 0.9642663208617133,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 12,
+      "min_block_ssim": 0.9647491927870123,
+      "min_block_xyxy": [
+        320,
+        32,
+        336,
+        48
+      ]
+    },
+    {
+      "frame": 13,
+      "min_block_ssim": 0.9754860249184828,
+      "min_block_xyxy": [
+        352,
+        80,
+        368,
+        96
+      ]
+    },
+    {
+      "frame": 14,
+      "min_block_ssim": 0.9709122981230346,
+      "min_block_xyxy": [
+        320,
+        32,
+        336,
+        48
+      ]
+    },
+    {
+      "frame": 15,
+      "min_block_ssim": 0.9585948804345935,
+      "min_block_xyxy": [
+        320,
+        32,
+        336,
+        48
+      ]
+    },
+    {
+      "frame": 16,
+      "min_block_ssim": 0.9750003403113194,
+      "min_block_xyxy": [
+        304,
+        16,
+        320,
+        32
+      ]
+    },
+    {
+      "frame": 17,
+      "min_block_ssim": 0.9322405830411505,
+      "min_block_xyxy": [
+        320,
+        32,
+        336,
+        48
+      ]
+    },
+    {
+      "frame": 18,
+      "min_block_ssim": 0.9779298191688236,
+      "min_block_xyxy": [
+        352,
+        80,
+        368,
+        96
+      ]
+    },
+    {
+      "frame": 19,
+      "min_block_ssim": 0.9777128551641799,
+      "min_block_xyxy": [
+        320,
+        32,
+        336,
+        48
+      ]
+    },
+    {
+      "frame": 20,
+      "min_block_ssim": 0.9805166758883264,
+      "min_block_xyxy": [
+        352,
+        80,
+        368,
+        96
+      ]
+    },
+    {
+      "frame": 21,
+      "min_block_ssim": 0.975564037729473,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 22,
+      "min_block_ssim": 0.9638184823310547,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 23,
+      "min_block_ssim": 0.9763609221770794,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 24,
+      "min_block_ssim": 0.9780299197408225,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 25,
+      "min_block_ssim": 0.9599103397184234,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 26,
+      "min_block_ssim": 0.9748252679862957,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 27,
+      "min_block_ssim": 0.9602081441874853,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 28,
+      "min_block_ssim": 0.9676005746276349,
+      "min_block_xyxy": [
+        336,
+        272,
+        352,
+        288
+      ]
+    },
+    {
+      "frame": 29,
+      "min_block_ssim": 0.9501621731011285,
+      "min_block_xyxy": [
+        336,
+        272,
+        352,
+        288
+      ]
+    },
+    {
+      "frame": 30,
+      "min_block_ssim": 0.9591675111380954,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 31,
+      "min_block_ssim": 0.9256845531699711,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 32,
+      "min_block_ssim": 0.9517264399274321,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 33,
+      "min_block_ssim": 0.9224150278309308,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 34,
+      "min_block_ssim": 0.9534960582396018,
+      "min_block_xyxy": [
+        352,
+        272,
+        368,
+        288
+      ]
+    },
+    {
+      "frame": 35,
+      "min_block_ssim": 0.9746722420401874,
+      "min_block_xyxy": [
+        352,
+        96,
+        368,
+        112
+      ]
+    },
+    {
+      "frame": 36,
+      "min_block_ssim": 0.9681790302616786,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 37,
+      "min_block_ssim": 0.9705867868704389,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 38,
+      "min_block_ssim": 0.9771830938672362,
+      "min_block_xyxy": [
+        352,
+        96,
+        368,
+        112
+      ]
+    },
+    {
+      "frame": 39,
+      "min_block_ssim": 0.9441759323960384,
+      "min_block_xyxy": [
+        320,
+        48,
+        336,
+        64
+      ]
+    },
+    {
+      "frame": 40,
+      "min_block_ssim": 0.9482900851226963,
+      "min_block_xyxy": [
+        320,
+        48,
+        336,
+        64
+      ]
+    },
+    {
+      "frame": 41,
+      "min_block_ssim": 0.9682874691584512,
+      "min_block_xyxy": [
+        320,
+        48,
+        336,
+        64
+      ]
+    },
+    {
+      "frame": 42,
+      "min_block_ssim": 0.9814421355881584,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 43,
+      "min_block_ssim": 0.9810484632769194,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 44,
+      "min_block_ssim": 0.9742220267941919,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 45,
+      "min_block_ssim": 0.9576311481261999,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 46,
+      "min_block_ssim": 0.9485593816670651,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 47,
+      "min_block_ssim": 0.9595056915326582,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 48,
+      "min_block_ssim": 0.9636996737003378,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 49,
+      "min_block_ssim": 0.9599791652497085,
+      "min_block_xyxy": [
+        336,
+        288,
+        352,
+        304
+      ]
+    },
+    {
+      "frame": 50,
+      "min_block_ssim": 0.9445527511390877,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 51,
+      "min_block_ssim": 0.9156104060668422,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 52,
+      "min_block_ssim": 0.9401539104126064,
+      "min_block_xyxy": [
+        352,
+        288,
+        368,
+        304
+      ]
+    },
+    {
+      "frame": 53,
+      "min_block_ssim": 0.9752115647469187,
+      "min_block_xyxy": [
+        352,
+        112,
+        368,
+        128
+      ]
+    },
+    {
+      "frame": 54,
+      "min_block_ssim": 0.9761260345937482,
+      "min_block_xyxy": [
+        352,
+        112,
+        368,
+        128
+      ]
+    },
+    {
+      "frame": 55,
+      "min_block_ssim": 0.974474973698776,
+      "min_block_xyxy": [
+        352,
+        112,
+        368,
+        128
+      ]
+    },
+    {
+      "frame": 56,
+      "min_block_ssim": 0.9701942681577871,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 57,
+      "min_block_ssim": 0.9673045820720393,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 58,
+      "min_block_ssim": 0.9798103630099796,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 59,
+      "min_block_ssim": 0.9821227773393616,
+      "min_block_xyxy": [
+        352,
+        112,
+        368,
+        128
+      ]
+    },
+    {
+      "frame": 60,
+      "min_block_ssim": 0.9742726722672772,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 61,
+      "min_block_ssim": 0.9709899995495066,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 62,
+      "min_block_ssim": 0.9794689490677513,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 63,
+      "min_block_ssim": 0.9689712993086051,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 64,
+      "min_block_ssim": 0.9539087795360511,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 65,
+      "min_block_ssim": 0.9711070516070232,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 66,
+      "min_block_ssim": 0.9403271050317308,
+      "min_block_xyxy": [
+        336,
+        304,
+        352,
+        320
+      ]
+    },
+    {
+      "frame": 67,
+      "min_block_ssim": 0.9490339216464546,
+      "min_block_xyxy": [
+        336,
+        304,
+        352,
+        320
+      ]
+    },
+    {
+      "frame": 68,
+      "min_block_ssim": 0.9413864458339435,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 69,
+      "min_block_ssim": 0.9394941224118472,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 70,
+      "min_block_ssim": 0.9321464791352662,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 71,
+      "min_block_ssim": 0.9594582048823609,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 72,
+      "min_block_ssim": 0.9491874662136766,
+      "min_block_xyxy": [
+        352,
+        304,
+        368,
+        320
+      ]
+    },
+    {
+      "frame": 73,
+      "min_block_ssim": 0.9743151246026459,
+      "min_block_xyxy": [
+        352,
+        128,
+        368,
+        144
+      ]
+    },
+    {
+      "frame": 74,
+      "min_block_ssim": 0.9695727552841714,
+      "min_block_xyxy": [
+        320,
+        80,
+        336,
+        96
+      ]
+    },
+    {
+      "frame": 75,
+      "min_block_ssim": 0.9582353876827506,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 76,
+      "min_block_ssim": 0.9501876941776963,
+      "min_block_xyxy": [
+        320,
+        80,
+        336,
+        96
+      ]
+    },
+    {
+      "frame": 77,
+      "min_block_ssim": 0.9743333590458567,
+      "min_block_xyxy": [
+        320,
+        80,
+        336,
+        96
+      ]
+    },
+    {
+      "frame": 78,
+      "min_block_ssim": 0.9731858229056699,
+      "min_block_xyxy": [
+        320,
+        80,
+        336,
+        96
+      ]
+    },
+    {
+      "frame": 79,
+      "min_block_ssim": 0.9658536231584985,
+      "min_block_xyxy": [
+        320,
+        80,
+        336,
+        96
+      ]
+    },
+    {
+      "frame": 80,
+      "min_block_ssim": 0.977127834902216,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 81,
+      "min_block_ssim": 0.976976268994096,
+      "min_block_xyxy": [
+        320,
+        80,
+        336,
+        96
+      ]
+    },
+    {
+      "frame": 82,
+      "min_block_ssim": 0.9787749144749078,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 83,
+      "min_block_ssim": 0.9828035460926784,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 84,
+      "min_block_ssim": 0.9815961069719629,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 85,
+      "min_block_ssim": 0.9715731044092707,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 86,
+      "min_block_ssim": 0.968171912441848,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 87,
+      "min_block_ssim": 0.9784791900774459,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 88,
+      "min_block_ssim": 0.9676009400490808,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 89,
+      "min_block_ssim": 0.9764890599651183,
+      "min_block_xyxy": [
+        336,
+        320,
+        352,
+        336
+      ]
+    },
+    {
+      "frame": 90,
+      "min_block_ssim": 0.9701299602221019,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 91,
+      "min_block_ssim": 0.9763683746840004,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 92,
+      "min_block_ssim": 0.9571553584150974,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 93,
+      "min_block_ssim": 0.9621015032957687,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 94,
+      "min_block_ssim": 0.9742905907243975,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 95,
+      "min_block_ssim": 0.9763704650361807,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    },
+    {
+      "frame": 96,
+      "min_block_ssim": 0.9774201689020319,
+      "min_block_xyxy": [
+        352,
+        320,
+        368,
+        336
+      ]
+    }
+  ],
+  "wall_s": 2.4637713339179754
+}

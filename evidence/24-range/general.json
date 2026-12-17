@@ -1,0 +1,62 @@
+[
+  {
+    "id": "a",
+    "group": "product",
+    "brief": "Show a deep red lipstick in a polished gold tube against a pale pink studio backdrop. Start with just the slanted tip showing and let the lipstick rise smoothly. Hold a steady side close-up. Deliver 4 seconds of realistic CGI at 24 fps, 640x360.",
+    "requirements": [
+      "The red lipstick sits in a polished gold tube against pale pink.",
+      "The lipstick rises smoothly from a barely exposed tip.",
+      "The camera holds a steady side close-up."
+    ]
+  },
+  {
+    "id": "b",
+    "group": "product",
+    "brief": "Feature a round teal ceramic vase with a narrow neck and one vertical cream stripe on a neutral studio floor. Slowly turn the vase until the stripe moves from its left edge to the front center. Keep the entire vase in a fixed eye-level view. Deliver 4 seconds of realistic CGI at 24 fps, 640x360.",
+    "requirements": [
+      "The vase has a round teal body, narrow neck and cream stripe.",
+      "The stripe travels from the left edge to the front center as the vase turns.",
+      "The full vase stays visible from a fixed eye-level camera."
+    ]
+  },
+  {
+    "id": "c",
+    "group": "nature",
+    "brief": "Show a single red poppy with a dark center on a slender green stem against a softly blurred meadow. A breeze bends the stem gently to the right before it springs back upright. Hold a still close-up of the flower and upper stem. Deliver 4 seconds of realistic CGI at 24 fps, 640x360.",
+    "requirements": [
+      "A red poppy with a dark center stands out against a blurred meadow.",
+      "The green stem bends right and returns upright.",
+      "The stationary close-up includes the flower and upper stem."
+    ]
+  },
+  {
+    "id": "d",
+    "group": "nature",
+    "brief": "Capture a time-lapse sunrise behind a dark mountain ridge under a peach-colored sky. The orange sun emerges from behind the ridge until half its disk is visible. Use a locked wide shot with the ridge across the lower third. Deliver 4 seconds of realistic CGI at 24 fps, 640x360.",
+    "requirements": [
+      "A dark mountain ridge stands against a peach-colored sky.",
+      "The orange sun rises from hidden to half visible.",
+      "The wide view remains stationary with the ridge in the lower third."
+    ]
+  },
+  {
+    "id": "e",
+    "group": "interaction",
+    "brief": "Show a bright orange puck sliding across pale blue ice toward a white rail on the right. It hits the rail and slides back to the left. Film the entire rebound from a fixed overhead view. Deliver 4 seconds of realistic CGI at 24 fps, 640x360.",
+    "requirements": [
+      "An orange puck and a white rail are visible on pale blue ice.",
+      "The puck makes contact with the right rail and reverses direction.",
+      "The fixed overhead camera keeps the puck visible throughout the rebound."
+    ]
+  },
+  {
+    "id": "f",
+    "group": "interaction",
+    "brief": "Drop a dark metal cube straight onto a thick yellow foam pad. The foam compresses under the cube and stays indented as the cube settles. Keep the camera still at a slightly elevated three-quarter angle so the dent is easy to see. Deliver 4 seconds of realistic CGI at 24 fps, 640x360.",
+    "requirements": [
+      "A dark metal cube falls vertically onto a thick yellow foam pad.",
+      "The foam visibly compresses and remains indented beneath the resting cube.",
+      "A fixed three-quarter view from slightly above shows the indentation."
+    ]
+  }
+]

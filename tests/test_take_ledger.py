@@ -25,6 +25,37 @@ ROW = {
 }
 
 
+def test_independent_optical_replay_has_no_coverage(tmp_path):
+    import hashlib
+
+    from experiments.take_ledger import collect
+
+    payload = json.dumps([{"id": "g", "requirements": ["One"]}])
+    (tmp_path / "optics.json").write_text(payload)
+    rows = {
+        f"g-{asset}-{k}": {"status": "unsupported", "timing": {"wall_s": 1, "exit": 0}}
+        for k in ("direct", "bilinear", "aperture")
+        for asset in ("hybrid", "procedural")
+    }
+    record = {
+        "sources": {"panel": hashlib.sha256(payload.encode()).hexdigest()},
+        "physical_runs": 6,
+        "policy_runs": 6,
+        "results": rows,
+        "timing": {"wall_s": 7, "setup_s": 0.1},
+    }
+    (tmp_path / "optics-runs.json").write_text(json.dumps(record))
+    (tmp_path / "optics-review.json").write_text("{}")
+    (tmp_path / "costs.json").write_text(
+        json.dumps({"candidate": "aperture", "replay_upper_s": {"optics": 1}})
+    )
+    data = collect(tmp_path, optics_only=True)
+    assert all(data[key] is None for key in ("general", "previous", "coverage", "groups"))
+    assert data["matched"]["2"] == [] and not data["transfer"]
+    with pytest.raises(KeyError):
+        collect(tmp_path)
+
+
 def test_require_two_complete_reviews():
     assert accepted(ROW, [VOTE, VOTE], 2)
     assert not accepted(ROW, [VOTE], 2)

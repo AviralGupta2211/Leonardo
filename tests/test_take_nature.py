@@ -31,6 +31,85 @@ class NaturePlanTests(unittest.TestCase):
             self.assertEqual(spec[key], value, key)
         return spec
 
+    def test_meltwater_cues(self):
+        p = self.check_plan(
+            "A single drop grows on a ridged icicle, stretches and falls at frame 56. "
+            "Locked macro against a dark teal backdrop, slow motion.",
+            "icicle",
+            macro=True,
+            condensing=True,
+            dissolve=True,
+            event=56,
+            motion="still",
+            backdrop="teal",
+            time_scale=0.1,
+            unhandled=[],
+        )
+        self.assertLess(p["backdrop_rgb"][1], nature.COLORS["teal"][1])
+        self.check_plan(
+            "Water gathers into a bead on a hanging ice tip by 2s, against #ff0000",
+            "icicle",
+            condensing=True,
+            dissolve=False,
+            event=48,
+            backdrop_rgb=[1, 0, 0],
+            unhandled=[],
+        )
+        self.check_plan("A clear icicle against black", "icicle", ice_drop=False, backdrop="black")
+        self.check_plan("A bead clings to an icicle", "icicle", condensing=False, dissolve=False)
+        for text in ("An ice cube", "A glass of ice water", "Icicles on a car"):
+            self.assertIsNone(nature.plan(text))
+        for text, miss in (
+            ("A drop falls off an icicle into a lake", "drop impact"),
+            ("Two drops fall from an icicle", "multiple event timing"),
+            ("Frost crystals on an icicle", "ice crystals"),
+            ("Icicle dripping at 5 seconds", "event outside shot"),
+        ):
+            self.assertIn(miss, nature.plan(text)["unhandled"])
+
+    def test_pendant_volume_contact_and_gravity(self):
+        for event in (24, 73):
+            p = nature.plan(f"Water droplet detaches from an icicle at frame {event}")
+
+            def sample(f, p=p):
+                z, profile = nature.pendant(p, f)
+                volume = math.pi * sum(
+                    (h - k) * (a * a + a * b + b * b) / 3 for (a, h), (b, k) in pairwise(profile)
+                )
+                return z, z + profile[0][1], volume, profile[6][0]
+
+            first, full, pinch = (sample(f) for f in (1, event - 3, event))
+            self.assertLess(first[2], 0.02 * full[2])
+            self.assertLess(pinch[3], 0.6 * full[3])
+            _, profile = nature.pendant(p, event)
+            self.assertLess(profile[7][0], min(profile[4][0], profile[12][0]))
+            self.assertTrue(all(sample(f)[1] > 0 for f in range(1, event + 1)))
+            for i in range(1, 8):
+                z, top, volume, _ = sample(event + i)
+                self.assertLess(top, 0)
+                self.assertAlmostEqual(volume / full[2], 1, places=6)
+                self.assertAlmostEqual(pinch[0] - z, 4.905 * (i * p["time_scale"] / 24) ** 2)
+
+    def test_summit_pass(self):
+        for phrase, sign in (("from the right", -1), ("left to right", 1)):
+            p = self.check_plan(
+                f"A cloud drifting {phrase} across a snowy mountain summit against blue sky "
+                "at frame 37. Camera locked.",
+                "mountains",
+                summit_crossing=True,
+                cloud_dir=sign,
+                motion="still",
+                event=37,
+                unhandled=[],
+            )
+            x = [sign * nature.cloud_offset(p, f) for f in range(1, 97)]
+            self.assertEqual(x, sorted(x))
+            self.assertLess(x[0], -16)
+            self.assertEqual(x[36], 0)
+            self.assertGreater(x[-1], 16)
+        self.assertIn("cloud travel", nature.plan("Clouds passing behind a mountain")["unhandled"])
+        self.assertNotIn("summit_crossing", nature.plan("A mountain under cloudless skies"))
+
     def test_botany(self):
         for prompt, subject in [
             ("A daisy turns in a breeze", "daisy"),
@@ -649,6 +728,59 @@ if "bpy" in sys.modules:
 
         def project(self, world_point):
             return world_to_camera_view(self.scene, self.scene.camera, world_point)
+
+        def test_icicle_geometry(self):
+            ice, drop = self.setup_scene(
+                "A drop swells at the tip of a translucent icicle and breaks free at frame 54. "
+                "Locked camera, high contrast against a purple backdrop."
+            )
+            self.assertIsNone(self.scene.camera.animation_data)
+            self.assertEqual(self.scene.camera.data.dof.focus_object.parent, drop)
+            self.assertIn("Entrained air", self.scene.objects)
+            self.assertNotIn("Coppice", self.scene.objects)
+            nodes = ice.data.materials[0].node_tree.nodes
+            self.assertTrue(nodes["Principled BSDF"].inputs["Normal"].is_linked)
+            self.assertGreater(
+                nodes["Principled BSDF"].inputs["Transmission Weight"].default_value, 0.8
+            )
+            tip = min((ice.matrix_world @ v.co).z for v in ice.data.vertices)
+            for f in (1, 43, 53, 54, 55, 56):
+                self.scene.frame_set(f)
+                ob = drop.evaluated_get(bpy.context.evaluated_depsgraph_get())
+                top = ob.matrix_world @ ob.data.vertices[0].co
+                bottom = ob.matrix_world @ ob.data.vertices[-1].co
+                self.assertEqual(top.z >= tip, f <= 54)
+                self.assertAlmostEqual(
+                    ob.matrix_world.translation.z, nature.pendant(self.plan, f)[0]
+                )
+                self.assertTrue(0 < self.project(bottom).y < self.project(top).y < 1)
+
+        def test_summit_sight_line(self):
+            mountain, cloud = self.setup_scene(
+                "A cloud passes right to left over a mountain summit against blue sky at 2s. Locked shot."
+            )
+            peak = mountain.matrix_world @ max(mountain.data.vertices, key=lambda v: v.co.z).co
+            nodes = cloud.data.materials[0].node_tree.nodes
+            output = nodes["Material Output"]
+            self.assertFalse(output.inputs["Surface"].is_linked)
+            scatter = output.inputs["Volume"].links[0].from_node
+            self.assertTrue(scatter.inputs["Density"].is_linked)
+            for f in (1, 48, 96):
+                self.scene.frame_set(f)
+                eye = self.scene.camera.matrix_world.translation
+                aim = self.project(peak)
+                self.assertAlmostEqual(aim.x, 0.5, places=4)
+                self.assertAlmostEqual(aim.y, 0.5, places=4)
+                # Aim just below the crest to avoid grazing an exact vertex.
+                direction = peak - eye
+                direction.z -= 0.06
+                hit = self.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), eye, direction)
+                self.assertEqual(hit[4], cloud if f == 48 else mountain)
+                if f == 48:
+                    # Within the full-density core regardless of texture noise.
+                    q = cloud.matrix_world.inverted() @ peak.lerp(eye, 0.16)
+                    self.assertLess(q.length, 0.14)
+                    self.assertLess((hit[1] - eye).length, (peak - eye).length)
 
         def test_root_and_tip(self):
             stems = self.setup_scene(

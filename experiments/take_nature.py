@@ -68,6 +68,38 @@ PADS = r"(?:water )?lily ?pads?|lotus leaves|lotus leaf"
 SURFACE = r"ponds?|pools?|lakes?|streams?|creeks?|rivers?|puddles?|water|sea|ocean"
 
 
+ICE_PALETTE = {
+    **COLORS,
+    "black": (0.003, 0.004, 0.007),
+    "grey": (0.31, 0.32, 0.34),
+    "gray": (0.31, 0.32, 0.34),
+    "navy": (0.008, 0.023, 0.079),
+    "cyan": (0.023, 0.65, 0.82),
+    "indigo": (0.05, 0.02, 0.22),
+    "charcoal": (0.024, 0.027, 0.033),
+}
+CLOUD_MOTION = (
+    r"cross\w*|pass\w*|drift\w*|sweep\w*|mov(?:e[sd]?|ing)|slid\w*|roll\w*|glid\w*|"
+    r"obscur\w*|veil\w*|cover\w*|hide[sd]?|hid(?:den|ing)|obscured|blows?|float\w*|"
+    r"across|travels?|race|time lapse"
+)
+
+
+def ice_backdrop(text):
+    names = "|".join(ICE_PALETTE)
+    hue = rf"(#[0-9a-f]{{6}}|{names})\b"
+    noun = r"(?:background|backdrop|bokeh|sky|field)"
+    t = re.sub("[^a-z0-9#]+", " ", text.lower())
+    m = re.search(rf"(?<!\w){hue} (?:\w+ ){{0,3}}{noun}\b", t)
+    m = m or re.search(rf"\b(?:{noun}|against) (?:\w+ ){{0,3}}?{hue}", t)
+    color = m[1] if m else "navy"
+    if color.startswith("#"):
+        rgb = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        return color, [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    scale = 0.18 if re.search(rf"\b(?:dark|deep|midnight) {color}\b", t) else 1
+    return color, [scale * c for c in ICE_PALETTE[color]]
+
+
 def event_time(text):
     """Read cues separately from duration adjectives and frame rate metadata."""
     s = text.lower().replace("-", " ")
@@ -294,14 +326,37 @@ def plan(text: str) -> dict | None:
         flower = has(r"petals?|flowers?|buds?|blossoms?")
         species = next((k for k, v in FLOWERS.items() if k != "rose" and has(v)), "flower")
         flower = flower or species != "flower"
-    if not (leaf or grass or tree or flower or wild or ground or fungus or water):
+    ice = has(r"icicles?|ice stalactite|hanging ice|ice (?:tip|spike|point)") or (
+        has(r"ice")
+        and drops
+        and has(r"ridged|tapered|pointed|tip|hanging|dripping|melting")
+        and not (leaf or flower or grass or marine or inland or has("ice cream|ice sheet|ice rink"))
+    )
+    cloud_motion = (
+        has("clouds?|cloud bank")
+        and acts(CLOUD_MOTION)
+        and not has("no clouds?|without clouds?|cloudless|stationary cloud|still cloud")
+    )
+    crossing = (
+        cloud_motion
+        and has(r"summits?|peaks?|mountains?|mountaintops?|mountain tops?")
+        and not (ice or flower or leaf or grass or fungus or water or has("behind|far above"))
+    )
+    if not (
+        ice or crossing or leaf or grass or tree or flower or wild or ground or fungus or water
+    ):
         return None
     if has(r"blades? of grass|grass blades?") and not wide and not flower:
         close = True
     if has(r"falling leaves|leaves (?:are )?falling") and not close and not has("single|one"):
         tree = True
         falling = False
-    if pad:
+    if ice:
+        subject = "icicle"
+        close = True
+    elif crossing:
+        subject = "mountains"
+    elif pad:
         subject = "lily pad"
     elif (
         specimen
@@ -378,6 +433,7 @@ def plan(text: str) -> dict | None:
         return None
     macro = subject in {
         *FLOWERS,
+        "icicle",
         "flower",
         "mushroom",
         "leaf",
@@ -431,6 +487,25 @@ def plan(text: str) -> dict | None:
             r"motionless (?:dew)?drop|stays? put|stationary (?:dew)?drop|without (?:sliding|rolling|moving)"
         )
     )
+    if ice:
+        drops = (
+            drops or acts(r"melt(?:s|ing)|meltwater|drip\w*|water (?:forms|gathers|falls)")
+        ) and not has(r"(?:no|without) (?:any |a )?(?:drips?|drops?|droplets?|dripping)")
+        wet = drops or rain
+        release = (
+            drops
+            and acts(
+                r"detach\w*|releas\w*|separat\w*|(?:breaks?|breaking) (?:away|free|off)|"
+                r"pinch\w* off|lets? go|falls?|falling|drips?|dripping|drops? (?:away|from|off|down)|"
+                r"drop(?:let)? drops|leaves the tip|free fall|plummets?|gravity|melt(?:ing|s)|"
+                r"dropping|pulls? away|snaps? (?:free|off)"
+            )
+            and not acts(
+                r"without (?:ever )?(?:falling|detaching|dripping)|never (?:falls|detaches)|"
+                r"stays? attached|remains? attached|no (?:release|drip|drop)"
+            )
+        )
+        rolling = release
     closing = has(
         r"closes|close(?! (?:up|view|shot|focus|to|framing|detail))|closing|folds? (?:up|inward|shut)|folding shut|curls? shut"
     )
@@ -505,7 +580,9 @@ def plan(text: str) -> dict | None:
     track = has(
         r"follow\w*|tracks?|tracked|tracking|locked (?:on|onto) (?:the )?(?:leaf|petal|drop)|keep\w* (?:\w+ ){0,5}cent(?:er|re)\w*|stays? (?:\w+ ){0,2}cent(?:er|re)\w*"
     )
-    focus = floating or falling or (rolling and subject in ("leaf", "grass blade", "petal"))
+    focus = (
+        floating or falling or (rolling and subject in ("leaf", "grass blade", "petal", "icicle"))
+    )
     motion = "track" if track and focus else "drift"
     camera_text = re.sub(
         r"\b(?:gust|breeze|wind) (?:\w+ )?(?:pushes|pushing|moves) (?:in|slowly|towards?)\b", "", t
@@ -565,6 +642,10 @@ def plan(text: str) -> dict | None:
         color = "red"
     elif autumn and leaf:
         color = "orange"
+    if ice:
+        backdrop, backdrop_rgb = ice_backdrop(text)
+        tint_match = re.search(rf"\b({COLOR}) (?:ridged |translucent |clear )*(?:icicle|ice)\b", t)
+        color = tint_match[1] if tint_match else ""
     reflected = has(r"reflections?|reflects?|reflecting|mirrors?|mirrored|reflected")
     flow_dir = direction_of(
         t, r"drift\w*|float\w*|glid\w*|travels?|moves?|carried|flows?|slides?|towards?", 0
@@ -597,7 +678,7 @@ def plan(text: str) -> dict | None:
     top = has(r"top down|overhead|from above|directly above|looking (?:straight )?down|bird s eye")
     solar = (
         transit
-        and not (top or night or overcast or macro or (rising and setting))
+        and not (top or night or overcast or macro or crossing or (rising and setting))
         and subject in ("ocean", "lake", "mountains", "meadow", "river")
     )
     sunset = setting or has("sunset|setting sun|dusk")
@@ -609,6 +690,9 @@ def plan(text: str) -> dict | None:
         and subject in ("leaf", "grass blade")
         and not (rolling or floating or falling or rain or has("merge|merging|coalesce|splits?"))
     )
+    if ice:
+        drop_growth = drops and acts(r"grow\w*|enlarg\w*|stretch\w*|elongat\w*|accumulat\w*")
+        condensing = drops and (forming or drop_growth or release)
     show_stem = (
         subject in {*FLOWERS, "flower"} - {"lotus"}
         and not top
@@ -629,9 +713,41 @@ def plan(text: str) -> dict | None:
         )
     elif transit and (not macro or rising or setting):
         misses.append("solar transit")
-    if condensing:
+    if ice:
+        requirements.extend(["ridged translucent ice", f"{backdrop} backdrop"])
+        if condensing:
+            requirements.append("growing pendant drop")
+        if release:
+            requirements.extend(["narrowing neck", "detachment under gravity"])
+        if has(r"icicles|droplets|drips repeatedly|drops (?:fall|form)|multiple drops"):
+            misses.append("multiple icicles or drops")
+        if has(
+            r"shrink\w*|icicle (?:slowly )?(?:grows|lengthens|melts away)|melts? away|growing icicle"
+        ) or (not drops and has("grow|grows|growing|growth")):
+            misses.append("changing ice geometry")
+        if acts(r"slides?|sliding|rolls?|rolling|trickl\w*") and drops:
+            misses.append("drop travel along ice")
+        if has(r"hits?|lands?|into (?:the |a )?(?:water|pond|lake)"):
+            misses.append("drop impact")
+        if top:
+            misses.append("overhead view of hanging ice")
+        if tree or grass or flower:
+            misses.append("background vegetation")
+        if release and event >= 96:
+            misses.append("fall beyond shot")
+    elif condensing:
         requirements.append("growing dew bead")
-    if macro and wet and subject != "lavender" and not stand:
+    if crossing:
+        requirements.extend(["centered summit", "cloud passing in front of summit"])
+        if when is not None and (event <= 1 or event >= 96):
+            misses.append("incomplete cloud crossing")
+        if top:
+            misses.append("overhead summit crossing")
+        if tree:
+            misses.append("foreground trees")
+        if has(r"tracks? the cloud|follow\w* the cloud"):
+            misses.append("cloud tracking")
+    if macro and wet and subject != "lavender" and not stand and (not ice or drops):
         requirements.append("beads of water")
     if stand and wet:
         misses.append("individual droplets on upright stems")
@@ -712,18 +828,21 @@ def plan(text: str) -> dict | None:
         (r"lightning|thunder", "lightning"),
         (r"rainbow|aurora|galaxy|milky way", "sky phenomenon"),
         (r"rack focus|focus pull", "focus transition"),
-        (r"germinates?|grows?|sprouts?|growing", "plant growth"),
+        (
+            r"germinates?|sprouts?" if ice else r"germinates?|grows?|sprouts?|growing",
+            "plant growth",
+        ),
         (
             r"bamboo|willow|cherry|magnolia|eucalyptus|jungle|tropical|birch|ginkgo|monstera|lotus leaves",
             "exact botanical species",
         ),
         (r"cabin|cottage|bridge|path|trail|pier|fence|bench", "built features"),
-        (r"frost|ice|frozen", "ice crystals"),
+        (r"frost|ice crystals?" if ice else r"frost|ice|frozen", "ice crystals"),
         (r"coalesce|merge|merging|splits?|bounces?", "drop interactions"),
     ]:
         if has(pattern):
             misses.append(miss)
-    if not clear and has("clouds?") and has("passing|moving|drifting|race|time lapse"):
+    if cloud_motion and not crossing:
         misses.append("cloud travel")
     if has("fog|mist|misty|foggy") and (macro or subject == "ocean"):
         misses.append("localized mist")
@@ -771,11 +890,13 @@ def plan(text: str) -> dict | None:
         and has("visible|disc|disk|horizon|behind|framed")
     ):
         misses.append("visible sun disc")
-    if rolling and macro and subject not in ("leaf", "grass blade", "petal"):
+    if rolling and macro and subject not in ("leaf", "grass blade", "petal", "icicle"):
         misses.append("drop travel")
     if when is not None and not 1 <= event <= 96:
         misses.append("event outside shot")
-    if when is not None and not (impact or rolling or bloom or gust or solar or condensing):
+    if when is not None and not (
+        impact or rolling or bloom or gust or solar or condensing or crossing
+    ):
         misses.append("precise event time")
     if has(
         r"gusts|flurries|between (?:frames?|[0-9]+)|first \w+ seconds?|last \w+ seconds?|(?:two|three|2|3|multiple|several|successive|repeated) (?:\w+ ){0,2}(?:pulses|waves of wind|impacts|drops|drips)|gust after gust|opens? (?:and|then) closes?"
@@ -812,7 +933,13 @@ def plan(text: str) -> dict | None:
         misses.append("multiple detached petals")
     if forming and not condensing:
         misses.append("droplet accumulation")
-    if track and not focus and not has("across|along|past|sideways") and motion != "still":
+    if (
+        track
+        and not focus
+        and not (crossing and has(r"cent(?:er|re)\w*"))
+        and not has("across|along|past|sideways")
+        and motion != "still"
+    ):
         misses.append("subject tracking")
     if has("reflections?|reflected") and has("buildings?|faces?|letters?|exact|recognizable"):
         misses.append("specific reflected image")
@@ -832,6 +959,7 @@ def plan(text: str) -> dict | None:
         misses.append("submersion")
     specific = (
         close
+        or crossing
         or species != "flower"
         or impact
         or wet
@@ -840,6 +968,41 @@ def plan(text: str) -> dict | None:
         )
     )
     return {
+        **(
+            {
+                "backdrop": backdrop,
+                "backdrop_rgb": backdrop_rgb,
+                "ice_drop": drops,
+                "ice_scale": 1.0,
+                "ridge_strength": 1.0,
+                "drop_radius": 0.00235,
+                "time_scale": 1.0
+                if has("real time|realtime")
+                else 0.1
+                if has("slow motion|slow mo|slowmo")
+                else 0.25,
+                "contrast": 1.5
+                if has("high contrast|strong contrast")
+                else 0.55
+                if has("low contrast")
+                else 1.0,
+            }
+            if ice
+            else {}
+        ),
+        **(
+            {
+                "summit_crossing": True,
+                "cloud_dir": -1
+                if has("right to left")
+                else 1
+                if has("left to right")
+                else direction_of(action, CLOUD_MOTION + "|clouds?", wind_dir),
+                "cloud_density": 0.42 if has("thin|wispy|wisp") else 1.35,
+            }
+            if crossing
+            else {}
+        ),
         "subject": subject,
         "score": 84 if specific else 50,
         "requirements": requirements,
@@ -1415,6 +1578,102 @@ def mix(a, b, f):
 
 def tint(col, factor):
     return tuple(k * factor for k in col)
+
+
+def pendant(p, frame):
+    """Return centre of mass in metres and the meridian relative to it.
+
+    Integrate the piecewise conical profile. Necking redistributes water
+    without adding volume. The origin follows the ballistic centre even
+    while surface tension is rounding the free drop.
+    """
+    event = p["event"]
+    age = min(1, max(0, (frame - 1) / (event - 1)))
+    dt = max(0, frame - event) * p["time_scale"] / 24 if p["dissolve"] else 0
+    growth = 0.21 + 0.79 * smooth(age / 0.86) if p["condensing"] else 1
+    stretch = smooth((age - 0.55) / 0.45) if p["condensing"] else 0
+    if not p["dissolve"]:
+        stretch *= 0.38
+    radius = p["drop_radius"] * growth
+
+    def profile(phase):
+        # The extra area at the root is the wet contact patch. Drain it
+        # during pinch-off, then allow a small damped capillary oscillation.
+        relaxation = exp(-145 * phase)
+        pinch = smooth((age - 0.8) / 0.2) if p["dissolve"] else 0
+        length = 1 + (0.12 + 0.57 * stretch) * exp(-100 * phase) * cos(174 * phase)
+        rings = []
+        for j in range(33):
+            u = (1 - cos(pi * j / 32)) / 2
+            neck = (0.47 + 0.89 * stretch) * exp(-((u / 0.46) ** 2))
+            collar = (1 - pinch) * 1.56 * exp(-((u / 0.14) ** 2))
+            # Retain a meniscus against the ice above the thinning ligament.
+            collar += pinch * 0.78 * exp(-(((u - 0.043) / 0.023) ** 2))
+            r = 2 * sqrt(u * (1 - u)) * (1 + relaxation * (collar - min(0.94, neck)))
+            rings.append((r, 2 * length * u))
+        volume = moment = 0
+        for (a, z), (b, w) in pairwise(rings):
+            h = w - z
+            v = h * (a * a + a * b + b * b) / 3
+            volume += v
+            moment += z * v + h * h * (a * a + 2 * a * b + 3 * b * b) / 12
+        center = moment / volume
+        width = sqrt(4 / (3 * volume))
+        return center, [(r * width * radius, (center - z) * radius) for r, z in rings]
+
+    center, rings = profile(dt)
+    root = profile(0)[0] if dt else center
+    return (0.17 - root) * radius - 4.905 * dt**2, rings
+
+
+def cloud_offset(p, frame):
+    """Measure drift from peak alignment, easing the longer leg of an off-centre cue."""
+    event = p["event"]
+    delta = frame - event
+    duration = max(1, (event - 1) if delta < 0 else (96 - event))
+    speed = 1 / max(event - 1, 96 - event)
+    return p["cloud_dir"] * 23 * delta * (speed + abs(delta) / duration * (1 / duration - speed))
+
+
+def ice_section(t, angle, strength):
+    """Fluted shaft with undulating freeze bands, in habitat coordinates."""
+    phase = tau * (9.2 * t + 1.28 * t * t) + 0.52 * sin(3 * angle + 12 * t)
+    bands = 0.068 * sin(phase) + 0.024 * sin(2 * phase - 0.84)
+    facets = 0.049 * cos(7 * angle + 4 * t) + 0.036 * sin(11 * angle - 2 * t)
+    base = (0.013 + 0.21 * t**0.77) * (0.68 + 0.32 * smooth(t / 0.062))
+    r = base * (1 + strength * (bands + facets))
+    return (r * cos(angle) + 0.016 * t * sin(6 * t), r * sin(angle) + 0.008 * t, 0.84 * t)
+
+
+def lathe(batch, rings, material, sides=40):
+    """Close a top-to-bottom stack of rings with two single pole vertices."""
+    top = len(batch.v)
+    batch.v.append(rings[0])
+    for ring in rings[1:-1]:
+        start = len(batch.v)
+        batch.v.extend(ring)
+        for j in range(sides):
+            a, b = start + j, start + (j + 1) % sides
+            if start == top + 1:
+                batch.face((top, a, b), material)
+            else:
+                batch.face((a - sides, a, b, b - sides), material)
+    end = len(batch.v)
+    batch.v.append(rings[-1])
+    for j in range(sides):
+        batch.face((end, end - sides + (j + 1) % sides, end - sides + j), material)
+
+
+def drop_rings(profile, unit, sides=40):
+    rings = [(0, 0, profile[0][1] / unit)]
+    for r, z in profile[1:-1]:
+        rings.append(
+            [
+                (r * cos(tau * j / sides) / unit, r * sin(tau * j / sides) / unit, z / unit)
+                for j in range(sides)
+            ]
+        )
+    return [*rings, (0, 0, profile[-1][1] / unit)]
 
 
 class Batch:
@@ -2932,6 +3191,123 @@ class Studio:
                 self.dew(pad, point(self.u(0.22, 0.9), self.r.random()), self.u(0.016, 0.058))
         self.hero.append(pad.finish(rig).name)
 
+    def icicle(self):
+        p = self.p
+        scale = p["ice_scale"]
+        shaft = Batch(self, "Fluted ice")
+        tint_color = (
+            mix((0.72, 0.91, 0.99), COLORS[p["color"]], 0.45) if p["color"] else (0.72, 0.91, 0.99)
+        )
+        ice = self.mat("Glacial ice", tint_color, 0.115, 53, 0.31, glass=0.93, contrast=0.12)
+        ice.node_tree.nodes["Principled BSDF"].inputs["IOR"].default_value = 1.31
+        rings = [(0, 0, 0.84)]
+        for i in range(240, -1, -1):
+            rings.append(
+                [ice_section(i / 240, tau * j / 64, p["ridge_strength"]) for j in range(64)]
+            )
+        lathe(shaft, [*rings, (0, 0, -0.002)], ice, 64)
+        body = shaft.finish(self.root)
+        body.scale = (scale,) * 3
+        self.hero.append(body.name)
+
+        # Inward-facing walls put the air on the inside of the cavity.
+        air = self.mat("Ice to trapped air", (0.96, 0.99, 1), 0.052, glass=1)
+        air.node_tree.nodes["Principled BSDF"].inputs["IOR"].default_value = 1.31
+        bubbles = Batch(self, "Entrained air")
+        for _ in range(18):
+            angle, offset = self.u(0, tau), self.u(0.12, 0.59)
+            t = self.u(0.008, 0.41)
+            for _ in range(self.r.randint(3, 11)):
+                r = self.u(0.0007, 0.0035)
+                x, y, z = ice_section(t, angle, 0)
+                x, y = x * offset, y * offset
+                h = r * self.u(1.2, 3.6)
+                cavity = [(x, y, z + h)]
+                for i in range(1, 6):
+                    radius = r * sin(pi * i / 6)
+                    cavity.append(
+                        [
+                            (
+                                x + radius * cos(tau * j / 10),
+                                y + radius * sin(tau * j / 10),
+                                z + h * cos(pi * i / 6),
+                            )
+                            for j in range(10)
+                        ]
+                    )
+                lathe(bubbles, [*cavity, (x, y, z - h)], air, 10)
+                t += h * 2.8 + self.u(0.002, 0.008)
+                angle += self.u(-0.18, 0.18)
+        bubbles.f = [face[::-1] for face in bubbles.f]
+        bubbles.finish(body)
+        # An emissive sweep supplies a controllable colour through the
+        # refractive interfaces, with dark and bright edges for definition.
+        card = Batch(self, "Backdrop")
+        mat = self.mat("Backdrop colour", p["backdrop_rgb"])
+        nt = mat.node_tree
+        tex = self.node(nt, "TexCoord", -900, 350)
+        split = self.node(nt, "SeparateXYZ", -700, 350)
+        ramp = self.node(nt, "ValToRGB", -490, 350)
+        nt.links.new(tex.outputs["Generated"], split.inputs[0])
+        nt.links.new(split.outputs[0], ramp.inputs[0])
+        ramp.color_ramp.elements.remove(ramp.color_ramp.elements[1])
+        for i, (x, k) in enumerate(((0, 0.05), (0.36, 0.36), (0.55, 1.2), (0.69, 0.72), (1, 0.05))):
+            e = ramp.color_ramp.elements.new(x) if i else ramp.color_ramp.elements[0]
+            e.color = (*(c * k ** p["contrast"] for c in p["backdrop_rgb"]), 1)
+        lamp = self.node(nt, "Emission", -120, 350)
+        nt.links.new(ramp.outputs[0], lamp.inputs[0])
+        nt.links.new(lamp.outputs[0], nt.nodes["Material Output"].inputs[0])
+        travel = -pendant(p, 96)[0] / self.unit if p["motion"] == "track" else 0
+        card.grid(1, 1, lambda u, v: (8 * u - 4, 2.9, 4 - (8 + travel) * v), mat)
+        panel = card.finish(self.root)
+        panel.visible_shadow = panel.visible_diffuse = False
+        # Tall black flags just outside the gate give the glass dark
+        # reflections even when the client chooses a white background.
+        flags = Batch(self, "Reflection flags")
+        black = self.mat("Black velvet", (0.003, 0.004, 0.006), 1)
+        for side in (-1, 1):
+            flags.grid(
+                1,
+                1,
+                lambda u, v, side=side: (side * 1.15, (u - 0.5) * p["contrast"], 1.8 * v - 0.9),
+                black,
+            )
+        edges = flags.finish(self.root)
+        edges.visible_camera = edges.visible_shadow = edges.visible_diffuse = False
+
+        if p["ice_drop"]:
+            water = self.mat("Meltwater", (0.94, 0.985, 1), 0.031, glass=1)
+            batch = Batch(self, "Pendant drop")
+            lathe(batch, drop_rings(pendant(p, 1)[1], self.unit), water)
+            drop = batch.finish(self.root)
+            self.hero.append(drop.name)
+            self.focal_organ = drop, 0
+            if p["condensing"]:
+                poses = range(1, min(96, p["event"] + (12 if p["dissolve"] else 0)) + 1)
+
+                def coordinates(f):
+                    rings = drop_rings(pendant(p, f)[1], self.unit)
+                    points = [rings[0], *(pt for row in rings[1:-1] for pt in row), rings[-1]]
+                    return array("f", (v for pt in points for v in pt))
+
+                self.animate_mesh(drop, poses, coordinates)
+                for f in range(1, 97):
+                    pos = (0, 0, pendant(p, f)[0] / self.unit)
+                    self.key(drop, "location", f, pos)
+                    self.path[f] = pos
+                self.linear_keys(drop)
+            else:
+                drop.location.z = pendant(p, 1)[0] / self.unit
+        else:
+            self.focal_organ = body, 0.075
+        aim = -0.036 if p["ice_drop"] else 0.14
+        self.camera((0, -2.3, aim + 0.04), (0, 0, aim), 86, 10)
+        if p["dissolve"] and p["motion"] != "track":
+            # Return focus to the tip once the bead exits the macro frame.
+            mark = self.sc.camera.data.dof.focus_object
+            for frame, (_, _, z) in self.path.items():
+                self.key(mark, "location", frame, (0, 0, -z * smooth((-z - 0.32) / 0.15)))
+
     def flora(self):
         p, sub = self.p, self.sub
         if p["stand"]:
@@ -3582,6 +3958,99 @@ class Studio:
             out.location.x = 655
             link(comb.outputs[0], out.inputs[0])
 
+    def summit(self):
+        """Frame the highest vertex of an isolated, deeply incised massif."""
+        from mathutils.noise import fractal
+
+        p = self.p
+        slope = Batch(self, "Summit")
+        stone = self.mat("Gneiss", (0.108, 0.114, 0.13), 0.78, 1.38, 0.59, contrast=0.86)
+        snow = self.mat("Wind slab", (0.78, 0.84, 0.92), 0.74, 2.8, 0.42)
+
+        def ridge(u, v):
+            x, y = 88 * (u - 0.5), 64 * (v - 0.5)
+            # Bias the crest off axis and cut flutes along the fall line.
+            dx = x - 2.6 - 0.26 * y
+            r = math.hypot(dx, y * 1.16)
+            a = math.atan2(y, dx)
+            erosion = fractal((x * 0.093, y * 0.097, 2.4), 0.84, 2.1, 6)
+            ribs = abs(sin(5 * a + 0.047 * r)) + 0.38 * abs(sin(11 * a + 0.17 * r))
+            z = 30 - r * (0.69 + 0.19 * ribs) + min(3.7, r * 0.48) * erosion
+            return x, y, z
+
+        slope.grid(264, 192, ridge, stone)
+        peak = self.vec(max(slope.v, key=lambda v: v[2]))
+        slope.materials.append(snow)
+        line = peak.z - (13 if p["snow"] else 5)
+        for i, face in enumerate(slope.f):
+            heights = [slope.v[j][2] for j in face]
+            grade = 3 * (max(heights) - min(heights))
+            if sum(heights) / 4 > line + 3.5 * (grade - 1) + self.u(-0.63, 0.63):
+                slope.index[i] = 1
+        massif = slope.finish(self.root)
+        self.hero.append(massif.name)
+        self.camera(peak + self.vec((0, -62, -15)), peak, 51, 8)
+        self.haze()
+
+        # Use the actual animated sight line so an arc or aerial move
+        # still puts the cloud between the lens and the summit on cue.
+        self.sc.frame_set(p["event"])
+        eye = self.sc.camera.matrix_world.translation
+        center = peak.lerp(eye, 0.16)
+        shell = Batch(self, "Passing cloud")
+        mat = self.bpy.data.materials.new("Condensation")
+        mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.remove(nt.nodes["Principled BSDF"])
+        link = nt.links.new
+        tex = self.node(nt, "TexCoord", -1280, 300)
+        dist = self.node(nt, "VectorMath", -1040, 320, operation="DISTANCE")
+        dist.inputs[1].default_value = (0.5, 0.5, 0.5)
+        link(tex.outputs["Generated"], dist.inputs[0])
+        vector = self.node(nt, "VectorMath", -1060, 0, operation="MULTIPLY")
+        vector.inputs[1].default_value = (3.6, 1.3, 1)
+        link(tex.outputs["Generated"], vector.inputs[0])
+        noise = self.node(nt, "TexNoise", -820, 0)
+        noise.inputs["Scale"].default_value = 1.52
+        noise.inputs["Detail"].default_value = 6
+        noise.inputs["Roughness"].default_value = 0.65
+        link(vector.outputs[0], noise.inputs[0])
+        edge = self.node(nt, "Math", -590, 260, operation="MULTIPLY_ADD")
+        edge.inputs[1].default_value = -0.58
+        link(noise.outputs[0], edge.inputs[0])
+        link(dist.outputs["Value"], edge.inputs[2])
+        density = self.node(nt, "MapRange", -375, 260, interpolation_type="SMOOTHERSTEP")
+        density.clamp = True
+        # Warp the normalized radius, while keeping density zero at the shell
+        # even at the noise maximum. A fine-scale octave erodes the fringes.
+        for i, value in enumerate((-0.135, -0.082, p["cloud_density"], 0), 1):
+            density.inputs[i].default_value = value
+        link(edge.outputs[0], density.inputs[0])
+        vapor = self.node(nt, "VolumeScatter", -100, 180)
+        vapor.inputs["Color"].default_value = (0.97, 0.98, 1, 1)
+        vapor.inputs["Anisotropy"].default_value = 0.28
+        link(density.outputs[0], vapor.inputs["Density"])
+        link(vapor.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
+        # A closed ellipsoid bounds the field. Its outermost shell has
+        # zero density even at the maximum noise amplitude.
+        rows = [(0, 0, 1)]
+        for i in range(1, 24):
+            r = sin(pi * i / 24)
+            rows.append(
+                [
+                    (r * cos(tau * j / 40), r * sin(tau * j / 40), cos(pi * i / 24))
+                    for j in range(40)
+                ]
+            )
+        lathe(shell, [*rows, (0, 0, -1)], mat)
+        cloud = shell.finish(self.root)
+        cloud.scale = (21, 6, 5.3)
+        self.hero.append(cloud.name)
+        for f in sorted({1, 96, p["event"], *range(1, 97, 4)}):
+            dx = cloud_offset(p, f)
+            self.key(cloud, "location", f, center + self.vec((dx, 0, 0.038 * dx)))
+        self.linear_keys(cloud)
+
     def mountains(self):
         from mathutils.noise import fractal
 
@@ -4229,7 +4698,11 @@ class Studio:
         self.haze()
 
     def run(self):
-        if self.p["macro"]:
+        if self.sub == "icicle":
+            self.icicle()
+        elif self.p.get("summit_crossing"):
+            self.summit()
+        elif self.p["macro"]:
             self.flora()
         else:
             self.landscape()

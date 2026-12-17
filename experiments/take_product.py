@@ -5,7 +5,15 @@ import math
 import re
 
 # Specific compounds precede the generic vessels and boxes they often arrive in.
+_FORMS = {
+    "suitcase": r"suit[ -]?cases?|luggage|carry[ -]?ons?(?: (?:bags?|cases?))?|(?:roller|rolling|wheeled|spinner|trolley) (?:bags?|cases?)",
+    "boot": r"(?:rain|rubber|gum|wellington|wellie|waterproof|garden)[ -]?boots?|wellies|wellingtons?|boots?(?! (?:up|sequence|drive|loader))",
+    "shoe": r"(?:low[ -]?(?:top|cut) )?(?:sneakers?|trainers?|shoes?|plimsolls?|tennis shoes?)",
+    "fork": r"(?<!tuning )(?<!bicycle )(?<!garden )(?<!pitch )forks?(?! (?:in the road|lift|of|the repo))",
+    "spoon": r"(?:tea|table|dessert|soup)?spoons?(?! (?:of|fed))",
+}
 _TYPES = {
+    **_FORMS,
     "laptop": r"laptops?|notebook computer|ultrabook|macbook(?: pro| air)?",
     "fan": r"(?:(?:table ?top|desk|table|retro|portable|electric|oscillating|mini|personal|desktop)[ -])?fan(?! (?:of|club|base))",
     "lamp": r"(?:(?:desk|task|reading|table|bedside|mushroom|tabletop|study|dome|architect)[ -])?lamp",
@@ -172,6 +180,12 @@ _HUE = re.compile(
 _SURFACE = r"table(?:top)?|counter(?:top)?|floor|surface|plinth|pedestal|platform|slab|puck|podium|stand|turntable|block|desk|marble|wood|stone|concrete|acrylic|ground|paper"
 _BACK = r"background|backdrop|cyclorama|seamless|sweep|void|studio (?:set|sweep|wall|background|backdrop)|infinity (?:wall|curve)|gradient|wall|setting|environment|cove|cyc"
 _TRIM = r"caps?|lid|rim|trim|accents?|details?|buttons?|band|ring|hardware|bezel|collar|edges?|stripe|nozzle|pump head|knob|pull tab|sprayer|stopper|crown|hinges?|clip|fittings|atomizer"
+_FORM_PARTS = {
+    "wheels": r"wheels?|casters?|castors?|tyres?|tires?",
+    "rails": r"rails?|rods?|telescoping tubes?",
+    "sole": r"(?:out|mid)?soles?|foxing",
+    "laces": r"(?:shoe ?)?laces|lacing|shoelaces",
+}
 _PARTS = {
     "gem": r"gemstone",
     "light": r"(?:rim |key |fill |strip )?(?:lights?|lighting|glow|highlights?|reflections?|glints?|softbox|led|halo|shadow)",
@@ -230,6 +244,11 @@ _CLOSE = {
     "tin",
 }
 _DEFAULT = {
+    "suitcase": "navy",
+    "boot": "forest green",
+    "shoe": "red",
+    "fork": "silver",
+    "spoon": "silver",
     "ring": "gold",
     "tin": "silver",
     "lens": "graphite",
@@ -263,7 +282,7 @@ _DEFAULT = {
 }
 
 
-def _role(t, m):
+def _role(t, m, kind=None):
     """Prefer an adjacent part noun, then a predicate or staging preposition."""
     before, after = t[: m.start()], t[m.end() :]
     # Stop at clause boundaries so a part never borrows the next one's finish.
@@ -294,6 +313,16 @@ def _role(t, m):
         phrase,
     ):
         return "light"
+    if kind in _FORMS:
+        if re.match(r"(?:\w+ ){0,4}body\b", phrase) and not re.search(
+            r"\b(?:handle|laces|soles?|wheels?|rails?)\b.*\bbody\b", phrase
+        ):
+            return "body"
+        if re.match(
+            r"(?:seamless |studio |matte |smooth |glossy |paper )*(?:floor|ground|surface|paper)\b",
+            phrase,
+        ):
+            return "surface"
     if re.search(r"\b(?:" + _BACK + r")\b", phrase):
         return "back"
     if re.search(
@@ -312,10 +341,11 @@ def _role(t, m):
     ):
         return "light"
     # A paint or coating adjective can intervene before a more specific noun.
-    for role, words in _PARTS.items():
+    parts = {**_FORM_PARTS, **_PARTS} if kind in _FORMS else _PARTS
+    for role, words in parts.items():
         if re.search(r"\b(?:" + words + r")\b", phrase):
             return role
-    for role, words in _PARTS.items():
+    for role, words in parts.items():
         if re.search(
             r"\b(?:"
             + words
@@ -328,6 +358,17 @@ def _role(t, m):
 
 def _part_text(t, kind):
     """Resolve nouns whose role depends on the subject, before binding finishes."""
+    if kind in _FORMS:
+        t = re.sub(r"\b(?:" + _FORMS[kind] + r"|uppers?)\b", "body", t)
+        t = re.sub(r"\b(?:cross ?bar|handgrip)\b", "handle", t)
+        # Bind shared modifiers to both parts before resolving individual clauses.
+        t = re.sub(
+            r"\b("
+            + _HUE.pattern
+            + r") (?:rubber |cotton )?(laces|soles?) and (?:rubber |cotton )?(soles?|laces)\b",
+            r"\1 \2 and \1 \3",
+            t,
+        )
     if kind == "ring":
         t = re.sub(
             r"\b(emerald|sapphire|ruby|amethyst)\b(?! (?:green|red|blue|colou?red))",
@@ -385,7 +426,7 @@ def _appearance(t, kind=None):
             r" (?:studio|lighting|palette|tones?|mood)\b", t[m.end() :]
         ):
             continue
-        role = _role(t, m)
+        role = _role(t, m, kind)
         if (
             hue in {"walnut", "oak"}
             and role == "body"
@@ -402,7 +443,7 @@ def _appearance(t, kind=None):
         colors.setdefault(role, hue)
     for finish, words in _FINISH.items():
         for m in re.finditer(r"\b(?:" + words + r")\b", t):
-            role = _role(t, m)
+            role = _role(t, m, kind)
             if (
                 finish in {"wood", "stone"}
                 and role == "body"
@@ -427,7 +468,7 @@ def _appearance(t, kind=None):
     return colors, {role: sorted(set(values)) for role, values in finishes.items()}
 
 
-def _matching_parts(t):
+def _matching_parts(t, kind=None):
     """Bind coordinated attachments to the body material, including its shader."""
     matches = set()
     t = t.replace("-", " ")
@@ -441,7 +482,8 @@ def _matching_parts(t):
                 matches.update(("handle", "spout", "base", "shade", "arm", "trim", "grille"))
             if re.match(r" (?:as|to|the body|body)\b", tail) or not tail.strip():
                 tail = phrase[: m.start()].rsplit("with", 1)[-1]
-            for role, words in _PARTS.items():
+            parts = {**_FORM_PARTS, **_PARTS} if kind in _FORMS else _PARTS
+            for role, words in parts.items():
                 if role not in {"body", "surface", "back", "light", "ink", "liquid"} and re.search(
                     r"\b(?:" + words + r")\b", tail
                 ):
@@ -627,7 +669,7 @@ def _sequence(t, interval, opening, closing):
         slots = []
         for phrase in re.split(r"[;,]|\.(?!\d)|\bthen\b", t):
             if re.search(
-                r"\b(?:open\w*|clos\w*|lift\w*|rise\w*|lower\w*|descend\w*|return\w*|shut\w*)\b",
+                r"\b(?:open\w*|clos\w*|lift\w*|rise\w*|extend\w*|retract\w*|lower\w*|descend\w*|return\w*|shut\w*)\b",
                 phrase,
             ):
                 slot = _timing(phrase)
@@ -1018,6 +1060,71 @@ def _shot(t, kind):
     }
 
 
+def _end_side(t, parts):
+    match = re.search(
+        rf"\b(?:{parts})\b(?: (?:end|side|is|are|points?|pointing|faces?|facing|sits?|extends?|aimed|towards?|to|at|on|the|frame|screen|viewer.s|camera|directly|straight|far|goes))* (left|right)\b",
+        t,
+    )
+    return (1 if match[1] == "right" else -1) if match else 0
+
+
+def _toe_side(t):
+    return _end_side(
+        t, "toes?|tips?|shoes?|boots?|sneakers?|trainers?|facing|pointing"
+    ) or -_end_side(t, "heels?")
+
+
+def _form_view(t, kind, shot):
+    t = t.replace("-", " ")
+    if kind in {"fork", "spoon"}:
+        end = _end_side(t, "tines?|prongs?|teeth|tips?|head|bowl|fork|spoon")
+        handle = _end_side(t, "handle|grip|stem")
+        shot["reverse"] = (end or -handle) < 0
+        shot["flat"] = True
+        shot["yaw"] = 180 if shot["reverse"] else 0
+        if shot["elevation"] is None and (
+            re.search(r"\b(?:overhead|from above|straight down|topdown)\b", t)
+            or not any(shot[k] for k in ("high", "low", "level"))
+        ):
+            shot["top"] = True
+    elif kind in {"boot", "shoe"}:
+        toe = _toe_side(t)
+        shot["face_end"] = bool(
+            re.search(
+                r"\b(?:to|so|until|ends?|ending|finishes?|finally|then|turns?|rotates?)\b[^.;]{0,54}\b(?:(?:fac(?:e|es|ing)|point(?:s|ing)?) (?:directly |straight )?(?:towards? |at )?(?:the )?(?:camera|viewer|front|forward)|front (?:view|on|facing)|head on|straight on)\b",
+                t,
+            )
+        )
+        if toe:
+            shot["yaw"] = -90 * toe
+        elif shot["yaw"] is None and re.search(r"\bprofile\b", t):
+            shot["yaw"] = 90
+        if toe or shot["profile"] or shot["face_end"]:
+            shot["level"] = True
+    elif re.search(
+        r"\b(?:front(?:al)? (?:shot|angle|camera|viewpoint)|straight from (?:the )?front|seen from front|frontally|steady front)\b",
+        t,
+    ):
+        shot.update(yaw=0, level=True)
+
+
+def _handle_motion(t):
+    """Distinguish a position adjective from a change of extension."""
+    t = re.sub(
+        r"\b(?:camera|viewpoint) (?:slowly |steadily )?(?:rises?|lifts?|lowers?|descends?)\b", "", t
+    )
+    raise_cue = r"\b(?:extend(?:s|ing)?|rais(?:e|es|ing)|ris(?:e|es|ing)|lift(?:s|ing)?|pops? up|pull(?:s|ed|ing)? (?:up|out)|slid(?:e|es|ing) (?:straight |smoothly |slowly )?(?:up(?:wards?)?|out)|telescopes?(?: up| out)?|(?:moves?|travels?|goes?) (?:straight |smoothly |slowly )?(?:up(?:wards?)?|out)|(?:is |gets )?(?:slowly |gradually |smoothly )(?:raised|extended|pulled up)|to (?:its )?(?:full(?:y)? )?(?:extension|extended|raised|upright|up))\b"
+    lower_cue = r"\b(?:retract(?:s|ing)?|lower(?:s|ing)?|descend(?:s|ing)?|collapses?|(?:slides?|moves?|goes?|push(?:es|ed)?) (?:back )?(?:down|in)|returns? to (?:rest|base)|(?:is |gets )?(?:slowly |gradually |smoothly )(?:lowered|retracted)|to (?:fully )?(?:retracted|lowered|collapsed|rest))\b"
+    up, down = re.search(raise_cue, t), re.search(lower_cue, t)
+    rest = bool(re.search(r"\b(?:raised|extended|fully up|pulled out|full extension)\b", t))
+    if re.search(
+        r"\b(?:no|never|does not|do not|without) (?:any |handle )?(?:extend\w*|rais\w*|ris\w*|lift\w*|retract\w*|lower\w*)\b",
+        t,
+    ):
+        return False, False, rest
+    return bool(up), bool(down), rest and not (up or down)
+
+
 def _subject_words(text):
     """Exclude taking-lens instructions only from product identification."""
 
@@ -1161,6 +1268,10 @@ def plan(text: str):
         or has(r"blade|grill|desk|table|electric|rotor|portable|oscillat|cooling")
     ):
         return None
+    if kind in _FORMS and has(
+        r"\b(?:boot(?:s|ing)? (?:the |a )?(?:system|computer|machine)|fork in (?:a |the )?(?:path|road|trail)|personal trainer|carry on (?:with|walking|talking|working))\b"
+    ):
+        return None
     if kind == "watch" and has(r"\bwatch (?:the|a|an|this|that|our|it|as)\b"):
         return None
     if (
@@ -1193,7 +1304,7 @@ def plan(text: str):
     if t in {"bottle", "jar", "watch", "box", "can", "mug"}:
         score = 50
     color, finishes = _appearance(t, kind)
-    matches = _matching_parts(_part_text(t, kind))
+    matches = _matching_parts(_part_text(t, kind), kind)
     # A material alone need not remove the paint from a lamp's main shell.
     # A separately named color or metal (e.g. steel) still takes precedence.
     if (
@@ -1207,6 +1318,8 @@ def plan(text: str):
     body_finish = finishes.get("body", [])
     surface_finish = finishes.get("surface", [])
     shot = _shot(t, kind)
+    if kind in _FORMS:
+        _form_view(t, kind, shot)
     lighting = _lighting(t)
     sensor = has(
         r"\b(?:(?:lens|sensor|optical)[ -]shift\w*|shift\w* (?:only |just |the |camera |its |horizontal(?:ly)? |vertical(?:ly)? ){0,5}(?:lens|sensor))\b"
@@ -1239,7 +1352,7 @@ def plan(text: str):
     if back == "warm ivory":
         back = "ivory"
     if (
-        kind in {"vase", "lamp", "fan", "ring", "tin", "lens"}
+        kind in {"vase", "lamp", "fan", "ring", "tin", "lens", *_FORMS}
         and not low
         and "back" not in color
         and "surface" not in color
@@ -1429,14 +1542,59 @@ def plan(text: str):
         r"\b(?:no|without|never|does not|do not) (?:any |a )?(?:button |switch )?(?:press\w*|depress\w*|click\w*)\b"
     ):
         flags["press"] = False
+    if kind in _FORMS:
+        if kind == "suitcase":
+            flags["open"], flags["close"], flags["raised"] = _handle_motion(t)
+            if has(r"\b(?:opens?|opening|unzips?|unzipping|closes?)\b(?![ -]up)"):
+                missing.append("opening luggage shell")
+        elif kind in {"boot", "shoe"}:
+            flags["pair"] = has(
+                r"\b(?:pair of|two|both)\b[^.,;]{0,44}\b(?:boots|shoes|sneakers|trainers|wellies|wellingtons|rainboots|plimsolls)\b"
+            ) or (
+                has(
+                    r"\b(?:boots|shoes|sneakers|trainers|wellies|wellingtons|rainboots|plimsolls)\b"
+                )
+                and not has(r"\b(?:one|single|lone)\b")
+            )
+            if kind == "shoe" and has(
+                r"\b(?:high[ -]?tops?|stilettos?|high heels?|loafers?|sandals?|dress shoes?)\b"
+            ):
+                missing.append("specialized footwear")
+        elif kind == "fork":
+            count = re.search(r"\b(\d+|two|three|four|five|six)[ -](?:tines?|prongs?)(?:d)?\b", t)
+            number = count[1] if count else "four"
+            flags["tines"] = (
+                int(number)
+                if number.isdigit()
+                else {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}[number]
+            )
+            if not 2 <= flags["tines"] <= 6:
+                missing.append("unsupported tine count")
+                flags["tines"] = 4
+        if kind in {"fork", "spoon", "suitcase"} and has(
+            r"\b(?:two|three|pair of|row of|set of|several) (?:[\w-]+ ){0,4}(?:forks|spoons|suitcases|bags)\b|\bforks?\b.*\bspoons?\b|\bspoons?\b.*\bforks?\b"
+        ):
+            missing.append("additional products")
     if sensor:
         for key in ("open", "close", "press", "rack", "float", "sweep", "dof"):
             flags[key] = False
     windows = _windows(t)
+    if kind == "suitcase":
+        for clause in re.split(r"[;]|\.(?!\d)|\b(?:then|while)\b", t):
+            if any(_handle_motion(clause)[:2]) and _timing(clause) != [1, 96]:
+                windows.setdefault("joint", _timing(clause))
     interval = _timing(t)
     default = [1, 96] if len(windows) > 1 else interval
     joint = windows.get("joint", default)
     articulation = _articulation(t, kind, flags, joint)
+    if kind == "suitcase":
+        articulation.update(
+            mode="extend",
+            rest=int(flags["raised"]),
+            poses=_sequence(t, joint, flags["open"], flags["close"])
+            if flags["open"] or flags["close"]
+            else [],
+        )
     power = _power(t, kind, sensor, default)
     if power:
         req.append("changing illumination")
@@ -1456,7 +1614,7 @@ def plan(text: str):
             r"\b(?:lamp|bulb|flashlight) (?:slowly |gradually )?(?:pulses?|changes? brightness|(?:turns?|switches?|fades?) (?:on|off))\b"
         ):
             missing.append("changing illumination")
-    action = (flags["open"] or flags["close"]) and kind in _CLOSE
+    action = (flags["open"] or flags["close"]) and (kind in _CLOSE or kind == "suitcase")
     if kind == "tin" and flags["lidless"]:
         action = False
     if kind in {"bottle", "flask", "jar"} and has(
@@ -1474,7 +1632,11 @@ def plan(text: str):
     ):
         action = False
     if action:
-        req.append("moving closure" if kind != "lipstick" else "lipstick mechanism")
+        req.append(
+            {"suitcase": "telescoping handle", "lipstick": "lipstick mechanism"}.get(
+                kind, "moving closure"
+            )
+        )
     elif (flags["open"] or flags["close"]) and has("cap|lid|hinge"):
         missing.append("opening mechanism")
     if not action:
@@ -1517,6 +1679,13 @@ def plan(text: str):
         "",
         motion_text,
     )
+
+    if kind == "suitcase":
+        motion_text = re.sub(
+            r"\b(?:spinner|(?:handle|rails?|grip) (?:slowly |smoothly )?(?:pulls? out|pushes? in))\b",
+            "",
+            motion_text,
+        )
 
     def moves(p):
         return bool(re.search(p, motion_text))
@@ -1695,6 +1864,18 @@ def plan(text: str):
         "push": -1 if pull else int(push),
         "lock": lock,
     }
+    if kind in {"shoe", "boot"} and shot["face_end"] and (spin or orbit):
+        side = _toe_side(t.replace("-", " "))
+        if (
+            side
+            and spin
+            and not orbit
+            and not has("clockwise|turns? (?:to )?(?:the )?(?:left|right)")
+        ):
+            motion["spin"] = -side * abs(motion["spin"])
+        shot["yaw"] = motion["spin"] - motion["orbit"]
+        if side and not math.isclose(math.sin(math.radians(shot["yaw"])), -side, abs_tol=0.01):
+            missing.append("conflicting toe direction and turn")
     if constraint:
         feature = constraint["feature"]
         req.append(f"{feature} {constraint['start']} to {constraint['end']}")
@@ -1775,6 +1956,16 @@ def plan(text: str):
         ):
             continue
         if miss == "camera travel outside orbit or dolly" and sensor:
+            continue
+        if kind == "suitcase" and miss == "free body dynamics":
+            # "Rolling" can describe the bag class. Keep actual travel unsupported.
+            travel = re.sub(
+                r"\brolling (?=(?:[\w-]+ ){0,2}(?:case|luggage|suitcase|carry[ -]?on|bag)\b)", "", t
+            )
+            if re.search(pat, travel) and not re.search(
+                r"\b(?:no|without) (?:any )?(?:" + pat + r")", travel
+            ):
+                missing.append(miss)
             continue
         if has(pat) and not has(r"(?:no|without) (?:a |any )?(?:" + pat + r")"):
             missing.append(miss)
@@ -2273,6 +2464,11 @@ class _Studio:
         self.asset, self.directory = asset, os.path.abspath(resources)
         self.external, self.animated, self.hero = [], [], []
         self.scale = {
+            "suitcase": 0.125,
+            "boot": 0.065,
+            "shoe": 0.065,
+            "fork": 0.045,
+            "spoon": 0.045,
             "ring": 0.0067,
             "tin": 0.032,
             "lens": 0.026,
@@ -3754,6 +3950,13 @@ class _Studio:
             getattr(self, self.k)()
         elif self.k == "ring":
             self.jewelry()
+        elif self.k in _FORMS:
+            if __package__:
+                from . import take_forms
+            else:
+                import take_forms
+
+            take_forms.build(self)
         elif self.k == "box":
             self.carton()
         else:
@@ -3781,7 +3984,7 @@ class _Studio:
             }.get(self.shot["feature"], self.front)
         elif self.motion["orbit"] and abs(self.motion["orbit"]) < 135:
             self.front -= self.motion["orbit"] * 0.5
-        if self.shot["flat"]:
+        if self.shot["flat"] and self.k not in {"fork", "spoon"}:
             children = list(self.root.children)
             pose = self.group("Resting pose", (0, self.height / 2, 0))
             pose.rotation_euler.x = (
@@ -3797,6 +4000,9 @@ class _Studio:
             points, _ = self.bounds()
             pose.location.z = -float(points[:, 2].min())
         self.stage_set()
+        if self.k in {"fork", "spoon"}:
+            # A long soft reflection describes the camber even at normal incidence.
+            self.light("Silverware strip", (0, 1.05, 5.8), (0, 0, 0), 115, 6.2, 1.3, "f6faff")
         self.animate()
         constraint = self.shot.get("occlusion")
         visibility = self._verify_occlusion(constraint) if constraint else None
