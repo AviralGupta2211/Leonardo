@@ -219,3 +219,12 @@ def test_replay_leaves_existing_output_untouched(search, tmp_path):
         _run(tmp_path, search / "recipe.json")
     assert list(tmp_path.iterdir()) == [previous]
     assert previous.read_bytes() == b"previous result"
+
+
+@pytest.mark.parametrize("bad", [{"version": True}, {"extra": math.nan}, {"programs": {}}])
+def test_reject_malformed_recipe_before_writing(search, tmp_path, bad):
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(_read(search, "recipe") | bad))
+    with pytest.raises(ValueError):
+        _run(tmp_path / "out", path)
+    assert not (tmp_path / "out").exists()

@@ -96,6 +96,26 @@ def verify(programs):
     return tests
 
 
+def load_recipe(recipe):
+    if (
+        not isinstance(recipe, dict)
+        or set(recipe) != {"version", "programs"}
+        or type(recipe["version"]) is not int
+        or recipe["version"] != 1
+        or not isinstance(recipe["programs"], dict)
+        or set(recipe["programs"]) != set(MODES)
+    ):
+        raise ValueError("Unsupported recipe")
+    for spec in recipe["programs"].values():
+        if (
+            not isinstance(spec, dict)
+            or set(spec) != {"mode", "vector", "translation", "scale"}
+            or not all(isinstance(value, str) for value in spec.values())
+        ):
+            raise ValueError("Malformed program")
+    return {m: Program(**recipe["programs"][m]) for m in MODES}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -104,9 +124,7 @@ def main():
     start = time.perf_counter()
     if opts.replay:
         recipe = json.loads(opts.replay.read_text())
-        if recipe["version"] != 1:
-            raise ValueError("Unsupported recipe")
-        programs = {m: Program(**recipe["programs"][m]) for m in MODES}
+        programs = load_recipe(recipe)
         search = None
     else:
         fits = {m: discover(m) for m in MODES}

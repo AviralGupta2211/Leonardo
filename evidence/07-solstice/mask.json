@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "grid": {
+    "side": 144,
+    "x": [
+      -1.4,
+      2.8
+    ],
+    "y": [
+      -2.3,
+      1.9
+    ],
+    "z": 0,
+    "cell_offset": [
+      0.37,
+      0.61
+    ]
+  },
+  "needle": [
+    -2.6,
+    0.8,
+    4.5
+  ],
+  "mesh_children": 228,
+  "frames_checked": 96,
+  "samples_per_frame": 20736,
+  "first_hits": 4803,
+  "required_iou": 0.999,
+  "minimum_iou": 1.0,
+  "changed_frames": {},
+  "wrong_lamp": {
+    "hits": 4695,
+    "changed": 615,
+    "iou": 0.877,
+    "frame": 49,
+    "offset_x": 0.4,
+    "first_hits": 4690
+  }
+}

@@ -1,5 +1,7 @@
 # Leonardo
 
+[Solstice](evidence/07-solstice/README.md) shows how a bounded arithmetic search derived two motion controls and a shadow reuse test. Run `python -m leonardo.discovery --out output/search` after installation to reproduce the host experiment. The editable Cycles scene and verification steps are linked there.
+
 **Autonomous graphics intelligence and production research engine.**
 
 Leonardo is an experimental system for planning, constructing, animating, rendering, inspecting, and improving editable 3D scenes. Its long-term direction is a hybrid neural–procedural graphics pipeline: use explicit geometry, constraints, simulation, and deterministic rendering where they matter; use learned models, approximations, caching, and adaptive computation where they can reduce cost without compromising the target image.
