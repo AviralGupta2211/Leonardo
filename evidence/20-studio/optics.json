@@ -1,0 +1,26 @@
+[
+  {
+    "id": "g",
+    "group": "optics",
+    "sensor": "right",
+    "brief": "Create a realistic 4-second studio hero shot at 640x360 and 24 fps of a glossy cherry-red kettle with a short spout on the left and a black loop handle on the right. Set it on a matte light-gray surface against a seamless matching backdrop. Soft light from the upper left should produce a broad white reflection on the red body and a gentle shadow to the right. Keep the entire kettle visible, roughly 300 pixels wide, with its spout tip initially 215 pixels from the left edge. From a fixed viewpoint, shift the lens smoothly to move the view 90 pixels right over the full shot, making the scene slide 90 pixels left. Keep everything else unchanged, with no camera travel, rotation or parallax.",
+    "requirements": [
+      "The complete glossy red kettle is roughly 300 pixels wide, with its spout on the left and black loop handle on the right.",
+      "The seamless light-gray studio setting shows a broad white reflection on the kettle and a soft shadow extending right.",
+      "The spout tip moves smoothly from 215 to 125 pixels from the left edge over four seconds, with no vertical displacement.",
+      "All visible scene details undergo the same horizontal displacement, with no change in scale, orientation, relative position or lighting."
+    ]
+  },
+  {
+    "id": "h",
+    "group": "optics",
+    "sensor": "up",
+    "brief": "Produce a realistic 4-second product hero shot at 640x360 and 24 fps featuring a single upright matte teal water bottle with rounded shoulders and a brushed silver screw cap. Use a seamless warm cream studio sweep and soft light from the right, giving the cap a bright vertical highlight and casting a short shadow to the left. Center the bottle horizontally and keep its full silhouette visible at about 230 pixels tall. Begin with the top of the cap 36 pixels below the upper frame edge. Hold the viewpoint fixed and use a smooth upward lens shift of 58 pixels across the full shot so the scene slides downward by 58 pixels. Allow no camera travel, rotation, parallax or other movement or changes.",
+    "requirements": [
+      "The complete upright bottle is horizontally centered and about 230 pixels tall, with a matte teal body, rounded shoulders and a brushed silver cap.",
+      "The cream studio sweep, bright vertical highlight on the cap and short leftward shadow remain consistent.",
+      "The top of the cap moves smoothly from 36 to 94 pixels below the upper frame edge over four seconds, with no horizontal displacement.",
+      "All visible scene details undergo the same vertical displacement, with no change in scale, orientation, relative position or lighting."
+    ]
+  }
+]
