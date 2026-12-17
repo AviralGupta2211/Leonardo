@@ -97,6 +97,7 @@ def _same(a, b):
 
 
 def _take(folder, item, plan):
+    from experiments.studio_evidence import _verify_geometry
     from leonardo.evaluation import inspect_render
     from leonardo.studio.runtime import Settings, preserve, read
     from leonardo.studio.sensor import validate_reuse
@@ -159,6 +160,10 @@ def _take(folder, item, plan):
         ).passed
     ):
         raise ValueError("Studio artifacts disagree with the reported take")
+    try:
+        _verify_geometry(geometry, plan, render, cfg, plan.get("count"))
+    except (TypeError, KeyError, IndexError) as err:
+        raise ValueError("Invalid reopened geometry") from err
     return cfg, manifest
 
 
