@@ -1,5 +1,6 @@
 """Host regressions for the optional particle gust. No Blender required."""
 
+import itertools
 import runpy
 from math import hypot
 from random import getstate
@@ -148,3 +149,31 @@ def test_build_only_links_four_bounded_animated_meshes_with_leftward_veil():
     # Frame 55 lies halfway between two keys. Even the later pose must
     # remain to the right of frame 70, including inactive vertices.
     assert mean_x(54) > mean_x(56) > mean_x(70) + 0.65
+
+
+def test_finer_dust_preserves_expected_footprint():
+    for batch in gust._BATCHES:
+        original, large = gust._cloud(batch, dunes.ridge, dunes.height, False)
+        dense, small = gust._cloud(batch, dunes.ridge, dunes.height, True)
+        assert original == batch
+        assert dense.count == len(small) == 4 * len(large)
+        assert max(p.size for p in small) <= 0.60
+        assert dense.color[0] < original.color[0]
+        assert sum(p.size**2 for p in small) == pytest.approx(
+            sum(p.size**2 for p in large), rel=0.04
+        )
+
+
+def test_fine_terrain_retains_ridge_and_reduces_relief():
+    for x in (-1.7, -0.15, 0.44, 1.5):
+        y, z = dunes.ridge(x)
+        assert dunes.height(x, y, fine=True) == z
+    points = [n / 1000 for n in range(-1500, 1501)]
+    a = [dunes._ripples(x, 1) for x in points]
+    b = [dunes._ripples(x, 1, True) for x in points]
+    assert 0 < sum(v * v for v in b) < 0.32 * sum(v * v for v in a)
+
+    def crossings(values):
+        return sum(x * y < 0 for x, y in itertools.pairwise(values))
+
+    assert crossings(b) > crossings(a)
