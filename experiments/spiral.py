@@ -14,7 +14,7 @@ from leonardo.studio.runtime import HERE, Settings, cpu, launch, movie, read, sh
 from .studio_evidence import verify_movie
 
 
-def run(folder, cfg, *, watts=0.13, basis=False, blender=None):
+def run(folder, cfg, *, watts=0.13, basis=False, blender=None, turned=False):
     start, clock = time.perf_counter(), cpu()
     cfg.check()
     if (
@@ -25,6 +25,7 @@ def run(folder, cfg, *, watts=0.13, basis=False, blender=None):
         or not math.isfinite(watts)
         or not 0.0001 <= watts <= 3
         or type(basis) is not bool
+        or type(turned) is not bool
     ):
         raise ValueError(
             "Expected a 96-frame 640 or 1280 study and finite positive lamp power up to 3 W"
@@ -36,6 +37,8 @@ def run(folder, cfg, *, watts=0.13, basis=False, blender=None):
     try:
         brief = read(Path(__file__).resolve().parents[1] / "evidence/11-drafts/third.json")["p2"]
         settings = dict(asdict(cfg), brief=brief, basis=basis, watts=watts)
+        if turned:
+            settings["turned"] = True
         if cfg.assets == "hybrid":
             settings["wood_sha256"] = sha(HERE / "resources/wood.jpg")
         write(folder / "settings.json", settings)
@@ -122,6 +125,34 @@ def compare_runs(reference, candidate, out):
     )
 
 
+def retained_power(skill):
+    """Read only the scalar setting from a verified local repair directory."""
+    from .strip_tune import verify
+
+    saved = read(skill / "skill.json")
+    report = read(skill / "tuning.json")
+    repaired = skill / "repair"
+    row, settings, cfg, _, _ = verify(repaired)
+    expected = {
+        "operation": "set_strip_power",
+        "scope": "spiral",
+        "watts": settings["watts"],
+        "source": report["original"],
+        "evidence": sha(repaired / "summary.json"),
+        "measured_assets": cfg.assets,
+    }
+    if (
+        row["status"] != "technical_pass"
+        or report["status"] != "technical_pass"
+        or report["selected"] != "repair"
+        or report["repair"] != expected["evidence"]
+        or report["proposed_watts"] != expected["watts"]
+        or saved != expected
+    ):
+        raise ValueError("Saved strip setting disagrees with the verified repair")
+    return expected["watts"]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
@@ -129,16 +160,33 @@ if __name__ == "__main__":
     parser.add_argument("--assets", choices=("procedural", "hybrid"), default="procedural")
     parser.add_argument("--width", type=int, choices=(640, 1280), default=640)
     parser.add_argument("--samples", type=int, default=12)
-    parser.add_argument("--watts", type=float, default=0.13)
+    parser.add_argument("--turned", action="store_true")
+    power = parser.add_mutually_exclusive_group()
+    power.add_argument("--skill", type=Path, help="Local strip_tune output folder")
+    power.add_argument("--watts", type=float, default=0.13)
     parser.add_argument("--blender")
     parser.add_argument("--basis", action="store_true")
     args = parser.parse_args()
+    started = time.perf_counter()
+    watts = retained_power(args.skill) if args.skill else args.watts
+    setup = time.perf_counter() - started
     result = run(
         args.out,
         Settings(args.width, 96, args.samples, args.device, args.assets),
         blender=args.blender,
         basis=args.basis,
-        watts=args.watts,
+        watts=watts,
+        turned=args.turned,
     )
+    if args.skill:
+        write(
+            args.out / "transfer.json",
+            {
+                "setup_s": setup,
+                "skill": sha(args.skill / "skill.json"),
+                "watts": watts,
+                "total_s": time.perf_counter() - started,
+            },
+        )
     print(result)
     raise SystemExit(4 if result["status"] == "technical_pass" else 3)

@@ -1,0 +1,61 @@
+{
+  "limits": {
+    "max_backtrack_radii": 0.25,
+    "max_gap_frames": 12,
+    "max_saturation": 0.32,
+    "max_step_radii": 0.45,
+    "min_area_fraction": 0.07,
+    "min_broad_frames": 40,
+    "min_channel_lift_fraction": 0.35,
+    "min_contrast": 8,
+    "min_highlight_luma": 100,
+    "min_local_to_control": 1.25,
+    "min_relative_gain_ratio": 1.1,
+    "min_side_reach_radii": 0.2,
+    "min_travel_radii": 0.7,
+    "min_width_radii": 0.14
+  },
+  "measurements": {
+    "backtrack_radii": 0,
+    "broad_frames": 96,
+    "lid_gain": 0.40625,
+    "lid_swing": 65,
+    "max_gap_frames": 0,
+    "max_step_radii": 0.09581526105142218,
+    "median_area_fraction": 0.3869047619047619,
+    "median_contrast": 57.5,
+    "median_highlight_luma": 218.8691516017235,
+    "median_min_channel_lift": 41.591676428888746,
+    "median_saturation": 0.016596676671917332,
+    "median_width_radii": 0.5533018867924528,
+    "size": [
+      1280,
+      720
+    ],
+    "soap_gain": 0.0045662100456621,
+    "soap_swing": 1,
+    "travel_radii": 1.0964942667162916,
+    "wood_gain": 0.2,
+    "wood_swing": 13,
+    "x_radii_per_6_frames": [
+      -0.5478253077305348,
+      -0.5068617743759872,
+      -0.4521924434312945,
+      -0.4028868586313402,
+      -0.3109984778350821,
+      -0.22191072747887353,
+      -0.1373810065030342,
+      -0.04738821816416938,
+      0.04277652970470075,
+      0.1363720367630713,
+      0.22234661287309004,
+      0.31816187392451223,
+      0.4054091616143795,
+      0.4483557713791314,
+      0.5030638525548194,
+      0.5486689589857567
+    ]
+  },
+  "reasons": [],
+  "status": "pass"
+}

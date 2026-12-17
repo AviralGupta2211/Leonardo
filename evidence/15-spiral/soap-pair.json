@@ -1,0 +1,63 @@
+{
+  "comparison": {
+    "defects": [],
+    "frames": 96,
+    "max_luma_mae": 0.0017904922385620916,
+    "max_rgb_mae": 0.0019037763253449528,
+    "max_temporal_mae": 0.0005901586328976035,
+    "max_tile_mae": 0.01568627450980392,
+    "mean_luma_mae": 0.0017384193658655591,
+    "mean_rgb_mae": 0.0018282495229476822,
+    "mean_ssim": 0.9967224789370152,
+    "mean_temporal_mae": 0.0005416783124068341,
+    "min_block_frame": 47,
+    "min_block_ssim": 0.9751573123382277,
+    "min_block_xy": [
+      528,
+      96
+    ],
+    "min_ssim": 0.9965150566748927,
+    "p95": 0.8823529411764706,
+    "passed": true,
+    "protocol_passed": true,
+    "reference_p95": 0.8823529411764706,
+    "thresholds": {
+      "max_luma_mae": 0.025,
+      "max_rgb_mae": 0.035,
+      "max_temporal_mae": 0.02,
+      "max_tile_mae": 0.15,
+      "min_ssim": 0.92
+    },
+    "visual_review_required": true,
+    "worst_frame": 44,
+    "worst_frames": {
+      "max_luma_mae": 81,
+      "max_rgb_mae": 83,
+      "max_temporal_mae": 49,
+      "max_tile_mae": 44,
+      "min_ssim": 93
+    },
+    "worst_tile_xyxy": [
+      512,
+      80,
+      528,
+      96
+    ]
+  },
+  "cpu_s": [
+    70.49,
+    14.209999999999999
+  ],
+  "matched_quality": "unverified",
+  "metric_pass": true,
+  "summary_sha256": [
+    "a1906f17f69c6045f94c711b515aa607eee75dfb3f74b07ffb3dadbf2e5dce4c",
+    "f6db75b632e3bcff329b064d42558a99f40b1769967579e48a4fb127ebf3501d"
+  ],
+  "validation_cpu_s": 5.55,
+  "validation_s": 6.80613466585055,
+  "wall_s": [
+    73.37107695802115,
+    12.740090083098039
+  ]
+}

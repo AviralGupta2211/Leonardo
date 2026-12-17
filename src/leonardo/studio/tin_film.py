@@ -43,7 +43,7 @@ def shoot(bpy, root, settings):
     table.name = "Walnut"
     table.data.materials.append(tabletop._surface("dark_wood", scan))
     table.scale = (0.48, 0.48, 1)
-    tin.build(scene)
+    tin.build(scene, turned=settings.get("turned", False))
     bpy.ops.object.camera_add(location=(0, 0, 0.56), rotation=(0, 0, 0))
     cam = scene.camera = bpy.context.object
     cam.name = "Overhead"

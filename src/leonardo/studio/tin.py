@@ -181,7 +181,7 @@ def _bump(tree, signal, inputs, strength, distance):
     tree.links.new(bump.outputs["Normal"], inputs["Normal"])
 
 
-def _aluminum(bpy):
+def _aluminum(bpy, turned=False):
     mat, inputs = _material(bpy, "Spun aluminum", (0.90, 0.915, 0.925), 0.225)
     inputs["Metallic"].default_value = 1.0
     anisotropy = inputs.get("Anisotropic IOR Level")
@@ -218,7 +218,21 @@ def _aluminum(bpy):
     rough.inputs[2].default_value = 0.18
     link(grain.outputs["Fac"], rough.inputs[0])
     link(rough.outputs[0], inputs["Roughness"])
-    _bump(tree, grain.outputs["Fac"], inputs, 0.32, 0.000012)
+    if turned:
+        # Variation from pass to pass of a turning tool. Broader wear bands
+        # survive pixel integration while the finer profile stays in the mesh.
+        grain.inputs["Scale"].default_value = 710
+        rough.inputs[1].default_value = 0.24
+        rough.inputs[2].default_value = 0.115
+        reflectance = _node(tree, "ValToRGB", -550, 410)
+        dark, light = reflectance.color_ramp.elements
+        dark.position, dark.color = 0.26, (0.47, 0.49, 0.51, 1)
+        light.position, light.color = 0.74, (0.94, 0.96, 0.985, 1)
+        link(grain.outputs["Fac"], reflectance.inputs[0])
+        link(reflectance.outputs["Color"], inputs["Base Color"])
+        _bump(tree, grain.outputs["Fac"], inputs, 0.7, 0.000065)
+    else:
+        _bump(tree, grain.outputs["Fac"], inputs, 0.32, 0.000012)
     return mat
 
 
@@ -247,11 +261,11 @@ def _mint(bpy):
     return mat
 
 
-def build(scene):
+def build(scene, *, turned=False):
     """Link and return the open tin, its soap and the face-up lid."""
     import bpy
 
-    metal = _aluminum(bpy)
+    metal = _aluminum(bpy, turned)
     objects = []
     for name, x, geometry, material in (
         ("Hero.Tin", -0.058, _tin, metal),
