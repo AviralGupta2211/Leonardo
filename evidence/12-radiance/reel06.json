@@ -1,0 +1,57 @@
+{
+  "status": "inconclusive",
+  "records": [
+    {
+      "mapping_sha256": "ddd3bf3b17ea6e2d4ade575389960adb412bcb39b61719d594464023dc7054d4",
+      "judge": "iris1",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The mug gradually enlarges and the spoon tip advances toward the lower right from frames 1\u201396. The push eases smoothly at both ends.",
+        "realism": "The mottled turquoise glaze, narrow rim reflections and brushed spoon bowl are convincing. The linen looks slightly stiff along its raised edge.",
+        "brief_fidelity": "All three subjects remain clearly lit. Daylight strengthens across the foreground around frames 35\u201344, with a moving shadow crossing the mug around frames 66\u201380.",
+        "artifacts": "No obvious exposure pumping, abrupt brightness jumps or unstable object contours. The spoon handle is slightly soft toward its tip."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The gradual push maintains stable framing and object proportions. The spoon and mug advance consistently through the middle frames and settle gently by frame 96.",
+        "realism": "The ceramic highlights, liquid reflections and satin metal finish look plausible. The linen weave is understated and the folds somewhat rigid.",
+        "brief_fidelity": "The tabletop remains readable throughout. Moving daylight produces distinct local changes across the linen, wood and mug while preserving detail in the shadows.",
+        "artifacts": "No obvious global brightness oscillation or edge instability. The brief darkening on the mug around frame 72 is localized and consistent with a passing shadow."
+      },
+      "quality": "comparable",
+      "reason": "Both reels have effectively indistinguishable framing, material detail and exposure behavior. Their largest consecutive change in mean luma is approximately 0.46 of an 8-bit level. Neither has a meaningful visible advantage. I inspected all 192 numbered frames in consecutive groups, examined selected full-resolution frames and verified every decoded movie frame against its PNG. Continuous playback at 24 fps was unavailable, so motion judgments are based on the frame sequences."
+    },
+    {
+      "mapping_sha256": "ddd3bf3b17ea6e2d4ade575389960adb412bcb39b61719d594464023dc7054d4",
+      "judge": "iris2",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The mug and spoon gradually enlarge from frames 1\u201396 with consistent positioning. Daylight advances across the tabletop around frames 35\u201348, followed by a soft shadow crossing the mug around frames 68\u201379.",
+        "realism": "The mottled turquoise glaze, reflective rim, coffee surface and directional reflections on the spoon are convincing. The linen has slightly stiff folds and subdued weave detail.",
+        "brief_fidelity": "All requested objects remain clearly visible throughout the four-second push-in. The moving daylight retains local contrast while overall brightness stays remarkably consistent.",
+        "artifacts": "No obvious exposure pumping or abrupt frame discontinuities. Minor softness in the spoon and very dark contact shadows beneath its bowl are visible at frames 48 and 96."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The slow push-in progresses smoothly across frames 1\u201396. The traveling shadow on the linen around frames 43\u201360 and the changing illumination on the mug around frames 68\u201379 appear coherent.",
+        "realism": "The ceramic speckling, curved handle highlights and metallic gradient across the spoon read naturally. The striped linen and small leaves look somewhat regular at close inspection.",
+        "brief_fidelity": "The composition and duration meet the brief. The mug remains legible during the passing shadow, with sufficient detail in the wood, linen and reflective metal throughout.",
+        "artifacts": "No conspicuous global brightness jumps, ghosting or geometry changes. The dark shadow beneath the spoon and slight softness of its edges persist through the closing frames."
+      },
+      "quality": "comparable",
+      "reason": "Both reels deliver essentially equivalent framing, daylight movement, material detail and brightness stability. Mean frame brightness ranged from approximately 110.1 to 112.6 on a 0\u2013255 scale in both, with a maximum consecutive change of approximately 0.53. The localized shading changes appear consistent with moving daylight. I inspected all 96 consecutive frames per reel, examined selected full-resolution frames and verified that both movies decode to their corresponding numbered PNGs. Real-time motion playback was unavailable, so playback-speed flicker and motion perception remain unverified."
+    }
+  ],
+  "issues": [
+    "Ballot 1 - Unconfirmed watched_both_in_full",
+    "Ballot 2 - Unconfirmed watched_both_in_full",
+    "Need exactly two qualifying independent judges"
+  ],
+  "mapping_sha256": "ddd3bf3b17ea6e2d4ade575389960adb412bcb39b61719d594464023dc7054d4"
+}

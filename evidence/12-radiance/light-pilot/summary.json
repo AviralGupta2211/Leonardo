@@ -1,0 +1,12 @@
+{
+  "cpu_s": 0.4800000000000001,
+  "error": "RuntimeError",
+  "human_edits_inside_loop": 0,
+  "matched_quality": "unverified",
+  "source": "d6bd12d094c8ecdef80c8c550902d99582a88fe72034ce7ce77e69affe6e7c63",
+  "source_evidence": "abcf4fdbc5e33065fe60d0030c977abae5e61b4888c82882216a97885a5de5b7",
+  "source_run_s": 4.056378959212452,
+  "stages": {},
+  "status": "error",
+  "total_s": 0.5801165420562029
+}

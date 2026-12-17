@@ -1,0 +1,11 @@
+{
+  "assets": "procedural",
+  "brief": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune. Run the ridge from the lower left up to the upper right, with clear pale blue sky above it. Low evening light should bring out fine parallel ripples on the near slope, each with a little dark edge. Halfway through, a gust lifts a thin veil of sand off the crest and carries it right to left against the sky. Let it thin out again before the end. Keep it photorealistic and practical for a laptop render, all in one four-second shot at 24 fps.",
+  "device": "METAL",
+  "ev": 0.0,
+  "frames": 96,
+  "framing": 1.0,
+  "reuse": false,
+  "samples": 8,
+  "width": 640
+}

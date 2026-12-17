@@ -1,0 +1,24 @@
+{
+  "air": "pass",
+  "cpu_s": 68.88,
+  "creative_acceptance": "incomplete",
+  "defects": [],
+  "human_edits_inside_loop": 0,
+  "manifest": "0b193966d6da2a3c3d55165781a47a405c3a647d0a5eea643efa45e3745e695b",
+  "movie": {
+    "height": 360,
+    "nb_read_frames": "96",
+    "r_frame_rate": "24/1",
+    "width": 640
+  },
+  "project": "2a673a16a1d9098830cf2bb331b77612a457b369424d05c0c5608a6591a0c2a1",
+  "render": {
+    "build_s": 0.497518208110705,
+    "device": "Apple M3 Pro (GPU - 18 cores)",
+    "render_s": 53.00774124986492,
+    "samples": 8,
+    "version": "4.5.18 LTS"
+  },
+  "status": "technical_pass",
+  "total_s": 58.41181329195388
+}
