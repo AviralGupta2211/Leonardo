@@ -1,0 +1,23 @@
+{
+  "method": "Take labels were randomly permuted before review. Both reviewers saw the same labels and seven fixed frame numbers per take.",
+  "mapping_sha256": "0a8231f39a5608633cdc2117bd3052ec464348aa48722ba16ce8873ea3154b5b",
+  "full_playback": false,
+  "ballots": [
+    {
+      "judge": "wind1",
+      "preferred": "C",
+      "A": "Smooth, looping wisps resemble smoke hovering above the crest. The warm slope has strong relief, but its sharply defined dark ripples look carved.",
+      "B": "The gust follows the crest convincingly, but oversized bright flecks resemble glitter. Softer ripple shadows integrate more naturally with the red sand.",
+      "C": "The finest sunlit grains form a convincing translucent veil, thinning into the pale blue sky. Softer ripple shadows give the warm slope believable depth, though their spacing remains quite regular.",
+      "remaining_limit": "All three suggest right-to-left drift, weakening by frame 77 and clearing by 90. Seven samples each cannot establish exact gust timing, continuous motion or flicker-free fading across four seconds."
+    },
+    {
+      "judge": "wind2",
+      "preferred": "C",
+      "A": "Smooth curling ribbons resemble smoke and appear detached from the crest. Dark, sharply defined ripple shadows make the warm slope look carved.",
+      "B": "The softer ripple shadows give the slope convincing relief. Bright, oversized airborne flecks resemble glitter, especially at frames 58–69.",
+      "C": "Fine sunlit grains merge into a translucent veil near the crest and disperse gently into the pale blue sky. The warm red slope has convincing shadow depth, though the ripples remain slightly too regular.",
+      "remaining_limit": "All three suggest right-to-left drift and show clear sky again by frame 90. Seven samples per version cannot establish continuous motion, exact gust timing or a smooth fade across four seconds."
+    }
+  ]
+}

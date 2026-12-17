@@ -1,5 +1,21 @@
 # Leonardo
 
+## Leonardo v1 research run
+
+[Watch the daylight shot](evidence/08-studio/records/03-hybrid.mp4) · [Ball on fabric](evidence/13-membrane/flex-hd/preview.mp4) · [Reflection sweep](evidence/15-spiral/soap-turned/preview.mp4) · [Windblown sand](evidence/16-particles/dust-hd/preview.mp4)
+
+The original [seven-brief comparison](evidence/09-study/README.md) produced **0 of 7 qualifying pairs in each asset path**. Failed prompts and visual defects count. A subsequent [direction test](evidence/10-direction/README.md) and [draft test](evidence/11-drafts/README.md) increased editable coverage on disclosed requests. In the third independent panel five of six prompts per path produced files. None met every creative requirement.
+
+| Question | Evidence and reproduction |
+|---|---|
+| Can the engine revise exposure without retracing? | [Two edits from a retained linear sequence](evidence/12-radiance/README.md) |
+| Does a moving support really deform under a ball? | [Solver search and saved geometry checks](evidence/13-membrane/README.md) |
+| Which frames of a locked shot need rendering? | [A 47-frame schedule, a 96-frame reference and two realism rejections](evidence/14-dune/README.md) |
+| Can fewer illumination samples preserve a moving reflection? | [Seven light responses, automatic clipping repair and lost lid texture](evidence/15-spiral/README.md) |
+| Did the dune critiques change the result? | [Two particle densities and a visual follow-up](evidence/16-particles/README.md) |
+
+The experiments on fabric, desert and shaving soap are opt-in studies of retired prompts. They have their own entry points. The general planner still has limited coverage. Each evidence page records which checks passed, failed or remain unverified.
+
 [Studio](docs/STUDIO.md) turns a bounded English brief into an editable Cycles shot, reopens the project and checks rendered frames offline. [Daylight study](evidence/08-studio/README.md) records the production trials, including a rejected repair.
 
 [Solstice](evidence/07-solstice/README.md) shows how a bounded arithmetic search derived two motion controls and a shadow reuse test. Run `python -m leonardo.discovery --out output/search` after installation to reproduce the host experiment. The editable Cycles scene and verification steps are linked there.
