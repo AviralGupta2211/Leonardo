@@ -150,6 +150,7 @@ def improve(
     use_memory: bool = True,
     learn: bool = True,
     batch: bool = True,
+    refine: bool = True,
 ):
     """Keep each candidate, compare with the incumbent, and promote on final validation."""
     started = time.perf_counter()
@@ -233,9 +234,29 @@ def improve(
                     "edits": [asdict(a) for a in edits],
                 },
                 accepted=passed,
-                reason="all checks passed" if passed else "retry controls separately",
+                reason="all checks passed" if passed else "batch outside tolerance",
             )
             report["takes"].append(row)
+            if refine and not passed and spent < limit and new.defects() == ["exposure"]:
+                # A rejected candidate is never the incumbent. Use its measured
+                # residual to propose one complete replacement, then recheck it.
+                prior = db.recall("exposure", context)
+                correction = propose(joint, new, "exposure", prior)
+                if correction and abs(correction.change) <= 1.0:
+                    refined = correction.apply(joint)
+                    revised, trial = attempt(refined, 2)
+                    spent = 2
+                    passed = not revised.defects()
+                    trial.update(
+                        parent=row["id"],
+                        incumbent=base["id"],
+                        proposal=asdict(correction),
+                        accepted=passed,
+                        reason="verified residual correction" if passed else "retry separately",
+                    )
+                    report["takes"].append(trial)
+                    if passed:
+                        new, row, joint = revised, trial, refined
             if passed:
                 read, incumbent, current = new, row, joint
                 report["selected"] = row["id"]

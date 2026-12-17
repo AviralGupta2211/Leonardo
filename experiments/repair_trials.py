@@ -35,6 +35,7 @@ def main():
             learn=False,
             use_memory=mode != "cold",
             batch=mode == "warm",
+            refine=False,  # preserve the published stage 3 baseline
         )
         if digest(opts.memory) != fingerprint:
             raise RuntimeError("Training ledger was mutated during the comparison")
