@@ -1,5 +1,7 @@
 # Leonardo
 
+[Watch the brass press](evidence/19-press/procedural-preview.mp4) · [See the fitted recovery law, alternative controls and editable project instructions](evidence/19-press/README.md)
+
 [Local DeepSeek and Kimi trials](evidence/18-models/README.md) cover 24 new motion sequences. Both models improved on the previous detector. Geometry matched their best scores without inference.
 
 ## Leonardo v1 research run

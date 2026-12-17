@@ -77,5 +77,5 @@ spans 15 frame intervals, or 0.625 s on this playback schedule.
 Run from the local Leonardo-II run directory with bytecode writes disabled.
 
 ```sh
-/Users/aviral/Documents/Codex/Leonardo/.venv/bin/python -I -B Stage3/tests/test_relaxation_check.py -v
+python -m pytest -q tests/test_relaxation_check.py
 ```

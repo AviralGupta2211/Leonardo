@@ -19,8 +19,10 @@
 extern int sandbox_check(pid_t, const char *, int, ...);
 
 enum { N = 256, TOKENS = 63, DEPTH = 32, MIB = 1024 * 1024 };
-static unsigned char input[4 + N * (8 + 1 + TOKENS * 9) + 1];
-static double xs[N], stack[DEPTH][N], results[N][N];
+static unsigned char input[4 + N * (8 + 1 + DEPTH * 9 + (DEPTH - 1)) + 1];
+static double xs[N], stack[DEPTH][N], results[N * N];
+typedef char storage_check[(sizeof(double) == 8 && sizeof input + sizeof xs +
+                           sizeof stack + sizeof results < MIB) ? 1 : -1];
 static size_t used, cursor;
 
 static int limit(int id, rlim_t value) {
@@ -44,7 +46,7 @@ static int memory_ok(void) {
            usage.ru_maxrss > 0 && usage.ru_maxrss <= 64 * MIB;
 }
 
-static int guard(void) {
+static int guard(unsigned char *checks) {
     struct rlimit stack_limit;
     if (!limit(RLIMIT_CORE, 0)) return 10;
     if (!limit(RLIMIT_FSIZE, 0)) return 11;
@@ -55,12 +57,17 @@ static int guard(void) {
         !stack_limit.rlim_cur || stack_limit.rlim_cur > 16 * MIB) return 15;
     if (!limit(RLIMIT_NOFILE, 8)) return 16;
     if (!limit(RLIMIT_NPROC, 0)) return 17;
+    *checks |= 1;  /* resource limits */
     if (!blocked(O_RDONLY)) return 18;
+    *checks |= 2;
     if (!blocked(O_WRONLY)) return 19;
+    *checks |= 4;
     if (sandbox_check(getpid(), "network-outbound", 0) != 1) return 20;
     if (sandbox_check(getpid(), "network-inbound", 0) != 1) return 21;
     if (sandbox_check(getpid(), "network-bind", 0) != 1) return 22;
+    *checks |= 8;  /* network */
     if (sandbox_check(getpid(), "process-fork", 0) != 1) return 23;
+    *checks |= 16;
     return 0;
 }
 
@@ -127,7 +134,7 @@ static int evaluate(unsigned row, unsigned width) {
             if (!isfinite(a[i])) return 0;
     }
     if (depth != 1) return 0;
-    memcpy(results[row], stack[0], width * sizeof(double));
+    memcpy(results + row * width, stack[0], width * sizeof(double));
     return 1;
 }
 
@@ -144,7 +151,8 @@ static int send_bytes(const void *data, size_t size) {
 }
 
 int main(void) {
-    int status = guard();
+    unsigned char header[4] = {'L', 'C', '1', 0};
+    int status = guard(&header[3]);
     if (status) return status;
     uint16_t rows, width;
     if (!receive() || !take(&rows, 2) || !take(&width, 2) ||
@@ -156,8 +164,6 @@ int main(void) {
         if (!memory_ok()) return 13;
     }
     if (cursor != used) return 2;
-    if (!send_bytes("LC01", 4)) return 3;
-    for (unsigned r = 0; r < rows; ++r)
-        if (!send_bytes(results[r], width * sizeof(double))) return 3;
-    return 0;
+    if (!send_bytes(header, sizeof header)) return 3;
+    return send_bytes(results, rows * width * sizeof(double)) ? 0 : 3;
 }

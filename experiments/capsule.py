@@ -1,4 +1,4 @@
-"""Single-use context for bounded, offline batches of binary64 RPN expressions."""
+"""Context for bounded, offline batches of binary64 RPN expressions."""
 
 import math
 import os
@@ -13,7 +13,7 @@ from pathlib import Path
 _CLANG = "/usr/bin/clang"
 _SANDBOX = "/usr/bin/sandbox-exec"
 _PROFILE = """(version 1)
-(deny default)
+(deny default (with no-log))
 (allow process-exec (literal (param "WORKER")))
 (allow file-read* file-map-executable
     (literal (param "WORKER"))
@@ -25,10 +25,13 @@ _PROFILE = """(version 1)
 (allow file-read-data (literal "/"))
 """
 _WALL = 2.0
-_MAX_INPUT = 4 + 256 * (8 + 1 + 63 * 9)
+# A 63-token expression has at most 32 operands and 31 binary operators.
+_MAX_INPUT = 4 + 256 * (8 + 1 + 32 * 9 + 31)
 _MAX_OUTPUT = 4 + 256 * 256 * 8
 _CANARY = b"capsule canary\n"
 _DOUBLE = struct.Struct("=d")
+_CHECKS = ("limits_checked", "read_denied", "write_denied", "network_denied", "fork_denied")
+_RECEIPT = b"LC1" + bytes([(1 << len(_CHECKS)) - 1])
 
 
 def _bounded_list(value, maximum):
@@ -41,7 +44,7 @@ def _bounded_list(value, maximum):
 
 
 def _number(value):
-    if type(value) not in (int, float) or not -100000 <= value <= 100000:
+    if (type(value) is not int and type(value) is not float) or not -100000 <= value <= 100000:
         raise ValueError("expected a bounded finite number")
     return _DOUBLE.pack(value)
 
@@ -122,7 +125,7 @@ def _exchange(process, request, cap, deadline):
         raise TimeoutError("worker deadline")
     if status == 2 and not data:
         raise ValueError("invalid expression or nonfinite arithmetic")
-    if status or len(data) != cap or data[:4] != b"LC01":
+    if status or len(data) != cap or data[:4] != _RECEIPT:
         raise RuntimeError(f"worker, policy or resource check failed ({status})")
     return data
 
@@ -215,7 +218,7 @@ def _batch(directory, programs, xs):
     result = [list(row) for row in unpacker.iter_unpack(memoryview(data)[4:])]
     if any(not math.isfinite(v) for row in result for v in row):
         raise ValueError("nonfinite worker result")
-    return result
+    return result, data[3]
 
 
 class Capsule:
@@ -224,6 +227,7 @@ class Capsule:
     def __init__(self):
         self._scratch = None
         self._directory = None
+        self._proof = None
 
     def __enter__(self):
         if self._scratch is not None:
@@ -238,9 +242,13 @@ class Capsule:
             with canary.open("r+b") as file:
                 if file.read() != _CANARY:
                     raise RuntimeError("canary unavailable")
-            check = _batch(directory, [["x", 2, "*", 1, "-"], [1, "x", "/"]], [-2, 4])
+            check, flags = _batch(directory, [["x", 2, "*", 1, "-"], [1, "x", "/"]], [-2, 4])
             if check != [[-5.0, 7.0], [-0.5, 0.25]] or canary.read_bytes() != _CANARY:
                 raise RuntimeError("capsule self-test failed")
+            self._proof = {key: bool(flags & (1 << i)) for i, key in enumerate(_CHECKS)}
+            self._proof.update(
+                version=1, sandbox="sandbox-exec/deny-default", arithmetic_checked=True
+            )
             self._directory = directory
             return self
         except BaseException:
@@ -249,6 +257,7 @@ class Capsule:
 
     def __exit__(self, *exc):
         self._directory = None
+        self._proof = None
         scratch, self._scratch = self._scratch, None
         if scratch is not None:
             scratch.cleanup()
@@ -261,15 +270,15 @@ class Capsule:
     @property
     def proof(self):
         self._active()
-        return {
-            "version": 1,
-            "sandbox": "sandbox-exec/deny-default",
-            "read_denied": True,
-            "write_denied": True,
-            "network_denied": True,
-            "limits_checked": True,
-            "arithmetic_checked": True,
-        }
+        return self._proof.copy()
 
     def run(self, programs, xs):
-        return _batch(self._active(), programs, xs)
+        directory = self._active()
+        try:
+            result, _ = _batch(directory, programs, xs)
+        except RuntimeError:
+            # An infrastructure failure revokes the current local receipt.
+            self._directory = None
+            self._proof = None
+            raise
+        return result
