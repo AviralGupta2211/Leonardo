@@ -26,7 +26,7 @@ def weights(frame: int) -> tuple[float, ...]:
 
 
 def _validate(scene, strips, energy):
-    if type(energy) not in (float, int) or not math.isfinite(energy) or energy <= 0:
+    if type(energy) not in (float, int) or not 0 < energy < math.inf:
         raise ValueError("Expected positive finite strip energy")
     lights = tuple(getattr(strip, "data", strip) for strip in strips)
     if (
@@ -58,8 +58,10 @@ def _validate(scene, strips, energy):
         fixed.add(obj)
         if obj.data in lights:
             bound.append(obj.data)
+            fixed.add(getattr(obj.data, "node_tree", None))
         else:
             fixed.add(obj.data)
+            fixed.add(getattr(obj.data, "shape_keys", None))
         fixed.update(slot.material for slot in obj.material_slots)
     if len(bound) != _STRIPS or set(bound) != set(lights):
         raise ValueError("Each strip must belong to exactly one scene object")
@@ -142,7 +144,8 @@ def synthesize(scene, strips, energy, root: Path) -> dict:
         if not np.isfinite(response, out=finite).all():
             raise ValueError(f"Nonfinite EXR pixels in strip {j}")
         with path.open("rb") as source:
-            hashes[path.relative_to(root).as_posix()] = hashlib.file_digest(source, "sha256").hexdigest()
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
+        hashes[path.relative_to(root).as_posix()] = digest
         basis_bytes += path.stat().st_size
 
     ready = time.perf_counter()

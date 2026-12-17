@@ -22,15 +22,16 @@ def _lathe(profile):
     A callable height in the section samples the soap surface around the ring.
     Share the seam and collapse each pole to a single vertex.
     """
-    circle = [tau * i / _SEGMENTS for i in range(_SEGMENTS)]
+    angles = (tau * i / _SEGMENTS for i in range(_SEGMENTS))
+    circle = [(a, cos(a), sin(a)) for a in angles]
     vertices, faces = [], []
     previous = []
     for r, height in profile:
         ring = []
-        for angle in circle if r else [0.0]:
+        for angle, x, y in circle if r else circle[:1]:
             z = height(r, angle) if callable(height) else height
             ring.append(len(vertices))
-            vertices.append((r * cos(angle) / 1000, r * sin(angle) / 1000, z / 1000))
+            vertices.append((r * x / 1000, r * y / 1000, z / 1000))
         if previous:
             for i in range(_SEGMENTS):
                 j = (i + 1) % _SEGMENTS
@@ -183,7 +184,10 @@ def _bump(tree, signal, inputs, strength, distance):
 def _aluminum(bpy):
     mat, inputs = _material(bpy, "Spun aluminum", (0.90, 0.915, 0.925), 0.225)
     inputs["Metallic"].default_value = 1.0
-    inputs["Anisotropic IOR Level"].default_value = 0.66
+    anisotropy = inputs.get("Anisotropic IOR Level")
+    if anisotropy is None:
+        anisotropy = inputs["Anisotropic"]
+    anisotropy.default_value = 0.66
     tree = mat.node_tree
     link = tree.links.new
     # Circumferential scratches. Rotate the wide axis of the lobe across them.
