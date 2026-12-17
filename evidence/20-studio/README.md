@@ -28,7 +28,7 @@ Both workflows produced a long-spout kettle on a reflective table with a dark ba
 | G · physical attempt | Machine seconds | Mean luma MAE | Mean SSIM | Worst block SSIM |
 |---|---:|---:|---:|---:|
 | Procedural [direct](g-direct.mp4) | 115.27 | reference | reference | reference |
-| Procedural [bilinear](g-bilinear.mp4) | 13.1 | 0.002249 | 0.993951 | 0.8492 |
+| Procedural [bilinear](g-bilinear.mp4) | 13.23 | 0.002249 | 0.993951 | 0.8492 |
 | Procedural [learned](g-learned.mp4) | 16.53 | 0.002104 | 0.994378 | 0.8517 |
 | Hybrid direct | 132.84 | reference | reference | reference |
 | Hybrid bilinear | 15.88 | 0.002345 | 0.993660 | 0.8448 |
@@ -44,10 +44,10 @@ Tested on Apple M3 Pro, 18 GPU cores, Blender 4.5.18 LTS, Metal, Python 3.11.14 
 
 | Batch | Procedural s | Hybrid s | Controller wall s including setup | Additional blind preparation and review upper bounds s |
 |---|---:|---:|---:|---:|
-| Six briefs | 338.28 | 365.12 | 703.45 | 43 + 32 + 40 |
+| Six briefs | 338.28 | 365.12 | 703.45 | 43 + 32 + 41 |
 | Two optics | 156.90 | 180.44 | 337.41 | 47 + 40 |
 
-Totals include skips and unsuccessful trials. The additional intervals include both judges and dispatch overhead, rounded outwards to whole seconds. The intervals can overlap rendering and are not a continuous wall clock. All fourteen encoded movies were verified against each of their 96 frame hashes and ordered project observations. The separate receipt replays took under one second per batch. The independent paired check took 5.40 s procedural and 4.89 s hybrid. A second, stricter verification took 5.36 s and 5.58 s. Charge each compared arm the full review interval. Charge the candidate all comparison time, setup and extra checks. As neither pair qualified, speed at accepted quality and break-even uses are undefined.
+Totals include skips and unsuccessful trials. The additional intervals include both judges and dispatch overhead, rounded outwards to whole seconds. For each set use the larger of the combined elapsed ceiling and the sum of the separately rounded preparation and review durations. The intervals can overlap rendering and are not a continuous wall clock. All fourteen encoded movies were verified against each of their 96 frame hashes and ordered project observations. The separate receipt replays took under one second per batch. The independent paired check took 5.40 s procedural and 4.89 s hybrid. A second, stricter verification took 5.36 s and 5.58 s. Charge each compared arm the full review interval. Charge the candidate all comparison time, setup and extra checks. As neither pair qualified, speed at accepted quality and break-even uses are undefined.
 
 Initial synthetic kernel discovery including held-out assessment cost 1.825 s. Earlier calibration involved eight preview builds (40.75 s total), a development gate (19.48 s), a legacy draft (117.07 s), and two corrected gate runs (42.57 s together). Additional prototype, setup and engineering time is incomplete. No measured return on engineering cost.
 
