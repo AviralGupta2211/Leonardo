@@ -192,6 +192,19 @@ def experiment(
                 **({"extra": ("--directed",)} if directed else {}),
             )
             attempt = {"samples": samples, "run": record, "folder": name}
+            if record["status"] in {"technical_pass", "unresolved"}:
+                try:
+                    selected = read(folder / "report.json")["selected"]
+                    saved = read(folder / selected / "settings.json")
+                    measured = record["settings"]
+                    if any(
+                        type(v) is not int or v != samples
+                        for v in (saved["samples"], measured["samples"])
+                    ):
+                        raise ValueError("Actual samples differ from request")
+                    attempt["observed_samples"] = saved["samples"]
+                except (TypeError, KeyError, ValueError, OSError) as exc:
+                    record.update(status="error", measurement_error=type(exc).__name__)
             job["attempts"].append(attempt)
             write(out / f"{name}.json", attempt)
         reference = next(t for t in job["attempts"] if t["samples"] == REFERENCE)
@@ -238,6 +251,13 @@ def train(report):
     rows = []
     for j in report["jobs"]:
         for attempt in j["attempts"]:
+            if attempt["run"]["status"] in {"technical_pass", "unresolved"}:
+                measured = (attempt["run"].get("settings") or {}).get("samples")
+                if any(
+                    type(v) is not int or v != attempt["samples"]
+                    for v in (measured, attempt.get("observed_samples"))
+                ):
+                    raise ValueError("Unverified trial sample count")
             rows.append(
                 {
                     **{

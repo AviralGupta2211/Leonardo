@@ -672,10 +672,11 @@ def _view(plan, width, height, *, reveal=False):
 def build(scene, plan, wood=None):
     import bpy
 
-    art = plan.get("art", {})
     effects = plan.get("effects", {})
     layout = _reveal_layout(plan)
     reveal = layout is not None
+    # Sky controls the environment and reveal wall, never the staging.
+    art = {key: value for key, value in plan.get("art", {}).items() if key != "sky"}
     if not art:
         color, crystal = _colors(plan["hue"], reveal=reveal)
         glaze = _glaze(color)
@@ -707,8 +708,8 @@ def build(scene, plan, wood=None):
         )
         shader(text).inputs["Sheen Weight"].default_value = 0.34
         stripe = material("Dyed yarn", (0.018, 0.047, 0.058), 0.9)
-    if reveal and "sky" in art:
-        wall = material("Painted backdrop", rgb(art["sky"]), 0.86)
+    if reveal and "sky" in plan.get("art", {}):
+        wall = material("Painted backdrop", rgb(plan["art"]["sky"]), 0.86)
     else:
         wall = finish(
             material("Lime plaster", (0.4, 0.28, 0.16), 0.86),

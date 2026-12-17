@@ -73,6 +73,14 @@ def _settle(checks, name, poses, fps, radius, ground, incomplete):
     if ground:
         support = 0.0
     if support is not None:
+        if not ground:
+            _limit(
+                checks,
+                "inferred support clearance",
+                name,
+                (max(0, support - h) for h in z),
+                _SUPPORT,
+            )
         for hit in hits:
             _check(
                 checks,
@@ -85,6 +93,32 @@ def _settle(checks, name, poses, fps, radius, ground, incomplete):
                 tolerance_m=_SUPPORT,
             )
     hold = max(4, 1 + ceil(fps / 8))
+    if support is not None:
+        # Sampling can miss the contacts between two short arcs. Reject
+        # persistent hover, or renewed lift after stable support. Single
+        # height spikes are covered by the landing continuity check.
+        duration = 1 + ceil(fps * (8 * resolution / _GRAVITY) ** 0.5)
+        above = on = 0
+        rested = False
+        for i, value in enumerate(z[end:], start=end):
+            if abs(value - support) <= _SUPPORT:
+                above = 0
+                on += 1
+                rested = rested or on >= hold
+            else:
+                on = 0
+                above += 1
+                if (rested and above >= 2) or above > 2 * duration:
+                    _check(
+                        checks,
+                        "unresolved support",
+                        name,
+                        False,
+                        i + 1,
+                        unsupported_samples=above,
+                        after_rest=rested,
+                    )
+                    break
     tail = z[-hold:]
     resting = (
         support is not None

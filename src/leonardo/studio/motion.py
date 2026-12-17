@@ -37,7 +37,12 @@ def _rest_start(frames):
 def inspect_pixels(folder, cfg, plan, geometry, physics=None):
     effects = plan.get("effects", {})
     locked = plan["camera"] == "locked" and not plan["moving_light"]
-    animated = bool(effects.get("steam") or effects.get("waterfall"))
+    waves = (
+        plan["family"] == "landscape"
+        and bool({"lake", "river"}.intersection(plan.get("subjects", [])))
+        and not plan.get("art", {}).get("still_water")
+    )
+    animated = bool(effects.get("steam") or effects.get("waterfall") or waves)
     moving = not locked or animated or plan["family"] == "kinetic"
     pixels = observe(folder, cfg.frames, (cfg.width, cfg.width * 9 // 16), moving)
     if not (

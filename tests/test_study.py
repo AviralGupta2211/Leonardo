@@ -21,6 +21,7 @@ def stub_run(out, brief, *, samples, repairs, status="technical_pass", **setting
         return record
 
     cfg = Settings(samples=samples, **settings)
+    record["settings"] = asdict(cfg)
     take = out / ("take-01" if repairs and samples == 4 else "take-00")
     frames = take / "frames"
     frames.mkdir(parents=True)
@@ -91,7 +92,11 @@ def test_failed_candidates_keep_costs_and_only_available_frames_are_compared(tmp
     attempts = {a["samples"]: a for a in job["attempts"]}
     assert sorted(attempts) == [4, 8, REFERENCE]
     assert attempts[4]["run"] == {"status": "error", "wall_s": 3}
-    assert attempts[8]["run"] == {"status": "unresolved", "wall_s": 5}
+    assert attempts[8]["run"] == {
+        "status": "unresolved",
+        "wall_s": 5,
+        "settings": asdict(Settings(**OPTIONS, assets="procedural", samples=8)),
+    }
     assert attempts[8]["metrics"]["passed"]
     assert "comparison_s" not in attempts[4] and "metrics" not in attempts[4]
     assert "metrics" not in attempts[REFERENCE]
@@ -113,7 +118,10 @@ def test_failed_reference_retains_candidate_and_blocks_training(tmp_path, failur
     [job] = report["jobs"]
     assert report["completed"] == 1 and job["status"] == "reference_failed"
     attempts = {a["samples"]: a for a in job["attempts"]}
-    assert attempts[REFERENCE]["run"] == {"status": failure, "wall_s": 10}
+    expected = {"status": failure, "wall_s": 10}
+    if failure == "unresolved":
+        expected["settings"] = asdict(Settings(**OPTIONS, assets="hybrid", samples=REFERENCE))
+    assert attempts[REFERENCE]["run"] == expected
     assert attempts[8]["run"]["status"] == "technical_pass"
     assert ("metrics" in attempts[8]) == (failure == "unresolved")
     assert "comparison_error" not in attempts[8]
@@ -303,3 +311,20 @@ def test_train_requires_physics_for_every_kinetic_attempt(tmp_path):
         for row in job["attempts"]:
             row["run"]["physics"] = {"status": "pass" if row["samples"] == 12 else "inconclusive"}
     assert study.train(report)["cross_validation"]["speedup"] is None
+
+
+def test_actual_trials_cannot_be_relabelled(tmp_path):
+    def wrong(folder, brief, *, samples, **opts):
+        return stub_run(folder, brief, samples=8 if samples == 4 else samples, **opts)
+
+    report = study.experiment(
+        tmp_path / "pilot", study.TRAINING, run=wrong, candidates=(4,), **OPTIONS
+    )
+    assert study.train(report)["cross_validation"]["speedup"] is None
+    for job in report["jobs"]:
+        missing = next(a for a in job["attempts"] if a["samples"] == 4)
+        assert missing["run"]["status"] == "error"
+    report["jobs"][0]["attempts"][0]["run"]["status"] = "technical_pass"
+    report["jobs"][0]["attempts"][0]["observed_samples"] = 9
+    with pytest.raises(ValueError, match="Unverified"):
+        study.train(report)

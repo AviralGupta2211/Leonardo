@@ -16,7 +16,7 @@ from pathlib import Path
 
 from leonardo.studio import motion
 from leonardo.studio.language import interpret, validate
-from leonardo.studio.runtime import Settings
+from leonardo.studio.runtime import Settings, verify_draft
 
 
 def _run(argv):
@@ -83,10 +83,8 @@ def _collect(out, record):
         record["physics"] = physics
 
     passed = not defects
-    draft = "draft" in report
+    draft = verify_draft(report)
     if draft:
-        if report.get("creative_acceptance") != "incomplete" or report["draft"]["plan"] != plan:
-            raise ValueError("Inconsistent draft record")
         record["creative_acceptance"] = "incomplete"
     expected = "technical_pass" if passed else "unresolved"
     if (

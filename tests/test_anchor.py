@@ -64,6 +64,7 @@ def studio(root, *, candidate=False, repair=False, legacy=False, seed=41, **chan
         render = {
             "device": "CPU" if settings["device"] == "CPU" else GPU,
             "engine": "CYCLES",
+            "objects": 5,
             "version": "4.5",
             "plan_sha256": sha(folder / "plan.json"),
             "samples": settings["samples"],
@@ -75,7 +76,30 @@ def studio(root, *, candidate=False, repair=False, legacy=False, seed=41, **chan
             render["sensor"] = {"width": 450}
             (folder / "plate.png").write_bytes(png(90, "plate", (450, 198)))
         write(folder / "render.json", render)
-        write(folder / "geometry.json", {"passed": True})
+        write(
+            folder / "geometry.json",
+            {
+                "passed": True,
+                "render_samples": settings["samples"],
+                "errors": [],
+                "engine": "CYCLES",
+                "version": "4.5",
+                "object_count": 5,
+                "family": plan["family"],
+                "camera": plan["camera"],
+                "resolution": list(SIZE),
+                "resolution_percentage": 100,
+                "frame_start": 1,
+                "frame_end": settings["frames"],
+                "frame_step": 1,
+                "fps": 24,
+                "frames": [
+                    {"frame": n, "bbox": [0.25, 0.25, 0.75, 0.75], "visible_hero_count": 1}
+                    for n in range(1, settings["frames"] + 1)
+                ],
+                "framing": {"min_margin": 0.25},
+            },
+        )
         write(folder / "pixels.json", {"passed": i == repair})
         (folder / "shot.blend").write_bytes(f"project {candidate} {i}".encode())
         (folder / "preview.mp4").write_bytes(b"movie")
@@ -295,6 +319,10 @@ def test_incompatible_runs_cannot_start_render(tmp_path, changes):
         "unexpected_frame",
         "invalid_png",
         "report_settings",
+        "geometry_samples",
+        "geometry_timeline",
+        "geometry_resolution",
+        "geometry_engine",
     ],
 )
 def test_reject_tampering_before_render(pair, damage):
@@ -306,6 +334,18 @@ def test_reject_tampering_before_render(pair, damage):
     if damage in ("device", "version", "samples"):
         item["render"][damage] = 12 if damage == "samples" else "different"
         save(folder / "render.json", item["render"])
+        seal(folder, item)
+    elif damage in {"geometry_timeline", "geometry_resolution", "geometry_engine"}:
+        field, value = {
+            "geometry_timeline": ("frame_end", 12),
+            "geometry_resolution": ("resolution", [16, 9]),
+            "geometry_engine": ("engine", "OTHER"),
+        }[damage]
+        geom = folder / "geometry.json"
+        save(geom, {**read(geom), field: value})
+        seal(folder, item)
+    elif damage == "geometry_samples":
+        save(folder / "geometry.json", {"passed": True, "render_samples": 999})
         seal(folder, item)
     elif damage == "selected":
         report["selected"] = "../a/take-00"

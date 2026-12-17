@@ -14,7 +14,7 @@ from PIL import Image, ImageStat
 from leonardo.evaluation import verify_png
 from leonardo.studio.language import validate
 from leonardo.studio.motion import audit, inspect_pixels
-from leonardo.studio.runtime import Settings, preserve, proposal, read, write
+from leonardo.studio.runtime import Settings, preserve, proposal, read, verify_draft, write
 from leonardo.studio.sensor import check_projection, offsets, validate_reuse
 
 # Pin the original reports, including their manifest digests. The same brief
@@ -253,6 +253,7 @@ def collect(root, *, allow_legacy_count=False):
     raw = (root / "report.json").read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     report = json.loads(raw)
+    verify_draft(report)
     plan = report["plan"]
     legacy = _validate_plan(plan, digest, allow_legacy_count)
     takes = report["takes"]
