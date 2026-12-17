@@ -158,6 +158,9 @@ def run_blender(
         "render": plan.to_dict()["render"],
     }
     manifest_path = out / "run-manifest.json"
+    # Commit the verified result before starting the optional encode.
+    manifest["elapsed_seconds"] = round(time.perf_counter() - start, 3)
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg:
         video = out / "preview.mp4"
@@ -180,11 +183,19 @@ def run_blender(
             "+faststart",
             str(video),
         ]
-        result = subprocess.run(command, capture_output=True, text=True, check=False)
-        if result.returncode == 0:
-            manifest["video_file"] = str(video)
+        try:
+            result = subprocess.run(
+                command, capture_output=True, text=True, errors="replace", check=False
+            )
+        except OSError as exc:
+            manifest["video_assembly_warning"] = str(exc)
         else:
-            manifest["video_assembly_warning"] = result.stderr[-2000:]
-    manifest["elapsed_seconds"] = round(time.perf_counter() - start, 3)
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+            if result.returncode == 0 and video.is_file() and video.stat().st_size:
+                manifest["video_file"] = str(video)
+            else:
+                manifest["video_assembly_warning"] = result.stderr[-2000:] or "No preview"
+        manifest["elapsed_seconds"] = round(time.perf_counter() - start, 3)
+        pending = manifest_path.with_suffix(".tmp")
+        pending.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        pending.replace(manifest_path)
     return manifest

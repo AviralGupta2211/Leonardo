@@ -1,3 +1,4 @@
+import hashlib
 import json
 from types import SimpleNamespace
 
@@ -78,3 +79,51 @@ def test_missing_or_wrong_completion(tmp_path, monkeypatch, marker):
     with pytest.raises(RuntimeError, match="completion"):
         runner.run_blender(BriefPlanner().plan("robot"), output)
     assert not (output / "run-manifest.json").exists()
+
+
+@pytest.mark.parametrize("cut", [1, 4, 8, 12])
+def test_incomplete_end_chunk(tmp_path, cut):
+    path = fixture(tmp_path) / "frame_0001.png"
+    path.write_bytes(path.read_bytes()[:-cut])
+    assert inspect_render(tmp_path, 3).invalid_png_frames == (str(path),)
+
+
+def test_optional_encoder_launch_failure_keeps_verified_manifest(tmp_path, monkeypatch):
+    plan = BriefPlanner().plan("robot")
+    output = tmp_path / "run"
+    monkeypatch.setattr(runner, "locate_blender", lambda _: "blender")
+    monkeypatch.setattr(runner.shutil, "which", lambda _: "ffmpeg")
+    monkeypatch.setattr(runner.platform, "platform", lambda: "test")
+
+    def pretend(argv, **kwargs):
+        if argv[0] == "ffmpeg":
+            assert (output / "run-manifest.json").exists()
+            raise OSError("encoder vanished")
+        spec = (output / "scene-plan.json").read_bytes()
+        data = {"plan_sha256": hashlib.sha256(spec).hexdigest()}
+        if "--disable-autoexec" in argv:
+            data["world_centers"] = {}
+            (output / "reopened.json").write_text(json.dumps(data))
+        else:
+            (output / f"{plan.name}.blend").write_bytes(b"scene")
+            r = plan.render
+            count = round(r.fps * r.duration_seconds)
+            data.update(
+                frame_start=1,
+                frame_end=count,
+                component_count=len(plan.components),
+                render_engine=r.engine,
+            )
+            (output / "blender-completion.json").write_text(json.dumps(data))
+            first = output / "frames" / "frame_0001.png"
+            Image.new("RGB", (r.width, r.height)).save(first)
+            for i in range(2, count + 1):
+                (first.parent / f"frame_{i:04d}.png").hardlink_to(first)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(runner.subprocess, "run", pretend)
+    result = runner.run_blender(plan, output)
+    saved = json.loads((output / "run-manifest.json").read_text())
+    assert saved["artifact_integrity"]["passed"]
+    assert saved["video_assembly_warning"] == result["video_assembly_warning"] == "encoder vanished"
+    assert "video_file" not in saved
