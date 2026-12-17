@@ -1,0 +1,57 @@
+{
+  "status": "inconclusive",
+  "records": [
+    {
+      "mapping_sha256": "6d44e127a54eb4f93d567f4f841d00e055a418c5192acf46d5a89933513dc56d",
+      "judge": "sun1",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": false,
+        "motion": "The camera stays fixed. A faint veil appears around frame 50, travels left along the crest, reaches its greatest extent around frame 65 and fades by frame 86. The curls move together quite rigidly.",
+        "realism": "The warm red sand and pale sky work well, but the foreground has a soft, mottled texture and unusually heavy ripple shadows. The gust resembles translucent smoke at frames 58\u201368.",
+        "brief_fidelity": "The diagonal crest, clear sky, parallel ripples, four-second duration and gust timing match the brief. The airborne sand lacks convincing granular detail and visible lift from the crest.",
+        "artifacts": "Repeated ribbon-like curls are conspicuous around frame 62. Several dark ripple lines fade abruptly into broad patches on the right slope. No visible camera jumps or cuts."
+      },
+      "B": {
+        "pass": false,
+        "motion": "The ridge remains stationary throughout. The veil develops near frame 50, moves right to left through frames 55\u201375 and becomes almost invisible by frame 85. Its internal shapes retain an unusually consistent pattern.",
+        "realism": "The warm lighting and crisp silhouette are effective. The thick, regularly spaced dark bands on the right and smooth, curling airborne material make the image look synthetic at full resolution.",
+        "brief_fidelity": "The composition, locked camera, sky color, ripple direction, midpoint gust and clear ending closely follow the request. The gust appears to materialize above the ridge, weakening the impression of wind lifting sand.",
+        "artifacts": "Frames 60\u201368 show overlapping pale loops with smooth edges and little particulate texture. The foreground ripple shadows disappear in localized patches. No obvious framing discontinuities."
+      },
+      "quality": "comparable",
+      "reason": "Both reels are visually indistinguishable in composition, timing, detail and shortcomings. Across all 96 corresponding frames, the maximum RGB channel difference was one level out of 255. Both fall short of the requested photorealism, chiefly because of the smoke-like gust and exaggerated ripple shadows. I inspected every numbered frame in consecutive groups, examined selected frames at full resolution and verified that both decoded movies match their PNG sequences. Real-time motion playback was unavailable. Laptop rendering cost could not be assessed from the supplied images."
+    },
+    {
+      "mapping_sha256": "6d44e127a54eb4f93d567f4f841d00e055a418c5192acf46d5a89933513dc56d",
+      "judge": "sun2",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": false,
+        "motion": "The camera stays fixed. Faint wisps emerge around frames 49\u201351, travel right to left, peak around frame 64 and dissipate before frame 92. The curls retain conspicuous shapes as they drift.",
+        "realism": "The warm reddish slope and sharp silhouette are convincing at a glance. The broad, dark ripple stripes on the right and the smooth, smoke-like airborne curls undermine photographic realism.",
+        "brief_fidelity": "The diagonal crest, pale blue sky, shadowed parallel ripples, four-second duration and gust timing match the brief. The veil lacks a convincing sense of sand being lifted from the crest.",
+        "artifacts": "Frames 58\u201367 show nested curved bands and crossing streaks in the plume. Several ripple shadows fade together in conspicuous patches across the foreground. No obvious camera jitter or cuts."
+      },
+      "B": {
+        "pass": false,
+        "motion": "The opening holds still through frame 45. A faint veil becomes visible around frame 50, develops across the central sky by frames 61\u201365, then drifts left and progressively disappears. Frames 92\u201396 return to the opening appearance.",
+        "realism": "The sky gradient and warm sand color work well. The regular dark grooves and pale, curling ribbons above the ridge look stylized, especially at frames 53\u201372.",
+        "brief_fidelity": "The framing, ridge direction, sky, ripple shadows and right-to-left gust satisfy the main compositional and timing requirements. The airborne material falls short of the requested photorealistic sand.",
+        "artifacts": "The plume has repeated looping contours and unusually smooth internal bands at frames 61\u201369. The foreground has abrupt patches of reduced ripple definition. The silhouette remains stable."
+      },
+      "quality": "comparable",
+      "reason": "Both reels have effectively indistinguishable composition, lighting, surface detail and gust progression. Corresponding frames differ by at most one 8-bit level per RGB channel. Both miss the photorealism requirement primarily because of the ribbon-like airborne sand and exaggerated ripple shadows. I inspected all 96 numbered frames of each reel in consecutive groups, checked full-resolution samples and verified that each movie decodes to its corresponding PNG sequence at 24 fps. Real-time playback was unavailable, so I cannot attest to watching both movies in motion at speed. Laptop rendering cost cannot be established from the supplied images."
+    }
+  ],
+  "issues": [
+    "Ballot 1 - Unconfirmed watched_both_in_full",
+    "Ballot 2 - Unconfirmed watched_both_in_full",
+    "Need exactly two qualifying independent judges"
+  ],
+  "mapping_sha256": "6d44e127a54eb4f93d567f4f841d00e055a418c5192acf46d5a89933513dc56d"
+}
