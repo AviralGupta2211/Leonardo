@@ -1,0 +1,161 @@
+{
+  "coverage": [
+    "e"
+  ],
+  "general": {
+    "accepted_attempts": [
+      "e-hybrid-off",
+      "e-hybrid-on",
+      "e-procedural-off",
+      "e-procedural-on"
+    ],
+    "aliases": 12,
+    "attempts": 12,
+    "controller_s": 512.2633175000083,
+    "machine_s": {
+      "hybrid": 270.75743624870665,
+      "procedural": 241.44505362492055
+    },
+    "replay_upper_s": 1,
+    "review_upper_s": 96,
+    "shared_s": 0.06082762638106942,
+    "successes": {
+      "off": [
+        "e"
+      ],
+      "on": [
+        "e"
+      ]
+    },
+    "verified_frames": 576
+  },
+  "groups": [
+    "interaction"
+  ],
+  "kernel_transfer": [],
+  "matched": {
+    "10": [],
+    "100": [],
+    "2": []
+  },
+  "optics": {
+    "accepted_attempts": [],
+    "aliases": 0,
+    "attempts": 12,
+    "controller_s": 1507.7652614580002,
+    "machine_s": {
+      "hybrid": 836.0290059153922,
+      "procedural": 671.6673252480105
+    },
+    "replay_upper_s": 1,
+    "review_upper_s": 171,
+    "shared_s": 0.06893029459752142,
+    "successes": {
+      "adaptive": [],
+      "bilinear": [],
+      "direct": []
+    },
+    "verified_frames": 1152
+  },
+  "pairs": {
+    "g-hybrid": {
+      "both_accepted": false,
+      "charged_candidate_s": 93.03779475274496,
+      "charged_reference_s": 377.0467560000252,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": false,
+      "machine_s": {
+        "g-hybrid-adaptive": 32.968864458147436,
+        "g-hybrid-bilinear": 27.558702582959086,
+        "g-hybrid-direct": 336.0467560000252
+      },
+      "matched_ratio": null,
+      "pixel_match": true,
+      "review_upper_s": 41,
+      "search_payback_uses": null,
+      "transfer": false,
+      "verification_upper_s": 18
+    },
+    "g-procedural": {
+      "both_accepted": false,
+      "charged_candidate_s": 95.75863133557141,
+      "charged_reference_s": 323.7038407078944,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": false,
+      "machine_s": {
+        "g-procedural-adaptive": 23.689701040973887,
+        "g-procedural-bilinear": 25.260273500112817,
+        "g-procedural-direct": 275.7038407078944
+      },
+      "matched_ratio": null,
+      "pixel_match": true,
+      "review_upper_s": 48,
+      "search_payback_uses": null,
+      "transfer": false,
+      "verification_upper_s": 23
+    },
+    "h-hybrid": {
+      "both_accepted": false,
+      "charged_candidate_s": 83.01151516963728,
+      "charged_reference_s": 411.6611715410836,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": false,
+      "machine_s": {
+        "h-hybrid-adaptive": 30.942584875039756,
+        "h-hybrid-bilinear": 31.85092645813711,
+        "h-hybrid-direct": 376.6611715410836
+      },
+      "matched_ratio": null,
+      "pixel_match": true,
+      "review_upper_s": 35,
+      "search_payback_uses": null,
+      "transfer": false,
+      "verification_upper_s": 16
+    },
+    "h-procedural": {
+      "both_accepted": false,
+      "charged_candidate_s": 92.80905987764709,
+      "charged_reference_s": 338.5258851251565,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": false,
+      "machine_s": {
+        "h-procedural-adaptive": 27.740129583049566,
+        "h-procedural-bilinear": 27.74749529082328,
+        "h-procedural-direct": 291.5258851251565
+      },
+      "matched_ratio": null,
+      "pixel_match": true,
+      "review_upper_s": 47,
+      "search_payback_uses": null,
+      "transfer": false,
+      "verification_upper_s": 17
+    }
+  },
+  "previous": {
+    "accepted_attempts": [
+      "e-hybrid-on",
+      "e-procedural-on"
+    ],
+    "aliases": 0,
+    "attempts": 12,
+    "controller_s": 490.0096509580035,
+    "machine_s": {
+      "hybrid": 250.13845504121855,
+      "procedural": 239.857220208738
+    },
+    "replay_upper_s": 1,
+    "review_upper_s": 99,
+    "shared_s": 0.013975708046928048,
+    "successes": {
+      "on": [
+        "e"
+      ]
+    },
+    "verified_frames": 576
+  },
+  "transfer": []
+}

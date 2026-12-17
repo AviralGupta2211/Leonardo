@@ -13,7 +13,7 @@ Each row covers 96 RGB frames at 640 × 360, 95 transitions and 88,320 luma
 blocks, including the last 16 × 8 row in every frame. MAE values are normalized
 sequence means. The location gives the one-based frame and zero-based top-left
 pixel of the weakest 16 × 16 cell. Miss counts use unrounded scores below 0.92.
-Only minimum block SSIM failed in any of these runs.
+Only minimum block SSIM failed in any of these runs. The [block ledger](../evidence/21-atelier/development/missed-blocks.json) lists every subthreshold score, including its frame and rectangle. The development pass retained all 920 individual scores per frame before aggregation for this check. In this set no failing frame contained more than one failing block.
 
 | Method | Luma MAE | RGB MAE | Mean SSIM | Worst block | Frame (x, y) | Misses |
 |---|---:|---:|---:|---:|---|---:|

@@ -1,0 +1,15 @@
+{
+  "candidate": "adaptive",
+  "search_s": 1.825,
+  "replay_upper_s": {
+    "optics": 1,
+    "general": 1,
+    "previous": 1
+  },
+  "comparison_upper_s": {
+    "g-procedural": 23,
+    "g-hybrid": 18,
+    "h-procedural": 17,
+    "h-hybrid": 16
+  }
+}
