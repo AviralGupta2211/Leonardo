@@ -1,0 +1,2553 @@
+{
+  "accepted": 0,
+  "cpu_s": 118.13,
+  "device": "METAL",
+  "frames": 12,
+  "input_sha256": "e2deeac932fcbab8a7b50ce75d66d28920e91c8334a3959a5f6243d60fde4d50",
+  "jobs": {
+    "k1-hybrid": {
+      "attempts": 1,
+      "brief": "Show six plain wooden dominoes standing in a straight line on a charcoal tabletop, evenly spaced and close enough to knock each other down. The first five are ivory and the last one is red. Frame the whole row from a low angle, just high enough to see the tops, with the red piece on the far right. Use soft light from the upper left so each piece casts a short shadow to the right. Start as the leftmost domino begins to tip. I want to see each one hit the next in order, then hold on the fallen row for the last second. Keep the camera fixed for one realistic 4-second take at 24 fps that will render on a laptop.",
+      "checksums": "69e8b9ea3f836cb0baeb0a69ac7756aad22ab7a4ad588eaaa93886e38059e79e",
+      "cpu_s": 9.819999999999993,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "eye": "low",
+            "light_quality": "soft",
+            "surface": "charcoal"
+          },
+          "brief": "Show six plain wooden dominoes standing in a straight line on a charcoal tabletop, evenly spaced and close enough to knock each other down. The first five are ivory and the last one is red. Frame the whole row from a low angle, just high enough to see the tops, with the red piece on the far right. Use soft light from the upper left so each piece casts a short shadow to the right. Start as the leftmost domino begins to tip. I want to see each one hit the next in order, then hold on the fallen row for the last second. Keep the camera fixed for one realistic 4-second take at 24 fps that will render on a laptop.",
+          "camera": "locked",
+          "effects": {
+            "terminal": "red"
+          },
+          "family": "kinetic",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "domino"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.surface": "charcoal",
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "Show six plain wooden dominoes standing in a straight line on a charcoal tabletop"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "evenly spaced and close enough to knock each other down"
+          },
+          {
+            "controls": {
+              "effects.terminal": "red"
+            },
+            "status": "partial",
+            "text": "The first five are ivory and the last one is red"
+          },
+          {
+            "controls": {
+              "art.eye": "low"
+            },
+            "status": "partial",
+            "text": "Frame the whole row from a low angle"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "just high enough to see the tops"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "with the red piece on the far right"
+          },
+          {
+            "controls": {
+              "art.light_quality": "soft"
+            },
+            "status": "partial",
+            "text": "Use soft light from the upper left so each piece casts a short shadow to the right"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "Start as the leftmost domino begins to tip"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "I want to see each one hit the next in order"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "hold on the fallen row for the last second"
+          },
+          {
+            "controls": {
+              "camera": "locked"
+            },
+            "render_timing": [
+              "4 second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Keep the camera fixed for one realistic 4-second take at 24 fps that will render on a laptop"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 Show six plain wooden dominoes standing in a straight line on a charcoal tabletop",
+          "Review \u2014 evenly spaced and close enough to knock each other down",
+          "Review \u2014 The first five are ivory and the last one is red",
+          "Review \u2014 Frame the whole row from a low angle",
+          "Review \u2014 just high enough to see the tops",
+          "Review \u2014 with the red piece on the far right",
+          "Review \u2014 Use soft light from the upper left so each piece casts a short shadow to the right",
+          "Review \u2014 Start as the leftmost domino begins to tip",
+          "Review \u2014 I want to see each one hit the next in order",
+          "Review \u2014 hold on the fallen row for the last second",
+          "Check render settings and details \u2014 Keep the camera fixed for one realistic 4-second take at 24 fps that will render on a laptop"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "common support plane",
+            "error_m": 0.0003571808338165283,
+            "frame": 6,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.00035409629344940186,
+            "frame": 4,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0004216134548187256,
+            "frame": 8,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.00042828917503356934,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rounded tile fit",
+            "estimated_bevel_m": 0.02435168585798787,
+            "height_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2",
+              "Hero.Domino 3",
+              "Hero.Domino 4",
+              "Hero.Domino 5",
+              "Hero.Domino 6",
+              "Hero.Domino 7",
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "thickness_m": 0.19000005722045898
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.000440718809041174,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0003296634311169555,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0005981642137318777,
+            "frame": 4,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00033220574401982006,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0007242895862843123,
+            "frame": 8,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00021101444657034563,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0007289767690650366,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 7.835582448034728e-05,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 5.960464491209202e-08,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 5.960464491209202e-08,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 5.960464491209202e-08,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 1.3670139509057967e-16,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 1.3670139509057967e-16,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 2,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 8.921143086659811e-05,
+            "frame": 2,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 6,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 8.919177196325956e-05,
+            "frame": 6,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 10,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 8.910306710230298e-05,
+            "frame": 10,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.12108042238016176,
+            "frame": 12,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.3699999749660492,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.3699999153614044,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.37000003457069397,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.36999988555908203,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "impact chain",
+            "first_tilt_frames": [
+              1,
+              2,
+              6,
+              10,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "status": "inconclusive",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2",
+              "Hero.Domino 3",
+              "Hero.Domino 4",
+              "Hero.Domino 5",
+              "Hero.Domino 6",
+              "Hero.Domino 7",
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ]
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "impact chain",
+            "first_tilt_frames": [
+              1,
+              2,
+              6,
+              10,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "status": "inconclusive",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2",
+              "Hero.Domino 3",
+              "Hero.Domino 4",
+              "Hero.Domino 5",
+              "Hero.Domino 6",
+              "Hero.Domino 7",
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ]
+          }
+        ],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "domino",
+        "model": "Forward tipping rounded tiles on a common inferred deck, allowing slow motion",
+        "status": "inconclusive"
+      },
+      "planning_s": 0.0055034589022397995,
+      "project": "89ff692d44181b1f185192e457fbfa0081d03ffa46b5f658961f72483d39feea",
+      "render_s": 7.2892946670763195,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 8.707901458954439
+    },
+    "k1-procedural": {
+      "attempts": 1,
+      "brief": "Show six plain wooden dominoes standing in a straight line on a charcoal tabletop, evenly spaced and close enough to knock each other down. The first five are ivory and the last one is red. Frame the whole row from a low angle, just high enough to see the tops, with the red piece on the far right. Use soft light from the upper left so each piece casts a short shadow to the right. Start as the leftmost domino begins to tip. I want to see each one hit the next in order, then hold on the fallen row for the last second. Keep the camera fixed for one realistic 4-second take at 24 fps that will render on a laptop.",
+      "checksums": "450036617e8c386685ab4d0b255a68bc552456b52ce3c5cb522e4256b280d4f3",
+      "cpu_s": 9.91000000000001,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "eye": "low",
+            "light_quality": "soft",
+            "surface": "charcoal"
+          },
+          "brief": "Show six plain wooden dominoes standing in a straight line on a charcoal tabletop, evenly spaced and close enough to knock each other down. The first five are ivory and the last one is red. Frame the whole row from a low angle, just high enough to see the tops, with the red piece on the far right. Use soft light from the upper left so each piece casts a short shadow to the right. Start as the leftmost domino begins to tip. I want to see each one hit the next in order, then hold on the fallen row for the last second. Keep the camera fixed for one realistic 4-second take at 24 fps that will render on a laptop.",
+          "camera": "locked",
+          "effects": {
+            "terminal": "red"
+          },
+          "family": "kinetic",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "domino"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.surface": "charcoal",
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "Show six plain wooden dominoes standing in a straight line on a charcoal tabletop"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "evenly spaced and close enough to knock each other down"
+          },
+          {
+            "controls": {
+              "effects.terminal": "red"
+            },
+            "status": "partial",
+            "text": "The first five are ivory and the last one is red"
+          },
+          {
+            "controls": {
+              "art.eye": "low"
+            },
+            "status": "partial",
+            "text": "Frame the whole row from a low angle"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "just high enough to see the tops"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "with the red piece on the far right"
+          },
+          {
+            "controls": {
+              "art.light_quality": "soft"
+            },
+            "status": "partial",
+            "text": "Use soft light from the upper left so each piece casts a short shadow to the right"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "Start as the leftmost domino begins to tip"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "I want to see each one hit the next in order"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "hold on the fallen row for the last second"
+          },
+          {
+            "controls": {
+              "camera": "locked"
+            },
+            "render_timing": [
+              "4 second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Keep the camera fixed for one realistic 4-second take at 24 fps that will render on a laptop"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 Show six plain wooden dominoes standing in a straight line on a charcoal tabletop",
+          "Review \u2014 evenly spaced and close enough to knock each other down",
+          "Review \u2014 The first five are ivory and the last one is red",
+          "Review \u2014 Frame the whole row from a low angle",
+          "Review \u2014 just high enough to see the tops",
+          "Review \u2014 with the red piece on the far right",
+          "Review \u2014 Use soft light from the upper left so each piece casts a short shadow to the right",
+          "Review \u2014 Start as the leftmost domino begins to tip",
+          "Review \u2014 I want to see each one hit the next in order",
+          "Review \u2014 hold on the fallen row for the last second",
+          "Check render settings and details \u2014 Keep the camera fixed for one realistic 4-second take at 24 fps that will render on a laptop"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "common support plane",
+            "error_m": 0.0003571808338165283,
+            "frame": 6,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.00035409629344940186,
+            "frame": 4,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0004216134548187256,
+            "frame": 8,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.00042828917503356934,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "common support plane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "aligned tiles",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rounded tile fit",
+            "estimated_bevel_m": 0.02435168585798787,
+            "height_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2",
+              "Hero.Domino 3",
+              "Hero.Domino 4",
+              "Hero.Domino 5",
+              "Hero.Domino 6",
+              "Hero.Domino 7",
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "thickness_m": 0.19000005722045898
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.000440718809041174,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0003296634311169555,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0005981642137318777,
+            "frame": 4,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00033220574401982006,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0007242895862843123,
+            "frame": 8,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.00021101444657034563,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 0.0007289767690650366,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 7.835582448034728e-05,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 5.960464491209202e-08,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 5.960464491209202e-08,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 5.960464491209202e-08,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 1.3670139509057967e-16,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rigid tilt",
+            "error_m": 1.3670139509057967e-16,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.005
+          },
+          {
+            "check": "fixed lower edge",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "forward tilt",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 2,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 8.921143086659811e-05,
+            "frame": 2,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 6,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 8.919177196325956e-05,
+            "frame": 6,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "ordered onset",
+            "frame": 10,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ]
+          },
+          {
+            "check": "leaning contact",
+            "error_m": 8.910306710230298e-05,
+            "frame": 10,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.12108042238016176,
+            "frame": 12,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.3699999749660492,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.3699999153614044,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.37000003457069397,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "leaning contact",
+            "error_m": -0.36999988555908203,
+            "frame": 1,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "tolerance_m": 0.008
+          },
+          {
+            "check": "impact chain",
+            "first_tilt_frames": [
+              1,
+              2,
+              6,
+              10,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "status": "inconclusive",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2",
+              "Hero.Domino 3",
+              "Hero.Domino 4",
+              "Hero.Domino 5",
+              "Hero.Domino 6",
+              "Hero.Domino 7",
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ]
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "impact chain",
+            "first_tilt_frames": [
+              1,
+              2,
+              6,
+              10,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "status": "inconclusive",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2",
+              "Hero.Domino 3",
+              "Hero.Domino 4",
+              "Hero.Domino 5",
+              "Hero.Domino 6",
+              "Hero.Domino 7",
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ]
+          }
+        ],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "domino",
+        "model": "Forward tipping rounded tiles on a common inferred deck, allowing slow motion",
+        "status": "inconclusive"
+      },
+      "planning_s": 0.006981499958783388,
+      "project": "1edf7c95801bcc5be2aadae23fe51f3f0f4a6137bc63621ec8251368600cc7f1",
+      "render_s": 7.10929458308965,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 8.38016016711481
+    },
+    "k2-hybrid": {
+      "attempts": 1,
+      "brief": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame. I want to see the cloth dip under the ball, spring back and toss it up, then give it a second, smaller bounce. By the end the ball should be sitting in a shallow hollow in the cloth. Shoot from just above the front edge of the frame so we can see the dip in profile and keep the ball in view from release. Light it from the right to bring out the folds against a plain light gray background. Make this a single locked-off, photorealistic shot, four seconds at 24 fps, for a laptop render.",
+      "checksums": "0b3a07d57288b16c603fddd45006023dfe877f676cfea8c3a72f73266fa9eb1a",
+      "cpu_s": 9.820000000000007,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "eye": "side",
+            "palette": {
+              "bounce": "yellow"
+            },
+            "sky": "gray",
+            "sun": "right"
+          },
+          "brief": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame. I want to see the cloth dip under the ball, spring back and toss it up, then give it a second, smaller bounce. By the end the ball should be sitting in a shallow hollow in the cloth. Shoot from just above the front edge of the frame so we can see the dip in profile and keep the ball in view from release. Light it from the right to bring out the folds against a plain light gray background. Make this a single locked-off, photorealistic shot, four seconds at 24 fps, for a laptop render.",
+          "camera": "locked",
+          "count": 1,
+          "family": "kinetic",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "bounce"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.palette.bounce": "yellow",
+              "count": 1,
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame"
+          },
+          {
+            "controls": {
+              "count": 1
+            },
+            "status": "partial",
+            "text": "I want to see the cloth dip under the ball"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "spring back and toss it up"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "give it a second"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "smaller bounce"
+          },
+          {
+            "controls": {
+              "count": 1
+            },
+            "status": "partial",
+            "text": "By the end the ball should be sitting in a shallow hollow in the cloth"
+          },
+          {
+            "controls": {
+              "art.eye": "side"
+            },
+            "status": "partial",
+            "text": "Shoot from just above the front edge of the frame so we can see the dip in profile"
+          },
+          {
+            "controls": {
+              "count": 1
+            },
+            "status": "partial",
+            "text": "keep the ball in view from release"
+          },
+          {
+            "controls": {
+              "art.sky": "gray",
+              "art.sun": "right"
+            },
+            "status": "partial",
+            "text": "Light it from the right to bring out the folds against a plain light gray background"
+          },
+          {
+            "controls": {
+              "camera": "locked"
+            },
+            "status": "partial",
+            "text": "Make this a single locked-off"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "photorealistic shot"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four seconds",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "four seconds at 24 fps"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "for a laptop render"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame",
+          "Review \u2014 I want to see the cloth dip under the ball",
+          "Review \u2014 spring back and toss it up",
+          "Review \u2014 give it a second",
+          "Review \u2014 smaller bounce",
+          "Review \u2014 By the end the ball should be sitting in a shallow hollow in the cloth",
+          "Review \u2014 Shoot from just above the front edge of the frame so we can see the dip in profile",
+          "Review \u2014 keep the ball in view from release",
+          "Review \u2014 Light it from the right to bring out the folds against a plain light gray background",
+          "Review \u2014 Make this a single locked-off",
+          "Review \u2014 photorealistic shot",
+          "Check render settings and details \u2014 four seconds at 24 fps",
+          "Review \u2014 for a laptop render"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "constant spherical extents",
+            "error_m": 0.0005613416433334351,
+            "frame": 11,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002579574286937714
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 1.043081283569336e-07,
+            "frame": 6,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "vertical path",
+            "error_m": 1.1920928955078125e-07,
+            "frame": 5,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.809986352920532,
+            "samples": 9,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 6,
+            "min_acceleration_m_s2": -9.810052871704102,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          }
+        ],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "bounce",
+        "model": "Vertical free fall and passive impacts on inferred horizontal pads",
+        "status": "inconclusive"
+      },
+      "planning_s": 0.0054877910297364,
+      "project": "99bd225c0906cc981d0cd76b62ac77aac0b883a2e347c1e07c25a32e5996e8ef",
+      "render_s": 7.238512667128816,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 8.804208333138376
+    },
+    "k2-procedural": {
+      "attempts": 1,
+      "brief": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame. I want to see the cloth dip under the ball, spring back and toss it up, then give it a second, smaller bounce. By the end the ball should be sitting in a shallow hollow in the cloth. Shoot from just above the front edge of the frame so we can see the dip in profile and keep the ball in view from release. Light it from the right to bring out the folds against a plain light gray background. Make this a single locked-off, photorealistic shot, four seconds at 24 fps, for a laptop render.",
+      "checksums": "21a4a6c4c9da9793b65b25f72640951e0ab4eae46a8a1a142b81cd636317534e",
+      "cpu_s": 9.859999999999985,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "eye": "side",
+            "palette": {
+              "bounce": "yellow"
+            },
+            "sky": "gray",
+            "sun": "right"
+          },
+          "brief": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame. I want to see the cloth dip under the ball, spring back and toss it up, then give it a second, smaller bounce. By the end the ball should be sitting in a shallow hollow in the cloth. Shoot from just above the front edge of the frame so we can see the dip in profile and keep the ball in view from release. Light it from the right to bring out the folds against a plain light gray background. Make this a single locked-off, photorealistic shot, four seconds at 24 fps, for a laptop render.",
+          "camera": "locked",
+          "count": 1,
+          "family": "kinetic",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "bounce"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.palette.bounce": "yellow",
+              "count": 1,
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame"
+          },
+          {
+            "controls": {
+              "count": 1
+            },
+            "status": "partial",
+            "text": "I want to see the cloth dip under the ball"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "spring back and toss it up"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "give it a second"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "smaller bounce"
+          },
+          {
+            "controls": {
+              "count": 1
+            },
+            "status": "partial",
+            "text": "By the end the ball should be sitting in a shallow hollow in the cloth"
+          },
+          {
+            "controls": {
+              "art.eye": "side"
+            },
+            "status": "partial",
+            "text": "Shoot from just above the front edge of the frame so we can see the dip in profile"
+          },
+          {
+            "controls": {
+              "count": 1
+            },
+            "status": "partial",
+            "text": "keep the ball in view from release"
+          },
+          {
+            "controls": {
+              "art.sky": "gray",
+              "art.sun": "right"
+            },
+            "status": "partial",
+            "text": "Light it from the right to bring out the folds against a plain light gray background"
+          },
+          {
+            "controls": {
+              "camera": "locked"
+            },
+            "status": "partial",
+            "text": "Make this a single locked-off"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "photorealistic shot"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four seconds",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "four seconds at 24 fps"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "for a laptop render"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 Drop a bright yellow rubber ball onto the middle of a square of blue fabric stretched across a low wooden frame",
+          "Review \u2014 I want to see the cloth dip under the ball",
+          "Review \u2014 spring back and toss it up",
+          "Review \u2014 give it a second",
+          "Review \u2014 smaller bounce",
+          "Review \u2014 By the end the ball should be sitting in a shallow hollow in the cloth",
+          "Review \u2014 Shoot from just above the front edge of the frame so we can see the dip in profile",
+          "Review \u2014 keep the ball in view from release",
+          "Review \u2014 Light it from the right to bring out the folds against a plain light gray background",
+          "Review \u2014 Make this a single locked-off",
+          "Review \u2014 photorealistic shot",
+          "Check render settings and details \u2014 four seconds at 24 fps",
+          "Review \u2014 for a laptop render"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "constant spherical extents",
+            "error_m": 0.0005613416433334351,
+            "frame": 11,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002579574286937714
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 1.043081283569336e-07,
+            "frame": 6,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "vertical path",
+            "error_m": 1.1920928955078125e-07,
+            "frame": 5,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.809986352920532,
+            "samples": 9,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 6,
+            "min_acceleration_m_s2": -9.810052871704102,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          }
+        ],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "bounce",
+        "model": "Vertical free fall and passive impacts on inferred horizontal pads",
+        "status": "inconclusive"
+      },
+      "planning_s": 0.00643945811316371,
+      "project": "8e66e4ba8a677f18e1f079668846609b1cb57eab125e8989bd8ea3bf6438dfb0",
+      "render_s": 7.197678792057559,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 8.734539750032127
+    },
+    "n1-hybrid": {
+      "attempts": 1,
+      "brief": "Take me right down to the water in a shady woodland brook. Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance. On the right, a narrow curtain of water spills over the ledge and sends ripples toward us. Let a shaft of morning sun pick out the falling water against the dark green woods. Glide slowly to the right so the near rock slips out of view and we see more of the pool. I\u2019d like one continuous, lifelike 4-second shot at 24 fps, small enough to render on a laptop.",
+      "checksums": "6e863ef567ef8ee4e60fe510b4c34b0ecc205b2ee7f7c6d261e4112e74c40230",
+      "cpu_s": 14.089999999999996,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "palette": {
+              "forest": "green"
+            }
+          },
+          "brief": "Take me right down to the water in a shady woodland brook. Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance. On the right, a narrow curtain of water spills over the ledge and sends ripples toward us. Let a shaft of morning sun pick out the falling water against the dark green woods. Glide slowly to the right so the near rock slips out of view and we see more of the pool. I\u2019d like one continuous, lifelike 4-second shot at 24 fps, small enough to render on a laptop.",
+          "camera": "pan",
+          "family": "landscape",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 0.6,
+          "subjects": [
+            "forest",
+            "river"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "subjects": [
+                "forest",
+                "river"
+              ]
+            },
+            "status": "partial",
+            "text": "Take me right down to the water in a shady woodland brook"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "On the right"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "a narrow curtain of water spills over the ledge and sends ripples toward us"
+          },
+          {
+            "controls": {
+              "art.palette.forest": "green",
+              "light": "daylight",
+              "subjects": [
+                "forest"
+              ]
+            },
+            "status": "partial",
+            "text": "Let a shaft of morning sun pick out the falling water against the dark green woods"
+          },
+          {
+            "controls": {
+              "camera": "pan",
+              "speed": 0.6
+            },
+            "status": "partial",
+            "text": "Glide slowly to the right so the near rock slips out of view and we see more of the pool"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "I\u2019d like one continuous"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "4 second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "lifelike 4-second shot at 24 fps"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "small enough to render on a laptop"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 Take me right down to the water in a shady woodland brook",
+          "Review \u2014 Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance",
+          "Review \u2014 On the right",
+          "Review \u2014 a narrow curtain of water spills over the ledge and sends ripples toward us",
+          "Review \u2014 Let a shaft of morning sun pick out the falling water against the dark green woods",
+          "Review \u2014 Glide slowly to the right so the near rock slips out of view and we see more of the pool",
+          "Review \u2014 I\u2019d like one continuous",
+          "Check render settings and details \u2014 lifelike 4-second shot at 24 fps",
+          "Review \u2014 small enough to render on a laptop"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.005714291939511895,
+      "project": "c99ac5914cf43ab88644519b3e0d8edc456be08ddb366f3f85f18bf1a0789654",
+      "render_s": 8.447977541945875,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 13.431708833901212
+    },
+    "n1-procedural": {
+      "attempts": 1,
+      "brief": "Take me right down to the water in a shady woodland brook. Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance. On the right, a narrow curtain of water spills over the ledge and sends ripples toward us. Let a shaft of morning sun pick out the falling water against the dark green woods. Glide slowly to the right so the near rock slips out of view and we see more of the pool. I\u2019d like one continuous, lifelike 4-second shot at 24 fps, small enough to render on a laptop.",
+      "checksums": "b3c2dd5099205292f0d129cb8d6da8143be8b6ca815d4dcacfb3eab56ee39f19",
+      "cpu_s": 14.510000000000005,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "palette": {
+              "forest": "green"
+            }
+          },
+          "brief": "Take me right down to the water in a shady woodland brook. Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance. On the right, a narrow curtain of water spills over the ledge and sends ripples toward us. Let a shaft of morning sun pick out the falling water against the dark green woods. Glide slowly to the right so the near rock slips out of view and we see more of the pool. I\u2019d like one continuous, lifelike 4-second shot at 24 fps, small enough to render on a laptop.",
+          "camera": "pan",
+          "family": "landscape",
+          "hue": "default",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 0.6,
+          "subjects": [
+            "forest",
+            "river"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "subjects": [
+                "forest",
+                "river"
+              ]
+            },
+            "status": "partial",
+            "text": "Take me right down to the water in a shady woodland brook"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "On the right"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "a narrow curtain of water spills over the ledge and sends ripples toward us"
+          },
+          {
+            "controls": {
+              "art.palette.forest": "green",
+              "light": "daylight",
+              "subjects": [
+                "forest"
+              ]
+            },
+            "status": "partial",
+            "text": "Let a shaft of morning sun pick out the falling water against the dark green woods"
+          },
+          {
+            "controls": {
+              "camera": "pan",
+              "speed": 0.6
+            },
+            "status": "partial",
+            "text": "Glide slowly to the right so the near rock slips out of view and we see more of the pool"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "I\u2019d like one continuous"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "4 second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "lifelike 4-second shot at 24 fps"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "small enough to render on a laptop"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 Take me right down to the water in a shady woodland brook",
+          "Review \u2014 Put a big mossy rock close to the lens on the left and a low ledge of wet gray stone across the middle distance",
+          "Review \u2014 On the right",
+          "Review \u2014 a narrow curtain of water spills over the ledge and sends ripples toward us",
+          "Review \u2014 Let a shaft of morning sun pick out the falling water against the dark green woods",
+          "Review \u2014 Glide slowly to the right so the near rock slips out of view and we see more of the pool",
+          "Review \u2014 I\u2019d like one continuous",
+          "Check render settings and details \u2014 lifelike 4-second shot at 24 fps",
+          "Review \u2014 small enough to render on a laptop"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.007707958109676838,
+      "project": "06b71dc4c4fcfc29524687bc2d63c148b73db159646281c30f78a0ec7c46eb96",
+      "render_s": 10.046066457871348,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 14.954207957955077
+    },
+    "n2-hybrid": {
+      "attempts": 1,
+      "brief": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune. Run the ridge from the lower left up to the upper right, with clear pale blue sky above it. Low evening light should bring out fine parallel ripples on the near slope, each with a little dark edge. Halfway through, a gust lifts a thin veil of sand off the crest and carries it right to left against the sky. Let it thin out again before the end. Keep it photorealistic and practical for a laptop render, all in one four-second shot at 24 fps.",
+      "checksums": "f601b4a43491799e47969ace9e81906c371b8d8b75985d2b227496127a1c00a1",
+      "cpu_s": 15.069999999999993,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "sky": "blue",
+            "sun": "low"
+          },
+          "brief": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune. Run the ridge from the lower left up to the upper right, with clear pale blue sky above it. Low evening light should bring out fine parallel ripples on the near slope, each with a little dark edge. Halfway through, a gust lifts a thin veil of sand off the crest and carries it right to left against the sky. Let it thin out again before the end. Keep it photorealistic and practical for a laptop render, all in one four-second shot at 24 fps.",
+          "camera": "locked",
+          "family": "landscape",
+          "hue": "default",
+          "light": "sunset",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "mountain"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "camera": "locked"
+            },
+            "status": "partial",
+            "text": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "mountain"
+              ]
+            },
+            "status": "partial",
+            "text": "Run the ridge from the lower left up to the upper right"
+          },
+          {
+            "controls": {
+              "art.sky": "blue"
+            },
+            "status": "partial",
+            "text": "with clear pale blue sky above it"
+          },
+          {
+            "controls": {
+              "art.sun": "low",
+              "light": "sunset"
+            },
+            "status": "partial",
+            "text": "Low evening light should bring out fine parallel ripples on the near slope"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "each with a little dark edge"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Halfway through"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "a gust lifts a thin veil of sand off the crest and carries it right to left against the sky"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Let it thin out again before the end"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Keep it photorealistic and practical for a laptop render"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "all in one four-second shot at 24 fps"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 I\u2019d love a still camera view looking along the sharp crest of a red sand dune",
+          "Review \u2014 Run the ridge from the lower left up to the upper right",
+          "Review \u2014 with clear pale blue sky above it",
+          "Review \u2014 Low evening light should bring out fine parallel ripples on the near slope",
+          "Review \u2014 each with a little dark edge",
+          "Review \u2014 Halfway through",
+          "Review \u2014 a gust lifts a thin veil of sand off the crest and carries it right to left against the sky",
+          "Review \u2014 Let it thin out again before the end",
+          "Review \u2014 Keep it photorealistic and practical for a laptop render",
+          "Check render settings and details \u2014 all in one four-second shot at 24 fps"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.005380250047892332,
+      "project": "cae54887934fc782370e7e7296de16883d03d44fb8faed57788b5eab7157c75c",
+      "render_s": 9.227496500127017,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 15.014307375065982
+    },
+    "n2-procedural": {
+      "attempts": 1,
+      "brief": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune. Run the ridge from the lower left up to the upper right, with clear pale blue sky above it. Low evening light should bring out fine parallel ripples on the near slope, each with a little dark edge. Halfway through, a gust lifts a thin veil of sand off the crest and carries it right to left against the sky. Let it thin out again before the end. Keep it photorealistic and practical for a laptop render, all in one four-second shot at 24 fps.",
+      "checksums": "d58e6f4d3e6e6555892c00e9ed3b55a2107d39e2cf5ec197f80b036953711529",
+      "cpu_s": 14.380000000000003,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "sky": "blue",
+            "sun": "low"
+          },
+          "brief": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune. Run the ridge from the lower left up to the upper right, with clear pale blue sky above it. Low evening light should bring out fine parallel ripples on the near slope, each with a little dark edge. Halfway through, a gust lifts a thin veil of sand off the crest and carries it right to left against the sky. Let it thin out again before the end. Keep it photorealistic and practical for a laptop render, all in one four-second shot at 24 fps.",
+          "camera": "locked",
+          "family": "landscape",
+          "hue": "default",
+          "light": "sunset",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "mountain"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "camera": "locked"
+            },
+            "status": "partial",
+            "text": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "mountain"
+              ]
+            },
+            "status": "partial",
+            "text": "Run the ridge from the lower left up to the upper right"
+          },
+          {
+            "controls": {
+              "art.sky": "blue"
+            },
+            "status": "partial",
+            "text": "with clear pale blue sky above it"
+          },
+          {
+            "controls": {
+              "art.sun": "low",
+              "light": "sunset"
+            },
+            "status": "partial",
+            "text": "Low evening light should bring out fine parallel ripples on the near slope"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "each with a little dark edge"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Halfway through"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "a gust lifts a thin veil of sand off the crest and carries it right to left against the sky"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Let it thin out again before the end"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Keep it photorealistic and practical for a laptop render"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "all in one four-second shot at 24 fps"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 I\u2019d love a still camera view looking along the sharp crest of a red sand dune",
+          "Review \u2014 Run the ridge from the lower left up to the upper right",
+          "Review \u2014 with clear pale blue sky above it",
+          "Review \u2014 Low evening light should bring out fine parallel ripples on the near slope",
+          "Review \u2014 each with a little dark edge",
+          "Review \u2014 Halfway through",
+          "Review \u2014 a gust lifts a thin veil of sand off the crest and carries it right to left against the sky",
+          "Review \u2014 Let it thin out again before the end",
+          "Review \u2014 Keep it photorealistic and practical for a laptop render",
+          "Check render settings and details \u2014 all in one four-second shot at 24 fps"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.005334750050678849,
+      "project": "1c871bae758889f3cf71bf16dcd03374e7143015f2da0d6682c0c9a43b059ca0",
+      "render_s": 7.969813416013494,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 13.465769541915506
+    },
+    "p1-hybrid": {
+      "attempts": 1,
+      "brief": "I want a warm tabletop product shot of a single unlabeled amber glass bottle. Give it a squat oval body, a thick glass base and a ribbed brass cap. Stand it a little right of center on cream limestone against a plain peach wall. Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left. Keep the bottle still and ease the camera straight in at shoulder height on the bottle, ending with just a little room above the cap and below the base. Make it one photorealistic four-second shot at 24 fps that I can render on a laptop.",
+      "checksums": "d76aa757ab59b486a6409456fc03f87a468c82e62c446e7d1561f405a88e0c58",
+      "cpu_s": 10.78,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "palette": {
+              "bottle": "amber"
+            },
+            "sun": "low"
+          },
+          "brief": "I want a warm tabletop product shot of a single unlabeled amber glass bottle. Give it a squat oval body, a thick glass base and a ribbed brass cap. Stand it a little right of center on cream limestone against a plain peach wall. Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left. Keep the bottle still and ease the camera straight in at shoulder height on the bottle, ending with just a little room above the cap and below the base. Make it one photorealistic four-second shot at 24 fps that I can render on a laptop.",
+          "camera": "push",
+          "family": "tabletop",
+          "hue": "amber",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "bottle"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.palette.bottle": "amber",
+              "subjects": [
+                "bottle"
+              ]
+            },
+            "status": "partial",
+            "text": "I want a warm tabletop product shot of a single unlabeled amber glass bottle"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Give it a squat oval body"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "a thick glass base and a ribbed brass cap"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Stand it a little right of center on cream limestone against a plain peach wall"
+          },
+          {
+            "controls": {
+              "art.sun": "low",
+              "light": "daylight",
+              "subjects": [
+                "bottle"
+              ]
+            },
+            "status": "partial",
+            "text": "Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "bottle"
+              ]
+            },
+            "status": "partial",
+            "text": "Keep the bottle still and ease the camera straight in at shoulder height on the bottle"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "ending with just a little room above the cap and below the base"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Make it one photorealistic four-second shot at 24 fps that I can render on a laptop"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 I want a warm tabletop product shot of a single unlabeled amber glass bottle",
+          "Review \u2014 Give it a squat oval body",
+          "Review \u2014 a thick glass base and a ribbed brass cap",
+          "Review \u2014 Stand it a little right of center on cream limestone against a plain peach wall",
+          "Review \u2014 Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left",
+          "Review \u2014 Keep the bottle still and ease the camera straight in at shoulder height on the bottle",
+          "Review \u2014 ending with just a little room above the cap and below the base",
+          "Check render settings and details \u2014 Make it one photorealistic four-second shot at 24 fps that I can render on a laptop"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.005284207873046398,
+      "project": "4d8377f57a196cc0f414b73aad1e8851f72e9ce15d64d5dc6acebbed85300948",
+      "render_s": 8.961137708975002,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 10.541287458036095
+    },
+    "p1-procedural": {
+      "attempts": 1,
+      "brief": "I want a warm tabletop product shot of a single unlabeled amber glass bottle. Give it a squat oval body, a thick glass base and a ribbed brass cap. Stand it a little right of center on cream limestone against a plain peach wall. Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left. Keep the bottle still and ease the camera straight in at shoulder height on the bottle, ending with just a little room above the cap and below the base. Make it one photorealistic four-second shot at 24 fps that I can render on a laptop.",
+      "checksums": "7c984c93b52e6cb0f960e4d99361f27e75170c888f2e6885c1e27d9f775bdb7f",
+      "cpu_s": 9.889999999999999,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "palette": {
+              "bottle": "amber"
+            },
+            "sun": "low"
+          },
+          "brief": "I want a warm tabletop product shot of a single unlabeled amber glass bottle. Give it a squat oval body, a thick glass base and a ribbed brass cap. Stand it a little right of center on cream limestone against a plain peach wall. Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left. Keep the bottle still and ease the camera straight in at shoulder height on the bottle, ending with just a little room above the cap and below the base. Make it one photorealistic four-second shot at 24 fps that I can render on a laptop.",
+          "camera": "push",
+          "family": "tabletop",
+          "hue": "amber",
+          "light": "daylight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "bottle"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.palette.bottle": "amber",
+              "subjects": [
+                "bottle"
+              ]
+            },
+            "status": "partial",
+            "text": "I want a warm tabletop product shot of a single unlabeled amber glass bottle"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Give it a squat oval body"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "a thick glass base and a ribbed brass cap"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "Stand it a little right of center on cream limestone against a plain peach wall"
+          },
+          {
+            "controls": {
+              "art.sun": "low",
+              "light": "daylight",
+              "subjects": [
+                "bottle"
+              ]
+            },
+            "status": "partial",
+            "text": "Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "bottle"
+              ]
+            },
+            "status": "partial",
+            "text": "Keep the bottle still and ease the camera straight in at shoulder height on the bottle"
+          },
+          {
+            "controls": {},
+            "status": "partial",
+            "text": "ending with just a little room above the cap and below the base"
+          },
+          {
+            "controls": {},
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Make it one photorealistic four-second shot at 24 fps that I can render on a laptop"
+          }
+        ],
+        "unresolved": [
+          "Review \u2014 I want a warm tabletop product shot of a single unlabeled amber glass bottle",
+          "Review \u2014 Give it a squat oval body",
+          "Review \u2014 a thick glass base and a ribbed brass cap",
+          "Review \u2014 Stand it a little right of center on cream limestone against a plain peach wall",
+          "Review \u2014 Low sunlight coming from behind the bottle on the right should leave a patch of honey-colored light on the stone to the left",
+          "Review \u2014 Keep the bottle still and ease the camera straight in at shoulder height on the bottle",
+          "Review \u2014 ending with just a little room above the cap and below the base",
+          "Check render settings and details \u2014 Make it one photorealistic four-second shot at 24 fps that I can render on a laptop"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": null,
+      "planning_s": 0.009643999859690666,
+      "project": "6ef066c4c7db4aad40736b9a5e26a57e0d9665cb01b3956fceb1babf1a1f2b33",
+      "render_s": 7.769074333133176,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 9.15473929187283
+    },
+    "p2-hybrid": {
+      "brief": "Could you do a crisp overhead product shot of an open round tin of mint-green shaving soap on a dark walnut table? I\u2019d like a raised spiral in the soap and a matching brushed aluminum lid lying face up to the right. Center the pair with a narrow strip of wood showing between them. Keep the camera locked straight down and both pieces still. Under cool, soft light, have a broad white reflection sweep slowly across the lid from left to right so the circular brushing catches the light. I\u2019m rendering on a laptop and need a single realistic take lasting 4 seconds at 24 fps.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported subject. Specify a vessel, landscape or kinetic action.",
+      "status": "unsupported",
+      "wall_s": 0.0016169168520718813
+    },
+    "p2-procedural": {
+      "brief": "Could you do a crisp overhead product shot of an open round tin of mint-green shaving soap on a dark walnut table? I\u2019d like a raised spiral in the soap and a matching brushed aluminum lid lying face up to the right. Center the pair with a narrow strip of wood showing between them. Keep the camera locked straight down and both pieces still. Under cool, soft light, have a broad white reflection sweep slowly across the lid from left to right so the circular brushing catches the light. I\u2019m rendering on a laptop and need a single realistic take lasting 4 seconds at 24 fps.",
+      "cpu_s": 0.0,
+      "creative_acceptance": "incomplete",
+      "human_edits_inside_loop": 0,
+      "reason": "Unsupported subject. Specify a vessel, landscape or kinetic action.",
+      "status": "unsupported",
+      "wall_s": 0.0030186250805854797
+    }
+  },
+  "repairs": 0,
+  "samples": 8,
+  "total_s": 111.20018487493508,
+  "width": 640
+}

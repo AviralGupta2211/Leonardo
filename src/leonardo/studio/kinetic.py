@@ -20,6 +20,37 @@ _VIEWS = {
     "domino": ((-0.21, 0.0, 0.59), (-6.52, -8.27, 4.66), 58.0),
 }
 
+
+def _view(mode, eye, *, hook=False, overhead=False):
+    if overhead:
+        # A millimetre towards -Y keeps track-to's up vector defined and +X
+        # screen right. Allow for perspective at the tops of standing tiles.
+        x = 0.18 if mode == "domino" and not hook else 0.0
+        z = _VIEWS[mode][0][2]
+        distance = {"bounce": 9.0, "pendulum": 10.0, "roll": 10.0, "domino": 12.0}[mode]
+        return (x, 0.0, z), (x, -0.001, z + distance), _VIEWS[mode][2]
+    if eye is None and not hook:
+        return _VIEWS[mode]
+
+    # Allow for both dolly travel and the full projected width when broadside.
+    # The tile row extends further right as the last tile falls. From above
+    # and below, look along it a little to show the faces carrying the pips.
+    _, _, lens = _VIEWS[mode]
+    x, z, distance = {
+        "bounce": (0.0, 1.11, 7.7),
+        "pendulum": (0.0, 0.91, 9.5),
+        "roll": (0.0, 0.99, 7.6),
+        "domino": (0.18 if eye == "side" else -0.10, 0.70, 13.0),
+    }[mode]
+    yaw = -0.44 if mode == "domino" and eye != "side" else 0.0
+    if hook:
+        eye = eye or "high"
+        x = yaw = 0.0
+    dz = {"low": 0.32 - z, "side": 0.0, "high": 0.63 * distance}[eye]
+    run = sqrt(distance**2 - dz**2)
+    return (x, 0.0, z), (x + run * sin(yaw), -run * cos(yaw), z + dz), lens
+
+
 # Positions, pad height, ball radius, drop height, seconds past the initial apex.
 _DROPS = (
     (-1.60, 0.18, 0.44, 0.30, 0.91, 0.25),
@@ -147,32 +178,109 @@ _STEP = _TIMES[_ANGLES.index(_HIT)]
 _FINISH = (_COUNT - 1) * _STEP + _TIMES[-1]
 
 
-def _lean(next_angle):
-    """Keep successive rectangular tiles touching as the front advances."""
+def _lean(next_angle, pitch=_PITCH, projection=1.0):
+    """Tilt of a touching predecessor in the follower's vertical section.
+
+    On a bend, project the inner leading edge onto that section. Its forward
+    travel scales by the cosine of the yaw change, its height is unchanged.
+    This assumes the contact stays within the follower's width.
+    """
     # First, the top leading edge rests against the next tile's back. Once
     # the faces are parallel, its lower trailing edge takes over the contact.
     # At either contact the two inner rectangles are two fillet radii apart.
-    gap = _PITCH * cos(next_angle) - _THICKNESS
+    gap = pitch * cos(next_angle) - _THICKNESS
     if gap >= 0:
-        return next_angle + asin(gap / _ARM)
-    x = _PITCH - _BASE * cos(next_angle)
+        if projection == 1.0:
+            return next_angle + asin(gap / _ARM)
+        x, z = projection * cos(next_angle), sin(next_angle)
+        return atan2(z, x) + asin(gap / (_ARM * hypot(x, z)))
+    x = pitch - _BASE * cos(next_angle)
     z = _BASE * sin(next_angle)
-    return atan2(x, z) - asin(2 * _FILLET / hypot(x, z))
+    angle = atan2(x, z) - asin(2 * _FILLET / hypot(x, z))
+    if projection == 1.0:
+        return angle
+    return atan2(sin(angle), projection * cos(angle))
+
+
+def _interpolate(x, xs, ys):
+    i = bisect_right(xs, x)
+    if i == len(xs):
+        return ys[-1]
+    u = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
+    return ys[i - 1] * (1 - u) + ys[i] * u
 
 
 def _dominoes(t):
     front = min(int(t / _STEP), _COUNT - 1)
     local = t - front * _STEP
-    i = bisect_right(_TIMES, local)
-    angle = pi / 2
-    if i < len(_TIMES):
-        u = (local - _TIMES[i - 1]) / (_TIMES[i] - _TIMES[i - 1])
-        angle = _ANGLES[i - 1] * (1 - u) + _ANGLES[i] * u
     angles = [0.0] * _COUNT
-    angles[front] = angle
+    angles[front] = _interpolate(local, _TIMES, _ANGLES)
     for j in reversed(range(front)):
         angles[j] = _lean(angles[j + 1])
     return angles
+
+
+# Four straight steps from screen right, then a tangent semicircle back
+# towards the open part of the frame.
+_BEND = 4
+_STEM = _COUNT - 1 - _BEND
+_RADIUS = 1.08
+_STRIDE = 0.94
+_TURN = pi / _BEND
+
+
+def _hook_lane():
+    # Bias the upright row slightly down and right to leave room for the
+    # falling corners, which swing out beyond the bend to the left and top.
+    cx = (_RADIUS + _WIDTH / 2 - _STEM * _STRIDE - (_THICKNESS - _FILLET)) / 2 + 0.15
+    cy = -0.15
+    for i in range(_STEM):
+        yield cx + (_STEM - i) * _STRIDE, cy - _RADIUS, pi
+    for i in range(_BEND + 1):
+        yaw = pi - i * _TURN
+        yield cx - _RADIUS * sin(yaw), cy + _RADIUS * cos(yaw), yaw
+
+
+def _hook_cascade(duration):
+    # Pivots lie on the circle. The inside edge of the rounded core traces
+    # a smaller radius, so it reaches the next tile before the centre does.
+    pitch = (_RADIUS - (_WIDTH / 2 - _FILLET)) * sin(_TURN)
+    links = [(_STRIDE, 1.0)] * _STEM + [(pitch, cos(_TURN))] * _BEND
+    starts = [0.0]
+    for link in links:
+        hit = _lean(0.0, *link)
+        starts.append(starts[-1] + _interpolate(hit, _ANGLES, _TIMES))
+    finish = starts[-1] + _TIMES[-1]
+    rate = min(1.0, finish / duration)
+
+    def pose(time):
+        front = bisect_right(starts, time) - 1
+        angles = [0.0] * _COUNT
+        angles[front] = _interpolate(time - starts[front], _TIMES, _ANGLES)
+        for j in reversed(range(front)):
+            angles[j] = _lean(angles[j + 1], *links[j])
+        return angles
+
+    # Each link can switch from tip-to-face to edge-to-edge contact, even
+    # behind the wave front. Key these kinks in the monotone tilt curves.
+    events = [t / rate for t in starts]
+    # Limit the gap introduced by linear interpolation between curved poses.
+    events.extend((f + 0.5) / _FPS for f in range(round(duration * _FPS)))
+    final = pose(finish)
+    for i, (pitch, _) in enumerate(links, 1):
+        switch = acos(_THICKNESS / pitch)
+        if final[i] < switch:
+            continue
+        lo, hi = starts[i], finish
+        for _ in range(28):
+            mid = (lo + hi) / 2
+            if pose(mid)[i] < switch:
+                lo = mid
+            else:
+                hi = mid
+        events.append(hi / rate)
+    for frame, t in _samples(duration, events):
+        yield frame, pose(rate * t)
 
 
 def _samples(duration, events=()):
@@ -193,7 +301,7 @@ def _animate(obj, channel, axis, keys):
             key.interpolation = "LINEAR"
 
 
-def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0):
+def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0, *, stretch=None, sheen=0):
     import bpy
 
     mat = bpy.data.materials.new(name)
@@ -207,6 +315,8 @@ def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0):
     inputs["Metallic"].default_value = metal
     inputs["Coat Weight"].default_value = coat
     inputs["Coat Roughness"].default_value = 0.16
+    if sheen:
+        inputs["Sheen Weight"].default_value = sheen
     if grain:
         # Object coordinates keep the finish attached to the moving parts.
         coord = nodes.new("ShaderNodeTexCoord")
@@ -215,7 +325,16 @@ def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0):
         noise.location = (-840, 0)
         noise.inputs["Scale"].default_value = grain
         noise.inputs["Detail"].default_value = 2.0
-        link(coord.outputs["Object"], noise.inputs["Vector"])
+        vector = coord.outputs["Object"]
+        if stretch:
+            coord.location = (-1250, 0)
+            scale = nodes.new("ShaderNodeVectorMath")
+            scale.location = (-1050, 0)
+            scale.operation = "MULTIPLY"
+            scale.inputs[1].default_value = stretch
+            link(vector, scale.inputs[0])
+            vector = scale.outputs[0]
+        link(vector, noise.inputs["Vector"])
         ramp = nodes.new("ShaderNodeValToRGB")
         ramp.location = (-535, 130)
         for stop, factor in zip(ramp.color_ramp.elements, (0.68, 1.26)):
@@ -231,8 +350,35 @@ def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0):
     return mat
 
 
+def _surface(name):
+    if name == "green_felt":
+        return _material("Green felt", (0.009, 0.093, 0.038), 0.94, grain=156, sheen=0.25)
+    if name in ("pale_wood", "dark_wood"):
+        color = (0.61, 0.45, 0.27) if name == "pale_wood" else (0.14, 0.052, 0.02)
+        return _material(name.replace("_", " ").title(), color, 0.45, grain=5, stretch=(1, 16, 6))
+    color, roughness, grain = {
+        "charcoal": ((0.036, 0.039, 0.044), 0.72, 26),
+        "pale": ((0.71, 0.69, 0.62), 0.68, 32),
+        "dark": ((0.015, 0.019, 0.025), 0.64, 32),
+        "stone": ((0.28, 0.26, 0.24), 0.76, 8),
+    }[name]
+    return _material(name.title(), color, roughness, grain=grain)
+
+
+def _pigment(name):
+    if __package__:
+        from .pigment import rgb
+    else:
+        from pigment import rgb
+    return rgb(name)
+
+
+def _enamel(color):
+    return _material("Kiln enamel", color, 0.245, 0.14, 0.42, 84)
+
+
 class _Finishes:
-    def __init__(self, hue):
+    def __init__(self, hue, name=None, surface=None, bare_ground=False):
         pigments = {
             "default": (0.67, 0.058, 0.016),
             "amber": (0.80, 0.30, 0.024),
@@ -242,13 +388,25 @@ class _Finishes:
             "white": (0.86, 0.85, 0.78),
             "black": (0.009, 0.012, 0.018),
         }
-        self.paint = _material("Kiln enamel", pigments[hue], 0.245, 0.14, 0.42, 84)
+        color = _pigment(name) if name else pigments[hue]
+        self.surface = surface
+        self.bare_ground = bare_ground
+        if bare_ground:
+            self.paint = _material("Rubber", color, 0.58, grain=112)
+            return
+        self.paint = _enamel(color)
         self.brass = _material("Spun brass", (0.84, 0.48, 0.15), 0.235, 0.90, 0.12, 155)
         self.cream = _material("Warm porcelain", (0.76, 0.65, 0.48), 0.26, 0.02, 0.24)
         self.ink = _material("Midnight lacquer", (0.011, 0.029, 0.046), 0.28, 0.21, 0.32)
         self.teal = _material("Peacock lacquer", (0.014, 0.16, 0.17), 0.29, 0.30, 0.25, 62)
         self.trim = self.ink if hue in ("white", "amber") else self.cream
-        self.alternate = self.teal if hue == "default" else self.paint
+        if name:
+            self.trim = self.contrast(color)
+        self.alternate = self.teal if hue == "default" and not name else self.paint
+
+    def contrast(self, color):
+        r, g, b = color
+        return self.ink if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.30 else self.cream
 
 
 def _object(name, data, position, parent=None):
@@ -325,7 +483,7 @@ def _tube(name, points, radius, mat, parent=None):
     return _object(name, path, (0, 0, 0), parent)
 
 
-def _ball(name, center, radius, body, stripe, brass, parent=None):
+def _ball(name, center, radius, body, stripe=None, brass=None, parent=None):
     import bpy
 
     bpy.ops.mesh.primitive_uv_sphere_add(segments=80, ring_count=64, radius=radius)
@@ -334,12 +492,16 @@ def _ball(name, center, radius, body, stripe, brass, parent=None):
     obj.parent = parent
     obj.location = center
     mesh = obj.data
-    for mat in (body, stripe, brass):
-        mesh.materials.append(mat)
+    mesh.materials.append(body)
+    if stripe is not None:
+        mesh.materials.append(stripe)
+        mesh.materials.append(brass)
     # Flush racing stripes and pole medallions. No raised geometry to skate
     # over the track or change the radius at contact.
     for poly in mesh.polygons:
         poly.use_smooth = True
+        if stripe is None:
+            continue
         z = abs(poly.center.z) / radius
         if z < 0.10 or z > 0.985:
             poly.material_index = 1
@@ -348,13 +510,14 @@ def _ball(name, center, radius, body, stripe, brass, parent=None):
     return obj
 
 
-def _ground():
+def _ground(surface=None):
     # A flat floor rolling into a wide, shallow cove behind the set.
     profile = [(-30, 0)] + [(5 + i / 2, 0.004 * i**2) for i in range(51)]
     vertices = [(x, y, z) for y, z in profile for x in (-60, 60)]
     faces = [(i, i + 1, i + 3, i + 2) for i in range(0, len(vertices) - 2, 2)]
-    stone = _material("Petrol blue plaster", (0.082, 0.144, 0.175), 0.54, grain=9)
-    obj = _mesh("Ground", vertices, faces, stone)
+    if surface is None:
+        surface = _material("Petrol blue plaster", (0.082, 0.144, 0.175), 0.54, grain=9)
+    obj = _mesh("Ground", vertices, faces, surface)
     for face in obj.data.polygons:
         face.use_smooth = True
 
@@ -362,7 +525,8 @@ def _ground():
 def _plinth(m, x, length, depth, top):
     _block("Recessed foot", (x, 0, 0.022), (length - 0.12, depth - 0.12, 0.044), m.ink, 0.014)
     _block("Gilt reveal", (x, 0, 0.054), (length - 0.04, depth - 0.04, 0.02), m.brass, 0.006)
-    _block("Lacquer deck", (x, 0, top / 2 + 0.032), (length, depth, top - 0.064), m.ink, 0.02)
+    name = "Deck" if m.surface else "Lacquer deck"
+    _block(name, (x, 0, top / 2 + 0.032), (length, depth, top - 0.064), m.surface or m.ink, 0.02)
 
 
 def ball_count(brief, mode):
@@ -374,29 +538,46 @@ def ball_count(brief, mode):
     return ball_count(brief, mode)
 
 
-def _bounce(m, rng, duration, count):
+def _strike_pad(m, x, y, pad, outer):
+    _disc("Shadow foot", (x, y, 0.023), outer - 0.035, 0.046, m.ink, 0.012)
+    _disc("Drum", (x, y, pad / 2 - 0.01), outer, pad - 0.10, m.teal, 0.024)
+    _disc("Bezel", (x, y, pad - 0.049), outer - 0.012, 0.022, m.brass, 0.007)
+    _disc("Strike pad", (x, y, pad - 0.019), outer - 0.035, 0.038, m.surface or m.ink, 0.012)
+    for radius in (outer - 0.09, outer - 0.12):
+        ring = [
+            (x + radius * cos(j * tau / 96), y + radius * sin(j * tau / 96), pad) for j in range(97)
+        ]
+        _tube("Concentric inlay", ring, 0.005, m.brass)
+
+
+def _bounce(m, rng, duration, count, *, settle=False):
     for i, (x, y, pad, r, height, lead) in enumerate(_DROPS):
         if count == 1 and i != 1 or count == 2 and i == 1:
             continue
-        outer = r + 0.19
-        _disc("Shadow foot", (x, y, 0.023), outer - 0.035, 0.046, m.ink, 0.012)
-        _disc("Drum", (x, y, pad / 2 - 0.01), outer, pad - 0.10, m.teal, 0.024)
-        _disc("Bezel", (x, y, pad - 0.049), outer - 0.012, 0.022, m.brass, 0.007)
-        _disc("Strike pad", (x, y, pad - 0.019), outer - 0.035, 0.038, m.ink, 0.012)
-        for radius in (outer - 0.09, outer - 0.12):
-            ring = [
-                (x + radius * cos(j * tau / 96), y + radius * sin(j * tau / 96), pad)
-                for j in range(97)
-            ]
-            _tube("Concentric inlay", ring, 0.005, m.brass)
-
-        body = m.paint if i == 1 else m.alternate
-        ball = _ball(f"Rebound {i + 1}", (x, y, 0), r, body, m.trim, m.brass)
-        flights = list(_flights(height, lead))
-        samples = _samples(duration, (end for _, end in flights))
+        name = f"Rebound {i + 1}"
+        if m.bare_ground:
+            pad = 0.0
+            ball = _ball(name, (x, y, 0), r, m.paint)
+        else:
+            _strike_pad(m, x, y, pad, r + 0.19)
+            body = m.paint if i == 1 else m.alternate
+            ball = _ball(name, (x, y, 0), r, body, m.trim, m.brass)
+        if settle:
+            # Release without spin from the apex. Constant restitution until
+            # the next rise would be under 1 mm, then sustained support.
+            flights = list(_flights(height, 0.0, restitution=0.76))
+            events = [t for a, b in flights for t in ((a + b) / 2, b)]
+        else:
+            flights = list(_flights(height, lead))
+            events = [end for _, end in flights]
+        samples = _samples(duration, events)
         _animate(ball, "location", 2, ((f, pad + r + _clearance(flights, t)) for f, t in samples))
-        # Spin about the contact normal, so the pad supplies no lateral impulse.
-        ball.rotation_euler.x = (0.86, -0.62, 1.12)[i]
+        if settle:
+            continue
+        # Spin about the contact normal, so the support supplies no lateral impulse.
+        # Keep the unstriped sphere's pole on the vertical axis so a vertex
+        # reaches the floor even on the discretized mesh.
+        ball.rotation_euler.x = 0.0 if m.bare_ground else (0.86, -0.62, 1.12)[i]
         phase = rng.uniform(-pi, pi)
         spin = (2.5, -1.85, 2.2)[i]
         _animate(
@@ -472,7 +653,7 @@ def _track(m, lane):
     faces.extend([tuple(reversed(range(8))), tuple(range(len(verts) - 8, len(verts)))])
     race = _mesh("Circular race", verts, faces, m.teal, bevel=0.009)
     race.data.materials.append(m.brass)
-    race.data.materials.append(m.cream)
+    race.data.materials.append(m.surface or m.cream)
     for i, poly in enumerate(race.data.polygons[:-2]):
         if i % 8 in (2, 6):
             poly.material_index = 1
@@ -555,25 +736,39 @@ def _cascade(duration):
         yield frame, _dominoes(start + rate * t)
 
 
-def _domino(m, rng, duration):
-    _plinth(m, 0.14, 6.22, 1.25, _DECK)
-    for y in (-0.51, 0.51):
-        _block("Lane inlay", (0.14, y, _DECK), (6.00, 0.014, 0.003), m.brass, 0.001)
+def _domino(m, rng, duration, *, hook=False, terminal=None):
+    if m.surface or hook:
+        # A broad playing surface catches the moving shadows. Replace the
+        # entire stand so the top stays at the analytic contact plane.
+        _block("Deck", (0.14, 0, _DECK / 2), (14.0, 9.0, _DECK), m.surface or m.ink, 0.02)
+    else:
+        _plinth(m, 0.14, 6.22, 1.25, _DECK)
+        for y in (-0.51, 0.51):
+            _block("Lane inlay", (0.14, y, _DECK), (6.00, 0.014, 0.003), m.brass, 0.001)
     pairs = [(a, b) for a in range(1, 7) for b in range(a, 7)]
-    poses = list(_cascade(duration))
+    lane = list(_hook_lane()) if hook else [(_domino_x(i), 0, 0) for i in range(_COUNT)]
+    poses = list(_hook_cascade(duration) if hook else _cascade(duration))
     for i, numbers in enumerate(rng.sample(pairs, _COUNT)):
-        x = _domino_x(i)
-        _block("Index mark", (x, -0.46, _DECK), (0.018, 0.08, 0.003), m.brass, 0.001)
+        x, y, yaw = lane[i]
+        if not (m.surface or hook):
+            _block("Index mark", (x, -0.46, _DECK), (0.018, 0.08, 0.003), m.brass, 0.001)
         body = m.paint if i % 3 == 0 else m.alternate
+        trim = m.trim
+        if terminal and i == _COUNT - 1:
+            color = _pigment(terminal)
+            body, trim = _enamel(color), m.contrast(color)
         tile = _block(
             f"Hero.Domino {i + 1}",
-            (x, 0, _DECK + _FILLET),
+            (x, y, _DECK + _FILLET),
             (_THICKNESS, _WIDTH, _HEIGHT),
             body,
             _FILLET,
             offset=(-_BASE / 2, 0, _ARM / 2),
         )
-        _inlay(tile, numbers, m.trim, m.brass)
+        if hook:
+            # XYZ Euler applies the local Y tilt before the fixed world yaw.
+            tile.rotation_euler.z = yaw
+        _inlay(tile, numbers, trim, m.brass)
         _animate(tile, "rotation_euler", 1, ((f, angles[i]) for f, angles in poses))
 
 
@@ -581,9 +776,24 @@ def build(scene, plan):
     """Build the validated kinetic subject in the active scene and return its view."""
     mode = plan["subjects"][0]
     builders = {"bounce": _bounce, "pendulum": _pendulum, "roll": _rolling, "domino": _domino}
-    _ground()
-    args = [_Finishes(plan["hue"]), Random(plan["seed"]), (scene.frame_end - 1) / _FPS]
+    art = plan.get("art", {})
+    effects = plan.get("effects", {})
+    surface = _surface(art["surface"]) if "surface" in art else None
+    _ground(surface)
+    finishes = _Finishes(
+        plan["hue"],
+        art.get("palette", {}).get(mode),
+        surface,
+        bare_ground=mode == "bounce" and art.get("bare_ground", False),
+    )
+    args = [finishes, Random(plan["seed"]), (scene.frame_end - 1) / _FPS]
     if mode in {"bounce", "roll"}:
         args.append(plan["count"])
-    builders[mode](*args)
-    return _VIEWS[mode]
+    hook = mode == "domino" and effects.get("hook", False)
+    options = {}
+    if mode == "domino":
+        options = {"hook": hook, "terminal": effects.get("terminal")}
+    elif mode == "bounce":
+        options = {"settle": effects.get("settle", False)}
+    builders[mode](*args, **options)
+    return _view(mode, art.get("eye"), hook=hook, overhead=effects.get("overhead", False))

@@ -1,6 +1,7 @@
 """Measure a new static-scene optical scan against the same Cycles animation."""
 
 import argparse
+import subprocess
 import time
 from pathlib import Path
 
@@ -48,7 +49,15 @@ def pair(
                 record["sensor"] = detail.get("sensor")
                 record["hashes"] = read(take / "checksums.json")
                 record["expansion_s"] = read(folder / "report.json")["takes"][0]["expansion_s"]
-            except (OSError, RuntimeError, ValueError, KeyError, TypeError, IndexError) as err:
+            except (
+                OSError,
+                RuntimeError,
+                ValueError,
+                KeyError,
+                TypeError,
+                IndexError,
+                subprocess.SubprocessError,
+            ) as err:
                 record.update(status="error", evidence_error=type(err).__name__)
         rows[method] = record
         write(out / f"{method}.json", record)

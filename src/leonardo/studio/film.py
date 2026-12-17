@@ -25,6 +25,14 @@ SKIES = {
 
 def world(scene, plan, sky):
     color, tint, energy, ambient = SKIES[plan["light"]]
+    art = plan.get("art", {})
+    if "sky" in art:
+        from pigment import rgb
+
+        color = rgb(art["sky"])
+        # Retain horizon luminance in the lake mirror. This is an emissive
+        # environment, so it can exceed a diffuse surface's radiance.
+        ambient = 0.88 if not sky else 0.52
     scene.world.use_nodes = True
     nt = scene.world.node_tree
     background = nt.nodes["Background"]
@@ -36,7 +44,7 @@ def world(scene, plan, sky):
         mix = nt.nodes.new("ShaderNodeMixRGB")
         mix.location = (-420, 0)
         mix.blend_type = "MULTIPLY"
-        mix.inputs[0].default_value = 0.68 if plan["light"] != "moonlight" else 1
+        mix.inputs[0].default_value = 1 if "sky" in art or plan["light"] == "moonlight" else 0.68
         mix.inputs[2].default_value = (*color, 1)
         nt.links.new(env.outputs[0], mix.inputs[1])
         nt.links.new(mix.outputs[0], background.inputs[0])
@@ -58,12 +66,22 @@ def world(scene, plan, sky):
     sun.data.energy = energy
     sun.data.color = tint
     sun.data.angle = math.radians(16 if plan["light"] == "overcast" else 3.75)
+    if art.get("light_quality") == "hard":
+        sun.data.angle = math.radians(1.35)
+    elif art.get("light_quality") == "soft":
+        sun.data.angle = math.radians(18)
     for f in [1, scene.frame_end]:
         dx = (f - 1) / (scene.frame_end - 1) if plan["moving_light"] else 0.35
         z = 0.36 if plan["light"] == "sunset" else 1.1
-        sun.rotation_euler = (
-            Vector((1.3 - 0.6 * dx, -0.89 + 1.4 * dx, -z)).to_track_quat("-Z", "Y").to_euler()
-        )
+        x, y = 1.3 - 0.6 * dx, -0.89 + 1.4 * dx
+        side = art.get("sun")
+        if side == "right":
+            x = -x
+        elif side == "overhead":
+            z = 5.0
+        elif side in {"side", "low"}:
+            z = 0.52 if side == "side" else 0.23
+        sun.rotation_euler = Vector((x, y, -z)).to_track_quat("-Z", "Y").to_euler()
         if plan["moving_light"]:
             sun.keyframe_insert("rotation_euler", frame=f)
 

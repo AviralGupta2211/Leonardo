@@ -25,6 +25,8 @@ def observation(scene, samples=13, wall_s=10.0, **overrides):
         "max_luma_mae": 0.01,
         "max_rgb_mae": 0.01,
         "min_ssim": 0.98,
+        "min_block_ssim": 0.97,
+        "protocol_passed": True,
         "max_temporal_mae": 0.01,
         "max_tile_mae": 0.06,
         "thresholds": dict(LIMITS),
@@ -242,3 +244,23 @@ def test_missing_or_failed_baseline_is_not_a_safe_fallback():
         fit(panel()[1:])
     with pytest.raises(ValueError, match="reference"):
         benchmark([observation("a", passed=False)])
+
+
+@pytest.mark.parametrize("missing", ["min_block_ssim", "protocol_passed"])
+def test_direct_search_must_have_block_evidence(missing):
+    rows = panel("abc")
+    for row in rows:
+        row["metrics"].pop(missing, None)
+    assert benchmark(rows)["speedup"] is None
+    assert choose(fit(rows), CONTEXT) == CONTEXT["reference"]
+
+
+@pytest.mark.parametrize("status", ["fail", "inconclusive", None])
+def test_motion_needs_affirmative_independent_evidence(status):
+    rows = panel("abc", family="kinetic")
+    for row in rows:
+        row["physics"] = {"status": "pass" if row["samples"] == 13 else status}
+    assert benchmark(rows)["speedup"] is None
+    rows[0]["physics"] = {"status": status}
+    with pytest.raises(ValueError, match="reference"):
+        fit(rows)

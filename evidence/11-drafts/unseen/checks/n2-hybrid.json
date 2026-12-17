@@ -1,0 +1,290 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "locked",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "landscape",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": -3.0,
+          "cropped_frames": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.48457129877164473,
+          "min_height": 0.41306329475242237,
+          "min_margin": -0.8163988644702429,
+          "top_z": 92.66603088378906
+        },
+        "hero_count": 2,
+        "material_count": 4,
+        "mesh_count": 5,
+        "motion": {
+          "camera_moved": false,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 7,
+        "passed": true,
+        "render_samples": 8,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "8713d80f8592be3711342317838172bd8bfc0a3e759fe28e161907f84d321a5a",
+        "frames/frame_0002.png": "bef16c8cc3424f893f4f0c6be3c4759b67014ba9d9d019b9a46362a685edc7ac",
+        "frames/frame_0003.png": "a70610cf93908f9c6a62282cd2b8cc93d70a4460512c8ad2b1134c8ab24a5500",
+        "frames/frame_0004.png": "3d864bc7aa6b57f16c758907db74b2794ad704cf8078d23597765233fb0a1151",
+        "frames/frame_0005.png": "65b3eb08d885dd82fb1d0d25c2417995aada59746a28d5c48e83aaf1a032180d",
+        "frames/frame_0006.png": "4c5b94d7e89b761e87043267b4dc6ba71f363b7a93aa858f44a3fc3eb601ddb8",
+        "frames/frame_0007.png": "d8e70d9ecdfb45f9cf1c23bcab6256cec97cea16193b62c4eb61f9a47709ed31",
+        "frames/frame_0008.png": "5f2e58548f62482d338ab040fd8b4aafddfdeb3afdaaaeab526448fb9ecc4ff0",
+        "frames/frame_0009.png": "0f0f2a7c780f309324a5217459522572cd08aa92a1a22c5be211a830c0d7eca3",
+        "frames/frame_0010.png": "4bf83ec5451cd0b25cf79e95477f903d9a25a93d003aa3835be65708e83f8d26",
+        "frames/frame_0011.png": "5669f65ed84e27e317fb07c4e1b492f97ea8979eb68af5870b2895dca29111da",
+        "frames/frame_0012.png": "6976b0be3ad7fbc3822bbfe9603a7f4d9376e0779e4df2433601d88e1d5e1f0b",
+        "geometry.json": "80c71459601762f678db5dc74cd46b21a9d0ba28a06d5a3611f2f663a9e88041",
+        "pixels.json": "f750aa7f53d63c785b7d1e845f331bec3d1e4198f14af267ab0a590a733aca8b",
+        "plan.json": "5de5d74dc209a7662d2bf7ecb154a66c8c4b524015d80a5049432356ae22a388",
+        "preview.mp4": "49e495471c811bce07931d5675be8f3074ee7053440240ba44195a0050e522d9",
+        "render.json": "6e7d10bb3e26b97baa7d14710c1143f2546ca99fb89a377b12fe4beff1ae4d7a",
+        "settings.json": "cb6d937a3b3e958cb40ee12566bb71c896e46a42d8c9364d5009c04bd69ae10f",
+        "shot.blend": "cae54887934fc782370e7e7296de16883d03d44fb8faed57788b5eab7157c75c"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.003103298611111111,
+        "max_change": 1.89118857419511e-07,
+        "max_drift": 1.26079238279674e-07,
+        "max_mean_luma": 0.16903300313180827,
+        "max_p95": 0.3333333333333333,
+        "max_spike": 1.89118857419511e-07,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.16903296058006537,
+        "median_change": 6.3039619139837e-08,
+        "min_contrast": 0.1540510533015585,
+        "min_mean_luma": 0.16903291802832243,
+        "min_p95": 0.3333333333333333,
+        "moving": false,
+        "p95": 0.3333333333333333,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 8
+      }
+    }
+  ],
+  "report_sha256": "7341a36af391fa2bee9c6f2fc3f0832c47dc8e49109fdb8945c6e5ae6d208e09",
+  "run": {
+    "cpu_s": 14.96,
+    "creative_acceptance": "incomplete",
+    "draft": {
+      "coverage": "partial",
+      "method": "compositional",
+      "plan": {
+        "art": {
+          "sky": "blue",
+          "sun": "low"
+        },
+        "brief": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune. Run the ridge from the lower left up to the upper right, with clear pale blue sky above it. Low evening light should bring out fine parallel ripples on the near slope, each with a little dark edge. Halfway through, a gust lifts a thin veil of sand off the crest and carries it right to left against the sky. Let it thin out again before the end. Keep it photorealistic and practical for a laptop render, all in one four-second shot at 24 fps.",
+        "camera": "locked",
+        "family": "landscape",
+        "hue": "default",
+        "light": "sunset",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "mountain"
+        ],
+        "version": 1
+      },
+      "requirements": [
+        {
+          "controls": {
+            "camera": "locked"
+          },
+          "status": "partial",
+          "text": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune"
+        },
+        {
+          "controls": {
+            "subjects": [
+              "mountain"
+            ]
+          },
+          "status": "partial",
+          "text": "Run the ridge from the lower left up to the upper right"
+        },
+        {
+          "controls": {
+            "art.sky": "blue"
+          },
+          "status": "partial",
+          "text": "with clear pale blue sky above it"
+        },
+        {
+          "controls": {
+            "art.sun": "low",
+            "light": "sunset"
+          },
+          "status": "partial",
+          "text": "Low evening light should bring out fine parallel ripples on the near slope"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "each with a little dark edge"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "Halfway through"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "a gust lifts a thin veil of sand off the crest and carries it right to left against the sky"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "Let it thin out again before the end"
+        },
+        {
+          "controls": {},
+          "status": "partial",
+          "text": "Keep it photorealistic and practical for a laptop render"
+        },
+        {
+          "controls": {},
+          "render_timing": [
+            "four second",
+            "24 fps"
+          ],
+          "status": "partial",
+          "text": "all in one four-second shot at 24 fps"
+        }
+      ],
+      "unresolved": [
+        "Review \u2014 I\u2019d love a still camera view looking along the sharp crest of a red sand dune",
+        "Review \u2014 Run the ridge from the lower left up to the upper right",
+        "Review \u2014 with clear pale blue sky above it",
+        "Review \u2014 Low evening light should bring out fine parallel ripples on the near slope",
+        "Review \u2014 each with a little dark edge",
+        "Review \u2014 Halfway through",
+        "Review \u2014 a gust lifts a thin veil of sand off the crest and carries it right to left against the sky",
+        "Review \u2014 Let it thin out again before the end",
+        "Review \u2014 Keep it photorealistic and practical for a laptop render",
+        "Check render settings and details \u2014 all in one four-second shot at 24 fps"
+      ]
+    },
+    "elapsed_s": 14.919303999980912,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "sky": "blue",
+        "sun": "low"
+      },
+      "brief": "I\u2019d love a still camera view looking along the sharp crest of a red sand dune. Run the ridge from the lower left up to the upper right, with clear pale blue sky above it. Low evening light should bring out fine parallel ripples on the near slope, each with a little dark edge. Halfway through, a gust lifts a thin veil of sand off the crest and carries it right to left against the sky. Let it thin out again before the end. Keep it photorealistic and practical for a laptop render, all in one four-second shot at 24 fps.",
+      "camera": "locked",
+      "family": "landscape",
+      "hue": "default",
+      "light": "sunset",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "mountain"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 14.880000000000003,
+        "defects": [],
+        "evidence": "f601b4a43491799e47969ace9e81906c371b8d8b75985d2b227496127a1c00a1",
+        "expansion_s": 0.0,
+        "margin": -0.8163988644702429,
+        "p95": 0.3333333333333333,
+        "project": "cae54887934fc782370e7e7296de16883d03d44fb8faed57788b5eab7157c75c",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+          },
+          "build_s": 1.1234868329484016,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 7,
+          "plan_sha256": "5de5d74dc209a7662d2bf7ecb154a66c8c4b524015d80a5049432356ae22a388",
+          "render_s": 9.227496500127017,
+          "samples": 8,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0.0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 8,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 14.829600124852732
+      }
+    ]
+  }
+}

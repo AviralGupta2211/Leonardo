@@ -1,0 +1,26 @@
+{
+  "assets": [
+    "procedural",
+    "hybrid"
+  ],
+  "briefs": {
+    "k1": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+    "k2": "Create a four-second CGI shot at 24 fps from directly overhead. A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night. Keep the camera still as the first tile tips at the bottom right. Let the fall travel around the bend and knock the lone orange domino flat at the far end.",
+    "n1": "Make a four-second CGI landscape at 24 fps in bright midday sun. Pan left, following a fast river upstream through a pine forest. Bring a small waterfall into view from the left, spilling between two mossy boulders.",
+    "n2": "Open on the pink reflection of a snowy peak in a still lake at sunset. Pull back until the whole mountain and its upside-down twin share the frame. Give the move four seconds in CGI at 24 fps.",
+    "p1": "For a four-second CGI shot at 24 fps, push in slowly on a butter-yellow mug on a dark slate tabletop. Keep the handle on the right. Let a thin curl of steam catch the early morning light coming in from the left.",
+    "p2": "At dusk, set a squat clear glass perfume bottle with a black cap on a white lacquer table in front of a tall coral vase. Start with the bottle covering the lower left edge of the vase. Orbit to the right until a sliver of blue backdrop shows between them. Render four seconds of CGI at 24 fps."
+  },
+  "candidates": [
+    8
+  ],
+  "device": "METAL",
+  "frames": 12,
+  "model": null,
+  "planner": "directed",
+  "reference": 12,
+  "repairs": 0,
+  "seed": 41,
+  "type": "evaluation",
+  "width": 640
+}

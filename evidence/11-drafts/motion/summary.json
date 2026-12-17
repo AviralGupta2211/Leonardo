@@ -1,0 +1,1365 @@
+{
+  "accepted": 0,
+  "cpu_s": 134.35000000000002,
+  "device": "METAL",
+  "frames": 96,
+  "input_sha256": "c0b55c99cf1907d86ddb734d3f85f398b6b1b224595d37e2dea7abe52c1be44f",
+  "jobs": {
+    "k1-procedural": {
+      "attempts": 1,
+      "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+      "checksums": "5034f8c0a3727af59a475839f2ef1326b5ba2fcb7a5216c742b7a03fab3cf39c",
+      "cpu_s": 66.71,
+      "creative_acceptance": "incomplete",
+      "defects": [],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "bare_ground": true,
+            "eye": "low",
+            "palette": {
+              "bounce": "cobalt"
+            },
+            "surface": "pale_wood"
+          },
+          "brief": "Hold a low side view for four seconds of CGI at 24 fps. In late afternoon sunlight, drop one cobalt blue rubber ball onto a pale wooden floor. Have it bounce straight up a little less each time and come to rest before the shot ends.",
+          "camera": "locked",
+          "count": 1,
+          "effects": {
+            "settle": true
+          },
+          "family": "kinetic",
+          "hue": "blue",
+          "light": "sunset",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "bounce"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.eye": "low"
+            },
+            "render_timing": [
+              "four seconds",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Hold a low side view for four seconds of CGI at 24 fps"
+          },
+          {
+            "controls": {
+              "light": "sunset"
+            },
+            "status": "partial",
+            "text": "In late afternoon sunlight"
+          },
+          {
+            "controls": {
+              "art.bare_ground": true,
+              "art.palette.bounce": "cobalt",
+              "art.surface": "pale_wood",
+              "count": 1,
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "drop one cobalt blue rubber ball onto a pale wooden floor"
+          },
+          {
+            "controls": {
+              "subjects": [
+                "bounce"
+              ]
+            },
+            "status": "partial",
+            "text": "Have it bounce straight up a little less each time"
+          },
+          {
+            "controls": {
+              "effects.settle": true
+            },
+            "status": "partial",
+            "text": "come to rest before the shot ends"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 Hold a low side view for four seconds of CGI at 24 fps",
+          "Review \u2014 In late afternoon sunlight",
+          "Review \u2014 drop one cobalt blue rubber ball onto a pale wooden floor",
+          "Review \u2014 Have it bounce straight up a little less each time",
+          "Review \u2014 come to rest before the shot ends"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "constant spherical extents",
+            "error_m": 6.556510925292969e-07,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.0025800000429153443
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "above ground",
+            "error_m": 0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "vertical path",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.80998420715332,
+            "samples": 62,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 17,
+            "min_acceleration_m_s2": -9.810070037841797,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [
+              {
+                "frame": 13.0,
+                "incoming_m_s": -4.904929435857137,
+                "outgoing_m_s": 3.7277293568929037,
+                "support_z_m": 0.0
+              },
+              {
+                "frame": 31.23998901706145,
+                "incoming_m_s": -3.7276908261276507,
+                "outgoing_m_s": 2.8329566877705634,
+                "support_z_m": 2.5802543410203237e-06
+              },
+              {
+                "frame": 45.102377834904765,
+                "incoming_m_s": -2.833034754473505,
+                "outgoing_m_s": 2.152991201235317,
+                "support_z_m": 2.9381699826785046e-06
+              },
+              {
+                "frame": 55.63783400641034,
+                "incoming_m_s": -2.1530230592073187,
+                "outgoing_m_s": 1.6362899257678598,
+                "support_z_m": 2.1110757521623086e-06
+              },
+              {
+                "frame": 63.64475987864336,
+                "incoming_m_s": -1.636260876799274,
+                "outgoing_m_s": 1.2435500787569593,
+                "support_z_m": 2.108128012537e-06
+              },
+              {
+                "frame": 69.73003611479349,
+                "incoming_m_s": -1.2435157418432818,
+                "outgoing_m_s": 0.945073499693176,
+                "support_z_m": 2.144554923141223e-06
+              },
+              {
+                "frame": 74.3547815835853,
+                "incoming_m_s": -0.94506387969276,
+                "outgoing_m_s": 0.7181972025114227,
+                "support_z_m": 2.332445518203781e-06
+              }
+            ],
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 13.0,
+            "incoming_m_s": -4.904929435857137,
+            "outgoing_m_s": 3.7277293568929037,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 31.23998901706145,
+            "incoming_m_s": -3.7276908261276507,
+            "outgoing_m_s": 2.8329566877705634,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 45.102377834904765,
+            "incoming_m_s": -2.833034754473505,
+            "outgoing_m_s": 2.152991201235317,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 55.63783400641034,
+            "incoming_m_s": -2.1530230592073187,
+            "outgoing_m_s": 1.6362899257678598,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 63.64475987864336,
+            "incoming_m_s": -1.636260876799274,
+            "outgoing_m_s": 1.2435500787569593,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 69.73003611479349,
+            "incoming_m_s": -1.2435157418432818,
+            "outgoing_m_s": 0.945073499693176,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "passive reversal",
+            "frame": 74.3547815835853,
+            "incoming_m_s": -0.94506387969276,
+            "outgoing_m_s": 0.7181972025114227,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "above inferred support",
+            "error_m": 2.144554923141223e-06,
+            "frame": 13,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed horizontal position",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "descending rebound heights",
+            "fitted_apices_m": [
+              0.7084970993275574,
+              0.4091939446591834,
+              0.2363381538342193,
+              0.13651168957642967,
+              0.07884531406629379,
+              0.04553868649448627,
+              0.02629884933668651
+            ],
+            "flight_frames": 77,
+            "minimum_drop_m": 0.001,
+            "resolution_m": 0.017025434027777776,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "initial descent",
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "landing continuity",
+            "excess_m": 0.006860726128684148,
+            "frame": 77,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "impact on support",
+            "frame": 13.0,
+            "impact_z_m": 0.0,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 31.23998901706145,
+            "impact_z_m": 2.5802543410203237e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 45.102377834904765,
+            "impact_z_m": 2.9381699826785046e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 55.63783400641034,
+            "impact_z_m": 2.1110757521623086e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 63.64475987864336,
+            "impact_z_m": 2.108128012537e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 69.73003611479349,
+            "impact_z_m": 2.144554923141223e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "impact on support",
+            "frame": 74.3547815835853,
+            "impact_z_m": 2.332445518203781e-06,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "rest on support",
+            "final_bottom_m": 0.0,
+            "required_frames": 4,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "support_z_m": 0.0,
+            "tail_range_m": 0.0,
+            "tolerance_m": 0.002
+          }
+        ],
+        "counterexamples": [],
+        "effect": "settle",
+        "fps": 24.0,
+        "frames": 96,
+        "inconclusive": [],
+        "limitations": [
+          "Sampled hero bounds cannot establish mesh contact, subframe motion or exact orientation.",
+          "Camera composition, color, materials and support meshes are outside this audit.",
+          "One second is the minimum for a pass. Missing end states fail from two seconds onward.",
+          "Spin is unobservable. Rapid final rebounds may be unresolved. Pad height is inferred."
+        ],
+        "mode": "bounce",
+        "status": "pass"
+      },
+      "planning_s": 0.007859499892219901,
+      "project": "21f937360a4e9cd30360bd3e6960c4e6f93ceabcc2fa4e58ff80c34a665a1859",
+      "render_s": 51.82520420802757,
+      "selected": "take-00",
+      "status": "technical_pass",
+      "wall_s": 55.48819579184055
+    },
+    "k2-procedural": {
+      "attempts": 1,
+      "brief": "Create a four-second CGI shot at 24 fps from directly overhead. A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night. Keep the camera still as the first tile tips at the bottom right. Let the fall travel around the bend and knock the lone orange domino flat at the far end.",
+      "checksums": "55c3d8f73d33e8dd0b706e973abed4e4fa6592ef04362149e2217d4de35f0a8d",
+      "cpu_s": 67.64000000000001,
+      "creative_acceptance": "incomplete",
+      "defects": [
+        "dark"
+      ],
+      "draft": {
+        "coverage": "partial",
+        "method": "compositional",
+        "plan": {
+          "art": {
+            "eye": "high",
+            "palette": {
+              "domino": "ivory"
+            },
+            "surface": "green_felt"
+          },
+          "brief": "Create a four-second CGI shot at 24 fps from directly overhead. A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night. Keep the camera still as the first tile tips at the bottom right. Let the fall travel around the bend and knock the lone orange domino flat at the far end.",
+          "camera": "locked",
+          "effects": {
+            "hook": true,
+            "overhead": true,
+            "terminal": "orange"
+          },
+          "family": "kinetic",
+          "hue": "white",
+          "light": "moonlight",
+          "moving_light": false,
+          "seed": 41,
+          "speed": 1.0,
+          "subjects": [
+            "domino"
+          ],
+          "version": 1
+        },
+        "requirements": [
+          {
+            "controls": {
+              "art.eye": "high",
+              "effects.overhead": true
+            },
+            "render_timing": [
+              "four second",
+              "24 fps"
+            ],
+            "status": "partial",
+            "text": "Create a four-second CGI shot at 24 fps from directly overhead"
+          },
+          {
+            "controls": {
+              "art.palette.domino": "ivory",
+              "art.surface": "green_felt",
+              "effects.hook": true,
+              "light": "moonlight",
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night"
+          },
+          {
+            "controls": {
+              "camera": "locked"
+            },
+            "status": "partial",
+            "text": "Keep the camera still as the first tile tips at the bottom right"
+          },
+          {
+            "controls": {
+              "effects.hook": true
+            },
+            "status": "partial",
+            "text": "Let the fall travel around the bend"
+          },
+          {
+            "controls": {
+              "effects.terminal": "orange",
+              "subjects": [
+                "domino"
+              ]
+            },
+            "status": "partial",
+            "text": "knock the lone orange domino flat at the far end"
+          }
+        ],
+        "unresolved": [
+          "Check render settings and details \u2014 Create a four-second CGI shot at 24 fps from directly overhead",
+          "Review \u2014 A warm lamp lights a hook-shaped row of ivory dominoes on dark green felt at night",
+          "Review \u2014 Keep the camera still as the first tile tips at the bottom right",
+          "Review \u2014 Let the fall travel around the bend",
+          "Review \u2014 knock the lone orange domino flat at the far end"
+        ]
+      },
+      "geometry_pass": true,
+      "human_edits_inside_loop": 0,
+      "physics": {
+        "checks": [
+          {
+            "check": "hook layout",
+            "pitch_m": [
+              0.9400001764297485,
+              0.9399999976158142,
+              0.939999982714653,
+              0.9400000721216202,
+              0.8283804502354037,
+              0.8283804905864252,
+              0.8283804976062046,
+              0.8283804171774339
+            ],
+            "signed_turns_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -18.73874942437703,
+              -44.999993439408115,
+              -45.000009802478765,
+              -44.999988841655984
+            ],
+            "status": "pass",
+            "subject": "domino"
+          },
+          {
+            "check": "flat terminal tile",
+            "error_m": 1.4901161193847656e-08,
+            "final_height_m": 0.1900000274181366,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.012800000756978989
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004269629716873169,
+            "frame": 84,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0008109565462549707,
+            "frame": 5,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 3.067931399996581e-08,
+            "frame": 11,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 1"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.43554553389549255,
+            "footprint_change_m": 1.092389822006232,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 1",
+            "travel_m": 0.6598833799362209
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004516690969467163,
+            "frame": 16,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 2"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009224383146783585,
+            "frame": 16,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 2.9627058125167455e-08,
+            "frame": 22,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 2"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.4364660978317261,
+            "footprint_change_m": 1.0923109650611942,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 2",
+            "travel_m": 0.6597323715686825
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.00045652687549591064,
+            "frame": 34,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 3"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009691127009524059,
+            "frame": 34,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 2.8602578552618935e-08,
+            "frame": 33,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 3"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.44009947776794434,
+            "footprint_change_m": 1.0919915437698429,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 3",
+            "travel_m": 0.6591331958770779
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.00039017200469970703,
+            "frame": 54,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 4"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.003824055254894173,
+            "frame": 35,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0007845134120864045,
+            "frame": 39,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 3.102360121047607e-08,
+            "frame": 45,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 4"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.45434486865997314,
+            "footprint_change_m": 1.0906193554401462,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 4",
+            "travel_m": 0.6567237377166775
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.00045637786388397217,
+            "frame": 50,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 5"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009329211800236826,
+            "frame": 50,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 3.148667501734247e-08,
+            "frame": 56,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 5"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.5086820721626282,
+            "footprint_change_m": 1.0835828781127996,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 5",
+            "travel_m": 0.6466314792633084
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0003863871097564697,
+            "frame": 57,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 6"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0007782103599162952,
+            "frame": 57,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 8.880556906096833e-08,
+            "frame": 61,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 6"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.5086752027273178,
+            "footprint_change_m": 1.0827726317548958,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 6",
+            "travel_m": 0.6466328971679417
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.000456199049949646,
+            "frame": 71,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 7"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009684875414450143,
+            "frame": 71,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 1.1875684352428181e-07,
+            "frame": 61,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 7"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.5083603113889694,
+            "footprint_change_m": 1.0836331695318484,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 7",
+            "travel_m": 0.6466955617070308
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004572868347167969,
+            "frame": 72,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 8"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.000924074004724792,
+            "frame": 72,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 6.552207733942399e-08,
+            "frame": 89,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 8"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.4945344179868698,
+            "footprint_change_m": 1.085067432825906,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 8",
+            "travel_m": 0.6493993056687201
+          },
+          {
+            "check": "common deck",
+            "error_m": 0.0004550069570541382,
+            "frame": 86,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "upright follower",
+            "height_m": 1.2800000756978989,
+            "reference_m": 1.2800000756978989,
+            "status": "pass",
+            "subject": "Hero.Domino 9"
+          },
+          {
+            "check": "stationary before tipping",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "rigid tip",
+            "error_m": 0.0009657330375336761,
+            "frame": 86,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.006
+          },
+          {
+            "check": "no retreat",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "fixed tipping direction",
+            "error_m": 0.0,
+            "frame": 1,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "along the row",
+            "status": "pass",
+            "subject": "Hero.Domino 9"
+          },
+          {
+            "check": "tile tipped",
+            "final_height_m": 0.1900000274181366,
+            "footprint_change_m": 1.090000033378601,
+            "intermediate_pose": true,
+            "status": "pass",
+            "subject": "Hero.Domino 9",
+            "travel_m": 0.6869999766349792
+          },
+          {
+            "check": "ordered onset",
+            "frame": 13,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 13,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.0688880681991835
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 13,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 1",
+              "Hero.Domino 2"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 24,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 24,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.07213237881662925
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 24,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 2",
+              "Hero.Domino 3"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 36,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 36,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.06459036096930504
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 36,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 3",
+              "Hero.Domino 4"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 47,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 47,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.06824990315365413
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 47,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 4",
+              "Hero.Domino 5"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 54,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 54,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.0727478563785553
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 54,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 5",
+              "Hero.Domino 6"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 61,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 61,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.06919925630624008
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 61,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 6",
+              "Hero.Domino 7"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 69,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 69,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.07577639818191528
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 69,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 7",
+              "Hero.Domino 8"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "ordered onset",
+            "frame": 76,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ]
+          },
+          {
+            "check": "moving predecessor",
+            "frame": 76,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "threshold_m": 0.002,
+            "travel_m": 0.07271172197757318
+          },
+          {
+            "check": "reach at handoff",
+            "frame": 76,
+            "gap_m": 0,
+            "status": "pass",
+            "subject": [
+              "Hero.Domino 8",
+              "Hero.Domino 9"
+            ],
+            "tolerance_m": 0.002
+          },
+          {
+            "check": "cascade coverage",
+            "first_motion_frames": [
+              2,
+              13,
+              24,
+              36,
+              47,
+              54,
+              61,
+              69,
+              76
+            ],
+            "status": "pass",
+            "subject": "domino"
+          }
+        ],
+        "counterexamples": [],
+        "effect": "hook",
+        "fps": 24.0,
+        "frames": 96,
+        "inconclusive": [],
+        "limitations": [
+          "Sampled hero bounds cannot establish mesh contact, subframe motion or exact orientation.",
+          "Camera composition, color, materials and support meshes are outside this audit.",
+          "One second is the minimum for a pass. Missing end states fail from two seconds onward.",
+          "The fit assumes equal upright rounded tiles. Box overlap cannot prove impulse transfer."
+        ],
+        "mode": "domino",
+        "status": "pass"
+      },
+      "planning_s": 0.0034894589334726334,
+      "project": "618ae4df30c83bd7da6b49fc365397c558d46c03f7e92d763bf1b3ecd01dd9d0",
+      "render_s": 53.224371707998216,
+      "selected": "take-00",
+      "status": "unresolved",
+      "wall_s": 55.89112583384849
+    }
+  },
+  "repairs": 0,
+  "samples": 8,
+  "total_s": 111.38170841592364,
+  "width": 640
+}

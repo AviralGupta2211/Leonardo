@@ -21,6 +21,7 @@ def stub_run(out, brief, *, samples, repairs, status="technical_pass", **setting
         return record
 
     cfg = Settings(samples=samples, **settings)
+    record["settings"] = asdict(cfg)
     take = out / ("take-01" if repairs and samples == 4 else "take-00")
     frames = take / "frames"
     frames.mkdir(parents=True)
@@ -28,7 +29,24 @@ def stub_run(out, brief, *, samples, repairs, status="technical_pass", **setting
     write(take / "settings.json", asdict(cfg))
     write(
         take / "render.json",
-        {"engine": "CYCLES", "version": "4.5", "device": cfg.device, "assets": {}},
+        {
+            "engine": "CYCLES",
+            "version": "4.5",
+            "device": cfg.device,
+            "assets": {},
+            "samples": samples,
+        },
+    )
+    write(
+        take / "geometry.json",
+        {
+            "passed": True,
+            "resolution": [cfg.width, cfg.width * 9 // 16],
+            "frame_end": cfg.frames,
+            "engine": "CYCLES",
+            "version": "4.5",
+            "render_samples": samples,
+        },
     )
     # Only the cheapest hybrid take exceeds the comparison limits.
     offset = 30 if samples == 4 and cfg.assets == "hybrid" else int(samples != REFERENCE)
@@ -74,7 +92,11 @@ def test_failed_candidates_keep_costs_and_only_available_frames_are_compared(tmp
     attempts = {a["samples"]: a for a in job["attempts"]}
     assert sorted(attempts) == [4, 8, REFERENCE]
     assert attempts[4]["run"] == {"status": "error", "wall_s": 3}
-    assert attempts[8]["run"] == {"status": "unresolved", "wall_s": 5}
+    assert attempts[8]["run"] == {
+        "status": "unresolved",
+        "wall_s": 5,
+        "settings": asdict(Settings(**OPTIONS, assets="procedural", samples=8)),
+    }
     assert attempts[8]["metrics"]["passed"]
     assert "comparison_s" not in attempts[4] and "metrics" not in attempts[4]
     assert "metrics" not in attempts[REFERENCE]
@@ -96,7 +118,10 @@ def test_failed_reference_retains_candidate_and_blocks_training(tmp_path, failur
     [job] = report["jobs"]
     assert report["completed"] == 1 and job["status"] == "reference_failed"
     attempts = {a["samples"]: a for a in job["attempts"]}
-    assert attempts[REFERENCE]["run"] == {"status": failure, "wall_s": 10}
+    expected = {"status": failure, "wall_s": 10}
+    if failure == "unresolved":
+        expected["settings"] = asdict(Settings(**OPTIONS, assets="hybrid", samples=REFERENCE))
+    assert attempts[REFERENCE]["run"] == expected
     assert attempts[8]["run"]["status"] == "technical_pass"
     assert ("metrics" in attempts[8]) == (failure == "unresolved")
     assert "comparison_error" not in attempts[8]
@@ -201,6 +226,8 @@ def test_unregistered_prediction_rejected_before_any_take(tmp_path, selection):
         ("settings", "reuse", True),
         ("settings", "framing", 1.1),
         ("render", "engine", "OTHER"),
+        ("render", "samples", 12),
+        ("geometry", "render_samples", 12),
         ("render", "version", "4.6"),
         ("render", "device", "METAL"),
         ("render", "assets", {"wood.jpg": "different"}),
@@ -256,6 +283,8 @@ def test_scan_comparison_controls_samples_and_orders_arms(tmp_path):
     cfg = read(path)
     cfg["reuse"] = True
     path.write_text(json.dumps(cfg))
+    record = b / "take-00/render.json"
+    record.write_text(json.dumps({**read(record), "sensor": {"width": 296}}))
     assert study.compare_runs(a, b, 2, 256, variable="reuse")["protocol_passed"]
     for first, second, variable in [(a, b, "samples"), (b, a, "reuse"), (a, b, "device")]:
         with pytest.raises(ValueError):
@@ -273,3 +302,29 @@ def test_block_failure_cannot_train_sample_selector(tmp_path):
             if "metrics" in item:
                 item["metrics"]["protocol_passed"] = False
     assert study.train(report)["cross_validation"]["non_reference"] == 0
+
+
+def test_train_requires_physics_for_every_kinetic_attempt(tmp_path):
+    report = study.experiment(tmp_path / "pilot", study.TRAINING, run=stub_run, **OPTIONS)
+    for job in report["jobs"]:
+        job["family"] = "kinetic"
+        for row in job["attempts"]:
+            row["run"]["physics"] = {"status": "pass" if row["samples"] == 12 else "inconclusive"}
+    assert study.train(report)["cross_validation"]["speedup"] is None
+
+
+def test_actual_trials_cannot_be_relabelled(tmp_path):
+    def wrong(folder, brief, *, samples, **opts):
+        return stub_run(folder, brief, samples=8 if samples == 4 else samples, **opts)
+
+    report = study.experiment(
+        tmp_path / "pilot", study.TRAINING, run=wrong, candidates=(4,), **OPTIONS
+    )
+    assert study.train(report)["cross_validation"]["speedup"] is None
+    for job in report["jobs"]:
+        missing = next(a for a in job["attempts"] if a["samples"] == 4)
+        assert missing["run"]["status"] == "error"
+    report["jobs"][0]["attempts"][0]["run"]["status"] = "technical_pass"
+    report["jobs"][0]["attempts"][0]["observed_samples"] = 9
+    with pytest.raises(ValueError, match="Unverified"):
+        study.train(report)

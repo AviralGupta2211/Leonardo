@@ -12,8 +12,8 @@ from pathlib import Path
 
 from ..blender.runner import locate_blender
 from ..evaluation import inspect_render
-from .images import observe
 from .language import interpret, validate
+from .motion import inspect_pixels
 
 HERE = Path(__file__).resolve().parent
 
@@ -150,8 +150,7 @@ def take(path, plan, cfg, exe):
         or sha(project) != project_id
     ):
         raise RuntimeError("Saved scene failed verification")
-    moving = plan["camera"] != "locked" or plan["moving_light"] or plan["family"] == "kinetic"
-    pixels = observe(path / "frames", cfg.frames, size, moving)
+    pixels = inspect_pixels(path / "frames", cfg, plan, geometry)
     write(path / "pixels.json", pixels)
     movie(path)
     defects = list(pixels["defects"])
@@ -192,6 +191,30 @@ def proposal(cfg, measurement):
     return None
 
 
+def verify_draft(report):
+    if "draft" not in report:
+        if "creative_acceptance" in report:
+            raise ValueError("Unexpected creative verdict")
+        return False
+    draft = report["draft"]
+    if (
+        not isinstance(draft, dict)
+        or report.get("creative_acceptance") != "incomplete"
+        or draft.get("plan") != report["plan"]
+        or not isinstance(draft.get("requirements"), list)
+        or not draft["requirements"]
+        or not isinstance(draft.get("unresolved"), list)
+        or not all(isinstance(v, str) and v.strip() for v in draft["unresolved"])
+        or draft.get("coverage") != ("partial" if draft["unresolved"] else "unverified")
+        or any(
+            not isinstance(row, dict) or row.get("status") == "partial" and not draft["unresolved"]
+            for row in draft["requirements"]
+        )
+    ):
+        raise ValueError("Inconsistent draft record")
+    return True
+
+
 def preserve(folder, record):
     manifest = folder / "checksums.json"
     if sha(manifest) != record["evidence"] or any(
@@ -200,10 +223,14 @@ def preserve(folder, record):
         raise RuntimeError(f"Take changed during evaluation: {folder.name}")
 
 
-def run(plan, out, cfg, *, blender=None, repairs=1):
+def run(plan, out, cfg, *, blender=None, repairs=1, draft=None):
     start, start_cpu = time.perf_counter(), cpu()
     plan = validate(plan)
     cfg.check()
+    if draft is not None and (
+        draft.get("plan") != plan or draft.get("coverage") not in ("partial", "unverified")
+    ):
+        raise ValueError("Unverified draft record and validated plan must agree")
     if plan["camera"] == "scan" or cfg.reuse:
         from .sensor import offsets, validate_reuse
 
@@ -225,6 +252,10 @@ def run(plan, out, cfg, *, blender=None, repairs=1):
         "takes": [],
         "human_edits_inside_loop": 0,
     }
+    if draft is not None:
+        report["draft"] = draft
+        report["creative_acceptance"] = "incomplete"
+        verify_draft(report)
     incumbent = None
     try:
         for i in range(repairs + 1):
@@ -260,29 +291,63 @@ def run(plan, out, cfg, *, blender=None, repairs=1):
 
 def command(args):
     start = time.perf_counter()
-    plan = validate(read(Path(args.plan))) if args.plan else interpret(args.brief, seed=args.seed)
+    draft = None
+    if args.draft:
+        if args.plan or args.sky is not None or args.speed is not None or args.revision:
+            raise ValueError("Draft directly from an original brief without overrides")
+        from .draft import compile_brief
+
+        draft = compile_brief(args.brief, seed=args.seed)
+        plan = validate(draft["plan"])
+    elif args.plan:
+        plan = validate(read(Path(args.plan)))
+    elif args.directed:
+        from .intent import parse
+
+        plan = validate(parse(args.brief, seed=args.seed, strict=True))
+    else:
+        plan = interpret(args.brief, seed=args.seed)
+    if args.revision:
+        from .revision import revise
+
+        if not args.plan or args.sky is not None or args.speed is not None:
+            raise ValueError("Use --revision with --plan and no other creative overrides")
+        plan = revise(plan, args.revision)
+    if args.sky is not None:
+        plan = validate(dict(plan, art={**plan.get("art", {}), "sky": args.sky}))
     if args.speed is not None:
         plan = validate(dict(plan, speed=args.speed))
     if args.plan_only:
-        print(json.dumps(plan, indent=2, allow_nan=False))
+        print(json.dumps(draft or plan, indent=2, allow_nan=False))
         return 0
     if not args.out:
         raise ValueError("Choose a fresh output folder with --out")
     cfg = Settings(
         args.width, args.frames, args.samples, args.device, args.assets, args.ev, reuse=args.reuse
     )
-    result = run(plan, args.out, cfg, blender=args.blender, repairs=args.repairs)
+    result = run(plan, args.out, cfg, blender=args.blender, repairs=args.repairs, draft=draft)
     print(
         json.dumps(
             {
                 "selected": result["selected"],
                 "status": result["status"],
+                **(
+                    {
+                        "coverage": draft["coverage"],
+                        "unresolved": draft["unresolved"],
+                        "creative_acceptance": "incomplete",
+                    }
+                    if draft
+                    else {}
+                ),
                 "command_s": time.perf_counter() - start,
                 "output": args.out,
             }
         )
     )
-    return 0 if result["status"] == "technical_pass" else 3
+    if result["status"] != "technical_pass":
+        return 3
+    return 4 if draft else 0
 
 
 def add_command(subparsers):
@@ -290,6 +355,13 @@ def add_command(subparsers):
     source = p.add_mutually_exclusive_group(required=True)
     source.add_argument("brief", nargs="?")
     source.add_argument("--plan")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--draft",
+        action="store_true",
+        help="Make a partial study with an explicit list of unresolved directions",
+    )
+    mode.add_argument("--directed", action="store_true", help="Read multi-sentence art direction")
     p.add_argument("--plan-only", action="store_true")
     p.add_argument("--out")
     p.add_argument("--blender")
@@ -305,4 +377,6 @@ def add_command(subparsers):
     )
     p.add_argument("--ev", type=float, default=0)
     p.add_argument("--speed", type=float)
+    p.add_argument("--revision", help="Request one change on a copy of --plan")
+    p.add_argument("--sky", help="Override the world tint in this copy of the plan")
     p.set_defaults(func=command)

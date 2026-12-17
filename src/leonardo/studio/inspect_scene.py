@@ -475,6 +475,19 @@ def _check_render(context, settings, count, width):
         yield "Expected RGB PNG output"
 
 
+def expected_lens(plan, framing):
+    """Focal length contract independent of the scene builders."""
+    if plan["family"] == "tabletop":
+        base = 58
+    elif plan["family"] == "landscape":
+        base = 32 if {"mountain", "river"} & set(plan["subjects"]) else 36
+    else:
+        base = {"bounce": 50, "pendulum": 55, "roll": 54, "domino": 58}[plan["subjects"][0]]
+    if type(framing) not in {int, float} or not 0.7 <= framing <= 2:
+        raise ValueError("Invalid framing")
+    return base / framing
+
+
 def inspect_scene(bpy, plan, count, width, *, settings, plan_sha256):
     if not 2 <= count <= 240 or width * 9 // 16 < 1:
         raise ValueError("Invalid frame count or width")
@@ -532,6 +545,11 @@ def inspect_scene(bpy, plan, count, width, *, settings, plan_sha256):
             if sun_reference is None or plan["moving_light"]:
                 sun_reference = direction
             row = _frame(scene, number, graph, renderable, objects, references)
+            row["sun_direction"] = direction
+            if "framing" in settings and not math.isclose(
+                row["lens_mm"], expected_lens(plan, settings["framing"]), abs_tol=1e-4
+            ):
+                errors.append(f"Frame {number}: focal length disagrees with framing")
         except ValueError as exc:
             errors.append(f"Frame {number}: {exc}")
             rows.append({"frame": number, "bbox": None, "error": str(exc)})

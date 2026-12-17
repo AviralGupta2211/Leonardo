@@ -53,6 +53,20 @@ def compare_runs(a, b, frames, width, *, variable="samples"):
         settings.setdefault("reuse", False)
         if variable not in {"samples", "reuse"}:
             raise ValueError("Unknown variable")
+        rendered = read(take / "render.json")
+        geometry = read(take / "geometry.json")
+        actual = (settings.get("samples"), rendered.get("samples"), geometry.get("render_samples"))
+        if (
+            any(type(x) is not int or x < 1 for x in actual)
+            or len(set(actual)) != 1
+            or geometry.get("passed") is not True
+            or geometry.get("resolution") != [width, width * 9 // 16]
+            or geometry.get("frame_end") != frames
+            or geometry.get("engine") != rendered.get("engine")
+            or geometry.get("version") != rendered.get("version")
+            or bool(rendered.get("sensor")) != settings.get("reuse")
+        ):
+            raise ValueError("Mismatched render, observation or sample count")
         value = settings.pop(variable, None)
         if (variable == "samples" and (type(value) is not int or value < 1)) or (
             variable == "reuse" and type(value) is not bool
@@ -60,7 +74,6 @@ def compare_runs(a, b, frames, width, *, variable="samples"):
             raise ValueError("Invalid trial setting")
         if settings.get("width") != width or settings.get("frames") != frames:
             raise ValueError("Mismatched resolution or duration")
-        rendered = read(take / "render.json")
         return settings, {k: rendered[k] for k in ("engine", "version", "device", "assets")}
 
     first_value = read(first / "settings.json").get(variable, False)
@@ -88,6 +101,7 @@ def experiment(
     repairs=0,
     run=measure,
     evaluation=False,
+    directed=False,
 ):
     if not briefs or len({identifier(b) for b in briefs.values()}) != len(briefs):
         raise ValueError("Expected distinct briefs")
@@ -110,6 +124,7 @@ def experiment(
         "device": device,
         "assets": list(assets),
         "seed": seed,
+        "planner": "directed" if directed else "strict",
         "reference": REFERENCE,
         "repairs": repairs,
         "candidates": list(candidates),
@@ -117,6 +132,13 @@ def experiment(
         "type": "evaluation" if model is not None or evaluation else "pilot",
     }
     write(out / "inputs.json", manifest)
+    if directed:
+        from leonardo.studio.intent import parse
+
+        def planner(brief):
+            return parse(brief, strict=True)
+    else:
+        planner = interpret
     jobs = []
     paired = 0
     for key, mode, order in panel(briefs, assets, [REFERENCE, *candidates], seed):
@@ -124,7 +146,7 @@ def experiment(
         request = {"scene": key, "assets": mode, "reference": REFERENCE}
         before = time.perf_counter()
         try:
-            plan = interpret(brief)
+            plan = planner(brief)
         except ValueError as err:
             jobs.append(
                 {
@@ -167,8 +189,22 @@ def experiment(
                 width=width,
                 samples=samples,
                 repairs=repairs,
+                **({"extra": ("--directed",)} if directed else {}),
             )
             attempt = {"samples": samples, "run": record, "folder": name}
+            if record["status"] in {"technical_pass", "unresolved"}:
+                try:
+                    selected = read(folder / "report.json")["selected"]
+                    saved = read(folder / selected / "settings.json")
+                    measured = record["settings"]
+                    if any(
+                        type(v) is not int or v != samples
+                        for v in (saved["samples"], measured["samples"])
+                    ):
+                        raise ValueError("Actual samples differ from request")
+                    attempt["observed_samples"] = saved["samples"]
+                except (TypeError, KeyError, ValueError, OSError) as exc:
+                    record.update(status="error", measurement_error=type(exc).__name__)
             job["attempts"].append(attempt)
             write(out / f"{name}.json", attempt)
         reference = next(t for t in job["attempts"] if t["samples"] == REFERENCE)
@@ -215,6 +251,13 @@ def train(report):
     rows = []
     for j in report["jobs"]:
         for attempt in j["attempts"]:
+            if attempt["run"]["status"] in {"technical_pass", "unresolved"}:
+                measured = (attempt["run"].get("settings") or {}).get("samples")
+                if any(
+                    type(v) is not int or v != attempt["samples"]
+                    for v in (measured, attempt.get("observed_samples"))
+                ):
+                    raise ValueError("Unverified trial sample count")
             rows.append(
                 {
                     **{
@@ -225,6 +268,7 @@ def train(report):
                     "wall_s": attempt["run"]["wall_s"],
                     "passed": attempt["run"]["status"] == "technical_pass",
                     "metrics": attempt.get("metrics"),
+                    "physics": attempt["run"].get("physics"),
                 }
             )
     for row in rows:
@@ -240,6 +284,7 @@ def train(report):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
+    p.add_argument("--directed", action="store_true")
     p.add_argument("--briefs", type=Path)
     p.add_argument("--width", type=int, default=480)
     p.add_argument("--frames", type=int, default=5)
@@ -259,6 +304,7 @@ def main():
         device=args.device,
         repairs=args.repairs,
         evaluation=bool(args.briefs),
+        directed=args.directed,
         model=read(args.model)["model"] if args.model else None,
     )
     if not args.briefs and not args.model:

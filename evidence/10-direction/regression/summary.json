@@ -1,0 +1,4386 @@
+{
+  "completed": 22,
+  "cpu_s": 281.76,
+  "input_sha256": "040b22bf84e6d506dac3d6148048c7627fdd6212c0635ff126e49f0da7a02487",
+  "jobs": [
+    {
+      "assets": "hybrid",
+      "attempts": [
+        {
+          "comparison_s": 0.16761445882730186,
+          "folder": "k1-hybrid-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.0016768280228758171,
+            "max_rgb_mae": 0.0018097653413217138,
+            "max_temporal_mae": 0.00069614651416122,
+            "max_tile_mae": 0.03529411764705882,
+            "mean_luma_mae": 0.0015861374931917212,
+            "mean_rgb_mae": 0.001720534336419753,
+            "mean_ssim": 0.9954467839410447,
+            "mean_temporal_mae": 0.0005951890225787285,
+            "min_ssim": 0.9953941831697548,
+            "p95": 0.8745098039215686,
+            "passed": true,
+            "reference_p95": 0.8745098039215686,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 11,
+            "worst_frames": {
+              "max_luma_mae": 11,
+              "max_rgb_mae": 11,
+              "max_temporal_mae": 11,
+              "max_tile_mae": 11,
+              "min_ssim": 1
+            },
+            "worst_tile_xyxy": [
+              304,
+              304,
+              320,
+              320
+            ]
+          },
+          "run": {
+            "audit_s": 0.0007337911520153284,
+            "cpu_s": 11.049999999999999,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1005371392,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": {
+              "checks": [
+                {
+                  "check": "constant spherical extents",
+                  "error_m": 0.0006633102893829346,
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.0025800000429153443
+                },
+                {
+                  "check": "fixed lane",
+                  "error_m": 4.470348358154297e-08,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.001
+                },
+                {
+                  "check": "vertical path",
+                  "error_m": 1.4901161193847656e-08,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.001
+                },
+                {
+                  "check": "free fall",
+                  "expected_m_s2": 9.80665,
+                  "gravity_m_s2": 9.809992790222168,
+                  "samples": 9,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m_s2": 0.12
+                },
+                {
+                  "check": "no downward impulse",
+                  "frame": 4,
+                  "min_acceleration_m_s2": -9.810052871704102,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2"
+                },
+                {
+                  "check": "resolved rebounds",
+                  "impacts": [],
+                  "status": "inconclusive",
+                  "subject": "Hero.Rebound 2"
+                }
+              ],
+              "counterexamples": [],
+              "fps": 24.0,
+              "frames": 12,
+              "inconclusive": [
+                {
+                  "check": "resolved rebounds",
+                  "impacts": [],
+                  "status": "inconclusive",
+                  "subject": "Hero.Rebound 2"
+                }
+              ],
+              "limitations": [
+                "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+                "Sphere spin and slip cannot be verified from bounds."
+              ],
+              "mode": "bounce",
+              "model": "Vertical free fall and passive impacts on inferred horizontal pads",
+              "status": "inconclusive"
+            },
+            "plan": {
+              "art": {
+                "bare_ground": true,
+                "eye": "side",
+                "light_quality": "soft",
+                "palette": {
+                  "bounce": "red"
+                },
+                "surface": "pale"
+              },
+              "camera": "locked",
+              "count": 1,
+              "family": "kinetic",
+              "hue": "red",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 1.0,
+              "subjects": [
+                "bounce"
+              ],
+              "version": 1
+            },
+            "render_s": 8.460279833059758,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 10.330454332986847
+          },
+          "samples": 8
+        },
+        {
+          "folder": "k1-hybrid-12",
+          "run": {
+            "audit_s": 0.0005235420539975166,
+            "cpu_s": 10.530000000000001,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1009467392,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": {
+              "checks": [
+                {
+                  "check": "constant spherical extents",
+                  "error_m": 0.0006633102893829346,
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.0025800000429153443
+                },
+                {
+                  "check": "fixed lane",
+                  "error_m": 4.470348358154297e-08,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.001
+                },
+                {
+                  "check": "vertical path",
+                  "error_m": 1.4901161193847656e-08,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.001
+                },
+                {
+                  "check": "free fall",
+                  "expected_m_s2": 9.80665,
+                  "gravity_m_s2": 9.809992790222168,
+                  "samples": 9,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m_s2": 0.12
+                },
+                {
+                  "check": "no downward impulse",
+                  "frame": 4,
+                  "min_acceleration_m_s2": -9.810052871704102,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2"
+                },
+                {
+                  "check": "resolved rebounds",
+                  "impacts": [],
+                  "status": "inconclusive",
+                  "subject": "Hero.Rebound 2"
+                }
+              ],
+              "counterexamples": [],
+              "fps": 24.0,
+              "frames": 12,
+              "inconclusive": [
+                {
+                  "check": "resolved rebounds",
+                  "impacts": [],
+                  "status": "inconclusive",
+                  "subject": "Hero.Rebound 2"
+                }
+              ],
+              "limitations": [
+                "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+                "Sphere spin and slip cannot be verified from bounds."
+              ],
+              "mode": "bounce",
+              "model": "Vertical free fall and passive impacts on inferred horizontal pads",
+              "status": "inconclusive"
+            },
+            "plan": {
+              "art": {
+                "bare_ground": true,
+                "eye": "side",
+                "light_quality": "soft",
+                "palette": {
+                  "bounce": "red"
+                },
+                "surface": "pale"
+              },
+              "camera": "locked",
+              "count": 1,
+              "family": "kinetic",
+              "hue": "red",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 1.0,
+              "subjects": [
+                "bounce"
+              ],
+              "version": 1
+            },
+            "render_s": 8.604946875013411,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 10.27199862501584
+          },
+          "samples": 12
+        }
+      ],
+      "family": "kinetic",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.0032091671600937843,
+      "reference": 12,
+      "scene": "k1",
+      "status": "measured"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [
+        {
+          "folder": "p1-procedural-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 9.630000000000003,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 920223744,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "palette": {
+                  "mug": "cobalt"
+                },
+                "sun": "left",
+                "surface": "pale_wood"
+              },
+              "camera": "push",
+              "family": "tabletop",
+              "hue": "blue",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ],
+              "version": 1
+            },
+            "render_s": 7.49006099998951,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 9.07783883297816
+          },
+          "samples": 12
+        },
+        {
+          "comparison_s": 0.19322837493382394,
+          "folder": "p1-procedural-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.0028080916394335512,
+            "max_rgb_mae": 0.0031649021877269428,
+            "max_temporal_mae": 0.0032415577342047933,
+            "max_tile_mae": 0.043137254901960784,
+            "mean_luma_mae": 0.002750031204611474,
+            "mean_rgb_mae": 0.0030918242972343257,
+            "mean_ssim": 0.9931049519703636,
+            "mean_temporal_mae": 0.0028344814567241037,
+            "min_ssim": 0.9928432882832564,
+            "p95": 0.7803921568627451,
+            "passed": true,
+            "reference_p95": 0.7803921568627451,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 1,
+            "worst_frames": {
+              "max_luma_mae": 12,
+              "max_rgb_mae": 12,
+              "max_temporal_mae": 7,
+              "max_tile_mae": 1,
+              "min_ssim": 3
+            },
+            "worst_tile_xyxy": [
+              368,
+              96,
+              384,
+              112
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 9.759999999999994,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 914898944,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "palette": {
+                  "mug": "cobalt"
+                },
+                "sun": "left",
+                "surface": "pale_wood"
+              },
+              "camera": "push",
+              "family": "tabletop",
+              "hue": "blue",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ],
+              "version": 1
+            },
+            "render_s": 7.003578124800697,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 8.550654707942158
+          },
+          "samples": 8
+        }
+      ],
+      "family": "tabletop",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.001259499927982688,
+      "reference": 12,
+      "scene": "p1",
+      "status": "measured"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [
+        {
+          "comparison_s": 0.20624820794910192,
+          "folder": "p1-hybrid-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.0050299734477124184,
+            "max_rgb_mae": 0.005471104529774873,
+            "max_temporal_mae": 0.005634003948801743,
+            "max_tile_mae": 0.050980392156862744,
+            "mean_luma_mae": 0.0049291995733478575,
+            "mean_rgb_mae": 0.005375549863077947,
+            "mean_ssim": 0.9877429673555911,
+            "mean_temporal_mae": 0.004742989020102991,
+            "min_ssim": 0.9872180595444829,
+            "p95": 0.796078431372549,
+            "passed": true,
+            "reference_p95": 0.796078431372549,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 10,
+            "worst_frames": {
+              "max_luma_mae": 7,
+              "max_rgb_mae": 8,
+              "max_temporal_mae": 7,
+              "max_tile_mae": 10,
+              "min_ssim": 7
+            },
+            "worst_tile_xyxy": [
+              432,
+              96,
+              448,
+              112
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 11.230000000000011,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1025114112,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "palette": {
+                  "mug": "cobalt"
+                },
+                "sun": "left",
+                "surface": "pale_wood"
+              },
+              "camera": "push",
+              "family": "tabletop",
+              "hue": "blue",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ],
+              "version": 1
+            },
+            "render_s": 8.782926417188719,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 10.53826674981974
+          },
+          "samples": 8
+        },
+        {
+          "folder": "p1-hybrid-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 10.709999999999994,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1026293760,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "palette": {
+                  "mug": "cobalt"
+                },
+                "sun": "left",
+                "surface": "pale_wood"
+              },
+              "camera": "push",
+              "family": "tabletop",
+              "hue": "blue",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ],
+              "version": 1
+            },
+            "render_s": 8.916657167021185,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 10.654492249945179
+          },
+          "samples": 12
+        }
+      ],
+      "family": "tabletop",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.0009170419070869684,
+      "reference": 12,
+      "scene": "p1",
+      "status": "measured"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [
+        {
+          "folder": "n2-hybrid-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 16.78,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1163083776,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "eye": "low",
+                "palette": {
+                  "mountain": "charcoal"
+                },
+                "sky": "peach",
+                "still_water": true
+              },
+              "camera": "pull",
+              "family": "landscape",
+              "hue": "default",
+              "light": "sunset",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "lake",
+                "mountain"
+              ],
+              "version": 1
+            },
+            "render_s": 9.245458708144724,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 16.533885250100866
+          },
+          "samples": 12
+        },
+        {
+          "comparison_s": 0.1866432500537485,
+          "folder": "n2-hybrid-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.0035042211328976036,
+            "max_rgb_mae": 0.0033422635257806827,
+            "max_temporal_mae": 0.0036642327069716777,
+            "max_tile_mae": 0.03137254901960784,
+            "mean_luma_mae": 0.003456053978304285,
+            "mean_rgb_mae": 0.003299488622609538,
+            "mean_ssim": 0.9859907185992022,
+            "mean_temporal_mae": 0.003265143778470984,
+            "min_ssim": 0.9857400111574443,
+            "p95": 0.403921568627451,
+            "passed": true,
+            "reference_p95": 0.403921568627451,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 2,
+            "worst_frames": {
+              "max_luma_mae": 7,
+              "max_rgb_mae": 7,
+              "max_temporal_mae": 7,
+              "max_tile_mae": 2,
+              "min_ssim": 7
+            },
+            "worst_tile_xyxy": [
+              144,
+              176,
+              160,
+              192
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 15.220000000000013,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1152434176,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "eye": "low",
+                "palette": {
+                  "mountain": "charcoal"
+                },
+                "sky": "peach",
+                "still_water": true
+              },
+              "camera": "pull",
+              "family": "landscape",
+              "hue": "default",
+              "light": "sunset",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "lake",
+                "mountain"
+              ],
+              "version": 1
+            },
+            "render_s": 6.895577375078574,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 13.997240792028606
+          },
+          "samples": 8
+        }
+      ],
+      "family": "landscape",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.0013479168992489576,
+      "reference": 12,
+      "scene": "n2",
+      "status": "measured"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [
+        {
+          "comparison_s": 0.15099204215221107,
+          "folder": "k1-procedural-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.001124438316993464,
+            "max_rgb_mae": 0.0011469793936092958,
+            "max_temporal_mae": 0.00048474945533769065,
+            "max_tile_mae": 0.023529411764705882,
+            "mean_luma_mae": 0.0010611199051379812,
+            "mean_rgb_mae": 0.0010824444747034618,
+            "mean_ssim": 0.9961192229300356,
+            "mean_temporal_mae": 0.0004284991458704694,
+            "min_ssim": 0.9960706188453806,
+            "p95": 0.8627450980392157,
+            "passed": true,
+            "reference_p95": 0.8627450980392157,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 11,
+            "worst_frames": {
+              "max_luma_mae": 11,
+              "max_rgb_mae": 11,
+              "max_temporal_mae": 11,
+              "max_tile_mae": 11,
+              "min_ssim": 2
+            },
+            "worst_tile_xyxy": [
+              304,
+              304,
+              320,
+              320
+            ]
+          },
+          "run": {
+            "audit_s": 0.0005061670672148466,
+            "cpu_s": 9.83999999999999,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 957988864,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": {
+              "checks": [
+                {
+                  "check": "constant spherical extents",
+                  "error_m": 0.0006633102893829346,
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.0025800000429153443
+                },
+                {
+                  "check": "fixed lane",
+                  "error_m": 4.470348358154297e-08,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.001
+                },
+                {
+                  "check": "vertical path",
+                  "error_m": 1.4901161193847656e-08,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.001
+                },
+                {
+                  "check": "free fall",
+                  "expected_m_s2": 9.80665,
+                  "gravity_m_s2": 9.809992790222168,
+                  "samples": 9,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m_s2": 0.12
+                },
+                {
+                  "check": "no downward impulse",
+                  "frame": 4,
+                  "min_acceleration_m_s2": -9.810052871704102,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2"
+                },
+                {
+                  "check": "resolved rebounds",
+                  "impacts": [],
+                  "status": "inconclusive",
+                  "subject": "Hero.Rebound 2"
+                }
+              ],
+              "counterexamples": [],
+              "fps": 24.0,
+              "frames": 12,
+              "inconclusive": [
+                {
+                  "check": "resolved rebounds",
+                  "impacts": [],
+                  "status": "inconclusive",
+                  "subject": "Hero.Rebound 2"
+                }
+              ],
+              "limitations": [
+                "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+                "Sphere spin and slip cannot be verified from bounds."
+              ],
+              "mode": "bounce",
+              "model": "Vertical free fall and passive impacts on inferred horizontal pads",
+              "status": "inconclusive"
+            },
+            "plan": {
+              "art": {
+                "bare_ground": true,
+                "eye": "side",
+                "light_quality": "soft",
+                "palette": {
+                  "bounce": "red"
+                },
+                "surface": "pale"
+              },
+              "camera": "locked",
+              "count": 1,
+              "family": "kinetic",
+              "hue": "red",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 1.0,
+              "subjects": [
+                "bounce"
+              ],
+              "version": 1
+            },
+            "render_s": 6.79091849992983,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 8.301269292132929
+          },
+          "samples": 8
+        },
+        {
+          "folder": "k1-procedural-12",
+          "run": {
+            "audit_s": 0.0005713340360671282,
+            "cpu_s": 9.840000000000003,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1044873216,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": {
+              "checks": [
+                {
+                  "check": "constant spherical extents",
+                  "error_m": 0.0006633102893829346,
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.0025800000429153443
+                },
+                {
+                  "check": "fixed lane",
+                  "error_m": 4.470348358154297e-08,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.001
+                },
+                {
+                  "check": "vertical path",
+                  "error_m": 1.4901161193847656e-08,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m": 0.001
+                },
+                {
+                  "check": "free fall",
+                  "expected_m_s2": 9.80665,
+                  "gravity_m_s2": 9.809992790222168,
+                  "samples": 9,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2",
+                  "tolerance_m_s2": 0.12
+                },
+                {
+                  "check": "no downward impulse",
+                  "frame": 4,
+                  "min_acceleration_m_s2": -9.810052871704102,
+                  "status": "pass",
+                  "subject": "Hero.Rebound 2"
+                },
+                {
+                  "check": "resolved rebounds",
+                  "impacts": [],
+                  "status": "inconclusive",
+                  "subject": "Hero.Rebound 2"
+                }
+              ],
+              "counterexamples": [],
+              "fps": 24.0,
+              "frames": 12,
+              "inconclusive": [
+                {
+                  "check": "resolved rebounds",
+                  "impacts": [],
+                  "status": "inconclusive",
+                  "subject": "Hero.Rebound 2"
+                }
+              ],
+              "limitations": [
+                "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+                "Sphere spin and slip cannot be verified from bounds."
+              ],
+              "mode": "bounce",
+              "model": "Vertical free fall and passive impacts on inferred horizontal pads",
+              "status": "inconclusive"
+            },
+            "plan": {
+              "art": {
+                "bare_ground": true,
+                "eye": "side",
+                "light_quality": "soft",
+                "palette": {
+                  "bounce": "red"
+                },
+                "surface": "pale"
+              },
+              "camera": "locked",
+              "count": 1,
+              "family": "kinetic",
+              "hue": "red",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 1.0,
+              "subjects": [
+                "bounce"
+              ],
+              "version": 1
+            },
+            "render_s": 6.995723958127201,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 8.497205292107537
+          },
+          "samples": 12
+        }
+      ],
+      "family": "kinetic",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.000939166871830821,
+      "reference": 12,
+      "scene": "k1",
+      "status": "measured"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [
+        {
+          "folder": "k2-procedural-12",
+          "run": {
+            "audit_s": 0.002435666974633932,
+            "cpu_s": 9.88000000000001,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1007353856,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": {
+              "checks": [
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0003571808338165283,
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.00035409629344940186,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0004216134548187256,
+                  "frame": 8,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.00042828917503356934,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rounded tile fit",
+                  "estimated_bevel_m": 0.02435168585798787,
+                  "height_m": 1.2800000756978989,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ],
+                  "thickness_m": 0.19000005722045898
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.000440718809041174,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0003296634311169555,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0005981642137318777,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.00033220574401982006,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0007242895862843123,
+                  "frame": 8,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.00021101444657034563,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0007289767690650366,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 7.835582448034728e-05,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 1.3670139509057967e-16,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 1.3670139509057967e-16,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.921143086659811e-05,
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 2",
+                    "Hero.Domino 3"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.919177196325956e-05,
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 2",
+                    "Hero.Domino 3"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 10,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 3",
+                    "Hero.Domino 4"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.910306710230298e-05,
+                  "frame": 10,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 3",
+                    "Hero.Domino 4"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.12108042238016176,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 4",
+                    "Hero.Domino 5"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.3699999749660492,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 5",
+                    "Hero.Domino 6"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.3699999153614044,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 6",
+                    "Hero.Domino 7"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.37000003457069397,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 7",
+                    "Hero.Domino 8"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.36999988555908203,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "impact chain",
+                  "first_tilt_frames": [
+                    1,
+                    2,
+                    6,
+                    10,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "status": "inconclusive",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ]
+                }
+              ],
+              "counterexamples": [],
+              "fps": 24.0,
+              "frames": 12,
+              "inconclusive": [
+                {
+                  "check": "impact chain",
+                  "first_tilt_frames": [
+                    1,
+                    2,
+                    6,
+                    10,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "status": "inconclusive",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ]
+                }
+              ],
+              "limitations": [
+                "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+                "Sphere spin and slip cannot be verified from bounds."
+              ],
+              "mode": "domino",
+              "model": "Forward tipping rounded tiles on a common inferred deck, allowing slow motion",
+              "status": "inconclusive"
+            },
+            "plan": {
+              "art": {
+                "eye": "high",
+                "light_quality": "hard",
+                "palette": {
+                  "domino": "ivory"
+                },
+                "sun": "side",
+                "surface": "green_felt"
+              },
+              "camera": "locked",
+              "family": "kinetic",
+              "hue": "white",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 1.0,
+              "subjects": [
+                "domino"
+              ],
+              "version": 1
+            },
+            "render_s": 7.389748458052054,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 8.740912624867633
+          },
+          "samples": 12
+        },
+        {
+          "comparison_s": 0.16242029191926122,
+          "folder": "k2-procedural-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.002261863425925926,
+            "max_rgb_mae": 0.002330286628540305,
+            "max_temporal_mae": 0.0012560423474945533,
+            "max_tile_mae": 0.023529411764705882,
+            "mean_luma_mae": 0.0021583733319716775,
+            "mean_rgb_mae": 0.0022295713810215442,
+            "mean_ssim": 0.9956309471669468,
+            "mean_temporal_mae": 0.0009714655748663102,
+            "min_ssim": 0.9953773505863285,
+            "p95": 0.6862745098039216,
+            "passed": true,
+            "reference_p95": 0.6843137254901961,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 1,
+            "worst_frames": {
+              "max_luma_mae": 1,
+              "max_rgb_mae": 1,
+              "max_temporal_mae": 11,
+              "max_tile_mae": 1,
+              "min_ssim": 1
+            },
+            "worst_tile_xyxy": [
+              400,
+              128,
+              416,
+              144
+            ]
+          },
+          "run": {
+            "audit_s": 0.0019186250865459442,
+            "cpu_s": 9.979999999999976,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1026506752,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": {
+              "checks": [
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0003571808338165283,
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.00035409629344940186,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0004216134548187256,
+                  "frame": 8,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.00042828917503356934,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rounded tile fit",
+                  "estimated_bevel_m": 0.02435168585798787,
+                  "height_m": 1.2800000756978989,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ],
+                  "thickness_m": 0.19000005722045898
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.000440718809041174,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0003296634311169555,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0005981642137318777,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.00033220574401982006,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0007242895862843123,
+                  "frame": 8,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.00021101444657034563,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0007289767690650366,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 7.835582448034728e-05,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 1.3670139509057967e-16,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 1.3670139509057967e-16,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.921143086659811e-05,
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 2",
+                    "Hero.Domino 3"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.919177196325956e-05,
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 2",
+                    "Hero.Domino 3"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 10,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 3",
+                    "Hero.Domino 4"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.910306710230298e-05,
+                  "frame": 10,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 3",
+                    "Hero.Domino 4"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.12108042238016176,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 4",
+                    "Hero.Domino 5"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.3699999749660492,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 5",
+                    "Hero.Domino 6"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.3699999153614044,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 6",
+                    "Hero.Domino 7"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.37000003457069397,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 7",
+                    "Hero.Domino 8"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.36999988555908203,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "impact chain",
+                  "first_tilt_frames": [
+                    1,
+                    2,
+                    6,
+                    10,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "status": "inconclusive",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ]
+                }
+              ],
+              "counterexamples": [],
+              "fps": 24.0,
+              "frames": 12,
+              "inconclusive": [
+                {
+                  "check": "impact chain",
+                  "first_tilt_frames": [
+                    1,
+                    2,
+                    6,
+                    10,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "status": "inconclusive",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ]
+                }
+              ],
+              "limitations": [
+                "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+                "Sphere spin and slip cannot be verified from bounds."
+              ],
+              "mode": "domino",
+              "model": "Forward tipping rounded tiles on a common inferred deck, allowing slow motion",
+              "status": "inconclusive"
+            },
+            "plan": {
+              "art": {
+                "eye": "high",
+                "light_quality": "hard",
+                "palette": {
+                  "domino": "ivory"
+                },
+                "sun": "side",
+                "surface": "green_felt"
+              },
+              "camera": "locked",
+              "family": "kinetic",
+              "hue": "white",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 1.0,
+              "subjects": [
+                "domino"
+              ],
+              "version": 1
+            },
+            "render_s": 7.0214292500168085,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 8.387448291992769
+          },
+          "samples": 8
+        }
+      ],
+      "family": "kinetic",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.0009592080023139715,
+      "reference": 12,
+      "scene": "k2",
+      "status": "measured"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [
+        {
+          "comparison_s": 0.19384416611865163,
+          "folder": "n1-procedural-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.0026767939814814814,
+            "max_rgb_mae": 0.0028079498002904868,
+            "max_temporal_mae": 0.003540747549019608,
+            "max_tile_mae": 0.0196078431372549,
+            "mean_luma_mae": 0.00262991472630719,
+            "mean_rgb_mae": 0.002769307144153958,
+            "mean_ssim": 0.9917759702855596,
+            "mean_temporal_mae": 0.0033173168572984747,
+            "min_ssim": 0.9914106008492201,
+            "p95": 0.1803921568627451,
+            "passed": true,
+            "reference_p95": 0.1803921568627451,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 7,
+            "worst_frames": {
+              "max_luma_mae": 6,
+              "max_rgb_mae": 6,
+              "max_temporal_mae": 7,
+              "max_tile_mae": 1,
+              "min_ssim": 9
+            },
+            "worst_tile_xyxy": [
+              224,
+              32,
+              240,
+              48
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 13.160000000000025,
+            "defects": [
+              "dark"
+            ],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1019428864,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "bare_ground": true,
+                "sun": "low"
+              },
+              "camera": "pan",
+              "family": "landscape",
+              "hue": "default",
+              "light": "sunset",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "forest"
+              ],
+              "version": 1
+            },
+            "render_s": 8.795205499976873,
+            "repairs": 0,
+            "returncode": 3,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "unresolved",
+            "take_count": 1,
+            "wall_s": 12.829951499821618
+          },
+          "samples": 8
+        },
+        {
+          "folder": "n1-procedural-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 12.330000000000013,
+            "defects": [
+              "dark"
+            ],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1011974144,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "bare_ground": true,
+                "sun": "low"
+              },
+              "camera": "pan",
+              "family": "landscape",
+              "hue": "default",
+              "light": "sunset",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "forest"
+              ],
+              "version": 1
+            },
+            "render_s": 8.516895334003493,
+            "repairs": 0,
+            "returncode": 3,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "unresolved",
+            "take_count": 1,
+            "wall_s": 12.511499541113153
+          },
+          "samples": 12
+        }
+      ],
+      "family": "landscape",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.0013362090103328228,
+      "reference": 12,
+      "scene": "n1",
+      "status": "reference_failed"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [
+        {
+          "folder": "k2-hybrid-12",
+          "run": {
+            "audit_s": 0.002061957959085703,
+            "cpu_s": 10.149999999999977,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1027293184,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": {
+              "checks": [
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0003571808338165283,
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.00035409629344940186,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0004216134548187256,
+                  "frame": 8,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.00042828917503356934,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rounded tile fit",
+                  "estimated_bevel_m": 0.02435168585798787,
+                  "height_m": 1.2800000756978989,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ],
+                  "thickness_m": 0.19000005722045898
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.000440718809041174,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0003296634311169555,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0005981642137318777,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.00033220574401982006,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0007242895862843123,
+                  "frame": 8,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.00021101444657034563,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0007289767690650366,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 7.835582448034728e-05,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 1.3670139509057967e-16,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 1.3670139509057967e-16,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.921143086659811e-05,
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 2",
+                    "Hero.Domino 3"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.919177196325956e-05,
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 2",
+                    "Hero.Domino 3"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 10,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 3",
+                    "Hero.Domino 4"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.910306710230298e-05,
+                  "frame": 10,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 3",
+                    "Hero.Domino 4"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.12108042238016176,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 4",
+                    "Hero.Domino 5"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.3699999749660492,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 5",
+                    "Hero.Domino 6"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.3699999153614044,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 6",
+                    "Hero.Domino 7"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.37000003457069397,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 7",
+                    "Hero.Domino 8"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.36999988555908203,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "impact chain",
+                  "first_tilt_frames": [
+                    1,
+                    2,
+                    6,
+                    10,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "status": "inconclusive",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ]
+                }
+              ],
+              "counterexamples": [],
+              "fps": 24.0,
+              "frames": 12,
+              "inconclusive": [
+                {
+                  "check": "impact chain",
+                  "first_tilt_frames": [
+                    1,
+                    2,
+                    6,
+                    10,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "status": "inconclusive",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ]
+                }
+              ],
+              "limitations": [
+                "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+                "Sphere spin and slip cannot be verified from bounds."
+              ],
+              "mode": "domino",
+              "model": "Forward tipping rounded tiles on a common inferred deck, allowing slow motion",
+              "status": "inconclusive"
+            },
+            "plan": {
+              "art": {
+                "eye": "high",
+                "light_quality": "hard",
+                "palette": {
+                  "domino": "ivory"
+                },
+                "sun": "side",
+                "surface": "green_felt"
+              },
+              "camera": "locked",
+              "family": "kinetic",
+              "hue": "white",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 1.0,
+              "subjects": [
+                "domino"
+              ],
+              "version": 1
+            },
+            "render_s": 8.27575150015764,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 9.785720667103305
+          },
+          "samples": 12
+        },
+        {
+          "comparison_s": 0.1566991659346968,
+          "folder": "k2-hybrid-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.002968256399782135,
+            "max_rgb_mae": 0.002991830065359478,
+            "max_temporal_mae": 0.0013213337418300653,
+            "max_tile_mae": 0.027450980392156862,
+            "mean_luma_mae": 0.002864703896604938,
+            "mean_rgb_mae": 0.0028920675040849677,
+            "mean_ssim": 0.9938243366497868,
+            "mean_temporal_mae": 0.00102549236234898,
+            "min_ssim": 0.9935789670350014,
+            "p95": 0.6901960784313725,
+            "passed": true,
+            "reference_p95": 0.6901960784313725,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 4,
+            "worst_frames": {
+              "max_luma_mae": 1,
+              "max_rgb_mae": 1,
+              "max_temporal_mae": 11,
+              "max_tile_mae": 4,
+              "min_ssim": 1
+            },
+            "worst_tile_xyxy": [
+              192,
+              224,
+              208,
+              240
+            ]
+          },
+          "run": {
+            "audit_s": 0.002196874935179949,
+            "cpu_s": 10.379999999999995,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1015398400,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": {
+              "checks": [
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0003571808338165283,
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.00035409629344940186,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0004216134548187256,
+                  "frame": 8,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.00042828917503356934,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "common support plane",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "aligned tiles",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rounded tile fit",
+                  "estimated_bevel_m": 0.02435168585798787,
+                  "height_m": 1.2800000756978989,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ],
+                  "thickness_m": 0.19000005722045898
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.000440718809041174,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0003296634311169555,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 1",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0005981642137318777,
+                  "frame": 4,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.00033220574401982006,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 2",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0007242895862843123,
+                  "frame": 8,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.00021101444657034563,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 3",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 0.0007289767690650366,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 7.835582448034728e-05,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 4",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 5",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 6",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 5.960464491209202e-08,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 7",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 1.3670139509057967e-16,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 8",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "rigid tilt",
+                  "error_m": 1.3670139509057967e-16,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.005
+                },
+                {
+                  "check": "fixed lower edge",
+                  "error_m": 0.0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.006
+                },
+                {
+                  "check": "forward tilt",
+                  "error_m": 0,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": "Hero.Domino 9",
+                  "tolerance_m": 0.002
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.921143086659811e-05,
+                  "frame": 2,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 2",
+                    "Hero.Domino 3"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.919177196325956e-05,
+                  "frame": 6,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 2",
+                    "Hero.Domino 3"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "ordered onset",
+                  "frame": 10,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 3",
+                    "Hero.Domino 4"
+                  ]
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": 8.910306710230298e-05,
+                  "frame": 10,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 3",
+                    "Hero.Domino 4"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.12108042238016176,
+                  "frame": 12,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 4",
+                    "Hero.Domino 5"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.3699999749660492,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 5",
+                    "Hero.Domino 6"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.3699999153614044,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 6",
+                    "Hero.Domino 7"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.37000003457069397,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 7",
+                    "Hero.Domino 8"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "leaning contact",
+                  "error_m": -0.36999988555908203,
+                  "frame": 1,
+                  "status": "pass",
+                  "subject": [
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ],
+                  "tolerance_m": 0.008
+                },
+                {
+                  "check": "impact chain",
+                  "first_tilt_frames": [
+                    1,
+                    2,
+                    6,
+                    10,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "status": "inconclusive",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ]
+                }
+              ],
+              "counterexamples": [],
+              "fps": 24.0,
+              "frames": 12,
+              "inconclusive": [
+                {
+                  "check": "impact chain",
+                  "first_tilt_frames": [
+                    1,
+                    2,
+                    6,
+                    10,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "status": "inconclusive",
+                  "subject": [
+                    "Hero.Domino 1",
+                    "Hero.Domino 2",
+                    "Hero.Domino 3",
+                    "Hero.Domino 4",
+                    "Hero.Domino 5",
+                    "Hero.Domino 6",
+                    "Hero.Domino 7",
+                    "Hero.Domino 8",
+                    "Hero.Domino 9"
+                  ]
+                }
+              ],
+              "limitations": [
+                "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+                "Sphere spin and slip cannot be verified from bounds."
+              ],
+              "mode": "domino",
+              "model": "Forward tipping rounded tiles on a common inferred deck, allowing slow motion",
+              "status": "inconclusive"
+            },
+            "plan": {
+              "art": {
+                "eye": "high",
+                "light_quality": "hard",
+                "palette": {
+                  "domino": "ivory"
+                },
+                "sun": "side",
+                "surface": "green_felt"
+              },
+              "camera": "locked",
+              "family": "kinetic",
+              "hue": "white",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 1.0,
+              "subjects": [
+                "domino"
+              ],
+              "version": 1
+            },
+            "render_s": 8.015046790940687,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 9.512095834128559
+          },
+          "samples": 8
+        }
+      ],
+      "family": "kinetic",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.0008492080960422754,
+      "reference": 12,
+      "scene": "k2",
+      "status": "measured"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [
+        {
+          "comparison_s": 0.18713287496939301,
+          "folder": "p2-procedural-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.0024204452614379084,
+            "max_rgb_mae": 0.0025541882262164126,
+            "max_temporal_mae": 0.003195857162309368,
+            "max_tile_mae": 0.0392156862745098,
+            "mean_luma_mae": 0.002374580156136529,
+            "mean_rgb_mae": 0.002507175169450496,
+            "mean_ssim": 0.9922738102121138,
+            "mean_temporal_mae": 0.003067646439889087,
+            "min_ssim": 0.9920721464542998,
+            "p95": 0.5372549019607843,
+            "passed": true,
+            "reference_p95": 0.5372549019607843,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 2,
+            "worst_frames": {
+              "max_luma_mae": 4,
+              "max_rgb_mae": 4,
+              "max_temporal_mae": 6,
+              "max_tile_mae": 2,
+              "min_ssim": 4
+            },
+            "worst_tile_xyxy": [
+              448,
+              80,
+              464,
+              96
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 10.320000000000022,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 923598848,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "light_quality": "soft",
+                "palette": {
+                  "bowl": "ivory",
+                  "vase": "rust"
+                },
+                "sun": "overhead",
+                "surface": "charcoal"
+              },
+              "camera": "orbit",
+              "family": "tabletop",
+              "hue": "default",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "bowl",
+                "vase"
+              ],
+              "version": 1
+            },
+            "render_s": 6.825439666165039,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 8.971927917096764
+          },
+          "samples": 8
+        },
+        {
+          "folder": "p2-procedural-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 10.469999999999999,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 937279488,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "light_quality": "soft",
+                "palette": {
+                  "bowl": "ivory",
+                  "vase": "rust"
+                },
+                "sun": "overhead",
+                "surface": "charcoal"
+              },
+              "camera": "orbit",
+              "family": "tabletop",
+              "hue": "default",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "bowl",
+                "vase"
+              ],
+              "version": 1
+            },
+            "render_s": 7.294947041198611,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 9.44150058296509
+          },
+          "samples": 12
+        }
+      ],
+      "family": "tabletop",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.001164417015388608,
+      "reference": 12,
+      "scene": "p2",
+      "status": "measured"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [
+        {
+          "folder": "p2-hybrid-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 10.54000000000002,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1044037632,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "light_quality": "soft",
+                "palette": {
+                  "bowl": "ivory",
+                  "vase": "rust"
+                },
+                "sun": "overhead",
+                "surface": "charcoal"
+              },
+              "camera": "orbit",
+              "family": "tabletop",
+              "hue": "default",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "bowl",
+                "vase"
+              ],
+              "version": 1
+            },
+            "render_s": 7.7312481249682605,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 10.024403874995187
+          },
+          "samples": 12
+        },
+        {
+          "comparison_s": 0.18930800002999604,
+          "folder": "p2-hybrid-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.0030605766612200437,
+            "max_rgb_mae": 0.003184725626361656,
+            "max_temporal_mae": 0.003634412445533769,
+            "max_tile_mae": 0.043137254901960784,
+            "mean_luma_mae": 0.003013588189905592,
+            "mean_rgb_mae": 0.0031339320836359236,
+            "mean_ssim": 0.9898529564091795,
+            "mean_temporal_mae": 0.0034471909660328775,
+            "min_ssim": 0.9893995368231847,
+            "p95": 0.5803921568627451,
+            "passed": true,
+            "reference_p95": 0.5784313725490196,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 9,
+            "worst_frames": {
+              "max_luma_mae": 2,
+              "max_rgb_mae": 2,
+              "max_temporal_mae": 8,
+              "max_tile_mae": 9,
+              "min_ssim": 2
+            },
+            "worst_tile_xyxy": [
+              432,
+              80,
+              448,
+              96
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 10.669999999999987,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1038581760,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "light_quality": "soft",
+                "palette": {
+                  "bowl": "ivory",
+                  "vase": "rust"
+                },
+                "sun": "overhead",
+                "surface": "charcoal"
+              },
+              "camera": "orbit",
+              "family": "tabletop",
+              "hue": "default",
+              "light": "daylight",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "bowl",
+                "vase"
+              ],
+              "version": 1
+            },
+            "render_s": 7.5464375000447035,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 9.883916249964386
+          },
+          "samples": 8
+        }
+      ],
+      "family": "tabletop",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.0011144168674945831,
+      "reference": 12,
+      "scene": "p2",
+      "status": "measured"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [
+        {
+          "comparison_s": 0.19773516594432294,
+          "folder": "n1-hybrid-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.004718988289760348,
+            "max_rgb_mae": 0.0046393371005809736,
+            "max_temporal_mae": 0.005694444444444445,
+            "max_tile_mae": 0.027450980392156862,
+            "mean_luma_mae": 0.004655407475490196,
+            "mean_rgb_mae": 0.004584510125423626,
+            "mean_ssim": 0.9817491228571825,
+            "mean_temporal_mae": 0.0052016674093879976,
+            "min_ssim": 0.9813143759261832,
+            "p95": 0.2627450980392157,
+            "passed": true,
+            "reference_p95": 0.2627450980392157,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 7,
+            "worst_frames": {
+              "max_luma_mae": 11,
+              "max_rgb_mae": 11,
+              "max_temporal_mae": 7,
+              "max_tile_mae": 6,
+              "min_ssim": 7
+            },
+            "worst_tile_xyxy": [
+              320,
+              144,
+              336,
+              160
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 13.530000000000001,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1107214336,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "bare_ground": true,
+                "sun": "low"
+              },
+              "camera": "pan",
+              "family": "landscape",
+              "hue": "default",
+              "light": "sunset",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "forest"
+              ],
+              "version": 1
+            },
+            "render_s": 9.423925833078101,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 13.494541416876018
+          },
+          "samples": 8
+        },
+        {
+          "folder": "n1-hybrid-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 12.56000000000003,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1120092160,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "bare_ground": true,
+                "sun": "low"
+              },
+              "camera": "pan",
+              "family": "landscape",
+              "hue": "default",
+              "light": "sunset",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "forest"
+              ],
+              "version": 1
+            },
+            "render_s": 8.968264500144869,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 12.975902959005907
+          },
+          "samples": 12
+        }
+      ],
+      "family": "landscape",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.0007308749482035637,
+      "reference": 12,
+      "scene": "n1",
+      "status": "measured"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [
+        {
+          "folder": "n2-procedural-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 15.789999999999992,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1057357824,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "eye": "low",
+                "palette": {
+                  "mountain": "charcoal"
+                },
+                "sky": "peach",
+                "still_water": true
+              },
+              "camera": "pull",
+              "family": "landscape",
+              "hue": "default",
+              "light": "sunset",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "lake",
+                "mountain"
+              ],
+              "version": 1
+            },
+            "render_s": 7.967497541103512,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 12,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 15.08553083287552
+          },
+          "samples": 12
+        },
+        {
+          "comparison_s": 0.18078758288174868,
+          "folder": "n2-procedural-8",
+          "metrics": {
+            "defects": [],
+            "frames": 12,
+            "max_luma_mae": 0.0034377723311546844,
+            "max_rgb_mae": 0.0033140942719680467,
+            "max_temporal_mae": 0.00379171772875817,
+            "max_tile_mae": 0.023529411764705882,
+            "mean_luma_mae": 0.003408166246822803,
+            "mean_rgb_mae": 0.0032861722910614865,
+            "mean_ssim": 0.9888583048888315,
+            "mean_temporal_mae": 0.00336960908100614,
+            "min_ssim": 0.9886922029088159,
+            "p95": 0.7294117647058823,
+            "passed": true,
+            "reference_p95": 0.7294117647058823,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 7,
+            "worst_frames": {
+              "max_luma_mae": 5,
+              "max_rgb_mae": 7,
+              "max_temporal_mae": 7,
+              "max_tile_mae": 1,
+              "min_ssim": 6
+            },
+            "worst_tile_xyxy": [
+              144,
+              176,
+              160,
+              192
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 15.189999999999998,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1075789824,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "art": {
+                "eye": "low",
+                "palette": {
+                  "mountain": "charcoal"
+                },
+                "sky": "peach",
+                "still_water": true
+              },
+              "camera": "pull",
+              "family": "landscape",
+              "hue": "default",
+              "light": "sunset",
+              "moving_light": false,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "lake",
+                "mountain"
+              ],
+              "version": 1
+            },
+            "render_s": 7.04767741705291,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 12,
+              "framing": 1.0,
+              "reuse": false,
+              "samples": 8,
+              "width": 640
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 14.068784999893978
+          },
+          "samples": 8
+        }
+      ],
+      "family": "landscape",
+      "matched_quality": "inconclusive",
+      "moving_light": false,
+      "planning_s": 0.0010582499671727419,
+      "reference": 12,
+      "scene": "n2",
+      "status": "measured"
+    }
+  ],
+  "total_s": 264.7236457078252,
+  "type": "evaluation",
+  "unsupported": 0
+}

@@ -1,0 +1,52 @@
+{
+  "p1": [
+    "4 seconds at 24 fps",
+    "One butter-yellow mug on a dark slate tabletop",
+    "Mug handle visible on the right throughout",
+    "Early morning light from the left",
+    "A thin curl of steam rising above the rim and catching the light",
+    "Slow camera push toward the mug"
+  ],
+  "p2": [
+    "4 seconds at 24 fps",
+    "Squat clear glass perfume bottle with a black cap",
+    "Tall coral vase behind the bottle",
+    "White lacquer tabletop and blue backdrop in dusk light",
+    "Bottle initially obscures the lower left edge of the vase",
+    "Camera orbits to the right",
+    "A narrow gap of blue backdrop appears between the two objects by the end"
+  ],
+  "n1": [
+    "4 seconds at 24 fps",
+    "Bright midday sunlight in a pine forest",
+    "Fast-flowing river",
+    "Camera pans left against the direction of the current",
+    "A small waterfall enters the frame from the left",
+    "Water spills between two moss-covered boulders"
+  ],
+  "n2": [
+    "4 seconds at 24 fps",
+    "Still lake in pink sunset light",
+    "Opening view centers on the inverted reflection of a snow-covered peak",
+    "Camera pulls back",
+    "Final view includes the entire mountain and its full reflection together"
+  ],
+  "k1": [
+    "4 seconds at 24 fps",
+    "Fixed low camera looking from the side",
+    "One cobalt blue rubber ball",
+    "Pale wooden floor in late afternoon sunlight",
+    "Ball drops to the floor and bounces vertically in place",
+    "Each successive bounce reaches a lower height",
+    "Ball comes to rest on the floor before the end"
+  ],
+  "k2": [
+    "4 seconds at 24 fps",
+    "Fixed view from directly overhead",
+    "Warm lamplight on dark green felt at night",
+    "Hook-shaped row of ivory dominoes with a single orange domino at the far end",
+    "First domino tips at the bottom right of the frame",
+    "Dominoes knock one another over in sequence around the bend",
+    "Orange domino falls last and lands flat"
+  ]
+}

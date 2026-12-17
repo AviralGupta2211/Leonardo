@@ -1,0 +1,192 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "pan",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "landscape",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": -1.7399202585220337,
+          "cropped_frames": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.9765005827505827,
+          "min_height": 5.23139455681316,
+          "min_margin": -4.217895400600827,
+          "top_z": 19.879261016845703
+        },
+        "hero_count": 8,
+        "material_count": 6,
+        "mesh_count": 315,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 0.031297134416090076,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 317,
+        "passed": true,
+        "render_samples": 12,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "680dffb97f0ec35e48dd6118eaab91d3b6152ac5568d28da2e374393753c23fa",
+        "frames/frame_0002.png": "3baba5798bb54e4804e5a1681837042b229d6e1c700ebabab97994472a0099ac",
+        "frames/frame_0003.png": "c2473001765229941fad4a7de3e3e7b8672043369f76485a08e733e34c73894e",
+        "frames/frame_0004.png": "c7f0ebf24bd6e1d4f087f1dc2d8554d23643a668d9b8eccc3e20eb1e944e72ea",
+        "frames/frame_0005.png": "1e7828ceb0dc3c9238b889be09d538fb9ee26b98fc5955aa9ab1ede69ac7a9c1",
+        "frames/frame_0006.png": "a3103675b5dae993e0778fc5c06d172f0553cd2c3b1af82b8fb03f52350e5b7e",
+        "frames/frame_0007.png": "2e66d2421b3f400214bf0fbc1f246bd67bef925642a760b8552327057645154e",
+        "frames/frame_0008.png": "735e3101aa9d0111bf9b22ea61d5aa9dcbe8ba3e7cc8c35965deda4e6a902e2d",
+        "frames/frame_0009.png": "4232244d21f269aab96205e262a087b720375c519a8f71a862d28a5a9b1d06fb",
+        "frames/frame_0010.png": "aff08afdc99109f6a8cf2dfd1dfefe5eba7ff0fb27ebeaa24ff8c837e109fbe1",
+        "frames/frame_0011.png": "7bf1710636729c09f269a1db026469d2baa3cba6d15be507da79255b3e4e6050",
+        "frames/frame_0012.png": "4162c559e3f1164ab15211d293eb8b714b2646293a864b6bd9459004a65235ed",
+        "geometry.json": "cd376bb03351838fefa12cfe0b988795ab6fe25d0e92bc3d3de41d38b8ebf7ae",
+        "pixels.json": "84069ee5f0b3ff251327ec7614f891c64f7b5b15a63673092f4ff039c531403f",
+        "plan.json": "4ca604bdc510f507d9374a50befd54b92ffbe28cb43687ecfd6af442315b1260",
+        "preview.mp4": "3bc7015ccce0832d189ec27af1ea16eede4e1b3216a75d32825a2f72446ea77e",
+        "render.json": "4103a8c66ff9fbad65a51113f58e6e0d65f4ad21286bbdb5111d02ef3fbbfce1",
+        "settings.json": "fb16fde8e2f8d9a4848f4352786a2b9b092cc81a73398b4524f1a107ce483c91",
+        "shot.blend": "64e0c2181ae287cda40a59ef39d816411fef51ffb21dfdfeefc8b643fbf20489"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {
+          "dark": 1
+        },
+        "defects": [
+          "dark"
+        ],
+        "frames": 12,
+        "max_black_clip": 0.2879296875,
+        "max_change": 0.01011313090050835,
+        "max_drift": 0.026843026305172272,
+        "max_mean_luma": 0.08092070057189542,
+        "max_p95": 0.1803921568627451,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.08077377224037763,
+        "median_change": 0.007522517751956749,
+        "min_contrast": 0.10065586318318831,
+        "min_mean_luma": 0.08066796023965142,
+        "min_p95": 0.1803921568627451,
+        "moving": true,
+        "p95": 0.1803921568627451,
+        "passed": false,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 1
+      }
+    }
+  ],
+  "report_sha256": "cf14e4b5bede90f2a299b4d2ce8991c514bab2863b4176d5090ca7fc53f106e0",
+  "run": {
+    "cpu_s": 12.19,
+    "elapsed_s": 12.366716708056629,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "bare_ground": true,
+        "sun": "low"
+      },
+      "brief": "Pan slowly to the right through a pine forest at sunrise. Let the low sun pick out the trunks and cast long stripes of shadow across the forest floor. Hold the shot for 4 seconds at 24 fps.",
+      "camera": "pan",
+      "family": "landscape",
+      "hue": "default",
+      "light": "sunset",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 0.6,
+      "subjects": [
+        "forest"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "unresolved",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 12.129999999999999,
+        "defects": [
+          "dark"
+        ],
+        "evidence": "dcffb22436f849bcc27ab6a78f40022b4ca3d6594b5217e1ce9ca3f606d1c2a6",
+        "expansion_s": 0.0,
+        "margin": -4.217895400600827,
+        "p95": 0.1803921568627451,
+        "project": "64e0c2181ae287cda40a59ef39d816411fef51ffb21dfdfeefc8b643fbf20489",
+        "render": {
+          "assets": {},
+          "build_s": 0.6578090409748256,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 317,
+          "plan_sha256": "4ca604bdc510f507d9374a50befd54b92ffbe28cb43687ecfd6af442315b1260",
+          "render_s": 8.516895334003493,
+          "samples": 12,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 12,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": false,
+        "wall_s": 12.305272415978834
+      }
+    ]
+  }
+}
