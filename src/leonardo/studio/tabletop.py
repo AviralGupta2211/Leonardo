@@ -458,7 +458,19 @@ def build(scene, plan, wood=None):
     heights = []
     for i, kind in enumerate(subjects):
         x = 0.275 * i - span / 2
-        heights.append(vessel(kind, (x, 0.035 * (i % 2)), glaze, clay, bronze, coffee, glass))
+        xy = x, 0.035 * (i % 2)
+        group = bpy.data.objects.new("Assembly." + kind.title(), None)
+        bpy.context.collection.objects.link(group)
+        group.empty_display_type = "CIRCLE"
+        group.empty_display_size = 0.085
+        group.location = (*xy, 0)
+        prior = set(scene.objects)
+        heights.append(vessel(kind, xy, glaze, clay, bronze, coffee, glass))
+        # Parts were designed in world space. Set local origins under the
+        # vessel's own pivot so the entire assembly remains easy to move.
+        for part in set(scene.objects) - prior:
+            part.parent = group
+            part.location -= group.location
     linen((-0.286 - span / 2, 0.175), text, stripe)
     spoon((0.028 + span / 2, -0.092), silver)
     rng = random.Random(plan["seed"])

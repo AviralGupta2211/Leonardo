@@ -100,7 +100,8 @@ def camera(scene, plan, spec, settings):
             v.x = math.cos(angle) * offset.x - math.sin(angle) * offset.y
             v.y = math.sin(angle) * offset.x + math.cos(angle) * offset.y
         if direction == "pan":
-            aim += offset.cross(Vector((0, 0, 1))).normalized() * phase * distance * 0.052
+            right = Vector((0, 0, 1)).cross(offset).normalized()
+            aim += right * phase * distance * 0.052 * plan.get("direction", 1)
         cam.location = target + v
         cam.rotation_euler = (aim - cam.location).to_track_quat("-Z", "Y").to_euler()
         cam.data.dof.focus_distance = v.length
