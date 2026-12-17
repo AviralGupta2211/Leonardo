@@ -213,6 +213,103 @@ class ProductTest(unittest.TestCase):
         )
 
 
+class FormedProductTest(unittest.TestCase):
+    def test_standalone_optics_and_camera_language(self):
+        for text, subject in [
+            ("A silver 35mm prime lens with a rubber focus ring", "lens"),
+            ("Close up of a black lens with a silver focus ring", "lens"),
+            ("A mirrorless camera with a 50mm prime lens", "camera"),
+            ("An unmarked phone with a raised camera lens", "phone"),
+            ("A studio shot of a brass wedding band", "ring"),
+            ("Round brushed aluminum mint tin", "tin"),
+            ("Printed tin can of cola", "can"),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(plan(text)["subject"], subject)
+        for text in ("Camera lens shift only", "Studio ring light", "A cake tin"):
+            self.assertIsNone(plan(text))
+
+    def test_coatings_and_bearing_surfaces(self):
+        spec = plan(
+            "An unmarked matte black 50mm camera lens with a rubber focus ring, "
+            "red accent ring and a blue front element on a white floor. Camera orbits."
+        )
+        self.assertEqual(
+            [spec["colors"][r] for r in ("body", "trim", "lens", "surface")],
+            ["black", "red", "blue", "white"],
+        )
+        self.assertEqual(spec["finishes"]["body"], ["matte"])
+        self.assertIn("opaque", spec["finishes"]["handle"])
+        self.assertTrue(spec["flags"]["plain"])
+        self.assertTrue(spec["motion"]["orbit"])
+        self.assertFalse(spec["unhandled"])
+        self.assertTrue(plan("A zoom lens lying on its side")["shot"]["flat"])
+        self.assertIn(
+            "moving lens components", plan("A zoom lens. Its focus ring turns.")["unhandled"]
+        )
+
+    def test_metal_and_gem_are_independent(self):
+        s = plan(
+            "Rose gold engagement ring with a blue sapphire and platinum prongs on a black table"
+        )
+        self.assertTrue(s["flags"]["stone_set"])
+        self.assertEqual(
+            [s["colors"][r] for r in ("body", "gem", "trim", "surface")],
+            ["rose gold", "blue", "platinum", "black"],
+        )
+        for text in (
+            "A plain gold wedding ring against a ruby backdrop",
+            "A silver engagement ring without a stone",
+        ):
+            self.assertFalse(plan(text)["flags"]["stone_set"])
+        self.assertTrue(plan("A gold diamond ring")["flags"]["stone_set"])
+        self.assertIn("specialized ring design", plan("A pavé diamond ring")["unhandled"])
+
+    def test_lid_travel_and_plain_finish(self):
+        s = plan(
+            "A brushed rectangular tea tin with matte navy lid on an oak desk. "
+            'No lettering, even "ABC". The lid lifts off then closes.'
+        )
+        self.assertEqual(s["title"], "")
+        self.assertEqual(s["colors"]["trim"], "navy")
+        self.assertEqual(s["finishes"]["trim"], ["matte"])
+        self.assertTrue(s["flags"]["square"] and s["flags"]["wood"])
+        self.assertEqual(s["articulation"]["mode"], "lift")
+        self.assertEqual([p for _, p in s["articulation"]["poses"]], [0, 1, 1, 0])
+        self.assertTrue(plan("A tea tin. The lid lifts off and returns.")["flags"]["close"])
+        self.assertTrue(plan("An open storage tin")["flags"]["lidless"])
+        self.assertIn("specialized lid mechanism", plan("A hinged pocket tin")["unhandled"])
+        self.assertIn("trim", plan("A teal coffee canister with matching lid")["matching"])
+
+    def assert_closed(self, geometry):
+        vertices, faces = geometry
+        edges = set()
+        for face in faces:
+            for a, b in zip(face, face[1:] + face[:1]):
+                self.assertGreater(math.dist(vertices[a], vertices[b]), 1e-7)
+                self.assertNotIn((a, b), edges)
+                edges.add((a, b))
+        self.assertEqual(edges, {(b, a) for a, b in edges})
+
+    def test_seams_and_through_bores(self):
+        form = product["_formed_shell"]
+        self.assert_closed(product["_brilliant"](0.5))
+        # A pressed shell has a floor but a turned sleeve must retain its bore.
+        shell = form([(0.3, 0), (0.3, 1), (0.25, 1), (0.25, 0.05)], flats=(1, 0.8))
+        self.assert_closed(shell)
+        verts, faces = shell
+        count = len(verts) // 4
+        for i in range(count):
+            self.assertAlmostEqual(math.dist(verts[count + i], verts[2 * count + i]), 0.05)
+        self.assertEqual(len(faces[-1]), count)
+        sleeve = form([(1, 0, 0.05), (1, 1, 0.05), (0.9, 1), (0.9, 0)], ribs=24, hollow=True)
+        self.assert_closed(sleeve)
+        self.assertTrue(all(len(face) == 4 for face in sleeve[1]))
+        radii = [math.hypot(x, y) for x, y, z in sleeve[0][: len(sleeve[0]) // 4]]
+        self.assertAlmostEqual(min(radii), 0.95)
+        self.assertAlmostEqual(max(radii), 1)
+
+
 class OcclusionTest(unittest.TestCase):
     def test_visible_endpoint_and_side(self):
         for prompt, feature, first, side in [
@@ -339,6 +436,30 @@ if "bpy" in sys.modules:
         bpy.app.background and not bpy.data.filepath, "needs empty background Blender"
     )
     class PracticalGeometryTest(unittest.TestCase):
+        def test_low_container_and_low_viewpoint(self):
+            for text, short in (
+                ("A low, circular silver tin", True),
+                ("A tea tin from a low angle", False),
+            ):
+                bpy.ops.wm.read_factory_settings(use_empty=True)
+                studio = product["_Studio"](bpy, plan(text), "procedural", ".")
+                studio.run()
+                self.assertEqual(studio.height / studio.width < 0.48, short)
+
+        def test_coated_metal_inherits_color(self):
+            for phrase, paint in [("metal", "red"), ("steel", "steel"), ("blue metal", "blue")]:
+                bpy.ops.wm.read_factory_settings(use_empty=True)
+                spec = plan(f"A red desk lamp with a tilted {phrase} shade.")
+                studio = product["_Studio"](bpy, spec, "procedural", ".")
+                studio.run()
+                shade = studio.scene.objects["Shade"].active_material
+                values = shade.node_tree.nodes["Principled BSDF"].inputs
+                for channel, goal in zip(
+                    values["Base Color"].default_value[:3], product["_rgb"](paint), strict=True
+                ):
+                    self.assertAlmostEqual(channel, goal, places=5)
+                self.assertGreater(values["Metallic"].default_value, 0.85)
+
         def test_beams_reach_set_and_follow_power(self):
             from bpy_extras.object_utils import world_to_camera_view
             from mathutils import Vector

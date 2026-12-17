@@ -5,6 +5,7 @@ import json
 import math
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from experiments import take_lattice, take_metrics
@@ -93,7 +94,28 @@ def measure_path(common, offsets):
     return peak
 
 
-def aperture_controls(reference, learned, cres, common, score):
+def _replay(source, offsets, config, learned):
+    from experiments import take_aperture
+
+    with tempfile.TemporaryDirectory() as tmp:
+        take_aperture.develop(source, Path(tmp), offsets, config)
+        for n in range(1, 97):
+            name = f"frame_{n:04d}.png"
+            if sha(Path(tmp) / name) != sha(learned / "scene" / name):
+                raise ValueError("Failed candidate replay")
+
+
+def _ablation(reference, develop, source, offsets, config, **kwargs):
+    with tempfile.TemporaryDirectory() as tmp:
+        develop(source, Path(tmp), offsets, config, **kwargs)
+        return take_metrics.compare(reference, Path(tmp))
+
+
+def _control(reference, source, offsets):
+    return _ablation(reference, take_lattice.develop, source, offsets, None)
+
+
+def aperture_controls(reference, learned, cres, common, score, executor=None):
     from experiments import take_adaptive, take_aperture
     from experiments.take_run import APERTURE, FILTER
 
@@ -104,18 +126,20 @@ def aperture_controls(reference, learned, cres, common, score):
     offsets = meta["offsets"]
     residual = measure_path(common, offsets)
     config = read(APERTURE)
-    with tempfile.TemporaryDirectory() as tmp:
-        take_aperture.develop(source, Path(tmp), offsets, config)
-        for n in range(1, 97):
-            name = f"frame_{n:04d}.png"
-            if sha(Path(tmp) / name) != sha(learned / "scene" / name):
-                raise ValueError("Failed candidate replay")
-    with tempfile.TemporaryDirectory() as tmp:
-        take_aperture.develop(source, Path(tmp), offsets, config, control=True)
-        no_learning = take_metrics.compare(reference, Path(tmp))
-    with tempfile.TemporaryDirectory() as tmp:
-        take_adaptive.develop(source, Path(tmp), offsets, read(FILTER)["weights"])
-        prior = take_metrics.compare(reference, Path(tmp))
+    linear = (reference, take_aperture.develop, source, offsets, config)
+    adaptive = (reference, take_adaptive.develop, source, offsets, read(FILTER)["weights"])
+    if executor is None:
+        _replay(source, offsets, config, learned)
+        no_learning = _ablation(*linear, control=True)
+        prior = _ablation(*adaptive)
+    else:
+        # Separate outputs, read-only inputs. Callers wait outside the pool.
+        previous = executor.submit(_ablation, *adaptive)
+        linear_control = executor.submit(_ablation, *linear, control=True)
+        _replay(source, offsets, config, learned)
+        no_learning = linear_control.result()
+        prior = previous.result()
+        score = score.result()
     return {
         "aperture": score,
         "aperture_sha256": sha(APERTURE),
@@ -128,7 +152,9 @@ def aperture_controls(reference, learned, cres, common, score):
     }
 
 
-def paired(direct, bilinear, learned, *, adaptive=False, aperture=False):
+def paired(direct, bilinear, learned, *, adaptive=False, aperture=False, concurrent=False):
+    if concurrent and not aperture:
+        raise ValueError("Only the aperture comparison supports concurrency")
     start = time.perf_counter()
     a, _ = verify(direct, "direct")
     b, bres = verify(bilinear, "bilinear")
@@ -142,17 +168,22 @@ def paired(direct, bilinear, learned, *, adaptive=False, aperture=False):
     if not all(math.isfinite(v) for f in a["frames"] for v in f["camera"]):
         raise ValueError("Invalid optical path")
     reference = direct / "scene"
-    score = take_metrics.compare(reference, learned / "scene")
-    base = take_metrics.compare(reference, bilinear / "scene")
     shared = bres["capture"] == cres["capture"]
-    if shared:
-        control = base
+    source, offsets = learned / "capture.png", cres["renderer"].get("offsets")
+    if concurrent:
+        # Each process time counter is process-wide. Do not sum overlapping timers.
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            candidate = pool.submit(take_metrics.compare, reference, learned / "scene")
+            separate = pool.submit(take_metrics.compare, reference, bilinear / "scene")
+            same = separate if shared else pool.submit(_control, reference, source, offsets)
+            details = aperture_controls(reference, learned, cres, c, candidate, pool)
+            score, base, control = candidate.result(), separate.result(), same.result()
     else:
-        with tempfile.TemporaryDirectory() as new:
-            take_lattice.develop(
-                learned / "capture.png", Path(new), cres["renderer"]["offsets"], None
-            )
-            control = take_metrics.compare(reference, Path(new))
+        score = take_metrics.compare(reference, learned / "scene")
+        base = take_metrics.compare(reference, bilinear / "scene")
+        control = base if shared else _control(reference, source, offsets)
+        if aperture:
+            details = aperture_controls(reference, learned, cres, c, score)
     if adaptive:
         with tempfile.TemporaryDirectory() as new:
             from experiments.take_run import FILTER
@@ -196,11 +227,7 @@ def paired(direct, bilinear, learned, *, adaptive=False, aperture=False):
                 "improved_over_prior": improves(score, prior),
             }
             if adaptive
-            else (
-                aperture_controls(reference, learned, cres, c, score)
-                if aperture
-                else {"learned": score}
-            )
+            else (details if aperture else {"learned": score})
         ),
         "bilinear": base,
         "identical_capture": shared,
@@ -225,6 +252,7 @@ def main():
     p.add_argument(
         "--aperture", action="store_true", help="Third directory uses fitted compact aperture"
     )
+    p.add_argument("--concurrent", action="store_true", help="Run aperture checks concurrently")
     args = p.parse_args()
     print(
         json.dumps(
@@ -234,6 +262,7 @@ def main():
                 args.learned,
                 adaptive=args.adaptive,
                 aperture=args.aperture,
+                concurrent=args.concurrent,
             ),
             allow_nan=False,
             indent=2,

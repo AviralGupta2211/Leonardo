@@ -1,0 +1,274 @@
+{
+  "physical_runs": 6,
+  "policy_runs": 6,
+  "results": {
+    "a-procedural-probe": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "product",
+        "misses": [],
+        "plan_sha256": "2b8f516dae7b96a3584dc10a9b9e230ea4bd9201a07f57811fdbef8a2fc7ca1e",
+        "subject": "mug"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 6.774826388888889,
+        "sequence_sha256": "a6a67b7e1546d5e1cbfcec73c7a737b3326f33d73589c76e5b6723a3ce5b15cd"
+      },
+      "project": "54643d5fa99de1a70968c7ab21779b368790cfbdac45be14bef76f928cbd663e",
+      "samples": 16,
+      "scene": {
+        "animated": 1,
+        "external": [],
+        "heroes": 1
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.5683150410186499,
+        "plan": 0.02229658281430602,
+        "preview": 2.0878844170365483,
+        "reopen": 0.5670725000090897
+      },
+      "status": "development",
+      "timing": {
+        "cpu_s": 2.9499999999999997,
+        "exit": 0,
+        "wall_s": 3.3428505829069763
+      }
+    },
+    "b-procedural-probe": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "product",
+        "misses": [],
+        "plan_sha256": "80939971bcdd54a4f749b9f410d4058abf7a9a12b0e8569ba56fee0dcc2f1f13",
+        "subject": "lamp"
+      },
+      "exposure_ev": 1.5,
+      "human_edits": 0,
+      "preserved_initial_project": "9545db36b29c46c90b4152b061be91c711a522860709281eb6a8a8946acf6179",
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 8.414340277777777,
+        "sequence_sha256": "f3dbe323f1328099cb00f94388a20f2d21dd2b710682bccf8780320a08fdcb3f"
+      },
+      "project": "586ae399bc321e9d367553265dc770106e322bdd4894d6db11c7f5e752a23b16",
+      "samples": 16,
+      "scene": {
+        "animated": 2,
+        "external": [],
+        "heroes": 15
+      },
+      "stage": "meter",
+      "stage_s": {
+        "build": 0.5675558329094201,
+        "meter": 3.067779334029183,
+        "plan": 0.020879166899248958,
+        "preview": 1.6676949579268694,
+        "reopen": 0.99709662492387
+      },
+      "status": "development",
+      "timing": {
+        "cpu_s": 7.350000000000001,
+        "exit": 0,
+        "wall_s": 6.401658833958209
+      }
+    },
+    "c-procedural-probe": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "nature",
+        "misses": [],
+        "plan_sha256": "5ea4bf9ecefefc373f21b1462205d7c8237d8df81dd62dca24121bcbd4e73617",
+        "subject": "grass blade"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 5.549722222222222,
+        "sequence_sha256": "7391d839f8f4983560e03baf6b6911ac3a8fd61f4afe0342e541098fed70baa1"
+      },
+      "project": "ba7dc2c0b0286265b97c03d860d2c914a0c6f23dd57364b5540c81af9ebb8e89",
+      "samples": 16,
+      "scene": {
+        "animated": 28,
+        "external": [],
+        "heroes": 1
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.7351033750455827,
+        "plan": 0.015808291966095567,
+        "preview": 1.722465624799952,
+        "reopen": 1.0009545411448926
+      },
+      "status": "development",
+      "timing": {
+        "cpu_s": 4.169999999999998,
+        "exit": 0,
+        "wall_s": 3.55645937519148
+      }
+    },
+    "d-procedural-probe": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "nature",
+        "misses": [],
+        "plan_sha256": "fd84ab220b7ad6ca5896245be736ffb0428090e78e3e96608c9e6552c52004f7",
+        "subject": "mountains"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 14.599010416666667,
+        "sequence_sha256": "3b9174572245932aa1fa01d0c2b78428a5618b84f0d3a7e2b3f0b387476c438c"
+      },
+      "project": "a35273650f46ad32c24f1b90f12d735e367ab43c97140ac929e9634dd58b03ff",
+      "samples": 16,
+      "scene": {
+        "animated": 64,
+        "external": [],
+        "heroes": 4
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 1.5726750418543816,
+        "plan": 0.016130832955241203,
+        "preview": 3.5862331660464406,
+        "reopen": 7.734684667084366
+      },
+      "status": "development",
+      "timing": {
+        "cpu_s": 17.770000000000003,
+        "exit": 0,
+        "wall_s": 13.010753625072539
+      }
+    },
+    "e-procedural-probe": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "interaction",
+        "misses": [],
+        "plan_sha256": "8ef85ec08b5cbd17acb82d8abc9023d51b96a88961770f678f7fdcd53055fa5d",
+        "subject": "sphere bounce"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 3.590295138888889,
+        "sequence_sha256": "a0e73af0df85e0a4d9cfb87cc61a189bd5a7da1c14daedf46a85f64a20bcbcd8"
+      },
+      "project": "d2430cbbc2a9a10cd429ed11b54847095f2cca6237a5518d5e78939d6373983d",
+      "samples": 16,
+      "scene": {
+        "animated": 1,
+        "external": [],
+        "heroes": 1,
+        "recovery_source": "none"
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.6195087500382215,
+        "plan": 0.016514374874532223,
+        "preview": 2.3763481250498444,
+        "reopen": 0.7770427500363439
+      },
+      "status": "development",
+      "timing": {
+        "cpu_s": 3.3200000000000003,
+        "exit": 0,
+        "wall_s": 3.949718124931678
+      }
+    },
+    "f-procedural-probe": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "interaction",
+        "misses": [],
+        "plan_sha256": "ae11e9a1fbdb653a180690d320a7d401b1a16b89cb68031b5211c76675977d01",
+        "subject": "domino cascade"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 7.422899305555555,
+        "sequence_sha256": "598029a7321d8a79ef486b487399bc716bfe13619244514c232885466c3e9459"
+      },
+      "project": "d5edc8d447ec5c6fc6a7b28fc3b4eaf903252e44cf0e6039a8a3fabab2a5d4cd",
+      "samples": 16,
+      "scene": {
+        "animated": 3,
+        "external": [],
+        "heroes": 3,
+        "recovery_source": "none"
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.7922153749968857,
+        "plan": 0.04990341700613499,
+        "preview": 1.912502541206777,
+        "reopen": 0.9417809171136469
+      },
+      "status": "development",
+      "timing": {
+        "cpu_s": 3.1499999999999986,
+        "exit": 0,
+        "wall_s": 3.823699374916032
+      }
+    }
+  },
+  "sources": {
+    "aperture": null,
+    "filter": "32f0672143d05ee7f06607dda1cf9f4a736065f4aa56b5d090c1fcd4e211c6ec",
+    "panel": "8bedd71da5488c5a3a314ab4e8afcdfd58b9232bd01c32a08f30611ce41929fe",
+    "phase": null,
+    "recovery": "44ba16fa3072a76007ad56c9d01a8593af6f331cb09bb0347a9d3d9a0810253c",
+    "sensor_samples": 64
+  },
+  "timing": {
+    "setup_s": 0.0013334169052541256,
+    "wall_s": 34.09104583389126
+  }
+}

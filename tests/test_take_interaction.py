@@ -345,6 +345,20 @@ class ContactAndFraming(unittest.TestCase):
                 self.assertAlmostEqual(pose(model, API["END"])[-1], math.pi / 2)
 
     def test_tile_roles(self):
+        members = plan(
+            "Four tall wooden blocks stand in a line. The first block tips into the "
+            "second block and knocks the rest over. Show all four blocks from the side."
+        )
+        self.assertEqual(
+            (members["kind"], members["shape"], members["count"]), ("domino", "tile", 4)
+        )
+        self.assertFalse(members["unhandled"])
+        for subject in ("three wooden blocks in a row", "three wooden slabs placed in a line"):
+            p = plan(f"Stand {subject}. Each tips into the next, knocking it over.")
+            self.assertEqual(
+                (p["kind"], p["plain_tiles"], p["count"], p["tilemat"]),
+                ("domino", True, 3, "wood"),
+            )
         p = plan("A row of eight wooden blocks falls one after another.")
         self.assertEqual(
             (p["kind"], p["plain_tiles"], p["count"], p["tilemat"]), ("domino", True, 8, "wood")
@@ -609,6 +623,151 @@ class ContactAndFraming(unittest.TestCase):
             self.assertGreater(bottom(4), -0.059)
 
 
+SKID_HIT = (
+    "A blue ball skids for half a second then rolls into a red ball at frame 49. "
+    "Coefficient of restitution 0.6. Low tracking camera."
+)
+ROW = (
+    "A row of sixteen white dominoes topples right to left. The third tile is red "
+    "and the last is polished brass. The fourth tile falls at frame 25. "
+    "Track the cascade and keep the whole row in frame."
+)
+SWING = (
+    "A polished brass pendulum swings into a matte red cube at frame 25 "
+    "on a black marble base. Low side view."
+)
+GROUP = (
+    "Newton's cradle with five steel balls on a walnut base and a brushed brass frame. "
+    "Release the two rightmost balls."
+)
+
+
+class DirectedContact(unittest.TestCase):
+    def test_member_attributes(self):
+        s = plan(
+            "Two balls collide. The first ball is brushed steel, the second ball is matte red rubber."
+        )
+        self.assertEqual(
+            (s["count"], s["mat"], s["othermat"], s["othercolor"]), (2, "metal", "rubber", "red")
+        )
+        self.assertEqual((s["finishes"]["mover"], s["finishes"]["receiver"]), ("satin", "matte"))
+        s = plan(ROW)
+        self.assertEqual(s["count"], 16)
+        self.assertEqual(s["table"], "wood")
+        self.assertEqual([m["index"] for m in s["member_styles"]], [2, 15])
+        self.assertTrue(s["reverse"] and s["full_frame"])
+        self.assertEqual(s, json.loads(json.dumps(s)))
+        self.assertTrue(plan(ROW + " The 17th domino is green.")["unhandled"])
+
+    def test_contact_clock(self):
+        schedule = API["cascade_schedule"]
+        s = plan(ROW + " At 2 seconds the ninth tile tips.")
+        self.assertFalse(s["unhandled"])
+        model = schedule(s)
+        for i, time in [(3, 1), (8, 2)]:
+            self.assertAlmostEqual(model["times"][i], time)
+            angles = API["cascade_angles"](model, time)
+            self.assertAlmostEqual(angles[i - 1], model["onset"])
+            self.assertAlmostEqual(angles[i], 0)
+        conflict = plan(ROW + " The 8th domino falls at frame 15.")
+        self.assertTrue(conflict["unhandled"])
+        self.assertTrue(all(a < b for a, b in pairwise(schedule(conflict)["times"])))
+
+    def test_sliding_impulse(self):
+        s = plan(SKID_HIT)
+        self.assertFalse(s["unhandled"])
+        self.assertTrue(s["slip_to_roll"])
+        self.assertEqual((s["t"]["hit"], s["slip_span"]), (2, 0.5))
+        for head in (False, True):
+            u, v = API["collision_speeds"](s, False, head, 1)
+            self.assertAlmostEqual(v - u, 1.2 if head else 0.6)
+            self.assertAlmostEqual(v + u, 0 if head else 1)
+        self.assertTrue(plan(SKID_HIT.replace("half a second", "3 seconds"))["unhandled"])
+
+    def test_group_release_and_support(self):
+        s = plan(GROUP)
+        self.assertEqual((s["released"], s["count"], s["reverse"]), (2, 5, True))
+        self.assertEqual(s["arch"], ["metal", "brass"])
+        self.assertEqual(s["finishes"]["arch"], "satin")
+        self.assertTrue(plan(GROUP.replace("two", "three"))["unhandled"])
+        s = plan(SWING)
+        self.assertEqual(
+            (s["color"], s["othercolor"], s["finishes"]["receiver"]), ("brass", "red", "matte")
+        )
+        self.assertEqual(s["plinth"], ["stone", "black"])
+        self.assertEqual(s["t"]["hit"], 1)
+
+
+def evaluated_directed_contacts(bpy):
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+
+    for text in (SKID_HIT, ROW, SWING, GROUP):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        scene = bpy.context.scene
+        scene.cycles.device = "CPU"
+        scene.render.resolution_x, scene.render.resolution_y = 640, 360
+        facts = API["build"](plan(text), "procedural", "")
+        assert not facts["unhandled"], facts["unhandled"]
+        objects = scene.objects
+        heroes = [objects[name] for name in facts["hero"]]
+        if text == SKID_HIT:
+            mover, receiver = heroes
+            scene.frame_set(49)
+            assert abs(receiver.location.x - mover.location.x - 0.076) < 1e-6
+            assert facts["rolling_onset_s"] == 0.5
+            scene.frame_set(13)
+            slip = mover.location.x - 0.038 * mover.rotation_euler.y
+            scene.frame_set(1)
+            assert slip > mover.location.x
+            scene.frame_set(48)
+            assert abs(mover.location.x - 0.038 * mover.rotation_euler.y - slip) < 1e-6
+        elif text == SWING:
+            scene.frame_set(25)
+            bob = objects["Pendulum 1"].matrix_world.translation
+            cube = objects["Receiver"]
+            assert abs(cube.location.x - bob.x - 0.044) < 1e-6
+            rail = objects["Receiver rail"]
+            assert abs(cube.location.z - 0.022 - rail.location.z - rail.dimensions.z / 2) < 1e-6
+            scene.frame_set(96)
+            assert cube.location.x + 0.022 < rail.location.x + rail.dimensions.x / 2
+            assert (
+                abs(
+                    cube.location.x
+                    - 0.044
+                    - 0.5 * facts["receiver_speed_m_s"] * (facts["settled_s"] - 1)
+                )
+                < 1e-6
+            )
+        elif text == GROUP:
+            assert facts["contacts"][0]["bodies"] == ["Pendulum 2", "Pendulum 3"]
+            scene.frame_set(1)
+            assert heroes[0].matrix_world.translation.z > heroes[2].matrix_world.translation.z
+            assert (
+                abs(
+                    (heroes[0].matrix_world.translation - heroes[1].matrix_world.translation).length
+                    - 0.044
+                )
+                < 1e-6
+            )
+        else:
+            scene.frame_set(25)
+            assert abs(heroes[3].rotation_euler.y) < 1e-6
+            assert "brass" in heroes[-1].active_material.name
+            assert "red" in heroes[2].active_material.name
+        for frame in range(1, 97, 5):
+            scene.frame_set(frame)
+            for ob in heroes:
+                for corner in ob.bound_box:
+                    v = world_to_camera_view(scene, scene.camera, ob.matrix_world @ Vector(corner))
+                    assert v.z > 0 and 0.01 < v.x < 0.99 and 0.01 < v.y < 0.99, (
+                        text,
+                        frame,
+                        ob.name,
+                        tuple(v),
+                    )
+
+
 def evaluated_contacts(bpy):
     """Small CPU geometry probes, no rendering, saving or external assets."""
     from bpy_extras.object_utils import world_to_camera_view
@@ -832,5 +991,6 @@ if __name__ == "__main__":
         native()
         evaluated_contacts(sys.modules["bpy"])
         evaluated_dynamics(sys.modules["bpy"])
+        evaluated_directed_contacts(sys.modules["bpy"])
     else:
         unittest.main()
