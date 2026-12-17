@@ -260,7 +260,22 @@ def run(plan, out, cfg, *, blender=None, repairs=1):
 
 def command(args):
     start = time.perf_counter()
-    plan = validate(read(Path(args.plan))) if args.plan else interpret(args.brief, seed=args.seed)
+    if args.plan:
+        plan = validate(read(Path(args.plan)))
+    elif args.directed:
+        from .intent import parse
+
+        plan = validate(parse(args.brief, seed=args.seed, strict=True))
+    else:
+        plan = interpret(args.brief, seed=args.seed)
+    if args.revision:
+        from .revision import revise
+
+        if not args.plan or args.sky is not None or args.speed is not None:
+            raise ValueError("Use --revision with --plan and no other creative overrides")
+        plan = revise(plan, args.revision)
+    if args.sky is not None:
+        plan = validate(dict(plan, art={**plan.get("art", {}), "sky": args.sky}))
     if args.speed is not None:
         plan = validate(dict(plan, speed=args.speed))
     if args.plan_only:
@@ -290,6 +305,7 @@ def add_command(subparsers):
     source = p.add_mutually_exclusive_group(required=True)
     source.add_argument("brief", nargs="?")
     source.add_argument("--plan")
+    p.add_argument("--directed", action="store_true", help="Read multi-sentence art direction")
     p.add_argument("--plan-only", action="store_true")
     p.add_argument("--out")
     p.add_argument("--blender")
@@ -305,4 +321,6 @@ def add_command(subparsers):
     )
     p.add_argument("--ev", type=float, default=0)
     p.add_argument("--speed", type=float)
+    p.add_argument("--revision", help="Request one change on a copy of --plan")
+    p.add_argument("--sky", help="Override the world tint in this copy of the plan")
     p.set_defaults(func=command)

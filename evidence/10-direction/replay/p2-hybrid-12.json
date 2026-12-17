@@ -1,0 +1,182 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "orbit",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "tabletop",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.0,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.5859675730442877,
+          "min_margin": 0.1837531199331991,
+          "top_z": 0.2199999988079071
+        },
+        "hero_count": 5,
+        "material_count": 6,
+        "mesh_count": 7,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 0.2280000074713701,
+          "camera_translation_m": 0.24192170798778534,
+          "camera_translation_relative": 0.4938133616537012,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 13,
+        "passed": true,
+        "render_samples": 12,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "eaba148cf41b4e0b23c8d4140340729dda5553c1e8f9ddaa7c29be0257f6aedc",
+        "frames/frame_0002.png": "d72e010133b17152f219ea283003736bd869d2b001d8c719ad843fceea58aad8",
+        "frames/frame_0003.png": "6d3e97df8b7f40554e547ff2bca89f5a84f7c217ab17e46f898161d8993dcea2",
+        "frames/frame_0004.png": "266afe6e56a928dc9baa943be1cf4ff7c13a6e87a5e55bdd695bd4b50e1f892b",
+        "frames/frame_0005.png": "030f8b1e83d5f3e99ae025f8571bf4a644e19cdd5af47127f7b8ae39110d365c",
+        "frames/frame_0006.png": "b1d14fa05d0237beaa50e6b82bf967eb82c58de34ecbdc5d1ee030b761073ddb",
+        "frames/frame_0007.png": "58164e99f6a1d2abef9bbf6895ff969a0f9de583ea42094fec37d347376c6b44",
+        "frames/frame_0008.png": "699a58176a8dbf25967cfae5dd64a663ad51c0cb3a63b9e7e12d85a26bc51126",
+        "frames/frame_0009.png": "46ff1cef1bd798d6a72c4a1d7e6851525c9f341718ba72753f7e44d0fc90f427",
+        "frames/frame_0010.png": "dc3af76bf710eeff25462d78a53ad26bca052dc1903d85549da8b81e783da652",
+        "frames/frame_0011.png": "c2188cf70abdf3d0caa426c4176becd835f972406dc3631598395a067182b9c2",
+        "frames/frame_0012.png": "5af0423bf9f6ab09af3ebb3565250a6530e3933bf0f060bc89424a106d0724a2",
+        "geometry.json": "a49c1f3db24d6d8080ac87926bcee84577dde7702f9a627a118b0ed199880ade",
+        "pixels.json": "5df3202e78593776d4be5e57d4e7fe5f3a8c4c5e4d7b69a13c06ad5e024144d8",
+        "plan.json": "d22cbcfc9c6811734bd5cb649a61e8d63b2f600b5c3464becbb6a8d507e2d265",
+        "preview.mp4": "7f1e2fe837167e3e32b8539964b8ba0cb6225c40a87eea48171ae2f5932e717d",
+        "render.json": "20b431b944eae86530845bd5129fc66ec2696ee249d47e0a5f1770f3af70e2bf",
+        "settings.json": "73a36808fea25849c0974ca962a04dfe373295bafd8ccc326067dd721cd1fb49",
+        "shot.blend": "83e9b7ff681430b29cb8371770c07d3b5dee7ab153912e0feefdd8dc65dafa6e"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.002191840277777778,
+        "max_change": 0.009851012164124909,
+        "max_drift": 0.031414911643669816,
+        "max_mean_luma": 0.4651634837962963,
+        "max_p95": 0.5803921568627451,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.4630168660925018,
+        "median_change": 0.007970351206326151,
+        "min_contrast": 0.13185414537524096,
+        "min_mean_luma": 0.46034454997276686,
+        "min_p95": 0.5764705882352941,
+        "moving": true,
+        "p95": 0.5784313725490196,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 7
+      }
+    }
+  ],
+  "report_sha256": "e3ec273de14fd5c049b5c2e31573c81ed4ed2488dcbd7c0ac6aa81185e2c61fc",
+  "run": {
+    "cpu_s": 10.4,
+    "elapsed_s": 9.892048583133146,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "light_quality": "soft",
+        "palette": {
+          "bowl": "ivory",
+          "vase": "rust"
+        },
+        "sun": "overhead",
+        "surface": "charcoal"
+      },
+      "brief": "Set a low ivory bowl to the left of a tall rust red vase on a charcoal tabletop. Make a gentle orbit around the pair under soft overhead light, keeping a little daylight between their outlines. One continuous 4-second shot at 24 fps.",
+      "camera": "orbit",
+      "family": "tabletop",
+      "hue": "default",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 0.6,
+      "subjects": [
+        "bowl",
+        "vase"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 10.38,
+        "defects": [],
+        "evidence": "005c496b4ba0e5be146d3ec43052b92dccfa609525373dfb644522198cb75b63",
+        "expansion_s": 0.0,
+        "margin": 0.1837531199331991,
+        "p95": 0.5784313725490196,
+        "project": "83e9b7ff681430b29cb8371770c07d3b5dee7ab153912e0feefdd8dc65dafa6e",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798",
+            "wood.jpg": "460dd08d240f4a1f02982415048c3c5c200f385db212da18dc7e2df68bf4d0be"
+          },
+          "build_s": 0.08904041606001556,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 13,
+          "plan_sha256": "d22cbcfc9c6811734bd5cb649a61e8d63b2f600b5c3464becbb6a8d507e2d265",
+          "render_s": 7.7312481249682605,
+          "samples": 12,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 12,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 9.871035250136629
+      }
+    ]
+  }
+}

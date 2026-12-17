@@ -1,10 +1,13 @@
-"""A potter's table. Dimensions are in metres, with the tabletop at Z=0."""
+"""A potter's table in metres, with the tabletop at Z=0.
+
+Unstyled plans keep the original dressed set, shared glaze and camera.
+With art direction, give each assembly its own glaze and a clear silhouette
+on an open table. Move the Assembly empties to adjust spacing after the build.
+The camera rig and lighting live in film.py. No brief text is read here.
+"""
 
 import random
-from math import cos, pi, sin, tau
-
-import bpy
-from mathutils import Vector
+from math import cos, pi, radians, sin, tau
 
 PALETTE = {
     "default": (0.055, 0.205, 0.185),
@@ -18,6 +21,8 @@ PALETTE = {
 
 
 def material(name, color, roughness=0.38, metal=0.0):
+    import bpy
+
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     mat.diffuse_color = (*color, 1)
@@ -58,6 +63,11 @@ def finish(mat, scale, low, high, depth, grain=(1, 1, 1), fleck=False):
     noise.inputs["Detail"].default_value = 4
     noise.inputs["Roughness"].default_value = 0.67
     link(stretch.outputs[0], noise.inputs[0])
+    return _tint(mat, noise.outputs["Fac"], low, high, depth, fleck)
+
+
+def _tint(mat, signal, low, high, depth, fleck=False):
+    link = mat.node_tree.links.new
     ramp = texture(mat, "ValToRGB", -530)
     r = ramp.color_ramp
     r.elements[0].position, r.elements[1].position = 0.24, 0.84
@@ -66,13 +76,15 @@ def finish(mat, scale, low, high, depth, grain=(1, 1, 1), fleck=False):
         r.elements.new(0.74).color = (*high, 1)
         r.elements.new(0.77).color = (0.023, 0.012, 0.006, 1)
         r.elements[3].color = (0.014, 0.009, 0.005, 1)
-    link(noise.outputs["Fac"], ramp.inputs[0])
+    link(signal, ramp.inputs[0])
     link(ramp.outputs[0], shader(mat).inputs["Base Color"])
-    relief(mat, noise.outputs["Fac"], 0.24, depth)
+    relief(mat, signal, 0.24, depth)
     return mat
 
 
 def mesh(name, verts, faces, mat, smooth=True):
+    import bpy
+
     data = bpy.data.meshes.new(name)
     data.from_pydata(verts, [], faces)
     data.update()
@@ -111,6 +123,8 @@ def turn(name, xy, profile, mat, ribs=0, detail=192):
 
 
 def tube(name, points, radius, mat):
+    import bpy
+
     data = bpy.data.curves.new(name, "CURVE")
     data.dimensions = "3D"
     data.resolution_u = 16
@@ -130,6 +144,8 @@ def tube(name, points, radius, mat):
 
 
 def trim(xy, r, z, mat, width=0.001):
+    import bpy
+
     bpy.ops.mesh.primitive_torus_add(
         location=(*xy, z), major_radius=r, minor_radius=width, major_segments=128, minor_segments=10
     )
@@ -387,10 +403,9 @@ def spoon(p, mat):
     handle.parent = obj
 
 
-def build(scene, plan, wood=None):
-    color = PALETTE[plan["hue"]]
+def _glaze(color, name="Kiln glaze"):
     glaze = finish(
-        material("Kiln glaze", color, 0.23),
+        material(name, color, 0.23),
         290,
         tuple(c * 0.52 for c in color),
         tuple(c * 1.32 for c in color),
@@ -399,42 +414,73 @@ def build(scene, plan, wood=None):
     )
     shader(glaze).inputs["Coat Weight"].default_value = 0.34
     shader(glaze).inputs["Coat Roughness"].default_value = 0.15
-    clay = finish(
-        material("Biscuit", (0.4, 0.25, 0.14)), 550, (0.26, 0.15, 0.07), (0.55, 0.39, 0.21), 0.00021
-    )
-    bronze = material("Satin brass", (0.88, 0.54, 0.21), 0.235, 0.94)
-    silver = finish(
-        material("Brushed pewter", (0.7, 0.67, 0.59), 0.285, 0.94),
-        380,
-        (0.56, 0.51, 0.43),
-        (0.86, 0.81, 0.74),
-        0.000016,
-        (0.18, 7, 2),
-    )
-    if "Anisotropic IOR Level" in shader(silver).inputs:
-        shader(silver).inputs["Anisotropic IOR Level"].default_value = 0.48
-    coffee = material("Dark roast", (0.027, 0.006, 0.0014), 0.13)
-    glass = material(
-        "Fluted crystal", (0.74, 0.39, 0.14) if plan["hue"] == "default" else color, 0.07
-    )
-    shader(glass).inputs["Transmission Weight"].default_value = 1
-    text = finish(
-        material("Natural flax", (0.5, 0.4, 0.34), 0.79),
-        660,
-        (0.24, 0.17, 0.087),
-        (0.61, 0.5, 0.31),
-        0.00032,
-        (1.2, 3, 1),
-    )
-    shader(text).inputs["Sheen Weight"].default_value = 0.34
-    stripe = material("Dyed yarn", (0.018, 0.047, 0.058), 0.9)
-    wall = finish(
-        material("Lime plaster", (0.4, 0.28, 0.16), 0.86),
-        18,
-        (0.29, 0.236, 0.168),
-        (0.53, 0.44, 0.33),
-        0.0013,
-    )
+    return glaze
+
+
+def _glass(color, tinted=False):
+    glass = material("Fluted crystal", color, 0.07)
+    # An enamel fraction keeps the pigment readable through both ribbed walls.
+    shader(glass).inputs["Transmission Weight"].default_value = 0.65 if tinted else 1
+    return glass
+
+
+def _colors(hue, pigment=None):
+    """Return glaze and glass, retaining amber crystal for the default bottle."""
+    if pigment is not None:
+        if __package__:
+            from .pigment import rgb
+        else:
+            from pigment import rgb
+
+        color = rgb(pigment)
+        return color, color
+    color = PALETTE[hue]
+    return color, (0.74, 0.39, 0.14) if hue == "default" else color
+
+
+# Low/high reflectance, roughness, texture frequency per metre and bump depth.
+_SURFACES = {
+    "pale_wood": ((0.46, 0.29, 0.15), (0.87, 0.72, 0.49), 0.43, 8, 0.00024),
+    "dark_wood": ((0.022, 0.008, 0.004), (0.16, 0.059, 0.019), 0.38, 7, 0.00025),
+    "charcoal": ((0.023, 0.025, 0.028), (0.064, 0.067, 0.071), 0.75, 310, 0.00012),
+    "green_felt": ((0.006, 0.044, 0.019), (0.024, 0.16, 0.057), 0.91, 980, 0.00033),
+    "pale": ((0.61, 0.58, 0.53), (0.82, 0.8, 0.76), 0.55, 160, 0.00006),
+    "dark": ((0.009, 0.01, 0.013), (0.026, 0.029, 0.032), 0.45, 160, 0.00006),
+    "stone": ((0.16, 0.15, 0.14), (0.51, 0.49, 0.45), 0.68, 38, 0.00065),
+}
+
+
+def _surface(name, wood):
+    low, high, roughness, scale, depth = _SURFACES[name]
+    base = tuple((a + b) / 2 for a, b in zip(low, high))
+    mat = material(name.replace("_", " ").title(), base, roughness)
+    timber = name.endswith("_wood")
+    if wood is not None:
+        # The packed diffuse scan is dark walnut. Remap its linear luminance
+        # to retain the pores without imposing the source stain on pale wood.
+        link = mat.node_tree.links.new
+        y = 0 if timber else -540
+        coords = texture(mat, "TexCoord", -1450, y)
+        tex = texture(mat, "TexImage", -1210, y)
+        tex.image = wood
+        link(coords.outputs["Object"], tex.inputs[0])
+        tone = texture(mat, "MapRange", -830, y)
+        link(tex.outputs["Color"], tone.inputs["Value"])
+        tone.inputs["From Min"].default_value = 0.004
+        tone.inputs["From Max"].default_value = 0.04
+        if timber:
+            return _tint(mat, tone.outputs[0], low, high, depth)
+        # On other materials only use the scan for subtle variation in polish.
+        tone.inputs["To Min"].default_value = roughness - 0.05
+        tone.inputs["To Max"].default_value = roughness + 0.05
+        link(tone.outputs[0], shader(mat).inputs["Roughness"])
+    if name == "green_felt":
+        shader(mat).inputs["Sheen Weight"].default_value = 0.32
+    grain = (1, 22, 8) if timber else (1, 1, 1)
+    return finish(mat, scale, low, high, depth, grain)
+
+
+def _walnut(wood):
     ground = material("Waxed walnut", (0.29, 0.13, 0.05), 0.44)
     if wood is None:
         finish(ground, 6, (0.042, 0.012, 0.004), (0.39, 0.16, 0.045), 0.00055, (1.1, 19, 8))
@@ -445,6 +491,95 @@ def build(scene, plan, wood=None):
         ground.node_tree.links.new(coords.outputs["Object"], tex.inputs[0])
         ground.node_tree.links.new(tex.outputs[0], shader(ground).inputs["Base Color"])
         relief(ground, tex.outputs[0], 0.17, 0.0007)
+    return ground
+
+
+# Left reach, right reach and radius of the body, including curves and ribs.
+_REACH = {
+    "mug": (0.060, 0.112, 0.060),
+    "bottle": (0.051, 0.051, 0.051),
+    "vase": (0.070, 0.070, 0.070),
+    "bowl": (0.097, 0.097, 0.097),
+    "teapot": (0.161, 0.152, 0.088),
+}
+
+
+def _layout(subjects, gap=0.060):
+    """Centre the full outlines, leaving air for the camera to orbit."""
+    x = 0.0
+    centers = []
+    for kind in subjects:
+        left, right, _ = _REACH[kind]
+        centers.append(x + left)
+        x += left + right + gap
+    width = x - gap
+    return [(center - width / 2, 0.0) for center in centers], width
+
+
+def _view(plan, width, height):
+    # Look across +Y so handles on +X read on the right. Fit the projected
+    # depth as well as height, especially for high angles and orbit endpoints.
+    eye = plan["art"].get("eye")
+    tilt = radians({None: 20, "high": 50, "side": 0, "low": 0}[eye])
+    motion, speed = plan["camera"], plan["speed"]
+    swing = 0.19 * speed if motion == "orbit" else 0
+    depth = 2 * max(_REACH[k][2] for k in plan["subjects"]) + width * sin(swing)
+    rise = height * cos(tilt) + depth * sin(tilt)
+    # 36 mm sensor, 16:9 frame. Account for the rig's lateral travel and
+    # fit at the nearest point of the dolly, including at maximum speed.
+    shift = {"scan": 0.07, "pan": 0.026 * 58 / 36}.get(motion, 0) * speed
+    distance = 58 / 36 * max(width / (0.74 - 2 * shift), rise * 16 / 9 / 0.73)
+    if motion in ("push", "pull"):
+        distance /= 1 - 0.06 * speed
+    target = (0, 0, height / 2)
+    z = 0.024 if eye == "low" else target[2] + distance * sin(tilt)
+    return target, (0, -distance * cos(tilt), z), 58.0
+
+
+def build(scene, plan, wood=None):
+    import bpy
+
+    # World tint belongs to film.world. Keep every other staging choice intact.
+    art = {key: value for key, value in plan.get("art", {}).items() if key != "sky"}
+    if not art:
+        color, crystal = _colors(plan["hue"])
+        glaze = _glaze(color)
+    clay = finish(
+        material("Biscuit", (0.4, 0.25, 0.14)), 550, (0.26, 0.15, 0.07), (0.55, 0.39, 0.21), 0.00021
+    )
+    bronze = material("Satin brass", (0.88, 0.54, 0.21), 0.235, 0.94)
+    if not art:
+        silver = finish(
+            material("Brushed pewter", (0.7, 0.67, 0.59), 0.285, 0.94),
+            380,
+            (0.56, 0.51, 0.43),
+            (0.86, 0.81, 0.74),
+            0.000016,
+            (0.18, 7, 2),
+        )
+        if "Anisotropic IOR Level" in shader(silver).inputs:
+            shader(silver).inputs["Anisotropic IOR Level"].default_value = 0.48
+    coffee = material("Dark roast", (0.027, 0.006, 0.0014), 0.13)
+    if not art:
+        glass = _glass(crystal)
+        text = finish(
+            material("Natural flax", (0.5, 0.4, 0.34), 0.79),
+            660,
+            (0.24, 0.17, 0.087),
+            (0.61, 0.5, 0.31),
+            0.00032,
+            (1.2, 3, 1),
+        )
+        shader(text).inputs["Sheen Weight"].default_value = 0.34
+        stripe = material("Dyed yarn", (0.018, 0.047, 0.058), 0.9)
+    wall = finish(
+        material("Lime plaster", (0.4, 0.28, 0.16), 0.86),
+        18,
+        (0.29, 0.236, 0.168),
+        (0.53, 0.44, 0.33),
+        0.0013,
+    )
+    ground = _surface(art["surface"], wood) if "surface" in art else _walnut(wood)
     mesh("Ground", [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [(0, 1, 2, 3)], ground, False)
     mesh(
         "Backdrop",
@@ -454,11 +589,18 @@ def build(scene, plan, wood=None):
         False,
     )
     subjects = plan["subjects"]
-    span = 0.275 * (len(subjects) - 1)
+    if art:
+        centers, width = _layout(subjects)
+    else:
+        span = 0.275 * (len(subjects) - 1)
+        centers = [(0.275 * i - span / 2, 0.035 * (i % 2)) for i in range(len(subjects))]
     heights = []
-    for i, kind in enumerate(subjects):
-        x = 0.275 * i - span / 2
-        xy = x, 0.035 * (i % 2)
+    for kind, xy in zip(subjects, centers):
+        if art:
+            pigment = art.get("palette", {}).get(kind)
+            color, crystal = _colors(plan["hue"], pigment)
+            glaze = _glaze(color, "Kiln glaze." + kind.title())
+            glass = _glass(crystal, pigment is not None) if kind == "bottle" else None
         group = bpy.data.objects.new("Assembly." + kind.title(), None)
         bpy.context.collection.objects.link(group)
         group.empty_display_type = "CIRCLE"
@@ -471,6 +613,11 @@ def build(scene, plan, wood=None):
         for part in set(scene.objects) - prior:
             part.parent = group
             part.location -= group.location
+    if art:
+        return _view(plan, width, max(heights))
+
+    from mathutils import Vector
+
     linen((-0.286 - span / 2, 0.175), text, stripe)
     spoon((0.028 + span / 2, -0.092), silver)
     rng = random.Random(plan["seed"])

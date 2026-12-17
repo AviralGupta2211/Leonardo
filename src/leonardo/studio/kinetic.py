@@ -20,6 +20,27 @@ _VIEWS = {
     "domino": ((-0.21, 0.0, 0.59), (-6.52, -8.27, 4.66), 58.0),
 }
 
+
+def _view(mode, eye):
+    if eye is None:
+        return _VIEWS[mode]
+
+    # Allow for both dolly travel and the full projected width when broadside.
+    # The tile row extends further right as the last tile falls. From above
+    # and below, look along it a little to show the faces carrying the pips.
+    _, _, lens = _VIEWS[mode]
+    x, z, distance = {
+        "bounce": (0.0, 1.11, 7.7),
+        "pendulum": (0.0, 0.91, 9.5),
+        "roll": (0.0, 0.99, 7.6),
+        "domino": (0.18 if eye == "side" else -0.10, 0.70, 13.0),
+    }[mode]
+    yaw = -0.44 if mode == "domino" and eye != "side" else 0.0
+    dz = {"low": 0.32 - z, "side": 0.0, "high": 0.63 * distance}[eye]
+    run = sqrt(distance**2 - dz**2)
+    return (x, 0.0, z), (x + run * sin(yaw), -run * cos(yaw), z + dz), lens
+
+
 # Positions, pad height, ball radius, drop height, seconds past the initial apex.
 _DROPS = (
     (-1.60, 0.18, 0.44, 0.30, 0.91, 0.25),
@@ -193,7 +214,7 @@ def _animate(obj, channel, axis, keys):
             key.interpolation = "LINEAR"
 
 
-def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0):
+def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0, *, stretch=None, sheen=0):
     import bpy
 
     mat = bpy.data.materials.new(name)
@@ -207,6 +228,8 @@ def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0):
     inputs["Metallic"].default_value = metal
     inputs["Coat Weight"].default_value = coat
     inputs["Coat Roughness"].default_value = 0.16
+    if sheen:
+        inputs["Sheen Weight"].default_value = sheen
     if grain:
         # Object coordinates keep the finish attached to the moving parts.
         coord = nodes.new("ShaderNodeTexCoord")
@@ -215,7 +238,16 @@ def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0):
         noise.location = (-840, 0)
         noise.inputs["Scale"].default_value = grain
         noise.inputs["Detail"].default_value = 2.0
-        link(coord.outputs["Object"], noise.inputs["Vector"])
+        vector = coord.outputs["Object"]
+        if stretch:
+            coord.location = (-1250, 0)
+            scale = nodes.new("ShaderNodeVectorMath")
+            scale.location = (-1050, 0)
+            scale.operation = "MULTIPLY"
+            scale.inputs[1].default_value = stretch
+            link(vector, scale.inputs[0])
+            vector = scale.outputs[0]
+        link(vector, noise.inputs["Vector"])
         ramp = nodes.new("ShaderNodeValToRGB")
         ramp.location = (-535, 130)
         for stop, factor in zip(ramp.color_ramp.elements, (0.68, 1.26)):
@@ -231,8 +263,23 @@ def _material(name, color, roughness, metal=0.0, coat=0.0, grain=0.0):
     return mat
 
 
+def _surface(name):
+    if name == "green_felt":
+        return _material("Green felt", (0.009, 0.093, 0.038), 0.94, grain=156, sheen=0.25)
+    if name in ("pale_wood", "dark_wood"):
+        color = (0.61, 0.45, 0.27) if name == "pale_wood" else (0.14, 0.052, 0.02)
+        return _material(name.replace("_", " ").title(), color, 0.45, grain=5, stretch=(1, 16, 6))
+    color, roughness, grain = {
+        "charcoal": ((0.036, 0.039, 0.044), 0.72, 26),
+        "pale": ((0.71, 0.69, 0.62), 0.68, 32),
+        "dark": ((0.015, 0.019, 0.025), 0.64, 32),
+        "stone": ((0.28, 0.26, 0.24), 0.76, 8),
+    }[name]
+    return _material(name.title(), color, roughness, grain=grain)
+
+
 class _Finishes:
-    def __init__(self, hue):
+    def __init__(self, hue, name=None, surface=None, bare_ground=False):
         pigments = {
             "default": (0.67, 0.058, 0.016),
             "amber": (0.80, 0.30, 0.024),
@@ -242,13 +289,31 @@ class _Finishes:
             "white": (0.86, 0.85, 0.78),
             "black": (0.009, 0.012, 0.018),
         }
-        self.paint = _material("Kiln enamel", pigments[hue], 0.245, 0.14, 0.42, 84)
+        if name:
+            if __package__:
+                from .pigment import rgb
+            else:
+                from pigment import rgb
+
+            color = rgb(name)
+        else:
+            color = pigments[hue]
+        self.surface = surface
+        self.bare_ground = bare_ground
+        if bare_ground:
+            self.paint = _material("Rubber", color, 0.58, grain=112)
+            return
+        self.paint = _material("Kiln enamel", color, 0.245, 0.14, 0.42, 84)
         self.brass = _material("Spun brass", (0.84, 0.48, 0.15), 0.235, 0.90, 0.12, 155)
         self.cream = _material("Warm porcelain", (0.76, 0.65, 0.48), 0.26, 0.02, 0.24)
         self.ink = _material("Midnight lacquer", (0.011, 0.029, 0.046), 0.28, 0.21, 0.32)
         self.teal = _material("Peacock lacquer", (0.014, 0.16, 0.17), 0.29, 0.30, 0.25, 62)
-        self.trim = self.ink if hue in ("white", "amber") else self.cream
-        self.alternate = self.teal if hue == "default" else self.paint
+        light = hue in ("white", "amber")
+        if name:
+            r, g, b = color
+            light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.30
+        self.trim = self.ink if light else self.cream
+        self.alternate = self.teal if hue == "default" and not name else self.paint
 
 
 def _object(name, data, position, parent=None):
@@ -325,7 +390,7 @@ def _tube(name, points, radius, mat, parent=None):
     return _object(name, path, (0, 0, 0), parent)
 
 
-def _ball(name, center, radius, body, stripe, brass, parent=None):
+def _ball(name, center, radius, body, stripe=None, brass=None, parent=None):
     import bpy
 
     bpy.ops.mesh.primitive_uv_sphere_add(segments=80, ring_count=64, radius=radius)
@@ -334,12 +399,16 @@ def _ball(name, center, radius, body, stripe, brass, parent=None):
     obj.parent = parent
     obj.location = center
     mesh = obj.data
-    for mat in (body, stripe, brass):
-        mesh.materials.append(mat)
+    mesh.materials.append(body)
+    if stripe is not None:
+        mesh.materials.append(stripe)
+        mesh.materials.append(brass)
     # Flush racing stripes and pole medallions. No raised geometry to skate
     # over the track or change the radius at contact.
     for poly in mesh.polygons:
         poly.use_smooth = True
+        if stripe is None:
+            continue
         z = abs(poly.center.z) / radius
         if z < 0.10 or z > 0.985:
             poly.material_index = 1
@@ -348,13 +417,14 @@ def _ball(name, center, radius, body, stripe, brass, parent=None):
     return obj
 
 
-def _ground():
+def _ground(surface=None):
     # A flat floor rolling into a wide, shallow cove behind the set.
     profile = [(-30, 0)] + [(5 + i / 2, 0.004 * i**2) for i in range(51)]
     vertices = [(x, y, z) for y, z in profile for x in (-60, 60)]
     faces = [(i, i + 1, i + 3, i + 2) for i in range(0, len(vertices) - 2, 2)]
-    stone = _material("Petrol blue plaster", (0.082, 0.144, 0.175), 0.54, grain=9)
-    obj = _mesh("Ground", vertices, faces, stone)
+    if surface is None:
+        surface = _material("Petrol blue plaster", (0.082, 0.144, 0.175), 0.54, grain=9)
+    obj = _mesh("Ground", vertices, faces, surface)
     for face in obj.data.polygons:
         face.use_smooth = True
 
@@ -362,7 +432,8 @@ def _ground():
 def _plinth(m, x, length, depth, top):
     _block("Recessed foot", (x, 0, 0.022), (length - 0.12, depth - 0.12, 0.044), m.ink, 0.014)
     _block("Gilt reveal", (x, 0, 0.054), (length - 0.04, depth - 0.04, 0.02), m.brass, 0.006)
-    _block("Lacquer deck", (x, 0, top / 2 + 0.032), (length, depth, top - 0.064), m.ink, 0.02)
+    name = "Deck" if m.surface else "Lacquer deck"
+    _block(name, (x, 0, top / 2 + 0.032), (length, depth, top - 0.064), m.surface or m.ink, 0.02)
 
 
 def ball_count(brief, mode):
@@ -374,29 +445,37 @@ def ball_count(brief, mode):
     return ball_count(brief, mode)
 
 
+def _strike_pad(m, x, y, pad, outer):
+    _disc("Shadow foot", (x, y, 0.023), outer - 0.035, 0.046, m.ink, 0.012)
+    _disc("Drum", (x, y, pad / 2 - 0.01), outer, pad - 0.10, m.teal, 0.024)
+    _disc("Bezel", (x, y, pad - 0.049), outer - 0.012, 0.022, m.brass, 0.007)
+    _disc("Strike pad", (x, y, pad - 0.019), outer - 0.035, 0.038, m.surface or m.ink, 0.012)
+    for radius in (outer - 0.09, outer - 0.12):
+        ring = [
+            (x + radius * cos(j * tau / 96), y + radius * sin(j * tau / 96), pad) for j in range(97)
+        ]
+        _tube("Concentric inlay", ring, 0.005, m.brass)
+
+
 def _bounce(m, rng, duration, count):
     for i, (x, y, pad, r, height, lead) in enumerate(_DROPS):
         if count == 1 and i != 1 or count == 2 and i == 1:
             continue
-        outer = r + 0.19
-        _disc("Shadow foot", (x, y, 0.023), outer - 0.035, 0.046, m.ink, 0.012)
-        _disc("Drum", (x, y, pad / 2 - 0.01), outer, pad - 0.10, m.teal, 0.024)
-        _disc("Bezel", (x, y, pad - 0.049), outer - 0.012, 0.022, m.brass, 0.007)
-        _disc("Strike pad", (x, y, pad - 0.019), outer - 0.035, 0.038, m.ink, 0.012)
-        for radius in (outer - 0.09, outer - 0.12):
-            ring = [
-                (x + radius * cos(j * tau / 96), y + radius * sin(j * tau / 96), pad)
-                for j in range(97)
-            ]
-            _tube("Concentric inlay", ring, 0.005, m.brass)
-
-        body = m.paint if i == 1 else m.alternate
-        ball = _ball(f"Rebound {i + 1}", (x, y, 0), r, body, m.trim, m.brass)
+        name = f"Rebound {i + 1}"
+        if m.bare_ground:
+            pad = 0.0
+            ball = _ball(name, (x, y, 0), r, m.paint)
+        else:
+            _strike_pad(m, x, y, pad, r + 0.19)
+            body = m.paint if i == 1 else m.alternate
+            ball = _ball(name, (x, y, 0), r, body, m.trim, m.brass)
         flights = list(_flights(height, lead))
         samples = _samples(duration, (end for _, end in flights))
         _animate(ball, "location", 2, ((f, pad + r + _clearance(flights, t)) for f, t in samples))
-        # Spin about the contact normal, so the pad supplies no lateral impulse.
-        ball.rotation_euler.x = (0.86, -0.62, 1.12)[i]
+        # Spin about the contact normal, so the support supplies no lateral impulse.
+        # Keep the unstriped sphere's pole on the vertical axis so a vertex
+        # reaches the floor even on the discretized mesh.
+        ball.rotation_euler.x = 0.0 if m.bare_ground else (0.86, -0.62, 1.12)[i]
         phase = rng.uniform(-pi, pi)
         spin = (2.5, -1.85, 2.2)[i]
         _animate(
@@ -472,7 +551,7 @@ def _track(m, lane):
     faces.extend([tuple(reversed(range(8))), tuple(range(len(verts) - 8, len(verts)))])
     race = _mesh("Circular race", verts, faces, m.teal, bevel=0.009)
     race.data.materials.append(m.brass)
-    race.data.materials.append(m.cream)
+    race.data.materials.append(m.surface or m.cream)
     for i, poly in enumerate(race.data.polygons[:-2]):
         if i % 8 in (2, 6):
             poly.material_index = 1
@@ -556,14 +635,20 @@ def _cascade(duration):
 
 
 def _domino(m, rng, duration):
-    _plinth(m, 0.14, 6.22, 1.25, _DECK)
-    for y in (-0.51, 0.51):
-        _block("Lane inlay", (0.14, y, _DECK), (6.00, 0.014, 0.003), m.brass, 0.001)
+    if m.surface:
+        # A broad playing surface catches the moving shadows. Replace the
+        # entire stand so the top stays at the analytic contact plane.
+        _block("Deck", (0.14, 0, _DECK / 2), (14.0, 9.0, _DECK), m.surface, 0.02)
+    else:
+        _plinth(m, 0.14, 6.22, 1.25, _DECK)
+        for y in (-0.51, 0.51):
+            _block("Lane inlay", (0.14, y, _DECK), (6.00, 0.014, 0.003), m.brass, 0.001)
     pairs = [(a, b) for a in range(1, 7) for b in range(a, 7)]
     poses = list(_cascade(duration))
     for i, numbers in enumerate(rng.sample(pairs, _COUNT)):
         x = _domino_x(i)
-        _block("Index mark", (x, -0.46, _DECK), (0.018, 0.08, 0.003), m.brass, 0.001)
+        if not m.surface:
+            _block("Index mark", (x, -0.46, _DECK), (0.018, 0.08, 0.003), m.brass, 0.001)
         body = m.paint if i % 3 == 0 else m.alternate
         tile = _block(
             f"Hero.Domino {i + 1}",
@@ -581,9 +666,17 @@ def build(scene, plan):
     """Build the validated kinetic subject in the active scene and return its view."""
     mode = plan["subjects"][0]
     builders = {"bounce": _bounce, "pendulum": _pendulum, "roll": _rolling, "domino": _domino}
-    _ground()
-    args = [_Finishes(plan["hue"]), Random(plan["seed"]), (scene.frame_end - 1) / _FPS]
+    art = plan.get("art", {})
+    surface = _surface(art["surface"]) if "surface" in art else None
+    _ground(surface)
+    finishes = _Finishes(
+        plan["hue"],
+        art.get("palette", {}).get(mode),
+        surface,
+        bare_ground=mode == "bounce" and art.get("bare_ground", False),
+    )
+    args = [finishes, Random(plan["seed"]), (scene.frame_end - 1) / _FPS]
     if mode in {"bounce", "roll"}:
         args.append(plan["count"])
     builders[mode](*args)
-    return _VIEWS[mode]
+    return _view(mode, art.get("eye"))

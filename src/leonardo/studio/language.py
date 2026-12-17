@@ -378,7 +378,7 @@ def validate(plan: dict) -> dict:
     """Check the closed v1 JSON format without coercing or overwriting edits."""
     if (
         type(plan) is not dict
-        or not _FIELDS <= plan.keys() <= _FIELDS | {"count", "direction"}
+        or not _FIELDS <= plan.keys() <= _FIELDS | {"count", "direction", "art"}
         or any(type(k) is not str for k in plan)
     ):
         raise ValueError(f"Expected shot fields {', '.join(sorted(_FIELDS))}.")
@@ -417,4 +417,10 @@ def validate(plan: dict) -> dict:
         plan["camera"] != "pan" or type(plan["direction"]) is not int or plan["direction"] != -1
     ):
         raise ValueError("Only a left pan takes direction -1.")
+    if "art" in plan:
+        if __package__:
+            from .intent import validate_art
+        else:
+            from intent import validate_art
+        validate_art(plan["art"], family, subjects)
     return plan

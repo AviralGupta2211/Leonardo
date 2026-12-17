@@ -1,0 +1,346 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "pan",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "landscape",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": -1.7399202585220337,
+          "cropped_frames": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.9765005827505827,
+          "min_height": 5.23139455681316,
+          "min_margin": -4.217895400600827,
+          "top_z": 19.879261016845703
+        },
+        "hero_count": 8,
+        "material_count": 6,
+        "mesh_count": 315,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 0.031297134416090076,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 317,
+        "passed": true,
+        "render_samples": 12,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "9c9da82c270ffedaeff1c924a59a1443ca6c6e6f91ecab20b7ba6f165f0d344e",
+        "frames/frame_0002.png": "eca5ed9179bed2c9799e6bcd9778815c25f0be8a810edd8023ba28ca8b5d5bc4",
+        "frames/frame_0003.png": "02e980efa77e8b0926212cd2fe56a6d69b8db3b16245a25d7b9c622d870f2766",
+        "frames/frame_0004.png": "9f295d6ad34c9e20fee5b21b51eabe09e5189580753936c053b26e63586aa941",
+        "frames/frame_0005.png": "9267249ea377da3b399318e26008ff6d78fc370b4bfd057ac38820a37c8f905d",
+        "frames/frame_0006.png": "8c706e14270ff9a191526c42cfbcc2fc47c976449b60ede403f0921958ad5946",
+        "frames/frame_0007.png": "92a2c05cc12d12fb12c7a3e7c17af2a7d4cbd6765007cf3f05b5ebb764086218",
+        "frames/frame_0008.png": "8589b4c181ed1004d4073e01cd3dd5bffcbd8bf02a9c628a733c41eba48a26d4",
+        "frames/frame_0009.png": "63d2cf1cfc5ce4ef052217866e0b9ae25cd043b1ac00357fda2d1239e84d1df1",
+        "frames/frame_0010.png": "cfac3f24aaec2cf029dc37a7f723fb1d5f8c6c421383f2c38490670ce7689856",
+        "frames/frame_0011.png": "1d955a1edd73a483c8ef1bd72e0fd7406b93ad0ce35c09410de99e8d23e82a0d",
+        "frames/frame_0012.png": "21c26e28ada5820e163e1d9bbab2eec047f0343b6ed28ec1eb47c565722ceb37",
+        "geometry.json": "cd376bb03351838fefa12cfe0b988795ab6fe25d0e92bc3d3de41d38b8ebf7ae",
+        "pixels.json": "e5535819a3ecbe3d6988f53a9d9c2ed5f29299f17e5f2888479e9bc9790ae89a",
+        "plan.json": "4ca604bdc510f507d9374a50befd54b92ffbe28cb43687ecfd6af442315b1260",
+        "preview.mp4": "80f162f8ff9a1f7768368a3504826adca86fc4cfac99da867cc34fa0e241d8a8",
+        "render.json": "71d0736d1493d6a101d686285ffffd9c8d99355c230db2e8ea854c83e3b25e22",
+        "settings.json": "fb16fde8e2f8d9a4848f4352786a2b9b092cc81a73398b4524f1a107ce483c91",
+        "shot.blend": "396056cd04f787fcbf1c50a394b453f7882115dc7490ff399faf26af62110864"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {
+          "dark": 1
+        },
+        "defects": [
+          "dark"
+        ],
+        "frames": 12,
+        "max_black_clip": 0.28792534722222224,
+        "max_change": 0.010113067860889212,
+        "max_drift": 0.02684315238441055,
+        "max_mean_luma": 0.0809207175925926,
+        "max_p95": 0.1803921568627451,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.08077374529094046,
+        "median_change": 0.00752239167271847,
+        "min_contrast": 0.10065591339174812,
+        "min_mean_luma": 0.08066796023965142,
+        "min_p95": 0.1803921568627451,
+        "moving": true,
+        "p95": 0.1803921568627451,
+        "passed": false,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 1
+      }
+    },
+    {
+      "geometry": {
+        "camera": "pan",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "landscape",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": -1.7399202585220337,
+          "cropped_frames": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.9765005827505827,
+          "min_height": 5.23139455681316,
+          "min_margin": -4.217895400600827,
+          "top_z": 19.879261016845703
+        },
+        "hero_count": 8,
+        "material_count": 6,
+        "mesh_count": 315,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 0.031297134416090076,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 317,
+        "passed": true,
+        "render_samples": 12,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "c486a754a40f5ac65178adb5ec5518a1efa980ebb786b87fd3b13047d5fb623b",
+        "frames/frame_0002.png": "5e79aed9be57bb215ac01c08ee2b6ab9148fa88a579ba5c234e4cc06fd74af40",
+        "frames/frame_0003.png": "db2c5be2eaea48ee8ef744694b511669f362aad33c2cbca3b089262724323f19",
+        "frames/frame_0004.png": "1ceee4ad6eeb9227106cfae4c32133174033ed8f7c3b3b27b90105f774219d2d",
+        "frames/frame_0005.png": "c51b1522f8d55cbb4abbcc93744c83f88343545506e42d04f0ba59b10b205d59",
+        "frames/frame_0006.png": "837f11817b193cea565b11e1ee54d156544128fb63e78a51df860293caca3395",
+        "frames/frame_0007.png": "ce2db48c402dfd0b47b552c9a34a39145fda17b4f781e4edc37d2a87550b03b1",
+        "frames/frame_0008.png": "e3ff8ca811f44dd7490337c0c3501d96670190b5fbdd74f33d18f8fa42c36299",
+        "frames/frame_0009.png": "e0cc92effe8d9b7190f08dc4e335192206fe1d91e04612fc7b7fc463195ace65",
+        "frames/frame_0010.png": "429434fd0d3f31385d15dd1041fd6278d1ba08e1d4f0f961be5be3dd4b2638dc",
+        "frames/frame_0011.png": "fb638ef7b3ad536560b032249f2fc811229bb671d88aafe5d2359fc01f286923",
+        "frames/frame_0012.png": "da06918186a584ee916b670eadcbff48fd9ffa82d9f674f06ed622c99995c5da",
+        "geometry.json": "cd376bb03351838fefa12cfe0b988795ab6fe25d0e92bc3d3de41d38b8ebf7ae",
+        "pixels.json": "a492f77512e0d5ae56b614d3760261292994c56a1437a7313cb3fcc90f2a5a3b",
+        "plan.json": "4ca604bdc510f507d9374a50befd54b92ffbe28cb43687ecfd6af442315b1260",
+        "preview.mp4": "a9f045b6d68f775db10e455532e05233688430faab82c079159b9ba36d0e985a",
+        "render.json": "f08407c29060764ec27b1d45bbaf78eab1705304cd12923a03ebc31ec87830ce",
+        "settings.json": "20a93ae1e98421ecd5aa7dadf56dc68847cb955b4a0218d05a823ffc22a9244b",
+        "shot.blend": "2f25a744a2d019279a0d14c9cc49c3f6ca928773c1fb075bf2b10f4509499132"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.090703125,
+        "max_change": 0.025186345114177357,
+        "max_drift": 0.06586524398854193,
+        "max_mean_luma": 0.23778793913398694,
+        "max_p95": 0.4588235294117647,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.2374349866103849,
+        "median_change": 0.01871841715081094,
+        "min_contrast": 0.21927723946674807,
+        "min_mean_luma": 0.23708763956971676,
+        "min_p95": 0.4549019607843137,
+        "moving": true,
+        "p95": 0.4549019607843137,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.0935920857540547,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 7
+      }
+    }
+  ],
+  "report_sha256": "44e8119305e5ca5050bb2feff52e720b88289c7567490a4a6a234d7365d232cd",
+  "run": {
+    "cpu_s": 24.29,
+    "elapsed_s": 26.00223679211922,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "bare_ground": true,
+        "sun": "low"
+      },
+      "brief": "Pan slowly to the right through a pine forest at sunrise. Let the low sun pick out the trunks and cast long stripes of shadow across the forest floor. Hold the shot for 4 seconds at 24 fps.",
+      "camera": "pan",
+      "family": "landscape",
+      "hue": "default",
+      "light": "sunset",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 0.6,
+      "subjects": [
+        "forest"
+      ],
+      "version": 1
+    },
+    "selected": "take-01",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 12.07,
+        "defects": [
+          "dark"
+        ],
+        "evidence": "45e04e198af5c5591b05ab1d31a1af85ea9471886905269beee446d94fea5267",
+        "expansion_s": 0.0,
+        "margin": -4.217895400600827,
+        "p95": 0.1803921568627451,
+        "project": "396056cd04f787fcbf1c50a394b453f7882115dc7490ff399faf26af62110864",
+        "render": {
+          "assets": {},
+          "build_s": 0.6330152919981629,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 317,
+          "plan_sha256": "4ca604bdc510f507d9374a50befd54b92ffbe28cb43687ecfd6af442315b1260",
+          "render_s": 9.355663750087842,
+          "samples": 12,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 12,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": false,
+        "wall_s": 13.05857575009577
+      },
+      {
+        "accepted": true,
+        "cpu_s": 12.100000000000001,
+        "defects": [],
+        "evidence": "e609d0a68488fcf52830703b5b455c5f599612f0dc19af0b165ba99e90796e1d",
+        "expansion_s": 0.0,
+        "margin": -4.217895400600827,
+        "p95": 0.4549019607843137,
+        "project": "2f25a744a2d019279a0d14c9cc49c3f6ca928773c1fb075bf2b10f4509499132",
+        "render": {
+          "assets": {},
+          "build_s": 0.6523939999751747,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 317,
+          "plan_sha256": "4ca604bdc510f507d9374a50befd54b92ffbe28cb43687ecfd6af442315b1260",
+          "render_s": 8.810744500020519,
+          "samples": 12,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 2,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 12,
+          "width": 640
+        },
+        "take": "take-01",
+        "technical_pass": true,
+        "wall_s": 12.819216416915879
+      }
+    ]
+  }
+}

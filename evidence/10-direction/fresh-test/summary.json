@@ -1,0 +1,118 @@
+{
+  "completed": 0,
+  "cpu_s": 0.03,
+  "input_sha256": "8ea7fd07d63a1b64776bb6e02ae811cea0ff0c857b5c4dc15d03ff8f7350ae7b",
+  "jobs": [
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.003307666862383485,
+      "reason": "Unsupported subject or description 'cgi' for kinetic.",
+      "reference": 12,
+      "scene": "k1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0009144579526036978,
+      "reason": "Unsupported subject or description 'cgi' for tabletop.",
+      "reference": 12,
+      "scene": "p1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.0007247910834848881,
+      "reason": "Unsupported subject or description 'cgi' for tabletop.",
+      "reference": 12,
+      "scene": "p1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.000579165993258357,
+      "reason": "Unsupported subject or description 'upside' for landscape.",
+      "reference": 12,
+      "scene": "n2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0006418749690055847,
+      "reason": "Unsupported subject or description 'cgi' for kinetic.",
+      "reference": 12,
+      "scene": "k1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.00038162502460181713,
+      "reason": "Conflicting directions for domino.",
+      "reference": 12,
+      "scene": "k2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0005402909591794014,
+      "reason": "Unsupported subject or description 'cgi' for landscape.",
+      "reference": 12,
+      "scene": "n1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.0003726659342646599,
+      "reason": "Conflicting directions for domino.",
+      "reference": 12,
+      "scene": "k2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0010340411681681871,
+      "reason": "Unsupported subject or description 'squat' for tabletop.",
+      "reference": 12,
+      "scene": "p2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.00100883306004107,
+      "reason": "Unsupported subject or description 'squat' for tabletop.",
+      "reference": 12,
+      "scene": "p2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.0005289171822369099,
+      "reason": "Unsupported subject or description 'cgi' for landscape.",
+      "reference": 12,
+      "scene": "n1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.00048525002785027027,
+      "reason": "Unsupported subject or description 'upside' for landscape.",
+      "reference": 12,
+      "scene": "n2",
+      "status": "unsupported"
+    }
+  ],
+  "total_s": 0.021668750094249845,
+  "type": "evaluation",
+  "unsupported": 12
+}

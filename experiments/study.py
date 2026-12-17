@@ -101,6 +101,7 @@ def experiment(
     repairs=0,
     run=measure,
     evaluation=False,
+    directed=False,
 ):
     if not briefs or len({identifier(b) for b in briefs.values()}) != len(briefs):
         raise ValueError("Expected distinct briefs")
@@ -123,6 +124,7 @@ def experiment(
         "device": device,
         "assets": list(assets),
         "seed": seed,
+        "planner": "directed" if directed else "strict",
         "reference": REFERENCE,
         "repairs": repairs,
         "candidates": list(candidates),
@@ -130,6 +132,13 @@ def experiment(
         "type": "evaluation" if model is not None or evaluation else "pilot",
     }
     write(out / "inputs.json", manifest)
+    if directed:
+        from leonardo.studio.intent import parse
+
+        def planner(brief):
+            return parse(brief, strict=True)
+    else:
+        planner = interpret
     jobs = []
     paired = 0
     for key, mode, order in panel(briefs, assets, [REFERENCE, *candidates], seed):
@@ -137,7 +146,7 @@ def experiment(
         request = {"scene": key, "assets": mode, "reference": REFERENCE}
         before = time.perf_counter()
         try:
-            plan = interpret(brief)
+            plan = planner(brief)
         except ValueError as err:
             jobs.append(
                 {
@@ -180,6 +189,7 @@ def experiment(
                 width=width,
                 samples=samples,
                 repairs=repairs,
+                **({"extra": ("--directed",)} if directed else {}),
             )
             attempt = {"samples": samples, "run": record, "folder": name}
             if record["status"] in {"technical_pass", "unresolved"}:
@@ -274,6 +284,7 @@ def train(report):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
+    p.add_argument("--directed", action="store_true")
     p.add_argument("--briefs", type=Path)
     p.add_argument("--width", type=int, default=480)
     p.add_argument("--frames", type=int, default=5)
@@ -293,6 +304,7 @@ def main():
         device=args.device,
         repairs=args.repairs,
         evaluation=bool(args.briefs),
+        directed=args.directed,
         model=read(args.model)["model"] if args.model else None,
     )
     if not args.briefs and not args.model:
