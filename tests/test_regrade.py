@@ -37,7 +37,9 @@ def test_curve_is_stationary_for_clipped_targets(levels, desired):
 
 @pytest.mark.parametrize("level,ev", [(0, 0.75), (0.37, 0.5), (1, 0.125)])
 def test_constant_brightness_has_no_endpoint_bias(level, ev):
-    assert regrade.solve([level] * 96) == pytest.approx([ev] * 96, abs=1e-12)
+    curve = regrade.solve([level] * 96)
+    assert all(0.125 <= value <= 0.75 for value in curve)
+    assert curve == pytest.approx([ev] * 96, abs=1e-12)
 
 
 @pytest.mark.parametrize(
@@ -65,6 +67,25 @@ def test_score_requires_a_full_code_on_every_frame_even_when_mae_improves():
         rejected = regrade.score(before, [0.4, lift, 0.45])
         assert rejected["edited_mae"] < rejected["original_mae"]
         assert not rejected["passed"]
+
+
+def test_one_code_survives_normalization_without_rounding_the_reported_lift():
+    before = [code / 255 for code in range(255)] + [0.0]
+    after = [(code + 1) / 255 for code in range(255)] + [0.44]
+    result = regrade.score(before, after)
+    assert result["passed"]
+    assert result["minimum_lift"] == min(b - a for a, b in zip(before, after, strict=True))
+
+
+def test_lift_tolerance_is_at_most_one_ulp_of_each_frames_brightness():
+    before = [100 / 255, 0.1, 0.9]
+    after = [101 / 255, 0.4, 0.91]
+    assert regrade.score(before, after)["passed"]
+    after[0] = math.nextafter(after[0], 0.0)
+    assert after[0] - before[0] < 1 / 255 - math.ulp(after[0])
+    result = regrade.score(before, after)
+    assert result["edited_mae"] < result["original_mae"]
+    assert not result["passed"]
 
 
 @pytest.mark.parametrize("after", [0.48, 0.55])
@@ -183,7 +204,7 @@ def test_agreement_and_improvement_cannot_override_failed_pixels(retained, monke
 
     def check(frames, *args):
         pixels = observe(frames, *args)
-        if frames.parent.name == mode:
+        if frames == out / mode / "frames":
             pixels.update(passed=False, defects=["frozen"])
         return pixels
 
@@ -210,6 +231,41 @@ def test_rejects_bad_capture_before_starting_work(retained, monkeypatch, field):
     summary = read(out / "summary.json")
     assert summary["status"] == "error" and summary["failed_stage"] == "setup"
     assert summary["stages"] == {}
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+@pytest.mark.parametrize("field", ["comparison", "pixels", "timing"])
+def test_prior_pass_must_match_independent_audit(retained, monkeypatch, legacy, field):
+    root, previous, out, _ = retained
+    path = previous / "summary.json"
+    prior = synthetic.legacy_summary(previous) if legacy else read(path)
+    if field == "comparison":
+        prior["comparison"]["protocol_passed"] = False
+    elif field == "timing":
+        prior["total_s"] = prior["setup_s"]
+    else:
+        row = prior["stages"]["capture"]
+        row["pixels"]["mean_luma"] = 0.9
+        stage = previous / "capture/stage.json"
+        save(stage, row)
+        if not legacy:
+            prior["stage_sha256"]["capture"] = sha(stage)
+    save(path, prior)
+    monkeypatch.setattr(lab, "launch", lambda *_: pytest.fail("Started before prior audit"))
+    with pytest.raises(ValueError, match="Inconsistent"):
+        regrade.run(root, previous, out)
+    assert read(out / "summary.json")["failed_stage"] == "setup"
+
+
+@pytest.mark.parametrize("passed", [False, True])
+def test_prior_audit_must_pass_for_the_same_source_report(retained, monkeypatch, passed):
+    root, previous, out, _ = retained
+    report = "0" * 64 if passed else sha(root / "report.json")
+    audit = {"passed": passed, "source_report_sha256": report}
+    monkeypatch.setattr(lab, "recheck", lambda *_: audit)
+    monkeypatch.setattr(lab, "launch", lambda *_: pytest.fail("Used an invalid audit"))
+    with pytest.raises(ValueError, match="Prior audit"):
+        regrade.run(root, previous, out)
 
 
 @pytest.mark.parametrize("exposures,keys", [([0.0, 0.1], []), ([0.0, 0.0], [[1, 0.0]])])
@@ -262,6 +318,8 @@ def test_rechecks_inputs_and_outputs_after_comparison(retained, tmp_path, monkey
 
     def tamper(*args):
         metrics = compare(*args)
+        if args[0] != out / "full/frames":
+            return metrics
         assert metrics["protocol_passed"]
         target = tmp_path / changed
         if target.suffix == ".png":
@@ -301,6 +359,7 @@ def test_failure_charges_elapsed_work_once_and_preserves_summary(
     monkeypatch.setattr(lab, "time", timer)
     monkeypatch.setattr(lab, "cpu", lambda: clock.cpu)
     launch = lab.launch
+    compare = lab.compare
 
     def tick(stage):
         clock.wall += 5
@@ -312,8 +371,13 @@ def test_failure_charges_elapsed_work_once_and_preserves_summary(
         tick("setup" if log.stem == "source" else log.stem)
         launch(command, log)
 
+    def timed_compare(*args):
+        if args[0] == out / "full/frames":
+            tick("comparison")
+        return compare(*args)
+
     monkeypatch.setattr(lab, "launch", timed_launch)
-    monkeypatch.setattr(lab, "compare", lambda *_: tick("comparison"))
+    monkeypatch.setattr(lab, "compare", timed_compare)
     with pytest.raises(RuntimeError, match="interrupted"):
         regrade.run(root, previous, out)
     summary = read(out / "summary.json")

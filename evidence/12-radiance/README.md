@@ -25,6 +25,10 @@ The second edit aims for a frame mean of .44 in normalized display luma. The tar
 
 Mean absolute error from target fell from .06697 to .00221 for both [full](regrade-96/full.mp4) and [replay](regrade-96/replay.mp4). Every frame gained at least .03036 in mean luma. The gate requires an improvement in mean absolute error and a lift of at least 1/255 on every frame. The separate numerical and scene checks still apply.
 
+Both [independent reviewers](reel06.json) rated A (replay) and B (full) comparable after inspecting all numbered frames and verifying the decoded movies. Neither saw obvious exposure pumping. They again noted the linen and spoon. Neither attested to continuous playback, leaving the pair inconclusive. Reviews ran remotely in parallel for about three minutes.
+
+The timed correction used the retained artifact checks. The revised implementation additionally recomputes the complete prior comparison and its verdict before using the capture. Allow for this extra cost when reproducing. It also clamps roundoff at the requested exposure limits and allows one unit in the last place at the brighter measured value for the minimum lift test.
+
 ## Integrity and costs outside the table
 
 Fresh Blender processes reopen the original and each copy. The observer compares camera, evaluated meshes, lights, materials, transforms, timing and render settings throughout the shot, allowing the requested exposure keys. This is a scoped check of generated scenes. Arbitrary Blender files, external dependencies and edits between sampled frames are outside the experiment.

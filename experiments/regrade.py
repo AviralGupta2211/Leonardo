@@ -18,10 +18,14 @@ GAIN = 0.14
 SMOOTH = 8.0
 
 
+def _bounded(ev):
+    return min(0.75, max(0.125, ev))
+
+
 def solve(levels):
     if len(levels) < 2 or not all(math.isfinite(v) and 0 <= v <= 1 for v in levels):
         raise ValueError("Invalid normalized brightness")
-    y = [min(0.75, max(0.125, (TARGET - v) / GAIN)) for v in levels]
+    y = [_bounded((TARGET - v) / GAIN) for v in levels]
     # SPD tridiagonal normal equations. Endpoints have only one neighbour.
     d = [1 + SMOOTH] + [1 + 2 * SMOOTH] * (len(y) - 2) + [1 + SMOOTH]
     for i in range(1, len(y)):
@@ -31,7 +35,9 @@ def solve(levels):
     y[-1] /= d[-1]
     for i in range(len(y) - 2, -1, -1):
         y[i] = (y[i] + SMOOTH * y[i + 1]) / d[i]
-    return y
+    # The exact solution lies within the target bounds. Clip roundoff only
+    # after back substitution so it cannot propagate to neighbouring frames.
+    return [_bounded(ev) for ev in y]
 
 
 def score(before, after):
@@ -41,12 +47,15 @@ def score(before, after):
     def error(row):
         return fmean(abs(v - TARGET) for v in row)
 
-    lift = min(b - a for a, b in zip(before, after, strict=True))
+    # Normalizing two frame means can lose one ulp at the brighter level.
+    # Apply that allowance per frame and retain the raw measured minimum.
+    lifted = all(b - a >= 1 / 255 - math.ulp(b) for a, b in zip(before, after, strict=True))
+    original, edited = error(before), error(after)
     return {
-        "original_mae": error(before),
-        "edited_mae": error(after),
-        "minimum_lift": lift,
-        "passed": lift >= 1 / 255 and error(after) < error(before),
+        "original_mae": original,
+        "edited_mae": edited,
+        "minimum_lift": min(b - a for a, b in zip(before, after, strict=True)),
+        "passed": lifted and edited < original,
     }
 
 
@@ -82,7 +91,14 @@ def run(root, previous, out):
             or prior["source_evidence"] != take["evidence"]
         ):
             raise ValueError("Expected an earlier experiment on this source")
-        lab._retained(root, previous, prior, evidence, cfg)
+        # Recompute the prior measurements and verdict before using the cache.
+        audit = lab.recheck(root, previous, prior)
+        if (
+            audit["passed"] is not True
+            or audit["source_report_sha256"] != evidence["report_sha256"]
+        ):
+            raise ValueError("Prior audit did not qualify this source report")
+        lab._check_file(previous / "summary.json", original_summary)
         cache = previous / "capture"
         exe = [lab.locate_blender(None), "--background", "--factory-startup", "--disable-autoexec"]
         original = lab.inspect(exe, source, out, "source")
