@@ -1,0 +1,99 @@
+{
+  "coverage": [],
+  "general": {
+    "accepted_attempts": [],
+    "aliases": 12,
+    "attempts": 12,
+    "controller_s": 246.3130642499309,
+    "machine_s": {
+      "hybrid": 123.73116420791484,
+      "procedural": 122.5328137499746
+    },
+    "replay_upper_s": 1,
+    "review_upper_s": 36,
+    "shared_s": 0.04908629204146564,
+    "successes": {
+      "off": [],
+      "on": []
+    },
+    "verified_frames": 192
+  },
+  "groups": [],
+  "kernel_transfer": [],
+  "matched": {
+    "10": [],
+    "100": [],
+    "2": []
+  },
+  "optics": {
+    "accepted_attempts": [],
+    "aliases": 0,
+    "attempts": 12,
+    "controller_s": 1.0327616250142455,
+    "machine_s": {
+      "hybrid": 0.4615173318888992,
+      "procedural": 0.5134426229633391
+    },
+    "replay_upper_s": 1,
+    "review_upper_s": 0,
+    "shared_s": 0.05780167016200721,
+    "successes": {
+      "aperture": [],
+      "bilinear": [],
+      "direct": []
+    },
+    "verified_frames": 0
+  },
+  "pairs": {
+    "g-hybrid": {
+      "eligible": false,
+      "machine_s": {
+        "g-hybrid-aperture": 0.07748429104685783,
+        "g-hybrid-bilinear": 0.07595429196953773,
+        "g-hybrid-direct": 0.07768045784905553
+      }
+    },
+    "g-procedural": {
+      "eligible": false,
+      "machine_s": {
+        "g-procedural-aperture": 0.07748416694812477,
+        "g-procedural-bilinear": 0.07752937497571111,
+        "g-procedural-direct": 0.13353129103779793
+      }
+    },
+    "h-hybrid": {
+      "eligible": false,
+      "machine_s": {
+        "h-hybrid-aperture": 0.0778996660374105,
+        "h-hybrid-bilinear": 0.07574587501585484,
+        "h-hybrid-direct": 0.07675274997018278
+      }
+    },
+    "h-procedural": {
+      "eligible": false,
+      "machine_s": {
+        "h-procedural-aperture": 0.07749429089017212,
+        "h-procedural-bilinear": 0.07299095811322331,
+        "h-procedural-direct": 0.07441254099830985
+      }
+    }
+  },
+  "previous": {
+    "accepted_attempts": [],
+    "aliases": 0,
+    "attempts": 12,
+    "controller_s": 238.16464416706003,
+    "machine_s": {
+      "hybrid": 120.13817295688204,
+      "procedural": 118.01256849919446
+    },
+    "replay_upper_s": 1,
+    "review_upper_s": 37,
+    "shared_s": 0.013902710983529687,
+    "successes": {
+      "on": []
+    },
+    "verified_frames": 192
+  },
+  "transfer": []
+}

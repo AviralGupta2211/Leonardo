@@ -1,0 +1,186 @@
+{
+  "physical_runs": 12,
+  "policy_runs": 12,
+  "results": {
+    "g-hybrid-aperture": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.010035750223323703
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07000000000000006,
+        "exit": 0,
+        "wall_s": 0.07748429104685783
+      }
+    },
+    "g-hybrid-bilinear": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.010079790838062763
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.05999999999999994,
+        "exit": 0,
+        "wall_s": 0.07595429196953773
+      }
+    },
+    "g-hybrid-direct": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.009872292168438435
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.08000000000000007,
+        "exit": 0,
+        "wall_s": 0.07768045784905553
+      }
+    },
+    "g-procedural-aperture": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.009952916065230966
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07999999999999996,
+        "exit": 0,
+        "wall_s": 0.07748416694812477
+      }
+    },
+    "g-procedural-bilinear": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.009941875003278255
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07000000000000003,
+        "exit": 0,
+        "wall_s": 0.07752937497571111
+      }
+    },
+    "g-procedural-direct": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.010003542061895132
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07,
+        "exit": 0,
+        "wall_s": 0.13353129103779793
+      }
+    },
+    "h-hybrid-aperture": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.007524959044530988
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07999999999999996,
+        "exit": 0,
+        "wall_s": 0.0778996660374105
+      }
+    },
+    "h-hybrid-bilinear": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.007054792018607259
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.06999999999999995,
+        "exit": 0,
+        "wall_s": 0.07574587501585484
+      }
+    },
+    "h-hybrid-direct": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.006785874953493476
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.06000000000000005,
+        "exit": 0,
+        "wall_s": 0.07675274997018278
+      }
+    },
+    "h-procedural-aperture": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.0069335829466581345
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07999999999999996,
+        "exit": 0,
+        "wall_s": 0.07749429089017212
+      }
+    },
+    "h-procedural-bilinear": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.006952666910365224
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.06999999999999995,
+        "exit": 0,
+        "wall_s": 0.07299095811322331
+      }
+    },
+    "h-procedural-direct": {
+      "human_edits": 0,
+      "samples": 128,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.00690295803360641
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07000000000000006,
+        "exit": 0,
+        "wall_s": 0.07441254099830985
+      }
+    }
+  },
+  "sources": {
+    "aperture": "b2fa8e164edc7142113ece71dbc6eb0557f4a97db412828d5af7863fb735097c",
+    "filter": "32f0672143d05ee7f06607dda1cf9f4a736065f4aa56b5d090c1fcd4e211c6ec",
+    "panel": "5e3cb03d2139f60ec927e04c777c0d9be39823468b289ae2f5a4fc1a4002d881",
+    "phase": null,
+    "recovery": "44ba16fa3072a76007ad56c9d01a8593af6f331cb09bb0347a9d3d9a0810253c",
+    "sensor_samples": 128
+  },
+  "timing": {
+    "setup_s": 0.05143795791082084,
+    "wall_s": 1.0327616250142455
+  }
+}
