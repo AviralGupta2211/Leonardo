@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import shutil
 import subprocess
 from dataclasses import asdict
@@ -10,10 +11,12 @@ from pathlib import Path
 
 from PIL import Image, ImageStat
 
+from leonardo.evaluation import verify_png
 from leonardo.studio.contacts import audit
 from leonardo.studio.images import observe
 from leonardo.studio.language import validate
 from leonardo.studio.runtime import Settings, preserve, proposal, read, write
+from leonardo.studio.sensor import check_projection, offsets, validate_reuse
 
 # Pin the original reports, including their manifest digests. The same brief
 # produced three balls in 04-motion and one in 05-single.
@@ -42,6 +45,13 @@ def _same(left, right):
     return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(
         right, sort_keys=True, allow_nan=False
     )
+
+
+def _settings(saved):
+    # Before lens scans, both copies omitted reuse. Keep the hashed originals intact.
+    if not isinstance(saved, dict) or saved.keys() | {"reuse"} != asdict(Settings()).keys():
+        raise ValueError("Incomplete or inconsistent settings")
+    return {"reuse": False, **saved}
 
 
 def _thumbnail_contrast(path):
@@ -143,6 +153,103 @@ def _verify_geometry(geometry, plan, render, cfg, count):
     return margin
 
 
+def _vector(values, size):
+    return (
+        isinstance(values, list)
+        and len(values) == size
+        and all(type(x) in (int, float) and math.isfinite(x) for x in values)
+    )
+
+
+def _verify_scan(geometry, cfg, shifts, border, error):
+    # The worker does not save its overscan matrix. Reconstruct the centred
+    # projection from the tabletop lens and 36 mm horizontal sensor, and check
+    # the reopened camera at every frame against the same subpixel tolerance.
+    width, height = cfg.width, cfg.width * 9 // 16
+    lens = 58 / cfg.framing
+    scale = 2 * lens * width / 36
+    atlas = [[scale / (width + 2 * border), 0, 0], [0, scale / height, 0]]
+    rows = geometry["frames"]
+    fixed = {"camera_position": 3, "camera_rotation": 4, "world_bounds": 6, "clip_range": 2}
+    if any("sun_direction" in row for row in rows):
+        fixed["sun_direction"] = 3
+    motion = geometry.get("motion", {})
+    if (
+        motion.get("camera_moved") is not False
+        or motion.get("hero_motion") != 0
+        or any(not _vector(rows[0].get(k), n) for k, n in fixed.items())
+    ):
+        raise ValueError("Sensor reuse requires a static scene")
+    for row, shift in zip(rows, shifts, strict=True):
+        if (
+            any(not _same(row.get(key), rows[0][key]) for key in fixed)
+            or row.get("hero_motion") != 0
+            or not row.get("heroes")
+            or row["heroes"].keys() != rows[0]["heroes"].keys()
+            or any(hero.get("relative_motion") != 0 for hero in row["heroes"].values())
+            or type(row.get("lens_mm")) not in (int, float)
+            or not math.isclose(row["lens_mm"], lens, abs_tol=1e-4)
+        ):
+            raise ValueError("Unexpected motion or lens for sensor reuse")
+        view = row.get("projection")
+        if (
+            not isinstance(view, list)
+            or len(view) != 4
+            or any(not _vector(axis, 4) for axis in view)
+            or view[0][0] <= 0
+            or view[1][1] <= 0
+            or any((view[0][1], view[0][3], view[1][0], view[1][3]))
+            or view[3] != [0, 0, -1, 0]
+        ):
+            raise ValueError("Invalid scan projection")
+        check_projection(view, atlas, width, border, shift)
+        # The optical axis maps to the plate centre regardless of its focal
+        # scale. Its discrepancy cannot exceed the worker's maximum error.
+        if max(abs(view[0][2] * width / 2 - shift), abs(view[1][2] * height / 2)) > error + 1e-9:
+            raise ValueError("Reported projection error understates the camera shift error")
+
+
+def _verify_reuse(folder, plan, cfg, sensor, geometry):
+    path = folder / "plate.png"
+    if not cfg.reuse:
+        if sensor is not None or path.exists():
+            raise ValueError("Unexpected sensor reuse evidence")
+        return
+    validate_reuse(plan)
+    width, height = cfg.width, cfg.width * 9 // 16
+    shifts = offsets(width, cfg.frames, plan["speed"])
+    border = max(map(abs, shifts))
+    large = width + 2 * border
+    left = [border + shift for shift in shifts]
+    error = sensor.get("projection_error_px") if isinstance(sensor, dict) else None
+    if type(error) not in (int, float) or not 0 <= error < 0.002:
+        raise ValueError("Missing or invalid sensor projection error")
+    expected = {
+        "width": large,
+        "left": left,
+        "projection_error_px": error,
+        "traced_pixels": large * height,
+        "output_pixels": cfg.frames * width * height,
+    }
+    if not _same(sensor, expected):
+        raise ValueError("Sensor record disagrees with the optimal scan or pixel counts")
+    _verify_scan(geometry, cfg, shifts, border, error)
+    with Image.open(path, formats=["PNG"]) as image:
+        if image.mode != "RGB" or image.is_animated:
+            raise ValueError("Expected a single RGB plate")
+    size, pixels = verify_png(path, (large, height))
+    plate = Image.frombytes("RGB", size, pixels)
+    for number, x in enumerate(left, 1):
+        with Image.open(folder / f"frames/frame_{number:04}.png", formats=["PNG"]) as frame:
+            if (
+                frame.size != (width, height)
+                or frame.mode != "RGB"
+                or frame.is_animated
+                or frame.tobytes() != plate.crop((x, 0, x + width, height)).tobytes()
+            ):
+                raise ValueError(f"Frame {number} differs from the expected plate crop")
+
+
 def collect(root, *, allow_legacy_count=False):
     raw = (root / "report.json").read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
@@ -169,11 +276,11 @@ def collect(root, *, allow_legacy_count=False):
         if item["take"] != f"take-{i:02}":
             raise ValueError("Timeline of takes is inconsistent")
         folder = root / item["take"]
-        settings = read(folder / "settings.json")
+        settings = _settings(read(folder / "settings.json"))
+        if not _same(settings, _settings(item["settings"])):
+            raise ValueError("Incomplete or inconsistent settings")
         cfg = Settings(**settings)
         cfg.check()
-        if not _same(settings, asdict(cfg)) or not _same(settings, item["settings"]):
-            raise ValueError("Incomplete or inconsistent settings")
         if i and (next_cfg is None or not _same(settings, asdict(next_cfg))):
             raise ValueError("Unexpected take after stop or incorrect repair settings")
         hashes = read(folder / "checksums.json")
@@ -186,6 +293,8 @@ def collect(root, *, allow_legacy_count=False):
             "pixels.json",
             "render.json",
         }
+        if cfg.reuse:
+            expected.add("plate.png")
         expected.update(f"frames/frame_{n:04}.png" for n in range(1, cfg.frames + 1))
         if set(hashes) != expected or item["project"] != hashes["shot.blend"]:
             raise ValueError("Incomplete manifest")
@@ -206,6 +315,7 @@ def collect(root, *, allow_legacy_count=False):
             raise ValueError("Disagreement between run record and local artifacts")
         count = legacy["observed_count"] if legacy else plan.get("count")
         margin = _verify_geometry(geometry, plan, render, cfg, count)
+        _verify_reuse(folder, plan, cfg, render.get("sensor"), geometry)
         physics = audit(plan, geometry) if plan["family"] == "kinetic" else None
         del geometry["frames"]
         moving = plan["camera"] != "locked" or plan["moving_light"] or plan["family"] == "kinetic"

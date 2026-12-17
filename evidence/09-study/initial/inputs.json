@@ -1,0 +1,25 @@
+{
+  "assets": [
+    "procedural",
+    "hybrid"
+  ],
+  "briefs": {
+    "k1": "Lock the camera side on for 4 seconds at 24 fps. Drop a single red rubber ball onto a pale floor in bright, even light. Keep the whole bounce in frame and let each rebound come up a little lower than the last.",
+    "k2": "Look down at an angle on a straight row of ivory dominoes on dark green felt. In one 4-second take at 24 fps, hold the camera still as the first tile tips and the whole row topples from left to right. Light it from the side so the moving shadows stand out.",
+    "n1": "Pan slowly to the right through a pine forest at sunrise. Let the low sun pick out the trunks and cast long stripes of shadow across the forest floor. Hold the shot for 4 seconds at 24 fps.",
+    "n2": "Start close to the surface of a still lake at dusk. Ease back to bring more of the water into view, with dark mountain peaks against a peach sky and that same peach reflected in the lake. One unbroken shot, 4 seconds at 24 fps.",
+    "p1": "Give me a slow push in on a single cobalt blue ceramic mug on a pale wood tabletop. Turn the handle to the right and let morning light fall in from the left. One shot, 4 seconds at 24 fps.",
+    "p2": "Set a low ivory bowl to the left of a tall rust red vase on a charcoal tabletop. Make a gentle orbit around the pair under soft overhead light, keeping a little daylight between their outlines. One continuous 4-second shot at 24 fps."
+  },
+  "candidates": [
+    8
+  ],
+  "device": "METAL",
+  "frames": 12,
+  "model": null,
+  "reference": 12,
+  "repairs": 0,
+  "seed": 41,
+  "type": "pilot",
+  "width": 640
+}

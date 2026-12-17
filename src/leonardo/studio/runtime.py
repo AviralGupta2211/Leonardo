@@ -47,8 +47,11 @@ class Settings:
     assets: str = "procedural"
     ev: float = 0.0
     framing: float = 1.0
+    reuse: bool = False
 
     def check(self):
+        if type(self.reuse) is not bool:
+            raise ValueError("Expected boolean reuse flag")
         for val, low, high in (
             (self.width, 256, 4096),
             (self.frames, 2, 240),
@@ -117,6 +120,13 @@ def take(path, plan, cfg, exe):
     project = path / "shot.blend"
     project_id = sha(project)
     size = (cfg.width, cfg.width * 9 // 16)
+    expansion = 0.0
+    if cfg.reuse:
+        from .sensor import expand
+
+        begin = time.perf_counter()
+        expand(path, rendered["sensor"], size, cfg.frames)
+        expansion = time.perf_counter() - begin
     if not inspect_render(path, cfg.frames, size=size, blend_name="shot.blend").passed:
         raise RuntimeError("Invalid rendered project or PNG sequence")
     launch(
@@ -154,6 +164,7 @@ def take(path, plan, cfg, exe):
         "take": path.name,
         "settings": asdict(cfg),
         "render": rendered,
+        "expansion_s": expansion,
         "margin": margin,
         "project": project_id,
         "evidence": sha(path / "checksums.json"),
@@ -193,6 +204,12 @@ def run(plan, out, cfg, *, blender=None, repairs=1):
     start, start_cpu = time.perf_counter(), cpu()
     plan = validate(plan)
     cfg.check()
+    if plan["camera"] == "scan" or cfg.reuse:
+        from .sensor import offsets, validate_reuse
+
+        if cfg.reuse:
+            validate_reuse(plan)
+        offsets(cfg.width, cfg.frames, plan["speed"])
     if type(repairs) is not int or not 0 <= repairs <= 4:
         raise ValueError("Expected 0 to 4 repairs")
     root = Path(out).expanduser().resolve()
@@ -251,7 +268,9 @@ def command(args):
         return 0
     if not args.out:
         raise ValueError("Choose a fresh output folder with --out")
-    cfg = Settings(args.width, args.frames, args.samples, args.device, args.assets, args.ev)
+    cfg = Settings(
+        args.width, args.frames, args.samples, args.device, args.assets, args.ev, reuse=args.reuse
+    )
     result = run(plan, args.out, cfg, blender=args.blender, repairs=args.repairs)
     print(
         json.dumps(
@@ -281,6 +300,9 @@ def add_command(subparsers):
     p.add_argument("--samples", type=int, default=12)
     p.add_argument("--seed", type=int, default=41)
     p.add_argument("--repairs", type=int, default=1)
+    p.add_argument(
+        "--reuse", action="store_true", help="Reuse rays for a static tabletop lens scan"
+    )
     p.add_argument("--ev", type=float, default=0)
     p.add_argument("--speed", type=float)
     p.set_defaults(func=command)

@@ -1,0 +1,264 @@
+{
+  "cross_validation": {
+    "decisions": [
+      {
+        "assets": "hybrid",
+        "family": "tabletop",
+        "issues": [],
+        "moving_light": true,
+        "reference": 12,
+        "reference_wall_s": 4.081642833072692,
+        "samples": 4,
+        "scene": "glaze",
+        "train_support": 2,
+        "wall_s": 5.209250374929979
+      },
+      {
+        "assets": "procedural",
+        "family": "tabletop",
+        "issues": [],
+        "moving_light": true,
+        "reference": 12,
+        "reference_wall_s": 3.868839958915487,
+        "samples": 4,
+        "scene": "glaze",
+        "train_support": 2,
+        "wall_s": 3.6605830842163414
+      },
+      {
+        "assets": "hybrid",
+        "family": "tabletop",
+        "issues": [],
+        "moving_light": true,
+        "reference": 12,
+        "reference_wall_s": 4.026567499851808,
+        "samples": 8,
+        "scene": "tea",
+        "train_support": 2,
+        "wall_s": 3.9256690409965813
+      },
+      {
+        "assets": "procedural",
+        "family": "tabletop",
+        "issues": [],
+        "moving_light": true,
+        "reference": 12,
+        "reference_wall_s": 3.9914287920109928,
+        "samples": 4,
+        "scene": "tea",
+        "train_support": 2,
+        "wall_s": 3.719759833998978
+      },
+      {
+        "assets": "hybrid",
+        "family": "tabletop",
+        "issues": [],
+        "moving_light": true,
+        "reference": 12,
+        "reference_wall_s": 4.3683416249696165,
+        "samples": 12,
+        "scene": "vase",
+        "train_support": 2,
+        "wall_s": 4.3683416249696165
+      },
+      {
+        "assets": "procedural",
+        "family": "tabletop",
+        "issues": [],
+        "moving_light": true,
+        "reference": 12,
+        "reference_wall_s": 4.1926865831483155,
+        "samples": 4,
+        "scene": "vase",
+        "train_support": 2,
+        "wall_s": 3.9015752498526126
+      }
+    ],
+    "failed": 0,
+    "fallbacks": 1,
+    "invalid_metrics": 0,
+    "margin_violations": 0,
+    "missing": 0,
+    "non_reference": 5,
+    "reference_wall_s": 24.529507291968912,
+    "scenes": 3,
+    "selected_wall_s": 24.78517920896411,
+    "speedup": 0.989684483826418
+  },
+  "model": {
+    "diagnostics": {
+      "contexts": [
+        {
+          "context": {
+            "assets": "hybrid",
+            "family": "tabletop",
+            "moving_light": true,
+            "reference": 12
+          },
+          "options": [
+            {
+              "issues_by_scene": {},
+              "rejected": [],
+              "samples": 4,
+              "support": 3,
+              "wall_s": 12.931495084194466,
+              "worst_ratio": 0.7843137254901961
+            },
+            {
+              "issues_by_scene": {},
+              "rejected": [],
+              "samples": 8,
+              "support": 3,
+              "wall_s": 12.351453666109592,
+              "worst_ratio": 0.7058823529411765
+            },
+            {
+              "issues_by_scene": {},
+              "rejected": [],
+              "samples": 12,
+              "support": 3,
+              "wall_s": 12.476551957894117,
+              "worst_ratio": null
+            }
+          ],
+          "scenes": 3,
+          "selected": 8
+        },
+        {
+          "context": {
+            "assets": "procedural",
+            "family": "tabletop",
+            "moving_light": true,
+            "reference": 12
+          },
+          "options": [
+            {
+              "issues_by_scene": {},
+              "rejected": [],
+              "samples": 4,
+              "support": 3,
+              "wall_s": 11.281918168067932,
+              "worst_ratio": 0.5265416969256838
+            },
+            {
+              "issues_by_scene": {},
+              "rejected": [],
+              "samples": 8,
+              "support": 3,
+              "wall_s": 11.559901209780946,
+              "worst_ratio": 0.4436062696683612
+            },
+            {
+              "issues_by_scene": {},
+              "rejected": [],
+              "samples": 12,
+              "support": 3,
+              "wall_s": 12.052955334074795,
+              "worst_ratio": null
+            }
+          ],
+          "scenes": 3,
+          "selected": 4
+        }
+      ],
+      "reference_wall_s": 24.529507291968912,
+      "scenes": 3,
+      "search": [
+        {
+          "fields": [
+            "assets"
+          ],
+          "rules": 2,
+          "wall_s": 23.633371834177524
+        },
+        {
+          "fields": [
+            "family",
+            "assets"
+          ],
+          "rules": 2,
+          "wall_s": 23.633371834177524
+        },
+        {
+          "fields": [
+            "assets",
+            "moving_light"
+          ],
+          "rules": 2,
+          "wall_s": 23.633371834177524
+        },
+        {
+          "fields": [
+            "family",
+            "assets",
+            "moving_light"
+          ],
+          "rules": 2,
+          "wall_s": 23.633371834177524
+        },
+        {
+          "fields": [],
+          "rules": 1,
+          "wall_s": 23.911354875890538
+        },
+        {
+          "fields": [
+            "family"
+          ],
+          "rules": 1,
+          "wall_s": 23.911354875890538
+        },
+        {
+          "fields": [
+            "moving_light"
+          ],
+          "rules": 1,
+          "wall_s": 23.911354875890538
+        },
+        {
+          "fields": [
+            "family",
+            "moving_light"
+          ],
+          "rules": 1,
+          "wall_s": 23.911354875890538
+        }
+      ],
+      "selected_wall_s": 23.633371834177524
+    },
+    "max_budget_fraction": 0.8,
+    "min_scenes": 2,
+    "rules": [
+      {
+        "samples": 8,
+        "when": {
+          "assets": "hybrid",
+          "reference": 12
+        }
+      },
+      {
+        "samples": 4,
+        "when": {
+          "assets": "procedural",
+          "reference": 12
+        }
+      }
+    ],
+    "support": [
+      {
+        "assets": "hybrid",
+        "family": "tabletop",
+        "moving_light": true,
+        "reference": 12
+      },
+      {
+        "assets": "procedural",
+        "family": "tabletop",
+        "moving_light": true,
+        "reference": 12
+      }
+    ],
+    "version": "take-search-v1"
+  },
+  "search_s": 0.0009762500412762165
+}

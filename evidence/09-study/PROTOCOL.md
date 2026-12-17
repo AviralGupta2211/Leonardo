@@ -1,0 +1,22 @@
+# Studio evaluation protocol
+
+Frozen before requesting the six new briefs. Code, planner, shaders, bundled assets, checks and comparison rules are pinned to `8983c2b0828a843a8d1022f6c5d136c35daa2769`. Use a clean export of that revision. The planner for this test is the lexical planner. No learned model or external agent may translate, edit or repair a test brief. Inference time for this path is zero. Optional model experiments remain separate. The [source manifest](../../src/leonardo/studio/resources/SOURCES.md) pins both assets.
+
+## Development
+
+[Calibration](calibration/inputs.json) comprises three development products, two material modes and three fixed Cycles settings. Search eight subsets of three context features using weighted host wall time. A candidate must pass on all observed scenes in a context, with at least two distinct scenes and 20% headroom on each technical limit. Count rejected observations. Select only among measured settings. The fitted [schedule](calibration/selection.json) has SHA-256 `3b3394c9f157f50bd234aea193cac6215186b1e7f8a997591ef123c799076794`. Calibration took 73.275 s including reference and candidate shots. Search took another 0.001 s. In leave-one-scene-out replay the selected settings took 24.785 s against 24.530 s for reference shots. This short test lost time despite reduced sample counts.
+
+## Sealed evaluation
+
+Use the [known daylight brief](daylight.json) and six new single-shot briefs from an independent author, two each for tabletop products, natural environments and physical interactions. Store the originals and author-specified requirements before running. No substitutions or retuning. Retire exposed prompts from future unseen testing. Record unsupported input even if a synonym would be accepted.
+
+Each material path gets a conventional fixed 12-sample Cycles control. Daylight uses the learned schedule, with 4 procedural or 8 hybrid samples. New briefs use a fixed 8-sample challenger irrespective of outcome, with no fitting on those briefs. This tests transfer of a fixed setting separately from schedule discovery. First screen at 640 × 360 for 12 frames, then use 96 frames at 1280 × 720 and 24 fps where resources permit. Daylight runs directly at full length. Retain all failures. No automatic retries in these matched trials. Revisions are distinct attempts. If the requested detail is unsupported, score it as a failure even when execution succeeds. Record omissions explicitly.
+
+Run serially on the same M3 Pro using Metal. Use fresh directories. No render or decision cache. OS caches may be warm. Use the macOS network denial profile for the measurement subtree. Each pair shares a brief, family, rig, variation seed, duration, camera, assets, color processing, encoding and verification. The panel rotates trial order with seed 41. Measure new-process launch through controller completion, CPU seconds, OS-accounted peak child RSS, total Cycles rendering, separate physics and comparison checks. Include setup, failed attempts and review costs when reporting total work. CPU seconds and frame-samples are partial cost indicators. GPU energy and remote inference work remain unknown.
+
+## Gates
+
+1. Check plan fidelity against the author's requirements. Reopen the saved project and inspect the packed resources, sun, hero coverage and per-frame motion. Verify frames, clipping, exposure, freezes and spikes. Require a passing independent motion audit for kinetic acceptance. Short inconclusive contacts are not confirmed.
+2. Compare every frame at the same settings except sample count. Use worst luma MAE ≤ 0.025, RGB MAE ≤ 0.035, local tile MAE ≤ 0.15, temporal MAE ≤ 0.020 and minimum block SSIM ≥ 0.92. The control is a practical comparison point. It cannot certify a physically converged reference.
+3. Require two independent AI judges viewing both complete sequences in randomized order without labels or cost, affirming comparable quality, realism, fidelity, motion and freedom from material artifacts. An incomplete viewing, missing review, disagreement or a method leak is inconclusive. A failed requirement earns no speedup. Human intervention is optional and must be reported.
+4. No claim of matched throughput unless both methods pass all gates. Count all attempted shots per arm. If none qualify, time per accepted shot is undefined. Do not divide by a proxy acceptance count. Record the cost of every preliminary test separately. Exploratory methods developed after this freeze require their own test set.
