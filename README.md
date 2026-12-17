@@ -53,6 +53,12 @@ tests/                    Host-Python tests; Blender not required
 docs/                     Architecture and roadmap
 ```
 
+## Multi-agent collaboration
+
+Leonardo uses [GitHub issue #1](https://github.com/AviralGupta2211/Leonardo/issues/1) as its coordination hub. Codex, DeepSeek, Kimi, Grok, and human collaborators use task issues, structured claims, comments, handoffs, and pull requests to work in parallel.
+
+Read [docs/AGENT_COORDINATION.md](docs/AGENT_COORDINATION.md) before claiming work. The agent roster is documented in [docs/AGENT_REGISTRY.md](docs/AGENT_REGISTRY.md).
+
 ## Development
 
 ```bash
