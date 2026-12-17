@@ -1,6 +1,7 @@
 """Build the disclosed dune study, or inspect a freshly reopened project."""
 
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -15,7 +16,19 @@ def sky(scene):
     path.location = (-650, 320)
     for_camera = nodes.new("ShaderNodeBackground")
     for_camera.location = (-360, -160)
-    for_camera.inputs[0].default_value = (0.57, 1.18, 2.1, 1)
+    # A little warm haze on the horizon, colder at elevation.
+    coords = nodes.new("ShaderNodeTexCoord")
+    coords.location = (-1220, -180)
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    split.location = (-1030, -180)
+    tree.links.new(coords.outputs["Window"], split.inputs[0])
+    tint = nodes.new("ShaderNodeValToRGB")
+    tint.location = (-790, -180)
+    low, high = tint.color_ramp.elements
+    low.position, low.color = 0.12, (1.36, 1.63, 1.96, 1)
+    high.position, high.color = 1, (0.28, 0.85, 1.92, 1)
+    tree.links.new(split.outputs["Y"], tint.inputs[0])
+    tree.links.new(tint.outputs[0], for_camera.inputs[0])
     indirect = nodes.new("ShaderNodeBackground")
     indirect.location = (-360, 30)
     indirect.inputs[0].default_value = (0.56, 0.72, 1, 1)
@@ -27,6 +40,45 @@ def sky(scene):
     out = nodes.new("ShaderNodeOutputWorld")
     out.location = (240, 0)
     tree.links.new(mix.outputs[0], out.inputs["Surface"])
+
+
+def schedule(visible, reuse):
+    """This generator only animates gust layers. Sample the clear set once."""
+    if (
+        not visible
+        or list(visible) != list(range(min(visible), max(visible) + 1))
+        or not 1 < min(visible) <= max(visible) <= 96
+    ):
+        raise ValueError("Expected a single interval with an initial clear frame")
+    return [1] + list(visible) if reuse else list(range(1, 97))
+
+
+def render(bpy, scene, root, layers, reuse):
+    if scene.render.use_motion_blur or scene.cycles.use_animated_seed:
+        raise ValueError("Requires instantaneous shutter and constant seed")
+    visible = []
+    for frame in range(1, 97):
+        scene.frame_set(frame)
+        if any(not layer.hide_render for layer in layers):
+            visible.append(frame)
+    traced = schedule(visible, reuse)
+    scene.frame_set(1)
+    if reuse:
+        # The full frame range remains in the saved .blend. Only the
+        # temporary render process uses restricted ranges.
+        scene.frame_end = 1
+        bpy.ops.render.render(animation=True)
+        scene.frame_end = visible[-1]
+        scene.frame_start = visible[0]
+    bpy.ops.render.render(animation=True)
+    for frame in range(1, 97):
+        if frame not in traced:
+            with (
+                (root / "frames/frame_0001.png").open("rb") as source,
+                (root / f"frames/frame_{frame:04}.png").open("xb") as dst,
+            ):
+                shutil.copyfileobj(source, dst)
+    return traced
 
 
 def build(bpy, root, settings):
@@ -44,15 +96,15 @@ def build(bpy, root, settings):
     scene.cycles.transparent_max_bounces = 12
     scene["brief"] = settings["brief"]
     dunes.build(scene)
-    saltation.build(scene, dunes.ridge, dunes.height)
+    layers = saltation.build(scene, dunes.ridge, dunes.height)
     sky(scene)
-    bpy.ops.object.light_add(type="SUN", location=(1, -0.12, 0.41))
+    bpy.ops.object.light_add(type="SUN", location=(1, -0.12, 0.52))
     sun = bpy.context.object
     sun.name = "Last light"
     sun.rotation_euler = (-sun.location).to_track_quat("-Z", "Y").to_euler()
     sun.data.color = (1, 0.76, 0.53)
     sun.data.energy = 8.0
-    sun.data.angle = 0.009
+    sun.data.angle = 0.016
     bpy.ops.object.camera_add(location=(0, -7, 2.75))
     camera = scene.camera = bpy.context.object
     camera.name = "Across the crest"
@@ -68,8 +120,9 @@ def build(bpy, root, settings):
     bpy.ops.wm.save_as_mainfile(filepath=str(root / "shot.blend"), relative_remap=False)
     scene.render.filepath = str(root / "frames/frame_")
     ready = time.perf_counter()
-    bpy.ops.render.render(animation=True)
+    traced = render(bpy, scene, root, layers, settings["reuse_clear"])
     return {
+        "traced": traced,
         "version": bpy.app.version_string,
         "device": device,
         "samples": scene.cycles.samples,
@@ -92,6 +145,12 @@ def inspect(bpy, root, settings):
         raise ValueError("Invalid timing")
     if (
         scene["brief"] != settings["brief"]
+        or scene.render.resolution_x != settings["width"]
+        or scene.render.resolution_y != settings["width"] * 9 // 16
+        or scene.render.resolution_percentage != 100
+        or scene.render.use_motion_blur
+        or scene.cycles.use_animated_seed
+        or scene.render.engine != "CYCLES"
         or scene.cycles.samples != settings["samples"]
         or terrain.type != "MESH"
         or not terrain.data.materials

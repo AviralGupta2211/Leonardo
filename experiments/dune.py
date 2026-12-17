@@ -13,7 +13,19 @@ from leonardo.studio.runtime import HERE, Settings, cpu, launch, movie, read, sh
 from .studio_evidence import verify_movie
 
 
-def run(folder, cfg, blender=None):
+def audit_trace(folder, expected_reuse):
+    seen = read(folder / "check.json")
+    traced = read(folder / "render.json")["traced"]
+    needed = [1] + seen["visible"] if expected_reuse else list(range(1, 97))
+    if traced != needed or seen["status"] != "pass":
+        raise ValueError("Render schedule disagrees with reopened scene")
+    clear = sha(folder / "frames/frame_0001.png")
+    for frame in range(1, 97):
+        if frame not in traced and sha(folder / f"frames/frame_{frame:04}.png") != clear:
+            raise ValueError("Untraced frame differs from clear image")
+
+
+def run(folder, cfg, blender=None, *, reuse_clear=False):
     start, clock = time.perf_counter(), cpu()
     cfg.check()
     if cfg.frames != 96 or cfg.assets != "procedural" or cfg.reuse or cfg.framing != 1:
@@ -24,7 +36,7 @@ def run(folder, cfg, blender=None):
     stage = "setup"
     try:
         brief = read(Path(__file__).resolve().parents[1] / "evidence/11-drafts/third.json")["n2"]
-        write(folder / "settings.json", dict(asdict(cfg), brief=brief))
+        write(folder / "settings.json", dict(asdict(cfg), brief=brief, reuse_clear=reuse_clear))
         fresh = [locate_blender(blender), "--background", "--factory-startup", "--disable-autoexec"]
         worker = ["--python-exit-code", "1", "--python", str(HERE / "dune_film.py"), "--"]
         stage = "render"
@@ -39,6 +51,7 @@ def run(folder, cfg, blender=None):
         launch([*fresh, str(project), *worker, "check", str(folder)], folder / "check.log")
         if sha(project) != identity or read(folder / "check.json")["status"] != "pass":
             raise ValueError("Reopen failed")
+        audit_trace(folder, reuse_clear)
         stage = "pixels"
         frames = folder / "frames"
         pixels = images.observe(frames, 96, size, moving=False)
@@ -50,7 +63,11 @@ def run(folder, cfg, blender=None):
         row["movie"] = verify_movie(folder / "preview.mp4", cfg)
         files = sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix != ".log")
         write(folder / "checksums.json", {str(p.relative_to(folder)): sha(p) for p in files})
-        passed = pixels["passed"] and air["status"] == "pass"
+        passed = (
+            pixels["passed"]
+            and air["status"] == "pass"
+            and air["measurements"]["centroid_direction"] == "left"
+        )
         row.update(
             project=identity,
             manifest=sha(folder / "checksums.json"),
@@ -74,7 +91,13 @@ if __name__ == "__main__":
     parser.add_argument("--width", type=int, default=640)
     parser.add_argument("--samples", type=int, default=8)
     parser.add_argument("--blender")
+    parser.add_argument("--reuse-clear", action="store_true")
     args = parser.parse_args()
-    result = run(args.out, Settings(args.width, 96, args.samples, args.device), args.blender)
+    result = run(
+        args.out,
+        Settings(args.width, 96, args.samples, args.device),
+        args.blender,
+        reuse_clear=args.reuse_clear,
+    )
     print(result)
     raise SystemExit(4 if result["status"] == "technical_pass" else 3)
