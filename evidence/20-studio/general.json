@@ -1,0 +1,68 @@
+[
+  {
+    "id": "a",
+    "group": "product",
+    "brief": "Frame a square amber glass perfume bottle with a cylindrical gold cap against a cream backdrop in a locked four-second close-up. Have the bottle turn smoothly from front-on to a three-quarter view as a narrow highlight sweeps across the glass.",
+    "requirements": [
+      "Square amber glass bottle with a cylindrical gold cap",
+      "Cream backdrop and stationary close-up camera",
+      "Smooth turn from front-on to a three-quarter view",
+      "Narrow moving highlight on the glass"
+    ]
+  },
+  {
+    "id": "b",
+    "group": "product",
+    "brief": "For a four-second studio reveal, start tight on the circular grille of a powder-blue tabletop fan against a peach backdrop. Pull straight back to reveal the entire fan down to its oval base, keeping the blades still throughout.",
+    "requirements": [
+      "Powder-blue tabletop fan against a peach backdrop",
+      "Opening close-up of the circular grille",
+      "Straight camera pullback ending with the entire fan and oval base visible",
+      "Stationary fan blades throughout"
+    ]
+  },
+  {
+    "id": "c",
+    "group": "nature",
+    "brief": "A single orange maple leaf floats flat on a dark pond among pale reflections of tree trunks. Track the drifting leaf from above for four seconds, keeping it near the center as the reflections slide to the left.",
+    "requirements": [
+      "Single orange maple leaf floating flat on dark water",
+      "Pale reflections of tree trunks",
+      "Overhead tracking view with the leaf near the center",
+      "Reflections moving left relative to the leaf"
+    ]
+  },
+  {
+    "id": "d",
+    "group": "nature",
+    "brief": "Hold a steady low-angle close-up of golden beach grass with feathery seed heads against a clear blue sky. Over four seconds, a single gust bends the grass to the right before it springs most of the way back upright.",
+    "requirements": [
+      "Golden grass with feathery seed heads against a clear blue sky",
+      "Stationary low-angle close-up",
+      "Grass bending together to the right in one gust",
+      "Grass returning close to upright by the end"
+    ]
+  },
+  {
+    "id": "e",
+    "group": "interaction",
+    "brief": "In a fixed side view, show a yellow tennis ball with a curved white seam falling onto a blue court. Give us four seconds of slow motion with two full bounces, the second peaking lower than the first.",
+    "requirements": [
+      "Yellow tennis ball with a visible curved white seam",
+      "Blue court seen from a stationary side view",
+      "Two complete bounces in slow motion",
+      "Second bounce visibly lower than the first"
+    ]
+  },
+  {
+    "id": "f",
+    "group": "interaction",
+    "brief": "Show a round brass stamp lifting straight up from a pool of deep red sealing wax on cream paper, revealing a raised five-pointed star. Hold a steady angled close-up for four seconds so the star is fully visible at the end.",
+    "requirements": [
+      "Round brass stamp initially pressed into deep red wax on cream paper",
+      "Stamp lifting vertically clear of the wax",
+      "Raised five-pointed star fully visible in the final frame",
+      "Stationary angled close-up"
+    ]
+  }
+]

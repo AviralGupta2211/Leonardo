@@ -1,0 +1,250 @@
+{
+  "kettleP": {
+    "brief": "g",
+    "preparation_s": 6.969276792136952,
+    "blind_review_s": 40,
+    "combined_upper_s": 47,
+    "assessments": {
+      "g-procedural-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete red kettle approximately 328 px wide, with a long gooseneck despite the short-spout request. Dark blue-gray backdrop, distinct reflective tabletop and muted body highlights fail the studio specification. Tip moves smoothly through x≈184,170,139,108,94 at y≈118. Correct 90 px displacement, incorrect endpoints. Stable geometry, lighting and contact."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete ~328 px kettle with an overly long spout. Reflective tabletop and dark backdrop lack the requested seamless light-gray setting and broad white reflection. Tip moves smoothly from x≈184 to 94 at y≈118. Stable geometry, lighting and contact."
+        }
+      ],
+      "g-procedural-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete approximately 328 px kettle with a long gooseneck. Dark backdrop and reflective rounded tabletop lack the seamless matte light-gray appearance and broad white body reflection. Tip x≈184,170,139,108,94 at y≈118. Smooth coherent 90 px slide with incorrect endpoints. Slightly softer detail, believable contact and no material motion artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete ~328 px kettle with a long gooseneck spout. Dark backdrop and distinct reflective tabletop, with weak white highlights. Tip moves smoothly from x≈184 to 94 at y≈118. Consistent scene displacement and contact, with slightly softer fine details."
+        }
+      ],
+      "g-procedural-learned": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Approximately 328 px wide, fully visible, with a long left gooseneck and black right loop. Reflective tabletop, visible curved boundary, dark backdrop and subdued highlights miss the requested setting. Tip x≈184,170,139,108,94 at y≈118. Smooth uniform translation, both endpoints approximately 31 px too far left. Credible contact and stable materials."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete ~328 px kettle, but long gooseneck spout. Dark blue-gray backdrop, visible reflective tabletop edge and subdued body highlights. Tip moves smoothly from x≈184 to 94 at y≈118. Scene translates consistently with convincing contact."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "g-procedural-bilinear",
+          "g-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-procedural-bilinear",
+          "g-procedural-learned"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-procedural-direct",
+          "g-procedural-learned"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "kettleH": {
+    "brief": "g",
+    "preparation_s": 6.691766333999112,
+    "blind_review_s": 33,
+    "combined_upper_s": 40,
+    "assessments": {
+      "g-hybrid-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Approximately 328 px wide with a long spout, black loop handle and subdued gloss. Reflective tabletop and dark backdrop visibly separated, with insufficient white reflection. Estimated tip x positions 184, 170, 139, 108, 94 px at constant y≈118. Smooth rigid displacement, stable lighting and convincing contact."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete ~328 px kettle with black right loop, but long gooseneck and satin-like red finish. Reflective tabletop has a visible curved edge against dark blue-gray surroundings. Broad white highlight absent. Tip x≈184,170,140,108,94 at y≈118. Smooth 90 px left shift with consistent geometry, lighting and contact."
+        }
+      ],
+      "g-hybrid-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible, approximately 328 px wide, with a long gooseneck spout and satin red finish. Reflective tabletop, distinct curved edge, dark blue-gray backdrop and no broad white body reflection. Estimated tip x positions 184, 170, 139, 108, 94 px at constant y≈118. Smooth coherent translation and believable surface contact."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete ~328 px kettle with long left gooseneck, black right loop and satin-like finish. Visible tabletop boundary, floor reflection and dark blue-gray backdrop undermine the requested setting. Broad white highlight absent. Tip x≈184,170,140,108,94 at y≈118. Smooth uniform translation with stable lighting and contact."
+        }
+      ],
+      "g-hybrid-learned": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete approximately 328 px kettle, but long gooseneck spout and satin appearance. Dark blue-gray backdrop, visible tabletop boundary, reflective surface and muted highlights. Estimated tip x positions 184, 170, 139, 108, 94 px at constant y≈118. Smooth uniform scene translation with stable geometry and contact."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete ~328 px kettle with long left gooseneck, black right loop and subdued gloss. Dark blue-gray backdrop and reflective, visibly bounded tabletop miss the seamless matte setting. No broad white body reflection. Tip x≈184,170,140,108,94 at y≈118. Smooth uniform translation and stable contact."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "g-hybrid-bilinear",
+          "g-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-hybrid-bilinear",
+          "g-hybrid-learned"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-hybrid-direct",
+          "g-hybrid-learned"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}
