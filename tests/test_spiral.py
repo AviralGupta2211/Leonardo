@@ -71,3 +71,29 @@ def test_power_range(tmp_path, watts):
     with pytest.raises(ValueError):
         spiral.run(tmp_path / "bad", spiral.Settings(), watts=watts)
     assert not (tmp_path / "bad").exists()
+
+
+def test_standalone_missing_strip_fails_before_status(monkeypatch, tmp_path):
+    folder = tmp_path / "run"
+
+    def launch(cmd, log):
+        if log.stem == "render":
+            (folder / "shot.blend").write_bytes(b"fixture")
+            write(folder / "render.json", {"basis": {"basis_count": 7}})
+            (folder / "basis").mkdir()
+            for i in range(6):
+                (folder / f"basis/strip_{i:02}.exr").write_bytes(b"strip")
+        else:
+            write(folder / "check.json", {"status": "pass"})
+
+    monkeypatch.setattr(spiral, "launch", launch)
+    monkeypatch.setattr(spiral, "locate_blender", lambda _: "Blender")
+    monkeypatch.setattr(spiral, "inspect_render", lambda *a, **kw: SimpleNamespace(passed=True))
+    monkeypatch.setattr(spiral.images, "observe", lambda *a, **kw: {"passed": True, "defects": []})
+    monkeypatch.setattr(spiral.glint, "inspect", lambda _: {"status": "pass"})
+    monkeypatch.setattr(spiral, "movie", lambda _: None)
+    monkeypatch.setattr(spiral, "verify_movie", lambda *a: {})
+    with pytest.raises(ValueError, match="Inconsistent strip responses"):
+        spiral.run(folder, spiral.Settings(), basis=True)
+    failure = spiral.read(folder / "summary.json")
+    assert failure["status"] == "error" and failure["failed_stage"] == "responses"

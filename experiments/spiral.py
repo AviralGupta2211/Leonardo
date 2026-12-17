@@ -67,6 +67,8 @@ def run(folder, cfg, *, watts=0.13, basis=False, blender=None, turned=False):
         row["movie"] = verify_movie(folder / "preview.mp4", cfg)
         files = sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix != ".log")
         write(folder / "checksums.json", {str(p.relative_to(folder)): sha(p) for p in files})
+        stage = "responses"
+        validate_basis(folder, basis, row, settings)
         passed = pixels["passed"] and local["status"] == "pass"
         row.update(
             project=identity,
@@ -94,7 +96,8 @@ def validate_basis(folder, enabled, row, settings):
     paths = sorted((folder / "basis").glob("*.exr"))
     hashes = {p.relative_to(folder).as_posix(): sha(p) for p in paths}
     if (
-        len(paths) != 7
+        {p.name for p in paths} != {f"strip_{i:02}.exr" for i in range(7)}
+        or any(p.is_symlink() or p.stat().st_size == 0 for p in paths)
         or not recorded
         or recorded["basis_count"] != 7
         or recorded["frame_count"] != 96
