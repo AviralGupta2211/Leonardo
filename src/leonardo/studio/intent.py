@@ -73,12 +73,18 @@ _SINGLE_TAKE = re.compile(
     r"\b(?:one|single) (?=(?:(?:smooth|continuous|unbroken|uninterrupted|long) )*"
     r"(?:shot|take|clip|sequence)\b)"
 )
-_BASE = r"(?:table ?top|table|counter(?:top)?|desk|floor|surface|ground|base|platform|stage|plinth|slab|pavement|floorboards?)"
+_BASE = (
+    r"(?:table ?top|table|counter(?:top)?|desk|floor|surface|ground|base|platform|stage|"
+    r"plinth|slab|pavement|floorboards?)"
+)
 _SURFACE = language._lexicon(
     {
         "green_felt": r"(?:(?:deep|dark|light) )?green felt|felt",
         "dark_wood": r"(?:dark|deep|black|brown) (?:wood(?:en)?|oak|timber)|walnut|mahogany",
-        "pale_wood": r"(?:(?:pale|light|blond|bleached|white) )?(?:wood(?:en)?|oak|birch|maple|timber)",
+        "pale_wood": (
+            r"(?:pale|light|blond|bleached|white) (?:wood(?:en)?|oak|birch|maple|timber)|"
+            rf"(?:wood(?:en)?|oak|birch|maple|timber) {_BASE}|(?:on|onto) (?:wood|oak|timber)"
+        ),
         "charcoal": rf"charcoal (?:gr[ae]y )?{_BASE}|on charcoal(?! \w+)",
         "stone": rf"(?:stone|slate|marble|granite|concrete) {_BASE}|on (?:stone|slate|granite)",
         "pale": rf"(?:white|pale|light|cream|ivory) {_BASE}",
@@ -97,13 +103,13 @@ _COLOR = re.compile(
     + r")\b"
 )
 _TARGET = re.compile(
-    rf"{language._SUBJECT.pattern}|\b(?P<sky>sky|skies)\b|"
+    rf"(?!forest green\b){language._SUBJECT.pattern}|\b(?P<sky>sky|skies)\b|"
     r"\b(?P<prop>balls?|spheres?|marbles?|tiles?|blocks?|weights?|bobs?)\b"
 )
 _MODIFIERS = re.compile(
     r"(?: (?:small|large|big|little|tall|short|low|round|wide|narrow|slim|glossy|matte|"
     r"shiny|smooth|glazed|ceramic|porcelain|clay|stoneware|metal|metallic|glass|rubber|"
-    r"wooden|polished|painted|colored|coloured|distant|snowy|still|calm|dusk|dawn|evening|"
+    r"wooden|polished|painted|colored|coloured|distant|rocky|snowy|still|calm|dusk|dawn|evening|"
     r"sunrise|sunset|morning|night|cloudless|clear|row of|line of))* "
 )
 _PREDICATE = re.compile(
@@ -122,7 +128,11 @@ def _colors(text, art):
             before, after = after, next(targets, None)
         if after and _MODIFIERS.fullmatch(text[match.end() : after.start()]):
             target = after.lastgroup
-        elif before and _PREDICATE.fullmatch(text[before.end() : match.start()]):
+        elif (
+            match[0] != "dark"
+            and before
+            and _PREDICATE.fullmatch(text[before.end() : match.start()])
+        ):
             target = before.lastgroup
         else:
             continue
@@ -136,7 +146,10 @@ def _colors(text, art):
     return palette, _COLOR.sub(" ", text)
 
 
-_SOURCE = r"(?:sun(?:light|shine|beams?|rays?)?|daylight|moonlight|light(?:s|ing)?|lit|key|softbox|spotlight|rays?|beams?)"
+_SOURCE = (
+    r"(?:sun(?:light|shine|beams?|rays?)?|daylight|moonlight|light(?:s|ing)?|lit|key|"
+    r"softbox|spotlight|rays?|beams?)"
+)
 _DIRECTION = r"(?:left|right|side|above|overhead|low)"
 _FROM = re.compile(rf"\b{_SOURCE} (?:\w+ ){{0,4}}?(?:from|on|at) (?:the |camera )*({_DIRECTION})\b")
 _BEFORE = re.compile(
@@ -227,7 +240,7 @@ _STAGING = language._words("""
     starting open opens opening final last let ensure keeping leave leaving bring brings
     reveal reveals revealing turn turns point points pointing face faces angled sit stand
     holds held holding stay remain watch see looking looks diagonally directly overhead
-    profile viewpoint perspective closer nearer skimming higher lower backward hand
+    profile viewpoint perspective nearer skimming higher lower hand
     even direct directional crisp sharp distinct defined shine shines comes come pours pour
     picks pick catch catches stretch bands streaks shorter darker fills reflection reflect
     carry perfectly completely cloudless narrow slim painted located positioned arranged
@@ -235,19 +248,20 @@ _STAGING = language._words("""
     distance further farther fall washes wash spilling spill spills strikes strike
     illuminating grazing enters entering radiates brightens brighten sunray sunrays
     reflected reflects reflecting paint frame framing shadows edge side angle
-    placement near alongside adjacent opposite either touch facing between
+    placement adjacent opposite either touch pop
 """)
 _SCENE = {
     "landscape": language._words("""
-        trunks trunk branches branch needles bark foliage roots leaves path paths
+        trunks trunk branches branch needles bark foliage roots leaves path paths cut filters filter
         undergrowth grass vegetation meadow earth soil dirt exposed uncovered bare
-        treetops hillside slopes slope shoreline waterline glassy placid undisturbed
+        oak birch maple cedar redwood treetops hillside slopes slope shoreline waterline
+        glassy placid undisturbed
         stripes reflection reflections ripple ripples motionless frame framed rises rise
     """),
     "kinetic": language._words("""
         dropping lands land rise rises contact contacts touches touch pavement slab floorboards
         tile block piece tip tips tipped toppled tipping tilts successive bare
-        plain flat uncovered empty base platform stage pad pads tipper impact
+        plain flat uncovered empty base platform stage pad pads impact
     """),
     "tabletop": language._words("""
         pieces piece vessels vessel handles size heights height shape separated
@@ -285,16 +299,23 @@ def _direct(text):
     for phrase, replacement in _CAMERA_WORDS:
         text = re.sub(rf"\b(?:{phrase})\b", replacement, text)
     # A drop can describe the action without also naming the rebound.
-    if re.search(r"\b(?:balls?|spheres?|marbles?)\b", text) and re.search(
-        r"\b(?:drop(?:s|ped|ping)?|falls?|falling)\b", text
+    actions = {m.lastgroup for m in language._SUBJECT.finditer(text)} & language._SUBJECTS[
+        "kinetic"
+    ].keys()
+    if (
+        re.search(r"\b(?:balls?|spheres?|marbles?)\b", text)
+        and re.search(r"\b(?:drop(?:s|ped|ping)?|falls?|falling)\b", text)
+        and not actions
     ):
+        actions.add("bounce")
         text += " bounce"
     if re.search(r"\b(?:tiles|blocks)\b", text) and re.search(
         r"\b(?:tips?|fall(?:s|ing)?|toppl(?:es?|ing)|tumbl(?:es?|ing))\b", text
     ):
+        actions.add("domino")
         text += " dominoes"
     # A moving object casts moving shadows even under a fixed lamp.
-    if any(m.lastgroup in language._SUBJECTS["kinetic"] for m in language._SUBJECT.finditer(text)):
+    if actions:
         text = re.sub(r"\b(?:moving shadows?|shadows? moves?)\b", "shadows", text)
     return text
 
@@ -305,7 +326,7 @@ def _references(text):
 
     def refer(match):
         name = match.lastgroup
-        if name in seen and text[max(0, match.start() - 4) : match.start()] == "the ":
+        if name in seen and text.endswith("the ", 0, match.start()):
             return "it"
         seen.add(name)
         return match[0]

@@ -198,3 +198,30 @@ def test_closed_art_schema(art):
 def test_reject_unrepresentable_shots(brief):
     with pytest.raises(ValueError):
         parse(brief)
+
+
+def test_later_color_references_are_not_new_objects():
+    plan = parse("A flask next to a teapot on stone. Paint the flask gold and the teapot navy.")
+    assert plan["subjects"] == ["bottle", "teapot"]
+    assert plan["art"] == {"palette": {"bottle": "gold", "teapot": "navy"}, "surface": "stone"}
+    with pytest.raises(ValueError):
+        parse("A flask and another gold flask.")
+
+
+def test_woodland_detail_and_light_do_not_change_pan_direction():
+    plan = parse(
+        "Pan left through an evergreen grove at dawn. "
+        "Sunbeams from the right cut between branches and trunks."
+    )
+    assert plan["subjects"] == ["forest"]
+    assert (plan["light"], plan["art"]["sun"], plan["direction"]) == ("sunset", "right", -1)
+
+
+def test_kinetic_shadows_are_not_a_moving_lamp():
+    plan = parse(
+        "A row of green tiles toppling from right to left on a dark surface. "
+        "The first block tips. Long shadows move across the ground."
+    )
+    assert plan["subjects"] == ["domino"]
+    assert plan["art"] == {"palette": {"domino": "green"}, "surface": "dark"}
+    assert not plan["moving_light"] and "direction" not in plan
