@@ -1,15 +1,21 @@
-"""Glacial valley in metres, looking north (+Y). Water level is Z = 0.
+"""Glacial valley in metres, looking north (+Y). The lower pool is at Z = 0.
 
-Without art controls the original valley, camera and animated water are retained.
+Without art or effects the original valley, camera and animated water are retained.
 Low and side eyes travel at water or walking height, high looks down the valley.
 A forest on its own with art direction defaults to a walk among the trunks.
 Mixed vistas keep the channel and peaks open. Bare ground omits grass and talus.
 Palette entries colour mountain rock and snow, forest needles or the lake/river
-bed. Still water has a flat, unanimated interface reflecting the actual world.
+bed. Still water disables surface waves, leaving an explicit cascade animated.
 The caller owns the sky, sun, lighting quality, lens scaling and camera motion.
+
+With effects.waterfall a river steps down at the near bend. The lip is staged
+on the leading side of a pan for the standard 16:9 view. The short pan can
+start with it already visible. Tighter framing, low sight lines, trees and
+extreme camera moves can crop or obscure it. A steady ballistic sheet, keyed
+spray and advected foam approximate flow without a fluid simulation.
 """
 
-from math import cos, hypot, sin, tau
+from math import cos, hypot, sin, sqrt, tau
 from random import Random
 
 import bpy
@@ -89,6 +95,12 @@ class _Valley:
             # stretch of the basin as the shoreline recedes on a pull.
             self.pitch = 0.0 if self.wet else (0.08 if self.grove else 0.025)
 
+        self.cascade = None
+        if self.river and plan.get("effects", {}).get("waterfall", False):
+            if plan.get("camera") == "pan":
+                self.hand = plan.get("direction", 1)
+            self.cascade = _Cascade(self)
+
     def pigment(self, subject):
         if subject not in self.palette:
             return None
@@ -99,21 +111,35 @@ class _Valley:
         return rgb(self.palette[subject])
 
     def camera(self):
+        if self.cascade:
+            # Allow headroom for peaks. Back up higher eyes until the impact
+            # clears the lower frame edge, leaving room for the foam trail.
+            pitch = self.pitch if self.mountain or self.close else max(0.22, self.pitch)
+            setback = max(0, self.eye / (pitch + 0.19) + 5 - self.cascade.y)
+            target = (0.0, self.focus, self.eye - pitch * (self.focus + setback))
+            return target, (0.0, -setback, self.eye), self.lens
         target = (0.0, self.focus, self.eye - self.pitch * self.focus)
         return target, (0.0, 0.0, self.eye), self.lens
+
+    @property
+    def period(self):
+        # Contract bends at the mouth when the lake occupies the middle ground.
+        return 10.6 if self.lake else 14.2
+
+    def channel(self, y):
+        """Centre and half-width before small-scale bank erosion."""
+        t = (y - 51) / self.period + self.phase
+        bend = (13 + 0.038 * y) * cos(t) + 3.7 * sin(0.53 * t + 1.7)
+        width = 9.4 - 0.019 * y + 1.3 * sin(t * 1.7)
+        return self.hand * bend, width * (1 + 0.31 * sin(t) ** 2)
 
     def shore(self, x, y):
         """Signed distance approximation, negative inside either basin."""
         n = self.slice
         d = 1e3
         if self.river:
-            # Contract the bends at the mouth so the foreground still gets
-            # a full S when the lake occupies the middle of the frame.
-            period = 10.6 if self.lake else 14.2
-            t = (y - 51) / period + self.phase
-            bend = (13 + 0.038 * y) * cos(t) + 3.7 * sin(0.53 * t + 1.7)
-            width = 9.4 - 0.019 * y + 1.3 * sin(t * 1.7)
-            d = abs(x - self.hand * bend) - width * (1 + 0.31 * sin(t) ** 2)
+            centre, width = self.channel(y)
+            d = abs(x - centre) - width
             d = max(d, y - (136 if self.lake else 259))
         if self.lake:
             if self.river:
@@ -139,6 +165,10 @@ class _Valley:
             width = 24 if self.lake and not self.river else 17
             inlet = hypot(x, 0.65 * y) - width + 1.8 * noise((x / 8, y / 6, n))
             d = min(d, inlet - 8 * _smooth(24, 12, y))
+        if self.cascade:
+            # Pinch the channel between the two rocks at the brink.
+            fall = self.cascade
+            d = max(d, abs(x - fall.x) - fall.span - 0.6 * (y - fall.y) ** 2)
         return d
 
     def ground(self, x, y):
@@ -175,6 +205,66 @@ class _Valley:
             return max(-7.0, d * (0.37 + 0.11 * grit))
         beach = min(4.0, d) * (0.21 + 0.14 * ridge + 0.1 * grit + 0.05 * micro)
         return max(0.0, beach + _smooth(0, 26 + 12 * folds, d) * hills)
+
+
+_GRAVITY = 9.81
+
+
+class _Cascade:
+    """Local metres and seconds. Flow is towards decreasing Y."""
+
+    def __init__(self, valley):
+        # The downstream shoulder of the first bend faces the camera.
+        self.y = 51 - valley.period * (valley.phase + 0.34)
+        self.x, width = valley.channel(self.y)
+        # Fit the throat inside both eroded banks before narrowing the reach.
+        for side in (-1, 1):
+            while width > 1 and valley.shore(self.x + side * width, self.y) > 0:
+                width -= 0.2
+        self.span = 0.54 * width
+        self.height = 0.53 * width
+        self.flight = sqrt(2 * self.height / _GRAVITY)
+        slope = (valley.channel(self.y + 1)[0] - valley.channel(self.y - 1)[0]) / 2
+        depth = -valley.ground(self.x, self.y)
+        # Approximate critical speed over a shallow sill, then free flight.
+        self.vy = -sqrt(_GRAVITY * 0.4 * depth) / hypot(1, slope)
+        self.vx = slope * self.vy
+
+    def level(self, x, y):
+        # Carry the same step through the bed, water and cover. Spread the
+        # rise over progressively more ground away from the stream.
+        bank = max(0, abs(x - self.x) - 1.5 * self.span)
+        return self.height * _smooth(self.y - 1.7 - bank, self.y - 0.6 + bank, y)
+
+    def jet(self, t):
+        return self.x + self.vx * t, self.y + self.vy * t, self.height - 0.5 * _GRAVITY * t**2
+
+    def sheet(self, valley):
+        """Fold a strip over the lip, into the pool and along the outflow."""
+        vertices, faces, flow = [], [], []
+        columns, lead, drop, trail = 48, 4, 20, 20
+        for row in range(-lead, drop + trail + 1):
+            # Sample the fall uniformly in time so the texture accelerates.
+            t = self.flight * min(row, drop) / drop
+            x, y, z = self.jet(t)
+            run = max(0, row - drop) * 0.36
+            if run:
+                x += valley.channel(y - run)[0] - valley.channel(y)[0]
+                y -= run
+            for i in range(columns + 1):
+                u = 2 * i / columns - 1
+                fold = sin(13 * u + valley.slice) + 0.43 * sin(29 * u)
+                if run:
+                    # The broken edges and tail dip under the receiving pool.
+                    wave = sin(4 * run + fold * 3) + sin(17 * u - 2 * run)
+                    z = (0.29 + 0.12 * wave) / (1 + run) - 0.12 * u**4 - 0.065 * (run / 7) ** 2
+                k = len(vertices)
+                vertices.append((x + self.span * u, y + 0.16 * fold, z))
+                flow.extend((u * self.span, t + run / 2.4, 0.0))
+                if row > -lead and i:
+                    # Face up on the reach and towards -Y on the drop.
+                    faces.append((k - columns - 2, k - 1, k, k - columns - 1))
+        return vertices, faces, flow
 
 
 def _grid(rng, height, near, far, columns, rows, *, perspective=False):
@@ -275,6 +365,8 @@ def _water(scene, valley, vertices, faces):
         if tint not in materials:
             materials[tint] = _water_material(scene, valley, tint)
         points = [(vertices[i][0], vertices[i][1], 0.0) for i in indices]
+        if valley.cascade:
+            points = [(x, y, valley.cascade.level(x, y)) for x, y, _ in points]
         mesh = _mesh(name, points, triangles, [materials[tint]])
         depth = mesh.attributes.new("Water depth", "FLOAT", "POINT")
         depth.data.foreach_set("value", [-vertices[i][2] for i in indices])
@@ -559,6 +651,52 @@ def _foliage(plan, valley):
     return materials
 
 
+def _whitewater(scene, fall):
+    """Advect aerated streaks in travel-time coordinates at real-time speed."""
+    s = _Surface("Aerated water", (0.39, 0.63, 0.64), 0.16)
+    s.shader.inputs["IOR"].default_value = 1.333
+    coord = s.node("Attribute")
+    coord.attribute_name = "Stream time"
+    offset = s.node("VectorMath")
+    offset.operation = "SUBTRACT"
+    s.feed(offset.inputs[0], coord.outputs["Vector"])
+    clock = offset.inputs[1]
+    for frame in (scene.frame_start, scene.frame_end):
+        seconds = (frame - scene.frame_start) * scene.render.fps_base / scene.render.fps
+        clock.default_value = (0, seconds, 0)
+        clock.keyframe_insert("default_value", index=1, frame=frame)
+    for curve in s.tree.animation_data.action.fcurves:
+        for key in curve.keyframe_points:
+            key.interpolation = "LINEAR"
+    bubbles = s.node("TexNoise")
+    s.feed(bubbles.inputs["Vector"], offset.outputs[0])
+    bubbles.inputs["Scale"].default_value = 2.9
+    bubbles.inputs["Detail"].default_value = 3
+    foam = bubbles.outputs["Fac"]
+    impact = s.remap(s.xyz("Position")["Z"], fall.height, 0, 0, 0.26)
+    tone = s.ramp(
+        s.math("ADD", foam, impact),
+        (0.33, (0.026, 0.105, 0.13)),
+        (0.58, (0.21, 0.44, 0.46)),
+        (0.81, (0.86, 0.94, 0.93)),
+    )
+    s.feed(s.shader.inputs["Roughness"], s.remap(foam, 0.28, 0.73, 0.08, 0.46))
+    s.bump(foam, 0.62, 0.083)
+    return s.finish(tone)
+
+
+def _moss():
+    s = _Surface("Wet schist and moss", (0.12, 0.16, 0.055), 0.72)
+    chips = s.texture(3.8, 3, stretch=(1, 1, 2.3))
+    stone = s.ramp(chips, (0.25, (0.019, 0.023, 0.027)), (0.74, (0.17, 0.15, 0.13)))
+    moss = s.ramp(chips, (0.34, (0.033, 0.081, 0.016)), (0.73, (0.22, 0.31, 0.054)))
+    patch = s.math("ADD", s.xyz("Normal")["Z"], s.texture(0.77, 4))
+    cover = s.remap(patch, 0.52, 0.95)
+    s.feed(s.shader.inputs["Roughness"], s.remap(cover, 0, 1, 0.23, 0.87))
+    s.bump(chips, 0.6, 0.085)
+    return s.finish(s.mix(cover, stone, moss))
+
+
 def _spruce(rng, materials, tier, *, mature=False):
     """One metre tall prototype. Tier zero retains the individual side shoots."""
     vertices, faces, slots = [], [], []
@@ -717,6 +855,8 @@ def _forest(scene, plan, valley):
     # stands on vertex instancers by size and habit to bound the object count
     # without realizing thousands of copies of the crown geometry.
     sites = list(_stands(valley, rng))
+    if valley.cascade:
+        sites = [((x, y, z + valley.cascade.level(x, y)), height) for (x, y, z), height in sites]
     # Pick a few prominent specimen trees on each side of the sight line.
     # Background stands need no individual per-frame bounds measurements.
     primary = set()
@@ -810,6 +950,64 @@ def _tuft(rng, vertices, faces, center, size):
         faces.append((k, k + 1, k + 2))
 
 
+def _spray(scene, fall, rng):
+    """Stagger short looping splash arcs. Reset below the lower waterline."""
+    s = _Surface("Spindrift", (0.81, 0.92, 0.92), 0.36)
+    s.shader.inputs["IOR"].default_value = 1.333
+    points = [(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    faces = [(i, (i + 1) % 4, 4) for i in range(4)] + [((i + 1) % 4, i, 5) for i in range(4)]
+    mesh = _mesh("Splash", points, faces, [s.mat])
+    x, y, _ = fall.jet(fall.flight)
+    fps = scene.render.fps / scene.render.fps_base
+    for _ in range(28):
+        obj = _place(scene, "Cascade.Spray", mesh)
+        r = rng.uniform(0.044, 0.12)
+        obj.scale = (r, r, 1.6 * r)
+        start = x + rng.uniform(-0.92, 0.92) * fall.span
+        vx = fall.vx * 0.5 + rng.uniform(-0.9, 0.9)
+        vy = fall.vy * rng.uniform(0.26, 0.76)
+        duration = rng.uniform(0.54, 0.96)
+        first = scene.frame_start - rng.random() * duration * fps
+        for i in range(9):
+            t = duration * i / 8
+            z = 0.5 * _GRAVITY * t * (duration - t) - 0.22
+            obj.location = (start + vx * t, y + vy * t, z)
+            obj.keyframe_insert("location", frame=first + fps * t)
+        for curve in obj.animation_data.action.fcurves:
+            curve.modifiers.new("CYCLES")
+            for key in curve.keyframe_points:
+                key.interpolation = "LINEAR"
+
+
+def _cascade(scene, valley):
+    fall = valley.cascade
+    rng = Random(valley.seed + 401)
+    moss = _moss()
+    for side in (-1, 1):
+        # Fit each irregular stone to its bank, with its foot buried below
+        # the pool and its crown clear of the upper reach.
+        vertices, faces = [], []
+        _stone(rng, vertices, faces, (0, 0, 0), 1)
+        x = fall.x + side * 1.58 * fall.span
+        y = fall.y - 0.5
+        bottom = min(-1, valley.ground(x, y) - 1)
+        top = fall.height * rng.uniform(1.28, 1.57)
+        centre = (x, y, (top + bottom) / 2)
+        radii = (0.82 * fall.span, 0.73 * fall.span, (top - bottom) / 2)
+        fitted = []
+        for axis, mid, radius in zip(zip(*vertices), centre, radii):
+            lo, hi = min(axis), max(axis)
+            fitted.append([mid + radius * (2 * (v - lo) / (hi - lo) - 1) for v in axis])
+        _place(scene, "Cascade.Boulder", _mesh("Boulder", list(zip(*fitted)), faces, [moss]))
+
+    vertices, faces, flow = fall.sheet(valley)
+    mesh = _mesh("Overfall", vertices, faces, [_whitewater(scene, fall)])
+    coords = mesh.attributes.new("Stream time", "FLOAT_VECTOR", "POINT")
+    coords.data.foreach_set("vector", flow)
+    _place(scene, "Cascade.Whitewater", mesh)
+    _spray(scene, fall, rng)
+
+
 def _ground_cover(scene, plan, valley, vertices, faces):
     rng = Random(valley.seed + 301)
     stones, facets, sedge, blades = [], [], [], []
@@ -826,16 +1024,17 @@ def _ground_cover(scene, plan, valley, vertices, faces):
         if z < -0.52:
             continue
         bank = valley.wet and z < 0.8
+        lift = valley.cascade.level(x, y) if valley.cascade else 0.0
         clump = noise((x / 6, y / 8, valley.slice + 37))
         if rng.random() < (0.23 if bank else 0.019) * (1 + 2.4 * clump):
             size = 0.07 + rng.random() ** 4 * (0.95 if bank else 1.42)
             if valley.close and y < 24:
                 size *= 0.22
             if z > -size * 0.55:
-                _stone(rng, stones, facets, (x, y, z), size)
+                _stone(rng, stones, facets, (x, y, z + lift), size)
         elif y < 107 and (valley.grove or z > 0.36) and rng.random() < 0.18 - clump * 0.49:
             size = rng.uniform(0.16, 0.62)
-            _tuft(rng, sedge, blades, (x, y, z), size * 0.45 if valley.grove else size)
+            _tuft(rng, sedge, blades, (x, y, z + lift), size * 0.45 if valley.grove else size)
 
     if facets:
         s = _Surface("Mica and feldspar", (0.16, 0.14, 0.12), 0.75)
@@ -876,9 +1075,15 @@ def build(scene, plan):
         Random(valley.seed), valley.ground, near, 340, 304, 298, perspective=True
     )
     ground = _terrain_material(plan, valley, upland=False)
-    _place(scene, "Ground", _mesh("Valley floor", vertices, faces, [ground]))
+    # Keep the original signed depths for shoreline clipping and planting.
+    floor = vertices
+    if valley.cascade:
+        floor = [(x, y, z + valley.cascade.level(x, y)) for x, y, z in vertices]
+    _place(scene, "Ground", _mesh("Valley floor", floor, faces, [ground]))
     if valley.wet:
         _water(scene, valley, vertices, faces)
+    if valley.cascade:
+        _cascade(scene, valley)
     if not valley.bare:
         _ground_cover(scene, plan, valley, vertices, faces)
     if valley.forest:
