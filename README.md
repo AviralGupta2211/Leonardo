@@ -8,7 +8,7 @@ Blender is the first production backend—not the architecture's boundary. The p
 
 > **Prototype / milestone 0.1.** This is an engineering foundation, not a claim of autonomous studio-quality VFX. It includes a deterministic brief planner, structured scene schemas, a Blender background execution boundary, a procedural articulated-mechanical demo, render artifact checks, and a SQLite ledger for benchmarking reusable techniques. It does not yet include a connected LLM, an aesthetic vision critic, neural rendering, or autonomous self-modification.
 
-See the [engineering plan](docs/Leonardo-engineering-plan.md), [review prompts](docs/PARALLEL_REVIEW.md) and [first render evidence](docs/FIRST_LIGHT.md).
+See the [engineering plan](docs/Leonardo-engineering-plan.md), [review prompts](docs/PARALLEL_REVIEW.md), [first render evidence](docs/FIRST_LIGHT.md) and [the wing experiment](experiments/README.md).
 
 ## First vertical slice
 

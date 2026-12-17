@@ -1,0 +1,396 @@
+{
+  "passed": true,
+  "max_camera_motion_mm": 31.652296527373963,
+  "max_key_projection_drift_mm": 1.884864366154897e-05,
+  "frames_checked": 96,
+  "rays_per_pose": 18240,
+  "minimum_IoU": 1.0,
+  "total_different_rays": 0,
+  "direct_shadow": {
+    "1": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "2": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "3": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "4": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "5": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "6": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "7": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "8": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "9": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "10": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "11": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "12": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "13": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "14": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "15": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "16": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "17": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "18": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "19": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "20": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "21": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "22": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "23": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "24": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "25": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "26": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "27": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "28": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "29": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "30": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "31": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "32": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "33": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "34": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "35": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "36": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "37": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "38": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "39": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "40": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "41": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "42": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "43": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "44": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "45": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "46": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "47": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "48": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "49": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "50": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "51": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "52": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "53": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "54": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "55": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "56": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "57": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "58": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "59": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "60": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "61": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "62": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "63": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "64": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "65": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "66": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "67": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "68": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "69": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "70": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "71": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "72": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "73": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "74": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "75": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "76": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "77": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "78": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "79": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "80": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "81": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "82": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "83": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "84": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "85": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "86": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "87": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "88": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "89": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "90": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "91": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "92": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "93": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "94": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "95": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    },
+    "96": {
+      "changed_rays": 0,
+      "IoU": 1.0
+    }
+  },
+  "changed_rays_if_key_rotates_18_deg_at_47": 774
+}
