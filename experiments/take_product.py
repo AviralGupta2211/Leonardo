@@ -1021,8 +1021,11 @@ def _shot(t, kind):
 def _subject_words(text):
     """Exclude taking-lens instructions only from product identification."""
     return re.sub(
-        r"\b(?:(?:use|using|through|with|via|on|fit|mount|choose) (?:an? |the )?"
-        r"(?:(?:[\d./-]+(?:\s?mm)?|f/[\d.]+|camera|wide[- ]angle|prime|zoom|telephoto|macro|portrait|fixed|cinema|standard|photographic|normal|anamorphic) ){0,5}?|(?:taking|shooting|filming) )"
+        r"\b(?:(?:use|using|through|with|via|fit|mount|choose|(?:film(?:ed)?|shoot|shot|capture[d]?) on) (?:an? |the )?"
+        r"(?:(?:\d+(?:\.\d+)?(?: ?[-–—] ?\d+)? ?mm|f/?[\d.]+|camera|(?:ultra[- ]?)?wide[- ]angle|"
+        r"prime|zoom|telephoto|macro|portrait|fixed|cinema|standard|photographic|normal|anamorphic|"
+        r"fisheye|fish[- ]eye|pancake|interchangeable|cine|mirrorless|dslr|tilt[- ]shift) ){0,5}?|"
+        r"(?:taking|shooting|filming) )"
         r"lens\b(?! (?:barrel|cap|hood|case|cloth|adapter))",
         "taking optics",
         text,

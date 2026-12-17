@@ -224,6 +224,9 @@ class FormedProductTest(unittest.TestCase):
         ):
             for text in (
                 f"Show a rotating {subject} on a white studio floor. Use a 50mm lens.",
+                f"Show a rotating {subject} on a white studio floor. Use a 24–70mm lens.",
+                f"Show a rotating {subject} on a white studio floor. Use a fisheye lens.",
+                f"Show a rotating {subject} on a white studio floor. Shot on a 70-200 mm telephoto lens.",
                 f"Through an 85mm prime lens, film a rotating {subject} on a white studio floor.",
                 f"Studio close-up of a {subject} with a 35mm macro lens.",
             ):
@@ -237,6 +240,8 @@ class FormedProductTest(unittest.TestCase):
     def test_standalone_optics_and_camera_language(self):
         for text, subject in [
             ("A silver 35mm prime lens with a rubber focus ring", "lens"),
+            ("Focus on a 50mm prime lens standing upright on a white studio turntable", "lens"),
+            ("Close-up on a fisheye lens on a dark plinth", "lens"),
             ("Close up of a black lens with a silver focus ring", "lens"),
             ("A mirrorless camera with a 50mm prime lens", "camera"),
             ("A camera with a 50mm lens", "camera"),
