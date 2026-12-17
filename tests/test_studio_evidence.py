@@ -247,3 +247,186 @@ def test_new_count_must_match_geometry(tmp_path):
     run(tmp_path, PASS, plan=interpret("Two bouncing balls"), count=1)
     with pytest.raises(ValueError, match="count"):
         evidence.collect(tmp_path, allow_legacy_count=True)
+
+
+@pytest.mark.parametrize(
+    "file_missing,report_missing", [(True, True), (True, False), (False, True)]
+)
+def test_pre_scan_settings_replay_repairs_without_rewriting(tmp_path, file_missing, report_missing):
+    report = run(tmp_path, DARK, PASS)
+    for item in report["takes"]:
+        folder = tmp_path / item["take"]
+        if file_missing:
+            settings = read(folder / "settings.json")
+            del settings["reuse"]
+            save(folder / "settings.json", settings)
+            seal(folder, item)
+        if report_missing:
+            del item["settings"]["reuse"]
+    save(tmp_path / "report.json", report)
+    digest = sha(tmp_path / "report.json")
+    result = evidence.collect(tmp_path)
+    assert result["run"] == report and result["report_sha256"] == digest
+    for item, check in zip(report["takes"], result["checks"], strict=True):
+        assert sha(tmp_path / item["take"] / "settings.json") == check["manifest"]["settings.json"]
+
+
+@pytest.mark.parametrize("key,value", [("framing", None), ("reuse", 0), ("reuse", True)])
+def test_missing_reuse_only_means_false(tmp_path, key, value):
+    report = run(tmp_path, PASS)
+    item = report["takes"][0]
+    folder = tmp_path / item["take"]
+    settings = item["settings"].copy()
+    del settings[key]
+    if value is None:
+        del item["settings"][key]
+    else:
+        item["settings"][key] = value
+    save(folder / "settings.json", settings)
+    seal(folder, item)
+    save(tmp_path / "report.json", report)
+    with pytest.raises(ValueError, match="settings"):
+        evidence.collect(tmp_path)
+
+
+def reseal_render(root, report):
+    folder = root / "take-00"
+    item = report["takes"][0]
+    save(folder / "render.json", item["render"])
+    seal(folder, item)
+    save(root / "report.json", report)
+
+
+def scan(root, plan=None):
+    report = run(root, PASS, plan=plan or interpret("A mug, lens scan"))
+    folder = root / "take-00"
+    item = report["takes"][0]
+    item["settings"].update(reuse=True, frames=3)
+    save(folder / "settings.json", item["settings"])
+    # At unit speed the endpoints are +/-18 px, with the middle frame centred.
+    item["render"]["sensor"] = {
+        "width": 292,
+        "left": [0, 18, 36],
+        "traced_pixels": 292 * 144,
+        "output_pixels": 3 * 256 * 144,
+        "projection_error_px": 0.0,
+    }
+    plate = Image.new("RGB", (292, 144), (160,) * 3)
+    plate.paste((140,) * 3, (0, 0, 146, 144))
+    plate.save(folder / "plate.png")
+    geometry = read(folder / "geometry.json")
+    geometry.update(frame_end=3, motion={"camera_moved": False, "hero_motion": 0.0})
+    template = geometry["frames"][0]
+    geometry["frames"] = []
+    for n, shift in enumerate((-18, 0, 18), 1):
+        plate.crop((18 + shift, 0, 274 + shift, 144)).save(folder / f"frames/frame_{n:04}.png")
+        geometry["frames"].append(
+            dict(
+                template,
+                frame=n,
+                heroes={"Hero.Mug": {"relative_motion": 0.0}},
+                hero_motion=0.0,
+                camera_position=[0, -1, 0],
+                camera_rotation=[1, 0, 0, 0],
+                lens_mm=58.0,
+                world_bounds=[0, 0, 0, 1, 1, 1],
+                clip_range=[0.005, 5000],
+                projection=[
+                    [58 / 18, 0, 2 * shift / 256, 0],
+                    [0, 58 / 18 * 256 / 144, 0, 0],
+                    [0, 0, -1.000002, -0.01],
+                    [0, 0, -1, 0],
+                ],
+            )
+        )
+    save(folder / "geometry.json", geometry)
+    save(folder / "pixels.json", evidence.observe(folder / "frames", 3, (256, 144)))
+    reseal_render(root, report)
+    return report
+
+
+def test_replay_scan_and_reject_rehashed_one_pixel_change(tmp_path):
+    report = scan(tmp_path)
+    assert evidence.collect(tmp_path)["run"] == report
+    path = tmp_path / "take-00/plate.png"
+    with Image.open(path) as image:
+        changed = image.copy()
+    changed.putpixel((291, 143), (160, 159, 160))  # Only the last crop sees this pixel.
+    changed.save(path)
+    reseal_render(tmp_path, report)
+    with pytest.raises(ValueError, match="crop"):
+        evidence.collect(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("left", [0, 17, 36]),
+        ("left", [False, 18, 36]),
+        ("left", [0, 18.0, 36]),
+        ("width", 293),
+        ("traced_pixels", 292 * 144.0),
+        ("output_pixels", 2 * 256 * 144),
+        ("projection_error_px", False),
+        ("projection_error_px", -0.001),
+        ("projection_error_px", 0.002),
+    ],
+)
+def test_reject_rehashed_sensor_record(tmp_path, field, value):
+    report = scan(tmp_path)
+    report["takes"][0]["render"]["sensor"][field] = value
+    reseal_render(tmp_path, report)
+    with pytest.raises(ValueError, match="[Ss]ensor"):
+        evidence.collect(tmp_path)
+
+
+@pytest.mark.parametrize("reuse", [True, False])
+def test_sensor_must_agree_with_reuse(tmp_path, reuse):
+    report = scan(tmp_path) if reuse else run(tmp_path, PASS)
+    report["takes"][0]["render"]["sensor"] = None if reuse else {}
+    reseal_render(tmp_path, report)
+    with pytest.raises(ValueError, match="sensor"):
+        evidence.collect(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "brief",
+    ["A mug, locked camera", "A mug, lens scan in moving daylight", "A mountain, lens scan"],
+)
+def test_reuse_requires_static_tabletop_scan(tmp_path, brief):
+    scan(tmp_path, interpret(brief))
+    with pytest.raises(ValueError, match="static tabletop"):
+        evidence.collect(tmp_path)
+
+
+@pytest.mark.parametrize("size", [(293, 144), (292, 145)])
+def test_reject_extra_plate_pixels(tmp_path, size):
+    report = scan(tmp_path)
+    path = tmp_path / "take-00/plate.png"
+    with Image.open(path) as image:
+        enlarged = image.crop((0, 0, *size))
+    enlarged.save(path)
+    reseal_render(tmp_path, report)
+    with pytest.raises(ValueError, match="dimensions"):
+        evidence.collect(tmp_path)
+
+
+@pytest.mark.parametrize("field", ["projection", "subpixel", "camera_position", "hero_motion"])
+def test_recheck_saved_scan_geometry(tmp_path, field):
+    report = scan(tmp_path)
+    path = tmp_path / "take-00/geometry.json"
+    geometry = read(path)
+    row = geometry["frames"][1]
+    if field == "projection":
+        row[field][0][2] += 2 / 256
+    elif field == "subpixel":
+        # Within the allowed tolerance, but inconsistent with a claimed zero error.
+        row["projection"][0][2] += 2 * 0.001 / 256
+    elif field == "camera_position":
+        row[field][0] += 1
+    else:
+        row[field] = 1
+    save(path, geometry)
+    reseal_render(tmp_path, report)
+    with pytest.raises(ValueError, match="projection|motion"):
+        evidence.collect(tmp_path)

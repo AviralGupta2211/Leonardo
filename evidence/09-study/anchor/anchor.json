@@ -1,0 +1,498 @@
+{
+  "blender_cpu_s": 12.509999999999998,
+  "blender_s": 23.830306541873142,
+  "comparison_cpu_s": 0.5800000000000018,
+  "comparison_s": 0.6025153328664601,
+  "comparisons": {
+    "candidate": {
+      "sparse_temporal": {
+        "max_temporal_mae": 0.006101817810457516,
+        "mean_temporal_mae": 0.005568848720043573,
+        "passed": true,
+        "threshold": 0.02,
+        "transitions": [
+          [
+            1,
+            25
+          ],
+          [
+            25,
+            49
+          ],
+          [
+            49,
+            73
+          ],
+          [
+            73,
+            96
+          ]
+        ],
+        "worst_transition": [
+          25,
+          49
+        ]
+      },
+      "still": {
+        "defects": [],
+        "frames": 5,
+        "max_luma_mae": 0.004655356413398692,
+        "max_rgb_mae": 0.00499269244734931,
+        "max_tile_mae": 0.047058823529411764,
+        "mean_luma_mae": 0.0045569291258169935,
+        "mean_rgb_mae": 0.004839577092411038,
+        "mean_ssim": 0.9867389596669656,
+        "min_ssim": 0.9855824903755535,
+        "p95": 0.7411764705882353,
+        "passed": true,
+        "reference_p95": 0.7411764705882353,
+        "thresholds": {
+          "max_luma_mae": 0.025,
+          "max_rgb_mae": 0.035,
+          "max_tile_mae": 0.15,
+          "min_ssim": 0.92
+        },
+        "visual_review_required": true,
+        "worst_frames": {
+          "max_luma_mae": 49,
+          "max_rgb_mae": 49,
+          "max_tile_mae": 25,
+          "min_ssim": 1
+        },
+        "worst_tile_xyxy": [
+          720,
+          224,
+          736,
+          240
+        ]
+      },
+      "worst_frame": 25
+    },
+    "reference": {
+      "sparse_temporal": {
+        "max_temporal_mae": 0.004444567844498911,
+        "mean_temporal_mae": 0.004155921287785948,
+        "passed": true,
+        "threshold": 0.02,
+        "transitions": [
+          [
+            1,
+            25
+          ],
+          [
+            25,
+            49
+          ],
+          [
+            49,
+            73
+          ],
+          [
+            73,
+            96
+          ]
+        ],
+        "worst_transition": [
+          49,
+          73
+        ]
+      },
+      "still": {
+        "defects": [],
+        "frames": 5,
+        "max_luma_mae": 0.0032415194376361656,
+        "max_rgb_mae": 0.003528789090867828,
+        "max_tile_mae": 0.03529411764705882,
+        "mean_luma_mae": 0.0031700529343681922,
+        "mean_rgb_mae": 0.003419218352850399,
+        "mean_ssim": 0.9925877312399931,
+        "min_ssim": 0.99205939089402,
+        "p95": 0.7411764705882353,
+        "passed": true,
+        "reference_p95": 0.7411764705882353,
+        "thresholds": {
+          "max_luma_mae": 0.025,
+          "max_rgb_mae": 0.035,
+          "max_tile_mae": 0.15,
+          "min_ssim": 0.92
+        },
+        "visual_review_required": true,
+        "worst_frames": {
+          "max_luma_mae": 49,
+          "max_rgb_mae": 49,
+          "max_tile_mae": 1,
+          "min_ssim": 1
+        },
+        "worst_tile_xyxy": [
+          720,
+          224,
+          736,
+          240
+        ]
+      },
+      "worst_frame": 1
+    }
+  },
+  "count": 96,
+  "cpu_s": 17.36,
+  "cpu_scope": "Host and waited children, user plus system. No model inference.",
+  "device": "METAL",
+  "device_name": "Apple M3 Pro (GPU - 18 cores)",
+  "ev": 0,
+  "evidence": [
+    {
+      "frame": 1,
+      "scratch_frame": 1,
+      "sha256": {
+        "anchor": "b0126834d79fc45fc31c86d991d2e596115c7627f075d749de6a8bd13f46ec01",
+        "candidate": "75bd30c44f82672e82094d9e936ac5e66bb2300a33fa2f2a7853db3175f7d9c7",
+        "reference": "af21567e40350e8b522957e7e3002833afa44260f4d5eb526903270eddf939dd"
+      }
+    },
+    {
+      "frame": 25,
+      "scratch_frame": 2,
+      "sha256": {
+        "anchor": "a0f85403d7aa18ebd67ef2094be2e533bb06f095f75849a5efefb9d8efa9d8e3",
+        "candidate": "40cecab6c7ac86c232a12610c5dc572b83d078391b960e9078df93c4dd2e8b33",
+        "reference": "389588c3a6e0fe0fab3786faa5f58b03313c54d352d332a6d17fa397f7a32731"
+      }
+    },
+    {
+      "frame": 49,
+      "scratch_frame": 3,
+      "sha256": {
+        "anchor": "8b57a62579a349b8c02c6119ea74e8e5d18d7986da087dcf37d99947f7005468",
+        "candidate": "6451bb3533960c46bb1aa734deca5cfb00593453e127ba27f90b39782da05a08",
+        "reference": "ae0f2543d9495d3b801112ffeaeb98c3119012bb6dd6697b5e438873995c4303"
+      }
+    },
+    {
+      "frame": 73,
+      "scratch_frame": 4,
+      "sha256": {
+        "anchor": "4fc9ae4c760aae397f8fd4793d6cef29636c6bac2adf011e513caf896d3e2e6e",
+        "candidate": "8eabf8df5175305316590c59be265ee8722a9b0b0486d281b8d30cb0da4a8651",
+        "reference": "c091ce965e562e3326415ab25ea483b7db0baf8b1e6d5ade0360f4ec95810251"
+      }
+    },
+    {
+      "frame": 96,
+      "scratch_frame": 5,
+      "sha256": {
+        "anchor": "89b8baa5f8a60c30a08abfda39fc5fb4d99547bd5b04dac369f5c0ac122d76ab",
+        "candidate": "acbf1176416f7891fb289d82d9a09f53d9aa2d23c3c461c159a6c3145237df13",
+        "reference": "b8db2bff97cd497b0888c756bc002adef8b7583e758d34185005c7e6112e6f78"
+      }
+    }
+  ],
+  "frames": [
+    1,
+    25,
+    49,
+    73,
+    96
+  ],
+  "matched_quality": "inconclusive",
+  "model_cpu_s": 0.0,
+  "model_s": 0.0,
+  "original_samples": 12,
+  "plan_sha256": "1637832bad03458baa96cc87b6287726f5a7b6ce31c5af900c94fbe06579ae83",
+  "project_sha256": "ebe0da80ae9236b4bb124fe54e46eb1b845fe89d9987a45d9be2e0311398217a",
+  "render": {
+    "device_name": "Apple M3 Pro (GPU - 18 cores)",
+    "frames": [
+      1,
+      25,
+      49,
+      73,
+      96
+    ],
+    "render_cpu_s": 12.055628,
+    "render_s": 23.2216344170738,
+    "samples": 64,
+    "size": [
+      1280,
+      720
+    ],
+    "version": "4.5.18 LTS"
+  },
+  "samples": 64,
+  "scope": "Five matched stills. Sparse temporal errors span skipped frames.",
+  "setup_cpu_s": 3.72,
+  "setup_s": 3.833878125064075,
+  "size": [
+    1280,
+    720
+  ],
+  "sources": {
+    "candidate": {
+      "manifest": {
+        "frames/frame_0001.png": "75bd30c44f82672e82094d9e936ac5e66bb2300a33fa2f2a7853db3175f7d9c7",
+        "frames/frame_0002.png": "8d1f005d91472f49aeb7bf60beaf56526df797540c8c90180629000e0470c3d8",
+        "frames/frame_0003.png": "1347aadc3c0582add7e81b8cc3930643e3a90ac6fd8c260d3629c283554b7a36",
+        "frames/frame_0004.png": "d1ca2ab9e78e678c335b43a6c375d8f1e2147727960b6c7db9d655039ddaec47",
+        "frames/frame_0005.png": "059cfd6e3105d7bc029e472af795abf41f6de12ef0800dfa7d0ecece040addbe",
+        "frames/frame_0006.png": "620d5e607048ed0b313a1d0065939eb7cffe38523a5d32f578e504668f93dae6",
+        "frames/frame_0007.png": "a054bba5f9e555cae9f302b6bfa32a3e77b9e6d03a9470d308e7068324884002",
+        "frames/frame_0008.png": "8cb5e136381fdcd96713d0f6db63e6581977f49a8ccfabc64c39c6ff42cf8475",
+        "frames/frame_0009.png": "fe8d07f8f4be5e7218d0366de09baa13f6f1dc06e93b90cdbc24b1609a7bbdee",
+        "frames/frame_0010.png": "f6f3c36ec4a61159df420ef5d84ebec2331b4ce293c75cd7d7c520c9dae0b32e",
+        "frames/frame_0011.png": "308e05b5fd7c5cb2d3c52635c66e94b211e3162964ebc3248845ca4a6492fd23",
+        "frames/frame_0012.png": "eed226151980807db04d328ea650f5c7540bd72e3177125826d24a5a1e9716b7",
+        "frames/frame_0013.png": "a3f261693d0a2d1bcdf906fe4280936ea6892147fa7813faea03b5c359335429",
+        "frames/frame_0014.png": "58abb50872004dda7e1182e24b9716315bd6348fde616b87352c2fa38fab8e21",
+        "frames/frame_0015.png": "99cb12a8a83964e40b9324dd8b714beb6933837a08b507721792bf2d414bb6c6",
+        "frames/frame_0016.png": "88025f0968614c4e2bdefe2c36ed53cee45c81878f078fb727c171b10e813888",
+        "frames/frame_0017.png": "ad5a23284c350056a16b06a76159331fb92788c9ea3036564d83b2e4d372d2f2",
+        "frames/frame_0018.png": "3e1133da359e8be2f838415f060b763ff5ec29d0acda7476297bc8dbb3ae5db5",
+        "frames/frame_0019.png": "b516fefdded042ff5ce489bd0ac8291c1c4cd51007c9962856f07a5958323bac",
+        "frames/frame_0020.png": "a0c7e9c2a31d4bfe2dfd62d57a8019e9e887c54ca74bf2ba86d4c7f22a50d7aa",
+        "frames/frame_0021.png": "8154d975f0e732bfab57fddea54e43008b6ef08718a3af7f1146a546e4083f21",
+        "frames/frame_0022.png": "764f4cc5412cfcb9e56cf723f144db85e467507df986d45113bedd0d7e5f7574",
+        "frames/frame_0023.png": "273f46b4839dc2e138d9383dbcf7d8539bfa86751fc0257c4eedaaf095fb0e49",
+        "frames/frame_0024.png": "36f02025a22e0a49d50d791053e5106c6aa50587b08aaa62f7086efd4d427c1b",
+        "frames/frame_0025.png": "40cecab6c7ac86c232a12610c5dc572b83d078391b960e9078df93c4dd2e8b33",
+        "frames/frame_0026.png": "8803110dc99b0fcab4fc44416fd4bca6e0a838207962e148165e13c83dc09fa1",
+        "frames/frame_0027.png": "1cc0a0fddea4b792dcf2d1331155bbaf805dd6f91ebeaabc27684c00817b3ca0",
+        "frames/frame_0028.png": "866e1fe83a3ede245275bba70f4a039acbe739c119d0926b154e50544152b315",
+        "frames/frame_0029.png": "b8bfb6f4b4809ad76b2f972949fd3fa6d5c9ebbbcc482e75827e1a7201e68371",
+        "frames/frame_0030.png": "e24c49d5c622a6db2d3768afe3b702eaca15a56947b8f5400894db3c44f98e90",
+        "frames/frame_0031.png": "1aae6fc99b367c20809a9c6470089b78156a78ee196400a85a04ebddf8f14333",
+        "frames/frame_0032.png": "c87cdae6ab7378340a20e374a5bd147a08bc22c2f2cfbf92a8db6952ec7968df",
+        "frames/frame_0033.png": "5de5578ca1f728e45458926eeec99f3725c4c5765b50393fb299eb7702569db1",
+        "frames/frame_0034.png": "cd64e086b8eecec9fd38bfbe2dcd5c7090783d6868dcbee08636ebedec342b6f",
+        "frames/frame_0035.png": "c701c952c6cf0f8edee006482bb20e8db7b0631ec0305ff4f5afa2ceb4d19439",
+        "frames/frame_0036.png": "913ce5600af68d9a7d1c161b53e643ccef1f4ae6dae32a63f13de31697f00ce3",
+        "frames/frame_0037.png": "8df6ad9cd11466e4cd5b64c50c5b7800c27162514ddc8d2cce25bfd9a9498aa8",
+        "frames/frame_0038.png": "4d55974375b79cddb54434b25ba3507a770f7622ccfca1e7248a8355ae69d3dc",
+        "frames/frame_0039.png": "7fe42f4606203ab3aefb4810b6896d77bdda5552766deb30aedf0641b6fc5861",
+        "frames/frame_0040.png": "b9d9393e3011d1c26cdd126f48a18b52dadb5ee17f5b0c0bbd84444af72f7e74",
+        "frames/frame_0041.png": "1952620f343a214a51c62b48382ec1d76e24b7d4196b7dff6b14748fdf04f8d1",
+        "frames/frame_0042.png": "95585a10554fa38f2163df793894ce0cee89e8480bdc562dd96263be41aee9d6",
+        "frames/frame_0043.png": "b97211f7b6dcd9271ccc73bd4d6927d562287a133c6092a22f2392a2f9903a5b",
+        "frames/frame_0044.png": "8cc72eda26f6fa241c4fefa31887bdb79994411a704814396a3aaaa400643dce",
+        "frames/frame_0045.png": "9a8b143a0650f5fd00fa43ad748fb01a97330106f4c5f62b5963d282a0d6bda2",
+        "frames/frame_0046.png": "e3b6a78f28c5905e8ae6845a5839bed7059a1b387bb01e07527c9c55731ff733",
+        "frames/frame_0047.png": "675fb0d92ac4a3c40969dc9ba77abc88c4c8069336e58eb13344a46665bd90dc",
+        "frames/frame_0048.png": "4fe64b71a48d13eabb1ef30823ff6a87fc18e2eaff0dbef633709c413463697a",
+        "frames/frame_0049.png": "6451bb3533960c46bb1aa734deca5cfb00593453e127ba27f90b39782da05a08",
+        "frames/frame_0050.png": "948bef7d30c0e309119095e79ea6b9ece6236040778623081f3d1c0f7e55ba1c",
+        "frames/frame_0051.png": "3da67b753c4ff658ecfde82e35b4fef7cbc524b61aadaaf377721e473dd62813",
+        "frames/frame_0052.png": "eba8251b59a67299abae720a9cb5506c5b0e8537fab00490e8f89b338a948620",
+        "frames/frame_0053.png": "4e9967d3322b11d177efe7691d7ffda159e77455fa978c37589e62970fedd051",
+        "frames/frame_0054.png": "750821f9f09aa029f7b7e1d3087c7a9ce12e6052076fb62d89263f6664a78e3e",
+        "frames/frame_0055.png": "22618770d640cc0e798af291ef9bbb72b1568ad351ab6a876707402d1158793d",
+        "frames/frame_0056.png": "3053ff78041124da23d214174cba7ae07ae9e37d68caa02613934b2bfd7a7b1d",
+        "frames/frame_0057.png": "2ad50d621e7d38b0f5d69dd63fa4b55c817bdd4db5104ab2f0fea082aee0f0f3",
+        "frames/frame_0058.png": "d66c61d5d225bed4261d956d5f213a03e8739de0b0dc32e8288889c91e412347",
+        "frames/frame_0059.png": "055d382c018ec19b16a455694baee03ba8ee6de62d55d60906bfdd5407f64c26",
+        "frames/frame_0060.png": "c3ff1e8f6a85d47dcddde2e09208417c86333022e56b2635fbf0c213678334c2",
+        "frames/frame_0061.png": "d9bc3d2111ea83f0129fde0437fecabbac30e6aebed406a601e461a1d48eaea0",
+        "frames/frame_0062.png": "b36cc1cb3c6198d16be8a1a37f54682ff5cc231ffeb0847e1ad7a12be6dcdedd",
+        "frames/frame_0063.png": "c27c1d8a80241abc1d33ec4d526dfacec00ba57a188567f2dee52665355ec36f",
+        "frames/frame_0064.png": "61b5c3e94e02cf4360d4694d5c95e17b6d9453fea5287ac89cd7f73aa51446d7",
+        "frames/frame_0065.png": "24d953bb55b6a3dfa7a7e5805cc66e433108c03d2b5c82b5ea63553081af7554",
+        "frames/frame_0066.png": "ea51c279bdd481fe6c004ecc42a65e7a0e2c8a231461b7b70a2a8b0bcf13e5a0",
+        "frames/frame_0067.png": "523bc8b4e5800cb688e319ac31ef5f28c6121e4f19ad3fa4f20e8ab7bb9e01d5",
+        "frames/frame_0068.png": "92616b03e90d8a7fca5c4c32f4f1bb4744c6da74d869645574d3121f25a9818d",
+        "frames/frame_0069.png": "3dcbe73c4afec778099cc701e09234fc5956dc806287f3d79f93d51a1a481bce",
+        "frames/frame_0070.png": "d621e00cb92c84207568420da9964c3bd41662635872eb96da9718ebf7603c79",
+        "frames/frame_0071.png": "15ef8086a5cbd43e2a868777e12998a00b18a26b580e37d9d3f06ff1bb96c810",
+        "frames/frame_0072.png": "928c75d49a12636cff342c883164d6d7b317efbb246696f4c66f2d16b195e25f",
+        "frames/frame_0073.png": "8eabf8df5175305316590c59be265ee8722a9b0b0486d281b8d30cb0da4a8651",
+        "frames/frame_0074.png": "8217a121c6b6df31f6aff331729a1ab167e869544bea076f924d746043edc596",
+        "frames/frame_0075.png": "4e2279d21e18e4182e1a7028fd3fe9d8c7f578faf212d4e87a0b01874c755b6f",
+        "frames/frame_0076.png": "96577a5f75489bba0d487883894417178c3e03905bf48b7c188b22c425ea419b",
+        "frames/frame_0077.png": "baffb8ddfc471c3f8df4382c977030f47fa367a489a1d3951bcde282672b296a",
+        "frames/frame_0078.png": "e3927e2f3a7703cd010258b3abb5798f040efedf8ae529cdb2f1291ee475b424",
+        "frames/frame_0079.png": "2b57355543b6e415fc0e725ec2aec568fa2e3140f4291a644f63ba2111ef3218",
+        "frames/frame_0080.png": "7e2fbef4d550a58f44f770957776145fe154ae6264ef9ce0523b59c176ef8571",
+        "frames/frame_0081.png": "bb94c18911cb601353e1afb9c0a140f5a25fab97144b02169e9b22fdd8303275",
+        "frames/frame_0082.png": "077a0ada14df8fd63f62b5c8a151fd4d650e4bf0fe1a8c092413be4629d6670e",
+        "frames/frame_0083.png": "30fb06183131d999c7507c62bc3869faeacc9c5d4bec55acef46947416665ae8",
+        "frames/frame_0084.png": "258376f09e178324f76ae8927b39175ee0dfdf84a8648bad0687c102db058242",
+        "frames/frame_0085.png": "7d5183d1304d6b98535c60ea5a0196e1c4183370792170449d2f3152f8e7a393",
+        "frames/frame_0086.png": "418514d51cdaa4a5c4aa8cc9c28b357a80eaf8ed01aa0628e74e980cf0c98d2b",
+        "frames/frame_0087.png": "cd485072340a31986c9aea6775987ca1713430141b94dab0290e5a3423c4dd91",
+        "frames/frame_0088.png": "a847d50ed8f39d4c88849c9790873c12dbae208b5c776c3fcacc0eafd3e4b98c",
+        "frames/frame_0089.png": "3863004ca6a5e9673242452879dd492d412a1f50104ecc3ff105b6e7832242d4",
+        "frames/frame_0090.png": "9dc66d7c2651b62b0f833a1abe8519ebdfd0e3065c7dc0c03c2e489008805091",
+        "frames/frame_0091.png": "f0baf2a3108277a89d034b1d4f31ddc9c4747b8122194fb630e499154479a420",
+        "frames/frame_0092.png": "0ca44b719472ed2a959de86d4c0ef15df3bc96c3b09c3b93a58dfd2bf8882c76",
+        "frames/frame_0093.png": "7b2dafff9c1f299267513fa35b677aa24382c96926c8cff4d48e574e30b88f2f",
+        "frames/frame_0094.png": "2db54ae867808733b78a2b981219742220e0f0e07c10068c131d5322157ee033",
+        "frames/frame_0095.png": "d878508864e85f74ed2d02048b050ec815b6a18d7c19d7da915a89a60590486f",
+        "frames/frame_0096.png": "acbf1176416f7891fb289d82d9a09f53d9aa2d23c3c461c159a6c3145237df13",
+        "geometry.json": "f25c9afdfcc329d6f771483147c57569d93933606c48dc953343bdd72c1745c6",
+        "pixels.json": "c9a03926ca703cdcb14115088db5488c7b6904b567b3f97613945ae0a54a9a0f",
+        "plan.json": "1637832bad03458baa96cc87b6287726f5a7b6ce31c5af900c94fbe06579ae83",
+        "preview.mp4": "2d684ec2b4507b3e076b187a7e000931abf2f98de53d0d35233ee3aef42df268",
+        "render.json": "e51a87f6a8355c56aa2a1e991d12e96f2c213cf6c0655ffef88ecd03217ae404",
+        "settings.json": "0215039a999323b2b637bc9d70e1f1a7637be311353bb546cd3c3e8205b1b6e3",
+        "shot.blend": "e243ccdb4bb4a4aad52f68bd0822ed42616dd1338ae7123f9277b89551c3ed4b"
+      },
+      "manifest_sha256": "0c4e0ffb0a358abe88ff8940056361871d0d7b0fb3f9cde5a6eed9c529388b71",
+      "render": {
+        "assets": {},
+        "build_s": 0.17787633300758898,
+        "device": "Apple M3 Pro (GPU - 18 cores)",
+        "engine": "CYCLES",
+        "objects": 65,
+        "plan_sha256": "1637832bad03458baa96cc87b6287726f5a7b6ce31c5af900c94fbe06579ae83",
+        "render_s": 180.47921612509526,
+        "samples": 4,
+        "version": "4.5.18 LTS"
+      },
+      "report_sha256": "3928104d25c41cd225fcbb5754da2e83c2eb3a59d50740a93352fdd97f24eeae",
+      "selected": "take-00",
+      "settings": {
+        "assets": "procedural",
+        "device": "METAL",
+        "ev": 0,
+        "frames": 96,
+        "framing": 1.0,
+        "reuse": false,
+        "samples": 4,
+        "width": 1280
+      },
+      "status": "technical_pass"
+    },
+    "reference": {
+      "manifest": {
+        "frames/frame_0001.png": "af21567e40350e8b522957e7e3002833afa44260f4d5eb526903270eddf939dd",
+        "frames/frame_0002.png": "32ee114343a1450835cbfabfb2a62d2468d11380b290ccc6d2a01f56f2a8a18d",
+        "frames/frame_0003.png": "857ea944e26fbe6ae702106b75585100b975d5d74f7d3331c7d5e8d278b07a18",
+        "frames/frame_0004.png": "ad348df7bed7866042e3436220440fb97741b0891b4161b9fc9fd7daa6fad3c3",
+        "frames/frame_0005.png": "ab7605493039228cde1a7dc0c05207bc40503e7c26f00263ba2380d4bebe20df",
+        "frames/frame_0006.png": "93eec1f32132a56d3a5715fa279e2e45923d79d7c4ce1d115150240280785a6a",
+        "frames/frame_0007.png": "aa469ddd3296cb3cb007664b68645746a3f1310534d519a14542176fcab0f1a8",
+        "frames/frame_0008.png": "f3570473a3f73e08b5e4bdefa6a7583d0f4329edd2837ea3414b2f4107c1f259",
+        "frames/frame_0009.png": "201f5701f7a0533382a243e1cc45a9016c24f697e581110ab46b19d312cda7d5",
+        "frames/frame_0010.png": "15e2caa4be0ce73bec9b6300f3a07408bec87027f1a2a9e7787fef890bc7f40a",
+        "frames/frame_0011.png": "9651c28908ae7d381929e197c1e5b765337b6ee54647b94524054ad360cc7672",
+        "frames/frame_0012.png": "78569ce63eb11b802b2a1ba6bebe1da5b1652399d164fbeb1842853f75ad9adb",
+        "frames/frame_0013.png": "ca72c2be2286d679b837e61f861fd255ac41bfad2d20438f9ea4764e403c7f6d",
+        "frames/frame_0014.png": "7ca47367a165af3b02056c0a563947d787553adc52455da0c658aa377d59f670",
+        "frames/frame_0015.png": "cdee9de26228fb735b6ee5bfd31f5717df922558e06a4fda71a73adeeeb046d1",
+        "frames/frame_0016.png": "8bd9cf6a2d33fe61b799b5caea3b8d8b213abf4cbabfec85ba0f0759faf75cbd",
+        "frames/frame_0017.png": "a205bc794e35c31e0f875b08bbd166e41ff1ff0271743f186b0bf35b45abd372",
+        "frames/frame_0018.png": "91ba74da940bc10b4125d779e4606d43fe67870ca7382e945bbb83c2a753abed",
+        "frames/frame_0019.png": "9ae136e086ef17276129c9dd925983c22aec4bf338bc4999fb6fe32c3b93c8c9",
+        "frames/frame_0020.png": "604127d0ecd8ec0b23ec86380a53144de9d425d6af301b752e7557c3202fcdb4",
+        "frames/frame_0021.png": "421735cc858955c3d710194f205b177092edf98df4049ece4df62889915e47f2",
+        "frames/frame_0022.png": "500cc8223de0534954cf22fa8a1f44495afb81c54cc61fea33148a604c7a5f2d",
+        "frames/frame_0023.png": "b0d2f6ded9a68ee5d7ee89e12cc1ffcef68bc1d7a37b816104e397e9f22e5c37",
+        "frames/frame_0024.png": "5ce391091dece9c7addfbdef0d69ae8d6265e75cf65e1a7ce2374dfa5d01bc1d",
+        "frames/frame_0025.png": "389588c3a6e0fe0fab3786faa5f58b03313c54d352d332a6d17fa397f7a32731",
+        "frames/frame_0026.png": "57615ad4db8b956e549cb39fdc7433cf4802211f5d264963d8bab7c5c2129774",
+        "frames/frame_0027.png": "25903a03eed9f5d89272dc970650af62838a362281d11c9421caa146239902b6",
+        "frames/frame_0028.png": "74acdaf2313400a1de7761c43a3e8172c425ac1bbe0ad3da6b196a8c351e79ba",
+        "frames/frame_0029.png": "53ece4cfe0a50ed37c0a3283d0b1fcb2a49576c459086ce0e81d3bf59143487d",
+        "frames/frame_0030.png": "b2de11bb7a2e944edad02f7e214d286afee34f8ec555cf70654633cc3a2faa9b",
+        "frames/frame_0031.png": "9e56cd446c53c29b47bfd07cfad63710b9208cd2c66a6fc75a26e04288d3f32f",
+        "frames/frame_0032.png": "0f8e07aa9f350535ff5327614657ee1a093684b7f8e1fe66d8dd949785ea7aa8",
+        "frames/frame_0033.png": "fb3cbb64dcced931282b4a3edb6828b3f4cc43c93fa83319b5189e5c27bed6c8",
+        "frames/frame_0034.png": "dbf22895ca2f2418426dc0a8a0f1ba158e47be042c8475f76deac45153917448",
+        "frames/frame_0035.png": "9f459327203139e5e5d264b7dac9a3702773110fe03f3abab8213fd5693472d0",
+        "frames/frame_0036.png": "6d21967519738d1a037f5678b9adbaca20e393ac71bde9ce266f6571ae988931",
+        "frames/frame_0037.png": "b1ddb3e0cf520d32b6219e1f38f3171a011ee1898711a31ed8cda321fdbbe5d8",
+        "frames/frame_0038.png": "f992bb8992ffe574aad361b0844fe8cd42e2d4bc420de5045deed02c72368485",
+        "frames/frame_0039.png": "a9157283593ec684b79493b1d64fb7fb3acb76797dd17022bada0bc383b25a8e",
+        "frames/frame_0040.png": "eab57951425df8321c0128d4e4d7dcbab291a6eed51e848b8181f1e6fcdb357d",
+        "frames/frame_0041.png": "3217b0208056744ffc826496f9b0b89bf7679adb87ca62c94e3318ec3b232714",
+        "frames/frame_0042.png": "4ad9a67ec763467d5c8d51f323595c535a455ec12b87a1586baba500d71439b1",
+        "frames/frame_0043.png": "3aaf9f9a64ff4d018e295e45dc490c5eca50dfcb5cb22dec1220d3068d46fb68",
+        "frames/frame_0044.png": "17de8acf67de0913d7f3c9cafc97fa8ad9099458cf9ecae65a8dfd8aeaacb61c",
+        "frames/frame_0045.png": "f46da1a8b6f184ca19ff33b202a5ee7b90fcfb68119cb5496d331fcaff654527",
+        "frames/frame_0046.png": "96fcc8a8d1b47d7be40282eb38b216073e6fd14fa3bd162798418aae90da4709",
+        "frames/frame_0047.png": "19af9487f3fd316dfed64e79685d4d0f30573661752d2ceb12b21301ab64dbdf",
+        "frames/frame_0048.png": "c23c186f94897be27ae4e4a2c9fc1840387d2e96bf1c991ccb39d9018077950d",
+        "frames/frame_0049.png": "ae0f2543d9495d3b801112ffeaeb98c3119012bb6dd6697b5e438873995c4303",
+        "frames/frame_0050.png": "b9607e3024690a3e7109ce9ad7b5186ee1c89b34722d23ada832bf9c4aebde31",
+        "frames/frame_0051.png": "1a5bbf3a58c3679ba833240ed6dfe82adb3c02d97b7f7112f3cd45ffc4b0464f",
+        "frames/frame_0052.png": "973c2b68618d06ca26e2077a446f11f61df202f8f37df203c877fcd1b9d3f21f",
+        "frames/frame_0053.png": "e1fa9ce6f97095741f7e571eade47b11a537590f41971a861ec81b342ceab225",
+        "frames/frame_0054.png": "9d41bf6652599935fd6bea24ca63da9906f396286184fb82fee8f08ed7413cc3",
+        "frames/frame_0055.png": "17f240d3cd5a084c0b4dabfe366e6b0b72e2a426e12bc397fdb0c13f20c7ea5f",
+        "frames/frame_0056.png": "22b03e12dff7c089195d7812f93cd255f5bc988003002aac74e28470e6db8c32",
+        "frames/frame_0057.png": "6ff5c249d27dd6e6d96def6d2b568d98fcbbbcd17c7c9fd4bcceaaf90562cedb",
+        "frames/frame_0058.png": "50176cb0d235df610d8cbb4fac5c14ecb9f42f20bb281b91be01ccb601c240ee",
+        "frames/frame_0059.png": "54a19cbd2a7737c6298c2e457f7c03f95ec6902f8cdd92b8d539fbe2f27eac29",
+        "frames/frame_0060.png": "8c28fd17ab73779ee00237fe646590f193c78e20059b35c513c0a5a525dfc030",
+        "frames/frame_0061.png": "d3c76aa9f5abacc01a2d98f570b2584338ac33a66629d5c2879397eab9b0eaea",
+        "frames/frame_0062.png": "b5e5dac76b4ec374518d89d80848c34b4d6e10908edfeb000065d22e38bada76",
+        "frames/frame_0063.png": "f7bf35f002b863a996e8e157eb1d80285df920d8ce86b58d1625bc6e8d88d6cb",
+        "frames/frame_0064.png": "22859a61928f71e38962fc189319aac3ac825f95b7ac7e76ed18076a8e3579f3",
+        "frames/frame_0065.png": "2fe32a38b9f26aea7560ddf26ec81b57f749a1f7613b5f7076b5f9b4413088d7",
+        "frames/frame_0066.png": "d73ed865f9743b92ea7d0164bfe4525b19e94c1f836b8ecdc9eedb5a026292cc",
+        "frames/frame_0067.png": "fc65caa32a4f6eed37e3b1d090a0b3a0d9434e6ed883e350e0c22a0f073f97e9",
+        "frames/frame_0068.png": "84f5ddaa43e93ea29e52275744185a6eab927779b85f6ca812522ee2293a24a9",
+        "frames/frame_0069.png": "58f09c8c4da200ead9c0f4a3d2384b9b4a38173bddd1986b773effdb85bb8989",
+        "frames/frame_0070.png": "9dad35e61d408643b11a962f4f2cefa3d3164364f359826eaae61d1d7564aab4",
+        "frames/frame_0071.png": "1a53b7a1283345586f3538bd65e9bcb38115ad79f2b4939df26e9f7255f4b1e0",
+        "frames/frame_0072.png": "aa8132e218879340660af756dcb45414e63d0a1a7395be071e31a8ebd97ad808",
+        "frames/frame_0073.png": "c091ce965e562e3326415ab25ea483b7db0baf8b1e6d5ade0360f4ec95810251",
+        "frames/frame_0074.png": "db857c359873bf304af513881e996f7e4d83e76c51bc4701e6a1794034dc0d22",
+        "frames/frame_0075.png": "2c5e34f2c259a19d28ef8189092f23b14067418e6d14b715976ffdd24b957098",
+        "frames/frame_0076.png": "8c21f02796337f67491872b09f2e24e0da6bac7431bf0993ae8cca7edb8d510d",
+        "frames/frame_0077.png": "b89f3ed3b9d5b9e9ba5d86810ed020e85f8f2c7592e1339e5167b0043659a3b1",
+        "frames/frame_0078.png": "3df09ed884ed4149ebd8eceb7082f6ea76c69bd827b4a648f8f2ebee33e94aff",
+        "frames/frame_0079.png": "652e8a111927c37929748def8da24c71308b0f7d84bdf84b617b89260c3e9279",
+        "frames/frame_0080.png": "32e676c7035874fb10b383397e0fdd057a808d7469b5da2eb9e8925019a3adfa",
+        "frames/frame_0081.png": "2fad3037b6262d4298485132dcfdb8c2e182e176ccb5c06b8a3d333d4c304915",
+        "frames/frame_0082.png": "ead0cf48e6a4c236af77c505b337461f4d74b778d288f890ef993fddbebba9d3",
+        "frames/frame_0083.png": "1c549521583fe4e914939b5ab5c6daa433dd3aa6ac25c5e574ece7635161310c",
+        "frames/frame_0084.png": "9cd28e427c7d57b3024bed602da39b4bc246e5a2f3ca426267762960e44ad019",
+        "frames/frame_0085.png": "9e4a1f80ba12cce3d6376cd7f385c583d0ee402f8a51cc00a9f34aac7647ba1c",
+        "frames/frame_0086.png": "2da35a566778785e9fe9bd0053a97b5fc52e9ffa67211dadac37dd1fdfe452f5",
+        "frames/frame_0087.png": "bd160a8bbfe61049eeb0351d2aa6935562c016d9a5f6cc4387017f197298ca3d",
+        "frames/frame_0088.png": "8946c2aa11035b6fe2984401ac55b89aa8b09ee17a860628a992f381f8910d46",
+        "frames/frame_0089.png": "20fce20bd97d2befd809bae838b0dba9c7e3783d77cc8f1e0304abb5965354c5",
+        "frames/frame_0090.png": "148186164ad2dcaec6dfcee0094f14b814a1051a5674c1bed0d231e96ff1b462",
+        "frames/frame_0091.png": "91e69139cc4d9e9929cfcfbc29c898e653379273159e7846004b81c05cbd06dc",
+        "frames/frame_0092.png": "482a064d36e43cd7d60b1aaa2fd0127d23cfd9e6ce656f638ff6d9efcde9ea6f",
+        "frames/frame_0093.png": "4b361938f5d840410e484385a034ad56a50abd4d69c59494189a7c6ccd1abf5c",
+        "frames/frame_0094.png": "7f932044bea2164c60dec46605c2f68bc7de679b12f188e2eb5f3fdb07b583f1",
+        "frames/frame_0095.png": "786b3eac40dc874d6fda3009eedcc1487ed29020f720123aa07b09912d055062",
+        "frames/frame_0096.png": "b8db2bff97cd497b0888c756bc002adef8b7583e758d34185005c7e6112e6f78",
+        "geometry.json": "0a5d0ce407b7ffc63b86ecd53fe0061b665d878bc57eaabe5e862bbab5476e67",
+        "pixels.json": "bca05c1414458107c2512ccf20c1da96a7525a4a1c27b1b2cece1d8057c8ca60",
+        "plan.json": "1637832bad03458baa96cc87b6287726f5a7b6ce31c5af900c94fbe06579ae83",
+        "preview.mp4": "60620d37258a3bb20c1d6f35e9a394f88bf38e75c1319064a5c860896e0e29b5",
+        "render.json": "2e096ed716177d8df7f289f7bb097f30619654850893bc3895d99dd93857d27a",
+        "settings.json": "014c32c6d07f43b3abd7a5d23ce941afba64650221755f94938de4dd87a7d66f",
+        "shot.blend": "ebe0da80ae9236b4bb124fe54e46eb1b845fe89d9987a45d9be2e0311398217a"
+      },
+      "manifest_sha256": "88ab806339cee6d4e0835ec83499601728ba38f42256008642d9aa6aee020bf7",
+      "render": {
+        "assets": {},
+        "build_s": 0.18654616712592542,
+        "device": "Apple M3 Pro (GPU - 18 cores)",
+        "engine": "CYCLES",
+        "objects": 65,
+        "plan_sha256": "1637832bad03458baa96cc87b6287726f5a7b6ce31c5af900c94fbe06579ae83",
+        "render_s": 220.20084304199554,
+        "samples": 12,
+        "version": "4.5.18 LTS"
+      },
+      "report_sha256": "060200f4c15a181b05690459ba5215dc77f3b4e98f0e2ecb9e05a797d4c79eef",
+      "selected": "take-00",
+      "settings": {
+        "assets": "procedural",
+        "device": "METAL",
+        "ev": 0,
+        "frames": 96,
+        "framing": 1.0,
+        "reuse": false,
+        "samples": 12,
+        "width": 1280
+      },
+      "status": "technical_pass"
+    }
+  },
+  "total_s": 28.908830041997135,
+  "verification_cpu_s": 0.5500000000000007,
+  "verification_s": 0.642047957982868,
+  "version": "4.5.18 LTS"
+}

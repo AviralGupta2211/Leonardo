@@ -58,6 +58,10 @@ def _budget_used(metrics):
         if not _number(value) or not _number(limit):
             return None
         if name == "min_ssim":
+            floor = metrics.get("min_block_ssim", value)
+            if not _number(floor) or floor > 1:
+                return None
+            value = min(value, floor)
             value, limit = 1 - value, 1 - limit
         if value < 0 or limit <= 0:
             return None
@@ -73,7 +77,12 @@ def _assess(row):
     if not isinstance(metrics, dict):
         return ("invalid_metrics" if row["passed"] else "failed"), None
     ratio = _budget_used(metrics)
-    if not row["passed"] or metrics.get("passed") is False or metrics.get("defects"):
+    if (
+        not row["passed"]
+        or metrics.get("passed") is False
+        or metrics.get("defects")
+        or metrics.get("protocol_passed", True) is not True
+    ):
         return "failed", ratio
     if metrics.get("passed") is not True or ratio is None:
         return "invalid_metrics", None

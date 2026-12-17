@@ -1,0 +1,54 @@
+{
+  "audit_s": 0.378060958115384,
+  "cpu_s": 0.33999999999999997,
+  "hashes": [
+    "1ac7d802842ec819a03a3ad06cef5f8b1fe5c4cfa25408d03639a5c6bde1744e",
+    "f7a7dd9f40dcf53383827ad8e1ca4fc32846f919545b66d4d3eab5b9ec62e259"
+  ],
+  "metrics": {
+    "defects": [],
+    "frames": 12,
+    "max_luma_mae": 0.00553375204248366,
+    "max_rgb_mae": 0.005741500998547567,
+    "max_temporal_mae": 0.007590396922657953,
+    "max_tile_mae": 0.054901960784313725,
+    "mean_luma_mae": 0.004923656499636892,
+    "mean_rgb_mae": 0.005101820647240378,
+    "mean_ssim": 0.9859985836323086,
+    "mean_temporal_mae": 0.006952478213507625,
+    "min_block_frame": 4,
+    "min_block_ssim": 0.735489276397897,
+    "min_block_xy": [
+      176,
+      144
+    ],
+    "min_ssim": 0.9839768333956795,
+    "p95": 0.6137254901960785,
+    "passed": true,
+    "protocol_passed": false,
+    "reference_p95": 0.611764705882353,
+    "thresholds": {
+      "max_luma_mae": 0.025,
+      "max_rgb_mae": 0.035,
+      "max_temporal_mae": 0.02,
+      "max_tile_mae": 0.15,
+      "min_ssim": 0.92
+    },
+    "visual_review_required": true,
+    "worst_frame": 5,
+    "worst_frames": {
+      "max_luma_mae": 5,
+      "max_rgb_mae": 5,
+      "max_temporal_mae": 5,
+      "max_tile_mae": 3,
+      "min_ssim": 6
+    },
+    "worst_tile_xyxy": [
+      256,
+      128,
+      272,
+      144
+    ]
+  },
+  "variable": "reuse"
+}

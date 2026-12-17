@@ -295,3 +295,10 @@ def test_tamper_invalidates_votes(comparison, target):
     with (public.parent / target).open("ab") as stream:
         stream.write(b" " if target.startswith("key") else b"changed")
     assert reels.aggregate(public, private, ballots)["status"] == "inconclusive"
+
+
+@pytest.mark.parametrize("name", ["mapping.json", "A/notes.txt", "costs.txt"])
+def test_method_leak_invalidates_pair(comparison, name):
+    public, private, ballots = comparison
+    (public / name).write_bytes((private / "mapping.json").read_bytes())
+    assert reels.aggregate(public, private, ballots)["status"] == "inconclusive"

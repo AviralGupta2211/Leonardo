@@ -174,7 +174,7 @@ def _block_means(image: Image.Image) -> memoryview:
     return memoryview(image.reduce(_BLOCK).tobytes()).cast("f")
 
 
-def _ssim(a: Image.Image, b: Image.Image, difference: Image.Image) -> float:
+def _ssim(a: Image.Image, b: Image.Image, difference: Image.Image):
     """Mean luma SSIM over disjoint blocks, with population moments."""
     moments = zip(
         _block_means(a.convert("F")),
@@ -192,7 +192,10 @@ def _ssim(a: Image.Image, b: Image.Image, difference: Image.Image) -> float:
         covariance2 = variance - dd + (x - y) ** 2
         luminance = (2 * x * y + c1) / (x * x + y * y + c1)
         scores.append(luminance * (covariance2 + c2) / (variance + c2))
-    return fmean(scores)
+    lowest = min(scores)
+    k = scores.index(lowest)
+    y, x = divmod(k, ceil(a.width / _BLOCK))
+    return fmean(scores), lowest, [x * _BLOCK, y * _BLOCK]
 
 
 def _peak_tile(error: Image.Image) -> tuple[float, list[int]]:
@@ -222,11 +225,14 @@ def compare(reference: Path, candidate: Path, count: int, size: tuple[int, int])
     Both paths must use the same camera, timing and display transform. Even
     perfect agreement can reproduce a bad reference. Visual review is required.
     SSIM and tile MAE use disjoint 16x16 blocks including partial edge blocks.
+    min_ssim is the lowest frame mean. min_block_ssim measures the lowest
+    individual block across all frames. protocol_passed requires both.
     Tile coordinates are top-left pixel bounds with exclusive right and bottom.
     Temporal MAE is the absolute error of signed luma changes (range 0 to 2).
     """
     levels, reference_levels = [], []
     luma, rgb, structure, temporal = [], [], [], []
+    block_floor = float("inf")
     peak_tile = -1.0
     previous = None
     pairs = zip(_frames(reference, count, size), _frames(candidate, count, size), strict=True)
@@ -243,7 +249,10 @@ def compare(reference: Path, candidate: Path, count: int, size: tuple[int, int])
         levels.append(_p95(b.histogram()))
         diff = ImageChops.difference(a, b)
         luma.append(ImageStat.Stat(diff).mean[0] / 255)
-        structure.append(_ssim(a, b, diff))
+        average, minimum, corner = _ssim(a, b, diff)
+        structure.append(average)
+        if minimum < block_floor:
+            block_floor, block_frame, block_corner = minimum, frame, corner
 
         # Compare signed temporal differences, including reversals. Separate
         # positive and negative parts of (candidate - reference) to avoid
@@ -285,6 +294,10 @@ def compare(reference: Path, candidate: Path, count: int, size: tuple[int, int])
         "mean_luma_mae": fmean(luma),
         "mean_rgb_mae": fmean(rgb),
         "mean_ssim": fmean(structure),
+        "min_block_ssim": block_floor,
+        "min_block_frame": block_frame,
+        "min_block_xy": block_corner,
+        "protocol_passed": not defects and block_floor >= _LIMITS["min_ssim"],
         "mean_temporal_mae": fmean(temporal),
         **metrics,
         "worst_frame": worst_frames[worst],

@@ -44,6 +44,16 @@ def _collect(out, record):
     record["render_s"] = math.fsum(costs)
     record["take_count"] = len(takes)
     if report["status"] == "error":
+        # Rendering can succeed before the observer or encoder fails. Keep
+        # the measured subtotal even if the next attempted cost is unknown.
+        record["known_render_s"] = record["render_s"]
+        record["render_s"] = None
+        partial = out / f"take-{len(takes):02}"
+        if partial.is_dir():
+            record["take_count"] += 1
+            cost = json.loads((partial / "render.json").read_text())["render_s"]
+            if type(cost) in (float, int) and math.isfinite(cost) and cost > 0:
+                record["render_s"] = record["known_render_s"] = math.fsum([*costs, cost])
         return
 
     selected = report["selected"]

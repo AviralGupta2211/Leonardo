@@ -1,0 +1,283 @@
+{
+  "completed": 4,
+  "cpu_s": 941.61,
+  "input_sha256": "99b4a7001298b3ecad33bc67d7d3f8bbb6a7fb8d10c53d9650b01a99334f7f32",
+  "jobs": [
+    {
+      "assets": "procedural",
+      "attempts": [
+        {
+          "folder": "daylight-procedural-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 235.67,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1185644544,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "camera": "push",
+              "family": "tabletop",
+              "hue": "default",
+              "light": "daylight",
+              "moving_light": true,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ],
+              "version": 1
+            },
+            "render_s": 220.20084304199554,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 96,
+              "framing": 1.0,
+              "samples": 12,
+              "width": 1280
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 228.73346466687508
+          },
+          "samples": 12
+        },
+        {
+          "comparison_s": 5.0493480830919,
+          "folder": "daylight-procedural-4",
+          "metrics": {
+            "defects": [],
+            "frames": 96,
+            "max_luma_mae": 0.004148480051742919,
+            "max_rgb_mae": 0.004486018915668119,
+            "max_temporal_mae": 0.0031114430147058825,
+            "max_tile_mae": 0.054901960784313725,
+            "mean_luma_mae": 0.003978561545422568,
+            "mean_rgb_mae": 0.004258394424634244,
+            "mean_ssim": 0.9899747625893296,
+            "mean_temporal_mae": 0.0024573350694444447,
+            "min_ssim": 0.9891427136450186,
+            "p95": 0.7411764705882353,
+            "passed": true,
+            "reference_p95": 0.7411764705882353,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 7,
+            "worst_frames": {
+              "max_luma_mae": 47,
+              "max_rgb_mae": 47,
+              "max_temporal_mae": 44,
+              "max_tile_mae": 7,
+              "min_ssim": 18
+            },
+            "worst_tile_xyxy": [
+              736,
+              240,
+              752,
+              256
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 231.23000000000005,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1185693696,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "camera": "push",
+              "family": "tabletop",
+              "hue": "default",
+              "light": "daylight",
+              "moving_light": true,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ],
+              "version": 1
+            },
+            "render_s": 180.47921612509526,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "procedural",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 96,
+              "framing": 1.0,
+              "samples": 4,
+              "width": 1280
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 189.21683904109523
+          },
+          "samples": 4
+        }
+      ],
+      "family": "tabletop",
+      "matched_quality": "inconclusive",
+      "moving_light": true,
+      "planning_s": 0.0019022079650312662,
+      "reference": 12,
+      "scene": "daylight",
+      "status": "measured"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [
+        {
+          "folder": "daylight-hybrid-12",
+          "run": {
+            "audit_s": null,
+            "cpu_s": 233.39999999999992,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1151713280,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "camera": "push",
+              "family": "tabletop",
+              "hue": "default",
+              "light": "daylight",
+              "moving_light": true,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ],
+              "version": 1
+            },
+            "render_s": 220.29475270793773,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 96,
+              "framing": 1.0,
+              "samples": 12,
+              "width": 1280
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 229.56113179191016
+          },
+          "samples": 12
+        },
+        {
+          "comparison_s": 5.243294791085646,
+          "folder": "daylight-hybrid-8",
+          "metrics": {
+            "defects": [],
+            "frames": 96,
+            "max_luma_mae": 0.004085690699891068,
+            "max_rgb_mae": 0.004294452387436455,
+            "max_temporal_mae": 0.0029581503608387804,
+            "max_tile_mae": 0.0784313725490196,
+            "mean_luma_mae": 0.0038118111936614927,
+            "mean_rgb_mae": 0.003965371450711843,
+            "mean_ssim": 0.9907498569631121,
+            "mean_temporal_mae": 0.002291358099343539,
+            "min_ssim": 0.9898281973941371,
+            "p95": 0.7647058823529411,
+            "passed": true,
+            "reference_p95": 0.7647058823529411,
+            "thresholds": {
+              "max_luma_mae": 0.025,
+              "max_rgb_mae": 0.035,
+              "max_temporal_mae": 0.02,
+              "max_tile_mae": 0.15,
+              "min_ssim": 0.92
+            },
+            "visual_review_required": true,
+            "worst_frame": 40,
+            "worst_frames": {
+              "max_luma_mae": 87,
+              "max_rgb_mae": 87,
+              "max_temporal_mae": 51,
+              "max_tile_mae": 40,
+              "min_ssim": 78
+            },
+            "worst_tile_xyxy": [
+              1072,
+              640,
+              1088,
+              656
+            ]
+          },
+          "run": {
+            "audit_s": null,
+            "cpu_s": 231.30000000000007,
+            "defects": [],
+            "human_edits_inside_loop": 0,
+            "human_intervention_s": 0,
+            "peak_rss_bytes": 1106034688,
+            "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+            "physics": null,
+            "plan": {
+              "camera": "push",
+              "family": "tabletop",
+              "hue": "default",
+              "light": "daylight",
+              "moving_light": true,
+              "seed": 41,
+              "speed": 0.6,
+              "subjects": [
+                "mug"
+              ],
+              "version": 1
+            },
+            "render_s": 198.0430909579154,
+            "repairs": 0,
+            "returncode": 0,
+            "selected": "take-00",
+            "settings": {
+              "assets": "hybrid",
+              "device": "METAL",
+              "ev": 0,
+              "frames": 96,
+              "framing": 1.0,
+              "samples": 8,
+              "width": 1280
+            },
+            "status": "technical_pass",
+            "take_count": 1,
+            "wall_s": 206.9580039579887
+          },
+          "samples": 8
+        }
+      ],
+      "family": "tabletop",
+      "matched_quality": "inconclusive",
+      "moving_light": true,
+      "planning_s": 0.0003309170715510845,
+      "reference": 12,
+      "scene": "daylight",
+      "status": "measured"
+    }
+  ],
+  "total_s": 864.7758586669806,
+  "unsupported": 0
+}

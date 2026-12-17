@@ -1,0 +1,206 @@
+{
+  "brief": "A horizontal lens shift across a blue teapot and mug in daylight",
+  "comparison": {
+    "defects": [],
+    "frames": 12,
+    "max_luma_mae": 0.00553375204248366,
+    "max_rgb_mae": 0.005741500998547567,
+    "max_temporal_mae": 0.007590396922657953,
+    "max_tile_mae": 0.054901960784313725,
+    "mean_luma_mae": 0.004923656499636892,
+    "mean_rgb_mae": 0.005101820647240378,
+    "mean_ssim": 0.9859985836323086,
+    "mean_temporal_mae": 0.006952478213507625,
+    "min_ssim": 0.9839768333956795,
+    "p95": 0.6137254901960785,
+    "passed": true,
+    "reference_p95": 0.611764705882353,
+    "thresholds": {
+      "max_luma_mae": 0.025,
+      "max_rgb_mae": 0.035,
+      "max_temporal_mae": 0.02,
+      "max_tile_mae": 0.15,
+      "min_ssim": 0.92
+    },
+    "visual_review_required": true,
+    "worst_frame": 5,
+    "worst_frames": {
+      "max_luma_mae": 5,
+      "max_rgb_mae": 5,
+      "max_temporal_mae": 5,
+      "max_tile_mae": 3,
+      "min_ssim": 6
+    },
+    "worst_tile_xyxy": [
+      256,
+      128,
+      272,
+      144
+    ]
+  },
+  "comparison_s": 0.19233945896849036,
+  "cpu_s": 15.690000000000001,
+  "matched_quality": "inconclusive",
+  "order": [
+    "reuse",
+    "full"
+  ],
+  "runs": {
+    "full": {
+      "audit_s": null,
+      "cpu_s": 11.219999999999999,
+      "defects": [],
+      "expansion_s": 0.0,
+      "hashes": {
+        "frames/frame_0001.png": "2404b219479a8ef1452870614956d3589de0a1529d2367921c4eeb9a9bd717ae",
+        "frames/frame_0002.png": "96da6877ae48493a9a1a1cd62285d925cc614e000bacbc74fefe668fca6888af",
+        "frames/frame_0003.png": "8f10047f0c9d9423f45b5ffcc85a42e46443b0258a72a45c0e90873ca97067d4",
+        "frames/frame_0004.png": "fde4c0623ba76f2fac7a9a2a8aa69b78cd1539b78312d980bc5d0b10f09cd918",
+        "frames/frame_0005.png": "c077981a1af580f258758ded2915242f99e3df9ef99b525438c2fdec23214843",
+        "frames/frame_0006.png": "4183b7a8f4a424e720b094d299e9edad407c3d4eb47255a855d7c4811948343e",
+        "frames/frame_0007.png": "401a04b8a593d8c3974c2fb1b6c11ff075deb5825e191417339b67f00b46b580",
+        "frames/frame_0008.png": "d8274c30b41d5cd645f3ef524fa3d939211918c5a483be2e5daba5217e1483e7",
+        "frames/frame_0009.png": "5516da7f74767e0173b6c165153046826e9e3a516ab8e5e1bb718c4e726b7b2d",
+        "frames/frame_0010.png": "3c55f0c2cdd5cbfc3b849a469982337281b68a05aaadba4860add7658050a705",
+        "frames/frame_0011.png": "1d987f43e1298bbf0bd16a5852fb71ff16ea12d08d563d5322222dd90652e771",
+        "frames/frame_0012.png": "66bf3bb533b40f67666537197def765f5fb7212d2f2b6c826927bf0053f6de5c",
+        "geometry.json": "424dfe4619de8e9be67bd2468f6c1b89bd21082f0875f1a9ef79bcd68b065235",
+        "pixels.json": "5234bdddd01ee4f7b3e0fc875bd6f5325be0b5d4f8e12c81830fffca95595f3b",
+        "plan.json": "8bf2d50079bd25900a11b86d4570dbef2e8df5e8c91f63b6620eb2422f41f826",
+        "preview.mp4": "51eb354da08d8f7cdec167f7bf4d35b5ddf29f6eb8bd9ff9d2dac73c55470054",
+        "render.json": "147cc4864d833ec41bc97161dad7f983222df7f1296beefbfd4407c80fd153d2",
+        "settings.json": "7b1059056ad62023d24298ab600d08ce99b257877e2a2523cdf2f4e21449055b",
+        "shot.blend": "0c58f0b396da60117eb0d25b9fab33a213c982df2870798a66fc3a6cd1f18447"
+      },
+      "human_edits_inside_loop": 0,
+      "human_intervention_s": 0,
+      "peak_rss_bytes": 1091239936,
+      "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+      "physics": null,
+      "plan": {
+        "camera": "scan",
+        "family": "tabletop",
+        "hue": "blue",
+        "light": "daylight",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "teapot",
+          "mug"
+        ],
+        "version": 1
+      },
+      "render_s": 7.126884124940261,
+      "repairs": 0,
+      "returncode": 0,
+      "selected": "take-00",
+      "sensor": null,
+      "settings": {
+        "assets": "hybrid",
+        "device": "METAL",
+        "ev": 0,
+        "frames": 12,
+        "framing": 1.0,
+        "reuse": false,
+        "samples": 8,
+        "width": 640
+      },
+      "status": "technical_pass",
+      "take_count": 1,
+      "wall_s": 9.366568874800578
+    },
+    "reuse": {
+      "audit_s": null,
+      "cpu_s": 4.279999999999999,
+      "defects": [],
+      "expansion_s": 0.10885533411055803,
+      "hashes": {
+        "frames/frame_0001.png": "a935057d265ffbb245c389bb5457d1c7e7f308a46bb758d1ae3267c26dbc10ee",
+        "frames/frame_0002.png": "f6ff7226160f43efe974b65b24f7c4ffbc31922a27c52f36fe80929a19860276",
+        "frames/frame_0003.png": "a98868f660a5934c5511297f0b23b9ed0840003209a04e679dfd1a9f996f4efe",
+        "frames/frame_0004.png": "2a9c2e7c98de6e7e7d86c3c09b2796c534bad8e592fed905317b18211b5e8f5c",
+        "frames/frame_0005.png": "846cb67a4660ed82d9dd6e30edc1ebd70c600f0fc6485fa59dccc506d3818b09",
+        "frames/frame_0006.png": "970f48b1bd55d27c357575ef1ac6a8ca1ba17bc6f23862542c57defdbbb52758",
+        "frames/frame_0007.png": "af789ec64eb96e8daa7669f80a24f4432178259a3f4936ef677406d775f3fd35",
+        "frames/frame_0008.png": "d6975c9d30f5973feb3563447d0336d0b39c5328e92f36efb0dd0be67093c8f0",
+        "frames/frame_0009.png": "c9ed6b8cd1de6106eab72c0d55e1760e8954a8f276902228a061771181980169",
+        "frames/frame_0010.png": "ddc6d37ac559e44f74255f3c72556e39ed03535200c56cf6f745347a31d972ef",
+        "frames/frame_0011.png": "7b3bb860a2c2d0571a3d8c865e9b69c4b08aca140d3e53cede004e2db2ff49fc",
+        "frames/frame_0012.png": "191ba90a307719fb1fcf43f749350d0c034d604a587132a7b533e9338954ccda",
+        "geometry.json": "424dfe4619de8e9be67bd2468f6c1b89bd21082f0875f1a9ef79bcd68b065235",
+        "pixels.json": "0106c267f6d60add67b48774333cb26b1c55f733481a6e7a3ee95ff0eead198d",
+        "plan.json": "8bf2d50079bd25900a11b86d4570dbef2e8df5e8c91f63b6620eb2422f41f826",
+        "plate.png": "e14794c98bbca2871e9235ede30fe7d13737449d48e6d33dbc99f7618a32a3ff",
+        "preview.mp4": "273e5cd17f0ee2fb67b96db871911158ed890010476fb9e6a8771d46d1093b6f",
+        "render.json": "f3ca62a0370168a3d2c3c9efbadc26f15056413c45fffbb54c4d0022b090628d",
+        "settings.json": "701203f679e79ee5e37aed5dd8a934b85c0db9008fbe61af8ac2a04c3bcc921b",
+        "shot.blend": "82f5249e1d331f4067ef624844e1dfe905b3f494bad3b7fb23f897dfd840e44c"
+      },
+      "human_edits_inside_loop": 0,
+      "human_intervention_s": 0,
+      "peak_rss_bytes": 1087717376,
+      "peak_rss_scope": "wait4 ru_maxrss of the Studio child, including OS-accounted descendants",
+      "physics": null,
+      "plan": {
+        "camera": "scan",
+        "family": "tabletop",
+        "hue": "blue",
+        "light": "daylight",
+        "moving_light": false,
+        "seed": 41,
+        "speed": 1.0,
+        "subjects": [
+          "teapot",
+          "mug"
+        ],
+        "version": 1
+      },
+      "render_s": 1.3394599580205977,
+      "repairs": 0,
+      "returncode": 0,
+      "selected": "take-00",
+      "sensor": {
+        "left": [
+          0,
+          2,
+          8,
+          16,
+          27,
+          39,
+          51,
+          63,
+          74,
+          82,
+          88,
+          90
+        ],
+        "output_pixels": 2764800,
+        "projection_error_px": 2.16801619288276e-05,
+        "traced_pixels": 262800,
+        "width": 730
+      },
+      "settings": {
+        "assets": "hybrid",
+        "device": "METAL",
+        "ev": 0,
+        "frames": 12,
+        "framing": 1.0,
+        "reuse": true,
+        "samples": 8,
+        "width": 640
+      },
+      "status": "technical_pass",
+      "take_count": 1,
+      "wall_s": 3.606643334031105
+    }
+  },
+  "settings": {
+    "assets": "hybrid",
+    "device": "METAL",
+    "frames": 12,
+    "samples": 8,
+    "width": 640
+  },
+  "total_s": 13.170330916997045
+}

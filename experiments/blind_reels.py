@@ -284,6 +284,21 @@ def _check(record, commitment):
     return None
 
 
+def _sealed_contents(public, media):
+    """A stray file can disclose a mapping even when the movies still match."""
+    allowed = {"pair.json", "ballot.json", *media}
+    expected_dirs = {"A", "B", "A/frames", "B/frames"}
+    if public.is_symlink():
+        return False
+    for path in public.rglob("*"):
+        name = path.relative_to(public).as_posix()
+        if path.is_symlink() or (
+            name not in expected_dirs if path.is_dir() else name not in allowed
+        ):
+            return False
+    return True
+
+
 def aggregate(public, private, ballots):
     """Verify the frozen pair and retain every supplied judgment, including disagreement."""
     public, private = Path(public), Path(private)
@@ -296,7 +311,8 @@ def aggregate(public, private, ballots):
         result["mapping_sha256"] = commitment
         expected = {**mapping["pair"], "mapping_sha256": commitment}
         if (
-            _read(public / "pair.json") != expected
+            not _sealed_contents(public, mapping["files"])
+            or _read(public / "pair.json") != expected
             or _read(public / "ballot.json") != _ballot(commitment)
             or mapping["files"] != _media(public)
         ):
