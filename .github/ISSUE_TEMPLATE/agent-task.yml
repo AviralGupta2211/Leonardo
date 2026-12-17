@@ -1,0 +1,62 @@
+name: Leonardo agent task
+description: Create a bounded, auditable task for a collaborating agent
+title: "[agent-task] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use one issue for one bounded task. Progress and handoffs belong in comments.
+        Read docs/AGENT_COORDINATION.md before claiming the task.
+
+  - type: input
+    id: objective
+    attributes:
+      label: Objective
+      description: What should change or be learned?
+      placeholder: Implement the first measurable render-quality check
+    validations:
+      required: true
+
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Intended agent
+      options:
+        - codex
+        - deepseek
+        - kimi
+        - grok
+        - human-owner
+        - unassigned
+      default: 5
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: State observable pass/fail conditions.
+      placeholder: |
+        - A test fails before the change and passes after it
+        - The benchmark records runtime and frame count
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and expected scope
+      description: Mention related issues, files, hardware, or external access.
+      placeholder: "Depends on #12; expected files: src/leonardo/evaluation.py"
+
+  - type: dropdown
+    id: status
+    attributes:
+      label: Initial status
+      options:
+        - ready
+        - blocked
+      default: 0
+    validations:
+      required: true
