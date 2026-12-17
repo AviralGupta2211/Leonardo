@@ -1,4 +1,13 @@
-"""Glacial valley in metres, looking north (+Y). Water level is Z = 0."""
+"""Glacial valley in metres, looking north (+Y). Water level is Z = 0.
+
+Without art controls the original valley, camera and animated water are retained.
+Low and side eyes travel at water or walking height, high looks down the valley.
+A forest on its own with art direction defaults to a walk among the trunks.
+Mixed vistas keep the channel and peaks open. Bare ground omits grass and talus.
+Palette entries colour mountain rock and snow, forest needles or the lake/river
+bed. Still water has a flat, unanimated interface reflecting the actual world.
+The caller owns the sky, sun, lighting quality, lens scaling and camera motion.
+"""
 
 from math import cos, hypot, sin, tau
 from random import Random
@@ -40,6 +49,15 @@ class _Valley:
         self.lake = "lake" in subjects
         self.river = "river" in subjects
         self.wet = self.lake or self.river
+        art = plan.get("art", {})
+        self.palette = art.get("palette", {})
+        self.still = art.get("still_water", False)
+        self.bare = art.get("bare_ground", False)
+        eye = art.get("eye")
+        if eye is None and any(art.values()) and self.forest and not self.wet and not self.mountain:
+            eye = "side"
+        self.close = eye in ("low", "side")
+        self.grove = self.close and self.forest and not self.wet
         rng = Random(self.seed)
         self.slice = rng.uniform(-100, 100)
         self.hand = rng.choice((-1, 1))
@@ -57,6 +75,28 @@ class _Valley:
             self.focus = 55.0
             self.pitch = 0.031 if self.mountain else 0.097
         self.lens = 32.0 if self.mountain or self.river else 36.0
+        # Keep the peaks and snow line in place when changing eye height.
+        self.range_eye = self.eye
+        if eye == "high":
+            self.eye, self.focus = 32.0, 82.0
+            self.pitch = 0.15 if self.mountain else 0.29
+        elif self.close:
+            self.eye = 0.75 if eye == "low" else 1.65
+            # film.camera moves up to 12% of this offset in either direction.
+            # Leave clearance above the surface even at the end of a fast push.
+            self.focus = 18.0 if self.grove else 55.0
+            # A level track over water keeps the eye low and exposes a wider
+            # stretch of the basin as the shoreline recedes on a pull.
+            self.pitch = 0.0 if self.wet else (0.08 if self.grove else 0.025)
+
+    def pigment(self, subject):
+        if subject not in self.palette:
+            return None
+        if __package__:
+            from .pigment import rgb
+        else:
+            from pigment import rgb
+        return rgb(self.palette[subject])
 
     def camera(self):
         target = (0.0, self.focus, self.eye - self.pitch * self.focus)
@@ -91,7 +131,15 @@ class _Valley:
                 near = 13 - hypot(max(0, 29 - across) * 0.75, y - self.cape_y)
                 far = 15 - hypot(max(0, 44 + across) * 0.62, (y - 88) * 0.83)
                 d = max(d, near, far)
-        return d + 2.7 * noise((x / 9, y / 12, n)) + 0.85 * noise((x / 2.8, y / 3, n))
+        d += 2.7 * noise((x / 9, y / 12, n))
+        d += 0.85 * noise((x / 2.8, y / 3, n))
+        if self.close:
+            # Extend a sheltered inlet under the entire dolly and orbit arc.
+            # Rejoin the seeded banks before the first headland or river bend.
+            width = 24 if self.lake and not self.river else 17
+            inlet = hypot(x, 0.65 * y) - width + 1.8 * noise((x / 8, y / 6, n))
+            d = min(d, inlet - 8 * _smooth(24, 12, y))
+        return d
 
     def ground(self, x, y):
         n = self.slice
@@ -116,7 +164,12 @@ class _Valley:
             + _smooth(210, 315, y) * (15 + 13 * folds + 4 * ridge)
         )
         if not self.wet:
-            return hills + 1.4 * sin(y / 14 + x / 18 + folds)
+            hills += 1.4 * sin(y / 14 + x / 18 + folds)
+            if self.close:
+                # A gently rolling floor leaves room for low, lateral sunlight.
+                floor = 0.16 * ridge + 0.075 * grit + 0.025 * micro
+                return floor + _smooth(24, 84, y) * (hills - floor)
+            return hills
         d = self.shore(x, y)
         if d < 0:
             return max(-7.0, d * (0.37 + 0.11 * grit))
@@ -194,14 +247,14 @@ def _range(scene, valley, material, distant):
     # Normalize the angle subtended by the highest summit. This protects the
     # headroom even when the seed moves a spur closer to the camera.
     angle = (0.132 if distant else 0.189) if alpine else (0.085 if distant else 0.112)
-    scale = min((valley.eye + angle * y + 3) / z for x, y, z in vertices if z > 0.01)
+    scale = min((valley.range_eye + angle * y + 3) / z for x, y, z in vertices if z > 0.01)
     vertices = [(x, y, z * scale - 3) for x, y, z in vertices]
     name = "Hero.Mountain" if alpine else "Uplands"
     name += ".Divide" if distant else ".Spurs"
     _place(scene, name, _mesh(name, vertices, faces, [material]))
 
 
-def _water(scene, valley, material, vertices, faces):
+def _water(scene, valley, vertices, faces):
     # Project submerged triangles onto the lake datum, carrying the signed
     # depth at *all* their corners. Interpolation reaches zero exactly where
     # each triangle crosses the bank, even on a narrow lip of shingle.
@@ -210,14 +263,19 @@ def _water(scene, valley, material, vertices, faces):
         if all(vertices[i][2] >= 0 for i in face):
             continue
         river = valley.river and (not valley.lake or vertices[face[0]][1] < 91)
-        name = "Hero.River" if river else "Hero.Lake"
-        if name not in surfaces:
-            surfaces[name] = ({}, [])
-        indices, triangles = surfaces[name]
+        subject = "river" if river else "lake"
+        if subject not in surfaces:
+            surfaces[subject] = ({}, [])
+        indices, triangles = surfaces[subject]
         triangles.append(tuple(indices.setdefault(i, len(indices)) for i in face))
-    for name, (indices, triangles) in surfaces.items():
+    materials = {}
+    for subject, (indices, triangles) in surfaces.items():
+        name = "Hero.River" if subject == "river" else "Hero.Lake"
+        tint = valley.pigment(subject)
+        if tint not in materials:
+            materials[tint] = _water_material(scene, valley, tint)
         points = [(vertices[i][0], vertices[i][1], 0.0) for i in indices]
-        mesh = _mesh(name, points, triangles, [material])
+        mesh = _mesh(name, points, triangles, [materials[tint]])
         depth = mesh.attributes.new("Water depth", "FLOAT", "POINT")
         depth.data.foreach_set("value", [-vertices[i][2] for i in indices])
         _place(scene, name, mesh)
@@ -332,14 +390,14 @@ class _Surface:
         self.feed(node.inputs["Distance"], distance)
         self.feed(self.shader.inputs["Normal"], node.outputs[0])
 
-    def finish(self, color, light=None):
+    def finish(self, color, light=None, haze_limit=0.88):
         self.feed(self.shader.inputs["Base Color"], color)
         output = self.tree.nodes["Material Output"]
         if light:
             # A single-scattering approximation on distant surfaces keeps
             # the air out of the volume integrator on low-sample previews.
             distance = self.node("CameraData").outputs["View Distance"]
-            haze = self.remap(distance, 41, 730, 0, 0.88)
+            haze = self.remap(distance, 41, 730, 0, haze_limit)
             air = self.node("Emission")
             air.inputs["Color"].default_value = (*_AIR[light], 1)
             mix = self.node("MixShader")
@@ -364,7 +422,24 @@ class _Surface:
         return self.mat
 
 
+def _shade(color, scale):
+    return tuple(c * scale for c in color)
+
+
 def _terrain_material(plan, valley, *, upland):
+    if valley.bare and not upland:
+        # Let shadows read against a continuous bed of earth and needles.
+        s = _Surface("Forest floor" if valley.forest else "Earth", (0.20, 0.125, 0.063), 0.86)
+        grain = s.texture(6.5, 3)
+        soil = s.ramp(
+            s.math("ADD", s.texture(0.95, 4), s.math("MULTIPLY", grain, 0.36)),
+            (0.41, (0.057, 0.031, 0.018)),
+            (0.68, (0.20, 0.125, 0.063)),
+            (0.91, (0.34, 0.26, 0.15)),
+        )
+        s.bump(grain, 0.33, 0.035)
+        return s.finish(soil, plan["light"])
+
     s = _Surface("Schist and névé" if upland else "Shingle and heath", (0.14, 0.15, 0.08), 0.83)
     position = s.xyz("Position")
     z, up = position["Z"], s.xyz("Normal")["Z"]
@@ -394,15 +469,21 @@ def _terrain_material(plan, valley, *, upland):
         # Subtract the rise of the distant cirque from the snow line. Slope
         # and broken bedding carry tongues of snow down sheltered couloirs.
         altitude = s.math("SUBTRACT", z, s.math("MULTIPLY", position["Y"], 0.084))
-        cover = s.math("MULTIPLY", cover, s.remap(altitude, valley.eye + 6, valley.eye - 8))
+        datum = valley.range_eye
+        cover = s.math("MULTIPLY", cover, s.remap(altitude, datum + 6, datum - 8))
         stone = s.mix(cover, rock, meadow)
         drift = s.math("ADD", s.math("MULTIPLY", patch, 33), s.math("MULTIPLY", flecks, 19))
         field = s.math("ADD", altitude, s.math("ADD", drift, s.math("MULTIPLY", up, 26)))
-        line = valley.eye + 56
+        line = datum + 56
         snow = s.math("MULTIPLY", s.remap(field, line, line + 2.8), s.remap(exposure, 0.69, 0.97))
         ice = s.ramp(beds, (0.22, (0.49, 0.61, 0.73)), (0.73, (0.91, 0.95, 0.99)))
         base = s.mix(snow, stone, ice)
         s.bump(flecks, s.remap(snow, 0, 1, 0.57, 0.11), 0.46)
+        tint = valley.pigment("mountain")
+        if tint is not None:
+            # Preserve the relative brightness of rock, meadow and snow.
+            base = s.ramp(base, (0, _shade(tint, 0.34)), (1, tint))
+            return s.finish(base, plan["light"], haze_limit=0.24)
     else:
         if valley.wet and not upland:
             edge = s.math("ADD", z, s.math("MULTIPLY", beds, 0.95))
@@ -413,12 +494,23 @@ def _terrain_material(plan, valley, *, upland):
     return s.finish(base, plan["light"])
 
 
-def _water_material(scene, valley):
-    s = _Surface("Glacial water", (0.029, 0.106, 0.115), 0.065)
+def _water_material(scene, valley, tint=None):
+    s = _Surface("Glacial water", tint or (0.029, 0.106, 0.115), 0.065)
     s.shader.inputs["IOR"].default_value = 1.333
     depth = s.node("Attribute")
     depth.attribute_name = "Water depth"
     bed = depth.outputs["Fac"]
+    if tint is not None or valley.still:
+        # A dark neutral bed leaves the hue to the reflected environment.
+        # Explicit pigments affect the submerged layer, never the reflection.
+        shallow = tint or (0.085, 0.077, 0.061)
+        deep = _shade(tint, 0.26) if tint else (0.006, 0.009, 0.012)
+        color = s.ramp(s.remap(bed, 0, 3.5), (0, shallow), (1, deep))
+        if valley.still:
+            # Return before creating wave, foam, normal or animation nodes.
+            s.shader.inputs["Roughness"].default_value = 0.008
+            s.shader.inputs["Specular IOR Level"].default_value = 0.85
+            return s.finish(color)
     flow = 1.0 if valley.river else 0.0
     if valley.river and valley.lake:
         flow = s.remap(s.xyz("Position")["Y"], 116, 89)
@@ -429,13 +521,14 @@ def _water_material(scene, valley):
     waves = s.math("ADD", swell, s.math("MULTIPLY", ripple, 0.32))
     s.bump(waves, s.remap(flow, 0, 1, 0.27, 0.69), 0.049)
     s.feed(s.shader.inputs["Roughness"], s.remap(flow, 0, 1, 0.047, 0.115))
-    color = s.ramp(
-        s.remap(bed, 0, 4.6),
-        (0, (0.133, 0.137, 0.092)),
-        (0.085, (0.076, 0.164, 0.13)),
-        (0.32, (0.022, 0.109, 0.106)),
-        (1, (0.006, 0.035, 0.051)),
-    )
+    if tint is None:
+        color = s.ramp(
+            s.remap(bed, 0, 4.6),
+            (0, (0.133, 0.137, 0.092)),
+            (0.085, (0.076, 0.164, 0.13)),
+            (0.32, (0.022, 0.109, 0.106)),
+            (1, (0.006, 0.035, 0.051)),
+        )
     if valley.river:
         shallows = s.math("MULTIPLY", flow, s.remap(bed, 0.8, 0.04))
         flecks = s.remap(waves, 0.76, 0.95)
@@ -443,17 +536,21 @@ def _water_material(scene, valley):
     return s.finish(color)
 
 
-def _foliage(plan):
+def _foliage(plan, valley):
     bark = _Surface("Fissured bark", (0.095, 0.052, 0.029), 0.88)
     grain = bark.texture(4, 2, stretch=(2.3, 2.3, 0.5))
     colors = bark.ramp(grain, (0.29, (0.028, 0.019, 0.013)), (0.72, (0.16, 0.099, 0.055)))
     materials = [bark.finish(colors, plan["light"])]
+    tint = valley.pigment("forest")
     # Separate values for the shaded inner crown, old needles and new growth.
     for name, dark, light in (
         ("Heart", (0.009, 0.021, 0.016), (0.042, 0.084, 0.047)),
         ("Bough", (0.014, 0.047, 0.037), (0.108, 0.154, 0.054)),
         ("Flush", (0.039, 0.083, 0.032), _HEATH[plan["hue"]]),
     ):
+        if tint is not None:
+            gain = {"Heart": 0.33, "Bough": 0.67, "Flush": 1.0}[name]
+            dark, light = _shade(tint, gain * 0.23), _shade(tint, gain)
         s = _Surface(f"Spruce · {name}", dark, 0.77)
         s.shader.inputs["Specular IOR Level"].default_value = 0.22
         variation = s.math("MULTIPLY", s.node("ObjectInfo").outputs["Random"], 0.23)
@@ -462,17 +559,18 @@ def _foliage(plan):
     return materials
 
 
-def _spruce(rng, materials, tier):
+def _spruce(rng, materials, tier, *, mature=False):
     """One metre tall prototype. Tier zero retains the individual side shoots."""
     vertices, faces, slots = [], [], []
     radius = rng.uniform(0.128, 0.193)
-    skirt = rng.uniform(0.115, 0.27)
+    # Crowns recede as the stand closes. Expose the lower bole to side light.
+    skirt = rng.uniform(0.35, 0.51) if mature else rng.uniform(0.115, 0.27)
     lean = rng.uniform(-0.031, 0.031)
 
     def trunk(z):
         return lean * z * z, 0.009 * sin(5 * z), z
 
-    sides = 7 if tier == 0 else 5
+    sides = (12 if mature else 7) if tier == 0 else 5
     for level, (z, r) in enumerate(((-0.09, 0.024), (0.045, 0.013), (0.42, 0.009), (1, 0.001))):
         x, y, _ = trunk(z)
         for i in range(sides):
@@ -546,6 +644,23 @@ def _spruce(rng, materials, tier):
     return _mesh(f"Spruce · LOD {tier}", vertices, faces, materials, slots)
 
 
+def _grove(valley, rng):
+    """Stagger tall pines around a walkable opening, including off-axis casters."""
+    for row in range(9):
+        y = 8 + row * 4.8
+        spacing = 4.8
+        offset = 0.5 if row == 0 else rng.random()
+        extent = int((0.7 * y + 9) / spacing)
+        for i in range(-extent, extent):
+            px = (i + offset + rng.uniform(-0.16, 0.16)) * spacing
+            py = y + rng.uniform(-1.3, 1.3)
+            if valley.mountain and abs(px) < 0.21 * py:
+                continue
+            if row > 1 and rng.random() < 0.21:
+                continue
+            yield (px, py, valley.ground(px, py)), rng.uniform(13.0, 20.0)
+
+
 def _stands(valley, rng):
     """Jittered stands with glades, a riparian setback and a diffuse tree line."""
     # The lake's rocky points are narrow enough to fall between rows in
@@ -558,6 +673,9 @@ def _stands(valley, rng):
             yield (x, y, z), rng.uniform(10.2, 13.5)
 
     y = 32.0 if valley.river else 21.0
+    if valley.grove:
+        yield from _grove(valley, rng)
+        y = 52.0
     while y < 297:
         spacing = 4.4 + 0.008 * y
         limit = 0.62 * y + abs(y - valley.focus) * 0.51 + 6
@@ -580,7 +698,7 @@ def _stands(valley, rng):
                 continue
             height = (rng.uniform(7.2, 16.1) + 3.1 * grove) * (1 - 0.29 * _smooth(173, 290, py))
             if py < 112:
-                cap = valley.eye + 0.151 * py - z
+                cap = valley.range_eye + 0.151 * py - z
                 if opening < clearance:
                     cap = min(cap, 0.46 * height)
                 height = min(height, cap)
@@ -591,8 +709,10 @@ def _stands(valley, rng):
 
 def _forest(scene, plan, valley):
     rng = Random(valley.seed + 201)
-    materials = _foliage(plan)
-    prototypes = [[_spruce(rng, materials, tier) for _ in range(4)] for tier in range(3)]
+    materials = _foliage(plan, valley)
+    prototypes = [
+        [_spruce(rng, materials, tier, mature=valley.grove) for _ in range(4)] for tier in range(3)
+    ]
     # The nearest trees are individually editable linked meshes. Put distant
     # stands on vertex instancers by size and habit to bound the object count
     # without realizing thousands of copies of the crown geometry.
@@ -693,13 +813,14 @@ def _tuft(rng, vertices, faces, center, size):
 def _ground_cover(scene, plan, valley, vertices, faces):
     rng = Random(valley.seed + 301)
     stones, facets, sedge, blades = [], [], [], []
+    near = 4 if valley.grove else 14
     # Use triangle centroids rather than re-sampling the continuous height
     # function. This puts even the smallest tufts on the rendered surface.
     for i, j, k in faces:
         a, b, c = vertices[i], vertices[j], vertices[k]
         x = (a[0] + b[0] + c[0]) / 3
         y = (a[1] + b[1] + c[1]) / 3
-        if y < 14 or y > 159 or abs(x) > 0.6 * y + 0.48 * abs(y - valley.focus):
+        if y < near or y > 159 or abs(x) > 0.6 * y + 0.48 * abs(y - valley.focus):
             continue
         z = (a[2] + b[2] + c[2]) / 3
         if z < -0.52:
@@ -708,10 +829,13 @@ def _ground_cover(scene, plan, valley, vertices, faces):
         clump = noise((x / 6, y / 8, valley.slice + 37))
         if rng.random() < (0.23 if bank else 0.019) * (1 + 2.4 * clump):
             size = 0.07 + rng.random() ** 4 * (0.95 if bank else 1.42)
+            if valley.close and y < 24:
+                size *= 0.22
             if z > -size * 0.55:
                 _stone(rng, stones, facets, (x, y, z), size)
-        elif y < 107 and z > 0.36 and rng.random() < 0.18 - clump * 0.49:
-            _tuft(rng, sedge, blades, (x, y, z), rng.uniform(0.16, 0.62))
+        elif y < 107 and (valley.grove or z > 0.36) and rng.random() < 0.18 - clump * 0.49:
+            size = rng.uniform(0.16, 0.62)
+            _tuft(rng, sedge, blades, (x, y, z), size * 0.45 if valley.grove else size)
 
     if facets:
         s = _Surface("Mica and feldspar", (0.16, 0.14, 0.12), 0.75)
@@ -747,12 +871,16 @@ def build(scene, plan):
     _range(scene, valley, upland, distant=True)
     _range(scene, valley, upland, distant=False)
 
-    vertices, faces = _grid(Random(valley.seed), valley.ground, 3, 340, 304, 298, perspective=True)
+    near = -12 if valley.close else 3
+    vertices, faces = _grid(
+        Random(valley.seed), valley.ground, near, 340, 304, 298, perspective=True
+    )
     ground = _terrain_material(plan, valley, upland=False)
     _place(scene, "Ground", _mesh("Valley floor", vertices, faces, [ground]))
     if valley.wet:
-        _water(scene, valley, _water_material(scene, valley), vertices, faces)
-    _ground_cover(scene, plan, valley, vertices, faces)
+        _water(scene, valley, vertices, faces)
+    if not valley.bare:
+        _ground_cover(scene, plan, valley, vertices, faces)
     if valley.forest:
         _forest(scene, plan, valley)
     return valley.camera()

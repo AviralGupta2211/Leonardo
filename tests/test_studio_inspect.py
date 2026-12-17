@@ -108,6 +108,7 @@ def shot(monkeypatch):
 
     def camera(scene, graph):
         return Identity(), {
+            "lens_mm": 58.0,
             "clip_range": [0.01, 10],
             "camera_rotation": [1, 0, 0, 0],
             "camera_position": [scene.position, 0, 0],
@@ -344,3 +345,12 @@ def test_packed_assets_must_match_contents_and_be_connected(shot):
     assert len(shot.inspect()["errors"]) == 2
     shot.tags["assets"] = shot.settings["assets"] = "procedural"
     assert "Unexpected texture" in shot.inspect()["errors"][0]
+
+
+def test_inspect_rejects_wrong_framing_on_reopen(shot):
+    shot.settings["framing"] = 1.0
+    assert shot.inspect()["passed"]
+    shot.settings["framing"] = 2.0
+    result = shot.inspect()
+    assert not result["passed"]
+    assert "focal length" in result["errors"][0]
