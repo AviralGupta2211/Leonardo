@@ -1,4 +1,5 @@
 """Command-line interface for Leonardo."""
+
 from __future__ import annotations
 
 import argparse
@@ -6,12 +7,10 @@ import json
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
 from . import __version__
 from .backends.blender import BlenderBackend
-from .blender.runner import BlenderNotFoundError
-from .evaluation import inspect_render
+from .blender.runner import BlenderNotFoundError, locate_blender
 from .learning.skill_store import SkillExperiment, SkillStore
 from .planner import BriefPlanner
 from .schemas import ScenePlan
@@ -34,7 +33,10 @@ def _version(exe):
 
 
 def doctor(args):
-    blender = shutil.which(args.blender or "blender")
+    try:
+        blender = locate_blender(args.blender)
+    except BlenderNotFoundError:
+        blender = None
     ffmpeg = shutil.which("ffmpeg")
     print(
         json.dumps(
@@ -86,23 +88,8 @@ def render(args):
         )
     )
     result = BlenderBackend(args.blender).execute(scene_plan, args.out)
-    report = inspect_render(
-        args.out,
-        max(2, round(scene_plan.render.duration_seconds * scene_plan.render.fps)),
-    )
-    manifest = result.metadata
-    manifest["artifact_integrity"] = {
-        "passed": report.passed,
-        "frame_count": report.frame_count,
-        "invalid_png_frames": list(report.invalid_png_frames),
-        "missing_expected_frames": list(report.missing_expected_frames),
-    }
-    (Path(args.out) / "run-manifest.json").write_text(
-        json.dumps(manifest, indent=2),
-        encoding="utf-8",
-    )
-    print(json.dumps(manifest, indent=2))
-    return 0 if report.passed else 2
+    print(json.dumps(result.metadata, indent=2))
+    return 0
 
 
 def parser():
@@ -173,11 +160,7 @@ def parser():
 
     def skills(args):
         store = SkillStore(args.db)
-        rows = (
-            store.ranked(args.name)
-            if args.rank and args.name
-            else store.experiments(args.name)
-        )
+        rows = store.ranked(args.name) if args.rank and args.name else store.experiments(args.name)
         print(json.dumps(rows, indent=2))
         return 0
 

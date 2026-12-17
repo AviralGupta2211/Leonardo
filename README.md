@@ -8,13 +8,15 @@ Blender is the first production backend—not the architecture's boundary. The p
 
 > **Prototype / milestone 0.1.** This is an engineering foundation, not a claim of autonomous studio-quality VFX. It includes a deterministic brief planner, structured scene schemas, a Blender background execution boundary, a procedural articulated-mechanical demo, render artifact checks, and a SQLite ledger for benchmarking reusable techniques. It does not yet include a connected LLM, an aesthetic vision critic, neural rendering, or autonomous self-modification.
 
+See the [engineering plan](docs/Leonardo-engineering-plan.md), [review prompts](docs/PARALLEL_REVIEW.md), [first render evidence](docs/FIRST_LIGHT.md) and [the wing experiment](experiments/README.md).
+
 ## First vertical slice
 
 The first target is a short, editable mechanical cinematic: interpret a brief, generate a structured plan, construct an articulated assembly in Blender, animate it, render a reviewable sequence, and record the run. The initial goal is reliable autonomous execution and measurable iteration—not immediate photorealistic parity with a major VFX studio.
 
 ## Quick start
 
-Requirements: Python 3.11+ and Blender 4.x (installed separately).
+Use Python 3.11+ and Blender 4.5 LTS. The runner checks BLENDER_BIN, PATH, and both the user and system Applications folders on Mac.
 
 ```bash
 python3 -m venv .venv
@@ -22,9 +24,11 @@ source .venv/bin/activate
 python -m pip install -e '.[dev]'
 leonardo doctor
 leonardo plan "A cinematic mechanical robot powering up in a dark hangar" --out output/robot-plan.json
-leonardo render "A cinematic mechanical robot powering up in a dark hangar" --out output/robot --blender blender
+leonardo render "A cinematic mechanical robot powering up in a dark hangar" --out output/robot
 python -m pytest
 ```
+
+Choose a new output folder per run. The built-in brief planner currently creates one robot fixture. Text labels the shot and does not imply general subject support. A successful run requires decodable RGB/RGBA frames, matching completion metadata and a clean Blender reopen that verifies the final world poses. Use `LEONARDO_RENDER_TEST=1 python -m pytest` with Blender installed to include the native smoke test.
 
 The render command saves a `.blend` project and numbered PNG sequence. If `ffmpeg` is available, it also assembles an MP4. Blender's Metal, CUDA, or OptiX support depends on the installed build, hardware, and drivers. Leonardo does not assume one hardware backend.
 

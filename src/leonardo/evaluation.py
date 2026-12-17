@@ -1,6 +1,9 @@
 """Render artifact integrity checks; not an aesthetic critic."""
+
 from dataclasses import dataclass
 from pathlib import Path
+
+from PIL import Image
 
 
 @dataclass(frozen=True)
@@ -16,28 +19,51 @@ class ArtifactReport:
 def inspect_render(
     output_dir: str | Path,
     expected_frames: int | None = None,
+    *,
+    size: tuple[int, int] | None = None,
+    blend_name: str | None = None,
 ) -> ArtifactReport:
     root = Path(output_dir)
     folder = root / "frames"
-    frames = sorted(folder.glob("frame_*.png")) if folder.is_dir() else []
-    empty = tuple(str(p) for p in frames if not p.is_file() or p.stat().st_size == 0)
-    sig = b"\x89PNG\r\n\x1a\n"
-    invalid = tuple(
-        str(p)
-        for p in frames
-        if p.is_file() and p.stat().st_size > 0 and p.read_bytes()[:8] != sig
+    frames = sorted(folder.glob("frame_*.png"))
+    count = expected_frames if expected_frames is not None else len(frames)
+    expected = {f"frame_{i:04d}.png" for i in range(1, count + 1)}
+    actual = {p.name for p in frames}
+    missing = tuple(sorted(expected - actual))
+    empty, invalid = [], []
+    for path in frames:
+        if not path.is_file() or path.stat().st_size == 0:
+            empty.append(str(path))
+            continue
+        try:
+            # Pillow can stop at the IEND header without checking its final CRC.
+            with path.open("rb") as stream:
+                stream.seek(-12, 2)
+                if stream.read() != bytes.fromhex("0000000049454e44ae426082"):
+                    raise ValueError("Missing or invalid PNG end chunk")
+            with Image.open(path, formats=["PNG"]) as image:
+                if size and image.size != size:
+                    raise ValueError("Unexpected image dimensions")
+                if image.mode not in ("RGB", "RGBA"):
+                    raise ValueError("Expected RGB or RGBA")
+                image.verify()
+            with Image.open(path, formats=["PNG"]) as image:
+                image.load()
+        except (SyntaxError, ValueError, OSError, Image.DecompressionBombError):
+            invalid.append(str(path))
+    projects = list(root.glob("*.blend"))
+    # File-level check only. The runner also reopens the project in Blender.
+    blend = (
+        len(projects) == 1
+        and (blend_name is None or projects[0].name == blend_name)
+        and projects[0].is_file()
+        and projects[0].stat().st_size > 0
     )
-    missing = (
-        ()
-        if expected_frames is None or len(frames) == expected_frames
-        else (f"expected {expected_frames} frames, found {len(frames)}",)
-    )
-    blend = any(root.glob("*.blend"))
     return ArtifactReport(
-        bool(frames) and not empty and not invalid and not missing and blend,
+        bool(frames) and not empty and not invalid and actual == expected and blend,
         len(frames),
-        empty,
-        invalid,
+        tuple(empty),
+        tuple(invalid),
         missing,
         blend,
     )
