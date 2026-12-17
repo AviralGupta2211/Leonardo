@@ -1,0 +1,24 @@
+[
+  {
+    "id": "g",
+    "group": "optics",
+    "sensor": "right",
+    "brief": "Create a 4-second CGI product shot at 24 fps and 640x360. Show a matte blue wireless computer mouse from slightly above, with its curved back and matching blue scroll wheel clearly visible. Place it on a plain light gray studio surface that blends into the background. Use soft lighting and a gentle contact shadow. Keep the entire mouse in frame, with no markings or other objects. Hold the mouse, viewpoint, focus and lighting fixed. Over the full shot, shift the view smoothly to the right by 90 pixels so the image slides left, with no vertical movement or parallax.",
+    "requirements": [
+      "The fully visible mouse has a matte blue body, a curved back and a matching blue scroll wheel.",
+      "The plain light gray studio setting, soft shadow, viewing angle, focus and lighting remain unchanged.",
+      "A single smooth horizontal view shift moves the image 90 pixels left over the full shot, with no vertical movement or parallax."
+    ]
+  },
+  {
+    "id": "h",
+    "group": "optics",
+    "sensor": "up",
+    "brief": "Create a 4-second CGI product shot at 24 fps and 640x360. Show an upright ceramic vase with a rounded belly and a slender neck, finished in glossy mustard yellow. Present it straight on against a plain pale cream studio background with a matching floor. Soft side lighting should create a broad highlight on the glaze and a subtle shadow at the base. Keep the whole vase visible, with no decoration, lettering or other objects. Hold the vase, viewpoint, focus and lighting fixed. Over the full shot, shift the view smoothly upward by 58 pixels so the image slides down, with no horizontal movement or parallax.",
+    "requirements": [
+      "The fully visible upright vase has a rounded belly, a slender neck and a glossy mustard yellow finish.",
+      "The plain cream setting, broad glaze highlight, base shadow, viewing angle and focus remain unchanged.",
+      "A single smooth vertical view shift moves the image 58 pixels down over the full shot, with no horizontal movement or parallax."
+    ]
+  }
+]
