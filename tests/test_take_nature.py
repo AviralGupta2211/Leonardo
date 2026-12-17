@@ -503,6 +503,63 @@ class NaturePlanTests(unittest.TestCase):
             self.assertGreaterEqual((a[0] - root[0]) * q, 0)
             self.assertLessEqual(a[2], 1.1)
 
+    def test_solar_transit(self):
+        skyline = [0.05, 0.06, 0.07]
+        p = nature.plan(
+            "An orange sun already touching the hills sinks behind the mountains at sunset."
+        )
+        self.assertTrue(p["solar_tangent"] and p["orange_disc"])
+        heights = [nature.solar_height(p, f, skyline) for f in (1, 2, 96)]
+        self.assertEqual(heights[0], max(a + b for a, b in nature.solar_chords(skyline)))
+        self.assertLess(nature.solar_visibility(heights[1], skyline), 1)
+        self.assertEqual(nature.solar_visibility(heights[-1], skyline), 0)
+        for action, sign in (("rises over", 1), ("sinks behind", -1)):
+            p = self.check_plan(
+                f"Sun {action} the mountains at frame 64",
+                "mountains",
+                solar=True,
+                warm=True,
+                unhandled=[],
+            )
+            altitude = [nature.solar_height(p, f, skyline) for f in range(1, 97)]
+            self.assertEqual(altitude[63], skyline[1])
+            self.assertTrue(all(sign * (b - a) > 0 for a, b in pairwise(altitude)))
+            visible = [nature.solar_visibility(a, skyline) for a in altitude]
+            self.assertAlmostEqual(visible[63], 0.5)
+            self.assertEqual(visible[-1] - visible[0], sign)
+        self.check_plan("Open ocean at sunset", "ocean", solar=False)
+        p = nature.plan("The sun sets behind the hills by frame 76")
+        self.assertAlmostEqual(
+            nature.solar_visibility(nature.solar_height(p, 76, skyline), skyline), 0
+        )
+        self.assertIn("solar transit", nature.plan("Overhead lake, rising sun")["unhandled"])
+
+    def test_culm_and_wind_endpoints(self):
+        for prompt in (
+            "A gust bends the wheat and it recovers by frame 70",
+            "A barley field as the wind dies down at frame 70",
+        ):
+            p = nature.plan(prompt)
+            for phase in (-3, 0, 3):
+                motion = [nature.local_wind(p, f, phase) for f in range(1, 97)]
+                self.assertGreater(max(motion), 0.5)
+                self.assertEqual(motion[69:], [0] * 27)
+        for a in (-1, 0, 0.83):
+            base = nature.culm_point((0, 0, 0.4), a)
+            tip = nature.culm_point((0.3, 0, 0.8), a, 0.4)
+            self.assertAlmostEqual(math.dist(base, tip), 0.5)
+        self.check_plan("Wide field of barley in a gust", "meadow", grain_field=True, unhandled=[])
+
+    def test_condensation(self):
+        p = self.check_plan(
+            "One dewdrop forms on a leaf by frame 60", "leaf", condensing=True, unhandled=[]
+        )
+        radii = [nature.dew_scale(p, f) for f in range(1, 97)]
+        self.assertLess(radii[0], 0.05)
+        self.assertEqual(radii, sorted(radii))
+        self.assertEqual(radii[59:], [1] * 37)
+        self.assertIn("droplet accumulation", nature.plan("Dew forms on a rose")["unhandled"])
+
     def test_shore_coverage(self):
         p = self.check_plan(
             "White foam slides up wet sand on a beach. Locked shot.",
@@ -673,6 +730,64 @@ if "bpy" in sys.modules:
             self.plan = nature.plan(text)
             return nature.Studio(self.plan, "procedural", "")
 
+        def test_occultation_and_light(self):
+            studio = self.small_studio("Locked shot, sun rises over the sea at 2s")
+            studio.camera((0, -6, 1.79), (0, 5, 1.16), 32, 8)
+            water = nature.Batch(studio, "Horizon")
+            water.grid(
+                2,
+                2,
+                lambda u, v: (1600 * (u - 0.5), 772 * v + 17, -0.32),
+                studio.mat("Water", (0.1, 0.2, 0.3)),
+            )
+            water.finish(studio.root)
+            studio.solar_transit()
+            scene = self.scene
+            light = scene.objects["Raking light"]
+            power = []
+            for f, hits in ((1, 0), (48, 1), (96, 2)):
+                scene.frame_set(f)
+                eye = scene.camera.matrix_world.translation
+                center = scene.objects["Sun"].matrix_world.translation
+                self.assertTrue(0 < self.project(center).y < 1)
+                direction = center - eye
+                self.assertGreater(
+                    direction.normalized().dot(light.matrix_world.col[2].xyz), 0.99999
+                )
+                graph = bpy.context.evaluated_depsgraph_get()
+                self.assertEqual(
+                    sum(
+                        scene.ray_cast(graph, eye, direction + studio.vec((0, 0, z)))[4]
+                        == scene.objects["Sun"]
+                        for z in (-14, 14)
+                    ),
+                    hits,
+                )
+                power.append(light.data.energy)
+            self.assertEqual(power[0], 0)
+            self.assertTrue(0 < power[1] < power[2])
+
+        def test_stand_phase_and_dew_contact(self):
+            stems = self.setup_scene("Close up of barley in a gust to the right at 2s")
+            far = self.scene.objects["Distant culm"]
+            self.assertNotEqual(stems[0].data.shape_keys, far.data.shape_keys)
+            self.scene.frame_set(42)
+
+            def weights(ob):
+                return [k.value for k in ob.data.shape_keys.key_blocks]
+
+            self.assertNotEqual(weights(stems[0]), weights(far))
+            self.setup_scene("Macro of one dew bead forming on a leaf by frame 60")
+            bead = self.scene.objects["Dewdrop"]
+            self.assertEqual(self.scene.camera.data.dof.focus_object.parent, bead)
+            point = bead.location.copy()
+            for frame in (1, 36, 60, 96):
+                self.scene.frame_set(frame)
+                self.assertEqual(bead.location, point)
+                self.assertAlmostEqual(
+                    bead.scale.z, nature.dew_scale(self.plan, frame), delta=0.002
+                )
+
         def test_swatch_of_surf(self):
             studio = self.small_studio("Foam on a sandy beach")
             mat = studio.mat("Water", (0.01, 0.11, 0.14), glass=0.13)
@@ -695,6 +810,36 @@ if "bpy" in sys.modules:
                 for i in range(0, len(ob.data.vertices), 20):
                     x, y, z = ob.data.vertices[i].co
                     self.assertAlmostEqual(z, nature.beach_bed(x, y), delta=0.002)
+
+        def test_meadow_is_independent_of_grain_color(self):
+            studio = self.small_studio("A golden barley stalk sways against a green meadow.")
+            self.assertTrue(studio.p["meadow_background"])
+            self.assertFalse(studio.p["straw_background"])
+            studio.stand()
+            self.assertIn("Pasture floor", self.scene.objects)
+            self.assertNotIn("Coppice", self.scene.objects)
+            grass = bpy.data.materials["Pasture 1"].diffuse_color
+            self.assertGreater(grass[1], 2 * grass[0])
+            self.assertTrue(
+                nature.plan("A green barley stalk against a dry meadow.")["straw_background"]
+            )
+
+        def test_grain_recovery(self):
+            studio = self.small_studio("Wide field of barley in a gust from the right at frame 76")
+            batch = nature.WindPatch(studio, "Grain", 0)
+            stem = studio.mat("Straw", (0.5, 0.3, 0.1))
+            ear = studio.mat("Spikelets", (0.8, 0.6, 0.2))
+            studio.field_grain(batch, (0, 0, 0), 1, stem, ear, True)
+            ob = batch.plant(studio.root)
+            for f in (1, 76, 96):
+                self.scene.frame_set(f)
+                mesh = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+                self.assertLess((mesh.vertices[0].co - ob.data.vertices[0].co).length, 1e-6)
+                dx = mesh.vertices[-1].co.x - ob.data.vertices[-1].co.x
+                if f == 76:
+                    self.assertLess(dx, -0.12)
+                else:
+                    self.assertAlmostEqual(dx, 0, places=5)
 
         def test_meadow_patch(self):
             studio = self.small_studio("A gust bends a meadow of wildflowers left at 2s")

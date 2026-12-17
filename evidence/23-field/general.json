@@ -1,0 +1,62 @@
+[
+  {
+    "id": "a",
+    "group": "product",
+    "brief": "Show a mustard-yellow suitcase with black wheels against a pale grey studio background. Its silver twin-rail handle slides up until fully extended. Hold a steady front view with the entire suitcase and handle in frame. Realistic CGI, 4 seconds, 24 fps, 640×360.",
+    "requirements": [
+      "The suitcase has a mustard-yellow shell and black wheels against a pale grey background.",
+      "The silver twin-rail handle rises from its retracted position to full extension.",
+      "The camera stays fixed and shows the entire suitcase and handle throughout."
+    ]
+  },
+  {
+    "id": "b",
+    "group": "product",
+    "brief": "Show a red canvas sneaker with white laces and a white rubber sole on a cream studio floor. Slowly turn the shoe from a side profile until its toe faces the camera. Keep the camera still at shoe height. Realistic CGI, 4 seconds, 24 fps, 640×360.",
+    "requirements": [
+      "A red canvas sneaker with white laces and a white rubber sole stands on a cream floor.",
+      "The sneaker turns smoothly from a side profile to a toe-first view.",
+      "The camera remains stationary at shoe height."
+    ]
+  },
+  {
+    "id": "c",
+    "group": "nature",
+    "brief": "Show the ridged, translucent tip of an icicle against a soft blue background. A clear drop of water grows at the point, stretches and falls free. Hold a close side view with space beneath the tip. Realistic CGI, 4 seconds, 24 fps, 640×360.",
+    "requirements": [
+      "The icicle has translucent ridges and a pointed tip against a soft blue background.",
+      "A water drop grows, elongates and separates from the tip.",
+      "The fixed close-up leaves visible space beneath the falling drop."
+    ]
+  },
+  {
+    "id": "d",
+    "group": "nature",
+    "brief": "Frame a jagged, snow-covered mountain summit against a blue sky. A thin patch of white cloud drifts across the peak and briefly hides its highest point. Keep a steady close view centered on the summit. Realistic CGI, 4 seconds, 24 fps, 640×360.",
+    "requirements": [
+      "A jagged mountain summit covered in snow rises against a blue sky.",
+      "A drifting white cloud conceals the highest point before revealing it again.",
+      "The camera holds a steady close view with the summit centered."
+    ]
+  },
+  {
+    "id": "e",
+    "group": "interaction",
+    "brief": "Place a red horseshoe magnet with bare metal tips beside a silver paper clip on a smooth wooden desk. The paper clip slides across the small gap and sticks to one tip while the magnet stays still. Film directly overhead with a fixed camera. Realistic CGI, 4 seconds, 24 fps, 640×360.",
+    "requirements": [
+      "A red horseshoe magnet with exposed metal tips and a silver paper clip sit on a wooden desk.",
+      "The paper clip slides toward the stationary magnet and remains attached to one tip.",
+      "The camera maintains a fixed overhead view."
+    ]
+  },
+  {
+    "id": "f",
+    "group": "interaction",
+    "brief": "Show a thick blue wooden ring suspended just above an upright wooden peg on a round base. The ring drops over the peg and settles flat on the base. Keep the whole stand in a fixed view from slightly above. Realistic CGI, 4 seconds, 24 fps, 640×360.",
+    "requirements": [
+      "A thick blue wooden ring starts above an upright wooden peg with a round base.",
+      "The ring falls around the peg and comes to rest flat on the base.",
+      "The stationary camera looks slightly downward and keeps the entire stand visible."
+    ]
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "group": "g-hybrid",
+  "original_sha256": "935c2b316155e9d6bfcc0ecb9ff38d16534f1fc1deadc64f500dd6388478eb68",
+  "repeat": [
+    {
+      "concurrent": false,
+      "outer_s": 13.508748207939789,
+      "inner_s": 13.415689915884286,
+      "sha256": "ab1a494a77f9104382f0ce1e03da108e2a2cbd1569039d89d3c4e56f1685aa84"
+    },
+    {
+      "concurrent": true,
+      "outer_s": 5.959277542075142,
+      "inner_s": 5.861969041870907,
+      "sha256": "ab1a494a77f9104382f0ce1e03da108e2a2cbd1569039d89d3c4e56f1685aa84"
+    },
+    {
+      "concurrent": true,
+      "outer_s": 7.094292709138244,
+      "inner_s": 6.996373666916043,
+      "sha256": "ab1a494a77f9104382f0ce1e03da108e2a2cbd1569039d89d3c4e56f1685aa84"
+    },
+    {
+      "concurrent": false,
+      "outer_s": 13.368116792058572,
+      "inner_s": 13.27669749991037,
+      "sha256": "ab1a494a77f9104382f0ce1e03da108e2a2cbd1569039d89d3c4e56f1685aa84"
+    }
+  ],
+  "mean_serial_s": 13.43843249999918,
+  "mean_concurrent_s": 6.526785125606693,
+  "ratio": 2.058966587895755
+}

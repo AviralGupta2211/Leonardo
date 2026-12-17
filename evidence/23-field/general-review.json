@@ -1,0 +1,74 @@
+{
+  "d38": {
+    "brief": "d",
+    "preparation_s": 4.107730749994516,
+    "blind_review_s": 31,
+    "combined_upper_s": 36,
+    "assessments": {
+      "d-hybrid-off": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Snowy jagged mountains against blue sky. The highest ridge remains exposed near (235,32) throughout. No visible drifting cloud. Camera is steady but wide, with trees and snowy foreground dominating the lower half. Blocky snow boundaries and simplified mountain surfaces look artificial. No obvious temporal artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Jagged snowy peaks against pale blue sky. No visible cloud drift or concealment across 96 frames. Steady but wide landscape, with the highest ridge near (245,32) and extensive foreground. Blocky snow boundaries and simplified mountain surfaces undermine realism. No obvious temporal artifacts."
+        }
+      ],
+      "d-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Jagged snowy peaks against pale blue sky. No visible cloud drift or concealment across 96 frames. Steady wide landscape with the highest ridge near (235,32), left of center, and substantial foreground. Angular snow patches and simplified rock geometry undermine realism. No obvious temporal artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": true,
+          "accept": false,
+          "why": "Snow-covered jagged mountains and blue sky are visible throughout. No discernible cloud passage, concealment or reveal. Fixed wide framing places the highest ridge near (245,32), well above and left of center. Angular snow patches and simplified rock geometry look artificial. No obvious temporal artifacts."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "d-hybrid-off",
+          "d-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}

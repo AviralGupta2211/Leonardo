@@ -146,7 +146,9 @@ def plan(text: str) -> dict | None:
         r"wolf|wolves|tiger|bear|elephant|tent|sign|bulb|lamp|jellyfish|whale|dolphin|shell|seashell|coral reef|shark"
     ):
         return None
-    if has(r"sinks?") and not has(r"(?:leaf|pad|petal|it) (?:slowly |gradually )?sinks?"):
+    if has(r"sinks?") and not has(
+        r"(?:leaf|pad|petal|it|sun) (?:slowly |gradually )?sinks?|sun (?:\w+ ){1,8}sinks? (?:below|behind)"
+    ):
         return None
     if has(r"glass") and not has(r"glass like|like glass|glass smooth|smooth as glass|glassy"):
         return None
@@ -447,8 +449,12 @@ def plan(text: str) -> dict | None:
     windless = has(
         r"windless|no wind|without wind|no breeze|no sway|(?<!camera )perfectly still|(?<!camera )motionless|(?:leaf|grass|plant) (?:stays|remains|held) still|only (?:the )?(?:drop|dew|water|camera) moves"
     )
-    gust = not windless and has(
-        r"gusts?|puff|blast|burst|brief (?:wind|breeze)|squall|springs? back|rebound\w*|recovers?|returns? (?:to )?upright|wind (?:dies|eases|subsides)"
+    easing = has(r"(?:wind|breeze) (?:\w+ ){0,2}(?:dies|eases|subsides|fades|stops|calms)")
+    gust = not windless and (
+        easing
+        or has(
+            r"gusts?|puff|blast|burst|brief (?:wind|breeze)|squall|springs? back|rebound\w*|recovers?|returns? (?:to )?upright"
+        )
     )
     wind_dir = direction_of(
         t,
@@ -460,8 +466,35 @@ def plan(text: str) -> dict | None:
         wind_dir = 1
     when = event_time(text)
     event = 45 if when is None else when
+    lull = gust and easing and not has("gust|squall|blast|burst|puff")
+    recovery = (
+        gust
+        and not lull
+        and when is not None
+        and has(
+            r"(?:returns?|recovers?|settles?|springs? back|upright again) (?:\w+ ){0,3}(?:at|by|on|near|frame)"
+        )
+    )
     night = has(r"night|moonlit|moonlight|moon|midnight|stars|starry")
-    warm = has(
+    rising = has(
+        r"rising sun|sun (?:\w+ ){0,3}(?:rises?|rising|emerges?|emerging|peeks?|appears?|climbs?|clears?|crests?|breaks the horizon)"
+    )
+    setting = has(
+        r"setting sun|sun (?:\w+ ){0,3}(?:sets?|setting|sinks?|sinking|dips?|disappears?|descends?|slips below|drops below|goes down)|sun (?:\w+ ){1,8}sinks? (?:below|behind)"
+    )
+    # Keep time-of-day descriptions (e.g. 'at sunset') as lighting cues.
+    transit = (
+        rising
+        or setting
+        or (
+            has("sunrise|sunset")
+            and (
+                has("time lapse|timelapse|horizon|disc|disk|emerging|unfolds|behind|below|above")
+                or not has("at sunrise|at sunset|sunrise light|sunset light|sunset glow")
+            )
+        )
+    )
+    warm = transit or has(
         r"sunset|sunrise|rising sun|setting sun|golden (?:hour|light|sun|glow|sunlight)|warm|dawn|dusk|amber light|evening|sunlit|backlit|backlight|morning|sunbeam|orange sky"
     )
     fog = has(r"fog|foggy|mist|misty|haze|hazy|hushed")
@@ -562,6 +595,20 @@ def plan(text: str) -> dict | None:
         and has(r"into|below|underneath|beneath|over (?:a |the )?(?:pond|water|pool)")
     )
     top = has(r"top down|overhead|from above|directly above|looking (?:straight )?down|bird s eye")
+    solar = (
+        transit
+        and not (top or night or overcast or macro or (rising and setting))
+        and subject in ("ocean", "lake", "mountains", "meadow", "river")
+    )
+    sunset = setting or has("sunset|setting sun|dusk")
+    forming = drops and acts(
+        r"forms?|forming|swells?|swelling|gathers?|gathering|collects?|collecting|builds? up|condenses?|condensing"
+    )
+    condensing = (
+        forming
+        and subject in ("leaf", "grass blade")
+        and not (rolling or floating or falling or rain or has("merge|merging|coalesce|splits?"))
+    )
     show_stem = (
         subject in {*FLOWERS, "flower"} - {"lotus"}
         and not top
@@ -576,6 +623,14 @@ def plan(text: str) -> dict | None:
     if show_stem:
         requirements.append("visible flower stem")
     misses = []
+    if solar:
+        requirements.append(
+            "sun setting below the skyline" if sunset else "sun rising above the skyline"
+        )
+    elif transit and (not macro or rising or setting):
+        misses.append("solar transit")
+    if condensing:
+        requirements.append("growing dew bead")
     if macro and wet and subject != "lavender" and not stand:
         requirements.append("beads of water")
     if stand and wet:
@@ -615,12 +670,13 @@ def plan(text: str) -> dict | None:
             and not falling
             and subject in ("meadow", "tree", "forest", "leaf", "grass blade", *FLOWERS, "flower")
         ):
-            requirements.append("gust and recovery")
+            requirements.append("wind settling to calm" if lull else "gust and recovery")
         else:
             misses.append("wind response")
     if clear:
         requirements.append("clear sky lighting")
-    if plumes and stand:
+    grain_field = subject == "meadow" and has("wheat|barley|oats?")
+    if plumes and (stand or grain_field):
         requirements.append("seed heads")
     if drip_water:
         if when is not None and event > 91:
@@ -719,7 +775,7 @@ def plan(text: str) -> dict | None:
         misses.append("drop travel")
     if when is not None and not 1 <= event <= 96:
         misses.append("event outside shot")
-    if when is not None and not (impact or rolling or bloom or gust):
+    if when is not None and not (impact or rolling or bloom or gust or solar or condensing):
         misses.append("precise event time")
     if has(
         r"gusts|flurries|between (?:frames?|[0-9]+)|first \w+ seconds?|last \w+ seconds?|(?:two|three|2|3|multiple|several|successive|repeated) (?:\w+ ){0,2}(?:pulses|waves of wind|impacts|drops|drips)|gust after gust|opens? (?:and|then) closes?"
@@ -735,9 +791,13 @@ def plan(text: str) -> dict | None:
     ):
         misses.append("multiple individual plants")
     if (
-        has(r"gust starts|gust begins|wind picks up|gust hits|gust arrives")
+        gust
         and when is not None
-        and event > 72
+        and not (lull or recovery)
+        and (
+            event > 88
+            or (has(r"gust starts|gust begins|wind picks up|gust hits|gust arrives") and event > 72)
+        )
     ):
         misses.append("gust recovery beyond shot")
     if has(
@@ -750,9 +810,7 @@ def plan(text: str) -> dict | None:
         misses.append("leaf unfolding")
     if subject == "petal" and has("petals"):
         misses.append("multiple detached petals")
-    if has(r"dew|raindrop|droplet|bead") and has(
-        r"forms?|swells?|gathers?|collects?|builds? up|condenses?"
-    ):
+    if forming and not condensing:
         misses.append("droplet accumulation")
     if track and not focus and not has("across|along|past|sideways") and motion != "still":
         misses.append("subject tracking")
@@ -760,7 +818,7 @@ def plan(text: str) -> dict | None:
         misses.append("specific reflected image")
     if has(r"(?:two|three|several|multiple) (?:\w+ ){0,2}(?:leaves|pads)") and floating:
         misses.append("multiple floating subjects")
-    if plumes and not stand:
+    if plumes and not (stand or grain_field):
         misses.append("individual seed heads")
     if has(r"seeds?|florets?|pollen") and has(
         r"detaches?|disperse\w*|scatter\w*|blow\w* away|lifts? off|fly|flies|drift\w* away|break\w* (?:free|away)"
@@ -810,6 +868,10 @@ def plan(text: str) -> dict | None:
         "mountain": has(r"mountains?|peaks?|alpine|snow capped|snowcapped"),
         "pine": has(r"pine[s]?|conifers?|evergreen|firs?|spruce|alpine"),
         "wildflowers": flower or (has("meadows?") and not grass and not has("no flowers")),
+        "meadow_background": stand and has(r"meadows?|pastures?|grassland|green field"),
+        "straw_background": has(
+            r"(?:dry|golden|amber|autumn) (?:meadows?|pastures?|grassland|field)"
+        ),
         "variety": species,
         "tall": has("tall|long"),
         "straw": color in ("gold", "golden", "amber", "ochre")
@@ -857,6 +919,7 @@ def plan(text: str) -> dict | None:
         "plumes": plumes,
         "cattail": has("cattails?|bulrush(?:es)?"),
         "grain": has("wheat|barley|oats?"),
+        "grain_field": grain_field,
         "wind": 0
         if windless
         else 2.5
@@ -866,6 +929,8 @@ def plan(text: str) -> dict | None:
         else 1,
         "wind_dir": wind_dir,
         "gust": gust,
+        "lull": lull,
+        "recovery": recovery,
         "gust_onset": gust
         and when is not None
         and has(r"gust starts|gust begins|wind picks up|gust hits|gust arrives"),
@@ -907,8 +972,26 @@ def plan(text: str) -> dict | None:
         "calm": has(
             r"mirror|calm|tranquil|glassy|still (?:\w+ )?(?:pond|water|pool|lake)|(?:pond|water|lake) (?:is |stays )?still"
         ),
-        "sunset": has("sunset|setting sun|dusk"),
-        "sun": has("sun|sunrise|sunset|moon"),
+        "sunset": sunset,
+        "sun": solar or has("sun|sunrise|sunset|moon"),
+        "solar": solar,
+        "solar_tangent": sunset
+        and has(
+            r"sun (?:already |just |initially |starts? |begins? |is ){0,4}touching (?:\w+ ){0,4}(?:ridge|ridgeline|mountains?|horizon|hills?)"
+        ),
+        "orange_disc": has(r"orange (?:disc of the |disk of the |setting |rising )?sun"),
+        "solar_contact": (
+            1
+            if has("clears|fully above|entirely above|clear of the horizon")
+            else -1
+            if has(
+                "disappears?|fully below|completely below|first (?:edge|rim|sliver|appears)|peeks?"
+            )
+            else (-1 if sunset else 1)
+            if solar and has(r"by (?:the )?(?:frame|second|\d+|one|two|three|four)") and not gust
+            else 0
+        ),
+        "condensing": condensing,
         "dissolve": release,
     }
 
@@ -918,11 +1001,63 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
+# Angular radius matches the existing long-lens disc. Keep the mesh beyond
+# the offshore water so even the last sliver can be occulted geometrically.
+SUN_RADIUS = 0.018
+SUN_DISTANCE = 1400
+
+
+def solar_bearing(p):
+    return (p["light_side"] or 1) * (0.065 if p["motion"] == "orbit" else 0.19)
+
+
+def solar_height(p, frame, skyline):
+    """Absolute elevation, fitting the requested contact to the skyline."""
+    sign = -1 if p["sunset"] else 1
+    crossing = p["event"] if p["timed"] else (57 if sign < 0 else 40)
+    contact = p.get("solar_contact", 0) if p["timed"] else 0
+    chords = list(solar_chords(skyline))
+    low = min(h - r for h, r in chords)
+    high = max(h + r for h, r in chords)
+    if sign < 0 and p.get("solar_tangent") and not p["timed"]:
+        return high - (high - low + 0.006) * (frame - 1) / 95
+    mid = skyline[len(skyline) // 2]
+    target = low if contact < 0 else high if contact > 0 else mid
+    # Extend the arc on the daylight side. At unusually early or late cues
+    # compress only the short leg so the requested contact stays exact.
+    elapsed = sign * (frame - crossing)
+    below, above = crossing - 1, 96 - crossing
+    if sign < 0:
+        below, above = above, below
+    night_rate = (target - low + 0.012) / max(1, below)
+    day_rate = (high + 0.048 - target) / max(1, above)
+    # Match angular velocity through contact with a monotonic Hermite arc.
+    rate = day_rate if elapsed >= 0 else night_rate
+    shared = 2 * day_rate * night_rate / (day_rate + night_rate)
+    t = abs(elapsed) / max(1, above if elapsed >= 0 else below)
+    return target + elapsed * (rate + (shared - rate) * (1 - t) ** 2)
+
+
+def solar_chords(skyline):
+    for i, horizon in enumerate(skyline):
+        x = (2 * i + 1) / len(skyline) - 1
+        yield horizon, SUN_RADIUS * sqrt(1 - x * x)
+
+
+def solar_visibility(elevation, skyline):
+    """Integrate visible vertical chords across a disc clipped by terrain."""
+    exposed = total = 0
+    for horizon, half in solar_chords(skyline):
+        total += 2 * half
+        exposed += min(2 * half, max(0, elevation + half - horizon))
+    return exposed / total
+
+
 def wind_load(p, f, phase=0):
     """Signed lateral load. A short impulse excites a damped return."""
     if not p["wind"]:
         return 0.0
-    if not p["gust"]:
+    if not p["gust"] or p.get("lull"):
         # An advected swell, smaller eddies and a slowly changing envelope.
         a = 0.096 * f + phase
         force = (
@@ -931,20 +1066,32 @@ def wind_load(p, f, phase=0):
             + 0.15 * cos(0.219 * f + 1.73 * phase)
             + 0.068 * sin(0.321 * f - 0.61 * phase)
         )
+        if p.get("lull"):
+            end = p["event"] if p["timed"] else 96
+            force = (0.48 + 0.47 * force) * (1 - smooth((f - 1) / (end - 1)))
     else:
-        peak = p["event"] + (13 if p["gust_onset"] else 0) + 2.2 * sin(phase)  # local phase lag
+        peak = gust_peak(p) + 2.2 * sin(phase)
         t = f - peak
         if t < 0:
             force = smooth(1 + t / (13 if p["gust_onset"] else min(24, max(1, peak - 1))))
         else:
+            end = p["event"] if p.get("recovery") else 96
+            t *= max(1, 38 / max(1, end - peak))
             force = exp(-0.102 * t) * (cos(0.157 * t) + 0.65 * sin(0.157 * t))
+            force *= 1 - smooth((t - 27) / 11)
     return p["wind_dir"] * p["wind"] * force
+
+
+def gust_peak(p):
+    if p.get("recovery"):
+        return max(2, round(p["event"] * 0.49))
+    return p["event"] + (13 if p["gust_onset"] else 0)
 
 
 def samples(p, step=4):
     frames = {*range(1, 96, step), p["event"], 96}
-    if p.get("gust_onset"):
-        frames.add(min(96, p["event"] + 13))
+    if p.get("gust_onset") or p.get("recovery"):
+        frames.add(min(96, gust_peak(p)))
     return sorted(frames)
 
 
@@ -957,6 +1104,17 @@ def bend_point(x, y, z, angle):
     return ((1 - c) / angle + x * c + (z - h) * s, y, s / angle - x * s + (z - h) * c)
 
 
+def culm_point(xyz, angle, node=None):
+    """Bend the internodes and carry each leaf and ear in its node's frame."""
+    x, y, z = xyz
+    if not angle or z <= 0 and node is None:
+        return xyz
+    h = min(0.89, z) if node is None else node
+    a = angle * h
+    c, s = cos(a), sin(a)
+    return ((1 - c) / angle + x * c + (z - h) * s, y, s / angle - x * s + (z - h) * c)
+
+
 def wind_phase(p, x, y):
     """Flow along world X with fronts deflected by lateral turbulence."""
     downwind = p["wind_dir"] * x
@@ -965,8 +1123,18 @@ def wind_phase(p, x, y):
 
 def local_wind(p, f, phase):
     # Propagate gusts as a single front rather than a periodic phase offset.
-    if p["gust"]:
-        return wind_load(p, f + 11 * math.tanh(phase * 0.42))
+    if p["gust"] and not p.get("lull"):
+        peak = gust_peak(p)
+        end = p["event"] if p.get("recovery") else 96
+        # Warp time locally without shifting the common rest endpoints.
+        lead = min(11, 0.4 * (peak - 1), 0.4 * max(0, end - peak)) * math.tanh(phase * 0.42)
+        local_peak = peak - lead
+        scale = (
+            (f - 1) / (local_peak - 1)
+            if f <= local_peak
+            else ((end - f) / max(1, end - local_peak))
+        )
+        return wind_load(p, f + lead * max(0, scale))
     return wind_load(p, f, phase)
 
 
@@ -1213,6 +1381,15 @@ def drop_end(p):
     return p["event"] if p["timed"] else 73 if p["dissolve"] else 96
 
 
+def dew_scale(p, frame):
+    """Diffusion-limited growth with a smooth approach to saturation."""
+    end = p["event"] if p["timed"] else 96
+    t = max(0, min(1, (frame - 1) / (end - 1)))
+    # Radius squared grows with integrated vapour flux. A finite nucleus
+    # keeps the refractive surface well defined at the first frame.
+    return sqrt(0.0004 + 0.9996 * (t + t * t - t**3))
+
+
 def drop_phase(p, f):
     end = drop_end(p)
     t = min(1, max(0, (f - 1) / (end - 1)))
@@ -1375,6 +1552,7 @@ class Studio:
         self.path = {}
         self.contact = None
         self.focal_organ = None
+        self.solar_lights = None
         self.light(asset, resources)
 
     def obj(self, name, data=None, parent=None):
@@ -1612,9 +1790,17 @@ class Studio:
             lamp.inputs[0].default_value = (0.72, 0.87, 1, 1) if night else (1, 0.63, 0.22, 1)
             lamp.inputs[1].default_value = 2.4 if night else 10
             nodes.links.new(lamp.outputs[0], nodes.nodes["Material Output"].inputs[0])
-            disk.ball((0, 0, 0), (9.7,) * 3, radiant, 40)
+            radius = SUN_DISTANCE * sin(SUN_RADIUS) if p.get("solar") else 9.7
+            disk.ball((0, 0, 0), (radius,) * 3, radiant, 64 if p.get("solar") else 40)
             orb = disk.finish(self.root)
             orb.visible_shadow = orb.visible_diffuse = orb.visible_glossy = False
+            if p.get("solar"):
+                self.solar_lights = orb, sun, lamp, dot, bg, add
+                data.angle = 2 * SUN_RADIUS
+                # The physical disc supplies the specular image in water.
+                orb.visible_glossy = True
+                sun.visible_glossy = False
+                return
             for f in (1, 96):
                 delta = (0.047 if f == 96 else -0.047) * (-1 if p["sunset"] else 1)
                 aim = self.vec((azimuth, 1, elevation + delta)).normalized()
@@ -1636,6 +1822,61 @@ class Studio:
             ob = self.obj(fill.name, fill)
             ob.location = (0.115, -0.082, 0.16)
             ob.rotation_euler = ob.location.to_track_quat("Z", "Y").to_euler()
+
+    def solar_transit(self):
+        """Survey static terrain at the cue, then move one distant light source."""
+        p = self.p
+        orb, sun, lamp, dot, bg, glow = self.solar_lights
+        self.sc.frame_set(p["event"] if p["timed"] else 48)
+        eye = self.sc.camera.matrix_world.translation
+        bearing = solar_bearing(p)
+        # Ignore transient occluders such as grasses. The meshes here share
+        # the metre-scale landscape origin, so rays are in their local space.
+        terrain = [
+            ob for ob in self.sc.objects if ob.name.startswith(("Ridgeline ", "Rolling ground"))
+        ]
+
+        def altitude(angle):
+            if self.sub == "ocean":
+                return math.atan2((-0.32 - eye.z) * cos(angle), 789 - eye.y)
+            lo, hi = -0.16, 0.65
+            for _ in range(15):
+                mid = (lo + hi) / 2
+                ray = self.vec((sin(angle), cos(angle), math.tan(mid)))
+                if any(ob.ray_cast(eye, ray)[0] for ob in terrain):
+                    lo = mid
+                else:
+                    hi = mid
+            return lo
+
+        skyline = [altitude(bearing + SUN_RADIUS * i / 8.5) for i in range(-8, 9)]
+        frames = range(1, 97)
+        for f in frames:
+            angle = solar_height(p, f, skyline)
+            visible = solar_visibility(angle, skyline)
+            day = smooth((angle - skyline[len(skyline) // 2] + 0.038) / 0.105)
+            aim = self.vec((sin(bearing) * cos(angle), cos(bearing) * cos(angle), sin(angle)))
+            self.key(orb, "location", f, eye + aim * SUN_DISTANCE)
+            self.key(sun, "rotation_euler", f, aim.to_track_quat("Z", "Y").to_euler())
+            color = mix((1, 0.24, 0.055), (1, 0.67, 0.34), day)
+            disk = mix((1, 0.092, 0.005), (1, 0.22, 0.013), day) if p.get("orange_disc") else color
+            for block, prop, value in (
+                (dot.inputs[1], "default_value", aim),
+                (glow.inputs[0], "default_value", 0.15 + 0.85 * day),
+                (bg.inputs[1], "default_value", 0.17 + 0.5 * day),
+                (lamp.inputs[0], "default_value", (*disk, 1)),
+                (
+                    lamp.inputs[1],
+                    "default_value",
+                    (2 + 2 * day) if p.get("orange_disc") else 5 + 13 * day,
+                ),
+                (sun.data, "energy", visible * (1.6 + 6.8 * day)),
+                (sun.data, "color", color),
+            ):
+                setattr(block, prop, value)
+                block.keyframe_insert(data_path=prop, frame=f)
+        for block in (orb, sun, sun.data, lamp.id_data, bg.id_data):
+            self.linear_keys(block)
 
     def camera(self, pos, target, lens, aperture):
         p, vec = self.p, self.vec
@@ -1695,6 +1936,9 @@ class Studio:
             if p["aerial"] and not p["macro"] and not p["top"]:
                 offset.z += 5
             where = (aim + offset * (1 - dist * t)) * self.unit
+            if p.get("solar"):
+                # Keep enough sky for the upper limb, including aerial moves.
+                offset.z = min(offset.z, offset.xy.length * 0.102)
             rot = (-offset).to_track_quat("-Z", "Y").to_euler()
             if motion == "still":
                 ob.location, ob.rotation_euler = where, rot
@@ -1757,6 +2001,22 @@ class Studio:
                 5,
             )
 
+    def drive_culm(self, ob, single=False):
+        """Each plant samples the passing front at its own root and stiffness."""
+        p = self.p
+        phase = 0 if single else wind_phase(p, ob.location.x * 2, ob.location.y * 2)
+        keys = ob.data.shape_keys
+        keys.animation_data_clear()
+        for f in samples(p, 2):
+            pose = local_wind(p, f, phase) * 1.1 * ob.scale.z
+            pose = max(-3, min(3, pose))
+            for j in (-3, -2, -1, 1, 2, 3):
+                key = keys.key_blocks[f"Arc {j:+d}"]
+                key.value = max(0, 1 - abs(pose - j))
+                key.keyframe_insert(data_path="value", frame=f)
+        self.linear_keys(keys)
+        self.animated.append(ob.name)
+
     def stand(self):
         """Small stands use curved, rooted culms and tapered leaves with a central fold."""
         p = self.p
@@ -1774,6 +2034,7 @@ class Studio:
         single = p["one_stem"]
         for i in range(1 if single else 9):
             batch = Batch(self, f"Culm {i + 1}")
+            nodes = {}
             lean = self.u(-0.14, 0.14)
 
             def axis(z, lean=lean):
@@ -1789,6 +2050,7 @@ class Studio:
                     8,
                 )
                 for j in range(6):
+                    first = len(batch.v)
                     start = 0.065 + 0.115 * j
                     length = self.u(0.34, 0.65) * (1 - 0.049 * j)
                     # Two-ranked leaves wrap the culm at each growth node.
@@ -1806,6 +2068,7 @@ class Studio:
                         self.r.choice(blades),
                         stem,
                     )
+                    nodes.update(dict.fromkeys(range(first, len(batch.v)), start))
                 if p["plumes"]:
                     if p["cattail"]:
                         batch.ball(axis(1.04), (0.035, 0.035, 0.17), velvet, 22)
@@ -1822,7 +2085,7 @@ class Studio:
                             x, y, _ = axis(z)
                             tip = (x + r * cos(a), y + r * sin(a), z + 0.042)
                             batch.tube([(x, y, z), tip], [0.003, 0.0013], chaff, 4)
-                            w = 0.009 if p["grain"] else 0.005
+                            w = 0.014 if p["grain"] else 0.005
                             batch.ball(tip, (w, w, 0.019), chaff, 6, 4)
                             for side in (-1, 1):
                                 d = self.u(0.035, 0.11)
@@ -1846,36 +2109,71 @@ class Studio:
                 self.u(-0.19, 0.24),
                 0,
             )
-            ob.scale = (1, 1, 1 if single else self.u(0.86, 1.1))
+            ob.scale = (1 if single else self.u(0.86, 1.1),) * 3
             ob.shape_key_add(name="Rest")
             # Interpolate between fixed arc lengths. Only three poses are needed per side.
-            phase = 0 if single else wind_phase(p, ob.location.x, ob.location.y)
             for sign in (-1, 1):
                 for j in (1, 2, 3):
                     key = ob.shape_key_add(name=f"Arc {sign * j:+d}")
                     coords = []
-                    for xyz in batch.v:
-                        coords.extend(bend_point(*xyz, sign * j * 0.34))
+                    for k, xyz in enumerate(batch.v):
+                        angle = sign * j * 0.34
+                        if p.get("blade_only"):
+                            coords.extend(bend_point(*xyz, angle))
+                        else:
+                            coords.extend(culm_point(xyz, angle, nodes.get(k)))
                     key.data.foreach_set("co", coords)
-                    for f in samples(p):
-                        pose = min(3, sign * local_wind(p, f, phase) * 1.1)
-                        key.value = max(0, 1 - abs(pose - j))
-                        key.keyframe_insert(data_path="value", frame=f)
-            self.linear_keys(ob.data.shape_keys)
-            self.animated.append(ob.name)
+            self.drive_culm(ob, single)
             if not single:
                 for row in (1, 2):
-                    distant = self.obj("Distant culm", ob.data, self.root)
+                    mesh = ob.data.copy() if p["wind"] else ob.data
+                    distant = self.obj("Distant culm", mesh, self.root)
                     distant.location = (self.u(-1.9, 1.9), row * 0.56 + self.u(0, 0.28), 0)
-                    distant.scale = (1, 1, self.u(0.68, 1.02))
-        if not p["low"] and not p["clear"]:
+                    distant.scale = (self.u(0.68, 1.02),) * 3
+                    if p["wind"]:
+                        self.drive_culm(distant)
+        if p.get("meadow_background") and not p["clear"]:
+            self.meadow_bank()
+        elif not p["low"] and not p["clear"]:
             self.backdrop(blades)
         self.camera(
             (0, -3.9, 0.86),
             (0, 0, 0.72 if p["plumes"] else 0.51),
             43 if not single or p["motion"] in ("in", "out") else 48,
-            8,
+            4 if p.get("meadow_background") else 8,
         )
+
+    def meadow_bank(self):
+        """Root the background on a rising meadow with its own color and focus depth."""
+        grass = (0.33, 0.19, 0.027) if self.p["straw_background"] else (0.063, 0.199, 0.026)
+        colors = [
+            self.mat(f"Pasture {i}", tint(grass, k), 0.59, leaf=True)
+            for i, k in enumerate((0.53, 0.82, 1.17, 1.53))
+        ]
+
+        def ground(x, y):
+            rise = max(0, y - 1.5)
+            return -0.85 + rise * (0.42 + 0.045 * sin(0.9 * x + 0.31 * y))
+
+        def point(u, v):
+            x, y = 20 * u - 10, 19 * v - 4
+            return x, y, ground(x, y)
+
+        bank = Batch(self, "Pasture floor")
+        bank.grid(80, 80, point, self.mat("Pasture moss", tint(grass, 0.77), 0.78, 9, 0.18))
+        bank.finish(self.root)
+        patches = {}
+        for _ in range(2500):
+            y = self.u(0.74, 12)
+            x = self.u(-1, 1) * (2.4 + 0.47 * y)
+            phase = round(2 * wind_phase(self.p, x, y))
+            if phase not in patches:
+                patches[phase] = WindPatch(self, f"Pasture {phase:+03d}", phase / 2)
+            root = (x, y, ground(x, y) - 0.018)
+            shade = max(0, min(3, int(4 * meadow_patch(x, y))))
+            self.tussock(patches[phase], root, self.u(0.21, 0.66), colors, shade, False)
+        for batch in patches.values():
+            batch.plant(self.root)
 
     def moving_drop(self, rig, surface, radius):
         """Maintain contact in local coordinates, then fly in the habitat frame."""
@@ -1903,6 +2201,17 @@ class Studio:
             pos, normal = contact(0.99 if p["edge_drop"] else 0.94 if p["tip"] else 0.55)
             ob.location = pos
             ob.rotation_euler = normal.to_track_quat("Z", "Y").to_euler()
+            if p.get("condensing"):
+                # Scale about the actual contact patch rather than the sphere
+                # centre, keeping both the contact angle and root position.
+                floor = min(v.co.z for v in ob.data.vertices)
+                for v in ob.data.vertices:
+                    v.co.z -= floor
+                if not p["fern"]:
+                    ob.location -= normal * 0.003
+                for f in sorted({*samples(p, 3), 2, 3}):
+                    self.key(ob, "scale", f, (dew_scale(p, f),) * 3)
+                self.focal_organ = ob, radius * 0.62
             return
         end = drop_end(p)
         if p["dissolve"]:
@@ -3549,6 +3858,8 @@ class Studio:
             for i in range(quota):
                 x, y = self.u(-24, 24), self.u(-6 if forest else 1, 34)
                 z = height(x, y)
+                if p.get("solar") and abs(x - math.tan(solar_bearing(p)) * (y + 6)) < 3.5:
+                    continue
                 if water and (z < 0.16 or (p["warm"] and abs(x - 0.31 * (y + 6)) < 3.1)):
                     continue
                 if not water and (y < (5 if forest else 12) and abs(x) < (2.05 if forest else 9)):
@@ -3712,6 +4023,51 @@ class Studio:
             batch.face(tuple(range(k, len(batch.v))), petal)
         batch.bind(root, h, self.u(0.38, 0.68))
 
+    def field_grain(self, batch, root, h, stem, husk, near):
+        """A jointed culm with alternating spikelets and fine terminal awns."""
+        x, y, z = root
+        lean = self.u(-0.14, 0.14)
+
+        def axis(t):
+            return x + lean * h * t * t, y, z + h * t
+
+        batch.tube(
+            [axis(t) for t in (0, 0.42, 0.76, 1, 1.22)],
+            [0.006, 0.005, 0.004, 0.004, 0.002],
+            stem,
+            4,
+        )
+        count = 10 if near else 4
+        azimuth = self.u(0, tau)
+        for j in range(count):
+            t = j / count
+            a = azimuth + j * 2.4
+            u, v = cos(a), sin(a)
+            base = axis(1 + 0.2 * t)
+            w = (0.014 if near else 0.02) * (1 - 0.35 * t)
+            b, c, d = base
+            end = b + w * u, c + w * v, d + h * (0.052 if near else 0.091)
+            k = len(batch.v)
+            batch.v.extend(
+                [
+                    base,
+                    (end[0] - w * v, end[1] + w * u, end[2] - 0.018),
+                    (end[0] + w * v, end[1] - w * u, end[2] - 0.018),
+                    end,
+                ]
+            )
+            for triangle in ((0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)):
+                batch.face(tuple(k + i for i in triangle), husk)
+            if near:
+                batch.v.extend(
+                    [
+                        (end[0] + 0.002 * v, end[1] - 0.002 * u, end[2]),
+                        (end[0] + 0.03 * u, end[1] + 0.03 * v, end[2] + 0.08 * h),
+                    ]
+                )
+                batch.face((k + 3, k + 4, k + 5), husk)
+        batch.bind(root, h, self.u(0.43, 0.68))
+
     def grasses(self, height, water):
         p = self.p
         meadow = self.sub == "meadow"
@@ -3722,10 +4078,12 @@ class Studio:
             (0.076, 0.179, 0.017),
             (0.029, 0.103, 0.011),
         ]
-        hues = straw if p["autumn"] or p["straw"] else green
+        hues = straw if p["autumn"] or p["straw"] or p.get("grain_field") else green
         if p["color"] and p["grass"] and not p["wildflowers"]:
             hues = [tint(COLORS[p["color"]], k) for k in (0.61, 0.8, 0.97, 1.08)]
         grass = [self.mat(f"Grass {i}", c, 0.57, leaf=True) for i, c in enumerate(hues)]
+        if p.get("grain_field"):
+            husk = self.mat("Spikelets", mix(hues[1], (1, 0.78, 0.36), 0.48), 0.54, leaf=True)
         flower = [
             self.mat(f"Meadow flowers {i}", c, 0.5, leaf=True)
             for i, c in enumerate(
@@ -3777,6 +4135,8 @@ class Studio:
             batch = patches[band]
             root = (x, y, z - 0.065)
             self.tussock(batch, root, h, grass, shade, near)
+            if p.get("grain_field"):
+                self.field_grain(batch, root, h * self.u(1.14, 1.47), grass[shade], husk, near)
             if p["wildflowers"] and self.r.random() < 0.055 + 0.72 * patch**1.65:
                 size = self.u(0.091, 0.172) if variety == "sunflower" else self.u(0.042, 0.092)
                 species = int(len(flower) * meadow_patch(x * 0.51 + 4, y * 0.68))
@@ -3873,6 +4233,8 @@ class Studio:
             self.flora()
         else:
             self.landscape()
+        if self.solar_lights:
+            self.solar_transit()
         if self.p["rain"] or self.p["snowing"]:
             self.weather()
         self.sc.frame_set(1)

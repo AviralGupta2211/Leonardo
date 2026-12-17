@@ -34,7 +34,10 @@ _TYPES = {
     "bottle": r"(?:[a-z]+[- ])?bottles?|decanter|whisk(?:e)?y|vodka|gin|tequila|olive oil|lemonade",
     "flashlight": r"flash ?lights?|(?:electric|led|pocket|handheld) torch",
     "pen": r"(?:fountain|ballpoint|rollerball|luxury|metal|retractable|writing) pen|stylus",
+    "lens": r"(?:(?:camera|photographic|cinema|prime|zoom|macro|telephoto|portrait|wide[ -]angle|pancake|interchangeable|cine|mirrorless|dslr|fisheye) |(?:\d+[-–])?\d+\s*mm (?:f/?[\d.]+ )?)lens(?![ -](?:shift|flare|cap|hood|filter|cloth|cleaner|cover|adapter))",
     "camera": r"(?:(?:retro|compact|mirrorless|film|vintage|digital|slr|dslr|rangefinder|instant|photographic) )camera|dslr|rangefinder",
+    "tin": r"tins?(?![ -](?:cans?|foil|soldiers?|toys?|roof|man|plated|whistle|snips?|mould|mold|baking|tray))|(?:tea|coffee|storage|kitchen|metal|food|sugar|flour|airtight|cylindrical) canister",
+    "ring": r"(?:wedding|engagement|promise|solitaire|jewel(?:ry|lery)|diamond|gemstone|sapphire|ruby|emerald|amethyst|platinum|gold|silver|titanium|tungsten|metal|comfort[ -]fit) (?:\w+ ){0,2}(?<!focus )(?<!zoom )(?:ring|band)(?![ -](?:light|of|around|on the lens|box|stand|holder|dish|case))",
     "box": r"(?:packaging|gift|product|cardboard|retail|presentation|cosmetic|tea|cereal|chocolate|perfume|luxury) box|carton|shoebox",
 }
 _RGB = {
@@ -107,6 +110,12 @@ _RGB = {
     "copper": "c37b4e",
     "bronze": "ae7643",
     "rose gold": "e4af99",
+    "white gold": "ded9cc",
+    "yellow gold": "edba64",
+    "platinum": "d6d5cf",
+    "tungsten": "707479",
+    "sapphire": "1647be",
+    "amethyst": "8b52ba",
     "champagne": "e5c697",
     "sand": "d3b58c",
     "tan": "b9895c",
@@ -164,6 +173,7 @@ _SURFACE = r"table(?:top)?|counter(?:top)?|floor|surface|plinth|pedestal|platfor
 _BACK = r"background|backdrop|cyclorama|seamless|sweep|void|studio (?:set|sweep|wall|background|backdrop)|infinity (?:wall|curve)|gradient|wall|setting|environment|cove|cyc"
 _TRIM = r"caps?|lid|rim|trim|accents?|details?|buttons?|band|ring|hardware|bezel|collar|edges?|stripe|nozzle|pump head|knob|pull tab|sprayer|stopper|crown|hinges?|clip|fittings|atomizer"
 _PARTS = {
+    "gem": r"gemstone",
     "light": r"(?:rim |key |fill |strip )?(?:lights?|lighting|glow|highlights?|reflections?|glints?|softbox|led|halo|shadow)",
     "back": _BACK,
     "handle": r"handles?|grips?|(?:carry|carrying|finger) loop",
@@ -194,7 +204,7 @@ _FINISH = {
     "gloss": r"gloss(?:y)?|lacquer(?:ed)?|polished|shiny|glazed|mirror(?:ed)?|reflective",
     "frost": r"frosted|frosting|milky|etched glass",
     "clear": r"clear|transparent|crystal",
-    "metal": r"steel|metal(?:lic)?|aluminum|chrome|anodized|brushed|titanium|silver|gold|brass|copper|bronze",
+    "metal": r"steel|metal(?:lic)?|aluminum|chrome|anodi[sz]ed|brushed|titanium|silver|gold|brass|copper|bronze|platinum|tungsten|gunmetal",
     "brushed": r"brushed|hairline",
     "glass": r"glass|translucent|transparent",
     "opaque": r"opaque|plastic|ceramic|stoneware|porcelain|enamel(?:ed)?|rubber",
@@ -217,8 +227,12 @@ _CLOSE = {
     "kettle",
     "pen",
     "can",
+    "tin",
 }
 _DEFAULT = {
+    "ring": "gold",
+    "tin": "silver",
+    "lens": "graphite",
     "laptop": "silver",
     "fan": "mint",
     "lamp": "cream",
@@ -312,8 +326,40 @@ def _role(t, m):
     return "body"
 
 
-def _appearance(t):
+def _part_text(t, kind):
+    """Resolve nouns whose role depends on the subject, before binding finishes."""
+    if kind == "ring":
+        t = re.sub(
+            r"\b(emerald|sapphire|ruby|amethyst)\b(?! (?:green|red|blue|colou?red))",
+            r"\1 gemstone",
+            t,
+        )
+        t = re.sub(
+            r"\b(?:diamond|(?:cent(?:er|re) )?stone|gem)\b(?! (?:floor|table|surface|plinth|slab|pedestal|background))",
+            "gemstone",
+            t,
+        )
+        t = re.sub(
+            r"\b(gold|silver|platinum|titanium|tungsten) ((?:\w+ )?gemstone)\b",
+            r"\1 body with \2",
+            t,
+        )
+        t = re.sub(r"\b(?:prongs?|claws?|setting|basket|inlay|edges?)\b", "trim", t)
+        t = re.sub(r"\b(?:ring|band|shank)\b(?! light)", "body", t)
+    elif kind == "lens":
+        t = re.sub(r"\b(?:focus|zoom|control|grip) ring\b", "grip", t)
+        t = re.sub(r"\b(?:front (?:glass|element)|optical glass|coating)\b", "glass lens", t)
+        t = re.sub(r"\b(?:barrel|housing|lens(?![ -]shift))\b", "body", t)
+        t = t.replace("glass body", "glass lens")
+    elif kind == "tin":
+        t = re.sub(r"\b(?:tins?|canister)\b", "body", t)
+        t = re.sub(r"\b(?:cover|top)\b(?! (?:view|down))", "lid", t)
+    return t
+
+
+def _appearance(t, kind=None):
     t = t.replace("-", " ").replace("grey", "gray").replace("aluminium", "aluminum")
+    t = _part_text(t, kind)
     colors, finishes = {}, {}
     for m in _HUE.finditer(t):
         hue = m[0].lstrip("#")
@@ -925,6 +971,16 @@ def _shot(t, kind):
         feature = match[1]
     if feature == "top" and re.search(r"\btop (?:down|view|of the frame)\b", t):
         feature = None
+    if kind in {"ring", "lens"}:
+        detail = re.search(
+            r"\b(?:macro|detail|close ?up|close on|push\w* (?:in )?to|focus on)\b[^.,;]{0,32}?\b(diamond|gemstone|prongs?|front element|focus ring|aperture|iris)\b",
+            t,
+        )
+        if detail:
+            feature = detail[1]
+        elif kind == "lens" and feature == "lens":
+            # The bare noun denotes the entire product, not just its front glass.
+            feature = None
     high = has(
         r"\b(?:high angle|looking down|from (?:slightly |just |obliquely )?above|(?:slightly |gently )?elevated|raised (?:camera|view)|(?:camera|viewpoint) (?:is )?(?:high|higher)|downward angle|above eye level)\b"
     )
@@ -953,11 +1009,46 @@ def _shot(t, kind):
         "wide": has(
             r"\b(?:wide shot|wide view|generous space|negative space|plenty of room|wide framing)\b"
         ),
-        "flat": kind in {"phone", "watch", "pen", "flashlight", "toothbrush", "razor"}
+        "flat": kind in {"phone", "watch", "pen", "flashlight", "toothbrush", "razor", "lens"}
         and has(
             r"\b(?:flat lay|lying (?:flat|down|on)|lies? flat|laid flat|face up|resting flat)\b"
+            if kind != "lens"
+            else r"\b(?:on its side|lying (?:flat|down|on)|horizontal(?:ly)?|faces (?:the )?camera|front facing)\b"
         ),
     }
+
+
+def _subject_words(text):
+    """Exclude taking-lens instructions only from product identification."""
+
+    def resolve(match):
+        before, after = text[: match.start()], text[match.end() :]
+        # A camera operator can frame a product that is itself a lens.
+        # In "focus the shot on", shot is the object of the framing verb.
+        if match[0].startswith("shot on ") and re.search(
+            r"\b(?:the|a|this|that|my|our|your|its|their|his|her|another|opening|final|first|last|tight|wide|close|hero|studio|product) $",
+            before,
+        ):
+            return match[0]
+        if re.match(
+            r" (?:as (?:\w+ ){0,5}(?:subject|object|product|hero|protagonist|cent(?:er|re)piece|focal point|focus|prop)|"
+            r"(?:standing|resting|sitting|lying|spinning|rotating|displayed|mounted|placed) (?:flat|upright|on|in|against)|"
+            r"on (?:\w+ ){0,4}(?:turntable|plinth|pedestal|shelf|display stand))\b",
+            after,
+        ):
+            return match[0]
+        return "taking optics"
+
+    return re.sub(
+        r"\b(?:(?:use|using|through|with|via|fit|mount|choose|(?:film(?:ed)?|shoot|shot|capture[d]?) on) (?:an? |the )?"
+        r"(?:(?:\d+(?:\.\d+)?(?: ?[-–—] ?\d+)? ?mm|f/?[\d.]+|camera|(?:ultra[- ]?)?wide[- ]angle|"
+        r"prime|zoom|telephoto|macro|portrait|fixed|cinema|standard|photographic|normal|anamorphic|"
+        r"fisheye|fish[- ]eye|pancake|interchangeable|cine|mirrorless|dslr|tilt[- ]shift) ){0,5}?|"
+        r"(?:taking|shooting|filming) )"
+        r"lens\b(?! (?:barrel|cap|hood|case|cloth|adapter))",
+        resolve,
+        text,
+    )
 
 
 def plan(text: str):
@@ -1010,22 +1101,40 @@ def plan(text: str):
             "flask": r"(?:travel|thermal|insulated) (?:coffee )?mug",
             **{k: v for k, v in kinds.items() if k != "flask"},
         }
-    kind = next((k for k, p in kinds.items() if has(r"\b(?:" + p + r")\b")), None)
+    subject = _subject_words(t)
+
+    def identifies(pattern):
+        return re.search(r"\b(?:" + pattern + r")\b", subject)
+
+    kind = next((k for k, p in kinds.items() if identifies(p)), None)
+    if kind in {None, "ring"} and identifies(
+        r"lens (?:barrel|with (?:a |an |its )?(?:\w+ ){0,4}(?:focus ring|zoom ring|aperture|front element|barrel))"
+    ):
+        kind = "lens"
+    if kind == "lens" and has(r"\bcamera (?:body|with|fitted|featuring|wearing|and)\b"):
+        kind = "camera"
+    if kind == "lens" and has(r"\bphone\b[^.;]*\bcamera lens\b"):
+        kind = "phone"
+    if kind == "tin" and has(r"\b(?:muffin|cake|baking|bread|roasting) tin\b"):
+        return None
     score = 83
     if not kind:
         for k, p in {
             "phone": "phone",
             "watch": "watch",
-            "camera": "camera (?:body|with (?:a )?lens|on (?:a )?(?:plinth|pedestal))",
+            "camera": "camera (?:body|taking optics|with (?:a )?lens|on (?:a )?(?:plinth|pedestal))",
             "box": "box|packaging",
             "pen": "pen",
             "speaker": "speaker",
             "mouse": "mouse",
+            "lens": r"lens(?= (?:on|with|stands|sits|rotates|spins|barrel)|$|[,.;])",
+            "ring": r"(?<!focus )(?<!zoom )(?<!key )(?<!boxing )(?<!wrestling )(?<!saw )ring(?= (?:with|on|sits|rests|spins|rotates|against|made|in)|$|[,.;])",
+            "tin": r"canister",
             "can": "(?:a|the|sleek|cold|chilled) can(?= (?:on|with|sits|spins|rotates|against)|$|[,.])",
             "flask": "flask",
             "gamepad": "controller",
         }.items():
-            if has(r"\b(?:" + p + r")\b") and (context or t == k):
+            if identifies(p) and (context or t == k):
                 kind, score = k, 52
                 break
     if not kind:
@@ -1083,8 +1192,18 @@ def plan(text: str):
         kind = "serum"
     if t in {"bottle", "jar", "watch", "box", "can", "mug"}:
         score = 50
-    color, finishes = _appearance(t)
-    matches = _matching_parts(t)
+    color, finishes = _appearance(t, kind)
+    matches = _matching_parts(_part_text(t, kind))
+    # A material alone need not remove the paint from a lamp's main shell.
+    # A separately named color or metal (e.g. steel) still takes precedence.
+    if (
+        kind == "lamp"
+        and "body" in color
+        and "shade" not in color
+        and "metal" in finishes.get("shade", [])
+        and not has(r"\b(?:bare|unpainted|raw|uncoated)\b")
+    ):
+        matches = sorted({*matches, "shade"})
     body_finish = finishes.get("body", [])
     surface_finish = finishes.get("surface", [])
     shot = _shot(t, kind)
@@ -1120,7 +1239,7 @@ def plan(text: str):
     if back == "warm ivory":
         back = "ivory"
     if (
-        kind in {"vase", "lamp", "fan"}
+        kind in {"vase", "lamp", "fan", "ring", "tin", "lens"}
         and not low
         and "back" not in color
         and "surface" not in color
@@ -1197,6 +1316,40 @@ def plan(text: str):
     ):
         flags["press"] = True
     flags["plain"] |= not (name or flags["label"])
+    if kind == "ring":
+        flags["stone_set"] = (
+            "gem" in color
+            or has(
+                r"\b(?:engagement|solitaire|diamonds?|gemstones?|prongs?|centre stone|center stone)\b"
+            )
+        ) and not has(
+            r"\b(?:without|no|free of) (?:a |any )?(?:gemstones?|stones?|diamonds?|gems?)\b"
+        )
+        if has(
+            r"\b(?:pav[eé]|halo setting|eternity|signet|cluster|three[ -]stone|pear[ -]cut|princess[ -]cut|emerald[ -]cut|square[ -]cut|bezel[ -]set|six[ -]prong)\b"
+        ):
+            missing.append("specialized ring design")
+    if kind == "tin":
+        flags["lidless"] = has(r"\b(?:lidless|without (?:a |its |the )?lid|no lid)\b") or (
+            has(r"\bopen (?:\w+ ){0,2}(?:tin|canister)\b")
+            and not flags["close"]
+            and not flags["open"]
+        )
+        if has(
+            r"\b(?:hinge\w*|slide[ -]off|sliding lid|lid (?:slowly )?(?:slides|swings|flips)|flip[ -]top|screw[ -]top|unscrew\w*|twist[ -]off|latch)\b"
+        ):
+            missing.append("specialized lid mechanism")
+    if kind == "lens":
+        if has(
+            r"\b(?:focus ring|zoom ring|iris|aperture|barrel) (?:slowly |gently )?(?:turns?|rotates?|opens?|closes?|extends?|retracts?|spins?)\b"
+        ):
+            missing.append("moving lens components")
+        if has(r"\b(?:lens hood|lens cap|tripod mount)\b"):
+            missing.append("lens accessories")
+    if kind in {"ring", "tin", "lens"} and has(
+        r"\b(?:two|three|pair of|row of|collection of|several|multiple) (?:[a-z-]+ ){0,3}(?:rings|bands|tins|canisters|lenses)\b"
+    ):
+        missing.append("additional products")
     flags["top"], flags["low"] = shot["top"], shot["low"]
     flags["label"] &= not flags["plain"]
     if has(
@@ -1240,6 +1393,14 @@ def plan(text: str):
         flags["sweep"] = False
     if has(r"\b(?:no|without) (?:any |a )?(?:droplets|condensation|water beads)\b"):
         flags["wet"] = False
+    if (
+        kind == "tin"
+        and flags["open"]
+        and has(
+            r"\b(?:lid|cover)\b[^.,;]{0,48}\b(?:and|then) (?:slowly |gently )?(?:returns|reseats|settles back)\b"
+        )
+    ):
+        flags["close"] = True
     if flags["open"] and has(
         r"\b(?:then |and )?(?:returns?|settles? back|comes? back|drops? back|lowers? back|reseats?|goes back|slides? back) (?:down|on|onto|to|into|in place)\b"
     ):
@@ -1296,6 +1457,8 @@ def plan(text: str):
         ):
             missing.append("changing illumination")
     action = (flags["open"] or flags["close"]) and kind in _CLOSE
+    if kind == "tin" and flags["lidless"]:
+        action = False
     if kind in {"bottle", "flask", "jar"} and has(
         r"\b(?:capless|lidless|(?:no|without) (?:a )?(?:cap|lid))\b"
     ):
@@ -1680,6 +1843,7 @@ def plan(text: str):
             "mug",
             "phone",
             "watch",
+            "tin",
         }
     ):
         missing.append("custom lettering")
@@ -1717,7 +1881,19 @@ def plan(text: str):
         flags["label"]
         and not name
         and kind
-        not in {"can", "perfume", "jar", "serum", "flask", "bottle", "pump", "tube", "mug", "box"}
+        not in {
+            "can",
+            "perfume",
+            "jar",
+            "serum",
+            "flask",
+            "bottle",
+            "pump",
+            "tube",
+            "mug",
+            "box",
+            "tin",
+        }
     ):
         missing.append("product label")
     return {
@@ -1825,6 +2001,15 @@ _ALIASES = {
     "switch": "button",
 }
 _SUBJECT_MARKS = {
+    ("ring", "diamond"): "Brilliant",
+    ("ring", "gemstone"): "Brilliant",
+    ("ring", "prong"): "Claw",
+    ("ring", "prongs"): "Claw",
+    ("lens", "focus ring"): "Focus ring",
+    ("lens", "aperture"): "Iris blade",
+    ("lens", "iris"): "Iris blade",
+    ("lens", "front element"): "Front element",
+    ("tin", "rim"): "Rim",
     ("watch", "crown"): "Crown|Crown knurl",
     ("watch", "face"): "Dial|Polished bezel|Display",
     ("phone", "lens"): "Camera lens|Camera platform",
@@ -1867,6 +2052,8 @@ def _visibility_matches(stats, state, side):
 def _view_height(kind, shot, height, articulated):
     # Depth-facing controls need a sight line over the surrounding lip.
     default = 10 if height > 3.3 else 16
+    if kind in {"ring", "tin", "lens"}:
+        default = {"ring": 29, "tin": 23, "lens": 35}[kind]
     if kind in {"mouse", "gamepad", "earbuds", "laptop"}:
         default = 23 if articulated else 31
     elif kind in {"watch", "fan", "phone"}:
@@ -1888,7 +2075,9 @@ def _view_height(kind, shot, height, articulated):
     }:
         default = 47
     if shot["flat"]:
-        default = 66
+        default = 14 if kind == "lens" else 66
+    elif kind == "lens" and shot["feature"] in {"front element", "iris", "aperture"}:
+        default = 72
     if shot["level"]:
         default = 0
     if shot["high"] or shot["low"]:
@@ -1989,6 +2178,69 @@ def _sweep_mesh(orbit):
     return verts, faces
 
 
+def _formed_shell(profile, flats=(0, 0), ribs=0, hollow=False):
+    """Sweep a radial section around a circle or a rounded rectangular die.
+
+    Radii are measured from the corner centres, so successive offsets leave
+    constant wall thickness even along the flats. A third value on a station
+    cuts longitudinal grooves only into that part of the profile.
+    """
+    x, y = flats
+    if x or y:
+        perimeter = [
+            (sx * x, sy * y, math.pi / 2 * (q + j / 12))
+            for q, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1)))
+            for j in range(13)
+        ]
+    else:
+        count = max(112, ribs * 6)
+        perimeter = [(0, 0, math.tau * i / count) for i in range(count)]
+    n = len(perimeter)
+    section = [
+        (cx, cy, math.cos(a), math.sin(a), (0.5 - 0.5 * math.cos(ribs * a)) ** 2)
+        for cx, cy, a in perimeter
+    ]
+    verts, faces = [], []
+    for radius, z, *groove in profile:
+        depth = groove[0] if groove else 0
+        for cx, cy, u, v, cut in section:
+            r = radius - depth * cut
+            verts.append((cx + r * u, cy + r * v, z))
+    for j in range(len(profile) if hollow else len(profile) - 1):
+        lo, hi = j * n, (j + 1) * n % len(verts)
+        for i in range(n):
+            k = (i + 1) % n
+            faces.append((lo + i, lo + k, hi + k, hi + i))
+    if not hollow:
+        faces.extend((tuple(reversed(range(n))), tuple(range(len(verts) - n, len(verts)))))
+    return verts, faces
+
+
+def _brilliant(radius):
+    """Round brilliant with a table, cut crown, girdle and pavilion."""
+    vertices, faces = [], []
+    for n, r, h, offset in (
+        (8, 0.018, -0.84, 0.5),
+        (16, 1, -0.035, 0),
+        (16, 1, 0.035, 0),
+        (8, 0.57, 0.34, 0.5),
+    ):
+        for i in range(n):
+            a = math.tau * (i + offset) / n
+            vertices.append((r * radius * math.cos(a), r * radius * math.sin(a), h * radius))
+    faces.append(tuple(reversed(range(8))))
+    for i in range(16):
+        j = (i + 1) % 16
+        faces.append((8 + i, 8 + j, 24 + j, 24 + i))
+    for i in range(8):
+        j = (i + 1) % 8
+        a, b, c = 8 + 2 * i, 9 + 2 * i, 8 + 2 * j
+        faces.extend(((i, b, a), (i, c, b), (i, j, c)))
+        faces.extend(((a + 16, b + 16, 40 + i), (b + 16, c + 16, 40 + i), (c + 16, 40 + j, 40 + i)))
+    faces.append(tuple(range(40, 48)))
+    return vertices, faces
+
+
 class _Studio:
     def __init__(self, bpy, spec, asset, resources):
         import os
@@ -2021,6 +2273,9 @@ class _Studio:
         self.asset, self.directory = asset, os.path.abspath(resources)
         self.external, self.animated, self.hero = [], [], []
         self.scale = {
+            "ring": 0.0067,
+            "tin": 0.032,
+            "lens": 0.026,
             "laptop": 0.054,
             "fan": 0.069,
             "lamp": 0.081,
@@ -2073,6 +2328,19 @@ class _Studio:
             or (f["metal"] and self.k in {"flask", "kettle", "watch"})
             else self.skin
         )
+        if self.k in {"ring", "tin", "lens"}:
+            cues = self.finishes.get("body", [])
+            coated = "opaque" in cues or (
+                self.k == "tin" and "body" in self.explicit and "metal" not in cues
+            )
+            self.body_material = self.mat(
+                "Band alloy" if self.k == "ring" else "Shell finish",
+                self.hue,
+                0.035 if coated else 0.96 if self.k == "ring" else 0.78,
+                self.roughness("body", {"ring": 0.145, "tin": 0.3, "lens": 0.34}[self.k]),
+                grain=0.02 if self.k == "ring" else 0.06,
+                pattern="brush" if "brushed" in cues else None,
+            )
         self.steel = self.mat("Machined aluminium", "ced2d7", 0.94, 0.235, grain=0.09)
         self.black = self.mat("Soft touch", "111319", 0.07, 0.49, grain=0.13)
         self.dark = self.mat("Obsidian", "0d1016", 0.32, 0.135)
@@ -3482,8 +3750,10 @@ class _Studio:
             self.laptop()
         elif self.k in {"gamepad", "mouse", "phone", "watch", "camera"}:
             self.devices()
-        elif self.k in {"fan", "lamp", "vase"}:
+        elif self.k in {"fan", "lamp", "vase", "tin", "lens"}:
             getattr(self, self.k)()
+        elif self.k == "ring":
+            self.jewelry()
         elif self.k == "box":
             self.carton()
         else:
@@ -3515,7 +3785,9 @@ class _Studio:
             children = list(self.root.children)
             pose = self.group("Resting pose", (0, self.height / 2, 0))
             pose.rotation_euler.x = (
-                math.pi / 2 if self.k == "phone" and self.f["rear"] else -math.pi / 2
+                math.pi / 2
+                if self.k == "lens" or (self.k == "phone" and self.f["rear"])
+                else -math.pi / 2
             )
             if pose.rotation_euler.x < 0:
                 pose.location.y *= -1
@@ -3547,6 +3819,405 @@ class _Studio:
             "motion_frames": self.spec["window"],
             "motion_windows": self.windows,
         }
+
+    def formed(self, name, profile, material, *, flats=(0, 0), ribs=0, hollow=False):
+        vertices, faces = _formed_shell(profile, flats, ribs, hollow)
+        obj = self.mesh(name, vertices, faces, material)
+        if not hollow:
+            for polygon in obj.data.polygons[-2:]:
+                polygon.use_smooth = False
+        return obj
+
+    def tin(self):
+        """Drawn, return-lipped container and a separate slip-fit overcap."""
+        square = self.f["square"]
+        long = self.has(r"\b(?:rectangular|oblong)\b")
+        flats = (1.55, 0.9 if long else 1.55) if square else (0, 0)
+        r = 0.26 if square else 1.52
+        h = (
+            3.72
+            if self.f["slim"]
+            else 1.02
+            if self.has(r"\b(?:shallow|low.profile|flat|short|mint|biscuit|cookie|pocket)\b")
+            or self.has(r"\blow[ ,\-]+(?:(?!angle|camera|view|lighting|key)\w+[ ,\-]+){0,6}tin\b")
+            else 2.22
+        )
+        self.width, self.height = 2 * (flats[0] + r + 0.04), h + 0.08
+        self.front = -26 if square else -12
+        shell = self.body_material
+        lid = self.trim if self.specified("trim") else shell
+        shoulder = h - 0.29
+        # The recessed underside leaves a flat rolled foot. The neck is
+        # narrower than the skirt bore, even at its returned top edge.
+        self.formed(
+            "Drawn shell",
+            [
+                (r - 0.16, 0.065),
+                (r - 0.115, 0.065),
+                (r - 0.084, 0.054),
+                (r - 0.063, 0.017),
+                (r - 0.047, 0),
+                (r - 0.008, 0),
+                (r + 0.01, 0.01),
+                (r + 0.015, 0.026),
+                (r + 0.015, 0.069),
+                (r + 0.01, 0.085),
+                (r, 0.093),
+                (r, 0.115),
+                (r, shoulder - 0.046),
+                (r, shoulder - 0.025),
+                (r - 0.006, shoulder - 0.009),
+                (r - 0.018, shoulder),
+                (r - 0.045, shoulder),
+                (r - 0.059, shoulder + 0.009),
+                (r - 0.064, shoulder + 0.028),
+                (r - 0.064, h - 0.035),
+                (r - 0.065, h - 0.016),
+                (r - 0.072, h - 0.008),
+                (r - 0.083, h - 0.016),
+                (r - 0.084, h - 0.035),
+                (r - 0.084, shoulder + 0.023),
+                (r - 0.076, shoulder - 0.003),
+                (r - 0.052, shoulder - 0.021),
+                (r - 0.032, shoulder - 0.026),
+                (r - 0.022, shoulder - 0.046),
+                (r - 0.022, 0.14),
+                (r - 0.031, 0.115),
+                (r - 0.059, 0.094),
+                (r - 0.097, 0.087),
+                (r - 0.16, 0.087),
+            ],
+            shell,
+            flats=flats,
+        )
+        self.formed(
+            "Rim",
+            [
+                (r - 0.074, h - 0.04),
+                (r - 0.057, h - 0.036),
+                (r - 0.05, h - 0.024),
+                (r - 0.05, h - 0.013),
+                (r - 0.058, h - 0.003),
+                (r - 0.072, h),
+                (r - 0.085, h - 0.003),
+                (r - 0.094, h - 0.014),
+                (r - 0.094, h - 0.027),
+                (r - 0.086, h - 0.036),
+            ],
+            self.steel,
+            flats=flats,
+            hollow=True,
+        )
+        self.mark(
+            "FORMA", "", flats[1] + r, shoulder * 0.54, min(1.92, shoulder * 1.4), flat=square
+        )
+        if self.f["lidless"]:
+            self.height = h
+            return
+        cover = self.group("Slip lid", (0, 0, shoulder))
+        self.formed(
+            "Lid",
+            [
+                (r - 0.21, 0.321),
+                (r - 0.158, 0.321),
+                (r - 0.131, 0.33),
+                (r - 0.108, 0.348),
+                (r - 0.077, 0.35),
+                (r - 0.051, 0.343),
+                (r - 0.034, 0.322),
+                (r - 0.029, 0.29),
+                (r - 0.029, 0.048),
+                (r - 0.031, 0.02),
+                (r - 0.027, 0.007),
+                (r - 0.018, 0),
+                (r + 0.008, 0),
+                (r + 0.023, 0.008),
+                (r + 0.029, 0.021),
+                (r + 0.028, 0.035),
+                (r + 0.02, 0.046),
+                (r + 0.006, 0.052),
+                (r + 0.003, 0.066),
+                (r + 0.003, 0.294),
+                (r, 0.323),
+                (r - 0.009, 0.345),
+                (r - 0.028, 0.362),
+                (r - 0.051, 0.369),
+                (r - 0.11, 0.369),
+                (r - 0.134, 0.361),
+                (r - 0.156, 0.346),
+                (r - 0.181, 0.344),
+                (r - 0.215, 0.344),
+            ],
+            lid,
+            flats=flats,
+        )
+        self.move(cover, (0, 0, 1.14))
+        self.parent = self.root
+
+    def lens(self):
+        """Interchangeable optic with an open light path and independent sleeves."""
+        zoom = self.has(r"\b(?:zoom|telephoto|\d+[-–]\d+\s*mm)\b")
+        h = 4.58 if zoom else 1.85 if self.has(r"\b(?:pancake|compact)\b") else 3.04
+        self.width, self.height, self.depth = 2.84, h, 1.42
+        self.front = -22
+        housing = self.body_material
+        grip = self.part("handle", self.black, 0.52, "Grip rubber")
+        accent = self.trim if self.specified("trim") else housing
+        lining = self.mat("Light trap", "111218", 0.09, 0.64)
+
+        # Axial lands and tiny chamfers catch the strip reflection even
+        # when the entire barrel has a single unmarked finish.
+        def sleeve(name, bore, radius, low, high, finish, teeth=0):
+            b = min(0.034, (high - low) * 0.23, (radius - bore) * 0.29)
+            d = 0.042 if teeth else 0
+            return self.formed(
+                name,
+                [
+                    (bore + b, low),
+                    (radius - b, low),
+                    (radius - b * 0.3, low + b * 0.3),
+                    (radius, low + b),
+                    (radius, low + 1.7 * b, d),
+                    (radius, high - 1.7 * b, d),
+                    (radius, high - b),
+                    (radius - b * 0.3, high - b * 0.3),
+                    (radius - b, high),
+                    (bore + b, high),
+                    (bore, high - b),
+                    (bore, low + b),
+                ],
+                finish,
+                ribs=teeth,
+                hollow=True,
+            )
+
+        sleeve("Bayonet mount", 0.79, 1.038, 0, 0.165, self.steel)
+        sleeve("Mount flange", 0.79, 1.22, 0.165, 0.245, self.steel)
+        sleeve("Rear baffle", 0.68, 0.79, 0.03, 0.38, lining)
+        self.formed(
+            "Barrel",
+            [
+                (0.81, 0.245),
+                (1.2, 0.245),
+                (1.24, 0.26),
+                (1.263, 0.29),
+                (1.27, 0.34),
+                (1.27, h - 0.36),
+                (1.26, h - 0.34),
+                (1.24, h - 0.33),
+                (1.112, h - 0.33),
+                (1.093, h - 0.35),
+                (1.093, h - 0.62),
+                (1.074, h - 0.65),
+                (0.815, h - 0.86),
+                (0.79, h - 0.91),
+                (0.79, 0.274),
+            ],
+            housing,
+            hollow=True,
+        )
+        sleeve("Control collar", 1.27, 1.327, 0.37, 0.57, housing)
+        if zoom:
+            sleeve("Zoom ring", 1.27, 1.42, 0.59, 1.96, grip, 84)
+            sleeve("Zoom shoulder", 1.27, 1.35, 1.98, 2.34, housing)
+        start = 2.36 if zoom else max(0.59, h - 1.79)
+        if start > 0.59 and not zoom:
+            sleeve("Barrel shoulder", 1.27, 1.35, 0.59, start - 0.018, housing)
+        sleeve("Focus ring", 1.27, 1.42, start, h - 0.59, grip, 96)
+        sleeve("Index band", 1.27, 1.374, h - 0.576, h - 0.514, accent)
+        self.formed(
+            "Filter thread",
+            [
+                (1.27, h - 0.5),
+                (1.35, h - 0.5),
+                (1.382, h - 0.48),
+                (1.39, h - 0.45),
+                (1.39, h - 0.046),
+                (1.385, h - 0.018),
+                (1.366, h - 0.003),
+                (1.34, h),
+                (1.24, h),
+                (1.215, h - 0.014),
+                (1.204, h - 0.029),
+                *((1.19 + 0.014 * (i % 2), h - 0.042 - i * 0.022) for i in range(8)),
+                (1.19, h - 0.21),
+                (1.17, h - 0.23),
+                (1.098, h - 0.23),
+                (1.083, h - 0.244),
+                (1.083, h - 0.32),
+                (1.098, h - 0.33),
+                (1.27, h - 0.33),
+            ],
+            housing,
+            hollow=True,
+        )
+        # Equal sectors sharing swept boundaries form a nine-sided stop.
+        blades = [self.mat("Diaphragm", hue, 0.49, 0.38) for hue in ("292c32", "202229")]
+        iris = 0.56 if self.has(r"\b(?:wide open|wide aperture)\b") else 0.31
+        for i in range(9):
+            a = math.tau * i / 9
+            pts = [
+                (r * math.cos(a + t), r * math.sin(a + t))
+                for r, t in (
+                    (iris, 0),
+                    (0.899, 0.41),
+                    (0.899, 0.41 + math.tau / 9),
+                    (iris, math.tau / 9),
+                )
+            ]
+            verts = [(x, y, z) for z in (h - 0.727, h - 0.716) for x, y in pts]
+            sides = [(j, (j + 1) % 4, 4 + (j + 1) % 4, j + 4) for j in range(4)]
+            self.mesh(
+                "Iris blade",
+                verts,
+                [(3, 2, 1, 0), (4, 5, 6, 7), *sides],
+                blades[i % 2],
+                smooth=False,
+            )
+        sleeve("Iris seat", 0.806, 1.074, h - 0.72, h - 0.651, lining)
+        sleeve("Retainer", 1.028, 1.093, h - 0.395, h - 0.328, lining)
+        optics = self.mat(
+            "Multicoated glass",
+            self.c.get("lens", "bfd6e5"),
+            rough=self.roughness("lens", 0.036),
+            trans=0.95,
+        )
+        optics.node_tree.nodes["Principled BSDF"].inputs["IOR"].default_value = 1.61
+        self.formed(
+            "Front element",
+            [
+                (0.08, h - 0.512),
+                (0.34, h - 0.509),
+                (0.68, h - 0.491),
+                (0.97, h - 0.457),
+                (1.053, h - 0.446),
+                (1.066, h - 0.427),
+                (1.066, h - 0.395),
+                *((1.05 * i / 16, h - 0.134 - 0.261 * (i / 16) ** 2) for i in range(16, 0, -1)),
+            ],
+            optics,
+        )
+        self.formed(
+            "Rear element",
+            [
+                (0.055, 0.071),
+                (0.22, 0.084),
+                (0.48, 0.129),
+                (0.65, 0.185),
+                (0.68, 0.211),
+                (0.68, 0.275),
+                (0.64, 0.288),
+                (0.35, 0.328),
+                (0.055, 0.346),
+            ],
+            optics,
+        )
+
+    def jewelry(self):
+        set_stone = self.f["stone_set"]
+        upright = set_stone or self.has(r"\b(?:upright|standing|on (?:its )?edge|vertical)\b")
+        half = (
+            0.44
+            if self.has(r"\b(?:wide band|wide ring|broad|chunky)\b")
+            else 0.17
+            if set_stone or self.f["slim"] or self.has(r"\b(?:thin|delicate|narrow)\b")
+            else 0.32
+        )
+        self.width, self.height = 3.16, 3.16 if upright else 2 * half
+        self.front = -24
+        # A shallow convex bore eases the contact edges. Keep an actual
+        # bearing face on each side, including the resting face at z=0.
+        section = [
+            (1.389, -1),
+            (1.469, -1),
+            (1.498, -0.967),
+            (1.522, -0.86),
+            (1.551, -0.63),
+            (1.572, -0.34),
+            (1.58, 0),
+            (1.572, 0.34),
+            (1.551, 0.63),
+            (1.522, 0.86),
+            (1.498, 0.967),
+            (1.469, 1),
+            (1.389, 1),
+            (1.355, 0.95),
+            (1.331, 0.79),
+            (1.316, 0.52),
+            (1.308, 0.27),
+            (1.306, 0),
+            (1.308, -0.27),
+            (1.316, -0.52),
+            (1.331, -0.79),
+            (1.355, -0.95),
+        ]
+        band = self.formed(
+            "Comfort band", [(r, z * half) for r, z in section], self.body_material, hollow=True
+        )
+        band.location.z = 1.58 if upright else half
+        if self.has(r"\b(?:stripe|inlay|two[ -]tone)\b"):
+            # Flush metal inlay, sharing the band topology and finish breaks.
+            band.data.materials.append(self.trim)
+            for polygon in band.data.polygons:
+                if abs(polygon.center.z) < half * 0.34 and math.hypot(*polygon.center[:2]) > 1.55:
+                    polygon.material_index = 1
+        if upright:
+            band.rotation_euler.x = math.pi / 2
+        if not set_stone:
+            return
+        setting = self.trim if self.specified("trim") else self.body_material
+        size = 0.57 if self.has(r"\b(?:large|oversized|bold)\b") else 0.46
+        center = 3.2 + 0.84 * size
+        self.height = center + 0.34 * size
+        # Taper the collet around the pavilion, leaving the culet clear.
+        self.formed(
+            "Gallery",
+            [
+                (0.195, 3.115),
+                (0.225, 3.14),
+                (0.235, 3.18),
+                (0.88 * size, center - 0.24 * size),
+                (0.9 * size, center - 0.19 * size),
+                (0.89 * size, center - 0.16 * size),
+                (0.85 * size, center - 0.16 * size),
+                (0.81 * size, center - 0.215 * size),
+                (0.152, 3.19),
+                (0.145, 3.115),
+            ],
+            setting,
+            hollow=True,
+        )
+        for i in range(4):
+            a = math.tau * (i + 0.5) / 4
+            x, y = math.cos(a), math.sin(a)
+            self.pipe(
+                "Claw",
+                [
+                    (u * size * x, u * size * y, center + z * size)
+                    for u, z in (
+                        (0.75, -0.34),
+                        (0.97, -0.15),
+                        (1.055, 0.025),
+                        (0.98, 0.103),
+                        (0.91, 0.126),
+                    )
+                ],
+                0.083 * size,
+                setting,
+            )
+            self.ball(
+                "Claw tip",
+                (0.91 * size * x, 0.91 * size * y, center + 0.126 * size),
+                (0.083 * size,) * 3,
+                setting,
+                n=16,
+            )
+        hue = self.c.get("gem", "f5fbff")
+        gem = self.mat("Cut crystal", hue, rough=0.027, trans=0.98)
+        gem.node_tree.nodes["Principled BSDF"].inputs["IOR"].default_value = (
+            2.417 if self.has("diamond") or "gem" not in self.explicit else 1.76
+        )
+        self.mesh("Brilliant", *_brilliant(size), gem, loc=(0, 0, center), smooth=False)
 
     def fan(self):
         self.height, self.width, self.depth, self.front = 5.41, 4.16, 1.18, -8

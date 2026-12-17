@@ -1,0 +1,22 @@
+{
+  "a": [
+    "A mug whose handle is on the right",
+    "A mug whose handle is on the left"
+  ],
+  "b": [
+    "A lamp with a silver metal shade",
+    "A lamp with a yellow metal shade"
+  ],
+  "c": [
+    "A grain stalk against a green background",
+    "A grain stalk against a brown or amber background"
+  ],
+  "e": [
+    "A red ball on a blue floor",
+    "A red ball on a pale wood floor"
+  ],
+  "f": [
+    "Wooden blocks standing upright",
+    "Wooden blocks knocked over"
+  ]
+}

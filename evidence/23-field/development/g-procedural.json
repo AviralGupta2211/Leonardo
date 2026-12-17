@@ -1,0 +1,33 @@
+{
+  "group": "g-procedural",
+  "original_sha256": "727efb2a3142914251d89d2124ac3a285e4e900f40a8b0af7a32f307aed19122",
+  "repeat": [
+    {
+      "concurrent": false,
+      "outer_s": 14.950070874998346,
+      "inner_s": 14.755366625031456,
+      "sha256": "37b906fc42501921051c9e87e1af011127ebba26a24a362b3d43cf288d16916e"
+    },
+    {
+      "concurrent": true,
+      "outer_s": 6.820020416984335,
+      "inner_s": 6.622274124994874,
+      "sha256": "37b906fc42501921051c9e87e1af011127ebba26a24a362b3d43cf288d16916e"
+    },
+    {
+      "concurrent": true,
+      "outer_s": 6.269192083040252,
+      "inner_s": 6.150464333128184,
+      "sha256": "37b906fc42501921051c9e87e1af011127ebba26a24a362b3d43cf288d16916e"
+    },
+    {
+      "concurrent": false,
+      "outer_s": 16.059894874924794,
+      "inner_s": 15.947776166955009,
+      "sha256": "37b906fc42501921051c9e87e1af011127ebba26a24a362b3d43cf288d16916e"
+    }
+  ],
+  "mean_serial_s": 15.50498287496157,
+  "mean_concurrent_s": 6.5446062500122935,
+  "ratio": 2.3691238682132245
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "g",
+    "group": "optics",
+    "sensor": "right",
+    "brief": "Create a 4-second CGI product shot at 24 fps and 640x360. Show an unmarked matte red rubber rain boot standing upright in profile against a plain light gray studio background. Keep the entire boot visible. Hold the boot, viewpoint, focus and lighting fixed. Shift the framing 90 pixels to the right in one smooth horizontal move over the full shot, so the image slides left with no vertical drift or parallax.",
+    "requirements": [
+      "The entire matte red rain boot is visible in profile against a plain light gray background.",
+      "The boot stays still, with a fixed viewing angle, focus and lighting.",
+      "The image slides smoothly 90 pixels left over the full shot with no vertical movement or parallax."
+    ]
+  },
+  {
+    "id": "h",
+    "group": "optics",
+    "sensor": "up",
+    "brief": "Create a 4-second CGI product shot at 24 fps and 640x360. Show an unmarked polished stainless steel dinner fork lying flat on a plain pale blue studio surface, with its tines pointing left. Look straight down and keep the entire fork visible. Hold the fork, viewpoint, focus and lighting fixed. Shift the framing 58 pixels upward in one smooth vertical move over the full shot, so the image slides down with no horizontal drift or parallax.",
+    "requirements": [
+      "The entire polished stainless steel fork is visible from above on a plain pale blue surface, with its tines pointing left.",
+      "The fork stays still, with a fixed overhead view, focus and lighting.",
+      "The image slides smoothly 58 pixels down over the full shot with no horizontal movement or parallax."
+    ]
+  }
+]
