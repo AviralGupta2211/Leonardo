@@ -1,0 +1,161 @@
+{
+  "coverage": [
+    "a",
+    "e"
+  ],
+  "general": {
+    "accepted_attempts": [
+      "a-hybrid-off",
+      "a-hybrid-on",
+      "a-procedural-off",
+      "a-procedural-on",
+      "e-hybrid-off",
+      "e-hybrid-on",
+      "e-procedural-off",
+      "e-procedural-on"
+    ],
+    "aliases": 12,
+    "attempts": 12,
+    "controller_s": 811.4036927500274,
+    "machine_s": {
+      "hybrid": 409.63533466588706,
+      "procedural": 401.6338078742847
+    },
+    "replay_upper_s": 2,
+    "review_upper_s": 147,
+    "shared_s": 0.1345502098556608,
+    "successes": {
+      "off": [
+        "a",
+        "e"
+      ],
+      "on": [
+        "a",
+        "e"
+      ]
+    },
+    "verified_frames": 960
+  },
+  "groups": [
+    "interaction",
+    "product"
+  ],
+  "kernel_transfer": [
+    "g"
+  ],
+  "matched": {
+    "10": [],
+    "100": [],
+    "2": [
+      "g"
+    ]
+  },
+  "optics": {
+    "accepted_attempts": [
+      "g-hybrid-aperture",
+      "g-hybrid-bilinear",
+      "g-hybrid-direct",
+      "g-procedural-aperture",
+      "g-procedural-bilinear",
+      "g-procedural-direct"
+    ],
+    "aliases": 0,
+    "attempts": 12,
+    "controller_s": 724.732769541908,
+    "machine_s": {
+      "hybrid": 419.3948372490704,
+      "procedural": 305.2961742486805
+    },
+    "replay_upper_s": 1,
+    "review_upper_s": 71,
+    "shared_s": 0.04175804415717721,
+    "successes": {
+      "aperture": [
+        "g"
+      ],
+      "bilinear": [
+        "g"
+      ],
+      "direct": [
+        "g"
+      ]
+    },
+    "verified_frames": 576
+  },
+  "pairs": {
+    "g-hybrid": {
+      "both_accepted": true,
+      "charged_candidate_s": 84.75886908522807,
+      "charged_reference_s": 392.6475010830909,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": true,
+      "machine_s": {
+        "g-hybrid-aperture": 31.717111041070893,
+        "g-hybrid-bilinear": 30.63608983391896,
+        "g-hybrid-direct": 356.6475010830909
+      },
+      "matched_ratio": 4.63252406881774,
+      "pixel_match": true,
+      "review_upper_s": 36,
+      "search_payback_uses": 1,
+      "transfer": true,
+      "verification_upper_s": 16
+    },
+    "g-procedural": {
+      "both_accepted": true,
+      "charged_candidate_s": 81.74961983598769,
+      "charged_reference_s": 291.73465687502176,
+      "comparable": true,
+      "eligible": true,
+      "kernel_transfer": true,
+      "machine_s": {
+        "g-procedural-aperture": 23.70786179183051,
+        "g-procedural-bilinear": 24.45632091606967,
+        "g-procedural-direct": 256.73465687502176
+      },
+      "matched_ratio": 3.5686362512794805,
+      "pixel_match": true,
+      "review_upper_s": 35,
+      "search_payback_uses": 1,
+      "transfer": true,
+      "verification_upper_s": 22
+    },
+    "h-hybrid": {
+      "eligible": false,
+      "machine_s": {
+        "h-hybrid-aperture": 0.13188141607679427,
+        "h-hybrid-bilinear": 0.13321158289909363,
+        "h-hybrid-direct": 0.12904229201376438
+      }
+    },
+    "h-procedural": {
+      "eligible": false,
+      "machine_s": {
+        "h-procedural-aperture": 0.13398824981413782,
+        "h-procedural-bilinear": 0.1309515000320971,
+        "h-procedural-direct": 0.13239491591230035
+      }
+    }
+  },
+  "previous": {
+    "accepted_attempts": [],
+    "aliases": 0,
+    "attempts": 12,
+    "controller_s": 558.0418117919471,
+    "machine_s": {
+      "hybrid": 278.6800210408401,
+      "procedural": 279.3490818340797
+    },
+    "replay_upper_s": 1,
+    "review_upper_s": 118,
+    "shared_s": 0.01270891702733934,
+    "successes": {
+      "on": []
+    },
+    "verified_frames": 768
+  },
+  "transfer": [
+    "g"
+  ]
+}
