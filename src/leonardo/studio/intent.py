@@ -356,12 +356,23 @@ def _check_cascade(text):
     # The first hinge is at the left end and all hinges rotate towards +X.
     # A pan's direction field cannot change that animation.
     error = "Unsupported domino direction. The row only topples left to right."
-    # Check timing before consuming the location of the starting tile. Keep
-    # independent instructions about the last tile in their own clause.
-    for clause in re.split(r"[.!?;,]|\b(?:and|then|while|until)\b", text):
-        clause = re.sub(r"\bfirst to last\b", " ", clause)
-        start = re.search(r"\b(?:leftmost|(?:on|at|from) (?:the )?left|first)\b", clause)
-        if start and re.search(r"\b(?:last|final|end (?:on|at)|after (?:the )?\w+)\b", clause):
+    # Commas and conjunctions can separate an ordinal from its subject.
+    # Only allow a second endpoint after a completed starting action.
+    for sentence in re.split(r"[.!?]", text):
+        sentence = re.sub(r"\bfirst to last\b", " ", sentence)
+        start = re.search(
+            r"\b(?:leftmost|(?:on|at|from) (?:the )?left|first|starts?|begins?)\b", sentence
+        )
+        if not start:
+            continue
+        action = r"(?:tips?|falls?|topples?|tumbles?)"
+        sentence = re.sub(
+            rf"\b({action}(?: first)?),? (?:and |then |until )+(?:the )?"
+            rf"(?:last|final) (?:tile|block|domino|piece) {action}(?: last)?$",
+            r"\1",
+            sentence.strip(),
+        )
+        if re.search(r"\b(?:last|final|end (?:on|at)|after (?:the )?\w+)\b", sentence):
             raise ValueError(error)
     text = re.sub(
         r"\b(?:(?:from )?(?:the )?left (?:side )?to (?:the )?right|"
@@ -383,6 +394,49 @@ _LIST = rf"{_ITEM}(?:,?(?: and)?(?: then)?{_ITEM})+"
 _ORDER = re.compile(r"\b(?:from )?left to right\b")
 _PREFIX_LIST = re.compile(rf"[,:]?(?: place| put| set| show)?{_LIST}")
 _SUFFIX_LIST = re.compile(rf"{_LIST}(?:,?(?: both)? (?:arranged|placed|positioned))?,? $")
+_ORDINAL = re.compile(r"\b(first(?! light\b)|last|final)\b")
+
+
+def _check_order(sentence, subjects):
+    """Account for every reference in the instruction, including suffix lists."""
+    cues = list(_ORDER.finditer(sentence))
+    if not cues and not _ORDINAL.search(sentence):
+        return
+    mentions = list(language._SUBJECT.finditer(sentence))
+    if not cues and not mentions:
+        return
+    error = "Unsupported tabletop placement. Name vessels from left to right."
+    # Bind explicit ordinals locally before reading the list. Do not let a
+    # comma detach 'last, the bowl' or let 'the vase first' qualify a neighbor.
+    for ordinal in _ORDINAL.finditer(sentence):
+        following = [m for m in mentions if m.start() >= ordinal.end()]
+        preceding = [m for m in mentions if m.end() <= ordinal.start()]
+        if preceding and sentence[preceding[-1].end() : ordinal.start()] in (" ", " is "):
+            vessel = preceding[-1]
+        elif following and re.fullmatch(
+            rf"[,:]?(?: (?:the|a|an))?{_MODIFIERS.pattern}",
+            sentence[ordinal.end() : following[0].start()],
+        ):
+            vessel = following[0]
+        else:
+            raise ValueError(error)
+        if vessel.lastgroup != subjects[0 if ordinal[0] == "first" else -1]:
+            raise ValueError(error)
+    if not cues:
+        return
+    sentence = re.sub(r" +([,:])", r"\1", " ".join(_ORDINAL.sub("", sentence).split()))
+    cue = _ORDER.search(sentence)
+    vessels = _PREFIX_LIST.match(sentence, cue.end()) or _SUFFIX_LIST.search(
+        " " + sentence[: cue.start()]
+    )
+    # A regex match alone can be a proper prefix or suffix of the request.
+    if len(cues) != 1 or not vessels or len(language._SUBJECT.findall(vessels[0])) != len(mentions):
+        raise ValueError(error)
+    slots = [subjects.index(m.lastgroup) for m in mentions]
+    if slots != sorted(set(slots)):
+        raise ValueError(error)
+
+
 # "Between their outlines" describes spacing, not a middle vessel.
 _SIDE = re.compile(
     r"\b(?:(left|right)(?:most|(?: hand)?(?: side)?( of)?)|middle|center|centre|"
@@ -402,15 +456,8 @@ def _check_tabletop(text, subjects):
         " ",
         text,
     )
-    for cue in _ORDER.finditer(text):
-        vessels = _PREFIX_LIST.match(text, cue.end()) or _SUFFIX_LIST.search(
-            " " + text[: cue.start()]
-        )
-        if not vessels:
-            raise ValueError("Unsupported tabletop placement. Specify a left-to-right list.")
-        slots = [subjects.index(m.lastgroup) for m in language._SUBJECT.finditer(vessels[0])]
-        if slots != sorted(set(slots)):
-            raise ValueError("Unsupported tabletop placement. Name vessels from left to right.")
+    for sentence in re.split(r"[.!?]", text):
+        _check_order(sentence, subjects)
     text = _ORDER.sub(" ", text)
     if re.search(
         rf"\b(?:behind|in front of|underneath|on top of|under|above|below){_VESSEL}|"
