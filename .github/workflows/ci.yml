@@ -11,6 +11,12 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -e '.[dev]'
+      - name: Install offline video test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+          ffprobe -version
       - run: python -m pytest
       - run: python -m compileall -q src
       - run: ruff check .
