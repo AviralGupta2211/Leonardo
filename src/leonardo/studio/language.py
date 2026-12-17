@@ -91,6 +91,7 @@ _CAMERA = _lexicon(
             rf"turntable|(?:{_DOLLY}|rotat(?:e[sd]?|ing)|swing(?:s|ing)?) (?:around|round)|"
             r"rotating camera|camera rotates"
         ),
+        "scan": r"lens scan|sensor scan|horizontal lens shift",
         "pan": (
             rf"pan(?:s|ning)?|{_LATERAL} (?:across|over|past|sideways|laterally)|"
             r"(?:lateral|sideways) (?:dolly|slide|track|move|tracking shot)|tracking shot"

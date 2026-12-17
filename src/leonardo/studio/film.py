@@ -86,6 +86,11 @@ def camera(scene, plan, spec, settings):
         cam.data.dof.use_dof = True
         cam.data.dof.aperture_fstop = 5.6
         cam.data.dof.aperture_blades = 9
+    if plan["camera"] == "scan":
+        from sensor import offsets
+
+        shifts = offsets(settings["width"], scene.frame_end, plan["speed"])
+        cam.data.sensor_fit = "HORIZONTAL"
     # Bake smoothstep paths to editable keys. Camera.speed controls path extent.
     for f in range(1, scene.frame_end + 1):
         t = (f - 1) / (scene.frame_end - 1)
@@ -105,7 +110,10 @@ def camera(scene, plan, spec, settings):
         cam.location = target + v
         cam.rotation_euler = (aim - cam.location).to_track_quat("-Z", "Y").to_euler()
         cam.data.dof.focus_distance = v.length
-        if direction != "locked":
+        if direction == "scan":
+            cam.data.shift_x = shifts[f - 1] / settings["width"]
+            cam.data.keyframe_insert("shift_x", frame=f)
+        elif direction != "locked":
             cam.keyframe_insert("location", frame=f)
             cam.keyframe_insert("rotation_euler", frame=f)
             if cam.data.dof.use_dof:
@@ -206,10 +214,17 @@ def main(root):
     bpy.ops.wm.save_as_mainfile(filepath=str(root / "shot.blend"), relative_remap=False)
     scene.render.filepath = str(folder / "frame_")
     ready = time.perf_counter()
-    bpy.ops.render.render(animation=True)
+    sensor = None
+    if settings.get("reuse"):
+        from sensor import render_plate
+
+        sensor = render_plate(bpy, root, plan, settings)
+    else:
+        bpy.ops.render.render(animation=True)
     finish = time.perf_counter()
     info = {
         "version": bpy.app.version_string,
+        "sensor": sensor,
         "engine": scene.render.engine,
         "device": device,
         "samples": scene.cycles.samples,

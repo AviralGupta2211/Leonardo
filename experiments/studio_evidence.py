@@ -186,6 +186,8 @@ def collect(root, *, allow_legacy_count=False):
             "pixels.json",
             "render.json",
         }
+        if cfg.reuse:
+            expected.add("plate.png")
         expected.update(f"frames/frame_{n:04}.png" for n in range(1, cfg.frames + 1))
         if set(hashes) != expected or item["project"] != hashes["shot.blend"]:
             raise ValueError("Incomplete manifest")
