@@ -1,0 +1,270 @@
+{
+  "sources": {
+    "filter": "32f0672143d05ee7f06607dda1cf9f4a736065f4aa56b5d090c1fcd4e211c6ec",
+    "panel": "da8cfb16c32316d05bbe8e6f53fdd7e734d3bd2ab96d66103aa4a4740ab70c45",
+    "phase": null,
+    "recovery": "44ba16fa3072a76007ad56c9d01a8593af6f331cb09bb0347a9d3d9a0810253c"
+  },
+  "timing": {
+    "setup_s": 0.0016222910489887,
+    "wall_s": 28.225401916075498
+  },
+  "physical_runs": 6,
+  "policy_runs": 6,
+  "results": {
+    "a-procedural-probe": {
+      "timing": {
+        "cpu_s": 3.6999999999999997,
+        "exit": 0,
+        "wall_s": 4.127930124988779
+      },
+      "status": "development",
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.6729677501134574,
+        "plan": 0.016650790814310312,
+        "preview": 2.4392137499526143,
+        "reopen": 0.890005542198196
+      },
+      "human_edits": 0,
+      "samples": 16,
+      "project": "e71aee3dfc0a62312e0c47510b25d02282e46bec6ad120454c4797d73844e435",
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "exposure_ev": 0.0,
+      "compiled": {
+        "family": "product",
+        "subject": "perfume",
+        "misses": [],
+        "plan_sha256": "b61480ea2ea948830b67eb1c1c10048b72066581a7f598ab2f3661063f40eaad"
+      },
+      "scene": {
+        "external": [],
+        "heroes": 10,
+        "animated": 2
+      },
+      "probes": {
+        "blank": [],
+        "passed": true,
+        "peak_change": 5.653871527777778,
+        "frames": 3,
+        "sequence_sha256": "b49713cec17ff9a579e0d268294eb9c32c3ef9347af0b56b911261e203ca7a30"
+      }
+    },
+    "b-procedural-probe": {
+      "timing": {
+        "cpu_s": 4.529999999999999,
+        "exit": 0,
+        "wall_s": 4.696252417052165
+      },
+      "status": "development",
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.7232277919538319,
+        "plan": 0.01495649991557002,
+        "preview": 2.359453624812886,
+        "reopen": 1.4717370420694351
+      },
+      "human_edits": 0,
+      "samples": 16,
+      "project": "1ca30928b3e3d0f657eb60deaa932a2d99d35bb7443ff7f5439b87b70c83e2ad",
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "exposure_ev": 0.0,
+      "compiled": {
+        "family": "product",
+        "subject": "fan",
+        "misses": [],
+        "plan_sha256": "e38fd0d8ff4bb96810bb1dae8c4e7bb0010ddf92077ad1e111e2d1f34fdd1772"
+      },
+      "scene": {
+        "external": [],
+        "heroes": 16,
+        "animated": 1
+      },
+      "probes": {
+        "blank": [],
+        "passed": true,
+        "peak_change": 8.739600694444444,
+        "frames": 3,
+        "sequence_sha256": "3dad58a6183167ba86abea1deda971ec808f7f8c0669b4de80e062ccfde312b9"
+      }
+    },
+    "c-procedural-probe": {
+      "timing": {
+        "cpu_s": 4.790000000000001,
+        "exit": 0,
+        "wall_s": 4.688831584062427
+      },
+      "status": "development",
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.9960805419832468,
+        "plan": 0.016667624935507774,
+        "preview": 2.124967999989167,
+        "reopen": 1.45827154093422
+      },
+      "human_edits": 0,
+      "samples": 16,
+      "project": "61b0355b8addbd92ea2839a6a4bee5f096f84daf1d1af2422a90af4623528d4e",
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "exposure_ev": 0.0,
+      "compiled": {
+        "family": "nature",
+        "subject": "leaf",
+        "misses": [],
+        "plan_sha256": "40d0492f94544e6d3d0d75b8d7f02bbed810a11f10b75a6eabde2da38b9bdd57"
+      },
+      "scene": {
+        "external": [],
+        "heroes": 2,
+        "animated": 4
+      },
+      "probes": {
+        "blank": [],
+        "passed": true,
+        "peak_change": 32.29392361111111,
+        "frames": 3,
+        "sequence_sha256": "34b39ae1f203f51ebcf08620a65bc65daa8c21dce52232e3067892f453e48638"
+      }
+    },
+    "d-procedural-probe": {
+      "timing": {
+        "cpu_s": 6.820000000000002,
+        "exit": 0,
+        "wall_s": 5.519669792149216
+      },
+      "status": "development",
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.9371024160645902,
+        "plan": 0.0134529999922961,
+        "preview": 2.391782500082627,
+        "reopen": 2.070148083148524
+      },
+      "human_edits": 0,
+      "samples": 16,
+      "project": "ad3df1cb2d81e80243b585c4880675f9ce33d46e154d89b57fad7be307967b16",
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "exposure_ev": 0.0,
+      "compiled": {
+        "family": "nature",
+        "subject": "grass blade",
+        "misses": [],
+        "plan_sha256": "f7cbf8f43a8f9a3407b740c1971a29ef177bf89965651421eb8692e979dc5b22"
+      },
+      "scene": {
+        "external": [],
+        "heroes": 9,
+        "animated": 9
+      },
+      "probes": {
+        "blank": [],
+        "passed": true,
+        "peak_change": 6.630972222222222,
+        "frames": 3,
+        "sequence_sha256": "3546a6e530cf0600e3fff31d4c08231bb40abce616efe697cae5e13586c9e16f"
+      }
+    },
+    "e-procedural-probe": {
+      "timing": {
+        "cpu_s": 3.7099999999999973,
+        "exit": 0,
+        "wall_s": 4.116607000119984
+      },
+      "status": "development",
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.7129903330933303,
+        "plan": 0.017418500036001205,
+        "preview": 2.288805834017694,
+        "reopen": 0.988147292053327
+      },
+      "human_edits": 0,
+      "samples": 16,
+      "project": "b6b015dda91f80f32570e8e784a21ec0c72c4aced698489fbe5f5a32b95ca979",
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "exposure_ev": 0.0,
+      "compiled": {
+        "family": "interaction",
+        "subject": "sphere bounce",
+        "misses": [],
+        "plan_sha256": "79c2d61ff58b6d9cf4b5a140baf89934fd9b7538cf2e0a33fd4c47c02c5b6d50"
+      },
+      "scene": {
+        "external": [],
+        "recovery_source": "none",
+        "heroes": 1,
+        "animated": 1
+      },
+      "probes": {
+        "blank": [],
+        "passed": true,
+        "peak_change": 3.2713888888888887,
+        "frames": 3,
+        "sequence_sha256": "e78faaa6ccbe48b8cf8081de336e91ea2821ff92be286013ad335a6806bcad52"
+      }
+    },
+    "f-procedural-probe": {
+      "timing": {
+        "cpu_s": 4.41,
+        "exit": 0,
+        "wall_s": 5.068902709055692
+      },
+      "status": "development",
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.8331276669632643,
+        "plan": 0.0217229169793427,
+        "preview": 2.5692927909549326,
+        "reopen": 1.5026378331240267
+      },
+      "human_edits": 0,
+      "samples": 16,
+      "project": "efac7d3cbe2d21e4ec939ebb668e7d9501913e982e3d3fa5addf848408958e33",
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "exposure_ev": 0.0,
+      "compiled": {
+        "family": "interaction",
+        "subject": "cylinder on wax",
+        "misses": [],
+        "plan_sha256": "f4da6847520fd486527f86dc69c883da3ba75fb37fbbaf6d219f4919a4cf522b"
+      },
+      "scene": {
+        "external": [],
+        "recovery_source": "none",
+        "heroes": 2,
+        "animated": 1
+      },
+      "probes": {
+        "blank": [],
+        "passed": true,
+        "peak_change": 16.78279513888889,
+        "frames": 3,
+        "sequence_sha256": "0f7471c042b0e11c5454a69af9e8d39a2826545886f4b027d029cd376762f79c"
+      }
+    }
+  }
+}

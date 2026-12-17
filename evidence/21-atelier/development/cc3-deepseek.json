@@ -1,0 +1,86 @@
+{
+  "a0": {
+    "candidate": "a perfume bottle",
+    "requested": "Yes",
+    "seconds": 1.039220708888024,
+    "question": "448661ffed74180c2a18e9697d11f19833cf5b9bc13c69fbf4d82d429295fbf9"
+  },
+  "a1": {
+    "candidate": "a leaf",
+    "requested": "Yes",
+    "seconds": 1.2629018749576062,
+    "question": "5fa1ccd1ff02f4d7425e5553b79766d1f114c8900da32337251a05e2ba13714f"
+  },
+  "c0": {
+    "candidate": "a leaf",
+    "requested": "Yes",
+    "seconds": 0.7692266248632222,
+    "question": "e17be4d95718cdc0873ce1fa6127f54a76a8dff50056da4dd22f3690e21feda8"
+  },
+  "c1": {
+    "candidate": "grass",
+    "requested": "Yes",
+    "seconds": 0.7807152501773089,
+    "question": "431345ebbe5b4a6439a2f4cb408574033b3b7085406c2693e79c9215b6208492"
+  },
+  "d0": {
+    "candidate": "grass",
+    "requested": "Yes",
+    "seconds": 0.7723414998035878,
+    "question": "360619e0844969eb25b15702efeefc03042acb90df7395161d2812709e5a5a04"
+  },
+  "d1": {
+    "candidate": "a ball",
+    "requested": "Yes",
+    "seconds": 0.854380332864821,
+    "question": "58e27e9074559953ad137e9fa5ec33a5aa2e3f11e023873e8576d9029629f27c"
+  },
+  "e0": {
+    "candidate": "a ball",
+    "requested": "Yes",
+    "seconds": 0.9111177080776542,
+    "question": "09e39330ebdb0a46827b32da8be2a426ad91f1de0413b44dec53d4f40269c0b5"
+  },
+  "e1": {
+    "candidate": "a water splash or ripples",
+    "requested": "Yes",
+    "seconds": 0.9496200000867248,
+    "question": "21cf6521c861a01bef1b2af9c50fe732a99620650192acfda9988eea38bac642"
+  },
+  "f0": {
+    "candidate": "a water splash or ripples",
+    "requested": "Yes",
+    "seconds": 0.8426244577858597,
+    "question": "67567250f44df7dde57a4caf91ca4ceb8eaf89c3aed5f2544b6ec38ca1f36b7c"
+  },
+  "f1": {
+    "candidate": "a kettle",
+    "requested": "Yes",
+    "seconds": 0.8418307080864906,
+    "question": "ea8448e1a72945ac4ed7a43a3caf2ddd6c0ecab1b85f1b474c1ec01ac75c6bc8"
+  },
+  "g0": {
+    "candidate": "a kettle",
+    "requested": "Yes",
+    "seconds": 1.1238539170008153,
+    "question": "d02fb27126ae4dccb06de8e79c135e75643d3e06c04516e6f43700834afe358c"
+  },
+  "g1": {
+    "candidate": "a water bottle",
+    "requested": "Yes",
+    "seconds": 1.1552265409845859,
+    "question": "6ec1f491db39469da5252a898e31192951f16e7608079b252012ba35092d2082"
+  },
+  "h0": {
+    "candidate": "a water bottle",
+    "requested": "Yes",
+    "seconds": 1.3639877499081194,
+    "question": "ba369b7f7e551f0b179782e6cfec65af2bb6f7612c5ad8d8ce0af7f40fd915fb"
+  },
+  "h1": {
+    "candidate": "a perfume bottle",
+    "requested": "Yes",
+    "seconds": 1.1637765420600772,
+    "question": "59aaa6dd6a9348a201e9464a944a72d35f3787bdf4b74ce23ed85eb200fddfd5"
+  }
+}
