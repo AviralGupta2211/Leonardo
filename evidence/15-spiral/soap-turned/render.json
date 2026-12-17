@@ -1,0 +1,31 @@
+{
+  "version": "4.5.18 LTS",
+  "device": "Apple M3 Pro (GPU - 18 cores)",
+  "samples": 24,
+  "build_s": 0.21154770907014608,
+  "render_s": 25.825572457863018,
+  "basis": {
+    "basis_count": 7,
+    "frame_count": 96,
+    "width": 1280,
+    "height": 720,
+    "energy": 0.0325,
+    "sigma": 0.82,
+    "color_space": "Linear Rec.709",
+    "source_sha256": {
+      "basis/strip_00.exr": "71f6972951c46d4c84a2fbbe4f5750f8baa238b1034e904e1d49c45e5995c8de",
+      "basis/strip_01.exr": "4af87bd2f4a721c528f7b3ee35ccddf932a9006dcdbed2c4339d50e688f865da",
+      "basis/strip_02.exr": "bf81c07c7ec8fcfb5bbdf1c446d46935e314bcdfcbff533d3ea9f414ce074243",
+      "basis/strip_03.exr": "c033924ca6805432f85dbb57824b6edea894aeef8086c93597ab3f0704cf7dac",
+      "basis/strip_04.exr": "ebf09c70e262e7143d4e40aa4517976df763bb6debe0779c4c8dfbca71296329",
+      "basis/strip_05.exr": "49cc57fbdd7fb4ad068f9bc60a151c735e02c27cb5ebd18c976a324ca62561ce",
+      "basis/strip_06.exr": "a16b59f153d4d3a41e6095b47cf01c38f23f637fa0f56add60449f178f247561"
+    },
+    "basis_bytes": 75225695,
+    "frames_bytes": 111667647,
+    "basis_render_s": 19.99999687401578,
+    "basis_s": 20.93083395785652,
+    "synthesis_s": 4.893384042195976,
+    "total_s": 25.824218000052497
+  }
+}
