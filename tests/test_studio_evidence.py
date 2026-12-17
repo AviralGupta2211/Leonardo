@@ -433,18 +433,15 @@ def test_recheck_saved_scan_geometry(tmp_path, field):
         evidence.collect(tmp_path)
 
 
-@pytest.mark.parametrize("damage", ["verdict", "coverage", "plan", "omitted"])
+@pytest.mark.parametrize("damage", ["verdict", "coverage", "plan", "omitted", "lost", "invalid"])
 def test_replay_cannot_elevate_a_partial_draft(tmp_path, damage):
-    report = run(tmp_path, PASS)
-    report.update(
-        draft={
-            "coverage": "partial",
-            "plan": dict(report["plan"]),
-            "requirements": [{"status": "partial"}],
-            "unresolved": ["surface"],
-        },
-        creative_acceptance="incomplete",
+    from leonardo.studio.draft import compile_brief
+
+    draft = compile_brief(
+        "A blue mug on a table. Keep the camera locked. Give it a smooth surface."
     )
+    report = run(tmp_path, PASS, plan=draft["plan"])
+    report.update(draft=draft, creative_acceptance="incomplete")
     save(tmp_path / "report.json", report)
     evidence.collect(tmp_path)
     if damage == "verdict":
@@ -453,6 +450,10 @@ def test_replay_cannot_elevate_a_partial_draft(tmp_path, damage):
         report["draft"]["coverage"] = "complete"
     elif damage == "plan":
         report["draft"]["plan"]["seed"] = 89
+    elif damage == "lost":
+        report["draft"]["unresolved"] = report["draft"]["unresolved"][:1]
+    elif damage == "invalid":
+        report["draft"]["requirements"][0]["status"] = "accepted"
     else:
         del report["draft"]
     save(tmp_path / "report.json", report)

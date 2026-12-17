@@ -261,3 +261,9 @@ def test_cannot_lift_and_hover_after_rest():
     for i in range(60, 80):
         _move(_box(report, i, "Hero.Rebound 2"), 2, 0.016)
     _fails(SETTLE, report, "unresolved support")
+
+
+def test_inferred_pad_clearance_includes_end_of_hold():
+    report = _drop(floor=0.15)
+    _move(_box(report, 60, "Hero.Rebound 2"), 2, -0.010)
+    _fails(dict(SETTLE, art={}), report, "inferred support clearance")
