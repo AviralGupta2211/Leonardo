@@ -1020,6 +1020,25 @@ def _shot(t, kind):
 
 def _subject_words(text):
     """Exclude taking-lens instructions only from product identification."""
+
+    def resolve(match):
+        before, after = text[: match.start()], text[match.end() :]
+        # A camera operator can frame a product that is itself a lens.
+        # In "focus the shot on", shot is the object of the framing verb.
+        if match[0].startswith("shot on ") and re.search(
+            r"\b(?:the|a|this|that|my|our|your|its|their|his|her|another|opening|final|first|last|tight|wide|close|hero|studio|product) $",
+            before,
+        ):
+            return match[0]
+        if re.match(
+            r" (?:as (?:\w+ ){0,5}(?:subject|object|product|hero|protagonist|cent(?:er|re)piece|focal point|focus|prop)|"
+            r"(?:standing|resting|sitting|lying|spinning|rotating|displayed|mounted|placed) (?:flat|upright|on|in|against)|"
+            r"on (?:\w+ ){0,4}(?:turntable|plinth|pedestal|shelf|display stand))\b",
+            after,
+        ):
+            return match[0]
+        return "taking optics"
+
     return re.sub(
         r"\b(?:(?:use|using|through|with|via|fit|mount|choose|(?:film(?:ed)?|shoot|shot|capture[d]?) on) (?:an? |the )?"
         r"(?:(?:\d+(?:\.\d+)?(?: ?[-–—] ?\d+)? ?mm|f/?[\d.]+|camera|(?:ultra[- ]?)?wide[- ]angle|"
@@ -1027,7 +1046,7 @@ def _subject_words(text):
         r"fisheye|fish[- ]eye|pancake|interchangeable|cine|mirrorless|dslr|tilt[- ]shift) ){0,5}?|"
         r"(?:taking|shooting|filming) )"
         r"lens\b(?! (?:barrel|cap|hood|case|cloth|adapter))",
-        "taking optics",
+        resolve,
         text,
     )
 
