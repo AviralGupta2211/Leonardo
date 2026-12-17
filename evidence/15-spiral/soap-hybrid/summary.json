@@ -1,0 +1,48 @@
+{
+  "cpu_s": 47.54,
+  "creative_acceptance": "incomplete",
+  "defects": [],
+  "glint": "pass",
+  "human_edits_inside_loop": 0,
+  "manifest": "1930c0e5c703cbe9498653c0d33da9b839219f0657bfba177f148d1cd187bf07",
+  "movie": {
+    "height": 720,
+    "nb_read_frames": "96",
+    "r_frame_rate": "24/1",
+    "width": 1280
+  },
+  "project": "6fae265f080134ede6b0a06fad4008868336265d9ff273c2bf11b5e87bed5206",
+  "render": {
+    "basis": {
+      "basis_bytes": 75105456,
+      "basis_count": 7,
+      "basis_render_s": 27.094905835343525,
+      "basis_s": 28.075787500012666,
+      "color_space": "Linear Rec.709",
+      "energy": 0.0325,
+      "frame_count": 96,
+      "frames_bytes": 102679100,
+      "height": 720,
+      "sigma": 0.82,
+      "source_sha256": {
+        "basis/strip_00.exr": "92f4d5545610fe6c8684095183dbf702a1a3ccd8a91bbae10734a01a173052a6",
+        "basis/strip_01.exr": "fa47592bcef27dffa3d28bbbbd9f6f090412fbcb38778a3b70b120f6a86f3dc7",
+        "basis/strip_02.exr": "0abf4ec0be0206e59a9f56d826746863c686860b69e7c4b486d50d1c1c9f9060",
+        "basis/strip_03.exr": "e1177b0498e00f2b53e4879935f0111734b4960e330b21230dfa326b1d7f6b15",
+        "basis/strip_04.exr": "45cc109033fe5035d1c993d01e98513e52637937088ee324d1315d64a06aae95",
+        "basis/strip_05.exr": "382883aa16549c191c81a0855b6b5a81ded21c32fbd46ab59466316baea143af",
+        "basis/strip_06.exr": "d14a77dd6a6224949c853c7040caf682920550b7f909d4d2ca5ae8ae3fc0ee35"
+      },
+      "synthesis_s": 4.858147040940821,
+      "total_s": 32.93393454095349,
+      "width": 1280
+    },
+    "build_s": 0.21862133289687335,
+    "device": "Apple M3 Pro (GPU - 18 cores)",
+    "render_s": 32.9353134999983,
+    "samples": 24,
+    "version": "4.5.18 LTS"
+  },
+  "status": "technical_pass",
+  "total_s": 41.706085624871776
+}
