@@ -1,5 +1,7 @@
 # Leonardo
 
+[Local DeepSeek and Kimi trials](evidence/18-models/README.md) cover 24 new motion sequences. Both models improved on the previous detector. Geometry matched their best scores without inference.
+
 ## Leonardo v1 research run
 
 [Watch the daylight shot](evidence/08-studio/records/03-hybrid.mp4) · [Ball on fabric](evidence/13-membrane/flex-hd/preview.mp4) · [Reflection sweep](evidence/15-spiral/soap-turned/preview.mp4) · [Windblown sand](evidence/16-particles/dust-hd/preview.mp4)
