@@ -183,3 +183,28 @@ def calibration(before: Reading, after: Reading, action: Action) -> float:
     if action.skill == "horizon":
         return 1.0
     return -action.change / before.gap if before.gap else 1.0
+
+
+def bundle(plan: ScenePlan, read: Reading, recall) -> tuple[ScenePlan, list[Action]]:
+    """Speculate only with demonstrated controls. Verify the entire shot afterwards."""
+    edits = []
+    for skill in read.defects():
+        gain = recall(skill)
+        if gain is None:
+            return plan, []
+        action = propose(plan, read, skill, gain)
+        if action is None:
+            return plan, []
+        edits.append(action)
+    if len(edits) < 2:
+        return plan, []
+    updated = plan
+    for action in edits:
+        updated = action.apply(updated)
+    # A wider lens may expose the back edge of the set even when it was
+    # invisible before. Only try the accompanying remedy if separately proven.
+    if not updated.studio_sweep and updated.lens_mm < plan.lens_mm and recall("horizon") == 1.0:
+        edit = Action("horizon", 1.0, 1.0, "memory")
+        edits.append(edit)
+        updated = edit.apply(updated)
+    return updated, edits

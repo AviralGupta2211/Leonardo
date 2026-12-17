@@ -108,6 +108,8 @@ def run_improvement(args):
         limit=args.limit,
         blender=args.blender,
         use_memory=not args.cold,
+        learn=not args.frozen,
+        batch=not args.serial,
     )
     print(
         json.dumps({k: report[k] for k in ("status", "selected", "remaining", "totals")}, indent=2)
@@ -155,11 +157,15 @@ def parser():
     source = loop.add_mutually_exclusive_group()
     source.add_argument("--plan")
     source.add_argument(
-        "--case", choices=["studio", "original", "reverse", "transfer", "uneven"], default="studio"
+        "--case",
+        choices=["studio", "original", "reverse", "transfer", "uneven", "train"],
+        default="studio",
     )
     loop.add_argument("--out", required=True)
     loop.add_argument("--memory", help="SQLite database to persist and reuse repair parameters")
-    loop.add_argument("--cold", action="store_true", help="Disable recall during this run")
+    loop.add_argument("--cold", action="store_true", help="Disable both recall and learning")
+    loop.add_argument("--frozen", action="store_true", help="Recall without recording outcomes")
+    loop.add_argument("--serial", action="store_true", help="Disable combined proposals")
     loop.add_argument("--width", type=int, default=640)
     loop.add_argument("--frames", type=int, default=24)
     loop.add_argument("--samples", type=int, default=8)

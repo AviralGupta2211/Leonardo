@@ -22,6 +22,8 @@ def challenge(case: str, width: int, frames: int, samples: int) -> ScenePlan:
     )
     if case == "original":
         return plan
+    if case == "train":
+        return translate(replace(plan, lens_mm=68.0, exposure_ev=-2.75, studio_sweep=True), 0.22)
     if case == "studio":
         return translate(replace(plan, lens_mm=68.0, exposure_ev=-2.75), 0.22)
     if case == "reverse":

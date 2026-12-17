@@ -22,6 +22,7 @@ from .repair import (
     MAX_SEAM,
     MAX_WHITE,
     MIN_HEIGHT,
+    bundle,
     calibration,
     decision,
     propose,
@@ -148,6 +149,7 @@ def improve(
     blender: str | None = None,
     use_memory: bool = True,
     learn: bool = True,
+    batch: bool = True,
 ):
     """Keep each candidate, compare with the incumbent, and promote on final validation."""
     started = time.perf_counter()
@@ -215,7 +217,30 @@ def improve(
     attempts = {}
     sweep_retries = set()
     learned = []
-    for i in range(1, limit + 1):
+    spent = 0
+    if limit and use_memory and batch:
+        joint, edits = bundle(plan, read, lambda skill: db.recall(skill, context))
+        if edits:
+            new, row = attempt(joint, 1)
+            spent = 1
+            # No partial acceptance or skill attribution from coupled edits.
+            passed = not new.defects()
+            row.update(
+                parent=base["id"],
+                proposal={
+                    "skill": "batch",
+                    "source": "memory",
+                    "edits": [asdict(a) for a in edits],
+                },
+                accepted=passed,
+                reason="all checks passed" if passed else "retry controls separately",
+            )
+            report["takes"].append(row)
+            if passed:
+                read, incumbent, current = new, row, joint
+                report["selected"] = row["id"]
+            write(root / "report.json", report)
+    for i in range(1 + spent, limit + 1):
         if not read.defects():
             break
         skill = read.defects()[0]

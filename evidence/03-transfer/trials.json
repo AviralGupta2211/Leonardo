@@ -1,0 +1,246 @@
+[
+  {
+    "trial": "01-transfer-cold",
+    "status": "passed",
+    "initial_plan": "758a654bf4aafed8d800dc5390fb3d91f3ac1448de2109673ee0cd54e8e6d3bd",
+    "selected": "take-04",
+    "quality": {
+      "gap": -2.9802322387695312e-08,
+      "spread": 0.0,
+      "worst_gap": 2.9802322387695312e-08,
+      "supported": true,
+      "margin": 0.09500004918615856,
+      "height": 0.7156031438644481,
+      "p95": 0.6490196078431373,
+      "white": 0.0007435392468148386,
+      "margin_frame": 13,
+      "white_frame": 22,
+      "seam": 0.0,
+      "seam_frame": 1
+    },
+    "remaining": [],
+    "takes": 5,
+    "totals": {
+      "elapsed_s": 25.8891,
+      "cpu_s": 30.75,
+      "render_process_s": 16.459,
+      "observer_s": 5.4036,
+      "frames": 120,
+      "pixel_samples": 221184000
+    }
+  },
+  {
+    "trial": "02-transfer-warm",
+    "status": "passed",
+    "initial_plan": "758a654bf4aafed8d800dc5390fb3d91f3ac1448de2109673ee0cd54e8e6d3bd",
+    "selected": "take-01",
+    "quality": {
+      "gap": -2.9802322387695312e-08,
+      "spread": 0.0,
+      "worst_gap": 2.9802322387695312e-08,
+      "supported": true,
+      "margin": 0.09672469576724763,
+      "height": 0.712555863355205,
+      "p95": 0.6431372549019607,
+      "white": 0.0007477164335946973,
+      "margin_frame": 13,
+      "white_frame": 22,
+      "seam": 0.0,
+      "seam_frame": 1
+    },
+    "remaining": [],
+    "takes": 2,
+    "totals": {
+      "elapsed_s": 10.3861,
+      "cpu_s": 12.41,
+      "render_process_s": 6.674,
+      "observer_s": 2.1429,
+      "frames": 48,
+      "pixel_samples": 88473600
+    }
+  },
+  {
+    "trial": "03-transfer-warm",
+    "status": "passed",
+    "initial_plan": "758a654bf4aafed8d800dc5390fb3d91f3ac1448de2109673ee0cd54e8e6d3bd",
+    "selected": "take-01",
+    "quality": {
+      "gap": -2.9802322387695312e-08,
+      "spread": 0.0,
+      "worst_gap": 2.9802322387695312e-08,
+      "supported": true,
+      "margin": 0.09672469576724763,
+      "height": 0.712555863355205,
+      "p95": 0.6431372549019607,
+      "white": 0.0007477164335946973,
+      "margin_frame": 13,
+      "white_frame": 22,
+      "seam": 0.0,
+      "seam_frame": 1
+    },
+    "remaining": [],
+    "takes": 2,
+    "totals": {
+      "elapsed_s": 10.3015,
+      "cpu_s": 12.55,
+      "render_process_s": 6.612,
+      "observer_s": 2.0969,
+      "frames": 48,
+      "pixel_samples": 88473600
+    }
+  },
+  {
+    "trial": "04-transfer-cold",
+    "status": "passed",
+    "initial_plan": "758a654bf4aafed8d800dc5390fb3d91f3ac1448de2109673ee0cd54e8e6d3bd",
+    "selected": "take-04",
+    "quality": {
+      "gap": -2.9802322387695312e-08,
+      "spread": 0.0,
+      "worst_gap": 2.9802322387695312e-08,
+      "supported": true,
+      "margin": 0.09500004918615856,
+      "height": 0.7156031438644481,
+      "p95": 0.6490196078431373,
+      "white": 0.0007435392468148386,
+      "margin_frame": 13,
+      "white_frame": 22,
+      "seam": 0.0,
+      "seam_frame": 1
+    },
+    "remaining": [],
+    "takes": 5,
+    "totals": {
+      "elapsed_s": 24.263,
+      "cpu_s": 30.22,
+      "render_process_s": 15.254,
+      "observer_s": 5.2223,
+      "frames": 120,
+      "pixel_samples": 221184000
+    }
+  },
+  {
+    "trial": "05-transfer-serial",
+    "status": "passed",
+    "initial_plan": "758a654bf4aafed8d800dc5390fb3d91f3ac1448de2109673ee0cd54e8e6d3bd",
+    "selected": "take-04",
+    "quality": {
+      "gap": -2.9802322387695312e-08,
+      "spread": 0.0,
+      "worst_gap": 2.9802322387695312e-08,
+      "supported": true,
+      "margin": 0.09500004918615856,
+      "height": 0.7156031438644481,
+      "p95": 0.6490196078431373,
+      "white": 0.0007435392468148386,
+      "margin_frame": 13,
+      "white_frame": 22,
+      "seam": 0.0,
+      "seam_frame": 1
+    },
+    "remaining": [],
+    "takes": 5,
+    "totals": {
+      "elapsed_s": 24.9729,
+      "cpu_s": 30.77,
+      "render_process_s": 15.768,
+      "observer_s": 5.1936,
+      "frames": 120,
+      "pixel_samples": 221184000
+    }
+  },
+  {
+    "trial": "06-reverse-warm",
+    "status": "passed",
+    "initial_plan": "a43891ce0c7ec990b3e12d07a99a8dce56f80386778d53b57805c93cc0bf860f",
+    "selected": "take-05",
+    "quality": {
+      "gap": -2.9802322387695312e-08,
+      "spread": 0.0,
+      "worst_gap": 2.9802322387695312e-08,
+      "supported": true,
+      "margin": 0.09500002238415783,
+      "height": 0.7368866250733739,
+      "p95": 0.7568627450980392,
+      "white": 0.0016681299385425813,
+      "margin_frame": 11,
+      "white_frame": 22,
+      "seam": 0.0,
+      "seam_frame": 1
+    },
+    "remaining": [],
+    "takes": 6,
+    "totals": {
+      "elapsed_s": 30.5909,
+      "cpu_s": 37.05,
+      "render_process_s": 19.332,
+      "observer_s": 6.5005,
+      "frames": 144,
+      "pixel_samples": 265420800
+    }
+  },
+  {
+    "trial": "07-reverse-cold",
+    "status": "passed",
+    "initial_plan": "a43891ce0c7ec990b3e12d07a99a8dce56f80386778d53b57805c93cc0bf860f",
+    "selected": "take-04",
+    "quality": {
+      "gap": -2.9802322387695312e-08,
+      "spread": 0.0,
+      "worst_gap": 2.9802322387695312e-08,
+      "supported": true,
+      "margin": 0.09500002238415783,
+      "height": 0.7368866250733739,
+      "p95": 0.7568627450980392,
+      "white": 0.0016681299385425813,
+      "margin_frame": 11,
+      "white_frame": 22,
+      "seam": 0.0,
+      "seam_frame": 1
+    },
+    "remaining": [],
+    "takes": 5,
+    "totals": {
+      "elapsed_s": 25.0323,
+      "cpu_s": 30.55,
+      "render_process_s": 15.735,
+      "observer_s": 5.3233,
+      "frames": 120,
+      "pixel_samples": 221184000
+    }
+  },
+  {
+    "trial": "08-uneven-warm",
+    "status": "unresolved",
+    "initial_plan": "070268940a4b3860494166dd51b59f1d9cf12e9921c46875331b4c893884e2aa",
+    "selected": "take-00",
+    "quality": {
+      "gap": 0.0599999725818634,
+      "spread": 0.12000000476837158,
+      "worst_gap": 0.1199999749660492,
+      "supported": true,
+      "margin": 0.033352109196308544,
+      "height": 0.842848211979159,
+      "p95": 0.5823529411764706,
+      "white": 0.0007406334025664557,
+      "margin_frame": 12,
+      "white_frame": 22,
+      "seam": 0.0,
+      "seam_frame": 1
+    },
+    "remaining": [
+      "contact",
+      "framing",
+      "exposure"
+    ],
+    "takes": 1,
+    "totals": {
+      "elapsed_s": 4.9659,
+      "cpu_s": 6.11,
+      "render_process_s": 3.126,
+      "observer_s": 1.0655,
+      "frames": 24,
+      "pixel_samples": 44236800
+    }
+  }
+]
