@@ -103,7 +103,12 @@ def build(bpy, root, settings):
         import drift_grains
 
         dunes.build(scene, fine=True)
-        layers = drift_grains.build(scene, dunes.ridge, partial(dunes.height, fine=True))
+        layers = drift_grains.build(
+            scene,
+            dunes.ridge,
+            partial(dunes.height, fine=True),
+            fine=settings["particles"] == "fine",
+        )
     else:
         dunes.build(scene)
         layers = saltation.build(scene, dunes.ridge, dunes.height)

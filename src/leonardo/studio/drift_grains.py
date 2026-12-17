@@ -142,7 +142,7 @@ def _animate(scene, batch, flights):
     obj.visible_transmission = obj.visible_volume_scatter = False
 
     # Adjacent relative poses crossfade at odd frames. The expanded peak
-    # doubles as the basis, keeping all four meshes under 10 MiB of keys.
+    # doubles as the basis. Key storage scales linearly with grain count.
     obj.shape_key_add(name="Basis", from_mix=False)
     for frame in _FRAMES:
         if frame == _BASIS:
@@ -159,6 +159,19 @@ def _animate(scene, batch, flights):
     return obj
 
 
-def build(scene, ridge, height):
-    """Link and return four editable gust meshes. Only frames 46–91 are visible."""
-    return [_animate(scene, batch, list(_flights(batch, ridge, height))) for batch in _BATCHES]
+def _cloud(batch, ridge, height, fine):
+    if not fine:
+        return batch, list(_flights(batch, ridge, height))
+    # Preserve expected projected area. A triangle at half linear scale
+    # intercepts one fourth as much light. Four independent paths occupy
+    # that area in expectation before occlusion. Blend the proxy radiance
+    # toward an assumed sky value for partially transmitting fine dust.
+    sky = (0.95, 1.27, 2.0)
+    color = tuple(0.46 * c + 0.54 * s for c, s in zip(batch.color, sky, strict=True))
+    dense = batch._replace(count=4 * batch.count, color=color)
+    return dense, [p._replace(size=p.size / 2) for p in _flights(dense, ridge, height)]
+
+
+def build(scene, ridge, height, *, fine=False):
+    """Link four editable gust meshes. Only frames 46–91 are visible."""
+    return [_animate(scene, *_cloud(batch, ridge, height, fine)) for batch in _BATCHES]
