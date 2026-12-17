@@ -1,0 +1,1195 @@
+{
+  "physical_runs": 24,
+  "policy_runs": 36,
+  "results": {
+    "a-hybrid-legacy": {
+      "human_edits": 0,
+      "movie": "9a28cac31ef363a2cf3b2075729005c11cae9241a3eea85a501aeb7b05d1251c",
+      "old": {
+        "coverage": "partial",
+        "defects": [],
+        "geometry_pass": true,
+        "plan_sha256": "91c0a9d04307b6c44f1ec3557542d9a689676145032fb5601f93e1eb30db236f",
+        "planning_s": 0.0029754580464214087,
+        "render_s": 68.17370337503962,
+        "status": "technical_pass",
+        "subjects": [
+          "bottle"
+        ]
+      },
+      "pixels": {
+        "defect_frames": {
+          "frozen": 34
+        },
+        "defects": [
+          "frozen"
+        ],
+        "frames": 96,
+        "max_black_clip": 0.00021701388888888888,
+        "max_change": 5.5537904462196396e-05,
+        "max_drift": 5.579006293875574e-05,
+        "max_mean_luma": 0.35110857502723314,
+        "max_p95": 0.5843137254901961,
+        "max_spike": 1.89118857419511e-07,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.3510981429355597,
+        "median_change": 1.89118857419511e-07,
+        "min_contrast": 0.1649272821404197,
+        "min_mean_luma": 0.3510946010348584,
+        "min_p95": 0.5843137254901961,
+        "moving": true,
+        "p95": 0.5843137254901961,
+        "passed": false,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 34
+      },
+      "project": "69741edbbc76115bf106cfddfa6df34dbb58794afa713231e78b25aaad366167",
+      "samples": 16,
+      "stage": "adapt",
+      "stage_s": {
+        "adapt": 0.9705823338590562,
+        "legacy": 72.14823379204609
+      },
+      "status": "frame check failed",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 0.017586805555555557,
+        "sequence_sha256": "7e184d0df5fc0b9f96cdbfe2871368143622ce6182945e082790230d5c724573"
+      },
+      "timing": {
+        "cpu_s": 67.84000000000003,
+        "exit": 0,
+        "wall_s": 73.24050629208796
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "5b7794981fcad0e5b570a348b735bc369816a42ca207f3524212ba8368dbf069"
+      }
+    },
+    "a-hybrid-off": {
+      "same_as": "a-hybrid-on"
+    },
+    "a-hybrid-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "product",
+        "misses": [],
+        "plan_sha256": "bffff8451d4234edd91b1f4e891170f6ab54694436e9872c65a14bab7a5a149d",
+        "subject": "perfume"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "c76e7317238cdc488f8d67232e8a60dcd965c91d4d181ea3b030dea7fb16432d",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0,
+        "max_change": 0.002594269446461712,
+        "max_drift": 0.03870563271604938,
+        "max_mean_luma": 0.8282941857298475,
+        "max_p95": 0.8941176470588236,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0006553819444444444,
+        "mean_luma": 0.8246633024194922,
+        "median_change": 0.0018938362381989834,
+        "min_contrast": 0.11852109469141768,
+        "min_mean_luma": 0.820477073120915,
+        "min_p95": 0.8901960784313725,
+        "moving": true,
+        "p95": 0.8941176470588236,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 68
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 8.101059027777778,
+        "sequence_sha256": "1a1a9e3c7485fbc52bd4ab7963215f8358e9f207b22a54421fd0679c9ca8cd59"
+      },
+      "project": "0573b3d698c83893063ec1a38d0bc4965e7bdddddfcc84728fa716ebd98fcd08",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 2,
+        "external": [
+          "sky.hdr"
+        ],
+        "heroes": 13
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 1.2039323330391198,
+        "check": 0.9201757910195738,
+        "direct": 94.8351706250105,
+        "encode": 0.8046118330676109,
+        "plan": 0.007954415865242481,
+        "preview": 2.4509599171578884,
+        "reopen": 1.0473993751220405
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 0.7240364583333333,
+        "sequence_sha256": "0e00967d71d651c91600036b18a7d1911c9904504461b0852e76cca209783278"
+      },
+      "timing": {
+        "cpu_s": 75.5,
+        "exit": 0,
+        "wall_s": 101.36070283292793
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "d1c31fe7a6a1cefb41b5ac9db99cf9035122a56a6ade9dd9d17756af4ad918f4"
+      }
+    },
+    "a-procedural-legacy": {
+      "human_edits": 0,
+      "movie": "10f0b7604e4c683a94ef6b0f41159c4e1be635d2cfd836cbcb6e7dca64acf3a1",
+      "old": {
+        "coverage": "partial",
+        "defects": [],
+        "geometry_pass": true,
+        "plan_sha256": "91c0a9d04307b6c44f1ec3557542d9a689676145032fb5601f93e1eb30db236f",
+        "planning_s": 0.003379042027518153,
+        "render_s": 65.7841207080055,
+        "status": "technical_pass",
+        "subjects": [
+          "bottle"
+        ]
+      },
+      "pixels": {
+        "defect_frames": {
+          "frozen": 7
+        },
+        "defects": [
+          "frozen"
+        ],
+        "frames": 96,
+        "max_black_clip": 0.0,
+        "max_change": 3.78237714839022e-07,
+        "max_drift": 3.1519809569918503e-07,
+        "max_mean_luma": 0.4819399680010893,
+        "max_p95": 0.6196078431372549,
+        "max_spike": 1.2607923827967402e-07,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.48193984460103484,
+        "median_change": 1.26079238279674e-07,
+        "min_contrast": 0.1599324861904506,
+        "min_mean_luma": 0.481939729711329,
+        "min_p95": 0.6196078431372549,
+        "moving": true,
+        "p95": 0.6196078431372549,
+        "passed": false,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 7
+      },
+      "project": "6e2425629adf3e0692596245449ce5819548ea6d6397baa4c9d2ebea1eb6a4e2",
+      "samples": 16,
+      "stage": "adapt",
+      "stage_s": {
+        "adapt": 0.9580261670053005,
+        "legacy": 69.65215687500313
+      },
+      "status": "frame check failed",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": false,
+        "peak_change": 0.00012586805555555555,
+        "sequence_sha256": "09ebbb1aa32db6c261ab7d07b5a03d6904e8c1b3d028af33534a231e6706ddb0"
+      },
+      "timing": {
+        "cpu_s": 66.31,
+        "exit": 0,
+        "wall_s": 70.69429999985732
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "5b7794981fcad0e5b570a348b735bc369816a42ca207f3524212ba8368dbf069"
+      }
+    },
+    "a-procedural-off": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "product",
+        "misses": [],
+        "plan_sha256": "bffff8451d4234edd91b1f4e891170f6ab54694436e9872c65a14bab7a5a149d",
+        "subject": "perfume"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "dffc292d0384ee4e9aa0752238f0b6bbabcd4fbf219b05f6e0ae943eb437c7fa",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0,
+        "max_change": 0.002651698539498104,
+        "max_drift": 0.04079564824901154,
+        "max_mean_luma": 0.8090092252178649,
+        "max_p95": 0.8901960784313725,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0006510416666666666,
+        "mean_luma": 0.8047107589599786,
+        "median_change": 0.00197263576212378,
+        "min_contrast": 0.12030299634012401,
+        "min_mean_luma": 0.7997865944989107,
+        "min_p95": 0.8745098039215686,
+        "moving": true,
+        "p95": 0.8823529411764706,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 68
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 8.828246527777777,
+        "sequence_sha256": "3233a5bba9eae8aca175bfa994d7c44e643f93eb00d81d7d02a4429f3921a31b"
+      },
+      "project": "24b30f63b701495bb5d271b84101165f91c65add0628621d0f5d69878f63547e",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 2,
+        "external": [],
+        "heroes": 13
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 0.5571540410164744,
+        "check": 0.9220908749848604,
+        "direct": 85.38458149996586,
+        "encode": 0.7708134171552956,
+        "plan": 0.008045458002015948,
+        "preview": 2.3004912501201034,
+        "reopen": 1.0546304169110954
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 0.7634375,
+        "sequence_sha256": "d733259d84700a07ae16412d20af30a712784a8bf513b4f96a157bce4b4ef2b9"
+      },
+      "timing": {
+        "cpu_s": 74.72000000000001,
+        "exit": 0,
+        "wall_s": 91.09872725000605
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "d1c31fe7a6a1cefb41b5ac9db99cf9035122a56a6ade9dd9d17756af4ad918f4"
+      }
+    },
+    "a-procedural-on": {
+      "same_as": "a-procedural-off"
+    },
+    "b-hybrid-legacy": {
+      "human_edits": 0,
+      "old": {
+        "status": "unsupported"
+      },
+      "samples": 16,
+      "stage": "legacy",
+      "stage_s": {
+        "legacy": 0.0009296669159084558
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07999999999998408,
+        "exit": 0,
+        "wall_s": 0.12236258294433355
+      }
+    },
+    "b-hybrid-off": {
+      "human_edits": 0,
+      "samples": 16,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.005144333001226187
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.06999999999999318,
+        "exit": 0,
+        "wall_s": 0.07316854200325906
+      }
+    },
+    "b-hybrid-on": {
+      "same_as": "b-hybrid-off"
+    },
+    "b-procedural-legacy": {
+      "human_edits": 0,
+      "old": {
+        "status": "unsupported"
+      },
+      "samples": 16,
+      "stage": "legacy",
+      "stage_s": {
+        "legacy": 0.0006465420592576265
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.06999999999999318,
+        "exit": 0,
+        "wall_s": 0.07271608314476907
+      }
+    },
+    "b-procedural-off": {
+      "same_as": "b-procedural-on"
+    },
+    "b-procedural-on": {
+      "human_edits": 0,
+      "samples": 16,
+      "stage": "plan",
+      "stage_s": {
+        "plan": 0.0048310409765690565
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07999999999998408,
+        "exit": 0,
+        "wall_s": 0.1287157500628382
+      }
+    },
+    "c-hybrid-legacy": {
+      "human_edits": 0,
+      "old": {
+        "status": "unsupported"
+      },
+      "samples": 16,
+      "stage": "legacy",
+      "stage_s": {
+        "legacy": 0.0004913329612463713
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.08000000000004093,
+        "exit": 0,
+        "wall_s": 0.12600195896811783
+      }
+    },
+    "c-hybrid-off": {
+      "same_as": "c-hybrid-on"
+    },
+    "c-hybrid-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "nature",
+        "misses": [
+          "exact botanical species",
+          "precise event duration"
+        ],
+        "plan_sha256": "c28176a7f867d6d7ff4e2cb0468a8d12a22fa9d565a71e844560bb00a65c154c",
+        "subject": "leaf"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 22.415868055555556,
+        "sequence_sha256": "d99b0fc2e68753de2b0820a3efb83d8bec3bc41f57fdd1de62dd24308fb11ae4"
+      },
+      "project": "1ea5fdf916aecf45d2a5b33221c22829489dd9925a0a270185355b6187c77ae6",
+      "samples": 16,
+      "scene": {
+        "animated": 11,
+        "external": [
+          "sky.hdr"
+        ],
+        "heroes": 2
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 1.0516040420625359,
+        "plan": 0.014379041967913508,
+        "preview": 2.716598750092089,
+        "reopen": 1.9558615419082344
+      },
+      "status": "unresolved",
+      "timing": {
+        "cpu_s": 5.680000000000007,
+        "exit": 0,
+        "wall_s": 5.83364133303985
+      }
+    },
+    "c-procedural-legacy": {
+      "human_edits": 0,
+      "old": {
+        "status": "unsupported"
+      },
+      "samples": 16,
+      "stage": "legacy",
+      "stage_s": {
+        "legacy": 0.0005079580005258322
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.060000000000002274,
+        "exit": 0,
+        "wall_s": 0.07169170794077218
+      }
+    },
+    "c-procedural-off": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "nature",
+        "misses": [
+          "exact botanical species",
+          "precise event duration"
+        ],
+        "plan_sha256": "c28176a7f867d6d7ff4e2cb0468a8d12a22fa9d565a71e844560bb00a65c154c",
+        "subject": "leaf"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 19.906145833333333,
+        "sequence_sha256": "9def69a0d6346210038f4c69b9dfea16507705c82216f44a69e93d8878e8c276"
+      },
+      "project": "af89e70687694a68aef1752a432601a7e26dedf03345efc36c62e9bb254dfea7",
+      "samples": 16,
+      "scene": {
+        "animated": 11,
+        "external": [],
+        "heroes": 2
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.8432655839715153,
+        "plan": 0.008348749950528145,
+        "preview": 2.2725792499259114,
+        "reopen": 1.691357959061861
+      },
+      "status": "unresolved",
+      "timing": {
+        "cpu_s": 5.2099999999999795,
+        "exit": 0,
+        "wall_s": 4.905152624938637
+      }
+    },
+    "c-procedural-on": {
+      "same_as": "c-procedural-off"
+    },
+    "d-hybrid-legacy": {
+      "human_edits": 0,
+      "old": {
+        "status": "unsupported"
+      },
+      "samples": 16,
+      "stage": "legacy",
+      "stage_s": {
+        "legacy": 0.0010830420069396496
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.10000000000002274,
+        "exit": 0,
+        "wall_s": 0.13245287514291704
+      }
+    },
+    "d-hybrid-off": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "nature",
+        "misses": [
+          "precise event duration"
+        ],
+        "plan_sha256": "d935edb7cda64d0a83c8d90d562dedf3f2b9ba8ccca78fb356ed4dc467ba99d9",
+        "subject": "grass blade"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 16.32701388888889,
+        "sequence_sha256": "f814f7cb88a211b38d0c4085a2e9597fa1d71b8d740b6d99cffe269320850eaf"
+      },
+      "project": "960a4e8b231472045d2fa19951a10036580b388f459a6a8e32f01dcd151327f3",
+      "samples": 16,
+      "scene": {
+        "animated": 7,
+        "external": [
+          "sky.hdr"
+        ],
+        "heroes": 1
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.8372696668375283,
+        "plan": 0.011732290964573622,
+        "preview": 2.287944583920762,
+        "reopen": 1.1577804158441722
+      },
+      "status": "unresolved",
+      "timing": {
+        "cpu_s": 4.300000000000011,
+        "exit": 0,
+        "wall_s": 4.423584249801934
+      }
+    },
+    "d-hybrid-on": {
+      "same_as": "d-hybrid-off"
+    },
+    "d-procedural-legacy": {
+      "human_edits": 0,
+      "old": {
+        "status": "unsupported"
+      },
+      "samples": 16,
+      "stage": "legacy",
+      "stage_s": {
+        "legacy": 0.000725707970559597
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.07999999999998408,
+        "exit": 0,
+        "wall_s": 0.13248708401806653
+      }
+    },
+    "d-procedural-off": {
+      "same_as": "d-procedural-on"
+    },
+    "d-procedural-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "nature",
+        "misses": [
+          "precise event duration"
+        ],
+        "plan_sha256": "d935edb7cda64d0a83c8d90d562dedf3f2b9ba8ccca78fb356ed4dc467ba99d9",
+        "subject": "grass blade"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 12.875329861111112,
+        "sequence_sha256": "44287a307793bfb2da48491457da7c5e6998c6e4e873611749f07983ab63bc81"
+      },
+      "project": "281f2f87c1c70c718b56cf222f991e53eab3e64bfd1ba1b80fc024d9ede4acb8",
+      "samples": 16,
+      "scene": {
+        "animated": 7,
+        "external": [],
+        "heroes": 1
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.7778369579464197,
+        "plan": 0.011781458975747228,
+        "preview": 2.4593812499661,
+        "reopen": 1.0965983751229942
+      },
+      "status": "unresolved",
+      "timing": {
+        "cpu_s": 4.139999999999986,
+        "exit": 0,
+        "wall_s": 4.489893707912415
+      }
+    },
+    "e-hybrid-legacy": {
+      "human_edits": 0,
+      "movie": "65368c71ece7e527059a94d3713d35d0172806ab0197015199aa0261d6e3ab41",
+      "old": {
+        "coverage": "partial",
+        "defects": [],
+        "geometry_pass": true,
+        "plan_sha256": "9832bb11ec7a3332bfcd6877a2e077612303d215c5e4faec581308e3826936c2",
+        "planning_s": 0.03439945797435939,
+        "render_s": 60.719834666932,
+        "status": "technical_pass",
+        "subjects": [
+          "bounce"
+        ]
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0006336805555555555,
+        "max_change": 0.013057963669006698,
+        "max_drift": 0.024509173525377233,
+        "max_mean_luma": 0.4968652982026144,
+        "max_p95": 0.6666666666666666,
+        "max_spike": 0.009281007927862505,
+        "max_white_clip": 0.0002777777777777778,
+        "mean_luma": 0.4955820743336397,
+        "median_change": 0.006843644093439845,
+        "min_contrast": 0.10798071166534925,
+        "min_mean_luma": 0.4930364923747277,
+        "min_p95": 0.6588235294117647,
+        "moving": true,
+        "p95": 0.6627450980392157,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 11
+      },
+      "project": "b917e04d05268d66be404133406222deacf20ae9b9559b87cb3896190fc08fa5",
+      "samples": 16,
+      "stage": "adapt",
+      "stage_s": {
+        "adapt": 1.0099841251503676,
+        "legacy": 64.55315895890817
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 2.7849088541666664,
+        "sequence_sha256": "32f579f96cc8eb55e7569b2dc6584a7e4ce76259af1a4abcda4555d309860a25"
+      },
+      "timing": {
+        "cpu_s": 69.12999999999994,
+        "exit": 0,
+        "wall_s": 65.67905137501657
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "4cd58d2ec0be257f832fd782c13cba01398e37eec9460aeeeaa212f74eb1518b"
+      }
+    },
+    "e-hybrid-off": {
+      "same_as": "e-hybrid-on"
+    },
+    "e-hybrid-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "interaction",
+        "misses": [
+          "complex path or edge transition",
+          "sports ball details"
+        ],
+        "plan_sha256": "8c3bae34c95a25ee0a57895e924750901ac2e3b597f07218435a9339704b4451",
+        "subject": "sphere bounce"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 5.2228819444444445,
+        "sequence_sha256": "a1d67f4228621893b2845c46e816b7f51dbb50078a5a4454fe61f6882ff1c04e"
+      },
+      "project": "4b19f957808e757e3e266d31494f4afebe170db0c74bc1242250c5f66eb77964",
+      "samples": 16,
+      "scene": {
+        "animated": 1,
+        "external": [
+          "sky.hdr",
+          "wood.jpg"
+        ],
+        "heroes": 1,
+        "recovery_source": "none"
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.8007978750392795,
+        "plan": 0.014813292073085904,
+        "preview": 2.364247916964814,
+        "reopen": 1.0387444999068975
+      },
+      "status": "unresolved",
+      "timing": {
+        "cpu_s": 4.040000000000077,
+        "exit": 0,
+        "wall_s": 4.342153250006959
+      }
+    },
+    "e-procedural-legacy": {
+      "human_edits": 0,
+      "movie": "d858b81801d5ad9a83136e9176be3184aff565b4765c5d12427b8204a0c46125",
+      "old": {
+        "coverage": "partial",
+        "defects": [],
+        "geometry_pass": true,
+        "plan_sha256": "9832bb11ec7a3332bfcd6877a2e077612303d215c5e4faec581308e3826936c2",
+        "planning_s": 0.003136000130325556,
+        "render_s": 58.16845670901239,
+        "status": "technical_pass",
+        "subjects": [
+          "bounce"
+        ]
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0007682291666666666,
+        "max_change": 0.012827679940288871,
+        "max_drift": 0.022874367082223835,
+        "max_mean_luma": 0.4602750204248366,
+        "max_p95": 0.6549019607843137,
+        "max_spike": 0.009294561445977567,
+        "max_white_clip": 0.00028211805555555553,
+        "mean_luma": 0.4584173666428377,
+        "median_change": 0.006384841745340111,
+        "min_contrast": 0.12009970069834355,
+        "min_mean_luma": 0.45518887867647057,
+        "min_p95": 0.6470588235294118,
+        "moving": true,
+        "p95": 0.6509803921568628,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 11
+      },
+      "project": "56779606c5b1082f44cc9c4301cf1f4a362782dcc6830913ab7b3c9c7bbd8efb",
+      "samples": 16,
+      "stage": "adapt",
+      "stage_s": {
+        "adapt": 1.0022786669433117,
+        "legacy": 61.7508573748637
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 2.872925347222222,
+        "sequence_sha256": "f139e949aad10e5f1db0e588447b11ef410a27e8f6fdb642a4cc9ee8d5d88c36"
+      },
+      "timing": {
+        "cpu_s": 68.38999999999993,
+        "exit": 0,
+        "wall_s": 62.888165707932785
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "4cd58d2ec0be257f832fd782c13cba01398e37eec9460aeeeaa212f74eb1518b"
+      }
+    },
+    "e-procedural-off": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "interaction",
+        "misses": [
+          "complex path or edge transition",
+          "sports ball details"
+        ],
+        "plan_sha256": "8c3bae34c95a25ee0a57895e924750901ac2e3b597f07218435a9339704b4451",
+        "subject": "sphere bounce"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 3.323472222222222,
+        "sequence_sha256": "3f2b9cbfcaf8fac403b85595ebe17cf5448f74ed3997c1e1006ab0b84f540d14"
+      },
+      "project": "25eaed247700d54c0cd08ef21aac58f9566b3ffc43c6e6298c16217f4acc4df9",
+      "samples": 16,
+      "scene": {
+        "animated": 1,
+        "external": [],
+        "heroes": 1,
+        "recovery_source": "none"
+      },
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.5070749158039689,
+        "plan": 0.00994675001129508,
+        "preview": 2.3882982910145074,
+        "reopen": 0.765640459023416
+      },
+      "status": "unresolved",
+      "timing": {
+        "cpu_s": 3.430000000000007,
+        "exit": 0,
+        "wall_s": 3.7919223338831216
+      }
+    },
+    "e-procedural-on": {
+      "same_as": "e-procedural-off"
+    },
+    "f-hybrid-legacy": {
+      "human_edits": 0,
+      "old": {
+        "status": "unsupported"
+      },
+      "samples": 16,
+      "stage": "legacy",
+      "stage_s": {
+        "legacy": 0.00047029205597937107
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.06000000000005912,
+        "exit": 0,
+        "wall_s": 0.07660324987955391
+      }
+    },
+    "f-hybrid-off": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "interaction",
+        "misses": [],
+        "plan_sha256": "78f1c85ddc7e5c14805b6953ed39a68af8b2205165f89ae3c4a99a0b09849c43",
+        "subject": "water ripples"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "1ac6970e1abc6d1e368f2ef4192b8db1b69ae83748023b15ee7c4c3514232ae4",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0,
+        "max_change": 0.03279346203501977,
+        "max_drift": 0.05239367737835875,
+        "max_mean_luma": 0.6418315631808279,
+        "max_p95": 0.8784313725490196,
+        "max_spike": 0.00998995148470911,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.6362026287402982,
+        "median_change": 0.012237566065520858,
+        "min_contrast": 0.16813218546488623,
+        "min_mean_luma": 0.619788960375817,
+        "min_p95": 0.8509803921568627,
+        "moving": true,
+        "p95": 0.8745098039215686,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.06118783032760429,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 55
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 6.943524305555556,
+        "sequence_sha256": "73051edb5a2cb82786746cffed6880a7f2f9e9a09e6306a8787ffb07c978d762"
+      },
+      "project": "8096fe632882ef83c7d1b6d486708faff58779175be2cfe48f33e1e627157b50",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 13,
+        "external": [
+          "sky.hdr",
+          "wood.jpg"
+        ],
+        "heroes": 2,
+        "recovery_source": "none"
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 0.938746124971658,
+        "check": 0.9522186249960214,
+        "direct": 102.7610844578594,
+        "encode": 0.9183192499913275,
+        "plan": 0.010764334117993712,
+        "preview": 2.875622499966994,
+        "reopen": 1.1619270839728415
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 8.287317708333333,
+        "sequence_sha256": "e530557eb869b9765bfd6797ff626399859638d0c5062cb6a29368521929db01"
+      },
+      "timing": {
+        "cpu_s": 78.46000000000004,
+        "exit": 0,
+        "wall_s": 109.70821420801803
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "80bfbb15a7bba4081d93bc1e5e6813cb1f26ee34663e201e1332e6761a46e725"
+      }
+    },
+    "f-hybrid-on": {
+      "same_as": "f-hybrid-off"
+    },
+    "f-procedural-legacy": {
+      "human_edits": 0,
+      "old": {
+        "status": "unsupported"
+      },
+      "samples": 16,
+      "stage": "legacy",
+      "stage_s": {
+        "legacy": 0.0004222078714519739
+      },
+      "status": "unsupported",
+      "timing": {
+        "cpu_s": 0.05999999999994543,
+        "exit": 0,
+        "wall_s": 0.0771696250885725
+      }
+    },
+    "f-procedural-off": {
+      "same_as": "f-procedural-on"
+    },
+    "f-procedural-on": {
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "compiled": {
+        "family": "interaction",
+        "misses": [],
+        "plan_sha256": "78f1c85ddc7e5c14805b6953ed39a68af8b2205165f89ae3c4a99a0b09849c43",
+        "subject": "water ripples"
+      },
+      "exposure_ev": 0.0,
+      "human_edits": 0,
+      "movie": "0fe503833ca9193b8bee8d2ff561d1d58eb90fc7b90604925adc1154620fe036",
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 96,
+        "max_black_clip": 0.0,
+        "max_change": 0.0327867167957718,
+        "max_drift": 0.05271732278302268,
+        "max_mean_luma": 0.6377365706699347,
+        "max_p95": 0.8784313725490196,
+        "max_spike": 0.01013191670701202,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.6323787457944694,
+        "median_change": 0.011471823811829259,
+        "min_contrast": 0.17131544215193045,
+        "min_mean_luma": 0.6159697882625272,
+        "min_p95": 0.8509803921568627,
+        "moving": true,
+        "p95": 0.8745098039215686,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.0573591190591463,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 55
+      },
+      "probes": {
+        "blank": [],
+        "frames": 3,
+        "passed": true,
+        "peak_change": 7.04625,
+        "sequence_sha256": "81c2b2703854046f74daa495bf2f81f5a657b900107977206b32f2d5dbb54721"
+      },
+      "project": "8fb114c9942a13282e0f129613014302468ec2df623d14a2f51cfe5c08c7b87a",
+      "renderer": {
+        "adapter": "Apple M3 Pro (GPU - 18 cores)",
+        "blender": "4.5.18 LTS",
+        "samples": 16
+      },
+      "samples": 16,
+      "scene": {
+        "animated": 13,
+        "external": [],
+        "heroes": 2,
+        "recovery_source": "none"
+      },
+      "stage": "encode",
+      "stage_s": {
+        "build": 0.8884987498167902,
+        "check": 0.9248518331442028,
+        "direct": 93.2791957501322,
+        "encode": 0.5857392919715494,
+        "plan": 0.009619042044505477,
+        "preview": 2.982001709053293,
+        "reopen": 1.1530829998664558
+      },
+      "status": "awaiting review",
+      "timeline": {
+        "blank": [],
+        "frames": 96,
+        "passed": true,
+        "peak_change": 8.263211805555555,
+        "sequence_sha256": "98629195afa4ec3be5a4d8aa5d4d97c8c8fbb48c557f66096987a6b3b2323e02"
+      },
+      "timing": {
+        "cpu_s": 77.45000000000005,
+        "exit": 0,
+        "wall_s": 99.92685216595419
+      },
+      "verified": {
+        "checked": 96,
+        "observations": "80bfbb15a7bba4081d93bc1e5e6813cb1f26ee34663e201e1332e6761a46e725"
+      }
+    }
+  },
+  "sources": {
+    "filter": "32f0672143d05ee7f06607dda1cf9f4a736065f4aa56b5d090c1fcd4e211c6ec",
+    "panel": "da8cfb16c32316d05bbe8e6f53fdd7e734d3bd2ab96d66103aa4a4740ab70c45",
+    "recovery": "44ba16fa3072a76007ad56c9d01a8593af6f331cb09bb0347a9d3d9a0810253c"
+  },
+  "timing": {
+    "setup_s": 0.03296437510289252,
+    "wall_s": 703.4537853749935
+  }
+}

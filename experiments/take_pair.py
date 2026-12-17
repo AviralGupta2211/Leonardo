@@ -8,10 +8,14 @@ import time
 from pathlib import Path
 
 from experiments import take_lattice, take_metrics
+from experiments.take_record import verify_evidence
 from experiments.take_run import read, sha
 
 
 def verify(directory, mode):
+    receipt = read(directory.parent / (directory.name + ".json"))
+    if type(receipt["exit"]) is not int or receipt["exit"] != 0:
+        raise ValueError("Unsuccessful attempt")
     result = read(directory / "result.json")
     audit = read(directory / "audit.json")
     scene = directory / "scene"
@@ -20,6 +24,7 @@ def verify(directory, mode):
         and result["status"] == "awaiting review"
         and audit["passed"]
         and result["audit"]["passed"]
+        and result["audit"]["frames"] == 96
         and result["timeline"]["passed"]
         and result["pixels"]["passed"]
         and result["project"] == audit["blend_sha256"] == sha(scene / "shot.blend")
@@ -30,15 +35,7 @@ def verify(directory, mode):
         and audit["camera_states"] == 96
     ):
         raise ValueError("Invalid delivery")
-    for f, (row, state) in enumerate(
-        zip(result["timeline"]["rows"], audit["frames"], strict=True), 1
-    ):
-        if (
-            row["frame"] != f
-            or state["frame"] != f
-            or row["sha256"] != sha(scene / f"frame_{f:04d}.png")
-        ):
-            raise ValueError("Timeline changed")
+    verify_evidence(directory, result)
     if mode != "direct":
         if sha(directory / "capture.png") != result["capture"]:
             raise ValueError("Capture changed")

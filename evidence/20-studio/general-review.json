@@ -1,0 +1,230 @@
+{
+  "scent": {
+    "brief": "a",
+    "preparation_s": 5.766043500043452,
+    "blind_review_s": 37,
+    "combined_upper_s": 43,
+    "assessments": {
+      "a-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": false,
+          "accept": false,
+          "why": "Believable square amber bottle, cylindrical gold cap and stable contact against a fixed cream backdrop. Moving glass highlight is visible. Smooth turn overshoots three-quarter around frame 48 to nearly full profile by frame 96. Conspicuous fine speckling on the glass around frame 72."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Believable glass, metallic cap, contact shadow and stationary cream composition. The upper-glass highlight travels visibly around frames 20–32. Smooth rotation reaches three-quarter near frame 48 but continues to an almost side-on (~90°) finish."
+        }
+      ],
+      "a-procedural-off": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": false,
+          "accept": false,
+          "why": "Convincing amber glass, gold cylinder, grounded base and locked cream close-up. A highlight sweeps across the upper glass. Smooth rotation passes three-quarter around frame 48 and ends nearly side-on (~90°), with the label edge-on. Visible granular speckling across the glass, especially frame 72."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing amber glass, gold cylinder, grounded base and locked cream close-up. A highlight sweeps across the upper glass around frames 20–32. Rotation is smooth but passes three-quarter near frame 48 and finishes almost side-on (~90°), with the label edge-on."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "a-hybrid-on",
+          "a-procedural-off"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "tennis": {
+    "brief": "e",
+    "preparation_s": 4.727628917200491,
+    "blind_review_s": 27,
+    "combined_upper_s": 32,
+    "assessments": {
+      "e-hybrid-legacy": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Glossy red-orange striped ball on a metallic-rimmed platform, with no recognizable tennis court. Fixed camera. Five apparent impacts near frames 11, 33, 53, 72 and 89, giving four complete rebounds and a partial fifth. First two peak centers approximately y=112 and 133 px. Smooth motion and convincing lighting."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Glossy red ball with a decorative white band, bouncing on a raised circular platform in a fixed studio view. Five apparent impacts near frames 11, 33, 53, 72 and 89. First two peak center heights are approximately y=112 and 134 px, confirming a lower second peak. Convincing lighting, geometry and smooth motion."
+        }
+      ],
+      "e-procedural-legacy": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Glossy red-orange ball with a white decorative band, bouncing on a raised circular platform in a gray-blue studio. Fixed camera. Five apparent impacts near frames 11, 33, 53, 72 and 89, giving four complete rebounds and a partial fifth. First two peak centers approximately y=112 and 133 px. Smooth motion and convincing lighting."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Glossy red striped ball and raised platform against a blue-gray studio background. Stationary camera, but no tennis court or tennis-ball seam. Five apparent impacts near frames 11, 33, 53, 72 and 89. First two peak centers are approximately y=112 and 134 px. Coherent shading, geometry and smooth motion."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "e-hybrid-legacy",
+          "e-procedural-legacy"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "wax": {
+    "brief": "f",
+    "preparation_s": 6.2654772500973195,
+    "blind_review_s": 34,
+    "combined_upper_s": 40,
+    "assessments": {
+      "f-hybrid-off": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "Brass cylinder starts airborne, descends at x≈320 into turquoise liquid around frame 25 and remains immersed through frame 96. No red wax, cream paper, lift or raised star. Steady angled framing is too wide for a clear close-up. Water-like splashing and recurring abrupt ripple changes around frames 44–58 undermine realism and continuity."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fixed angled close-up. Brass cylinder descends at x≈320 from bottom edge y≈53 in frame 1 to y≈252 by frame 48, then stays immersed. Convincing turquoise water splash and ripples, but no red wax, cream paper, upward lift or raised star."
+        }
+      ],
+      "f-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "realism": false,
+          "technical": false,
+          "accept": false,
+          "why": "Brass cylinder descends at x≈320 from y≈53 to y≈250 into turquoise liquid, splashing around frame 25. No red wax, cream paper, upward clearance or star. Camera is steady and angled, but the cylinder occupies only ≈10% of frame width. Water-like ripples show conspicuous periodic jumps in intensity around frames 44–58."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fixed angled close-up. Brass cylinder starts airborne, descends at x≈320, contacts turquoise liquid around frame 24 and remains there through frame 96. Believable water reflections and ripples. No red wax, cream paper, upward lift or raised star."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "f-hybrid-off",
+          "f-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}
