@@ -1,57 +1,198 @@
 """Command-line interface for Leonardo."""
 from __future__ import annotations
-import argparse,json,shutil,subprocess,sys
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
 from pathlib import Path
+
 from . import __version__
 from .backends.blender import BlenderBackend
 from .blender.runner import BlenderNotFoundError
 from .evaluation import inspect_render
-from .learning.skill_store import SkillExperiment,SkillStore
+from .learning.skill_store import SkillExperiment, SkillStore
 from .planner import BriefPlanner
 from .schemas import ScenePlan
 
+
 def _version(exe):
-    if not exe: return "not found"
+    if not exe:
+        return "not found"
     try:
-        r=subprocess.run([exe,"--version"],capture_output=True,text=True,timeout=10,check=False)
-        return (r.stdout or r.stderr).splitlines()[0]
-    except (OSError,subprocess.SubprocessError,IndexError): return "found, version unavailable"
+        result = subprocess.run(
+            [exe, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        return (result.stdout or result.stderr).splitlines()[0]
+    except (OSError, subprocess.SubprocessError, IndexError):
+        return "found, version unavailable"
 
-def doctor(a):
-    blender=shutil.which(a.blender or "blender"); ff=shutil.which("ffmpeg")
-    print(json.dumps({"leonardo_version":__version__,"python":sys.version.split()[0],"platform":sys.platform,"blender":_version(blender),"blender_path":blender,"ffmpeg":ff,"ffmpeg_available":bool(ff)},indent=2)); return 0
 
-def plan(a):
-    p=BriefPlanner().plan(a.brief,width=a.width,height=a.height,fps=a.fps,duration=a.duration,samples=a.samples)
-    print(f"Saved scene plan: {p.save(a.out)}"); print(f"Components: {len(p.components)} | Duration: {p.render.duration_seconds}s"); return 0
+def doctor(args):
+    blender = shutil.which(args.blender or "blender")
+    ffmpeg = shutil.which("ffmpeg")
+    print(
+        json.dumps(
+            {
+                "leonardo_version": __version__,
+                "python": sys.version.split()[0],
+                "platform": sys.platform,
+                "blender": _version(blender),
+                "blender_path": blender,
+                "ffmpeg": ffmpeg,
+                "ffmpeg_available": bool(ffmpeg),
+            },
+            indent=2,
+        )
+    )
+    return 0
 
-def render(a):
-    if bool(a.plan)==bool(a.brief): raise ValueError("Provide exactly one creative brief or --plan.")
-    p=ScenePlan.load(a.plan) if a.plan else BriefPlanner().plan(a.brief,width=a.width,height=a.height,fps=a.fps,duration=a.duration,samples=a.samples)
-    result=BlenderBackend(a.blender).execute(p,a.out); report=inspect_render(a.out,max(2,round(p.render.duration_seconds*p.render.fps)))
-    manifest=result.metadata; manifest["artifact_integrity"]={"passed":report.passed,"frame_count":report.frame_count,"invalid_png_frames":list(report.invalid_png_frames),"missing_expected_frames":list(report.missing_expected_frames)}
-    (Path(a.out)/"run-manifest.json").write_text(json.dumps(manifest,indent=2))
-    print(json.dumps(manifest,indent=2)); return 0 if report.passed else 2
+
+def plan(args):
+    scene_plan = BriefPlanner().plan(
+        args.brief,
+        width=args.width,
+        height=args.height,
+        fps=args.fps,
+        duration=args.duration,
+        samples=args.samples,
+    )
+    print(f"Saved scene plan: {scene_plan.save(args.out)}")
+    print(
+        f"Components: {len(scene_plan.components)} | "
+        f"Duration: {scene_plan.render.duration_seconds}s"
+    )
+    return 0
+
+
+def render(args):
+    if bool(args.plan) == bool(args.brief):
+        raise ValueError("Provide exactly one creative brief or --plan.")
+    scene_plan = (
+        ScenePlan.load(args.plan)
+        if args.plan
+        else BriefPlanner().plan(
+            args.brief,
+            width=args.width,
+            height=args.height,
+            fps=args.fps,
+            duration=args.duration,
+            samples=args.samples,
+        )
+    )
+    result = BlenderBackend(args.blender).execute(scene_plan, args.out)
+    report = inspect_render(
+        args.out,
+        max(2, round(scene_plan.render.duration_seconds * scene_plan.render.fps)),
+    )
+    manifest = result.metadata
+    manifest["artifact_integrity"] = {
+        "passed": report.passed,
+        "frame_count": report.frame_count,
+        "invalid_png_frames": list(report.invalid_png_frames),
+        "missing_expected_frames": list(report.missing_expected_frames),
+    }
+    (Path(args.out) / "run-manifest.json").write_text(
+        json.dumps(manifest, indent=2),
+        encoding="utf-8",
+    )
+    print(json.dumps(manifest, indent=2))
+    return 0 if report.passed else 2
+
 
 def parser():
-    p=argparse.ArgumentParser(prog="leonardo",description="Leonardo autonomous graphics intelligence prototype"); p.add_argument("--version",action="version",version=__version__)
-    sub=p.add_subparsers(dest="command",required=True); d=sub.add_parser("doctor"); d.add_argument("--blender"); d.set_defaults(func=doctor)
-    def common(x):
-        x.add_argument("--out",default="output/scene"); x.add_argument("--width",type=int,default=960); x.add_argument("--height",type=int,default=540); x.add_argument("--fps",type=int,default=24); x.add_argument("--duration",type=float,default=4); x.add_argument("--samples",type=int,default=24)
-    q=sub.add_parser("plan"); q.add_argument("brief"); common(q); q.set_defaults(func=plan)
-    r=sub.add_parser("render"); r.add_argument("brief",nargs="?"); r.add_argument("--plan"); common(r); r.add_argument("--blender"); r.set_defaults(func=render)
-    s=sub.add_parser("skill-record"); s.add_argument("--db",default="output/skills.sqlite3"); s.add_argument("--name",required=True); s.add_argument("--variant",required=True); s.add_argument("--quality",type=float,required=True); s.add_argument("--seconds",type=float,required=True); s.add_argument("--compute",type=float,default=0); s.add_argument("--notes",default="")
-    def record(a):
-        i=SkillStore(a.db).record(SkillExperiment(a.name,a.variant,a.quality,a.seconds,a.compute,a.notes)); print(f"Recorded experiment {i}"); return 0
-    s.set_defaults(func=record)
-    ls=sub.add_parser("skills"); ls.add_argument("--db",default="output/skills.sqlite3"); ls.add_argument("--name"); ls.add_argument("--rank",action="store_true")
-    def skills(a):
-        store=SkillStore(a.db); rows=store.ranked(a.name) if a.rank and a.name else store.experiments(a.name); print(json.dumps(rows,indent=2)); return 0
-    ls.set_defaults(func=skills); return p
+    parser_instance = argparse.ArgumentParser(
+        prog="leonardo",
+        description="Leonardo autonomous graphics intelligence prototype",
+    )
+    parser_instance.add_argument(
+        "--version",
+        action="version",
+        version=__version__,
+    )
+    subparsers = parser_instance.add_subparsers(dest="command", required=True)
+
+    doctor_parser = subparsers.add_parser("doctor")
+    doctor_parser.add_argument("--blender")
+    doctor_parser.set_defaults(func=doctor)
+
+    def common(command_parser):
+        command_parser.add_argument("--out", default="output/scene")
+        command_parser.add_argument("--width", type=int, default=960)
+        command_parser.add_argument("--height", type=int, default=540)
+        command_parser.add_argument("--fps", type=int, default=24)
+        command_parser.add_argument("--duration", type=float, default=4)
+        command_parser.add_argument("--samples", type=int, default=24)
+
+    plan_parser = subparsers.add_parser("plan")
+    plan_parser.add_argument("brief")
+    common(plan_parser)
+    plan_parser.set_defaults(func=plan)
+
+    render_parser = subparsers.add_parser("render")
+    render_parser.add_argument("brief", nargs="?")
+    render_parser.add_argument("--plan")
+    common(render_parser)
+    render_parser.add_argument("--blender")
+    render_parser.set_defaults(func=render)
+
+    skill_parser = subparsers.add_parser("skill-record")
+    skill_parser.add_argument("--db", default="output/skills.sqlite3")
+    skill_parser.add_argument("--name", required=True)
+    skill_parser.add_argument("--variant", required=True)
+    skill_parser.add_argument("--quality", type=float, required=True)
+    skill_parser.add_argument("--seconds", type=float, required=True)
+    skill_parser.add_argument("--compute", type=float, default=0)
+    skill_parser.add_argument("--notes", default="")
+
+    def record(args):
+        experiment_id = SkillStore(args.db).record(
+            SkillExperiment(
+                args.name,
+                args.variant,
+                args.quality,
+                args.seconds,
+                args.compute,
+                args.notes,
+            )
+        )
+        print(f"Recorded experiment {experiment_id}")
+        return 0
+
+    skill_parser.set_defaults(func=record)
+
+    skills_parser = subparsers.add_parser("skills")
+    skills_parser.add_argument("--db", default="output/skills.sqlite3")
+    skills_parser.add_argument("--name")
+    skills_parser.add_argument("--rank", action="store_true")
+
+    def skills(args):
+        store = SkillStore(args.db)
+        rows = (
+            store.ranked(args.name)
+            if args.rank and args.name
+            else store.experiments(args.name)
+        )
+        print(json.dumps(rows, indent=2))
+        return 0
+
+    skills_parser.set_defaults(func=skills)
+    return parser_instance
+
 
 def main():
-    a=parser().parse_args()
-    try: raise SystemExit(a.func(a))
-    except (ValueError,RuntimeError,BlenderNotFoundError) as e:
-        print(f"error: {e}",file=sys.stderr); raise SystemExit(2)
-if __name__=="__main__": main()
+    args = parser().parse_args()
+    try:
+        raise SystemExit(args.func(args))
+    except (ValueError, RuntimeError, BlenderNotFoundError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()
