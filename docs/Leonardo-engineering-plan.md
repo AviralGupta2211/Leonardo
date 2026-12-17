@@ -1,6 +1,9 @@
 # Leonardo  |  A CGI engine that designs for the next direction
 
-**Leonardo · Research and build plan · 17 December 2026**  
+**Leonardo · Research and build plan · 17 December 2026**
+
+**Build update** · The first implementation is available. See [First Light and the Blender reopen checks](FIRST_LIGHT.md) and [the paired wing experiment](../experiments/README.md). The proposal below records the original baseline and hypotheses.
+
 Prepared with an independent Astra design review. Snapshot of [AviralGupta2211/Leonardo at 9217f70](https://github.com/AviralGupta2211/Leonardo/tree/9217f7020023537e27929bc951c71b785d29f533). This is a design proposal. Measurements below come from the current Python code and two small analytic experiments. No production frames have been rendered for this report.
 
 ## The decision
