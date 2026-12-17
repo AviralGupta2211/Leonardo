@@ -1,0 +1,248 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "locked",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "kinetic",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": 0.0,
+          "cropped_frames": [],
+          "depth_clipped_frames": [],
+          "max_clipped_fraction": 0.0,
+          "min_height": 0.2858774018746348,
+          "min_margin": 0.13002860663281396,
+          "top_z": 2.052187442779541
+        },
+        "hero_count": 1,
+        "material_count": 2,
+        "mesh_count": 2,
+        "motion": {
+          "camera_moved": false,
+          "camera_rotation_rad": 0.0,
+          "camera_translation_m": 0.0,
+          "camera_translation_relative": 0.0,
+          "epsilon": 1e-05,
+          "hero_motion": 0.8296657040135413,
+          "projection_change": 0.0
+        },
+        "object_count": 6,
+        "passed": true,
+        "render_samples": 12,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "7e1d62648f7d3f9223ecff9570f154fe955bbf8881cd5d43e29c8d612b0290f4",
+        "frames/frame_0002.png": "76939a288073a4521a5bb8a66a9e5c87d9609777cc585455bbd6b987cc081217",
+        "frames/frame_0003.png": "bff10c062c1c7dc8c001e6173613c7be511d6f661bb516cc1361edf96eb0dc9d",
+        "frames/frame_0004.png": "e020b045f4436a427e671aeec5c287527ab0d7f47d44465d63acf0bd908fad78",
+        "frames/frame_0005.png": "feb9423734a000d9a69b58b13f5256e518e624396e4c268e6859f442df0bf407",
+        "frames/frame_0006.png": "9cde6b8f7ffd63b54e53f919b76f76f694a3ad6a81ef383a394253ade35ccbe2",
+        "frames/frame_0007.png": "4ee16dce9e085171ed25910b000047f5c6719cabc56994555b7d33abc010c12a",
+        "frames/frame_0008.png": "f0bfbdae46e393e1ab88ee5b80e4ea722e728a7821f30df37b5ee37ef663fd83",
+        "frames/frame_0009.png": "02d0581582deae5d930f47a10a79c0bca05906f6c2fbdf2d596ea62988c08b3b",
+        "frames/frame_0010.png": "021e8be7e118f1e12d5bc5a787e1179c9682af887a28f15a5f2f0cf82b254668",
+        "frames/frame_0011.png": "0f59708a506758bcdb01fc89e65e8b95db7f5299ed4043dc87488b1f977d3368",
+        "frames/frame_0012.png": "06f14fdd80fa3c6a262645541c1047b09753b6f40e8bf8102f044e7f68cca95e",
+        "geometry.json": "d0e37502517eaf3fe592903c2aab979ad347b24e8526ebd50fa1ae057820c2e7",
+        "pixels.json": "dc2bf5940d8ab516064ded257309cc686e62ac91b7c587084adad4849abed78e",
+        "plan.json": "56097d4a05cf3b892ea316cebc592e139ad55927af624d7e740bf57a5affc349",
+        "preview.mp4": "f74cfa8838a643f27a9d5c50c65357802145220a5976b4cc34d70d8414fa3f38",
+        "render.json": "385eb163cda005aecfb587efb1880af9eec84572372039d3762b742250b14c85",
+        "settings.json": "73a36808fea25849c0974ca962a04dfe373295bafd8ccc326067dd721cd1fb49",
+        "shot.blend": "d2bb2e20a6c0aefbee135b0581a5a50600c8aed52321137f50df1366afef6294"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": {
+        "checks": [
+          {
+            "check": "constant spherical extents",
+            "error_m": 0.0006633102893829346,
+            "frame": 2,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.0025800000429153443
+          },
+          {
+            "check": "fixed lane",
+            "error_m": 4.470348358154297e-08,
+            "frame": 12,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "vertical path",
+            "error_m": 1.4901161193847656e-08,
+            "frame": 4,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m": 0.001
+          },
+          {
+            "check": "free fall",
+            "expected_m_s2": 9.80665,
+            "gravity_m_s2": 9.809992790222168,
+            "samples": 9,
+            "status": "pass",
+            "subject": "Hero.Rebound 2",
+            "tolerance_m_s2": 0.12
+          },
+          {
+            "check": "no downward impulse",
+            "frame": 4,
+            "min_acceleration_m_s2": -9.810052871704102,
+            "status": "pass",
+            "subject": "Hero.Rebound 2"
+          },
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          }
+        ],
+        "counterexamples": [],
+        "fps": 24.0,
+        "frames": 12,
+        "inconclusive": [
+          {
+            "check": "resolved rebounds",
+            "impacts": [],
+            "status": "inconclusive",
+            "subject": "Hero.Rebound 2"
+          }
+        ],
+        "limitations": [
+          "Only sampled hero world bounds are observed. Supports and subframe contacts are inferred.",
+          "Sphere spin and slip cannot be verified from bounds."
+        ],
+        "mode": "bounce",
+        "model": "Vertical free fall and passive impacts on inferred horizontal pads",
+        "status": "inconclusive"
+      },
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.0,
+        "max_change": 0.009894194303235697,
+        "max_drift": 0.026348165294924557,
+        "max_mean_luma": 0.799619825708061,
+        "max_p95": 0.8745098039215686,
+        "max_spike": 0.008296518195755668,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.7986433653322441,
+        "median_change": 0.005576547748729121,
+        "min_contrast": 0.09826413263420238,
+        "min_mean_luma": 0.7957896922657952,
+        "min_p95": 0.8745098039215686,
+        "moving": true,
+        "p95": 0.8745098039215686,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 11
+      }
+    }
+  ],
+  "report_sha256": "3fc3540fb18f9db350a9b94f302dd2630ffc33838f2dfe2373a32ee5d97c3308",
+  "run": {
+    "cpu_s": 10.38,
+    "elapsed_s": 10.121487708995119,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "bare_ground": true,
+        "eye": "side",
+        "light_quality": "soft",
+        "palette": {
+          "bounce": "red"
+        },
+        "surface": "pale"
+      },
+      "brief": "Lock the camera side on for 4 seconds at 24 fps. Drop a single red rubber ball onto a pale floor in bright, even light. Keep the whole bounce in frame and let each rebound come up a little lower than the last.",
+      "camera": "locked",
+      "count": 1,
+      "family": "kinetic",
+      "hue": "red",
+      "light": "daylight",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 1.0,
+      "subjects": [
+        "bounce"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 10.36,
+        "defects": [],
+        "evidence": "63424db80e0d145f997df914c55d72d710a5f22cf97755e95cb8cb1fcb3b3326",
+        "expansion_s": 0.0,
+        "margin": 0.13002860663281396,
+        "p95": 0.8745098039215686,
+        "project": "d2bb2e20a6c0aefbee135b0581a5a50600c8aed52321137f50df1366afef6294",
+        "render": {
+          "assets": {
+            "sky.hdr": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+          },
+          "build_s": 0.11632187501527369,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 6,
+          "plan_sha256": "56097d4a05cf3b892ea316cebc592e139ad55927af624d7e740bf57a5affc349",
+          "render_s": 8.604946875013411,
+          "samples": 12,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "hybrid",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 12,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 10.103209250140935
+      }
+    ]
+  }
+}

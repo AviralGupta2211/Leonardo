@@ -28,7 +28,24 @@ def stub_run(out, brief, *, samples, repairs, status="technical_pass", **setting
     write(take / "settings.json", asdict(cfg))
     write(
         take / "render.json",
-        {"engine": "CYCLES", "version": "4.5", "device": cfg.device, "assets": {}},
+        {
+            "engine": "CYCLES",
+            "version": "4.5",
+            "device": cfg.device,
+            "assets": {},
+            "samples": samples,
+        },
+    )
+    write(
+        take / "geometry.json",
+        {
+            "passed": True,
+            "resolution": [cfg.width, cfg.width * 9 // 16],
+            "frame_end": cfg.frames,
+            "engine": "CYCLES",
+            "version": "4.5",
+            "render_samples": samples,
+        },
     )
     # Only the cheapest hybrid take exceeds the comparison limits.
     offset = 30 if samples == 4 and cfg.assets == "hybrid" else int(samples != REFERENCE)
@@ -161,6 +178,9 @@ def test_evaluation_runs_only_preselected_pair_per_mode_even_on_failure(tmp_path
     expected = [(brief, mode, REFERENCE) for brief in briefs.values() for mode in study.MODES]
     expected.extend([(briefs["mug"], "procedural", 4), (briefs["mug"], "hybrid", 8)])
     assert sorted(calls) == sorted(expected)
+    assert [
+        a["attempts"][0]["samples"] == REFERENCE for a in report["jobs"] if a["scene"] == "mug"
+    ] == [True, False]
     jobs = {(j["scene"], j["assets"]): j for j in report["jobs"]}
     assert report["completed"] == 5
     for mode in study.MODES:
@@ -195,8 +215,11 @@ def test_unregistered_prediction_rejected_before_any_take(tmp_path, selection):
     [
         ("plan", "seed", 42),
         ("settings", "ev", 1),
+        ("settings", "reuse", True),
         ("settings", "framing", 1.1),
         ("render", "engine", "OTHER"),
+        ("render", "samples", 12),
+        ("geometry", "render_samples", 12),
         ("render", "version", "4.6"),
         ("render", "device", "METAL"),
         ("render", "assets", {"wood.jpg": "different"}),
@@ -242,3 +265,41 @@ def test_evaluation_must_never_be_training_data(tmp_path):
     report = study.experiment(tmp_path / "eval", BRIEF, evaluation=True, run=stub_run, **OPTIONS)
     with pytest.raises(ValueError, match="development pilots"):
         study.train(report)
+
+
+def test_scan_comparison_controls_samples_and_orders_arms(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    for root in (a, b):
+        stub_run(root, "A mug", samples=8, repairs=0, **OPTIONS)
+    path = b / "take-00/settings.json"
+    cfg = read(path)
+    cfg["reuse"] = True
+    path.write_text(json.dumps(cfg))
+    record = b / "take-00/render.json"
+    record.write_text(json.dumps({**read(record), "sensor": {"width": 296}}))
+    assert study.compare_runs(a, b, 2, 256, variable="reuse")["protocol_passed"]
+    for first, second, variable in [(a, b, "samples"), (b, a, "reuse"), (a, b, "device")]:
+        with pytest.raises(ValueError):
+            study.compare_runs(first, second, 2, 256, variable=variable)
+    cfg["samples"] = 4
+    path.write_text(json.dumps(cfg))
+    with pytest.raises(ValueError):
+        study.compare_runs(a, b, 2, 256, variable="reuse")
+
+
+def test_block_failure_cannot_train_sample_selector(tmp_path):
+    report = study.experiment(tmp_path / "pilot", study.TRAINING, run=stub_run, **OPTIONS)
+    for job in report["jobs"]:
+        for item in job["attempts"]:
+            if "metrics" in item:
+                item["metrics"]["protocol_passed"] = False
+    assert study.train(report)["cross_validation"]["non_reference"] == 0
+
+
+def test_train_requires_physics_for_every_kinetic_attempt(tmp_path):
+    report = study.experiment(tmp_path / "pilot", study.TRAINING, run=stub_run, **OPTIONS)
+    for job in report["jobs"]:
+        job["family"] = "kinetic"
+        for row in job["attempts"]:
+            row["run"]["physics"] = {"status": "pass" if row["samples"] == 12 else "inconclusive"}
+    assert study.train(report)["cross_validation"]["speedup"] is None

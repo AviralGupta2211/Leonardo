@@ -1,0 +1,57 @@
+{
+  "status": "inconclusive",
+  "records": [
+    {
+      "mapping_sha256": "badaea477935c9cb99cae46284daaa08d25b47815fac820824c33545fa562f64",
+      "judge": "iris1",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The push eases in and settles gently. From frames 1 to 96 the rim widens while the spoon tip moves about 39 pixels right and slightly down. The mug foot stays planted relative to the grain.",
+        "realism": "At 39\u201348 the sprig casts distinct little shadows, the mug catches warm light on its left side and the liquid picks up a glint along the far right edge. The darker contact at the foot and softer shadow to the right give the mug weight.",
+        "brief_fidelity": "The mottled teal glaze and streaks of reflected light on the handle read clearly as ceramic. The spoon has faint parallel brushing across its bowl. A soft band of shade travels up the striped linen from about 39 to 77.",
+        "artifacts": "At 34\u201345 the linen has a slightly stiff, thin edge and an abrupt diagonal change in tone near its front stripe. The dark patch under the spoon bowl is quite dense. I saw no gross edge breakup or object drift."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The mug grows gradually against the softer rear vase. The spoon tip advances about 40 pixels right over frames 1\u201396, slowing near the end. The oval rim and liquid level hold their shape throughout.",
+        "realism": "The moving shade dims the left of the vase around 63, cools the spoon bowl around 65\u201369 and crosses the mug face around 70\u201374. The handle keeps its curved reflections and the spoon shadow narrows toward the resting tip.",
+        "brief_fidelity": "The glazed mug stays prominent with the entire silver spoon in front. The satin highlight and fine lines in the bowl suggest brushed metal. Daylight reveals the shallow folds under the blue stripes, though the linen weave is understated.",
+        "artifacts": "At 61\u201376 the spoon has a small sharp step where the bowl joins the handle. Fine detail in the cloth and wood looks a little soft. The bright lip stays continuous and I saw no conspicuous ghosting or shape jumps."
+      },
+      "quality": "comparable",
+      "reason": "Both deliver a restrained push and convincing changes in light across different surfaces. A retains slightly more texture in the wood and cloth, but the difference is small at 1280 \u00d7 720. I inspected all 96 frames per movie in ordered strips and checked full-size PNGs and crops. I could not assess real-time cadence or subtle flicker at playback speed."
+    },
+    {
+      "mapping_sha256": "badaea477935c9cb99cae46284daaa08d25b47815fac820824c33545fa562f64",
+      "judge": "iris2",
+      "independent": true,
+      "method_blind": true,
+      "watched_both_in_full": false,
+      "A": {
+        "pass": true,
+        "motion": "The push starts gently, advances most clearly through the middle and settles by 96. The teal rim grows from roughly 302 to 324 pixels across. The spoon tip moves right while the linen corner moves left, with no obvious jump.",
+        "realism": "At 39-45 a warm glint appears and fades on the right side of the drink while the left side of the mug brightens. The narrow handle reflections follow its curve. At 58 the dark contact under the foot and the softer shadow to the right give the mug weight.",
+        "brief_fidelity": "The mottled teal glaze, satin spoon with faint directional strokes in the bowl and striped cream linen all stay readable. A soft band of shade travels up the cloth from the near stripes toward the back folds between 42 and 77.",
+        "artifacts": "At 37-48 the linen corner looks stiff, with a very thin edge above a dark gap and a pinched blue stripe. The leaves underneath repeat quite regularly. I saw no major silhouette breaks or drifting glaze pattern."
+      },
+      "B": {
+        "pass": true,
+        "motion": "The spoon tip moves from about x=1094 at 1 through 1113 at 48 to 1134 at 96 as the mug enlarges. The rim stays elliptical and the handle opening holds its shape. The move eases at both ends.",
+        "realism": "At 60-71 the bowl reflection cools and then warms again as shade passes over the wood. The arched handle casts a separated shadow that meets its tip. At 70-81 light spreads across the rounded mug while the speckles stay in place.",
+        "brief_fidelity": "The glossy turquoise ceramic is the focus throughout. The striped linen catches the moving daylight clearly at 42, 58 and 74. The foreground spoon reads as metal, though its brushed finish is much clearer in the bowl than along the bright handle.",
+        "artifacts": "At 34-45 the thin gold lip has small uneven bright flecks from frame to frame. The cloth edge looks unusually crisp and the weave is soft at 77-96. I saw no large flashes, doubled edges or changes in object shape."
+      },
+      "quality": "comparable",
+      "reason": "Both deliver a controlled push and a convincing progression of daylight across cloth, metal and glaze. Small differences in the rim glints and wood grain do little to separate them. Both share slightly stiff fabric folds. I inspected all 96 losslessly decoded frames per reel in order as tiles and checked selected native-size PNGs and consecutive detail crops. Real-time playback was unavailable, which limits my assessment of fine flicker and cadence."
+    }
+  ],
+  "issues": [
+    "Ballot 1 - Unconfirmed watched_both_in_full",
+    "Ballot 2 - Unconfirmed watched_both_in_full",
+    "Need exactly two qualifying independent judges"
+  ],
+  "mapping_sha256": "badaea477935c9cb99cae46284daaa08d25b47815fac820824c33545fa562f64"
+}

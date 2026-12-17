@@ -1,0 +1,204 @@
+{
+  "checks": [
+    {
+      "geometry": {
+        "camera": "pull",
+        "engine": "CYCLES",
+        "errors": [],
+        "family": "landscape",
+        "fps": 24.0,
+        "frame_end": 12,
+        "frame_start": 1,
+        "frame_step": 1,
+        "framing": {
+          "bottom_z": -3.0,
+          "cropped_frames": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "depth_clipped_frames": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "max_clipped_fraction": 0.48703481642187274,
+          "min_height": 24.0507225816882,
+          "min_margin": -586.3926103074144,
+          "top_z": 91.56558990478516
+        },
+        "hero_count": 3,
+        "material_count": 5,
+        "mesh_count": 6,
+        "motion": {
+          "camera_moved": true,
+          "camera_rotation_rad": 3.371747880871527e-07,
+          "camera_translation_m": 3.9599990844726562,
+          "camera_translation_relative": 0.0017566722665705505,
+          "epsilon": 1e-05,
+          "hero_motion": 0.0,
+          "projection_change": 0.0
+        },
+        "object_count": 8,
+        "passed": true,
+        "render_samples": 12,
+        "resolution": [
+          640,
+          360
+        ],
+        "resolution_percentage": 100,
+        "version": "4.5.18 LTS"
+      },
+      "manifest": {
+        "frames/frame_0001.png": "139c4fc603cd7eef6f9c935f265ed6279ea8942027be8abaa73d326a0b77ff15",
+        "frames/frame_0002.png": "4150b55da0ad00a0765bf856c052b8c22d2a84338792082dc63b04b89715e8c3",
+        "frames/frame_0003.png": "2a9375a3841634a2303accb4d9fe0cb1a02f876fbf38bae274c3959e928039f3",
+        "frames/frame_0004.png": "aa716863fcc353f55edb1a84cf7cf0f1478d0ea525438e7826dbf97daa0146f2",
+        "frames/frame_0005.png": "c47ab7c22ba2c60e21da47c4dbb44dd2419bb7d83ba4f78fb2691497de9bf6fd",
+        "frames/frame_0006.png": "f857b6c617582157e859f1ca8c900fa871dfd18b15c89341585f2fe1c9d4fd10",
+        "frames/frame_0007.png": "35bdb8c1d6dc7cac570bb6df50f13bbbbd35ba58eae6043e2f780cdc7d87506c",
+        "frames/frame_0008.png": "6a92b389753a6b4f543d5cbc16ac8ac3feacfe1a4773966e57ec487b9091e6f8",
+        "frames/frame_0009.png": "4d308ccb97ae68c6011b6c96fdb03f967b32a05cd4bd9e5da3764c9254c7e184",
+        "frames/frame_0010.png": "fbeac6a326e282eac4528a2a9eb5140df98744befc35b0d0690554e67af16509",
+        "frames/frame_0011.png": "41173ef163ef2a3d55230a227f64d83e4e85dae6d2f20239a61ded4f9499b2dd",
+        "frames/frame_0012.png": "73ebb0af6ec53c420a2281d85547092075a588de01cd6d290653f8529676083c",
+        "geometry.json": "654f48e69e9bfc786e77215956bdd5feef14864311c2798d2405d54ba8eddc0c",
+        "pixels.json": "a2a0c8f317cd230ddce5cfec30cb8ce9c0bc55dfbaab3cef0d0a7946123810f1",
+        "plan.json": "f12c750e15a313739a595e4e9db0b42615aa25783e9613602873579b1d64bb70",
+        "preview.mp4": "59a01b88940addbabc4550b2c8451cec4b71592fc7c49156833ff87f14cd4c17",
+        "render.json": "7f00fd58ecb38dcb8926ba0976d228ab0966425d8829975fb7c53cb7b17c2e8f",
+        "settings.json": "fb16fde8e2f8d9a4848f4352786a2b9b092cc81a73398b4524f1a107ce483c91",
+        "shot.blend": "14a0599b59d6534333f109c3428fd6c301e0f059e862f244d5cfa464b84bb238"
+      },
+      "movie": {
+        "height": 360,
+        "nb_read_frames": "12",
+        "r_frame_rate": "24/1",
+        "width": 640
+      },
+      "original_pixels": null,
+      "physics": null,
+      "pixels": {
+        "defect_frames": {},
+        "defects": [],
+        "frames": 12,
+        "max_black_clip": 0.0,
+        "max_change": 0.003861113632695877,
+        "max_drift": 0.012989880880335671,
+        "max_mean_luma": 0.4132043334694989,
+        "max_p95": 0.7294117647058823,
+        "max_spike": 0.0,
+        "max_white_clip": 0.0,
+        "mean_luma": 0.4120387830768882,
+        "median_change": 0.0029436980553538285,
+        "min_contrast": 0.23295811083474066,
+        "min_mean_luma": 0.41075793164488017,
+        "min_p95": 0.7294117647058823,
+        "moving": true,
+        "p95": 0.7294117647058823,
+        "passed": true,
+        "repeated_frames": [],
+        "thresholds": {
+          "max_black_clip": 0.5,
+          "max_change": 0.04,
+          "max_mean_luma": 0.93,
+          "max_p95": 0.97,
+          "max_spike": 0.025,
+          "max_white_clip": 0.04,
+          "min_contrast": 0.01,
+          "min_drift": 0.0002,
+          "min_mean_luma": 0.07,
+          "min_p95": 0.24
+        },
+        "visual_review_required": true,
+        "worst_frame": 7
+      }
+    }
+  ],
+  "report_sha256": "b51b1f86db26b306c5e99b97d3c3eec20962444e0a98346a1446badbfd6b6fff",
+  "run": {
+    "cpu_s": 15.65,
+    "elapsed_s": 14.942721667001024,
+    "human_edits_inside_loop": 0,
+    "plan": {
+      "art": {
+        "eye": "low",
+        "palette": {
+          "mountain": "charcoal"
+        },
+        "sky": "peach",
+        "still_water": true
+      },
+      "brief": "Start close to the surface of a still lake at dusk. Ease back to bring more of the water into view, with dark mountain peaks against a peach sky and that same peach reflected in the lake. One unbroken shot, 4 seconds at 24 fps.",
+      "camera": "pull",
+      "family": "landscape",
+      "hue": "default",
+      "light": "sunset",
+      "moving_light": false,
+      "seed": 41,
+      "speed": 0.6,
+      "subjects": [
+        "lake",
+        "mountain"
+      ],
+      "version": 1
+    },
+    "selected": "take-00",
+    "status": "technical_pass",
+    "takes": [
+      {
+        "accepted": true,
+        "cpu_s": 15.56,
+        "defects": [],
+        "evidence": "6e0ec532bb04eff43e87d3647f122fea9fa8cb6bcaafb58a5e1ee3fa6a700571",
+        "expansion_s": 0.0,
+        "margin": -586.3926103074144,
+        "p95": 0.7294117647058823,
+        "project": "14a0599b59d6534333f109c3428fd6c301e0f059e862f244d5cfa464b84bb238",
+        "render": {
+          "assets": {},
+          "build_s": 1.2462192918173969,
+          "device": "Apple M3 Pro (GPU - 18 cores)",
+          "engine": "CYCLES",
+          "objects": 8,
+          "plan_sha256": "f12c750e15a313739a595e4e9db0b42615aa25783e9613602873579b1d64bb70",
+          "render_s": 7.967497541103512,
+          "samples": 12,
+          "sensor": null,
+          "version": "4.5.18 LTS"
+        },
+        "settings": {
+          "assets": "procedural",
+          "device": "METAL",
+          "ev": 0,
+          "frames": 12,
+          "framing": 1.0,
+          "reuse": false,
+          "samples": 12,
+          "width": 640
+        },
+        "take": "take-00",
+        "technical_pass": true,
+        "wall_s": 14.860712792025879
+      }
+    ]
+  }
+}

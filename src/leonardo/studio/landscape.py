@@ -2,7 +2,7 @@
 
 Without art or effects the original valley, camera and animated water are retained.
 Low and side eyes travel at water or walking height, high looks down the valley.
-A forest on its own with art direction defaults to a walk among the trunks.
+A forest with direction beyond a sky tint defaults to a walk among the trunks.
 Mixed vistas keep the channel and peaks open. Bare ground omits grass and talus.
 Palette entries colour mountain rock and snow, forest needles or the lake/river
 bed. Still water disables surface waves, leaving an explicit cascade animated.
@@ -60,7 +60,9 @@ class _Valley:
         self.still = art.get("still_water", False)
         self.bare = art.get("bare_ground", False)
         eye = art.get("eye")
-        if eye is None and any(art.values()) and self.forest and not self.wet and not self.mountain:
+        # A world tint alone must not switch the terrain and camera to the grove.
+        directed = any(value for key, value in art.items() if key != "sky")
+        if eye is None and directed and self.forest and not self.wet and not self.mountain:
             eye = "side"
         self.close = eye in ("low", "side")
         self.grove = self.close and self.forest and not self.wet

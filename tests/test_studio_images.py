@@ -255,3 +255,22 @@ def test_temporal_error_does_not_saturate_at_one(tmp_path):
     report = compare(reference, candidate, 2, SIZE)
     check_json(report)
     assert report["max_temporal_mae"] == 2
+
+
+def test_local_structure_cannot_hide_in_frame_average(tmp_path):
+    marks = []
+    for sign in (-1, 1):
+        root = tmp_path / str(sign)
+        root.mkdir()
+        img = Image.new("RGB", (256, 144), (103, 103, 103))
+        for row in range(16):
+            for col in range(16):
+                value = 103 + sign * (3 if col % 2 else -3)
+                img.putpixel((col, row), (value,) * 3)
+        for frame in (1, 2):
+            img.save(root / f"frame_{frame:04}.png")
+        marks.append(root)
+    report = compare(*marks, 2, (256, 144))
+    assert report["min_ssim"] > 0.99
+    assert report["min_block_ssim"] < 0.54 and report["min_block_xy"] == [0, 0]
+    assert not report["protocol_passed"]

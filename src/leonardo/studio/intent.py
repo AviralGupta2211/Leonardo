@@ -334,10 +334,105 @@ def _references(text):
     return language._SUBJECT.sub(refer, text)
 
 
-def parse(brief: str, seed: int = 41) -> dict:
-    """Read one English direction locally and return a closed, editable v1 plan."""
+def _object_directions(text):
+    """Mask independent camera and illumination directions."""
+    text = language._MOVING_LIGHT.sub(" ", text)
+    text = _BEFORE.sub(" ", _FROM.sub(lambda m: m[0] if _TARGET.search(m[0]) else " ", text))
+    text = " ".join(language._SPEED.sub(" ", text).split())
+
+    def pan(match):
+        # "The dominoes move right to left" also fits the camera grammar.
+        if re.search(r"\b(?:camera|pan(?:s|ning)?)\b", match[0]):
+            return " "
+        prefix = text[: match.start()].rstrip()
+        if not prefix or prefix[-1] in ".!?," or prefix.endswith(("camera", "cam", "lens")):
+            return " "
+        return match[0]
+
+    return language._CAMERA.sub(" ", language._DIRECTED_PAN.sub(pan, text))
+
+
+def _check_cascade(text):
+    # The first hinge is at the left end and all hinges rotate towards +X.
+    # A pan's direction field cannot change that animation.
+    text = re.sub(
+        r"\b(?:(?:from )?(?:the )?left (?:side )?to (?:the )?right|"
+        r"(?:from|on|at) (?:the )?left|(?:to|towards?) (?:the )?right|"
+        r"(?:fall(?:s|ing)?|toppl(?:es?|ing)|tips?|tumbles?) right|leftmost)\b",
+        " ",
+        text,
+    )
+    if re.search(r"\b(?:left|right|rightmost|front|back|diagonally|vertical)\b", text):
+        raise ValueError("Unsupported domino direction. The row only topples left to right.")
+
+
+_VESSEL = rf"(?: (?:a|an|the))?{_MODIFIERS.pattern}{language._SUBJECT.pattern}"
+# "Between their outlines" describes spacing, not a middle vessel.
+_SIDE = re.compile(
+    r"\b(?:(left|right)(?:most|(?: hand)?(?: side)?( of)?)|middle|center|centre|"
+    rf"between(?={_VESSEL}))\b"
+)
+_POSITION = re.compile(
+    r" (?:is |sits? |stands? |rests? |placed |positioned |located |slightly |"
+    r"directly |in |on |at |to |the )*"
+)
+
+
+def _check_tabletop(text, subjects):
+    """Check the actual left-to-right slots using the original noun references."""
+    # The mug and teapot handles extend along +X. A handle is not a vessel.
+    text = re.sub(
+        r"\bhandle (?:is |should be |pointing |points |facing |faces |on |to |the )*right\b",
+        " ",
+        text,
+    )
+    text = re.sub(r"\b(?:from )?left to right\b", " ", text)
+    if re.search(
+        rf"\b(?:behind|in front of|underneath|on top of|under|above|below){_VESSEL}|"
+        r"\bin (?:the )?(?:foreground|background)\b",
+        text,
+    ):
+        raise ValueError("Unsupported tabletop placement. Vessels stand side by side.")
+    mentions = iter(language._SUBJECT.finditer(text))
+    before, after = None, next(mentions, None)
+    for side in _SIDE.finditer(text):
+        while after and after.end() <= side.start():
+            before, after = after, next(mentions, None)
+        if not before or not _POSITION.fullmatch(text[before.end() : side.start()]):
+            raise ValueError("Unsupported tabletop placement. Name the vessel before its side.")
+        subject = before.lastgroup
+        if not side[1]:
+            if len(subjects) == 1 and side[0] != "between":
+                continue
+            if len(subjects) != 3 or subject != subjects[1]:
+                raise ValueError("Unsupported tabletop placement. Name the middle vessel second.")
+        elif side[2]:
+            if not after or re.search(r"[.,;!?]", text[side.end() : after.start()]):
+                raise ValueError("Unsupported tabletop placement. Name both vessels.")
+            left, right = subject, after.lastgroup
+            if side[1] == "right":
+                left, right = right, left
+            # The v1 validator requires first-mention order, and both tabletop
+            # builders use exactly that order. Keep the original brief intact.
+            if left == right:
+                raise ValueError("Unsupported tabletop placement. Name two distinct vessels.")
+            if subjects.index(left) > subjects.index(right):
+                raise ValueError(
+                    f"Unsupported tabletop placement. Name {left} before {right} for v1."
+                )
+        elif len(subjects) < 2 or subject != subjects[0 if side[1] == "left" else -1]:
+            raise ValueError("Unsupported tabletop placement. Name vessels from left to right.")
+
+
+def parse(brief: str, seed: int = 41, *, strict: bool = False) -> dict:
+    """Read an editable v1 plan, keeping the original brief and first-mention order.
+
+    With strict=True, refuse vessel placements or domino directions that the
+    fixed layouts cannot reproduce. Existing callers retain the original grammar.
+    """
     normalized = language._normalize(brief)
     art, palette, text = _art(_direct(normalized))
+    directions = text
     mention = language._SUBJECT.search(text)
     family = next(
         (f for f, names in language._SUBJECTS.items() if mention and mention.lastgroup in names),
@@ -349,6 +444,11 @@ def parse(brief: str, seed: int = 41) -> dict:
     text = re.sub(r"\b\w+\b", lambda m: " " if m[0] in extras else m[0], text)
     plan = language.interpret(" ".join(text.split()), seed=seed)
     plan["brief"] = brief
+    if strict:
+        if plan["subjects"] == ["domino"]:
+            _check_cascade(_object_directions(directions))
+        elif plan["family"] == "tabletop":
+            _check_tabletop(_object_directions(directions), plan["subjects"])
     if plan["subjects"] == ["bounce"] and _CONTACT.search(normalized):
         art["bare_ground"] = True
     if "prop" in palette:

@@ -27,14 +27,20 @@ def revise(plan, request):
         extra = set(words) - allowed - PALETTE.keys()
         if extra:
             raise ValueError("Unsupported sky revision terms: " + ", ".join(sorted(extra)))
-        color_words = [v for v in words if v in PALETTE]
+        if {"lake", "river"}.intersection(words) - set(plan["subjects"]):
+            raise ValueError("Requested water body missing from the shot")
         if "from" in words:
-            if "to" not in words or words.index("to") <= words.index("from"):
+            start = words.index("from")
+            if words.count("from") != 1 or "to" not in words or words.index("to") <= start:
                 raise ValueError("Expected a source and destination sky tint")
-            before = words[words.index("from") + 1 : words.index("to")]
-            if before != [plan.get("art", {}).get("sky")]:
+            end = words.index("to")
+            if words[start + 1 : end] != [plan.get("art", {}).get("sky")]:
                 raise ValueError("Original sky tint disagrees with revision")
-            color_words = [v for v in words[words.index("to") + 1 :] if v in PALETTE]
+            if not any(word in PALETTE for word in words[end + 1 :]):
+                raise ValueError("Expected a destination sky tint")
+            # Only the verified source is exempt from target agreement.
+            del words[start : end + 1]
+        color_words = [v for v in words if v in PALETTE]
         if len(set(color_words)) != 1:
             raise ValueError("Specify one target tint for the sky and reflections")
         copy.setdefault("art", {})["sky"] = color_words[0]
