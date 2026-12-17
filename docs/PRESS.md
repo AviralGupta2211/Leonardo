@@ -1,5 +1,7 @@
 # Brass press study
 
+Use `--mint` with `experiments.press_run` for the wider 43 mm suspended press. The job field `mint` enables a three-ply cord, socket, mint foam shaders and a fixed three-quarter view. The line moves with the cylinder and reels past the frame edge. It is a kinematic attachment. This experiment does not solve tension or swing. Omit the flag to reproduce the closer ivory study.
+
 Run the builder in Blender 4.5 LTS. Paths to the script and JSON can be absolute from any working directory.
 
 ```sh

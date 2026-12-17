@@ -50,7 +50,7 @@ def inspect_frames(folder):
     return rows
 
 
-def run(blender, dest, validation, asset, device, arm):
+def run(blender, dest, validation, asset, device, arm, mint=False):
     start = time.monotonic()
     dest = dest.resolve()
     dest.mkdir(parents=True)
@@ -64,6 +64,7 @@ def run(blender, dest, validation, asset, device, arm):
         {
             "dest": str(folder),
             "asset": asset,
+            "mint": mint,
             "resources": str(HERE.parent / "src/leonardo/studio/resources"),
             "depths": depths,
         },
@@ -154,6 +155,7 @@ def run(blender, dest, validation, asset, device, arm):
     report = {
         "asset": asset,
         "arm": arm,
+        "mint": mint,
         "runtime": runtime,
         "inputs": manifest.get("packed_resources", []),
         "frames": rows,
@@ -179,4 +181,5 @@ if __name__ == "__main__":
     cli.add_argument("--asset", choices=("procedural", "hybrid"), required=True)
     cli.add_argument("--device", choices=("CPU", "METAL"), default="METAL")
     cli.add_argument("--arm", choices=("offline", "deepseek", "kimi", "both"), default="offline")
+    cli.add_argument("--mint", action="store_true")
     run(**vars(cli.parse_args()))

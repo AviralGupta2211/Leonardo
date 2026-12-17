@@ -1,8 +1,8 @@
 # A synthetic memory-foam response
 
-[Procedural film](procedural-preview.mp4) · [Packed sky film](hybrid-preview.mp4) · [Selections and search traces](selected.json) · [Validation](validation.json)
+[Mint foam and cord](mint-preview.mp4) · [Procedural film](procedural-preview.mp4) · [Packed sky film](hybrid-preview.mp4) · [Selections and search traces](selected.json) · [Validation](validation.json)
 
-A knurled brass tool presses 16 mm into an ivory pad and lifts. The dent recovers to about 2.03 mm below the original surface by the final frame. This four-second shot answers an earlier disclosed request. It earns no credit on the unseen panel.
+A knurled brass tool presses 16 mm into an ivory pad and lifts. The dent recovers to about 2.03 mm below the original surface by the final frame. This four-second pilot adapts the indentation effect in [an earlier disclosed request](../17-transfer/briefs.json). The first two versions omit the specified cord and use ivory. The revised mint variant includes a thin three-strand cord, turned ferrule and wider view. None earns credit on the unseen panel.
 
 ## What Leonardo learned
 
@@ -38,18 +38,19 @@ The instantaneous control resets at release, including the origin of the validat
 
 The [initial frozen implementation](https://github.com/AviralGupta2211/Leonardo/tree/80175aeb07df4b42a367f5d5ab68e79a3de5fed6) supplied the committed selection. The integrated worker adds individual probe flags, tightens the input bound and batches result writes. A complete replay matched all four candidate traces and selections exactly. Clock samples, probe metadata and their enclosing checksums differ on replay.
 
-The [independent geometric observer](../../docs/PRESS_AUDIT.md) reopened each actual project with automatic scripts disabled. It evaluated the animated surfaces on every frame. Maximum center error was 0.00000128 cm. Maximum sampled overlap was 0.00000811 cm. Sampled contact tests do not prove a continuous collision bound. A developmental trajectory with a late start was rejected. Both final paths passed. All 192 PNGs had the expected size, contrast and motion outside the dwell. No independent blind realism or matched-speed claim is made for this pilot.
+The [independent geometric observer](../../docs/PRESS_AUDIT.md) reopened each actual project with automatic scripts disabled. It evaluated the animated surfaces on every frame. Maximum center error was 0.00000128 cm. Maximum sampled overlap was 0.00000811 cm. Sampled contact tests do not prove a continuous collision bound. A developmental trajectory with a late start was rejected. All three final projects passed. All 288 PNGs had the expected size, contrast and motion outside the dwell. No independent blind realism or matched-speed claim is made for this pilot.
 
 | Asset mode | Build | Reopen | Render | Inspect and encode | Total | Records |
 |---|---:|---:|---:|---:|---:|---|
 | Procedural | 0.83 s | 2.60 s | 71.15 s | 1.15 s | 75.74 s | [Run](procedural-receipt.json) · [Geometry](procedural-audit.json) |
 | Hybrid | 0.99 s | 2.59 s | 76.76 s | 1.09 s | 81.44 s | [Run](hybrid-receipt.json) · [Geometry](hybrid-audit.json) |
+| Hybrid with mint and cord | 0.73 s | 2.44 s | 64.73 s | 1.00 s | 68.91 s | [Run](mint-receipt.json) · [Geometry](mint-audit.json) |
 
 Blender 4.5.18 LTS, Cycles Metal, 18-core Apple M3 Pro GPU, 16 samples, OpenImageDenoise, 640 × 360 at 24 fps. The hybrid file packs the [licensed sky](../../src/leonardo/studio/resources/SOURCES.md). Run totals exclude the separate discovery study, development previews, other concurrent development work and human time. Energy and total development time attributable to the pilot are unknown. Zero human edits occurred between selection and the final frames.
 
 ## Replay on macOS
 
-Use the [arm64 model environment](../../docs/MODEL_SETUP.md) or a project Python with Pillow for offline search. Set `BLENDER` to Blender 4.5 and put ffmpeg with libx264 on PATH. Choose a new absolute output folder outside the checkout. From the checkout root run
+Use the native [arm64 model environment](../../docs/MODEL_SETUP.md) for the recorded priors. Rosetta math rounding can produce a different calibration digest and the loader will then reject these hints. The offline search also runs without hints using the project Python and Pillow. Set `BLENDER` to Blender 4.5 and put ffmpeg with libx264 on PATH. Choose a new absolute output folder outside the checkout. From the checkout root run
 
 ```sh
 set -eu
@@ -72,4 +73,4 @@ sandbox-exec -p '(version 1)(allow default)(deny network*)' \
   python -m experiments.relax_hints "$HOME/Leonardo-models" "$D/hints.json"
 ```
 
-Use `--device CPU` for a slower alternative. The [scene guide](../../docs/PRESS.md) covers editing. The press is opt-in and the existing production path is unchanged. Revert the merge relative to parent one for a full rollback.
+Add `--mint` to the hybrid command with a fresh destination for the suspended press. Use `--device CPU` to render without Metal. The [scene guide](../../docs/PRESS.md) covers editing. The press is opt-in and the existing production path is unchanged. Revert the merge relative to parent one for a full rollback.

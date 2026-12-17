@@ -290,8 +290,12 @@ class Finish:
         return n.outputs[0]
 
 
-def finishes():
-    f = Finish("Ivory  •  open-cell polyurethane", (0.86, 0.74, 0.53), 0.82)
+def finishes(mint=False):
+    f = Finish(
+        ("Mint" if mint else "Ivory") + "  •  open-cell polyurethane",
+        (0.24, 0.80, 0.52) if mint else (0.86, 0.74, 0.53),
+        0.82,
+    )
     # Rest-space coordinates keep the pits attached as the press withdraws.
     rest = f.node("VectorMath", -1260, 380, "Undeformed centimetres")
     rest.operation = "MULTIPLY"
@@ -302,9 +306,9 @@ def finishes():
     f.bs.inputs["Subsurface Scale"].default_value = 0.085
     f.bs.inputs["Sheen Weight"].default_value = 0.08
     tint = f.ramp(
-        f.noise(1.4, 4, 670, label="Cream mottling"),
-        (0.24, (0.68, 0.556, 0.36)),
-        (0.76, (0.92, 0.849, 0.69)),
+        f.noise(1.4, 4, 670, label="Cell mottling"),
+        (0.24, (0.092, 0.49, 0.26) if mint else (0.68, 0.556, 0.36)),
+        (0.76, (0.42, 0.91, 0.62) if mint else (0.92, 0.849, 0.69)),
         670,
     )
     cells = f.node("TexVoronoi", -850, 190, "Open pores")
@@ -492,6 +496,55 @@ def configure(scene):
         scene.timeline_markers.new(name, frame=f)
 
 
+def suspend(tool, cam, brass):
+    """A taut three-strand line reels through the top of a stationary shot."""
+    from mathutils import Vector
+
+    textile = Finish("Flax braid", (0.63, 0.44, 0.26), 0.68)
+    for name, z, r, h in [
+        ("Socket", 0.065, 0.29, 0.15),
+        ("Ferrule", 0.22, 0.125, 0.21),
+        ("Collar", 0.31, 0.146, 0.045),
+    ]:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r, depth=h)
+        o = bpy.context.object
+        o.name = name
+        o.parent = tool
+        o.location = (0, 0, HEIGHT + z)
+        o.data.materials.append(brass)
+        bevel = o.modifiers.new("Turned edge", "BEVEL")
+        bevel.width = 0.014
+        bevel.segments = 3
+    cord = bpy.data.curves.new("Three plies", "CURVE")
+    cord.dimensions = "3D"
+    cord.bevel_depth = 0.029
+    cord.bevel_resolution = 3
+    for j in range(3):
+        spline = cord.splines.new("POLY")
+        spline.points.add(499)
+        for i, pt in enumerate(spline.points):
+            a = math.tau * (i / 18 + j / 3)
+            pt.co = (0.028 * math.cos(a), 0.028 * math.sin(a), HEIGHT + 0.285 + i * 0.032, 1)
+    line = bpy.data.objects.new("Suspension cord", cord)
+    bpy.context.collection.objects.link(line)
+    line.parent = tool
+    line.data.materials.append(textile.mat)
+    cam.location = (15.9, -23.9, 19.2)
+    aim(cam, (0, 0, 5.60))
+    cam.data.lens = 43
+    cam.data.name = "Suspended press  •  43 mm"
+    cam.data.dof.focus_distance = (cam.location - Vector((0, -0.6, 5.2))).length
+    cam.data.dof.aperture_fstop = 0.38
+    rim = bpy.data.lights.new("Upper glint", "AREA")
+    rim.energy = 260
+    rim.shape = "RECTANGLE"
+    rim.size, rim.size_y = 2, 6
+    source = bpy.data.objects.new("Upper glint", rim)
+    bpy.context.collection.objects.link(source)
+    source.location = (-5, 2, 13)
+    aim(source, (0, 0, 8))
+
+
 def build(job):
     global bpy
     import bpy
@@ -500,10 +553,13 @@ def build(job):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     configure(scene)
-    ivory, brass, groove, grip, table = finishes()
+    mint = job.get("mint", False)
+    ivory, brass, groove, grip, table = finishes(mint)
     pad, keys = foam(ivory)
     tool = press([brass, groove, grip])
     cam = studio(scene, table)
+    if mint:
+        suspend(tool, cam, brass)
     packed = []
     if job["asset"] == "hybrid":
         packed.append(pack_resource(scene, table, Path(job["resources"])))
@@ -528,6 +584,7 @@ def build(job):
     )
     manifest = {
         "asset": job["asset"],
+        "mint": mint,
         "materials": job["asset"],
         "external_files": [],
         "packed_resources": packed,
