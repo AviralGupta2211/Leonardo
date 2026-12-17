@@ -1,0 +1,2330 @@
+{
+  "name": "first-light",
+  "brief": "First light",
+  "style": "cinematic industrial realism",
+  "components": [
+    {
+      "name": "root",
+      "kind": "empty",
+      "parent": null,
+      "dimensions": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "location": [
+        0.0,
+        0.0,
+        1.1920928966180355e-09
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.04,
+      "metadata": {}
+    },
+    {
+      "name": "pelvis",
+      "kind": "cube",
+      "parent": "root",
+      "dimensions": [
+        1.1,
+        0.64,
+        0.58
+      ],
+      "location": [
+        0,
+        0,
+        2.100000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.04,
+      "metadata": {}
+    },
+    {
+      "name": "torso",
+      "kind": "cube",
+      "parent": "root",
+      "dimensions": [
+        1.48,
+        0.74,
+        1.15
+      ],
+      "location": [
+        0,
+        0,
+        2.9500000011920933
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.1,
+      "metadata": {}
+    },
+    {
+      "name": "chest_core",
+      "kind": "sphere",
+      "parent": "torso",
+      "dimensions": [
+        0.32,
+        0.16,
+        0.32
+      ],
+      "location": [
+        0,
+        -0.492,
+        3.030000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "energy",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "neck",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.34,
+        0.34,
+        0.32
+      ],
+      "location": [
+        0,
+        0,
+        3.6600000011920932
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.04,
+      "metadata": {}
+    },
+    {
+      "name": "head",
+      "kind": "cube",
+      "parent": "root",
+      "dimensions": [
+        0.7,
+        0.62,
+        0.6
+      ],
+      "location": [
+        0,
+        -0.01,
+        4.020000001192092
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.08,
+      "metadata": {}
+    },
+    {
+      "name": "visor_mount",
+      "kind": "cube",
+      "parent": "head",
+      "dimensions": [
+        0.6,
+        0.085,
+        0.3
+      ],
+      "location": [
+        0,
+        -0.34,
+        4.060000001192092
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.032,
+      "metadata": {}
+    },
+    {
+      "name": "visor",
+      "kind": "cube",
+      "parent": "head",
+      "dimensions": [
+        0.45,
+        0.036,
+        0.076
+      ],
+      "location": [
+        0,
+        -0.385,
+        4.080000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "energy",
+      "bevel": 0.016,
+      "metadata": {}
+    },
+    {
+      "name": "bezel_0",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.65,
+        0.65,
+        0.06
+      ],
+      "location": [
+        0,
+        -0.395,
+        3.030000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.008,
+      "metadata": {}
+    },
+    {
+      "name": "bezel_1",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.55,
+        0.55,
+        0.06
+      ],
+      "location": [
+        0,
+        -0.42,
+        3.030000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.008,
+      "metadata": {}
+    },
+    {
+      "name": "bezel_2",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.46,
+        0.46,
+        0.06
+      ],
+      "location": [
+        0,
+        -0.44,
+        3.030000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0.008,
+      "metadata": {}
+    },
+    {
+      "name": "bezel_3",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.385,
+        0.385,
+        0.06
+      ],
+      "location": [
+        0,
+        -0.46,
+        3.030000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.008,
+      "metadata": {}
+    },
+    {
+      "name": "waist_band_0",
+      "kind": "cube",
+      "parent": "pelvis",
+      "dimensions": [
+        0.93,
+        0.08,
+        0.063
+      ],
+      "location": [
+        0,
+        -0.33,
+        1.920000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.014,
+      "metadata": {}
+    },
+    {
+      "name": "waist_band_1",
+      "kind": "cube",
+      "parent": "pelvis",
+      "dimensions": [
+        0.93,
+        0.08,
+        0.063
+      ],
+      "location": [
+        0,
+        -0.33,
+        2.0350000011920932
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.014,
+      "metadata": {}
+    },
+    {
+      "name": "waist_band_2",
+      "kind": "cube",
+      "parent": "pelvis",
+      "dimensions": [
+        0.93,
+        0.08,
+        0.063
+      ],
+      "location": [
+        0,
+        -0.33,
+        2.150000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.014,
+      "metadata": {}
+    },
+    {
+      "name": "waist_band_3",
+      "kind": "cube",
+      "parent": "pelvis",
+      "dimensions": [
+        0.93,
+        0.08,
+        0.063
+      ],
+      "location": [
+        0,
+        -0.33,
+        2.265000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.014,
+      "metadata": {}
+    },
+    {
+      "name": "collar_0",
+      "kind": "cylinder",
+      "parent": "neck",
+      "dimensions": [
+        0.48,
+        0.48,
+        0.052
+      ],
+      "location": [
+        0,
+        0,
+        3.580000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.01,
+      "metadata": {}
+    },
+    {
+      "name": "collar_1",
+      "kind": "cylinder",
+      "parent": "neck",
+      "dimensions": [
+        0.48,
+        0.48,
+        0.052
+      ],
+      "location": [
+        0,
+        0,
+        3.710000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.01,
+      "metadata": {}
+    },
+    {
+      "name": "shoulder_L",
+      "kind": "sphere",
+      "parent": "root",
+      "dimensions": [
+        0.55,
+        0.55,
+        0.55
+      ],
+      "location": [
+        -0.93,
+        0,
+        3.420000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "ear_L",
+      "kind": "cylinder",
+      "parent": "head",
+      "dimensions": [
+        0.35,
+        0.35,
+        0.145
+      ],
+      "location": [
+        -0.37,
+        0,
+        4.030000001192093
+      ],
+      "rotation": [
+        0.0,
+        1.5707963268,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.02,
+      "metadata": {}
+    },
+    {
+      "name": "earcap_L",
+      "kind": "cylinder",
+      "parent": "head",
+      "dimensions": [
+        0.22,
+        0.22,
+        0.04
+      ],
+      "location": [
+        -0.445,
+        0,
+        4.030000001192093
+      ],
+      "rotation": [
+        0.0,
+        1.5707963268,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.008,
+      "metadata": {}
+    },
+    {
+      "name": "grille_L_0",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        -0.526,
+        -0.387,
+        2.750000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "grille_L_1",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        -0.526,
+        -0.387,
+        2.866000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "grille_L_2",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        -0.526,
+        -0.387,
+        2.9820000011920933
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "grille_L_3",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        -0.526,
+        -0.387,
+        3.098000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "grille_L_4",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        -0.526,
+        -0.387,
+        3.214000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "drive_L_0",
+      "kind": "cylinder",
+      "parent": "shoulder_L",
+      "dimensions": [
+        0.46,
+        0.46,
+        0.11
+      ],
+      "location": [
+        -0.93,
+        -0.21,
+        3.420000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "drive_L_1",
+      "kind": "cylinder",
+      "parent": "shoulder_L",
+      "dimensions": [
+        0.3312,
+        0.3312,
+        0.11
+      ],
+      "location": [
+        -0.93,
+        -0.25,
+        3.420000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "drive_L_2",
+      "kind": "cylinder",
+      "parent": "shoulder_L",
+      "dimensions": [
+        0.2024,
+        0.2024,
+        0.11
+      ],
+      "location": [
+        -0.93,
+        -0.29,
+        3.420000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "pivot_L_0",
+      "kind": "cylinder",
+      "parent": "elbow_L",
+      "dimensions": [
+        0.32,
+        0.32,
+        0.11
+      ],
+      "location": [
+        -1.12,
+        -0.21,
+        2.400000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "pivot_L_1",
+      "kind": "cylinder",
+      "parent": "elbow_L",
+      "dimensions": [
+        0.2304,
+        0.2304,
+        0.11
+      ],
+      "location": [
+        -1.12,
+        -0.25,
+        2.400000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "pivot_L_2",
+      "kind": "cylinder",
+      "parent": "elbow_L",
+      "dimensions": [
+        0.14079999999999998,
+        0.14079999999999998,
+        0.11
+      ],
+      "location": [
+        -1.12,
+        -0.29,
+        2.400000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "arm_insert_L",
+      "kind": "cube",
+      "parent": "upper_arm_L",
+      "dimensions": [
+        0.24,
+        0.038,
+        0.52
+      ],
+      "location": [
+        -1.12,
+        -0.276,
+        2.900000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.016,
+      "metadata": {}
+    },
+    {
+      "name": "arm_latch_L_0",
+      "kind": "cube",
+      "parent": "upper_arm_L",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        -1.12,
+        -0.3,
+        2.780000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "arm_latch_L_1",
+      "kind": "cube",
+      "parent": "upper_arm_L",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        -1.12,
+        -0.3,
+        2.861000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "arm_latch_L_2",
+      "kind": "cube",
+      "parent": "upper_arm_L",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        -1.12,
+        -0.3,
+        2.942000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "wrist_insert_L",
+      "kind": "cube",
+      "parent": "forearm_L",
+      "dimensions": [
+        0.24,
+        0.038,
+        0.52
+      ],
+      "location": [
+        -1.12,
+        -0.276,
+        1.960000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.016,
+      "metadata": {}
+    },
+    {
+      "name": "wrist_latch_L_0",
+      "kind": "cube",
+      "parent": "forearm_L",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        -1.12,
+        -0.3,
+        1.840000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "wrist_latch_L_1",
+      "kind": "cube",
+      "parent": "forearm_L",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        -1.12,
+        -0.3,
+        1.921000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "wrist_latch_L_2",
+      "kind": "cube",
+      "parent": "forearm_L",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        -1.12,
+        -0.3,
+        2.002000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "upper_arm_L",
+      "kind": "cube",
+      "parent": "shoulder_L",
+      "dimensions": [
+        0.48,
+        0.54,
+        0.91
+      ],
+      "location": [
+        -1.12,
+        0,
+        2.9100000011920932
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.07,
+      "metadata": {}
+    },
+    {
+      "name": "elbow_L",
+      "kind": "cylinder",
+      "parent": "upper_arm_L",
+      "dimensions": [
+        0.27,
+        0.27,
+        0.27
+      ],
+      "location": [
+        -1.12,
+        0,
+        2.400000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.04,
+      "metadata": {}
+    },
+    {
+      "name": "forearm_L",
+      "kind": "cube",
+      "parent": "elbow_L",
+      "dimensions": [
+        0.43,
+        0.52,
+        0.7
+      ],
+      "location": [
+        -1.12,
+        -0.015,
+        1.9900000011920929
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.06,
+      "metadata": {}
+    },
+    {
+      "name": "hand_L",
+      "kind": "cube",
+      "parent": "elbow_L",
+      "dimensions": [
+        0.42,
+        0.42,
+        0.35
+      ],
+      "location": [
+        -1.12,
+        -0.02,
+        1.560000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.05,
+      "metadata": {}
+    },
+    {
+      "name": "piston_L",
+      "kind": "cylinder",
+      "parent": "shoulder_L",
+      "dimensions": [
+        0.12,
+        0.12,
+        0.86
+      ],
+      "location": [
+        -0.82,
+        0.37,
+        2.7200000011920933
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0.015,
+      "metadata": {}
+    },
+    {
+      "name": "shoulder_R",
+      "kind": "sphere",
+      "parent": "root",
+      "dimensions": [
+        0.55,
+        0.55,
+        0.55
+      ],
+      "location": [
+        0.93,
+        0,
+        3.420000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "ear_R",
+      "kind": "cylinder",
+      "parent": "head",
+      "dimensions": [
+        0.35,
+        0.35,
+        0.145
+      ],
+      "location": [
+        0.37,
+        0,
+        4.030000001192093
+      ],
+      "rotation": [
+        0.0,
+        1.5707963268,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.02,
+      "metadata": {}
+    },
+    {
+      "name": "earcap_R",
+      "kind": "cylinder",
+      "parent": "head",
+      "dimensions": [
+        0.22,
+        0.22,
+        0.04
+      ],
+      "location": [
+        0.445,
+        0,
+        4.030000001192093
+      ],
+      "rotation": [
+        0.0,
+        1.5707963268,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.008,
+      "metadata": {}
+    },
+    {
+      "name": "grille_R_0",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        0.526,
+        -0.387,
+        2.750000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "grille_R_1",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        0.526,
+        -0.387,
+        2.866000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "grille_R_2",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        0.526,
+        -0.387,
+        2.9820000011920933
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "grille_R_3",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        0.526,
+        -0.387,
+        3.098000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "grille_R_4",
+      "kind": "cube",
+      "parent": "torso",
+      "dimensions": [
+        0.19,
+        0.034,
+        0.059
+      ],
+      "location": [
+        0.526,
+        -0.387,
+        3.214000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.012,
+      "metadata": {}
+    },
+    {
+      "name": "drive_R_0",
+      "kind": "cylinder",
+      "parent": "shoulder_R",
+      "dimensions": [
+        0.46,
+        0.46,
+        0.11
+      ],
+      "location": [
+        0.93,
+        -0.21,
+        3.420000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "drive_R_1",
+      "kind": "cylinder",
+      "parent": "shoulder_R",
+      "dimensions": [
+        0.3312,
+        0.3312,
+        0.11
+      ],
+      "location": [
+        0.93,
+        -0.25,
+        3.420000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "drive_R_2",
+      "kind": "cylinder",
+      "parent": "shoulder_R",
+      "dimensions": [
+        0.2024,
+        0.2024,
+        0.11
+      ],
+      "location": [
+        0.93,
+        -0.29,
+        3.420000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "pivot_R_0",
+      "kind": "cylinder",
+      "parent": "elbow_R",
+      "dimensions": [
+        0.32,
+        0.32,
+        0.11
+      ],
+      "location": [
+        1.12,
+        -0.21,
+        2.400000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "pivot_R_1",
+      "kind": "cylinder",
+      "parent": "elbow_R",
+      "dimensions": [
+        0.2304,
+        0.2304,
+        0.11
+      ],
+      "location": [
+        1.12,
+        -0.25,
+        2.400000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "pivot_R_2",
+      "kind": "cylinder",
+      "parent": "elbow_R",
+      "dimensions": [
+        0.14079999999999998,
+        0.14079999999999998,
+        0.11
+      ],
+      "location": [
+        1.12,
+        -0.29,
+        2.400000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0.013,
+      "metadata": {}
+    },
+    {
+      "name": "arm_insert_R",
+      "kind": "cube",
+      "parent": "upper_arm_R",
+      "dimensions": [
+        0.24,
+        0.038,
+        0.52
+      ],
+      "location": [
+        1.12,
+        -0.276,
+        2.900000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.016,
+      "metadata": {}
+    },
+    {
+      "name": "arm_latch_R_0",
+      "kind": "cube",
+      "parent": "upper_arm_R",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        1.12,
+        -0.3,
+        2.780000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "arm_latch_R_1",
+      "kind": "cube",
+      "parent": "upper_arm_R",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        1.12,
+        -0.3,
+        2.861000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "arm_latch_R_2",
+      "kind": "cube",
+      "parent": "upper_arm_R",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        1.12,
+        -0.3,
+        2.942000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "wrist_insert_R",
+      "kind": "cube",
+      "parent": "forearm_R",
+      "dimensions": [
+        0.24,
+        0.038,
+        0.52
+      ],
+      "location": [
+        1.12,
+        -0.276,
+        1.960000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.016,
+      "metadata": {}
+    },
+    {
+      "name": "wrist_latch_R_0",
+      "kind": "cube",
+      "parent": "forearm_R",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        1.12,
+        -0.3,
+        1.840000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "wrist_latch_R_1",
+      "kind": "cube",
+      "parent": "forearm_R",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        1.12,
+        -0.3,
+        1.921000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "wrist_latch_R_2",
+      "kind": "cube",
+      "parent": "forearm_R",
+      "dimensions": [
+        0.16,
+        0.024,
+        0.037
+      ],
+      "location": [
+        1.12,
+        -0.3,
+        2.002000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "upper_arm_R",
+      "kind": "cube",
+      "parent": "shoulder_R",
+      "dimensions": [
+        0.48,
+        0.54,
+        0.91
+      ],
+      "location": [
+        1.12,
+        0,
+        2.9100000011920932
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.07,
+      "metadata": {}
+    },
+    {
+      "name": "elbow_R",
+      "kind": "cylinder",
+      "parent": "upper_arm_R",
+      "dimensions": [
+        0.27,
+        0.27,
+        0.27
+      ],
+      "location": [
+        1.12,
+        0,
+        2.400000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.04,
+      "metadata": {}
+    },
+    {
+      "name": "forearm_R",
+      "kind": "cube",
+      "parent": "elbow_R",
+      "dimensions": [
+        0.43,
+        0.52,
+        0.7
+      ],
+      "location": [
+        1.12,
+        -0.015,
+        1.9900000011920929
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.06,
+      "metadata": {}
+    },
+    {
+      "name": "hand_R",
+      "kind": "cube",
+      "parent": "elbow_R",
+      "dimensions": [
+        0.42,
+        0.42,
+        0.35
+      ],
+      "location": [
+        1.12,
+        -0.02,
+        1.560000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.05,
+      "metadata": {}
+    },
+    {
+      "name": "piston_R",
+      "kind": "cylinder",
+      "parent": "shoulder_R",
+      "dimensions": [
+        0.12,
+        0.12,
+        0.86
+      ],
+      "location": [
+        0.82,
+        0.37,
+        2.7200000011920933
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0.015,
+      "metadata": {}
+    },
+    {
+      "name": "knee_disc_L",
+      "kind": "cylinder",
+      "parent": "knee_L",
+      "dimensions": [
+        0.4,
+        0.4,
+        0.16
+      ],
+      "location": [
+        -0.38,
+        -0.25,
+        0.900000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.02,
+      "metadata": {}
+    },
+    {
+      "name": "knee_pin_L",
+      "kind": "cylinder",
+      "parent": "knee_L",
+      "dimensions": [
+        0.25,
+        0.25,
+        0.049
+      ],
+      "location": [
+        -0.38,
+        -0.34,
+        0.900000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.01,
+      "metadata": {}
+    },
+    {
+      "name": "greave_L",
+      "kind": "cube",
+      "parent": "shin_L",
+      "dimensions": [
+        0.285,
+        0.095,
+        0.47
+      ],
+      "location": [
+        -0.38,
+        -0.253,
+        0.5200000011920929
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.04,
+      "metadata": {}
+    },
+    {
+      "name": "greave_trim_L",
+      "kind": "cube",
+      "parent": "shin_L",
+      "dimensions": [
+        0.09,
+        0.019,
+        0.38
+      ],
+      "location": [
+        -0.38,
+        -0.304,
+        0.5200000011920929
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "toe_L",
+      "kind": "cube",
+      "parent": "foot_L",
+      "dimensions": [
+        0.5,
+        0.28,
+        0.19
+      ],
+      "location": [
+        -0.38,
+        -0.596,
+        0.20400000119209288
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.043,
+      "metadata": {}
+    },
+    {
+      "name": "hip_L",
+      "kind": "sphere",
+      "parent": "root",
+      "dimensions": [
+        0.4,
+        0.43,
+        0.4
+      ],
+      "location": [
+        -0.38,
+        0,
+        1.9100000011920928
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "thigh_L",
+      "kind": "cube",
+      "parent": "hip_L",
+      "dimensions": [
+        0.48,
+        0.57,
+        0.91
+      ],
+      "location": [
+        -0.38,
+        0,
+        1.3800000011920928
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.07,
+      "metadata": {}
+    },
+    {
+      "name": "knee_L",
+      "kind": "cylinder",
+      "parent": "hip_L",
+      "dimensions": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "location": [
+        -0.38,
+        -0.01,
+        0.900000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.04,
+      "metadata": {}
+    },
+    {
+      "name": "shin_L",
+      "kind": "cube",
+      "parent": "knee_L",
+      "dimensions": [
+        0.44,
+        0.53,
+        0.75
+      ],
+      "location": [
+        -0.38,
+        0.015,
+        0.48000000119209285
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.06,
+      "metadata": {}
+    },
+    {
+      "name": "foot_L",
+      "kind": "cube",
+      "parent": "knee_L",
+      "dimensions": [
+        0.56,
+        0.9,
+        0.28
+      ],
+      "location": [
+        -0.38,
+        -0.24,
+        0.1500000011920929
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.06,
+      "metadata": {}
+    },
+    {
+      "name": "knee_disc_R",
+      "kind": "cylinder",
+      "parent": "knee_R",
+      "dimensions": [
+        0.4,
+        0.4,
+        0.16
+      ],
+      "location": [
+        0.38,
+        -0.25,
+        0.900000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.02,
+      "metadata": {}
+    },
+    {
+      "name": "knee_pin_R",
+      "kind": "cylinder",
+      "parent": "knee_R",
+      "dimensions": [
+        0.25,
+        0.25,
+        0.049
+      ],
+      "location": [
+        0.38,
+        -0.34,
+        0.900000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.01,
+      "metadata": {}
+    },
+    {
+      "name": "greave_R",
+      "kind": "cube",
+      "parent": "shin_R",
+      "dimensions": [
+        0.285,
+        0.095,
+        0.47
+      ],
+      "location": [
+        0.38,
+        -0.253,
+        0.5200000011920929
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.04,
+      "metadata": {}
+    },
+    {
+      "name": "greave_trim_R",
+      "kind": "cube",
+      "parent": "shin_R",
+      "dimensions": [
+        0.09,
+        0.019,
+        0.38
+      ],
+      "location": [
+        0.38,
+        -0.304,
+        0.5200000011920929
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0.007,
+      "metadata": {}
+    },
+    {
+      "name": "toe_R",
+      "kind": "cube",
+      "parent": "foot_R",
+      "dimensions": [
+        0.5,
+        0.28,
+        0.19
+      ],
+      "location": [
+        0.38,
+        -0.596,
+        0.20400000119209288
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.043,
+      "metadata": {}
+    },
+    {
+      "name": "hip_R",
+      "kind": "sphere",
+      "parent": "root",
+      "dimensions": [
+        0.4,
+        0.43,
+        0.4
+      ],
+      "location": [
+        0.38,
+        0,
+        1.9100000011920928
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "brass",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "thigh_R",
+      "kind": "cube",
+      "parent": "hip_R",
+      "dimensions": [
+        0.48,
+        0.57,
+        0.91
+      ],
+      "location": [
+        0.38,
+        0,
+        1.3800000011920928
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.07,
+      "metadata": {}
+    },
+    {
+      "name": "knee_R",
+      "kind": "cylinder",
+      "parent": "hip_R",
+      "dimensions": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "location": [
+        0.38,
+        -0.01,
+        0.900000001192093
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.04,
+      "metadata": {}
+    },
+    {
+      "name": "shin_R",
+      "kind": "cube",
+      "parent": "knee_R",
+      "dimensions": [
+        0.44,
+        0.53,
+        0.75
+      ],
+      "location": [
+        0.38,
+        0.015,
+        0.48000000119209285
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "titanium",
+      "bevel": 0.06,
+      "metadata": {}
+    },
+    {
+      "name": "foot_R",
+      "kind": "cube",
+      "parent": "knee_R",
+      "dimensions": [
+        0.56,
+        0.9,
+        0.28
+      ],
+      "location": [
+        0.38,
+        -0.24,
+        0.1500000011920929
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "material": "gunmetal",
+      "bevel": 0.06,
+      "metadata": {}
+    },
+    {
+      "name": "torso_fastener_L_0",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.055,
+        0.055,
+        0.055
+      ],
+      "location": [
+        -0.3744,
+        -0.385,
+        2.620000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "torso_fastener_L_1",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.055,
+        0.055,
+        0.055
+      ],
+      "location": [
+        -0.3744,
+        -0.385,
+        2.880000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "torso_fastener_L_2",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.055,
+        0.055,
+        0.055
+      ],
+      "location": [
+        -0.3744,
+        -0.385,
+        3.140000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "torso_fastener_L_3",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.055,
+        0.055,
+        0.055
+      ],
+      "location": [
+        -0.3744,
+        -0.385,
+        3.400000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "torso_fastener_R_0",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.055,
+        0.055,
+        0.055
+      ],
+      "location": [
+        0.3744,
+        -0.385,
+        2.620000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "torso_fastener_R_1",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.055,
+        0.055,
+        0.055
+      ],
+      "location": [
+        0.3744,
+        -0.385,
+        2.880000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "torso_fastener_R_2",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.055,
+        0.055,
+        0.055
+      ],
+      "location": [
+        0.3744,
+        -0.385,
+        3.140000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0,
+      "metadata": {}
+    },
+    {
+      "name": "torso_fastener_R_3",
+      "kind": "cylinder",
+      "parent": "torso",
+      "dimensions": [
+        0.055,
+        0.055,
+        0.055
+      ],
+      "location": [
+        0.3744,
+        -0.385,
+        3.400000001192093
+      ],
+      "rotation": [
+        1.5707963268,
+        0.0,
+        0.0
+      ],
+      "material": "chrome",
+      "bevel": 0,
+      "metadata": {}
+    }
+  ],
+  "render": {
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "duration_seconds": 1.0,
+    "samples": 8,
+    "engine": "BLENDER_EEVEE_NEXT"
+  },
+  "camera_location": [
+    4.95,
+    -13.55,
+    5.16
+  ],
+  "camera_target": [
+    0,
+    0,
+    2.18
+  ],
+  "seed": 41,
+  "plan_version": "1",
+  "lens_mm": 47.734059081808965,
+  "exposure_ev": 0.16950464396284826,
+  "studio_sweep": false
+}

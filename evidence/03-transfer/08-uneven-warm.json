@@ -1,0 +1,88 @@
+{
+  "contract": "first-light-v2/BLENDER_EEVEE_NEXT/AgX",
+  "render": {
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "duration_seconds": 1.0,
+    "samples": 8,
+    "engine": "BLENDER_EEVEE_NEXT"
+  },
+  "limits": {
+    "world_gap": 0.002,
+    "min_margin": 0.075,
+    "min_height": 0.64,
+    "median_p95": [
+      0.6,
+      0.78
+    ],
+    "max_white_fraction": 0.015,
+    "seam_trigger": 5.0,
+    "edits": 6
+  },
+  "takes": [
+    {
+      "id": "take-00",
+      "plan": "070268940a4b3860494166dd51b59f1d9cf12e9921c46875331b4c893884e2aa",
+      "project": "cd73b03035a5396c74785022b26256ac280a93de99a35703ff137c57c33f6639",
+      "hashes": "91d35e9991e8820b576347c6fbd69699360acbd1d442fa08e0ade496a7f937aa",
+      "blender": "4.5.18 LTS",
+      "engine": "BLENDER_EEVEE_NEXT",
+      "lens_mm": 55.0,
+      "exposure_ev": 0.0,
+      "measurements": {
+        "gap": 0.0599999725818634,
+        "spread": 0.12000000476837158,
+        "worst_gap": 0.1199999749660492,
+        "supported": true,
+        "margin": 0.033352109196308544,
+        "height": 0.842848211979159,
+        "p95": 0.5823529411764706,
+        "white": 0.0007406334025664557,
+        "margin_frame": 12,
+        "white_frame": 22,
+        "seam": 0.0,
+        "seam_frame": 1
+      },
+      "defects": [
+        "contact",
+        "framing",
+        "exposure"
+      ],
+      "cost": {
+        "wall_s": 4.9388,
+        "cpu_s": 6.08,
+        "render_process_s": 3.126,
+        "observer_s": 1.0655,
+        "frames": 24,
+        "pixel_samples": 44236800
+      }
+    }
+  ],
+  "selected": "take-00",
+  "memory_enabled": true,
+  "learning_enabled": false,
+  "audit_version": 2,
+  "status": "unresolved",
+  "human_edits_inside_loop": 0,
+  "reason": "No safe contact adjustment in the allowed controls",
+  "preserved": true,
+  "baseline_defects": [
+    "contact",
+    "framing",
+    "exposure"
+  ],
+  "remaining": [
+    "contact",
+    "framing",
+    "exposure"
+  ],
+  "totals": {
+    "elapsed_s": 4.9659,
+    "cpu_s": 6.11,
+    "render_process_s": 3.126,
+    "observer_s": 1.0655,
+    "frames": 24,
+    "pixel_samples": 44236800
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "contract": "first-light-v1/BLENDER_EEVEE_NEXT/AgX",
+  "render": {
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "duration_seconds": 1.0,
+    "samples": 8,
+    "engine": "BLENDER_EEVEE_NEXT"
+  },
+  "limits": {
+    "world_gap": 0.002,
+    "min_margin": 0.075,
+    "min_height": 0.64,
+    "median_p95": [
+      0.6,
+      0.78
+    ],
+    "max_white_fraction": 0.015,
+    "edits": 6
+  },
+  "takes": [
+    {
+      "id": "take-00",
+      "plan": "d44c9cadefd648e11aadc49b8be7b129f20a613895d5eb2093fefffb65fd074a",
+      "project": "63872e0d428bead8961bbb280c136b51ba4b650e943bf25f8c9fc5b2e0367211",
+      "hashes": "f0166ff1c87d1e8ea856fd40f02dfec17cbc3b5eb6e4d36d5fec584fb3a9c336",
+      "blender": "4.5.18 LTS",
+      "engine": "BLENDER_EEVEE_NEXT",
+      "lens_mm": 55.0,
+      "exposure_ev": 0.0,
+      "measurements": {
+        "gap": 0.0599999725818634,
+        "spread": 0.12000000476837158,
+        "worst_gap": 0.1199999749660492,
+        "supported": true,
+        "margin": 0.033352109196308544,
+        "height": 0.842848211979159,
+        "p95": 0.5823529411764706,
+        "white": 0.0007406334025664557,
+        "margin_frame": 12,
+        "white_frame": 22
+      },
+      "defects": [
+        "contact",
+        "framing",
+        "exposure"
+      ],
+      "cost": {
+        "wall_s": 5.4944,
+        "cpu_s": 6.1,
+        "render_process_s": 3.674,
+        "observer_s": 0.8603,
+        "frames": 24,
+        "pixel_samples": 44236800
+      }
+    }
+  ],
+  "selected": "take-00",
+  "memory_enabled": true,
+  "status": "unresolved",
+  "human_edits_inside_loop": 0,
+  "reason": "No safe contact adjustment in the allowed controls",
+  "preserved": true,
+  "baseline_defects": [
+    "contact",
+    "framing",
+    "exposure"
+  ],
+  "remaining": [
+    "contact",
+    "framing",
+    "exposure"
+  ],
+  "totals": {
+    "elapsed_s": 5.5268,
+    "cpu_s": 6.13,
+    "render_process_s": 3.674,
+    "observer_s": 0.8603,
+    "frames": 24,
+    "pixel_samples": 44236800
+  }
+}

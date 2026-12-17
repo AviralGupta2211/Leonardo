@@ -1,0 +1,229 @@
+{
+  "contract": "first-light-v2/BLENDER_EEVEE_NEXT/AgX",
+  "render": {
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "duration_seconds": 1.0,
+    "samples": 8,
+    "engine": "BLENDER_EEVEE_NEXT"
+  },
+  "limits": {
+    "world_gap": 0.002,
+    "min_margin": 0.075,
+    "min_height": 0.64,
+    "median_p95": [
+      0.6,
+      0.78
+    ],
+    "max_white_fraction": 0.015,
+    "seam_trigger": 5.0,
+    "edits": 6
+  },
+  "takes": [
+    {
+      "id": "take-00",
+      "plan": "9a7eeac0b8a154b9cacd5fee08450f3508637a5060ebbef7a9bc35e27492acfd",
+      "project": "f20b8b48543e18a61c8ec183197f4f428e659234914bd0813817b047db30ef58",
+      "hashes": "be7a9f7de505f1dd4ffc06ddeeb5216d3f16cde76196ec32bc1cb055c703e501",
+      "blender": "4.5.18 LTS",
+      "engine": "BLENDER_EEVEE_NEXT",
+      "lens_mm": 68.0,
+      "exposure_ev": -2.75,
+      "measurements": {
+        "gap": 0.2199999988079071,
+        "spread": 0.0,
+        "worst_gap": 0.2199999988079071,
+        "supported": true,
+        "margin": -0.1031092574738528,
+        "height": 1.0444588754415565,
+        "p95": 0.12941176470588237,
+        "white": 0.0,
+        "margin_frame": 16,
+        "white_frame": 1,
+        "seam": 0.0,
+        "seam_frame": 1
+      },
+      "defects": [
+        "contact",
+        "framing",
+        "exposure"
+      ],
+      "cost": {
+        "wall_s": 5.5011,
+        "cpu_s": 6.11,
+        "render_process_s": 3.586,
+        "observer_s": 1.061,
+        "frames": 24,
+        "pixel_samples": 44236800
+      }
+    },
+    {
+      "id": "take-01",
+      "plan": "cbb1999297d4ee3b9edd241c5b1a3d6ee986594d62c194009321ff0b71792e8a",
+      "project": "a73069ea18c93f8f14613f9b4217717f92406d8cf4eb8833a19697ac7f80873f",
+      "hashes": "4522cb2f7bbbefb905b19ccc2c00d795e8bc224203b888be75452f8f742268ac",
+      "blender": "4.5.18 LTS",
+      "engine": "BLENDER_EEVEE_NEXT",
+      "lens_mm": 68.0,
+      "exposure_ev": -2.75,
+      "measurements": {
+        "gap": -2.9802322387695312e-08,
+        "spread": 0.0,
+        "worst_gap": 2.9802322387695312e-08,
+        "supported": true,
+        "margin": -0.07694653523599582,
+        "height": 1.0420669591994427,
+        "p95": 0.12941176470588237,
+        "white": 0.0,
+        "margin_frame": 12,
+        "white_frame": 1,
+        "seam": 0.0,
+        "seam_frame": 1
+      },
+      "defects": [
+        "framing",
+        "exposure"
+      ],
+      "cost": {
+        "wall_s": 5.1674,
+        "cpu_s": 6.04,
+        "render_process_s": 3.374,
+        "observer_s": 1.0441,
+        "frames": 24,
+        "pixel_samples": 44236800
+      },
+      "parent": "take-00",
+      "proposal": {
+        "skill": "contact",
+        "parameter": 1.0,
+        "change": -0.2199999988079071,
+        "source": "analytic"
+      },
+      "accepted": true,
+      "reason": "target improved with passing checks preserved",
+      "observed_response": 1.0,
+      "skill_evidence": {
+        "promoted": true,
+        "coefficient": 1.0
+      }
+    },
+    {
+      "id": "take-02",
+      "plan": "836f7ef3fe8d466c925e423b2f2475e69b23ca110a5f983265e01d417d56b59d",
+      "project": "72b9403d222741601e2928637aad149d4ac42a82b1bed39c93ad9d62e71ee60d",
+      "hashes": "b535458b2f02e2e2546e63005eb0f567a4e76144aab0d028c2d259e874b606fd",
+      "blender": "4.5.18 LTS",
+      "engine": "BLENDER_EEVEE_NEXT",
+      "lens_mm": 47.73405838012695,
+      "exposure_ev": -2.75,
+      "measurements": {
+        "gap": -2.9802322387695312e-08,
+        "spread": 0.0,
+        "worst_gap": 2.9802322387695312e-08,
+        "supported": true,
+        "margin": 0.09500005804794748,
+        "height": 0.7315012074036258,
+        "p95": 0.13137254901960785,
+        "white": 0.0,
+        "margin_frame": 12,
+        "white_frame": 1,
+        "seam": 0.0,
+        "seam_frame": 1
+      },
+      "defects": [
+        "exposure"
+      ],
+      "cost": {
+        "wall_s": 4.7823,
+        "cpu_s": 5.89,
+        "render_process_s": 3.038,
+        "observer_s": 1.0318,
+        "frames": 24,
+        "pixel_samples": 44236800
+      },
+      "parent": "take-01",
+      "proposal": {
+        "skill": "framing",
+        "parameter": 0.095,
+        "change": -20.265940918191035,
+        "source": "analytic"
+      },
+      "accepted": true,
+      "reason": "target improved with passing checks preserved",
+      "observed_response": 0.09500005804794748,
+      "skill_evidence": {
+        "promoted": true,
+        "coefficient": 0.095
+      }
+    },
+    {
+      "id": "take-03",
+      "plan": "4032f9f9bbd3d6d00c94fd802500fae02940bc4bb9896d8ce5b895c3247266fd",
+      "project": "4da6e318be26c3b7b4bab0215e8f8bacc3f6433562d45aa882abca59055d7def",
+      "hashes": "53324e526fbc9775929ca02c4559ab9a8d2bf7d3f01e0b17a05f183a09823950",
+      "blender": "4.5.18 LTS",
+      "engine": "BLENDER_EEVEE_NEXT",
+      "lens_mm": 47.73405838012695,
+      "exposure_ev": 0.19014447927474976,
+      "measurements": {
+        "gap": -2.9802322387695312e-08,
+        "spread": 0.0,
+        "worst_gap": 2.9802322387695312e-08,
+        "supported": true,
+        "margin": 0.09500005804794748,
+        "height": 0.7315012074036258,
+        "p95": 0.6137254901960785,
+        "white": 0.0007744636316064888,
+        "margin_frame": 12,
+        "white_frame": 22,
+        "seam": 0.0,
+        "seam_frame": 1
+      },
+      "defects": [],
+      "cost": {
+        "wall_s": 5.2046,
+        "cpu_s": 6.29,
+        "render_process_s": 3.362,
+        "observer_s": 1.0749,
+        "frames": 24,
+        "pixel_samples": 44236800
+      },
+      "parent": "take-02",
+      "proposal": {
+        "skill": "exposure",
+        "parameter": 0.19,
+        "change": 2.940144478844169,
+        "source": "analytic"
+      },
+      "accepted": true,
+      "reason": "target improved with passing checks preserved",
+      "observed_response": 0.1640575640575641,
+      "skill_evidence": {
+        "promoted": true,
+        "coefficient": 0.19
+      }
+    }
+  ],
+  "selected": "take-03",
+  "memory_enabled": true,
+  "learning_enabled": true,
+  "audit_version": 2,
+  "status": "passed",
+  "human_edits_inside_loop": 0,
+  "preserved": true,
+  "baseline_defects": [
+    "contact",
+    "framing",
+    "exposure"
+  ],
+  "remaining": [],
+  "totals": {
+    "elapsed_s": 20.7695,
+    "cpu_s": 24.43,
+    "render_process_s": 13.36,
+    "observer_s": 4.2118,
+    "frames": 96,
+    "pixel_samples": 176947200
+  }
+}

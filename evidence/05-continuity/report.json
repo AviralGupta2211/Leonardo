@@ -1,0 +1,134 @@
+{
+  "contract": "first-light-v2/BLENDER_EEVEE_NEXT/AgX",
+  "render": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "duration_seconds": 4.0,
+    "samples": 16,
+    "engine": "BLENDER_EEVEE_NEXT"
+  },
+  "limits": {
+    "world_gap": 0.002,
+    "min_margin": 0.075,
+    "min_height": 0.64,
+    "median_p95": [
+      0.6,
+      0.78
+    ],
+    "max_white_fraction": 0.015,
+    "seam_trigger": 5.0,
+    "abrupt_horizontal_motion": 0.055,
+    "edits": 6
+  },
+  "takes": [
+    {
+      "id": "take-00",
+      "plan": "bf0374e93fa50fe2aa9778a1ee38f2c0896bcde85503039c369f6fd024b70518",
+      "project": "826e3d57b4278e546e30c36d2184debdbc5614aa8ef42260229581d14160d713",
+      "hashes": "36a15b1bf24412e01b727a6f055432d4c09519efa8f23eb798a99a16c8133a0b",
+      "blender": "4.5.18 LTS",
+      "engine": "BLENDER_EEVEE_NEXT",
+      "lens_mm": 48.0,
+      "exposure_ev": 0.3499999940395355,
+      "measurements": {
+        "gap": -2.9802322387695312e-08,
+        "spread": 0.0,
+        "worst_gap": 2.9802322387695312e-08,
+        "supported": true,
+        "margin": 0.09272444292999815,
+        "height": 0.7355765959550878,
+        "p95": 0.6274509803921569,
+        "white": 0.0012454092578451693,
+        "margin_frame": 46,
+        "white_frame": 87,
+        "seam": 0.0,
+        "seam_frame": 1,
+        "jump": -0.12512441920457198,
+        "jump_frame": 47,
+        "jump_confirmed": true
+      },
+      "defects": [
+        "continuity"
+      ],
+      "cost": {
+        "wall_s": 25.5078,
+        "cpu_s": 25.36,
+        "render_process_s": 18.618,
+        "observer_s": 4.5611,
+        "frames": 96,
+        "pixel_samples": 796262400
+      }
+    },
+    {
+      "id": "take-01",
+      "plan": "246b4fafb324630a8249c02f9a7a3d03081404e3dcc985299a55d1cc134e7c8f",
+      "project": "113287ef10e9d53583f365a2157d3f0fdacea5fe40e06a48e7c83dc933b424fc",
+      "hashes": "217ae29ef3392a8e5f8f41c3bb4e12acd20ee9c78d883b0842d413ee17e652ad",
+      "blender": "4.5.18 LTS",
+      "engine": "BLENDER_EEVEE_NEXT",
+      "lens_mm": 48.0,
+      "exposure_ev": 0.3499999940395355,
+      "measurements": {
+        "gap": -2.9802322387695312e-08,
+        "spread": 0.0,
+        "worst_gap": 2.9802322387695312e-08,
+        "supported": true,
+        "margin": 0.09272444292999815,
+        "height": 0.7355765959550878,
+        "p95": 0.6274509803921569,
+        "white": 0.0012454092578451693,
+        "margin_frame": 46,
+        "white_frame": 87,
+        "seam": 0.0,
+        "seam_frame": 1,
+        "jump": 0.0,
+        "jump_frame": 0,
+        "jump_confirmed": false
+      },
+      "defects": [],
+      "cost": {
+        "wall_s": 25.133,
+        "cpu_s": 25.29,
+        "render_process_s": 18.243,
+        "observer_s": 4.6119,
+        "frames": 96,
+        "pixel_samples": 796262400
+      },
+      "parent": "take-00",
+      "proposal": {
+        "skill": "continuity",
+        "parameter": 1.0,
+        "change": -0.12500433100902886,
+        "source": "analytic",
+        "frame": 47
+      },
+      "accepted": true,
+      "reason": "target improved with passing checks preserved",
+      "observed_response": 1.0,
+      "skill_evidence": {
+        "promoted": true,
+        "coefficient": 1.0
+      }
+    }
+  ],
+  "selected": "take-01",
+  "memory_enabled": true,
+  "learning_enabled": true,
+  "audit_version": 2,
+  "status": "passed",
+  "human_edits_inside_loop": 0,
+  "preserved": true,
+  "baseline_defects": [
+    "continuity"
+  ],
+  "remaining": [],
+  "totals": {
+    "elapsed_s": 51.0351,
+    "cpu_s": 51.02,
+    "render_process_s": 36.861,
+    "observer_s": 9.173,
+    "frames": 192,
+    "pixel_samples": 1592524800
+  }
+}

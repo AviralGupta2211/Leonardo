@@ -16,6 +16,27 @@ class ArtifactReport:
     blend_file_exists: bool
 
 
+class ArtifactError(RuntimeError):
+    code = "artifact_integrity"
+
+
+def verify_png(path, size):
+    # Pillow can stop at the IEND header without checking its final CRC.
+    with path.open("rb") as stream:
+        stream.seek(-12, 2)
+        if stream.read() != bytes.fromhex("0000000049454e44ae426082"):
+            raise ValueError("Missing or invalid PNG end chunk")
+    with Image.open(path, formats=["PNG"]) as image:
+        if size and image.size != size:
+            raise ValueError("Unexpected image dimensions")
+        if image.mode not in ("RGB", "RGBA"):
+            raise ValueError("Expected RGB or RGBA")
+        image.verify()
+    with Image.open(path, formats=["PNG"]) as image:
+        image.load()
+        return image.size, image.convert("RGB").tobytes()
+
+
 def inspect_render(
     output_dir: str | Path,
     expected_frames: int | None = None,
@@ -36,19 +57,7 @@ def inspect_render(
             empty.append(str(path))
             continue
         try:
-            # Pillow can stop at the IEND header without checking its final CRC.
-            with path.open("rb") as stream:
-                stream.seek(-12, 2)
-                if stream.read() != bytes.fromhex("0000000049454e44ae426082"):
-                    raise ValueError("Missing or invalid PNG end chunk")
-            with Image.open(path, formats=["PNG"]) as image:
-                if size and image.size != size:
-                    raise ValueError("Unexpected image dimensions")
-                if image.mode not in ("RGB", "RGBA"):
-                    raise ValueError("Expected RGB or RGBA")
-                image.verify()
-            with Image.open(path, formats=["PNG"]) as image:
-                image.load()
+            verify_png(path, size)
         except (SyntaxError, ValueError, OSError, Image.DecompressionBombError):
             invalid.append(str(path))
     projects = list(root.glob("*.blend"))
