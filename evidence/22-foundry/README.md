@@ -69,6 +69,27 @@ The same entire review interval is charged to each compared arm. The candidate a
 
 The three controllers used 2094.18 s for 36 physical attempts covering 48 policies. Twenty-four movies supplied 2,304 verified frames and 48 blind decisions. Search is charged separately at 11.54 s for the two 1,500-program fits and a timed replay of the directional screen. Dividing that amount by the observed end-to-end saving and rounding up gives one qualifying use in either mode. This estimate covers search alone compared with full Cycles. The time saving primarily comes from reusing the capture. It does not show payback relative to bilinear or the prior filter. Independent search verification, engineering and exploratory runs were additional work. The directional constants were selected during engineering. There is no claim of a fully autonomous research process.
 
+## Discovery time receipts
+
+The [first fit](aperture.json) used 3.945697792 s and [robust fit](robust.json) used 3.437778750 s. The [directional replay](stress-replay.json) used 4.156101417 s. The original screen did not retain timing. Its 40 rows, frame list and field order are identical to the timed replay. The total of 11.539577959 s rounds up to the recorded 11.54 s. The last component estimates the original screening time using this repeat. The speed comparison above uses actual per-shot timings independently of that estimate.
+
+From the repository root, verify this calculation with
+
+```sh
+python - <<'PY'
+import json, math
+from pathlib import Path
+root = Path("evidence/22-foundry")
+def read(name):
+    return json.loads((root / (name + ".json")).read_text())
+replay = read("stress-replay")
+screen_s = replay.pop("elapsed_s")
+assert replay == read("stress") and len(replay["rows"]) == 40
+seconds = read("aperture")["elapsed_s"] + read("robust")["elapsed_s"] + screen_s
+assert math.ceil(100 * seconds) / 100 == read("costs")["search_s"]
+PY
+```
+
 ## Replay and limitations
 
 One Mac with an M3 Pro and 18 GPU cores, Blender 4.5.18 LTS with Metal, arm64 Python 3.11.14, NumPy 2.2.6 and Pillow 12.2.0. All shots use 640 × 360, 24 fps and 96 frames. The general controllers use 16 samples per pixel. The optical controller uses 128. One physical trial per arm. GPU rendering is sequential. CPU work, revisions in a disposable export and reviews could overlap. Caches, background load and denoiser variation affect these times. Energy, engineering hours, additional supervisory work and the external reviewers' hardware time are unknown.
