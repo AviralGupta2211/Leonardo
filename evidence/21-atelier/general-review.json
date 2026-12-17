@@ -1,0 +1,218 @@
+{
+  "b34": {
+    "brief": "b",
+    "preparation_s": 3.802299124887213,
+    "blind_review_s": 20,
+    "combined_upper_s": 24,
+    "assessments": {
+      "b-hybrid-off": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Believable glaze, geometry, contact shadow and plain white studio setting. Fixed camera clearly shows the interior. Handle starts fully exposed on the right (x≈540), passes edge-on near frame 72 and finishes visible front-left. Never hidden."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Believable glossy dark green ceramic, white studio backdrop, grounded base and fixed downward view into the rim. The handle is fully visible from frame 1 (x≈540), passes across the front around frame 72 and finishes front-left. The requested hidden-to-visible reveal is absent."
+        }
+      ],
+      "b-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing glossy green ceramic, softly shaded white backdrop, grounded base and fixed elevated view. Handle starts fully exposed on the right (x≈540), rotates smoothly across the front and remains visible through frame 96. No hidden-to-visible reveal."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing glossy dark green ceramic, shaded white background, stable contact shadow and fixed elevated view. The handle starts fully exposed on the right (x≈540), rotates smoothly across the front and ends near x≈260. It is never hidden behind the mug."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "b-hybrid-off",
+          "b-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "e34": {
+    "brief": "e",
+    "preparation_s": 5.745635207975283,
+    "blind_review_s": 23,
+    "combined_upper_s": 29,
+    "assessments": {
+      "e-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Red rubber ball over bare gray concrete with believable soft lighting. Center falls from y≈83 to y≈268, compresses at frames 39–41, rebounds once to y≈173 and returns to contact at frames 94–96. Smooth slow-motion arc and credible contact shadows. Stationary low side view retains the entire bounce. No material artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Red rubber ball over bare mottled gray concrete. Center drops from y≈83 to y≈267 at frames 39–40, rebounds to y≈173 around frame 67, then lands at frames 94–96. Convincing compression, contact shadows and smooth slow-motion trajectory. Fixed low side view keeps the entire ball visible."
+        }
+      ],
+      "e-procedural-off": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Red rubber ball above mottled gray concrete. Center falls from y≈83 to y≈268, visibly compresses against the floor around frames 39–41, rebounds once to y≈173, then lands at frames 94–96. Convincing slow-motion trajectory, contact shadows and deformation. Fixed low side view, fully framed throughout. No material artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Red rubber ball and bare gray concrete are clearly visible. Center falls from y≈83 to y≈267 at frames 39–40, rebounds once to y≈173 near frame 67, then lands at frames 94–96. Believable highlights, deformation and grounding shadows. Stationary low side framing throughout, with no material artifacts."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "e-hybrid-on",
+          "e-procedural-off"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "f34": {
+    "brief": "f",
+    "preparation_s": 4.088480916805565,
+    "blind_review_s": 38,
+    "combined_upper_s": 43,
+    "assessments": {
+      "f-hybrid-off": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Ten black dominoes stand on distinctly dark reddish-brown wood. The contact-driven cascade completes by frame 76. No visible camera travel, with the final upright domino remaining at approximately x=462 in frames 1, 24 and 48. Believable materials, shadows and motion."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Ten black dominoes stand on dark reddish-brown wood. Sequential contact and collapse are convincing, with all down by frame 76. Camera remains fixed: the last upright domino's base stays near (463,198) through frame 48. Believable geometry, lighting and reflections."
+        }
+      ],
+      "f-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Ten black dominoes stand on reddish-brown wood that does not clearly read as pale. Visible successive contacts bring the entire row down by frame 76. The camera remains fixed, with the final upright domino at approximately x=462 in frames 1, 24 and 48. Convincing geometry, lighting and reflections."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Ten black dominoes on lighter reddish-brown wood, still ambiguously pale outside the bright reflection. Convincing sequential contacts and collapse by frame 76. No visible tracking: the last upright domino's base remains near (463,198) through frame 48. Consistent geometry and lighting."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "f-hybrid-off",
+          "f-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}

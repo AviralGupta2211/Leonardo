@@ -8,7 +8,7 @@ from pathlib import Path
 FAMILIES = ("product", "nature", "interaction")
 
 
-def sweep(scene, facts, direction):
+def sweep(scene, facts, direction, brief):
     """Design a still-life scene for the independent, shift-only lens benchmark."""
     import bpy
 
@@ -36,6 +36,8 @@ def sweep(scene, facts, direction):
     camera.data.sensor_fit = "HORIZONTAL"
     camera.data.dof.use_dof = False
     scene.render.use_motion_blur = False
+    composition = importlib.import_module("take_compose")
+    composition.fit(scene, facts, direction, composition.constraints(brief))
     dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, 1), "down": (0, -1)}[direction]
     cx, cy = camera.data.shift_x, camera.data.shift_y
     for frame in range(1, 97):
@@ -78,7 +80,7 @@ def build(job):
     if not scene.camera or scene.camera.type != "CAMERA":
         raise ValueError("Missing camera")
     if job["sensor"]:
-        sweep(scene, facts, job["sensor"])
+        sweep(scene, facts, job["sensor"], job["spec"]["text"])
     r = scene.render
     scene.view_settings.exposure += job.get("exposure_ev", 0.0)
     r.filepath = "//frame_"

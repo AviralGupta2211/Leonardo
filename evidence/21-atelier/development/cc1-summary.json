@@ -1,0 +1,72 @@
+{
+  "deepseek": "731ece8d06dc7eda6f6572997feb9ee1258db0784827e642909d9b565641937b",
+  "kimi": {
+    "model-00001-of-00002.safetensors": "9fa24384962d98e76557bbb00193e2ac40aa6456f617cbd79730eb63787c40a4",
+    "model-00002-of-00002.safetensors": "63ce34dfdd6f4ca593e196cfffe6336c304984d7c870112c9df86b6f3b719433"
+  },
+  "classes": [
+    "a bottle, flask, perfume or container",
+    "machinery, electronics, fan or appliance",
+    "a plant, leaf, flower, tree or grass",
+    "a ball or rolling sphere",
+    "a stamp or tool pressing into a surface",
+    "liquid splash, waves, droplets or ripples",
+    "a wide outdoor landscape",
+    "dominoes, pendulum or swinging weights",
+    "a cup, bowl, plate or cookware",
+    "other or ambiguous subject"
+  ],
+  "deepseek_s": 16.316624708939344,
+  "kimi_s": 11.931059249909595,
+  "kimi_usage": {
+    "device_type": "gpu",
+    "worker_s": 6.909,
+    "mlx_peak_GiB": 1.119,
+    "rss_peak_GiB": 1.071
+  },
+  "wall_s": 28.24990841699764,
+  "rows": {
+    "a": {
+      "requested": 0,
+      "pictured": 3,
+      "decision": "mismatch",
+      "vision_input": "5ab316fab6e8ad47c488a45a133e4efe440a7370c82e72db43fe11f81861c0e6"
+    },
+    "c": {
+      "requested": 3,
+      "pictured": 7,
+      "decision": "mismatch",
+      "vision_input": "64b0838dab98dc92e234a2ea64c1bf18f9683df67ffb1e41518af450fb787aed"
+    },
+    "d": {
+      "requested": 2,
+      "pictured": 6,
+      "decision": "mismatch",
+      "vision_input": "50c328262a35002e487f4875ccdda97beab39c17534079066c6417dd3ab466c3"
+    },
+    "e": {
+      "requested": 3,
+      "pictured": 7,
+      "decision": "mismatch",
+      "vision_input": "84661e2f1392cce1c182fa11ec63a2512132a68d99041634c12b3d4c35c7ad00"
+    },
+    "f": {
+      "requested": 7,
+      "pictured": 0,
+      "decision": "mismatch",
+      "vision_input": "baa63d752d390a513eee09293fd802d1ae01e4151862169c6e1ff6eaac67c27c"
+    },
+    "g": {
+      "requested": 1,
+      "pictured": 6,
+      "decision": "mismatch",
+      "vision_input": "5a6598a5ac79aa12d2d108c9c993eca8c3f4d39ff06974e713eaf703e5b60d0b"
+    },
+    "h": {
+      "requested": 4,
+      "pictured": 6,
+      "decision": "mismatch",
+      "vision_input": "b3d4ec1d1de456a83686c9f009769286d8df06717ed2af8b42f1e36d6123b991"
+    }
+  }
+}

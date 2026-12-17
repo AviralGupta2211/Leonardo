@@ -1,0 +1,147 @@
+[
+  {
+    "spp": 64,
+    "seed": 137,
+    "wall_s": 1.7035654580686241,
+    "measurement": {
+      "frame": 70,
+      "luma_mae": 0.001203686683006536,
+      "rgb_mae": 0.0012823676924473492,
+      "max_tile_mae": 0.01568627450980392,
+      "worst_tile_xyxy": [
+        288,
+        96,
+        304,
+        112
+      ],
+      "worst_tile_channel": "R",
+      "ssim": 0.9974343112957258,
+      "min_block_ssim": 0.9557023919546984,
+      "min_block_xyxy": [
+        304,
+        96,
+        320,
+        112
+      ],
+      "temporal_mae": null,
+      "reference_p95": 0.5372549019607843,
+      "p95": 0.5372549019607843
+    }
+  },
+  {
+    "spp": 64,
+    "seed": 37,
+    "wall_s": 1.073774707969278,
+    "measurement": {
+      "frame": 70,
+      "luma_mae": 1.872276688453159e-07,
+      "rgb_mae": 2.7233115468409584e-07,
+      "max_tile_mae": 0.0,
+      "worst_tile_xyxy": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "worst_tile_channel": "R",
+      "ssim": 0.999999354532378,
+      "min_block_ssim": 0.9999342098309592,
+      "min_block_xyxy": [
+        192,
+        32,
+        208,
+        48
+      ],
+      "temporal_mae": null,
+      "reference_p95": 0.5372549019607843,
+      "p95": 0.5372549019607843
+    }
+  },
+  {
+    "spp": 256,
+    "seed": 137,
+    "wall_s": 2.934082667110488,
+    "measurement": {
+      "frame": 70,
+      "luma_mae": 0.0012120778867102397,
+      "rgb_mae": 0.0012972381082062454,
+      "max_tile_mae": 0.011764705882352941,
+      "worst_tile_xyxy": [
+        288,
+        96,
+        304,
+        112
+      ],
+      "worst_tile_channel": "R",
+      "ssim": 0.9974092039369591,
+      "min_block_ssim": 0.9513789471443618,
+      "min_block_xyxy": [
+        304,
+        96,
+        320,
+        112
+      ],
+      "temporal_mae": null,
+      "reference_p95": 0.5372549019607843,
+      "p95": 0.5372549019607843
+    }
+  },
+  {
+    "spp": 256,
+    "seed": 37,
+    "wall_s": 2.952801625011489,
+    "measurement": {
+      "frame": 70,
+      "luma_mae": 0.001208980119825708,
+      "rgb_mae": 0.0012930680374001453,
+      "max_tile_mae": 0.01568627450980392,
+      "worst_tile_xyxy": [
+        288,
+        96,
+        304,
+        112
+      ],
+      "worst_tile_channel": "R",
+      "ssim": 0.9974172987131672,
+      "min_block_ssim": 0.9596481121232585,
+      "min_block_xyxy": [
+        304,
+        96,
+        320,
+        112
+      ],
+      "temporal_mae": null,
+      "reference_p95": 0.5372549019607843,
+      "p95": 0.5372549019607843
+    }
+  },
+  {
+    "spp": 512,
+    "seed": 255,
+    "wall_s": 5.329154375009239,
+    "measurement": {
+      "frame": 70,
+      "luma_mae": 0.0011901382080610021,
+      "rgb_mae": 0.0012799280591866376,
+      "max_tile_mae": 0.011764705882352941,
+      "worst_tile_xyxy": [
+        288,
+        96,
+        304,
+        112
+      ],
+      "worst_tile_channel": "R",
+      "ssim": 0.9974420592407217,
+      "min_block_ssim": 0.9707126757124764,
+      "min_block_xyxy": [
+        304,
+        96,
+        320,
+        112
+      ],
+      "temporal_mae": null,
+      "reference_p95": 0.5372549019607843,
+      "p95": 0.5372549019607843
+    }
+  }
+]

@@ -1,0 +1,154 @@
+{
+  "sources": {
+    "filter": "32f0672143d05ee7f06607dda1cf9f4a736065f4aa56b5d090c1fcd4e211c6ec",
+    "panel": "9b795ddb2c7f6bd7c850bbc914b8985a4814759b44885f0cb719af92e95224f2",
+    "phase": null,
+    "recovery": "44ba16fa3072a76007ad56c9d01a8593af6f331cb09bb0347a9d3d9a0810253c"
+  },
+  "timing": {
+    "setup_s": 0.0018616670276969671,
+    "wall_s": 8.550153207965195
+  },
+  "physical_runs": 2,
+  "policy_runs": 2,
+  "results": {
+    "g-procedural-probe": {
+      "timing": {
+        "cpu_s": 3.89,
+        "exit": 0,
+        "wall_s": 4.438785874983296
+      },
+      "status": "development",
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.7265795827843249,
+        "plan": 0.017470333958044648,
+        "preview": 2.5460179580841213,
+        "reopen": 1.0427394590806216
+      },
+      "human_edits": 0,
+      "samples": 64,
+      "project": "d95555b1502e04851b658f9ad783b2a400e9e1ed024e63c2bcd5f71aef0a82dd",
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "exposure_ev": 0.0,
+      "compiled": {
+        "family": "product",
+        "subject": "kettle",
+        "misses": [],
+        "plan_sha256": "6bfff4e1f2688b5973e28385795a5f790e642fcaa15093273929b685a3efdb69"
+      },
+      "scene": {
+        "external": [],
+        "framing": {
+          "center": [
+            0.006132035703195893,
+            -0.015561225367024801
+          ],
+          "constraints": {
+            "left": 215,
+            "width": 300
+          },
+          "first": [
+            215,
+            48.43432339990866,
+            515.0,
+            311.56567660009136
+          ],
+          "first_error": 1.2476121142412921e-05,
+          "last": [
+            125,
+            48.43432339990866,
+            425.0,
+            311.56567660009136
+          ],
+          "last_error": 1.2476121142412921e-05,
+          "scale": 0.9706786086024191,
+          "vertices": 9204
+        },
+        "optical_direction": "right",
+        "heroes": 10,
+        "animated": 1
+      },
+      "probes": {
+        "blank": [],
+        "passed": true,
+        "peak_change": 23.818836805555556,
+        "frames": 3,
+        "sequence_sha256": "e392ea2b7f3d4aac652c652d068943877d5a1bbcd2435b612c53a680cc065c52"
+      }
+    },
+    "h-procedural-probe": {
+      "timing": {
+        "cpu_s": 3.7199999999999998,
+        "exit": 0,
+        "wall_s": 4.107080916874111
+      },
+      "status": "development",
+      "stage": "preview",
+      "stage_s": {
+        "build": 0.7671107091009617,
+        "plan": 0.01920212502591312,
+        "preview": 2.2870064170565456,
+        "reopen": 0.8732310419436544
+      },
+      "human_edits": 0,
+      "samples": 64,
+      "project": "bff28c8496ffa2b96a7483b7157e4e36dda2693b19f04b7c4cabb01c15df02a6",
+      "audit": {
+        "failures": [],
+        "frames": 96,
+        "passed": true
+      },
+      "exposure_ev": 0.0,
+      "compiled": {
+        "family": "product",
+        "subject": "flask",
+        "misses": [],
+        "plan_sha256": "32f3bfbbb6a18047240b766a20d8bd1696a06b1b71c566ba6703ddf99ace4ce4"
+      },
+      "scene": {
+        "external": [],
+        "framing": {
+          "center": [
+            4.772639907280052e-07,
+            -0.0027132808122982245
+          ],
+          "constraints": {
+            "height": 230,
+            "top": 36
+          },
+          "first": [
+            282.3643725761976,
+            36,
+            357.6356274238024,
+            266.0
+          ],
+          "first_error": 1.1334081023051112e-05,
+          "last": [
+            282.3643725761976,
+            94,
+            357.6356274238024,
+            324.0
+          ],
+          "last_error": 1.1334081023051112e-05,
+          "scale": 0.8006621686594366,
+          "vertices": 7392
+        },
+        "optical_direction": "up",
+        "heroes": 4,
+        "animated": 1
+      },
+      "probes": {
+        "blank": [],
+        "passed": true,
+        "peak_change": 4.109340277777778,
+        "frames": 3,
+        "sequence_sha256": "a6bc470e4d5e44f514e3b640948693a2ddd158864cfed9fe29361ec9905e3399"
+      }
+    }
+  }
+}

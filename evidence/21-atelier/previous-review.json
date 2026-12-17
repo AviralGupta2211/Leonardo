@@ -1,0 +1,218 @@
+{
+  "b34prev": {
+    "brief": "b",
+    "preparation_s": 3.9310571670066565,
+    "blind_review_s": 21,
+    "combined_upper_s": 26,
+    "assessments": {
+      "b-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Glossy ceramic appears charcoal blue, not dark green. Handle starts fully visible on the right (x≈400–490), passes across the front and ends on the left without becoming hidden. Smooth rotation, fixed elevated view and convincing contact shadow. Slight tonal variation in the white backdrop."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Glossy blue-charcoal ceramic, no visible dark green. Handle fully exposed on the right at frame 1, rotates smoothly across the front toward the left, never hidden behind the mug. Fixed elevated view with rim at approximately y=67–110. Believable reflections, geometry and surface contact."
+        }
+      ],
+      "b-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Glossy ceramic appears charcoal blue, not dark green. Handle is fully exposed on the right at frame 1 (x≈400–490), rotates smoothly across the front and finishes on the left. Never hidden. Fixed elevated camera, believable reflections and ground contact."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            false,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Glossy blue-charcoal ceramic, no visible dark green. Handle begins fully visible on the right, passes edge-on across the front around frame 67 and finishes toward the left. No hidden-to-visible reveal. Fixed elevated view with rim at approximately y=67–110. Smooth motion, credible lighting and grounded contact."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "b-hybrid-on",
+          "b-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "e34prev": {
+    "brief": "e",
+    "preparation_s": 3.718789208913222,
+    "blind_review_s": 27,
+    "combined_upper_s": 31,
+    "assessments": {
+      "e-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Red rubber ball over mottled gray concrete. Clear accelerating descent, floor compression at frames 22–23, one rebound peaking around frame 38, and final contact at frame 52. Remains grounded thereafter. Stationary low side framing, believable lighting and geometry, with no material artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Believable rubber shading, concrete texture and contact shadows. Ball center falls from approximately y=72 to y=268, rebounds once to y=173, then settles at y=262. Visible impact compression, stable low side framing and clean geometry throughout."
+        }
+      ],
+      "e-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Red rubber ball above bare gray concrete. Center falls from y≈72 to y≈268, visibly compresses against the floor at frames 22–23, rebounds to y≈173 around frame 38, then lands at frame 52 and settles. Fixed low side view retains the entire arc. Convincing highlights, contact shadows and deformation, with no material artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Convincing red rubber ball and bare gray concrete. Visible compression and contact shadow at frames 22–23, one rebound peaking near frame 37, then landing at frame 52. Fixed low side view keeps the entire trajectory visible. No material artifacts."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "e-hybrid-on",
+          "e-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "f34prev": {
+    "brief": "f",
+    "preparation_s": 4.572901374893263,
+    "blind_review_s": 37,
+    "combined_upper_s": 42,
+    "assessments": {
+      "f-hybrid-on": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Black dominoes stand on distinctly dark reddish-brown wood. Sequential contact is visible through the final fall around frame 76. The last upright domino shifts from x≈562 to x≈444 between frames 24 and 48, confirming forward tracking. Convincing geometry, reflections and settling."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Black dominoes stand on distinctly dark reddish-brown wood. Sequential contact is visible, with the last domino down by frame 76. Rightward tracking moves the last upright domino from approximately x=562 to x=443 between frames 24 and 48. Convincing geometry, lighting and motion."
+        }
+      ],
+      "f-procedural-on": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": true,
+          "why": "Black dominoes stand on light, warm peach-toned wood. Successive contacts visibly propagate until the last domino lands around frame 76. Forward tracking moves the last upright domino from x≈562 to x≈444 between frames 24 and 48. Believable materials, lighting and motion with no material artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            true
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "The wood is lighter but remains warm medium reddish-brown, ambiguously pale outside the bright reflections. Sequential impacts and settling are convincing. The last upright domino moves from approximately x=562 to x=443 between frames 24 and 48, demonstrating rightward tracking. No material technical artifacts."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "f-hybrid-on",
+          "f-procedural-on"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "deepseek": "731ece8d06dc7eda6f6572997feb9ee1258db0784827e642909d9b565641937b",
+  "kimi": {
+    "model-00001-of-00002.safetensors": "9fa24384962d98e76557bbb00193e2ac40aa6456f617cbd79730eb63787c40a4",
+    "model-00002-of-00002.safetensors": "63ce34dfdd6f4ca593e196cfffe6336c304984d7c870112c9df86b6f3b719433"
+  },
+  "deepseek_s": 13.348349457839504,
+  "kimi_s": 10.586124250199646,
+  "rows": {
+    "a0": {
+      "candidate": "a perfume bottle",
+      "requested": "Yes",
+      "seconds": 1.3142102090641856,
+      "question": "3df9909a594b32a313f7ac96e5d36a548556a3a09e4ae30eddd5168e8da77da2",
+      "pictured": "Yes",
+      "vision_input": "dd7baffc971d9bf90ee25fff290469d5050270af6c533e2674c82e911d715254",
+      "compatible": true
+    },
+    "a1": {
+      "candidate": "a leaf",
+      "requested": "No",
+      "seconds": 0.6928981659002602,
+      "question": "fe3588421d68af46b4fa7f10f33b4bf2cc61ce90e8cfae9f5f51aa0c2b443735",
+      "pictured": "No",
+      "vision_input": "6159b883911a27480d733d45e832592b73e0a5f9353922e1dc0b9b3794a54c00",
+      "compatible": false
+    },
+    "c0": {
+      "candidate": "a leaf",
+      "requested": "Yes",
+      "seconds": 0.6395955418702215,
+      "question": "18865df8fcd94450b194da24c9d2f484e82cd685cd52201b89576a526ea1161b",
+      "pictured": "Yes",
+      "vision_input": "68607cbebb72af290102075656426c0863bb137619b7c5c103aec47fff9e9830",
+      "compatible": true
+    },
+    "c1": {
+      "candidate": "grass",
+      "requested": "Yes",
+      "seconds": 0.5857702500652522,
+      "question": "f12428dcc36941feece762db04e05c7c373d612244f26e2b25b36fbd46610cfd",
+      "pictured": "No",
+      "vision_input": "f9654e4a4c37eac06dbac43e20571d0c260353a1c9d4b7cfa2aa0fe4de8f226c",
+      "compatible": false
+    },
+    "d0": {
+      "candidate": "grass",
+      "requested": "Yes",
+      "seconds": 0.7547924998216331,
+      "question": "462191785972b731f73b69d125bb36908307941f726ccc6b6b06381814e17686",
+      "pictured": "Yes",
+      "vision_input": "3f2de2cd126a35b2b2ce696823cf53e7084b4559fe7c614621def57181b73bb4",
+      "compatible": true
+    },
+    "d1": {
+      "candidate": "a ball",
+      "requested": "No",
+      "seconds": 0.6231272500008345,
+      "question": "8214b21f894a15afbfa0db0f3e6d85cf641a636b89dc72fd8ac8c18a7f277759",
+      "pictured": "No",
+      "vision_input": "a6f64fc520c7e13b6a6f74fa463e5b3a25e68bd734d6ae892a25610761d77e06",
+      "compatible": false
+    },
+    "e0": {
+      "candidate": "a ball",
+      "requested": "Yes",
+      "seconds": 0.6483908749651164,
+      "question": "9df2852156a2695a2da3a7efa12c2f51dbb59f333a4ea763881469c031f1a7df",
+      "pictured": "Yes",
+      "vision_input": "7fd1e1d32e1dd5a44d23bcd5968b719d2415e92287cf6b512d69484898bf08bb",
+      "compatible": true
+    },
+    "e1": {
+      "candidate": "a water splash or ripples",
+      "requested": "Yes",
+      "seconds": 0.736175165977329,
+      "question": "1f47cc791038b34eebe6c8f8793c24921de38965a2c16df161f797db3c991198",
+      "pictured": "No",
+      "vision_input": "ab5b2073f5d0840c63282c34a1b9f2398de31d0e453dec1962300e139fbe8aa3",
+      "compatible": false
+    },
+    "f0": {
+      "candidate": "a water splash or ripples",
+      "requested": "Yes",
+      "seconds": 0.6378802498802543,
+      "question": "6a41c51e3260894b44a461b60b07435978eb518bbdc044bbcdc24eb05b54aa9e",
+      "pictured": "Yes",
+      "vision_input": "027d8d6bdad52a143a409adba680b7978c6cc8e83eeac51034b7c1e613e230c0",
+      "compatible": true
+    },
+    "f1": {
+      "candidate": "a kettle",
+      "requested": "Yes",
+      "seconds": 0.5925053330138326,
+      "question": "d63d7ab1a9aa1d49dff41aa533ad95765f16889df6ae32740f8d6aca32ee886b",
+      "pictured": "No",
+      "vision_input": "ae63e733f7c2fec860d0eb3bd76186cdd319528090a07f9f7d16aa99263c147a",
+      "compatible": false
+    },
+    "g0": {
+      "candidate": "a kettle",
+      "requested": "Yes",
+      "seconds": 0.9566517909988761,
+      "question": "fb342e16d72a54103ee2409a3e0afed964f46ad3885e3e410c6f460e6fe8a387",
+      "pictured": "Yes",
+      "vision_input": "462828359dafacf12098a72e1fdfb7169a2c0e94234e8e75f56ca51d86d9d2bc",
+      "compatible": true
+    },
+    "g1": {
+      "candidate": "a water bottle",
+      "requested": "Yes",
+      "seconds": 0.973458917113021,
+      "question": "c78a15ac37c48401752f1bad93bdb7cd310d946b2a3d6f6017ae9442ad6b9960",
+      "pictured": "No",
+      "vision_input": "e4ff366c50654276cf422005c91503f92e8e591e861a28427cf0f5c7303334bc",
+      "compatible": false
+    },
+    "h0": {
+      "candidate": "a water bottle",
+      "requested": "Yes",
+      "seconds": 0.9434471658896655,
+      "question": "77e4762a7b62a48aa94a02ae552bcbc0b8b389f55a8459064dc7b7ad9d92cda3",
+      "pictured": "Yes",
+      "vision_input": "8694cf6d3d417838e209c1ff9257d4551c193fb64927986a1867c716f77859cd",
+      "compatible": true
+    },
+    "h1": {
+      "candidate": "a perfume bottle",
+      "requested": "No",
+      "seconds": 0.8550360000226647,
+      "question": "21b94e5b9b8aded93923780450ed887676b7633d15c953df24ef50f63fed6804",
+      "pictured": "No",
+      "vision_input": "4d0d931c5da6c7861f1f1f32b9fc0bdcb1cea03f98710519bb73caf26c204329",
+      "compatible": false
+    }
+  },
+  "usage": {
+    "device_type": "gpu",
+    "worker_s": 5.607,
+    "mlx_peak_GiB": 1.117,
+    "rss_peak_GiB": 1.074
+  }
+}

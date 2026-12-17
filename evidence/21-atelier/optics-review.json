@@ -1,0 +1,474 @@
+{
+  "g34p": {
+    "brief": "g",
+    "preparation_s": 6.6320643331855536,
+    "blind_review_s": 41,
+    "combined_upper_s": 48,
+    "assessments": {
+      "g-procedural-adaptive": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete mug, believable glaze and stable lighting and shadow. Rim center shifts approximately 90 px left from (315,53) to (225,53), with no subsequent vertical movement."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing glossy ceramic, stable geometry, highlights and contact shadow. Mug center moves smoothly from approximately (365,181) to (275,181). No vertical shift occurs."
+        }
+      ],
+      "g-procedural-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing ceramic finish, rounded handle and consistent contact shadow. Rim center moves from approximately (315,53) through (271,53) to (225,53). Horizontal motion only."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Clean, realistic mug with stable reflections, shape and floor contact. Center moves smoothly through approximately (365,181), (321,181), (275,181). The required upward phase is absent."
+        }
+      ],
+      "g-procedural-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible glossy yellow mug with stable geometry, reflections and grounded shadow. Rim center moves smoothly from approximately (315,53) to (225,53). No 58 px vertical shift."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible mug with believable glaze, consistent lighting and grounded shadow. Center moves approximately (365,181) to (275,181), with no subsequent 58-pixel vertical shift."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "g-procedural-adaptive",
+          "g-procedural-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-procedural-adaptive",
+          "g-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-procedural-bilinear",
+          "g-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "g34h": {
+    "brief": "g",
+    "preparation_s": 6.447354790987447,
+    "blind_review_s": 34,
+    "combined_upper_s": 41,
+    "assessments": {
+      "g-hybrid-adaptive": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible unmarked mug with convincing geometry, reflections and stable soft shadow. Smooth horizontal scene movement only. Rim center approximately (315,54) to (225,54), with no 58 px upward shift."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Whole mug remains visible with consistent reflections, geometry and grounded shadow. Smooth horizontal motion only, with rim center x≈315→225 and y≈54 throughout. No vertical phase."
+        }
+      ],
+      "g-hybrid-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing glossy yellow mug, fully visible with stable highlights and contact shadow. Scene moves smoothly left about 90 px, with no vertical shift. Rim center approximately (315,54) to (225,54). Missing the 58 px upward phase."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Convincing ceramic, rounded handle and stable lighting. The scene moves together without visible parallax. Rim center x≈315→225, y≈54 throughout. The requested 58 px vertical shift is absent."
+        }
+      ],
+      "g-hybrid-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Believable ceramic finish, rounded handle and grounded shadow remain consistent. Entire scene moves smoothly left about 90 px. Rim center approximately (315,54) to (225,54). No upward phase."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            true,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible glossy mug with stable geometry, highlights and contact shadow. The scene shifts smoothly left about 90 px, with rim center x≈315→225 and y≈54 throughout. No upward framing phase."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "g-hybrid-adaptive",
+          "g-hybrid-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-hybrid-adaptive",
+          "g-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "g-hybrid-bilinear",
+          "g-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "h34p": {
+    "brief": "h",
+    "preparation_s": 6.241823249962181,
+    "blind_review_s": 40,
+    "combined_upper_s": 47,
+    "assessments": {
+      "h-procedural-adaptive": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible blue bottle against seamless cream, with a reflective silver pump rather than a matching blue finish. Stable geometry, shading and contact shadow. Smooth rightward movement, x≈268→281→312→343→358, base y≈330 throughout. No 58-pixel descent."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible blue dispenser with a contrasting chrome pump. Convincing materials and stable lighting, pump position and shadow. Bottle center moves right from x≈268 to 358, with base y≈330 throughout. No downward phase."
+        }
+      ],
+      "h-procedural-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible unmarked blue bottle with a contrasting silver pump. Believable materials, stable lighting and contact shadow. Smooth rightward movement, x≈268→281→312→343→358, base y≈330 throughout. The requested left-then-down motion is absent."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Complete unmarked blue body against cream, but the pump is reflective silver. Consistent shading and grounded contact shadow. Smooth rightward motion from x≈268 to 358, with base y≈330 throughout. Missing the downward shift."
+        }
+      ],
+      "h-procedural-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible unmarked blue bottle on cream, but the reflective silver pump does not visibly match the matte blue finish. Stable shading, pump and grounded shadow. Smooth rightward movement, x≈268→281→312→343→358, base y≈330 throughout. No downward movement."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible unmarked blue body, but the reflective silver pump does not match its finish. Stable shading, geometry and contact shadow. Bottle center moves smoothly right from x≈268 to 358, with base y≈330 throughout. No 58 px downward shift."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "h-procedural-adaptive",
+          "h-procedural-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "h-procedural-adaptive",
+          "h-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "h-procedural-bilinear",
+          "h-procedural-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "h34h": {
+    "brief": "h",
+    "preparation_s": 5.944491457892582,
+    "blind_review_s": 29,
+    "combined_upper_s": 35,
+    "assessments": {
+      "h-hybrid-adaptive": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible unmarked matte blue bottle, but the pump is reflective silver. Stable pump geometry, shading and soft contact shadow. Entire scene shifts smoothly approximately 90 px right (center x 268→358), with zero visible downward displacement. No material artifacts."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible unmarked blue bottle with reflective silver pump, leaving matching ambiguous. Stable geometry, shading and contact shadow. Smooth rightward movement approximately 90 px, base center (268,330) to (358,330), with no downward shift."
+        }
+      ],
+      "h-hybrid-bilinear": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible unmarked blue bottle, but the shiny silver pump does not match its matte blue finish. Convincing materials, stable shading and contact shadow. Smooth scene movement right by approximately 90 px (center x 268→358), with base y fixed at 330. No downward shift."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible unmarked blue bottle on cream, but the reflective silver pump leaves matching ambiguous. Stable shading, pump and contact shadow. Smooth scene movement right approximately 90 px, base center (268,330) to (358,330), with no downward shift."
+        }
+      ],
+      "h-hybrid-direct": [
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible blue bottle with a contrasting chrome pump. Believable geometry, lighting and ground contact remain stable. Scene moves smoothly right (center x 268→281→312→343→358), with base y approximately 330 throughout. Missing the requested leftward and downward motion."
+        },
+        {
+          "all96": true,
+          "criteria": [
+            false,
+            true,
+            false
+          ],
+          "realism": true,
+          "technical": true,
+          "accept": false,
+          "why": "Fully visible blue bottle with contrasting silver pump. Matching is ambiguous. Believable lighting and consistent ground contact. Scene moves smoothly right approximately 90 px, base center (268,330) to (358,330), with no downward shift."
+        }
+      ]
+    },
+    "comparable": [
+      {
+        "pair": [
+          "h-hybrid-adaptive",
+          "h-hybrid-bilinear"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "h-hybrid-adaptive",
+          "h-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      },
+      {
+        "pair": [
+          "h-hybrid-bilinear",
+          "h-hybrid-direct"
+        ],
+        "decisions": [
+          true,
+          true
+        ]
+      }
+    ]
+  }
+}
