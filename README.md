@@ -1,1 +1,82 @@
 # Leonardo
+
+**Autonomous graphics intelligence and production research engine.**
+
+Leonardo is an experimental system for planning, constructing, animating, rendering, inspecting, and improving editable 3D scenes. Its long-term direction is a hybrid neural–procedural graphics pipeline: use explicit geometry, constraints, simulation, and deterministic rendering where they matter; use learned models, approximations, caching, and adaptive computation where they can reduce cost without compromising the target image.
+
+Blender is the first production backend—not the architecture's boundary. The project keeps planning, scene data, execution, evaluation, and skill measurement separate from any single DCC application or rendering engine.
+
+> **Prototype / milestone 0.1.** This is an engineering foundation, not a claim of autonomous studio-quality VFX. It includes a deterministic brief planner, structured scene schemas, a Blender background execution boundary, a procedural articulated-mechanical demo, render artifact checks, and a SQLite ledger for benchmarking reusable techniques. It does not yet include a connected LLM, an aesthetic vision critic, neural rendering, or autonomous self-modification.
+
+## First vertical slice
+
+The first target is a short, editable mechanical cinematic: interpret a brief, generate a structured plan, construct an articulated assembly in Blender, animate it, render a reviewable sequence, and record the run. The initial goal is reliable autonomous execution and measurable iteration—not immediate photorealistic parity with a major VFX studio.
+
+## Quick start
+
+Requirements: Python 3.11+ and Blender 4.x (installed separately).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
+leonardo doctor
+leonardo plan "A cinematic mechanical robot powering up in a dark hangar" --out output/robot-plan.json
+leonardo render "A cinematic mechanical robot powering up in a dark hangar" --out output/robot --blender blender
+python -m pytest
+```
+
+The render command saves a `.blend` project and numbered PNG sequence. If `ffmpeg` is available, it also assembles an MP4. Blender's Metal, CUDA, or OptiX support depends on the installed build, hardware, and drivers. Leonardo does not assume one hardware backend.
+
+## Design principles
+
+1. **Scene truth before pixels.** Preserve editable structured scenes, not just final video.
+2. **Hybrid computation.** Use exact geometry and physics where required; use instancing, procedural methods, caching, approximations, and learned methods where they preserve target quality.
+3. **Measured improvement.** Record quality, execution time, memory/compute metadata, and reproducibility. Faster but visibly worse is not automatically better.
+4. **Backend independence.** Blender is the first execution backend, not the intelligence layer.
+5. **Safe experimentation.** Generated scripts run in a project workspace. New skills must be sandboxed, tested, benchmarked, and explicitly promoted.
+6. **Reproducibility.** Save scene plans, script versions, software versions, render settings, asset provenance, and outputs.
+7. **Temporal coherence.** Improvements must remain stable across frames, not merely improve isolated stills.
+
+## Repository map
+
+```text
+src/leonardo/
+  cli.py                  Command-line interface
+  planner.py              Brief -> structured scene plan
+  schemas.py              Validated, serializable scene data
+  backends/               Backend interface and Blender adapter
+  blender/                Blender process runner and scene builder
+  learning/               SQLite ledger for benchmarked techniques
+  evaluation.py           Render artifact integrity checks
+tests/                    Host-Python tests; Blender not required
+docs/                     Architecture and roadmap
+```
+
+## Development
+
+```bash
+python -m pytest
+ruff check .
+```
+
+Host-side tests do not require Blender. A real Blender integration render must be run on a machine with Blender installed. Do not mark a render benchmark as passing until artifacts have actually been produced and inspected.
+
+## Roadmap
+
+- [x] Structured scene specification and deterministic planner baseline
+- [x] Blender background execution boundary
+- [x] Procedural articulated-mechanical demonstration scene
+- [x] Persistent skill experiment ledger with benchmark-based ranking
+- [x] Render artifact integrity checks
+- [ ] Provider-neutral LLM planner and tool-use policy
+- [ ] Reference-aware vision-based frame critic
+- [ ] Bounded iterative repair loop with change tracking
+- [ ] Sandboxed procedural skill authoring, regression tests, and promotion
+- [ ] GPU profiling, adaptive representation, and quality/compute benchmarks
+- [ ] Additional rendering and simulation backends
+- [ ] Neural rendering experiments against deterministic baselines
+
+## Licensing and assets
+
+Leonardo's code is MIT-licensed. Third-party models, textures, HDRIs, datasets, and other assets retain their own licenses. Record provenance and license metadata; do not assume an asset is commercially usable merely because it is downloadable.
