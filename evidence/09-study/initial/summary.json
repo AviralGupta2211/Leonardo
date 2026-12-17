@@ -1,0 +1,117 @@
+{
+  "completed": 0,
+  "cpu_s": 0.009999999999999981,
+  "input_sha256": "aa851286ffc989a09750e3638d4bc0c29c6bf7f5f5760ca27ad25bb3c1f4e946",
+  "jobs": [
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.002044500084593892,
+      "reason": "Unsupported subject or description 'seconds' for kinetic.",
+      "reference": 12,
+      "scene": "k1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0003253340255469084,
+      "reason": "Unsupported subject or description 'turn' for tabletop.",
+      "reference": 12,
+      "scene": "p1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.0002975831739604473,
+      "reason": "Unsupported subject or description 'turn' for tabletop.",
+      "reference": 12,
+      "scene": "p1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.0002893330529332161,
+      "reason": "Unsupported subject or description 'start' for landscape.",
+      "reference": 12,
+      "scene": "n2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0002643330954015255,
+      "reason": "Unsupported subject or description 'seconds' for kinetic.",
+      "reference": 12,
+      "scene": "k1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0003614169545471668,
+      "reason": "Unsupported subject or description 'felt' for kinetic.",
+      "reference": 12,
+      "scene": "k2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0002282499335706234,
+      "reason": "Unsupported subject or description 'let' for landscape.",
+      "reference": 12,
+      "scene": "n1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.000313041964545846,
+      "reason": "Unsupported subject or description 'felt' for kinetic.",
+      "reference": 12,
+      "scene": "k2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0003274169284850359,
+      "reason": "Unsupported subject or description 'rust' for tabletop.",
+      "reference": 12,
+      "scene": "p2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.0003190829884260893,
+      "reason": "Unsupported subject or description 'rust' for tabletop.",
+      "reference": 12,
+      "scene": "p2",
+      "status": "unsupported"
+    },
+    {
+      "assets": "hybrid",
+      "attempts": [],
+      "planning_s": 0.0002293749712407589,
+      "reason": "Unsupported subject or description 'let' for landscape.",
+      "reference": 12,
+      "scene": "n1",
+      "status": "unsupported"
+    },
+    {
+      "assets": "procedural",
+      "attempts": [],
+      "planning_s": 0.0002833751495927572,
+      "reason": "Unsupported subject or description 'start' for landscape.",
+      "reference": 12,
+      "scene": "n2",
+      "status": "unsupported"
+    }
+  ],
+  "total_s": 0.006979832891374826,
+  "unsupported": 12
+}

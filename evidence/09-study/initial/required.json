@@ -1,0 +1,54 @@
+{
+  "p1": [
+    "One continuous shot lasting 4 seconds at 24 fps.",
+    "A single cobalt blue mug with a ceramic finish sits on a pale wood tabletop.",
+    "The handle is visible on the right.",
+    "Morning light comes from the left.",
+    "The camera slowly pushes closer to the mug."
+  ],
+  "p2": [
+    "One continuous shot lasting 4 seconds at 24 fps.",
+    "A low ivory bowl sits to the left of a tall rust red vase.",
+    "Both pieces stand on a charcoal tabletop under soft overhead light.",
+    "The camera gently orbits the pair, changing the viewing angle.",
+    "A visible gap separates the two silhouettes throughout the shot."
+  ],
+  "n1": [
+    "One continuous shot lasting 4 seconds at 24 fps.",
+    "A pine forest fills the view, with trunks and forest floor visible.",
+    "Low sunrise light catches the tree trunks.",
+    "Long bands of shadow stretch across the ground.",
+    "The camera pans slowly to the right."
+  ],
+  "n2": [
+    "One continuous shot lasting 4 seconds at 24 fps.",
+    "The opening viewpoint is close to the surface of a still lake.",
+    "The camera eases backward, revealing more water.",
+    "Dark mountain peaks stand out against a peach sky at dusk.",
+    "The lake reflects the peach color of the sky."
+  ],
+  "k1": [
+    "One continuous shot lasting 4 seconds at 24 fps.",
+    "The camera holds a fixed side view.",
+    "A single red rubber ball drops onto a pale floor in bright, even light.",
+    "The ball makes multiple visible rebounds, each reaching a lower peak.",
+    "The ball stays in frame through the drop, floor contacts and rebounds."
+  ],
+  "k2": [
+    "One continuous shot lasting 4 seconds at 24 fps.",
+    "A fixed camera looks diagonally down at a straight row of ivory dominoes on dark green felt.",
+    "The leftmost domino tips first.",
+    "Each falling tile knocks over the next until the rightmost tile falls.",
+    "Side lighting casts distinct shadows that move as the tiles fall."
+  ],
+  "revision": {
+    "id": "n2",
+    "request": "Switch the dusk sky from peach to lavender and carry that lavender into the lake reflection.",
+    "preserve": [
+      "One continuous shot lasting 4 seconds at 24 fps.",
+      "The low opening viewpoint close to the still lake surface.",
+      "The gentle pull back that reveals more water.",
+      "The dark mountain silhouettes and their placement against the dusk sky."
+    ]
+  }
+}
