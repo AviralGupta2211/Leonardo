@@ -34,7 +34,7 @@ In both asset modes all reviewers saw smooth travel and convincing materials. Th
 | Subject and assets | Direct s | Bilinear s | Adaptive s | Luma MAE, bilinear → adaptive | Mean SSIM, bilinear → adaptive | Worst block, bilinear → adaptive |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Mug, procedural](g-procedural-comparison.json) | 275.70 | 25.26 | 23.69 | .001822 → .001598 | .993376 → .994347 | .95026 → .95163 |
-| [Mug, hybrid](g-hybrid-comparison.json) | 336.05 | 27.56 | 32.97 | .001876 → .001651 | .993248 → .994240 | .95545 → .96329 |
+| [Mug, hybrid](g-hybrid-comparison.json) | 336.05 | 27.56 | 32.97 | .001876 → .001651 | .993248 → .994239 | .95545 → .96329 |
 | [Dispenser, procedural](h-procedural-comparison.json) | 291.53 | 27.75 | 27.74 | .001841 → .001560 | .993975 → .995005 | .92368 → .96329 |
 | [Dispenser, hybrid](h-hybrid-comparison.json) | 376.66 | 31.85 | 30.94 | .001883 → .001608 | .993823 → .994898 | .91671 → .94730 |
 
