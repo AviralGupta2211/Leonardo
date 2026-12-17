@@ -13,6 +13,23 @@ plan = API["plan"]
 
 
 class Grammar(unittest.TestCase):
+    def test_imperative_tracking(self):
+        for text in (
+            "A row of dominoes falls in sequence. Track alongside the falling row.",
+            "Follow a ball rolling across the table.",
+            "Track an ivory ball rolling along a wooden surface.",
+            "A marble rolls down the ramp. Follow it.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(plan(text)["move"], "follow")
+        for text in (
+            "A ball rolls along a curved track. Fixed camera.",
+            "A ball rolls along a curved track on the table.",
+            "Follow the ball rolling along a table. Use a locked camera.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(plan(text)["move"], "locked")
+
     def test_decline(self):
         for raw in (
             "",

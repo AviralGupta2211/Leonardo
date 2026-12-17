@@ -1007,7 +1007,7 @@ def plan(text: str):
         ("orbit", r"orbit\w*|arc\w* around|circles? around"),
         (
             "follow",
-            r"tracking|camera (?:\w+ ){0,2}(?:tracks|follows|pans)|track (?:the|it)|follow (?:the|it)|panning",
+            r"tracking|camera (?:\w+ ){0,2}(?:tracks|follows|pans)|(?:track|follow) (?:the|it|a|an|one|this|that|alongside|along|beside|behind|with|its)|panning",
         ),
     ):
         if has(p, s):
