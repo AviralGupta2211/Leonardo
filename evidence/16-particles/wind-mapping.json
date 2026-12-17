@@ -1,0 +1,38 @@
+{
+  "A": {
+    "frames": {
+      "A01.png": "efdd21fc687aa998838801a86ef681b5a8cad2b2d0254381ff0edc007e23bcb5",
+      "A50.png": "4760edb28043e529dfc8250082f068f7d170e5a3a7b525fa55ae92988229ccf4",
+      "A58.png": "3f9ab54c47e9a7a358a66a636a31f0d026517d9a7cee1f4c6ea777381d444256",
+      "A64.png": "c680e5d9df827229e31e8d35c9f7b3e475ac9dd804415a3b716b019b583c1e32",
+      "A69.png": "3c359f2ad357109813e0858dd20af2b16f6c72096cb4c6a38fc903e470d06eda",
+      "A77.png": "1e7d9629783a9f1a32faf6e567fc10ff94d240efb39d71c924458810a0a44a56",
+      "A90.png": "52c3627ecac59febe596a2e4e0fb064c48718307afb2a1287651b0cc688e10de"
+    },
+    "source": "dune-full"
+  },
+  "B": {
+    "frames": {
+      "B01.png": "6dbf97abfc2524ac5a93d9bfdd97bd82c6688cf07b000d2706a17ace29406d91",
+      "B50.png": "84aa5e4fc0876ef1c476d79be7673293e056b823f31a362e699cc49e2cd3f001",
+      "B58.png": "7db9062b6db6d802cfda38513f550e12fc956bd2f8533d9ccff5955472f55cf2",
+      "B64.png": "cd942814c797765a5ba0b71a42af75c1cf22ab1984ae9da2a8799a239b9f8ba5",
+      "B69.png": "5d44efc4ddb5bdc65f4c48aa54bd7c15e1015d5b25a085527e065feee80073f3",
+      "B77.png": "0bbcf9a8a3525d11ea889dce0e62d731c755008a2b505be9dd1d26e120f87426",
+      "B90.png": "8cdd2e77b1e687d3bf6a88481380c83807c999e09d52db56fdb90e8ce028bd78"
+    },
+    "source": "particle-hd"
+  },
+  "C": {
+    "frames": {
+      "C01.png": "168b6069b5003e7ed04d9c9d0a01dcd60028e0787bdc9c0a6e20daf0f3f28bcf",
+      "C50.png": "5fb88c0c9ebae93d67f97c1895d1e481c17ce1a38286ab150bad0e4395a016d8",
+      "C58.png": "3538834cf2a9f9ef5db28b5dc8c44bb98c7f1f8b5747817d4adf5ef60f200dee",
+      "C64.png": "c83aabeca48742a13e488c18a026635eac61a8c47b3d09ab6f6bd96dbc678ad6",
+      "C69.png": "e48d20fca431603c01b13b765b80a5914f2393beda1ba3a6b5fb213afd4e6714",
+      "C77.png": "04738cd66948a53f84d507c6472e96417a0d3a3109283eadc9346e0cceedf986",
+      "C90.png": "164e645138cef926435b98d2010793b1c7bc0f7266a91019ce3249e788418ade"
+    },
+    "source": "dust-hd"
+  }
+}

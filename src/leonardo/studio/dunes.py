@@ -26,14 +26,14 @@ def _smooth(t):
     return t * t * (3 - 2 * t)
 
 
-def _ripples(x, d):
+def _ripples(x, d, fine=False):
     # Two trains of ripples turn at slightly different rates across the apron.
     # The younger, shorter fronts gain ground in streaks away from the lip.
     u = x + _drift(d)
     u += 0.058 * sin(1.6 * x + 1.25 * d) + 0.016 * sin(4.7 * x + 2.8 * d)
     u += 0.007 * sin(8.7 * x + 0.88 * d) + 0.0025 * sin(17 * x + 10 * d)
     u += 0.025 * sin(2.0 * x + 4.6 * d) + 0.009 * cos(7.5 * d - 1.2 * x)
-    phase = tau * 8.1 * u
+    phase = tau * (11.6 if fine else 8.1) * u
     offset = 9.6 * u - 5.1 * d + 1.2 * sin(3.6 * x + 1.8 * d) + 0.6 * cos(2.4 * x - 2.6 * d)
     mix = _smooth(0.5 + 0.42 * sin(2.7 * u + 4.6 * d) + 0.27 * cos(4.1 * u - 3.4 * d))
     mix *= _smooth((d - 0.15) / 0.71)
@@ -50,10 +50,10 @@ def _ripples(x, d):
     scour = sin(2.5 * x + 2.8 * d) + 0.75 * cos(4.8 * x - 2.3 * d) + 0.3 * sin(8 * x + 6 * d)
     amplitude *= 1 - 0.93 * _smooth((scour - 0.64) / 0.94) * _smooth(d / 0.86)
     lip = _smooth(d / (0.26 + 0.09 * sin(3.1 * x + 0.6 * d)))
-    return amplitude * wave.imag * lip
+    return (0.48 if fine else 1) * amplitude * wave.imag * lip
 
 
-def _relief(x, d):
+def _relief(x, d, fine=False):
     """Signed height relative to the lip, with positive d towards the camera."""
     if d <= 0:
         # Steep lee face. No distant shoulder to break the sky silhouette.
@@ -64,16 +64,16 @@ def _relief(x, d):
     swale = 0.019 * sin(1.1 * x + 0.83 * d) + 0.012 * cos(1.83 * x - 0.6 * d)
     slope += swale / (1 + 0.38 * d)
 
-    return -d * slope + _ripples(x, d)
+    return -d * slope + _ripples(x, d, fine)
 
 
-def height(x, y):
+def height(x, y, *, fine=False):
     """Sample the sand surface at world (x, y), including the geometric ripples."""
     crest_y, crest_z = ridge(x)
-    return crest_z + _relief(x, crest_y - y)
+    return crest_z + _relief(x, crest_y - y, fine)
 
 
-def _terrain():
+def _terrain(fine=False):
     # The locked view narrows towards the camera. Shear the grid with the
     # ripple fronts to resolve their short cross section at 7 mm while taking
     # longer 25 mm steps along them. Both faces share the row at d = 0.
@@ -93,7 +93,7 @@ def _terrain():
         for i in range(first, columns):
             x = (i - columns // 2) * 0.007 - offset
             y, z = ridge(x)
-            vertices.append((x, y - d, z + _relief(x, d)))
+            vertices.append((x, y - d, z + _relief(x, d, fine)))
         if start:
             for far in range(start - previous_width, start - width):
                 faces.append((far, start, far + 1))
@@ -162,12 +162,12 @@ def _sand():
     return mat
 
 
-def build(scene):
+def build(scene, *, fine=False):
     """Link and return the single Hero.Dune object in the supplied scene."""
     import bpy
 
     mesh = bpy.data.meshes.new("Hero.Dune")
-    vertices, faces = _terrain()
+    vertices, faces = _terrain(True) if fine else _terrain()
     mesh.from_pydata(vertices, [], faces, shade_flat=False)
     mesh.update()
     mesh.set_sharp_from_angle(angle=0.60)

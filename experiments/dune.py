@@ -25,9 +25,11 @@ def audit_trace(folder, expected_reuse):
             raise ValueError("Untraced frame differs from clear image")
 
 
-def run(folder, cfg, blender=None, *, reuse_clear=False):
+def run(folder, cfg, blender=None, *, reuse_clear=False, particles=False):
     start, clock = time.perf_counter(), cpu()
     cfg.check()
+    if particles not in (False, True, "fine"):
+        raise ValueError("Expected a known particle treatment")
     if cfg.frames != 96 or cfg.assets != "procedural" or cfg.reuse or cfg.framing != 1:
         raise ValueError("Expected an unmodified 96-frame procedural configuration")
     folder = folder.resolve()
@@ -36,7 +38,10 @@ def run(folder, cfg, blender=None, *, reuse_clear=False):
     stage = "setup"
     try:
         brief = read(Path(__file__).resolve().parents[1] / "evidence/11-drafts/third.json")["n2"]
-        write(folder / "settings.json", dict(asdict(cfg), brief=brief, reuse_clear=reuse_clear))
+        settings = dict(asdict(cfg), brief=brief, reuse_clear=reuse_clear)
+        if particles:
+            settings["particles"] = particles
+        write(folder / "settings.json", settings)
         fresh = [locate_blender(blender), "--background", "--factory-startup", "--disable-autoexec"]
         worker = ["--python-exit-code", "1", "--python", str(HERE / "dune_film.py"), "--"]
         stage = "render"
@@ -116,12 +121,16 @@ if __name__ == "__main__":
     parser.add_argument("--samples", type=int, default=8)
     parser.add_argument("--blender")
     parser.add_argument("--reuse-clear", action="store_true")
+    particles = parser.add_mutually_exclusive_group()
+    particles.add_argument("--particles", action="store_true")
+    particles.add_argument("--fine-particles", dest="particles", action="store_const", const="fine")
     args = parser.parse_args()
     result = run(
         args.out,
         Settings(args.width, 96, args.samples, args.device),
         args.blender,
         reuse_clear=args.reuse_clear,
+        particles=args.particles,
     )
     print(result)
     raise SystemExit(4 if result["status"] == "technical_pass" else 3)
