@@ -3,6 +3,7 @@
 import math
 import random
 import re
+from array import array
 from itertools import pairwise
 from math import cos, exp, pi, sin, sqrt, tau
 from pathlib import Path
@@ -61,6 +62,8 @@ COLOR = "|".join(COLORS)
 
 
 GRASS = r"grass|grasses|wheat|barley|oats?|reeds?|rushes|cattails?|bulrush(?:es)?|pampas|foxtails?"
+SHOOT_LENGTH = 2.4
+REST_BEND = (-0.103, 0.065)
 PADS = r"(?:water )?lily ?pads?|lotus leaves|lotus leaf"
 SURFACE = r"ponds?|pools?|lakes?|streams?|creeks?|rivers?|puddles?|water|sea|ocean"
 
@@ -193,7 +196,23 @@ def plan(text: str) -> dict | None:
     ):
         close = True
     wild = has(LAND)
-    sea = has(r"ocean|sea|beach|shoreline|coast|surf|seascape|tide|waves?")
+    beach = has(r"beach(?:es)?|seashore|shore(?:line)?|sandy coast|wet sand|tidal flats?|swash")
+    marine = has(r"oceans?|sea|coast(?:al)?|surf|seascape|tides?|seawater")
+    inland = has(r"lakes?|rivers?|ponds?|streams?|lakeside")
+    sea = marine or (not inland and (beach or has(r"waves?")))
+    # An individual against a landscape retains its own framing and anatomy.
+    specimen = (
+        flower
+        and not wide
+        and (
+            has(
+                r"(?:a|an|one|single|lone|solitary) (?:\w+ ){0,3}(?:wildflower|flower|blossom|daisy|sunflower|tulip|crocus|lily|rose|poppy|cosmos|bud)"
+            )
+            or has(
+                r"(?:flower|blossom|daisy|sunflower|tulip|crocus|lily|rose|poppy|bud) (?:\w+ )?(?:opens|unfolds|blooms|sways|bends|nods)"
+            )
+        )
+    )
     flow = has(r"river|stream|creek|brook|rapids")
     water = sea or flow or has(WATER)
     rain = has(
@@ -256,8 +275,12 @@ def plan(text: str) -> dict | None:
         r"candles?|skyscraper|castle"
     ):
         return None
-    if sea and not has(
-        r"sea|ocean|seascape|surf|beach|coast|tide|shore|shoreline|seashore|coastal|water|rolling waves|breaking waves|waves crash(?:ing)?"
+    if (
+        sea
+        and not (marine or beach)
+        and not has(
+            r"sea|ocean|seascape|surf|beach|coast|tide|shore|shoreline|seashore|coastal|water|rolling waves|breaking waves|waves crash(?:ing)?"
+        )
     ):
         sea = False
         water = flow or has(WATER.replace("waves?|", ""))
@@ -278,6 +301,12 @@ def plan(text: str) -> dict | None:
         falling = False
     if pad:
         subject = "lily pad"
+    elif (
+        specimen
+        and not (petal or floating or falling)
+        and not has(r"(?:on|off|along) (?:a |the )?(?:\w+ ){0,2}leaf")
+    ):
+        subject = species
     elif petal:
         subject = "petal"
     elif (
@@ -445,15 +474,28 @@ def plan(text: str) -> dict | None:
     )
     focus = floating or falling or (rolling and subject in ("leaf", "grass blade", "petal"))
     motion = "track" if track and focus else "drift"
+    camera_text = re.sub(
+        r"\b(?:gust|breeze|wind) (?:\w+ )?(?:pushes|pushing|moves) (?:in|slowly|towards?)\b", "", t
+    )
+    camera_text = re.sub(
+        r"\bsteady (?=wind\b|breeze\b|gust\b|swell\b|waves?\b|push\b|dolly\b|pan\b)",
+        "",
+        camera_text,
+    )
+    camera_text = (
+        re.sub(r"\b(?:no|without) (?:pan(?:ning)?|zoom(?:ing)?)\b", "", camera_text)
+        if has(r"push\w*|dolly|orbit\w*")
+        else camera_text
+    )
     for pattern, move in [
         (
-            r"camera (?:\w+ ){0,2}motionless|locked(?! (?:on|onto) (?:the )?(?:leaf|petal|drop))|fixed(?! (?:in place|to|on its))|static|stationary(?! (?:leaf|pad|drop))|still camera|tripod|no camera (?:movement|motion|move|travel)|steady|unmoving camera|camera (?:\w+ ){0,3}still|without (?:moving the camera|camera movement)|hold (?:the |a )?(?:shot|view|camera|frame)|no (?:pan|panning|zoom)",
+            r"camera (?:\w+ ){0,2}motionless|locked(?! (?:on|onto) (?:the )?(?:leaf|petal|drop))|fixed(?! (?:in place|to|on its))|static|stationary(?! (?:leaf|pad|drop))|still (?:camera|shot|view|frame)|tripod|no camera (?:movement|motion|move|travel)|steady|unmoving camera|camera (?:\w+ ){0,3}still|without (?:moving the camera|camera movement)|hold (?:the |a )?(?:shot|view|camera|frame)|no (?:pan|panning|zoom)",
             "still",
         ),
         (r"orbits?|orbiting|circling|arc|camera moves around", "orbit"),
         (r"pulls? back|pulling back|dolly out|zoom out|retreats?", "out"),
         (
-            r"push(?:es|ing)? (?:in|slowly|toward\w*)|camera (?:moves? )?(?:forward|closer)|dolly in|zooms? in|fly|flies|flying|approach",
+            r"push(?:es|ing)? (?:in|slowly|closer|forward|toward\w*)|camera (?:slowly |gently |gradually |smoothly )?(?:(?:moves?|glides?|creeps?|travels?) (?:slowly |gently |gradually )?)?(?:forward|closer|in(?= toward|$))|doll(?:y|ies|ying) (?:slowly )?(?:in|forward)|zooms? in|fly|flies|flying|approach",
             "in",
         ),
         (
@@ -461,7 +503,9 @@ def plan(text: str) -> dict | None:
             "across",
         ),
     ]:
-        if (move == "still" or motion != "track") and has(pattern):
+        if (move == "still" or motion != "track") and re.search(
+            r"\b(?:" + pattern + r")\b", camera_text
+        ):
             motion = move
             break
     color = ""
@@ -517,7 +561,20 @@ def plan(text: str) -> dict | None:
         and aquatic
         and has(r"into|below|underneath|beneath|over (?:a |the )?(?:pond|water|pool)")
     )
+    top = has(r"top down|overhead|from above|directly above|looking (?:straight )?down|bird s eye")
+    show_stem = (
+        subject in {*FLOWERS, "flower"} - {"lotus"}
+        and not top
+        and not has(
+            r"(?:no|without|hide|hidden) (?:the |a |any )?(?:visible )?(?:stem|stalk)|stemless|(?:head|petals|bloom) only"
+        )
+        and has(
+            r"stems?|stalks?|whole plant|entire plant|bend\w*|bent|sway\w*|nods?|nodding|leans?|leaning|bows?|bowing|spring\w* back|rebound\w*"
+        )
+    )
     requirements = [f"{color} {subject}" if color and macro else subject]
+    if show_stem:
+        requirements.append("visible flower stem")
     misses = []
     if macro and wet and subject != "lavender" and not stand:
         requirements.append("beads of water")
@@ -590,7 +647,10 @@ def plan(text: str) -> dict | None:
     if autumn and tree and not macro and subject != "ocean":
         requirements.append("autumn foliage")
     for pattern, miss in [
-        (r"splash|crown|spray|foam|crash(?:ing)?|breaking|whitecaps", "fluid breakup and spray"),
+        (
+            r"splash(?:es|ing)?|crown|spray|crash(?:es|ing)?|breaking|whitecaps?|plunging|spindrift|barreling",
+            "fluid breakup and spray",
+        ),
         (r"reflect(?:s|ing)? .* inside|upside down", "specific reflected image"),
         (r"ray[s]?|shafts?|sunbeams?|godrays", "volumetric rays"),
         (r"lightning|thunder", "lightning"),
@@ -633,7 +693,19 @@ def plan(text: str) -> dict | None:
         misses.append("droplets on florets")
     if subject == "meadow" and species != "flower":
         misses.append("individual flower variety")
-    if subject == "ocean" and has("beach|sand|shore|rocks|rocky|cliff|coast"):
+    shoreline = subject == "ocean" and (beach or has("sand|sandy|coast|surf"))
+    if shoreline:
+        requirements.extend(["sloping sand", "moving waterline"])
+    foam = has("foam|foamy|froth|frothy|seafoam|suds")
+    if foam:
+        if shoreline and not has(
+            "blown foam|foam flies|foam in the air|foam bubbles|foam particles|foam splashes|"
+            "foam on (?:the )?(?:wave )?crests?|foamy crests?|offshore foam"
+        ):
+            requirements.append("surface foam at the waterline")
+        elif "fluid breakup and spray" not in misses:
+            misses.append("fluid breakup and spray")
+    if subject == "ocean" and has("rocks?|rocky|cliffs?|boulders?|dunes?|pebbles?|headland"):
         misses.append("detailed shoreline")
     if macro and water and not (floating or drip_water) and has("pond|stream|lake|river"):
         misses.append("surrounding water")
@@ -715,6 +787,9 @@ def plan(text: str) -> dict | None:
         "requirements": requirements,
         "unhandled": misses,
         "macro": macro,
+        "shoreline": shoreline,
+        "close": close,
+        "foam": foam,
         "color": color,
         "warm": warm,
         "night": night,
@@ -734,7 +809,7 @@ def plan(text: str) -> dict | None:
         "wet": wet,
         "mountain": has(r"mountains?|peaks?|alpine|snow capped|snowcapped"),
         "pine": has(r"pine[s]?|conifers?|evergreen|firs?|spruce|alpine"),
-        "wildflowers": flower or has(r"meadow|wildflowers"),
+        "wildflowers": flower or (has("meadows?") and not grass and not has("no flowers")),
         "variety": species,
         "tall": has("tall|long"),
         "straw": color in ("gold", "golden", "amber", "ochre")
@@ -772,8 +847,12 @@ def plan(text: str) -> dict | None:
             r"backlit|backlight\w*|rim light|light from behind|sun behind|lit from behind"
         ),
         "stand": stand,
+        "blade_only": stand
+        and not plumes
+        and has(r"grass|grasses")
+        and not has(r"stalks?|stems?|reeds?"),
         "one_stem": has(
-            r"(?:single|one|lone|solitary) (?:\w+ ){0,2}(?:blade|stalk|stem|reed|cattail)"
+            r"(?:single|one|lone|solitary|a) (?:\w+ ){0,2}(?:blade|stalk|stem|reed|cattail)"
         ),
         "plumes": plumes,
         "cattail": has("cattails?|bulrush(?:es)?"),
@@ -813,9 +892,8 @@ def plan(text: str) -> dict | None:
         "direction": -1
         if has(r"counterclockwise|counter clockwise")
         else direction_of(t, r"pan\w*|camera|orbit\w*|track\w*"),
-        "top": has(
-            r"top down|overhead|from above|directly above|looking (?:straight )?down|bird s eye"
-        ),
+        "top": top,
+        "show_stem": show_stem,
         "aerial": has(r"drone|aerial|flyover|flying above"),
         "event": min(96, max(2, event)),
         "timed": when is not None,
@@ -845,9 +923,16 @@ def wind_load(p, f, phase=0):
     if not p["wind"]:
         return 0.0
     if not p["gust"]:
-        force = 0.19 + 0.61 * sin(f * 0.103 + phase) + 0.14 * cos(0.23 * f + phase)
+        # An advected swell, smaller eddies and a slowly changing envelope.
+        a = 0.096 * f + phase
+        force = (
+            0.21
+            + (0.53 + 0.13 * cos(0.041 * f + 0.71 * phase)) * sin(a)
+            + 0.15 * cos(0.219 * f + 1.73 * phase)
+            + 0.068 * sin(0.321 * f - 0.61 * phase)
+        )
     else:
-        peak = p["event"] + (13 if p["gust_onset"] else 0) + 2.2 * sin(phase)
+        peak = p["event"] + (13 if p["gust_onset"] else 0) + 2.2 * sin(phase)  # local phase lag
         t = f - peak
         if t < 0:
             force = smooth(1 + t / (13 if p["gust_onset"] else min(24, max(1, peak - 1))))
@@ -857,7 +942,10 @@ def wind_load(p, f, phase=0):
 
 
 def samples(p, step=4):
-    return sorted({*range(1, 96, step), p["event"], 96})
+    frames = {*range(1, 96, step), p["event"], 96}
+    if p.get("gust_onset"):
+        frames.add(min(96, p["event"] + 13))
+    return sorted(frames)
 
 
 def bend_point(x, y, z, angle):
@@ -867,6 +955,157 @@ def bend_point(x, y, z, angle):
     h = min(1, max(0, z))
     c, s = cos(h * angle), sin(h * angle)
     return ((1 - c) / angle + x * c + (z - h) * s, y, s / angle - x * s + (z - h) * c)
+
+
+def wind_phase(p, x, y):
+    """Flow along world X with fronts deflected by lateral turbulence."""
+    downwind = p["wind_dir"] * x
+    return -0.78 * downwind + 0.37 * y + 0.63 * sin(0.47 * y + 0.31 * downwind)
+
+
+def local_wind(p, f, phase):
+    # Propagate gusts as a single front rather than a periodic phase offset.
+    if p["gust"]:
+        return wind_load(p, f + 11 * math.tanh(phase * 0.42))
+    return wind_load(p, f, phase)
+
+
+def stem_frame(length, fraction, bend_x, bend_y):
+    """Centre and parallel transported basis on a rooted, constant-curvature shoot.
+
+    The bend components are tip angles in radians. The three basis vectors map
+    local cross sections, leaf attachments and the terminal bud into world space.
+    """
+    angle = math.hypot(bend_x, bend_y)
+    if angle < 1e-9:
+        return (0, 0, length * fraction), ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    u, v = bend_x / angle, bend_y / angle
+    a = angle * fraction
+    s, c = sin(a), cos(a)
+    # Avoid cancellation in 1-cos(a) at small angles.
+    d = 2 * sin(a / 2) ** 2
+    radius = length / angle
+    return (u * d * radius, v * d * radius, s * radius), (
+        (1 - u * u * d, -u * v * d, -u * s),
+        (-u * v * d, 1 - v * v * d, -v * s),
+        (u * s, v * s, c),
+    )
+
+
+def on_stem(frame, xyz):
+    origin, (a, b, c) = frame
+    x, y, z = xyz
+    return tuple(origin[i] + x * a[i] + y * b[i] + z * c[i] for i in range(3))
+
+
+def flower_pose(p, f):
+    """Higher modes lag the load. Both axes relax to the same resting pose."""
+    primary = wind_load(p, f)
+    secondary = wind_load(p, f - 3, 0 if p["gust"] else 1.31)
+    # The exposed, flexible shoot carries the head through a wider lateral arc.
+    compliance = 0.224 if p.get("show_stem") else 0.132
+    return REST_BEND[0] + compliance * primary, REST_BEND[1] + 0.043 * secondary
+
+
+def camera_travel(motion):
+    return {"in": 0.26, "out": -0.26, "still": 0, "track": 0}.get(motion, 0.06)
+
+
+def camera_arc(motion):
+    return {"orbit": 0.66, "across": 0.29, "drift": 0.065}.get(motion, 0)
+
+
+def shoot_camera(p):
+    """Fit one fixed axis to the whole wind cycle at the closest dolly position.
+
+    Each bounding sphere contributes two tangent planes to the vertical gate.
+    Solve their intersection once so the camera never chases the gust. The
+    horizontal 16:9 gate has ample room for the lateral arc and leaf spread.
+    """
+    lens = 52
+    # Even the low camera must stay above the soil throughout the dolly.
+    slope = 0.11 if p["side"] else -0.09 if p["low"] else 0.32
+    c = 1 / math.hypot(1, slope)
+    s = slope * c
+    half_gate = 0.90 * 36 * 9 / (32 * lens)
+    rest = stem_frame(SHOOT_LENGTH, 1, *REST_BEND)[0]
+    bounds = [(tuple(-v for v in rest), 0.08)]
+    radius = 1.41 if p["subject"] == "lavender" else 1.08
+    for f in samples(p):
+        tip = stem_frame(SHOOT_LENGTH, 1, *flower_pose(p, f))[0]
+        bounds.append((tuple(a - b for a, b in zip(tip, rest, strict=True)), radius))
+    upper, lower = -math.inf, math.inf
+    arc = camera_arc(p["motion"]) / 2
+    for (x, y, z), r in bounds:
+        # Include both ends of a camera arc as well as the central view.
+        for angle in (-arc, 0, arc):
+            back = y * cos(angle) - x * sin(angle)
+            height = z * c + back * s
+            pad = (z * s - back * c) * half_gate + r * math.hypot(1, half_gate)
+            upper, lower = max(upper, height + pad), min(lower, height - pad)
+    mid = (upper + lower) / 2
+    distance = (upper - lower) / (2 * half_gate * (1 - abs(camera_travel(p["motion"])) / 2))
+    aim = (0, s * mid, c * mid)
+    return (0, aim[1] - c * distance, aim[2] + s * distance), aim, lens, 11
+
+
+def lamina_point(base, azimuth, length, width, elevation, droop, twist, t, v):
+    """A rolled leaf about a circular midrib. t is arc fraction, v spans -1..1."""
+    angle = elevation - t * droop
+    # Integrate the changing tangent, including the straight-leaf limit.
+    half = 0.5 * droop * t
+    chord = length * t * (sin(half) / half if half else 1)
+    reach = chord * cos(elevation - half)
+    rise = chord * sin(elevation - half)
+    breadth = width * (0.008 + sin(pi * t) ** 0.72) * (1.1 - 0.33 * t)
+    roll = twist * t + 0.07 * sin(7 * t + azimuth)
+    fold = breadth * (0.26 * abs(v) + 0.052 * v**2 * sin(17 * t + azimuth))
+    side = breadth * v * cos(roll) - fold * sin(roll)
+    normal = fold * cos(roll) + breadth * v * sin(roll)
+    reach -= normal * sin(angle)
+    return (
+        base[0] + reach * cos(azimuth) - side * sin(azimuth),
+        base[1] + reach * sin(azimuth) + side * cos(azimuth),
+        base[2] + rise + normal * cos(angle),
+    )
+
+
+def bloom_fraction(p, frame, layer):
+    """Outer whorls unfurl first. Inner whorls fold first on closing."""
+    end = p["event"] if p["timed"] else 96
+    t = (frame - 1) / (end - 1)
+    if p["closing"]:
+        t = 1 - t
+    return smooth((t - 0.23 * layer) / 0.77)
+
+
+def bend_weights(q):
+    """Quadratic interpolation at -1, 0, +1, relative to the resting mesh."""
+    return 0.5 * q * (q - 1), 0.5 * q * (q + 1)
+
+
+def field_pose(xyz, root, height, angle):
+    """A rooted arc in the prevailing wind plane with a rigid terminal head."""
+    if not angle:
+        return xyz
+    x, y, z = xyz
+    a, b, c = root
+    # Tilt the plane slightly into depth so the motion reads from above too.
+    u, v = 0.984807753, 0.173648178
+    along = (x - a) * u + (y - b) * v
+    across = (y - b) * u - (x - a) * v
+    dx, _, dz = bend_point(along / height, 0, (z - c) / height, angle)
+    return (a + dx * height * u - across * v, b + dx * height * v + across * u, c + dz * height)
+
+
+def meadow_patch(x, y):
+    """Correlated light and moisture variation on the scale of several tussocks."""
+    return (
+        0.5
+        + 0.21 * sin(0.95 * x + 0.37 * y + 0.64 * sin(y))
+        + 0.17 * cos(1.26 * y - 0.48 * x)
+        + 0.12 * sin(2.17 * x - 1.64 * y)
+    )
 
 
 def drift_xy(p, f):
@@ -892,6 +1131,60 @@ def surface_height(p, x, y, f, source=None):
         a, b = source or impact_position(p)
         wave += ripple_height(math.hypot(x - a, y - b), (f - p["event"]) / 24, 1.32)
     return wave
+
+
+def beach_contour(x):
+    """The still-water line. Broad bays carry smaller cusps along the foreshore."""
+    return 0.19 * x + 0.29 * sin(0.85 * x) + 0.068 * sin(3.13 * x + 0.42)
+
+
+def beach_bed(x, y):
+    d = y - beach_contour(x)
+    # Small sand ridges lie along the slope and die away below the water.
+    return -0.082 * d + 0.006 * sin(8.2 * d + 0.74 * sin(1.93 * x)) * smooth(-d / 1.5)
+
+
+def runup(p, x, f):
+    """Signed excursion from the contour, including interfering oblique swells."""
+    t = (f - 1) / 24
+    a = 1.82 * t + 0.34 * x + 0.33 * sin(0.74 * x)
+    scale = 0.36 if p["calm"] else 1.17 if p["rough"] else 0.92
+    return scale * (
+        0.74 * cos(a)
+        + 0.18 * sin(2 * a)
+        + 0.16 * cos(2.51 * t - 0.65 * x)
+        + 0.054 * sin(4.21 * x + 3.7 * t)
+    )
+
+
+def swell(x, y, t):
+    """Dispersive wave train with sharper crests, travelling towards negative Y."""
+    a = 0.46 * y + 0.094 * x + 2.15 * t + 0.31 * sin(0.61 * x)
+    b = 0.86 * y - 0.32 * x + 3.0 * t
+    return (
+        0.16 * (cos(a) + 0.17 * cos(2 * a))
+        + 0.064 * sin(b)
+        + 0.022 * cos(1.77 * y + 0.84 * x + 4.38 * t)
+        + 0.008 * sin(3.2 * y - 2.6 * x + 6.36 * t)
+    )
+
+
+def shore_point(p, x, distance, f):
+    """Lagrangian swash at the edge, stationary sampling farther offshore.
+
+    Distance is measured from the moving waterline. The rate of decay keeps
+    the Jacobian positive even during maximum backwash.
+    """
+    edge = runup(p, x, f)
+    y = beach_contour(x) + distance + edge * exp(-0.38 * distance)
+    if distance == 0:
+        return x, y, beach_bed(x, y)
+    depth = -beach_bed(x, y)
+    strength = 0.29 if p["calm"] else 1.11 if p["rough"] else 0.84
+    h = -0.082 * edge * exp(-0.78 * distance)
+    h += strength * smooth(distance / 4.5) * swell(x, y, (f - 1) / 24)
+    # The final sheet thins to zero rather than diving through the sand.
+    return x, y, max(h, -depth + min(0.013, 0.047 * distance))
 
 
 def impact_position(p):
@@ -953,6 +1246,11 @@ class Batch:
     def __init__(self, scene, name):
         self.s, self.name = scene, name
         self.v, self.f, self.materials, self.index = [], [], [], []
+        self.tissue = {}
+
+    def growth(self, length, across, seed=0):
+        """Bind the last vertex to material coordinates that follow deformation."""
+        self.tissue[len(self.v) - 1] = (length, across, seed)
 
     def face(self, ids, mat):
         if mat not in self.materials:
@@ -1003,6 +1301,11 @@ class Batch:
         data = self.s.bpy.data
         mesh = data.meshes.new(self.name)
         mesh.from_pydata(self.v, [], self.f)
+        if self.tissue:
+            attr = mesh.attributes.new("Growth", "FLOAT_VECTOR", "POINT")
+            attr.data.foreach_set(
+                "vector", [x for i in range(len(self.v)) for x in self.tissue.get(i, (0.5, 0, 0))]
+            )
         for mat in self.materials:
             mesh.materials.append(mat)
         if self.f:
@@ -1011,6 +1314,44 @@ class Batch:
                 mesh.polygons.foreach_set("use_smooth", [True] * len(self.f))
         mesh.update()
         return self.s.obj(self.name, mesh, parent)
+
+
+class WindPatch(Batch):
+    """Reuse two extreme poses per local wind phase, independent of frame count."""
+
+    def __init__(self, scene, name, phase):
+        super().__init__(scene, name)
+        self.phase = phase
+        self.left = array("f")
+        self.right = array("f")
+
+    def bind(self, root, height, compliance):
+        """Bind just the vertices added since the previous root."""
+        if not self.s.p["wind"]:
+            return
+        for i in range(len(self.left) // 3, len(self.v)):
+            xyz = self.v[i]
+            self.left.extend(field_pose(xyz, root, height, -compliance))
+            self.right.extend(field_pose(xyz, root, height, compliance))
+
+    def plant(self, parent):
+        ob = self.finish(parent)
+        p = self.s.p
+        if not p["wind"]:
+            return ob
+        if len(self.left) != 3 * len(self.v):
+            raise ValueError("Missing growth anchor")
+        ob.shape_key_add(name="Upright")
+        for i, (name, coordinates) in enumerate((("West", self.left), ("East", self.right))):
+            key = ob.shape_key_add(name=name)
+            key.slider_min = -0.25
+            key.data.foreach_set("co", coordinates)
+            for f in samples(p, 4):
+                load = local_wind(p, f, self.phase) / 2.5
+                key.value = bend_weights(max(-1, min(1, load)))[i]
+                key.keyframe_insert(data_path="value", frame=f)
+        self.s.animated.append(ob.name)
+        return ob
 
 
 class Studio:
@@ -1033,6 +1374,7 @@ class Studio:
         self.mats = {}
         self.path = {}
         self.contact = None
+        self.focal_organ = None
         self.light(asset, resources)
 
     def obj(self, name, data=None, parent=None):
@@ -1050,8 +1392,8 @@ class Studio:
     def sway(self, ob, amp, base=(0, 0, 0), phase=0):
         p = self.p
         for f in samples(p, 5 if p["gust"] else 8):
-            bend = amp * wind_load(p, f, phase)
-            twist = 0.55 * bend if p["gust"] else amp * wind_load(p, f, phase + 1.5)
+            bend = amp * local_wind(p, f, phase)
+            twist = 0.55 * bend if p["gust"] else amp * local_wind(p, f, phase + 1.5)
             turn = 0.82 * (f - 48) / 95 if p["turn"] and ob.name.startswith("Plant") else 0
             # Apply wind in world axes even when the plant has a random azimuth.
             self.key(
@@ -1123,6 +1465,46 @@ class Studio:
             nt.links.new(tr.outputs[0], mixnode.inputs[2])
             nt.links.new(bs.outputs[0], mixnode.inputs[1])
             nt.links.new(mixnode.outputs[0], nt.nodes.get("Material Output").inputs[0])
+        return m
+
+    def tissue(self, name, col, petal=False):
+        """Basal pigment, longitudinal fibres and a satin cuticle in leaf coordinates."""
+        if name in self.mats:
+            return self.mats[name]
+        m = self.mat(name, col, 0.43 if petal else 0.49, leaf=True)
+        nt = m.node_tree
+        link = nt.links.new
+        uv = self.node(nt, "Attribute", -1480, 290, attribute_name="Growth")
+        split = self.node(nt, "SeparateXYZ", -1240, 540)
+        link(uv.outputs["Vector"], split.inputs[0])
+        ramp = self.node(nt, "ValToRGB", -1010, 550)
+        start, end = ramp.color_ramp.elements
+        start.color = (*mix(tint(col, 0.41), (0.34, 0.121, 0.009), 0.23 if petal else 0.03), 1)
+        end.color = (*mix(col, (1, 0.87, 0.66), 0.16 if petal else 0.045), 1)
+        mid = ramp.color_ramp.elements.new(0.46)
+        mid.color = (*col, 1)
+        link(split.outputs[0], ramp.inputs[0])
+        stretch = self.node(nt, "VectorMath", -1250, 115, operation="MULTIPLY")
+        stretch.inputs[1].default_value = (3.2, 19 if petal else 33, 7)
+        link(uv.outputs["Vector"], stretch.inputs[0])
+        fibres = self.node(nt, "TexNoise", -1010, 110)
+        fibres.inputs["Scale"].default_value = 1
+        fibres.inputs["Detail"].default_value = 3.5
+        fibres.inputs["Distortion"].default_value = 0.19
+        link(stretch.outputs[0], fibres.inputs[0])
+        dye = self.node(nt, "MixRGB", -595, 425, blend_type="OVERLAY")
+        dye.inputs[0].default_value = 0.48
+        link(ramp.outputs[0], dye.inputs[1])
+        link(fibres.outputs[0], dye.inputs[2])
+        bs = nt.nodes["Principled BSDF"]
+        tr = next(n for n in nt.nodes if n.type == "BSDF_TRANSLUCENT")
+        link(dye.outputs[0], bs.inputs["Base Color"])
+        link(dye.outputs[0], tr.inputs[0])
+        relief = self.node(nt, "Bump", -565, 25)
+        relief.inputs["Strength"].default_value = 0.19
+        relief.inputs["Distance"].default_value = self.unit * 0.0014
+        link(fibres.outputs[0], relief.inputs["Height"])
+        link(relief.outputs[0], bs.inputs["Normal"])
         return m
 
     def light(self, asset, resources):
@@ -1265,6 +1647,11 @@ class Studio:
         cam.dof.aperture_blades = 9
         mark = self.obj("Focal plane")
         cam.dof.focus_object = mark
+        if self.focal_organ:
+            # Follow the actual focal plane of the flower without steering the
+            # camera. The shoot rig already carries the habitat unit scale.
+            mark.parent, depth = self.focal_organ
+            mark.location = (0, 0, depth)
         tracking = p["motion"] == "track"
         frames = sorted(self.path) if tracking and self.path else (1, 25, 49, 73, 96)
         for f in frames:
@@ -1278,20 +1665,17 @@ class Studio:
                 aim = vec(self.path[f])
             if p["floating"] and (p["low"] or p["waterline"] or p["side"]):
                 offset = vec((0, -1, 0.29)).normalized() * offset.length
-            elif p["side"] and p["macro"]:
-                offset = vec((0, -1, 0.11)).normalized() * offset.length
-            elif p["low"] and p["macro"] and not p["drip_water"]:
-                offset = vec((0, -1, -0.41)).normalized() * offset.length
-            angle = (
-                {"orbit": 0.66, "across": 0.29, "still": 0, "track": 0}.get(motion, 0.065)
-                * t
-                * p["direction"]
-            )
+            elif p["macro"] and not p.get("show_stem"):
+                if p["side"]:
+                    offset = vec((0, -1, 0.11)).normalized() * offset.length
+                elif p["low"] and not p["drip_water"]:
+                    offset = vec((0, -1, -0.41)).normalized() * offset.length
+            angle = camera_arc(motion) * t * p["direction"]
             offset.xy = (
                 offset.x * cos(angle) - offset.y * sin(angle),
                 offset.x * sin(angle) + offset.y * cos(angle),
             )
-            dist = {"in": 0.26, "out": -0.26, "still": 0, "track": 0}.get(motion, 0.06)
+            dist = camera_travel(motion)
             if p["top"]:
                 offset = vec((0, -0.003, 1)).normalized() * offset.length
                 if motion == "across":
@@ -1299,25 +1683,28 @@ class Studio:
             if (
                 p["rolling"]
                 and self.sub in ("leaf", "grass blade")
-                and motion not in ("still", "track")
+                and motion not in ("still", "track", "in", "out")
                 and not p["drip_water"]
             ):
                 aim.x += t * (0.86 if self.sub == "grass blade" else 0.48)
                 aim.z -= t * 0.16
                 aim.y -= t * 0.21
-            if p["waterline"] and not p["macro"]:
-                offset.z = 0.12
+            if p["waterline"] and not p["macro"] and not p["top"]:
+                offset.z = 0.71 if p.get("shoreline") else 0.12
                 aim.z = 0.12
             if p["aerial"] and not p["macro"] and not p["top"]:
                 offset.z += 5
             where = (aim + offset * (1 - dist * t)) * self.unit
             rot = (-offset).to_track_quat("-Z", "Y").to_euler()
             if motion == "still":
-                ob.location, ob.rotation_euler, mark.location = where, rot, aim * self.unit
+                ob.location, ob.rotation_euler = where, rot
+                if not self.focal_organ:
+                    mark.location = aim * self.unit
             else:
                 self.key(ob, "location", f, where)
                 self.key(ob, "rotation_euler", f, rot)
-                self.key(mark, "location", f, aim * self.unit)
+                if not self.focal_organ:
+                    self.key(mark, "location", f, aim * self.unit)
 
     def dew(self, batch, pos, size, normal=(0, 0, 1)):
         """A sessile bead, with a flat contact patch and round shoulders."""
@@ -1337,6 +1724,38 @@ class Studio:
         res = 32 if size > 0.05 else 12
         batch.grid(res // 2, res, cap, mat, True)
         batch.face(tuple(range(len(batch.v) - 1, len(batch.v) - res - 1, -1)), mat)
+
+    def upright_blade(self, batch, lean, col):
+        """A continuous basal sheath unfolding into a tapered, twisted grass blade."""
+        cuticle = self.tissue("Grass cuticle", col)
+        veins = self.mat("Grass ribs", tint(col, 1.26), 0.46, leaf=True)
+        sweep, twist = self.u(-0.46, 0.46), self.u(-0.96, 0.96)
+        width = self.u(0.046, 0.078)
+
+        def point(t, v):
+            # Keep the basal portion below the flexion point buried and fixed.
+            z = 1.91 * t - 0.85
+            h = max(0, z) / 1.06
+            roll = twist * h + 0.23 * sin(5 * h)
+            w = width * (1 - h**2.31) * (0.63 + 0.37 * sin(pi * t))
+            ridge = (0.36 * abs(v) + 0.031 * cos(6 * pi * v)) * w
+            return (
+                lean * h**2 + sweep * h**4 + v * w * cos(roll) - ridge * sin(roll),
+                0.114 * h**2 + v * w * sin(roll) + ridge * cos(roll),
+                z - abs(sweep) * h**5 * 0.46,
+            )
+
+        batch.grid(52, 24, lambda t, v: point(t, 2 * v - 1), cuticle)
+        for i in range(len(batch.v)):
+            row, column = divmod(i, 25)
+            batch.tissue[i] = row / 52, column / 12 - 1, twist
+        for k in range(-3, 4):
+            batch.tube(
+                [point(j / 52, k / 4) for j in range(52)],
+                [(0.0024 if not k else 0.00083) * (1 - (j / 52) ** 3) for j in range(52)],
+                veins,
+                5,
+            )
 
     def stand(self):
         """Small stands use curved, rooted culms and tapered leaves with a central fold."""
@@ -1360,58 +1779,66 @@ class Studio:
             def axis(z, lean=lean):
                 return (lean * z**2, 0, z)
 
-            batch.tube(
-                [(0, 0, -0.85), *[axis(j / 14) for j in range(15)]],
-                [0.011, *[0.009 - 0.00034 * j for j in range(15)]],
-                stem,
-                8,
-            )
-            for j in range(6):
-                side = (-1) ** j
-                start = 0.065 + 0.115 * j
-                length = self.u(0.34, 0.65) * (1 - 0.049 * j)
-                spread = self.u(0.22, 0.83)
-
-                def ribbon(t, v, start=start, side=side, length=length, spread=spread, axis=axis):
-                    w = (2 * v - 1) * 0.024 * (1 - t**1.6)
-                    return (
-                        axis(start)[0] + side * length * (0.11 * t + spread * t * t) + w,
-                        0.14 * sin(4 * start + side) * t + 0.53 * w + 0.28 * abs(w),
-                        start + length * (t - 0.68 * spread * t**3),
+            if p.get("blade_only"):
+                self.upright_blade(batch, lean, col)
+            else:
+                batch.tube(
+                    [(0, 0, -0.85), *[axis(j / 14) for j in range(15)]],
+                    [0.011, *[0.009 - 0.00034 * j for j in range(15)]],
+                    stem,
+                    8,
+                )
+                for j in range(6):
+                    start = 0.065 + 0.115 * j
+                    length = self.u(0.34, 0.65) * (1 - 0.049 * j)
+                    # Two-ranked leaves wrap the culm at each growth node.
+                    angle = j * pi + lean * 3.1 + self.u(-0.32, 0.32)
+                    batch.ball(axis(start), (0.011, 0.011, 0.019), stem, 8)
+                    self.leaf_mesh(
+                        batch,
+                        axis(start),
+                        angle,
+                        length,
+                        self.u(0.019, 0.04),
+                        self.u(1.13, 1.45),
+                        self.u(0.52, 1.84),
+                        self.u(-0.75, 0.75),
+                        self.r.choice(blades),
+                        stem,
                     )
-
-                batch.grid(16, 4, ribbon, self.r.choice(blades))
-            if p["plumes"]:
-                if p["cattail"]:
-                    batch.ball(axis(1.04), (0.035, 0.035, 0.17), velvet, 22)
-                    batch.tube([axis(1.14), axis(1.29)], [0.006, 0.002], stem)
-                else:
-                    batch.tube([axis(0.95), axis(1.13), axis(1.27)], [0.006, 0.004, 0.001], chaff)
-                    for j in range(62):
-                        u = j / 62
-                        z = 0.91 + 0.34 * u
-                        a = j * 2.4
-                        r = (0.017 if p["grain"] else 0.057) * (1 - u**2) * self.u(0.6, 1.2)
-                        x, y, _ = axis(z)
-                        tip = (x + r * cos(a), y + r * sin(a), z + 0.042)
-                        batch.tube([(x, y, z), tip], [0.003, 0.0013], chaff, 4)
-                        w = 0.009 if p["grain"] else 0.005
-                        batch.ball(tip, (w, w, 0.019), chaff, 6, 4)
-                        for side in (-1, 1):
-                            d = self.u(0.035, 0.11)
-                            batch.tube(
-                                [
-                                    tip,
-                                    (
-                                        tip[0] + d * 0.35 * cos(a + side),
-                                        tip[1] + d * 0.35 * sin(a + side),
-                                        z + 0.045 + d,
-                                    ),
-                                ],
-                                [0.0017, 0.00022],
-                                hair,
-                                3,
-                            )
+                if p["plumes"]:
+                    if p["cattail"]:
+                        batch.ball(axis(1.04), (0.035, 0.035, 0.17), velvet, 22)
+                        batch.tube([axis(1.14), axis(1.29)], [0.006, 0.002], stem)
+                    else:
+                        batch.tube(
+                            [axis(0.95), axis(1.13), axis(1.27)], [0.006, 0.004, 0.001], chaff
+                        )
+                        for j in range(62):
+                            u = j / 62
+                            z = 0.91 + 0.34 * u
+                            a = j * 2.4
+                            r = (0.017 if p["grain"] else 0.057) * (1 - u**2) * self.u(0.6, 1.2)
+                            x, y, _ = axis(z)
+                            tip = (x + r * cos(a), y + r * sin(a), z + 0.042)
+                            batch.tube([(x, y, z), tip], [0.003, 0.0013], chaff, 4)
+                            w = 0.009 if p["grain"] else 0.005
+                            batch.ball(tip, (w, w, 0.019), chaff, 6, 4)
+                            for side in (-1, 1):
+                                d = self.u(0.035, 0.11)
+                                batch.tube(
+                                    [
+                                        tip,
+                                        (
+                                            tip[0] + d * 0.35 * cos(a + side),
+                                            tip[1] + d * 0.35 * sin(a + side),
+                                            z + 0.045 + d,
+                                        ),
+                                    ],
+                                    [0.0017, 0.00022],
+                                    hair,
+                                    3,
+                                )
             ob = batch.finish(self.root)
             self.hero.append(ob.name)
             ob.location = (
@@ -1419,10 +1846,10 @@ class Studio:
                 self.u(-0.19, 0.24),
                 0,
             )
-            ob.scale = (1, 1, self.u(0.86, 1.1))
+            ob.scale = (1, 1, 1 if single else self.u(0.86, 1.1))
             ob.shape_key_add(name="Rest")
             # Interpolate between fixed arc lengths. Only three poses are needed per side.
-            phase = i * 0.61
+            phase = 0 if single else wind_phase(p, ob.location.x, ob.location.y)
             for sign in (-1, 1):
                 for j in (1, 2, 3):
                     key = ob.shape_key_add(name=f"Arc {sign * j:+d}")
@@ -1431,17 +1858,23 @@ class Studio:
                         coords.extend(bend_point(*xyz, sign * j * 0.34))
                     key.data.foreach_set("co", coords)
                     for f in samples(p):
-                        pose = sign * wind_load(p, f, phase) * 1.1
+                        pose = min(3, sign * local_wind(p, f, phase) * 1.1)
                         key.value = max(0, 1 - abs(pose - j))
                         key.keyframe_insert(data_path="value", frame=f)
+            self.linear_keys(ob.data.shape_keys)
             self.animated.append(ob.name)
             if not single:
                 for row in (1, 2):
                     distant = self.obj("Distant culm", ob.data, self.root)
                     distant.location = (self.u(-1.9, 1.9), row * 0.56 + self.u(0, 0.28), 0)
                     distant.scale = (1, 1, self.u(0.68, 1.02))
+        if not p["low"] and not p["clear"]:
+            self.backdrop(blades)
         self.camera(
-            (0, -3.8, 0.75), (0, 0, 0.82 if p["plumes"] else 0.58), 43 if not single else 50, 8
+            (0, -3.9, 0.86),
+            (0, 0, 0.72 if p["plumes"] else 0.51),
+            43 if not single or p["motion"] in ("in", "out") else 48,
+            8,
         )
 
     def moving_drop(self, rig, surface, radius):
@@ -1538,7 +1971,7 @@ class Studio:
         maple = p["maple"]
         petal = self.sub == "petal"
         col = COLORS.get(p["color"], (0.83, 0.048, 0.12) if petal else (0.065, 0.265, 0.012))
-        skin = self.mat("Cuticle", col, 0.35 if p["wet"] else 0.46, 15, 0.24, True, contrast=0.62)
+        skin = self.tissue("Cuticle", col, petal)
         vein = self.mat("Leaf veins", mix(col, (0.69, 0.72, 0.2), 0.33), 0.46, 18, 0.13, True)
         fine = self.mat("Reticulation", tint(col, 1.36), 0.5, leaf=True)
         branch = self.mat("Petiole", (0.17, 0.23, 0.032), 0.53, 7)
@@ -1591,6 +2024,9 @@ class Studio:
             return self.vec((x, y, z))
 
         blade.grid(134, 40, lambda t, v: tuple(point(t, 2 * v - 1)), skin)
+        for idx in range(len(blade.v)):
+            row, col_idx = divmod(idx, 41)
+            blade.tissue[idx] = (row / 134, col_idx / 20 - 1, 0)
         veins.tube(
             [point(i / 80, 0) for i in range(81)],
             [0.023 - 0.021 * i / 80 for i in range(81)],
@@ -1768,16 +2204,28 @@ class Studio:
             "sunflower": (2, 27, 0.093, 0.39),
         }.get(sub, (2, 20, 0.088, 0.205))
         petals = [
-            self.mat(f"Silk {i}", tint(col, 0.76 + 0.13 * i), 0.43, 10, 0.13, True, contrast=0.25)
-            for i in range(4)
+            self.tissue(f"Silk {i}", tint(col, 0.78 + 0.11 * i), petal=True) for i in range(4)
         ]
-        base = self.mat("Corolla throat", mix(col, (0.69, 0.21, 0.007), 0.35), 0.52, 12, 0.1, True)
-        pale = self.mat("Silk edge", mix(col, (1, 0.76, 0.5), 0.21), 0.55, leaf=True)
         ring = Batch(self, "Corolla")
-        closed, folded_dew = [], []
+        poses = ([], []) if p["bloom"] else ()
+        dew_poses = tuple(Batch(self, "Folded dew") for _ in poses)
+        whorls = []
+        dew_whorls = []
+        # Two bending modes fit light flutter into a constant number of keys.
+        # Every bead inherits its own petal's displacement at the contact point.
+        flex, dew_flex = [], []
+        flexible = p["wind"] and not (p["floating"] or p["bloom"])
+
+        def response(t, v, a, waviness, reach):
+            scale = (0.122 if poppy else 0.081) * reach * t**2.4
+            return scale * cos(a) * (1 + 0.31 * v), scale * sin(2 * a + waviness) * (
+                0.54 - 0.36 * v
+            )
+
         mist = Batch(self, "Petal dew")
         for layer in range(layers):
             k = layer / layers
+            petal_start, dew_start = len(ring.v), len(mist.v)
             for i in range(count):
                 angle = (i + 0.5 * layer) * tau / count + self.u(-0.045, 0.045)
                 reach = (0.95 - core) * (1 - 0.49 * k) * self.u(0.9, 1.06)
@@ -1794,7 +2242,7 @@ class Studio:
                 def petal(
                     t,
                     v,
-                    fold=False,
+                    fold=0.0,
                     k=k,
                     layer=layer,
                     radial=radial,
@@ -1809,14 +2257,17 @@ class Studio:
                         0.28 if rose or poppy or bud else 0.75 if lotus or sun else 0.44
                     )
                     w *= (0.56 + 0.78 * t) * breadth
-                    phi = 1.23 + 0.44 * k if fold else pitch
-                    arc = sin(t * pi) * (0.15 if rose or bud or fold else 0.035)
+                    # Rotate the centreline through an intermediate pose to avoid
+                    # shrinking petals on the way between upright and open.
+                    phi = pitch + (1.36 + 0.19 * k - pitch) * fold
+                    cup = 1 if rose or bud else fold
+                    arc = sin(t * pi) * (0.035 + 0.115 * cup)
                     d = core * (0.74 - 0.48 * k) + reach * t * cos(phi) + arc
-                    if fold or bud:
-                        d -= 0.12 * t**4
-                    smooth = 0.032 if poppy else 0.008
-                    crimp = smooth * sin(16 * v + wave + t * 3) * t**2
-                    height = reach * t * sin(phi) + 0.052 * layer + roll * v * t
+                    d -= (0.104 if bud else 0.126 * fold) * t**4
+                    if fold:
+                        d = max(d, 0.016 + 0.032 * (1 - k))
+                    crimp = (0.032 if poppy else 0.008) * sin(16 * v + wave + t * 3) * t**2
+                    height = reach * t * sin(phi) + 0.027 * k + 0.046 * layer * t + roll * v * w
                     height += (
                         w
                         * (0.45 * v * v + 0.058 * cos(11 * v + 3 * t) + 0.028 * sin(24 * v + wave))
@@ -1828,9 +2279,9 @@ class Studio:
                         height += 0.26 * sin(pi * t) - 0.17 * t**3
                     if rose:
                         height += 0.14 * t - 0.12 * v * v * t
-                    vec = radial * (
-                        d - w * v * v * (0.35 if rose or bud or fold else 0.042)
-                    ) + cross * (w * v + 0.038 * t * t)
+                    vec = radial * (d - w * v * v * (0.042 + 0.308 * cup)) + cross * (
+                        w * v + 0.038 * t * t
+                    )
                     vec.z = height
                     return tuple(vec)
 
@@ -1840,48 +2291,74 @@ class Studio:
                     for j in range(n + 1):
                         v = 2 * j / n - 1
                         ring.v.append(petal(u / 20, v))
-                        if p["bloom"]:
-                            closed.append(petal(u / 20, v, True))
+                        ring.growth(u / 20, v, angle + layer)
+                        if flexible:
+                            flex.append(response(u / 20, v, angle, wave, reach))
+                        for idx, pose in enumerate(poses):
+                            pose.append(petal(u / 20, v, 0.5 + idx * 0.5))
                         if j and u:
                             a = len(ring.v) - 1
                             ring.face(
                                 (a - n - 2, a - 1, a, a - n - 1),
-                                base if u < 5 else pale if u == 20 and rose else mat,
+                                mat,
                             )
                 if p["wet"]:
                     for _ in range(4):
                         t, v = self.u(0.35, 0.84), self.u(-0.66, 0.66)
-                        start = len(mist.v)
-                        self.dew(mist, petal(t, v), self.u(0.005, 0.034))
-                        if p["bloom"]:
-                            delta = self.vec(petal(t, v, True)) - self.vec(petal(t, v))
-                            folded_dew.extend(tuple(self.vec(pt) + delta) for pt in mist.v[start:])
-        ob = ring.finish(rig)
-        self.hero.append(ob.name)
-        if p["bloom"]:
-            timing = (
-                (1, float(not p["closing"])),
-                (p["event"] if p["timed"] else 96, float(p["closing"])),
-            )
-            ob.shape_key_add(name="Open")
-            key = ob.shape_key_add(name="Folded")
-            for item, xyz in zip(key.data, closed, strict=True):
-                item.co = xyz
-            for f, value in timing:
-                key.value = value
-                key.keyframe_insert(data_path="value", frame=f)
-            self.animated.append(ob.name)
+                        radius = min(self.u(0.005, 0.031), breadth * 0.26)
+                        before = len(mist.v)
+                        for idx, geo in enumerate((mist, *dew_poses)):
+                            fold = idx * 0.5
+                            center = self.vec(petal(t, v, fold))
+                            du = self.vec(petal(t + 0.001, v, fold)) - center
+                            dv = self.vec(petal(t, v + 0.001, fold)) - center
+                            self.dew(geo, center, radius, du.cross(dv))
+                        if flexible:
+                            dew_flex.extend(
+                                [response(t, v, angle, wave, reach)] * (len(mist.v) - before)
+                            )
+            whorls.append((petal_start, len(ring.v)))
+            dew_whorls.append((dew_start, len(mist.v)))
+
+        def unfurl(batch, positions, ranges, modes):
+            ob = batch.finish(rig)
+            if positions:
+                ob.shape_key_add(name="Open")
+                for j, (start, end) in enumerate(ranges):
+                    # Only this whorl departs from the rest mesh in its keys.
+                    for idx, coords in enumerate(positions):
+                        key = ob.shape_key_add(
+                            name=f"Whorl {j + 1} • {('Half', 'Bud')[idx]}", from_mix=False
+                        )
+                        for i in range(start, end):
+                            key.data[i].co = coords[i]
+                        for f in samples(p, 3):
+                            folded = 1 - bloom_fraction(p, f, j / max(1, layers - 1))
+                            key.value = max(0, 1 - abs(2 * folded - idx - 1))
+                            key.keyframe_insert(data_path="value", frame=f)
+                self.linear_keys(ob.data.shape_keys)
+                self.animated.append(ob.name)
+            elif modes:
+                ob.shape_key_add(name="Rest")
+                for mode, name in enumerate(("Rim flexion", "Petal flutter")):
+                    key = ob.shape_key_add(name=name, from_mix=False)
+                    key.slider_min = -1
+                    coords = array("f")
+                    for (x, y, z), delta in zip(batch.v, modes, strict=True):
+                        coords.extend((x, y, z + delta[mode]))
+                    key.data.foreach_set("co", coords)
+                    for f in samples(p, 3):
+                        load = wind_load(p, f - mode * 2) / 2.5
+                        key.value = (
+                            load if not mode else load * sin(0.55 * f + 0.42 * sin(0.21 * f))
+                        )
+                        key.keyframe_insert(data_path="value", frame=f)
+                self.animated.append(ob.name)
+            return ob
+
+        self.hero.append(unfurl(ring, poses, whorls, flex).name)
         if mist.v:
-            beads = mist.finish(rig)
-            if p["bloom"]:
-                beads.shape_key_add(name="Open")
-                key = beads.shape_key_add(name="Folded")
-                for item, xyz in zip(key.data, folded_dew, strict=True):
-                    item.co = xyz
-                for f, value in timing:
-                    key.value = value
-                    key.keyframe_insert(data_path="value", frame=f)
-                self.animated.append(beads.name)
+            unfurl(mist, [b.v for b in dew_poses], dew_whorls, dew_flex)
         if rose:
             return
         heart = Batch(self, "Disc florets")
@@ -1891,7 +2368,7 @@ class Studio:
             for i, c in enumerate([dark, tint(dark, 0.52), tint(dark, 1.6), (1, 0.57, 0.021)])
         ]
         heart.ball((0, 0, 0.046), (core, core, 0.115), mats[0], 32)
-        total = 910 if sun else 330
+        total = 0 if bud or sub == "lily" else 910 if sun else 330
         for i in range(total):
             a, r = 2.399963 * i, sqrt(i / total)
             x, y = core * r * cos(a), core * r * sin(a)
@@ -1906,7 +2383,9 @@ class Studio:
                     [(x, y, z), (1.08 * x, 1.08 * y, z + 0.062)], [0.0028, 0.003], mats[2], 4
                 )
                 heart.ball((1.08 * x, 1.08 * y, z + 0.062), (0.006, 0.008, 0.01), mats[3], 6)
-        if sub in ("lily", "crocus"):
+        if bud or sub == "lily":
+            heart.tube([(0, 0, 0.09), (0.012, 0, 0.49)], [0.026, 0.014], mats[2], 8)
+            heart.ball((0.012, 0, 0.49), (0.035, 0.03, 0.022), mats[3], 12)
             for j in range(6):
                 angle = tau * j / 6
                 tip = (0.15 * cos(angle), 0.15 * sin(angle), 0.49 + 0.03 * cos(3 * angle))
@@ -1964,19 +2443,158 @@ class Studio:
         ob = shroom.finish(rig)
         self.hero.append(ob.name)
 
-    def sprig(self, batch, start, end, w, mat):
-        x, y, z = start
-        a, b, c = end
+    def leaf_mesh(self, batch, base, angle, length, width, slope, curve, twist, mat, rib=None):
+        """Lanceolate leaf, bound at the insertion node, with an optional raised midrib."""
 
         def point(t, v):
-            span = w * (v * 2 - 1) * sin(pi * t) ** 0.76
-            return (
-                x + (a - x) * t - (b - y) * span,
-                y + (b - y) * t + (a - x) * span,
-                z + (c - z) * t + w * 0.5 * sin(pi * t) + 0.23 * abs(span),
+            return lamina_point(base, angle, length, width, slope, curve, twist, t, v)
+
+        start = len(batch.v)
+        rows, cols = (18, 8) if rib else (6, 2)
+        batch.grid(rows, cols, lambda t, v: point(t, v * 2 - 1), mat)
+        if rib:
+            for i in range(len(batch.v) - start):
+                row, col = divmod(i, cols + 1)
+                batch.tissue[start + i] = (row / rows, 2 * col / cols - 1, angle)
+            batch.tube(
+                [point(j / rows, 0) for j in range(rows + 1)],
+                [0.055 * width * (1.06 - j / rows) for j in range(rows + 1)],
+                rib,
+                5,
             )
 
-        batch.grid(9, 4, point, mat)
+    def flowering_shoot(self, rig, stem, greens):
+        """Skin the stem along its arc and carry each lateral organ on its own node."""
+        from mathutils import Euler, Matrix
+
+        p, sub = self.p, self.sub
+        spike = sub == "lavender"
+        depth = 0.64 if spike else 0.34 if sub in ("tulip", "crocus", "rose") else 0.116
+        self.focal_organ = rig, depth
+        length = SHOOT_LENGTH
+        stalk = Batch(self, "Stem and bracts")
+        # The rest mesh is straight. Stem rings move at their own arc distance,
+        # but all vertices in a leaf share the local frame of its insertion.
+        divisions = 24
+        stalk.tube(
+            [(0, 0, length * i / divisions) for i in range(divisions + 1)],
+            [0.027 + 0.028 * (1 - i / divisions) ** 1.3 for i in range(divisions + 1)],
+            stem,
+            12,
+        )
+        nodes = [i / divisions for i in range(divisions + 1) for _ in range(12)]
+        narrow = sub in ("tulip", "crocus", "lily", "lavender")
+        rib = self.mat("Midrib", (0.22, 0.38, 0.055), 0.49, leaf=True)
+        for j in range(6):
+            t = 0.78 - 0.132 * j
+            base = (0, 0, length * t)
+            angle = -0.39 + j * 2.399963 + self.u(-0.16, 0.16)
+            size = (0.68 + 0.125 * j) * self.u(0.88, 1.17)
+            if narrow:
+                size *= 1.29 if not spike else 0.61
+            blade = self.tissue(f"Stem leaf {j % 3}", greens[j % 3].diffuse_color[:3])
+            stalk.ball(base, (0.047, 0.047, 0.058), stem, 9)
+            self.leaf_mesh(
+                stalk,
+                base,
+                angle,
+                size,
+                size * (0.103 if narrow else 0.226),
+                self.u(0.83, 1.19) if narrow else self.u(0.41, 0.76),
+                self.u(0.72, 1.58),
+                self.u(-0.68, 0.68),
+                blade,
+                rib,
+            )
+            nodes.extend([t] * (len(stalk.v) - len(nodes)))
+        offsets = [(t, (x, y, z - t * length)) for (x, y, z), t in zip(stalk.v, nodes, strict=True)]
+        fractions = sorted(set(nodes))
+        base_tip = stem_frame(length, 1, *REST_BEND)[0]
+        cup = sub in ("tulip", "crocus", "rose")
+        if spike:
+            tilt = 0.11
+        elif p.get("show_stem"):
+            # Keep the disc readable in three-quarter view without presenting
+            # it square to the lens. Upright cups need less inclination.
+            tilt = 0.26 if cup else 0.87 if p["low"] else 0.68 if p["side"] else 0.49
+        elif p["low"]:
+            tilt = 1.39
+        elif p["top"]:
+            tilt = 0.12
+        else:
+            tilt = 0.57 if cup else 1.18 if p["side"] else 0.97
+        frames = samples(p, 4) if p["wind"] or p["turn"] else [1]
+        poses = {}
+        for f in frames:
+            bend = flower_pose(p, f)
+            sections = {t: stem_frame(length, t, *bend) for t in fractions}
+            center, axes = sections[1]
+            turn = 0.82 * (f - 48) / 95 if p["turn"] else 0
+            rot = Matrix(axes).transposed() @ Euler((tilt, 0.07, -0.08 + turn)).to_matrix()
+            origin = self.vec(center) - self.vec(base_tip)
+            if len(frames) == 1:
+                rig.location, rig.rotation_euler = origin, rot.to_euler()
+            else:
+                self.key(rig, "location", f, origin)
+                self.key(rig, "rotation_euler", f, rot.to_euler())
+            poses[f] = sections
+
+        def coordinates(f):
+            sections = poses[f]
+            return [k for t, xyz in offsets for k in on_stem(sections[t], xyz)]
+
+        # Keep the same world-space origin on the support and the head, even
+        # if the plant was already bent at frame one.
+        stalk.v = [on_stem(poses[1][t], xyz) for t, xyz in offsets]
+        support = stalk.finish(self.root)
+        support.location = -self.vec(base_tip)
+        if p["wind"]:
+            self.animate_mesh(support, frames, coordinates)
+            self.linear_keys(rig)
+        if spike:
+            return
+        calyx = Batch(self, "Receptacle and sepals")
+        radius = 0.33 if sub == "sunflower" else 0.157
+        calyx.ball((0, 0, -0.027), (radius, radius, 0.093), greens[1], 24)
+        for i in range(9):
+            self.leaf_mesh(
+                calyx,
+                (0, 0, -0.067),
+                i * 2.399963,
+                radius * self.u(1.43, 1.94),
+                radius * 0.39,
+                0.29,
+                self.u(0.38, 1.13),
+                self.u(-0.4, 0.4),
+                greens[i % 3],
+            )
+        calyx.finish(rig)
+
+    def lavender(self, rig, stem):
+        spike = Batch(self, "Lavender spike")
+        floret = [
+            self.mat(
+                f"Violet {i}", tint(COLORS.get(self.p["color"], COLORS["purple"]), k), leaf=True
+            )
+            for i, k in enumerate((0.54, 0.91, 1.44))
+        ]
+        spike.tube([(0, 0, -0.018), (0, 0, 1.23)], [0.03, 0.012], stem, 10)
+        for j in range(13):
+            z = 0.12 + 0.092 * j
+            r = 0.077 + 0.098 * sin(pi * (j + 1) / 14)
+            for i in range(7):
+                a = j * 2.4 + tau * i / 7 + self.u(-0.15, 0.15)
+                tip = (r * cos(a), r * sin(a), z + self.u(0.058, 0.11))
+                spike.tube([(0, 0, z), tip], [0.014, 0.044], floret[0], 6)
+                spike.ball(tip, (0.048, 0.047, 0.06), self.r.choice(floret), 8)
+                for s in (-1, 1):
+                    lip = (
+                        tip[0] + 0.043 * cos(a + s * 0.61),
+                        tip[1] + 0.043 * sin(a + s * 0.61),
+                        tip[2] + 0.035,
+                    )
+                    spike.ball(lip, (0.032, 0.031, 0.027), floret[2], 6)
+        self.hero.append(spike.finish(rig).name)
 
     def pad(self, rig):
         pad = Batch(self, "Notched lamina")
@@ -2062,62 +2680,31 @@ class Studio:
                     self.key(rig, "location", f, pos)
                     self.key(rig, "rotation_euler", f, (rot[0] + 0.135, rot[1], rot[2]))
             else:
-                tilt = 0.15 if p["top"] else 0.48 if sub in ("tulip", "crocus", "rose") else 0.91
-                self.sway(rig, 0.118, (tilt, 0.12, -0.12))
+                self.flowering_shoot(rig, stem, greens)
             if sub == "lavender":
-                spike = Batch(self, "Lavender spike")
-                floret = [
-                    self.mat(
-                        f"Violet {i}", tint(COLORS.get(p["color"], COLORS["purple"]), k), leaf=True
-                    )
-                    for i, k in enumerate([0.54, 0.91, 1.44])
-                ]
-                spike.tube([(0, 0, -0.74), (0, 0, 0.73)], [0.034, 0.014], stem)
-                for j in range(124):
-                    z = 0.7 - (j // 8) * 0.081
-                    r = 0.091 + 0.068 * sin(j / 124 * pi)
-                    a = j * 2.4
-                    spike.ball(
-                        (r * cos(a), r * sin(a), z + self.u(-0.021, 0.021)),
-                        (0.062, 0.069, 0.091),
-                        self.r.choice(floret),
-                    )
-                self.hero.append(spike.finish(rig).name)
-                self.sway(rig, 0.039, (0.17, 0.18, 0.01))
+                self.lavender(rig, stem)
             else:
                 self.petals(rig)
-            stalk = Batch(self, "Stem and bracts")
-            stalk.tube(
-                [(0, 0, 0), (0.05, 0.12, -0.41), (0.22, 0.06, -1.25), (0.16, 0.19, -2.4)],
-                [0.068, 0.046, 0.049, 0.056],
-                stem,
-                14,
-            )
-            for sign, h in ((-1, -0.68), (1, -0.91), (-1, -1.23)):
-                self.sprig(
-                    stalk,
-                    (0.13, 0.1, h),
-                    (0.98 * sign, 0.32, h + 0.17),
-                    0.25,
-                    greens[1 if sign < 0 else 0],
-                )
-            support = stalk.finish(rig if sub == "lotus" else self.root)
-            if sub != "lotus":
-                # A quadratic displacement lets the base stay rooted and the tip carry the bloom.
-                support.shape_key_add(name="Relaxed")
-                bend = support.shape_key_add(name="Wind load")
-                bend.slider_min = -1
-                for v in bend.data:
-                    v.co.x += 0.4 * max(0, 1 + v.co.z / 2.4) ** 2
-                for frame in samples(p):
-                    bend.value = wind_load(p, frame) / 2.5
-                    bend.keyframe_insert(data_path="value", frame=frame)
-                    self.key(rig, "location", frame, (0.4 * bend.value, 0, 0))
-                self.animated.append(support.name)
             if sub == "lotus":
+                stalk = Batch(self, "Aquatic peduncle")
+                stalk.tube(
+                    [(0, 0, 0), (0.04, 0.03, -0.52), (0.09, 0.08, -2.4)],
+                    [0.073, 0.042, 0.038],
+                    stem,
+                    12,
+                )
+                stalk.finish(rig)
                 self.camera((0, -3.3, 4.45), (0, 0, 0.095), 48, 8)
+            elif p.get("show_stem"):
+                self.camera(*shoot_camera(p))
             else:
-                self.camera((0.18, -4.63, 2.13), (0, 0, 0.095), 47 if p["top"] else 51, 5.6)
+                spike = sub == "lavender"
+                height = 0.54 if spike else 0.23 if sub in ("tulip", "crocus") else 0.04
+                # Leave room for the lifted rim of closed petals and the ends of a push.
+                if p["bloom"]:
+                    height = 0.22
+                lens = 46 if p["motion"] in ("in", "out") or p["bloom"] else 49
+                self.camera((0.12, -4.64, 1.19 if spike else 2.22), (0, 0, height), lens, 8)
         if sub in ("mushroom", "moss"):
             earth = Batch(self, "Forest floor")
             earth.grid(
@@ -2145,8 +2732,16 @@ class Studio:
                 self.sway(ob, 0.006)
         if sub == "lotus":
             self.pond(-0.22)
-        if not (p["floating"] or p["drip_water"] or p["low"]):
+        if p.get("show_stem") and p["low"]:
+            self.soil(-SHOOT_LENGTH + 0.02)
+        elif not (p["floating"] or p["drip_water"] or p["low"]):
             self.backdrop(greens)
+
+    def soil(self, level):
+        floor = Batch(self, "Shaded loam")
+        soil = self.mat("Leaf mould", (0.055, 0.052, 0.009), 0.84, 2.3, 0.54)
+        floor.grid(8, 8, lambda u, v: (14 * u - 7, 13 * v - 6, level), soil)
+        floor.finish(self.root)
 
     def backdrop(self, greens):
         p = self.p
@@ -2161,33 +2756,76 @@ class Studio:
             r = self.u(0.16, 1.08)
             bg.ball((x, y, z), (r * 1.46, r, r * 0.72), self.r.choice(greens[:3]), 6, 4)
         bg.finish(self.root)
-        for i in range(4):
-            bed = Batch(self, f"Sedges {i:02d}")
-            for _ in range(57):
-                x, y = self.u(-4, 4), self.u(2.8 if self.sub == "lotus" else 1.42, 5)
-                z = self.u(-3.2, -0.61)
-                top = (x + self.u(-1, 1), y + self.u(-0.54, 0.3), z + self.u(0.7, 2.43))
-                self.sprig(bed, (x, y, z), top, self.u(0.085, 0.26), self.r.choice(greens))
-                if (p["wildflowers"] or self.sub == "lavender") and self.r.random() < 0.25:
-                    distant = self.mat(
-                        "Distant flowers", COLORS.get(p["color"], (0.96, 0.49, 0.071)), leaf=True
-                    )
-                    for j in range(7):
-                        angle = tau * j / 7
-                        bed.ball(
-                            (
-                                top[0] + 0.086 * cos(angle),
-                                top[1] + 0.086 * sin(angle),
-                                top[2] + 0.042 * sin(angle),
-                            ),
-                            (0.081, 0.088, 0.052),
-                            distant,
-                            7,
-                            4,
-                        )
-                if p["wet"]:
-                    self.dew(bed, top, 0.044)
-            self.sway(bed.finish(self.root), 0.026, phase=i)
+        # Anchor a graded bed under the plant. This also gives steep and
+        # overhead shots a real out-of-focus surface behind the specimen.
+        level = -2.43 if not p["stand"] else -0.85
+        if p.get("show_stem"):
+            level = -SHOOT_LENGTH + 0.02
+        self.soil(level)
+        patches = {}
+        flowers = p["wildflowers"] and not p["singular"] and not p["stand"]
+        if flowers:
+            distant = self.mat(
+                "Distant flowers", COLORS.get(p["color"], (0.81, 0.42, 0.071)), leaf=True
+            )
+            pollen = self.mat("Distant pollen", (0.77, 0.33, 0.01))
+        for i in range(220):
+            x, y = self.u(-4.5, 4.5), self.u(1.69, 6.5)
+            under = i < 86
+            if under:
+                y = self.u(-2.6, 2)
+            phase = round(2 * wind_phase(p, x, y))
+            if phase not in patches:
+                patches[phase] = WindPatch(self, f"Sedges {phase:+03d}", phase / 2)
+            bed = patches[phase]
+            root = (x, y, level - 0.016)
+            h = self.u(0.48, 1.18) if under else self.u(1.49, 3.69)
+            if under and p.get("show_stem"):
+                # Leave a clear sightline to the stem through near foliage.
+                h *= 0.12 + 0.88 * smooth((abs(x) - 0.6 - 0.36 * abs(y)) / 0.85)
+            if p["stand"]:
+                h *= 0.42
+            for j in range(4):
+                a = j * 2.4 + x + y
+                self.leaf_mesh(
+                    bed,
+                    root,
+                    a,
+                    h * self.u(0.65, 1.23),
+                    self.u(0.041, 0.158),
+                    self.u(1.04, 1.57),
+                    self.u(0.29, 1.42),
+                    self.u(-0.67, 0.67),
+                    self.r.choice(greens),
+                )
+            bed.bind(root, h, self.u(0.25, 0.52))
+            if flowers and not under and self.r.random() < 0.31:
+                self.field_flower(
+                    bed, root, h, self.u(0.127, 0.36), distant, pollen, greens[0], False
+                )
+        for bed in patches.values():
+            bed.plant(self.root)
+
+    @staticmethod
+    def linear_keys(block):
+        # Blend adjacent sampled poses with complementary weights. Automatic
+        # Bezier handles would stop the tissue and water at every sample.
+        ad = block.animation_data
+        if not ad or not ad.action:
+            return
+        if hasattr(ad.action, "layers"):
+            curves = [
+                curve
+                for layer in ad.action.layers
+                for strip in layer.strips
+                if (bag := strip.channelbag(ad.action_slot))
+                for curve in bag.fcurves
+            ]
+        else:
+            curves = ad.action.fcurves
+        for curve in curves:
+            for point in curve.keyframe_points:
+                point.interpolation = "LINEAR"
 
     def animate_mesh(self, ob, frames, coordinates):
         ob.shape_key_add(name="Rest")
@@ -2197,7 +2835,153 @@ class Studio:
             for j in range(max(0, i - 1), min(len(frames), i + 2)):
                 key.value = float(i == j)
                 key.keyframe_insert(data_path="value", frame=frames[j])
+        self.linear_keys(ob.data.shape_keys)
         self.animated.append(ob.name)
+
+    def beach_materials(self, ocean):
+        """Wetness follows the high-water mark. Foam rides the deforming surf mesh."""
+        sand = self.mat("Quartz sand", (0.61, 0.403, 0.217), 0.79, 127, 0.42, contrast=0.72)
+        nt = sand.node_tree
+        link = nt.links.new
+        bs = nt.nodes["Principled BSDF"]
+        ds = self.node(nt, "Attribute", -1420, 610, attribute_name="Shore distance")
+        coord = self.node(nt, "TexCoord", -1630, 970)
+        noise = self.node(nt, "TexNoise", -1380, 950)
+        noise.inputs["Scale"].default_value = 1.37
+        noise.inputs["Detail"].default_value = 5
+        link(coord.outputs["Object"], noise.inputs[0])
+        add = self.node(nt, "Math", -1130, 700, operation="ADD")
+        link(ds.outputs["Fac"], add.inputs[0])
+        link(noise.outputs[0], add.inputs[1])
+        wet = self.node(nt, "MapRange", -901, 701)
+        wet.inputs[1].default_value = -1.24
+        wet.inputs[2].default_value = -0.24
+        wet.clamp = True
+        link(add.outputs[0], wet.inputs[0])
+        # Individual grains are subpixel at shore scale. Cluster their colour
+        # in centimetre-scale patches, with a broken line of darker minerals
+        # sorted along the high-water contour. Both stay fixed to the bed.
+        patches = self.node(nt, "TexNoise", -1390, 1390)
+        patches.inputs["Scale"].default_value = 18
+        patches.inputs["Detail"].default_value = 2
+        link(coord.outputs["Object"], patches.inputs[0])
+        grit = self.node(nt, "ValToRGB", -1120, 1420)
+        a, b = grit.color_ramp.elements
+        a.position, b.position = 0.32, 0.68
+        a.color, b.color = (0.32, 0.27, 0.23, 1), (1.39, 1.38, 1.34, 1)
+        link(patches.outputs[0], grit.inputs[0])
+        seam = self.node(nt, "ValToRGB", -850, 1130)
+        a, b = seam.color_ramp.elements
+        a.position, b.position = 0.03, 0.34
+        a.color = b.color = (1, 1, 1, 1)
+        seam.color_ramp.elements.new(0.17).color = (0.57, 0.51, 0.44, 1)
+        link(wet.outputs[0], seam.inputs[0])
+        sediment = self.node(nt, "MixRGB", -612, 1040, blend_type="MULTIPLY")
+        sediment.inputs[0].default_value = 0.86
+        link(bs.inputs["Base Color"].links[0].from_socket, sediment.inputs[1])
+        link(grit.outputs[0], sediment.inputs[2])
+        band = self.node(nt, "MixRGB", -394, 980, blend_type="MULTIPLY")
+        link(patches.outputs[0], band.inputs[0])
+        link(sediment.outputs[0], band.inputs[1])
+        link(seam.outputs[0], band.inputs[2])
+        dark = self.node(nt, "MixRGB", -452, 524, blend_type="MULTIPLY")
+        dark.inputs[2].default_value = (0.38, 0.34, 0.29, 1)
+        link(wet.outputs[0], dark.inputs[0])
+        link(band.outputs[0], dark.inputs[1])
+        link(dark.outputs[0], bs.inputs["Base Color"])
+        link(wet.outputs[0], bs.inputs["Coat Weight"])
+        bs.inputs["Coat Roughness"].default_value = 0.13
+        bs.inputs["Coat IOR"].default_value = 1.333
+
+        nt = ocean.node_tree
+        link = nt.links.new
+        bs = nt.nodes["Principled BSDF"]
+        ds = self.node(nt, "Attribute", -1560, 970, attribute_name="Shore distance")
+        near = self.node(nt, "MapRange", -1240, 1200)
+        near.inputs[1].default_value = 0
+        near.inputs[2].default_value = 3.1
+        near.clamp = True
+        link(ds.outputs["Fac"], near.inputs[0])
+        color = self.node(nt, "MixRGB", -810, 1160)
+        color.inputs[1].default_value = (0.155, 0.283, 0.201, 1)
+        color.inputs[2].default_value = bs.inputs["Base Color"].default_value[:]
+        link(near.outputs[0], color.inputs[0])
+        link(color.outputs[0], bs.inputs["Base Color"])
+        # Use metre-space turbulence for the irregular edge and a second
+        # octave for islands of foam. The distance attribute moves with runup.
+        tc = self.node(nt, "TexCoord", -1790, 650)
+        froth = self.node(nt, "TexNoise", -1540, 625)
+        froth.inputs["Scale"].default_value = 3.8
+        froth.inputs["Detail"].default_value = 6
+        froth.inputs["Roughness"].default_value = 0.67
+        froth.inputs["Distortion"].default_value = 0.34
+        link(tc.outputs["Object"], froth.inputs[0])
+        edge = self.node(nt, "Math", -1230, 790, operation="MULTIPLY_ADD")
+        edge.inputs[1].default_value = 0.51 if self.p["foam"] else 0.79
+        link(ds.outputs["Fac"], edge.inputs[0])
+        link(froth.outputs[0], edge.inputs[2])
+        coverage = self.node(nt, "ValToRGB", -970, 850)
+        a, b = coverage.color_ramp.elements
+        a.position, b.position = 0.59, 0.76
+        a.color, b.color = (1, 1, 1, 1), (0, 0, 0, 1)
+        link(edge.outputs[0], coverage.inputs[0])
+        bubbles = self.node(nt, "TexVoronoi", -1250, 409)
+        bubbles.feature = "DISTANCE_TO_EDGE"
+        bubbles.inputs["Scale"].default_value = 41
+        link(tc.outputs["Object"], bubbles.inputs[0])
+        foam = self.node(nt, "BsdfPrincipled", 0, 790)
+        foam.inputs["Base Color"].default_value = (0.84, 0.92, 0.88, 1)
+        foam.inputs["Roughness"].default_value = 0.52
+        bump = self.node(nt, "Bump", -636, 548)
+        bump.inputs["Distance"].default_value = 0.012
+        bump.inputs["Strength"].default_value = 0.44
+        link(bubbles.outputs[0], bump.inputs["Height"])
+        link(bump.outputs[0], foam.inputs["Normal"])
+        mixnode = self.node(nt, "MixShader", 407, 621)
+        link(coverage.outputs[0], mixnode.inputs[0])
+        link(bs.outputs[0], mixnode.inputs[1])
+        link(foam.outputs[0], mixnode.inputs[2])
+        link(mixnode.outputs[0], nt.nodes["Material Output"].inputs[0])
+        return sand
+
+    def shoreline(self, mat, rows=164, cols=133):
+        sand = self.beach_materials(mat)
+
+        def surface(name, material, distances, point):
+            batch = Batch(self, name)
+
+            # Spend most of the vertices near the visible band of contact.
+            def coord(t, v):
+                u = 2 * t - 1
+                return point(u * (7.6 + 28 * u**4), distances[round(v * cols)])
+
+            batch.grid(rows, cols, coord, material)
+            ob = batch.finish(self.root)
+            attr = ob.data.attributes.new("Shore distance", "FLOAT", "POINT")
+            attr.data.foreach_set("value", distances * (rows + 1))
+            self.hero.append(ob.name)
+            return ob, batch
+
+        def bed(x, d):
+            y = beach_contour(x) + d
+            return x, y, beach_bed(x, y)
+
+        surface("Foreshore", sand, [13 * j / cols - 9 for j in range(cols + 1)], bed)
+        # Geometric spacing in the offshore direction resolves the foam fringe.
+        offshore = [9 * (j / cols) + 66 * (j / cols) ** 5 for j in range(cols + 1)]
+        ob, batch = surface(
+            "Water surface", mat, offshore, lambda x, d: shore_point(self.p, x, d, 1)
+        )
+
+        def coordinates(f):
+            out = array("f")
+            for i in range(rows + 1):
+                x = batch.v[i * (cols + 1)][0]
+                for d in offshore:
+                    out.extend(shore_point(self.p, x, d, f))
+            return out
+
+        self.animate_mesh(ob, samples(self.p, 4), coordinates)
 
     def water(self, level, size):
         p = self.p
@@ -2222,13 +3006,34 @@ class Studio:
         bs.inputs["Coat Roughness"].default_value = 0.026 if mirror else 0.061
         if sea or river:
             tex = self.node(mat.node_tree, "TexNoise", -800, 60)
-            tex.inputs["Scale"].default_value = 190
+            coords = self.node(mat.node_tree, "TexCoord", -1320, 60)
+            drift = self.node(mat.node_tree, "VectorMath", -1080, 65, operation="ADD")
+            mat.node_tree.links.new(coords.outputs["Object"], drift.inputs[0])
+            mat.node_tree.links.new(drift.outputs[0], tex.inputs[0])
+            for frame in (1, 96):
+                drift.inputs[1].default_value = (
+                    (0.19, 2.4 if river else 0.81, 0.37) if frame == 96 else (0, 0, 0)
+                )
+                drift.inputs[1].keyframe_insert(data_path="default_value", frame=frame)
+            tex.inputs["Scale"].default_value = 3.8 if river else 5.1
             tex.inputs["Detail"].default_value = 4
             bump = self.node(mat.node_tree, "Bump", -480, 0)
             bump.inputs["Strength"].default_value = 0.22
-            bump.inputs["Distance"].default_value = 0.018 if river else 0.076
+            bump.inputs["Distance"].default_value = (
+                0.018 if river else 0.009 if p["calm"] else 0.029
+            )
             mat.node_tree.links.new(tex.outputs[0], bump.inputs["Height"])
             mat.node_tree.links.new(bump.outputs[0], bs.inputs["Normal"])
+
+        if sea:
+            far = Batch(self, "Ocean to horizon")
+            # Separate shader prevents missing shore-distance data on the horizon.
+            distant = self.mat("Offshore water", col, 0.12, glass=0.13)
+            far.grid(2, 2, lambda u, v: (1600 * (u - 0.5), 772 * v + 17, -0.32), distant)
+            far.finish(self.root)
+            if p.get("shoreline"):
+                self.shoreline(mat)
+                return
 
         def coord(t, v):
             x, y = 2 * t - 1, 2 * v - 1
@@ -2240,10 +3045,6 @@ class Studio:
         water.grid(n, n, coord, mat)
         ob = water.finish(self.root)
         self.hero.append(ob.name)
-        if sea:
-            far = Batch(self, "Ocean to horizon")
-            far.grid(2, 2, lambda u, v: (1600 * (u - 0.5), 790 * v - 0.5, -0.42), mat)
-            far.finish(self.root)
         amplitude = (
             0.007 if p["macro"] else 0.021 if river else 0.19 if sea else 0.0014 if rings else 0.012
         )
@@ -2268,6 +3069,9 @@ class Studio:
                         h += ripple_height(math.hypot(x - a, y - b), (f - start) / 24, 1.16)
                     out.extend((x, y, h))
                     continue
+                if sea:
+                    out.extend((x, y, z + amplitude * swell(x, y, time) / 0.19))
+                    continue
                 yy = frequency * y + time * (2.86 if river else 1.35)
                 xx = frequency * x
                 w = sin(yy + 0.28 * xx + 0.5 * sin(xx)) + 0.4 * cos(2.34 * yy - 0.84 * xx - time)
@@ -2285,7 +3089,7 @@ class Studio:
                 out.extend((x, y, h))
             return out
 
-        frames = [*range(1, 96, 4 if rings else 10), 96]
+        frames = [*range(1, 96, 4 if rings or sea else 10), 96]
         if p["macro"]:
             frames = samples(p, 4 if self.contact or p["nearby"] else 6)
             if self.contact:
@@ -2617,25 +3421,37 @@ class Studio:
                         )
                     return
                 mat = self.r.choice(leaves)
-                for j in range(81 if detailed else 42):
-                    a = self.u(0, tau)
-                    r = self.u(0.1, 0.68)
-                    v = vec((cos(a) * r, sin(a) * r, self.u(-0.29, 0.38)))
-                    pos = end + v
-                    b = self.u(0, tau)
-                    size = self.u(0.061, 0.14) if detailed else self.u(0.12, 0.22)
-                    direction = vec((cos(b), sin(b), self.u(-0.96, 0.5))) * size
-                    normal = vec((-sin(b), cos(b), self.u(-0.5, 0.5))) * size * 0.57
-                    k = len(tree.v)
-                    tree.v.extend(
-                        [
-                            tuple(pos - direction),
-                            tuple(pos - normal),
-                            tuple(pos + direction),
-                            tuple(pos + normal),
-                        ]
-                    )
-                    tree.face((k, k + 1, k + 2, k + 3), mat if j % 4 else self.r.choice(leaves))
+                # Each flush grows from the terminal twig. Paired blades join
+                # it at alternating nodes instead of hovering in a point cloud.
+                for j in range(6 if detailed else 4):
+                    a = j * 2.399963 + end.x * 1.17 + self.u(-0.31, 0.31)
+                    reach = self.u(0.31, 0.69)
+                    shoot = vec((reach * cos(a), reach * sin(a), self.u(-0.26, 0.49)))
+                    tree.tube([end, end + shoot], [0.012, 0.003], wood, 3)
+                    count = 9 if detailed else 7
+                    for i in range(count):
+                        start = end + shoot * ((i + 1) / count)
+                        b = a + (-1) ** i * self.u(0.55, 1.36)
+                        size = self.u(0.13, 0.26) if detailed else self.u(0.19, 0.38)
+                        direction = vec((cos(b), sin(b), self.u(-0.82, 0.39))) * size
+                        cross = vec((-sin(b), cos(b), self.u(-0.4, 0.4))) * (size * 0.36)
+                        mid = start + direction * 0.46
+                        k = len(tree.v)
+                        tree.v.extend(
+                            [
+                                tuple(start),
+                                tuple(mid - cross),
+                                tuple(start + direction),
+                                tuple(mid + cross),
+                            ]
+                        )
+                        hue = mat if i % 4 else self.r.choice(leaves)
+                        if detailed:
+                            tree.v.append(tuple(mid - vec((0, 0, size * 0.096))))
+                            tree.face((k, k + 1, k + 2, k + 4), hue)
+                            tree.face((k, k + 4, k + 2, k + 3), hue)
+                        else:
+                            tree.face((k, k + 1, k + 2, k + 3), hue)
 
             for j in range(14 if detailed else 10):
                 a = j * 2.4
@@ -2746,7 +3562,7 @@ class Studio:
                 )
                 ob = self.instance(self.r.choice(group), (x, y, z), s)
                 if y < 10 and abs(x) < 12:
-                    self.sway(ob, 0.009, tuple(ob.rotation_euler), i * 0.74)
+                    self.sway(ob, 0.009, tuple(ob.rotation_euler), wind_phase(p, x, y))
                 if forest and len(self.hero) < 5:
                     self.hero.append(ob.name)
             if sub == "lake":
@@ -2799,6 +3615,103 @@ class Studio:
             obs.append(self.obj("River stone", mesh, self.root))
         return obs
 
+    def tussock(self, batch, root, h, hues, shade, near):
+        """Radial tillers with a folded blade and more sections near the lens."""
+        x, y, z = root
+        origin = self.u(0, tau)
+        for i in range(7 if near else 5):
+            a = origin + 2.399963 * i + self.u(-0.34, 0.34)
+            ca, sa = cos(a), sin(a)
+            radius = self.u(0.003, 0.049)
+            xx, yy = x + ca * radius, y + sa * radius
+            span = h * self.u(0.66, 1.29)
+            reach = span * self.u(0.18, 0.86)
+            width = self.u(0.009, 0.021) if near else self.u(0.02, 0.039)
+            mat = hues[shade] if self.r.random() < 0.68 else self.r.choice(hues)
+            sections = 4 if near else 2
+            columns = 3 if near else 2
+            roll = self.u(-1.09, 1.09)
+            for j in range(sections):
+                t = j / sections
+                r = reach * t * (0.24 + 0.76 * t)
+                dx, dy = xx + ca * r, yy + sa * r
+                dz = z + span * t - 0.32 * reach * t**3
+                w = width * (1 - t**1.94)
+                vx, vy = -sin(a + roll * t), cos(a + roll * t)
+                k = len(batch.v)
+                for c in range(columns):
+                    v = 2 * c / (columns - 1) - 1
+                    batch.v.append(
+                        (dx + vx * v * w, dy + vy * v * w, dz + abs(v) * w * 0.43 * min(1, t * 4))
+                    )
+                    if j and c:
+                        b = k + c
+                        batch.face((b - columns - 1, b - 1, b, b - columns), mat)
+            tip = len(batch.v)
+            batch.v.append((xx + ca * reach, yy + sa * reach, z + span - 0.32 * reach))
+            for j in range(columns - 1):
+                batch.face((tip - columns + j, tip, tip - columns + j + 1), mat)
+        batch.bind(root, h, self.u(0.51, 0.86))
+
+    def field_flower(self, batch, root, h, size, petal, center, stem, near):
+        """A nodding capitulum in a local orthonormal frame, carried by its stalk."""
+        kind = self.p["variety"]
+        x, y, z = root
+        az = self.u(0, tau)
+        lean = self.u(0.033, 0.21) * h
+        xx, yy = x + lean * cos(az), y + lean * sin(az)
+        head = (xx, yy, z + h)
+        if near:
+            batch.tube(
+                [root, (x + 0.21 * (xx - x), y + 0.21 * (yy - y), z + 0.5 * h), head],
+                [0.009, 0.006, 0.004],
+                stem,
+                5,
+            )
+            for j in range(2):
+                t = (j + 1) * 0.25
+                start = (x + (xx - x) * 0.42 * t, y + (yy - y) * 0.42 * t, z + h * t)
+                self.leaf_mesh(
+                    batch, start, az + pi * j, h * 0.28, 0.053 * h, 0.67, 0.94, 0.51, stem
+                )
+        else:
+            batch.tube([root, head], [0.011, 0.005], stem, 3)
+        tilt = self.u(0.31, 1.04) + (0.31 if kind == "sunflower" else 0)
+        yaw = self.u(-1.61, 1.61)
+        ca, sa, ct, st = cos(yaw), sin(yaw), cos(tilt), sin(tilt)
+        axes = ((ca, sa, 0), (-sa * ct, ca * ct, st), (sa * st, -ca * st, ct))
+        frame = head, axes
+        wide = kind in ("poppy", "tulip")
+        cup = 1.15 if kind == "tulip" else 0.48 if wide else self.u(-0.08, 0.25)
+        base = 0.41 if kind == "sunflower" else 0.235
+        count = (
+            {"sunflower": 19, "daisy": 15, "cosmos": 8}.get(kind, 6 if wide else 9) if near else 6
+        )
+        if near:
+            batch.ball(head, (base * size,) * 3, center, 8, 4)
+        else:
+            batch.ball(head, (size * 0.35,) * 3, center, 4, 2)
+        for j in range(count):
+            a = az + j * tau / count + self.u(-0.041, 0.041)
+            reach = self.u(0.83, 1.08) * size
+            breadth = (0.51 if wide else 2.58 / count) * size
+            up = cup + self.u(-0.086, 0.086)
+            k = len(batch.v)
+            outline = (
+                [(0.08, 0), (0.61, -1), (1, -0.39), (1.05, 0.39), (0.61, 1)]
+                if near
+                else [(0.08, 0), (0.74, -1), (1, 0), (0.74, 1)]
+            )
+            for t, v in outline:
+                r = reach * (t - (0.57 * t**3 if kind == "tulip" else 0))
+                w = v * breadth
+                lift = size * (up * t + 0.113 * sin(t * pi) + 0.056 * v * v)
+                batch.v.append(
+                    on_stem(frame, (r * cos(a) - w * sin(a), r * sin(a) + w * cos(a), lift))
+                )
+            batch.face(tuple(range(k, len(batch.v))), petal)
+        batch.bind(root, h, self.u(0.38, 0.68))
+
     def grasses(self, height, water):
         p = self.p
         meadow = self.sub == "meadow"
@@ -2837,78 +3750,55 @@ class Studio:
             (0.067, 0.018, 0.004) if variety in ("sunflower", "poppy") else (0.73, 0.27, 0.009),
             0.61,
         )
-        for j in range(5):
-            batch = Batch(self, f"Wind in grass {j:02d}")
-            tips = []
-            for i in range(2280 if meadow else 1290):
-                x, y = self.u(-12, 12), self.u(-8, 18)
-                z = height(x, y)
-                if water and z < -0.029:
-                    continue
-                if p["snow"] and self.r.random() < 0.82:
-                    continue
-                root = (x, y, z - 0.068)
-                h = self.u(0.18, 0.61) if meadow or water else self.u(0.12, 0.36)
-                if meadow and p["tall"]:
-                    h *= 1.83
-                near = y < 6
-                mat = self.r.choice(grass)
-                for _ in range(8 if near else 5):
-                    a = self.u(0, tau)
-                    r = self.u(0.06, 0.34)
-                    width = self.u(0.017, 0.041) if near else 0.066
-                    span = h * self.u(0.61, 1.41)
-                    dx, dy = cos(a) * r, sin(a) * r
-                    vx, vy = width * sin(a), -width * cos(a)
-                    k = len(batch.v)
-                    batch.v.extend(
-                        [
-                            root,
-                            (x + vx, y + vy, z - 0.067),
-                            (x + 0.41 * dx + vx, y + 0.41 * dy + vy, z + span * 0.43),
-                            (x + 0.41 * dx, y + 0.41 * dy, z + span * 0.43),
-                            (x + dx + 0.061, y + dy, z + span),
-                        ]
-                    )
-                    batch.face((k, k + 1, k + 2, k + 3), mat)
-                    batch.face((k + 3, k + 2, k + 4), mat)
-                    tips.extend([0, 0, 0.23 * span, 0.23 * span, span])
-                if p["wildflowers"] and self.r.random() < 0.32:
-                    before = len(batch.v)
-                    petals = self.r.choice(flower)
-                    x1, y1, z1 = x + 0.084, y, z + h + 0.095
-                    batch.tube([root, (x1, y1, z1)], [0.013, 0.006], mat, 4)
-                    size = self.u(0.091, 0.172) if variety == "sunflower" else self.u(0.046, 0.114)
-                    batch.ball((x1, y1, z1), (size * 0.52, size * 0.51, size * 0.41), center, 6, 4)
-                    for a in range(6):
-                        k = len(batch.v)
-                        for b, d in [(a, 0), (a - 0.41, 1), (a, 1.29), (a + 0.41, 1)]:
-                            batch.v.append(
-                                (
-                                    x1 + size * d * cos(b),
-                                    y1 + size * d * sin(b),
-                                    z1 + 0.02 * d + 0.51 * size * d * sin(b),
-                                )
-                            )
-                        batch.face((k, k + 1, k + 2, k + 3), petals)
-                    tips.extend([0] * 4 + [h] * (len(batch.v) - before - 4))
-            if not batch.v:
+        patches = {}
+        # Concentrate tessellation in the near field, retain broad clumps to
+        # the ridgeline. Patch colour and height share the same moisture field.
+        total = 9300 if meadow else 5300
+        for i in range(total):
+            if i < total // 5:
+                x, y = self.u(-5, 5), self.u(-5.7, 4)
+            else:
+                x, y = self.u(-13, 13), self.u(-7, 21)
+            z = height(x, y)
+            if water and z < -0.029 or p["snow"] and self.r.random() < 0.82:
                 continue
-            ob = batch.finish(self.root, False)
+            near = -5.8 < y < 2.5 and abs(x) < 1.15 + 0.61 * (y + 5.8)
+            patch = meadow_patch(x, y)
+            shade = min(3, max(0, int(4 * patch + self.u(-0.59, 0.59))))
+            h = self.u(0.29, 0.58) * (0.59 + 0.91 * patch)
+            h *= 1.65 if meadow and p["tall"] else 1 if meadow or water else 0.64
+            if meadow and y < -2.8 and abs(x) < 1.7:
+                # Give the lens breathing room in tall stands.
+                h *= 0.42 + 0.58 * smooth((y + 5.7) / 2.9)
+            phase = wind_phase(p, x, y) + self.u(-0.14, 0.14)
+            band = round(2 * phase)
+            if band not in patches:
+                patches[band] = WindPatch(self, f"Wind in grass {band:+03d}", band * 0.5)
+            batch = patches[band]
+            root = (x, y, z - 0.065)
+            self.tussock(batch, root, h, grass, shade, near)
+            if p["wildflowers"] and self.r.random() < 0.055 + 0.72 * patch**1.65:
+                size = self.u(0.091, 0.172) if variety == "sunflower" else self.u(0.042, 0.092)
+                species = int(len(flower) * meadow_patch(x * 0.51 + 4, y * 0.68))
+                petals = (
+                    flower[min(len(flower) - 1, species)]
+                    if self.r.random() < 0.82
+                    else self.r.choice(flower)
+                )
+                self.field_flower(
+                    batch,
+                    root,
+                    h * self.u(1.05, 1.51) + 0.09,
+                    size,
+                    petals,
+                    center,
+                    grass[shade],
+                    near,
+                )
+        for patch in patches.values():
+            ob = patch.plant(self.root)
             if meadow:
                 self.hero.append(ob.name)
-            ob.shape_key_add(name="Upright")
-            key = ob.shape_key_add(name="Breeze")
-            key.slider_min = -1
-            coords = []
-            for (x, y, z), span in zip(batch.v, tips, strict=True):
-                d = span * (0.27 + 0.13 * sin(x + y)) * p["wind"]
-                coords.extend((x + d, y + d * 0.12, z - abs(d) * 0.13))
-            key.data.foreach_set("co", coords)
-            for f in samples(p, 5 if p["gust"] else 8):
-                key.value = wind_load(p, f, j * 0.86) / max(1, p["wind"])
-                key.keyframe_insert(data_path="value", frame=f)
-            self.animated.append(ob.name)
 
     def autumn_leaves(self):
         for j in range(42):
@@ -2956,9 +3846,20 @@ class Studio:
         elif sub == "forest":
             self.camera((0.44, -6, 1.38), (0.24, 4, 1.69), 28, 5.6)
         elif sub == "meadow":
-            self.camera((0, -6, 0.94), (0, 2, 1.04), 34, 4.5)
+            # A modest downward slope holds detail through the lower two thirds.
+            z = 1.61 if p["tall"] else 1.22
+            if p["low"]:
+                z = 0.85
+            self.camera((0, -6, z), (0, 1, 0.86 if p["tall"] else 0.61), 34, 5.6)
         elif sub == "river":
             self.camera((-0.94, -6.1, 1.25), (0, 3, 0.72), 30, 6.3)
+        elif sub == "ocean" and p.get("shoreline"):
+            if p["top"]:
+                self.camera((0, -0.01, 8.1), (0, 0, 0), 36, 8)
+            elif p["low"] or p.get("close") or p["waterline"]:
+                self.camera((0, -3.45, 0.81), (0, 0, 0.05), 31, 8)
+            else:
+                self.camera((0, -6, 1.35), (0, 1.06, 0.42 if p["warm"] else 0.04), 27, 8)
         elif sub == "ocean":
             self.camera((0, -6, 1.79), (0, 5, 1.16), 32, 8)
         else:

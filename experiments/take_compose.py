@@ -7,6 +7,51 @@ W, H = 640, 360
 DIRECTIONS = {"left": (-90, 0), "right": (90, 0), "up": (0, 58), "down": (0, -58)}
 
 
+def route(direction, brief):
+    """Support an optional second, perpendicular leg within the same film gate."""
+    if direction not in DIRECTIONS:
+        raise ValueError("Unknown direction")
+    text = " ".join(brief.casefold().split())
+    # Keep product descriptions and lighting instructions out of the motion clause.
+    move = re.compile(
+        r"\b(?:shift(?:s|ing)?|slide(?:s)?|mov(?:es?|ing)|reframe|travel(?:s)?)\b"
+        r"[^.!?;]{0,65}?\b" + direction + r"(?:ward(?:s)?)?\b"
+        r"\s*[, ]*\s*(?:and )?(?:then|followed by)\s+"
+        r"(?:(?:smoothly|slowly|to|the|by|a|shift|move|slide|view|framing)\s+)*"
+        r"(?:(\d+)\s*[- ]?(?:px|pixels?)\s+)?"
+        r"(?:to (?:the )?)?(left|right|up|down)(?:ward(?:s)?)?\b"
+    )
+    second = move.search(text)
+    if not second:
+        return (direction,)
+    count, other = second.groups()
+    if bool(DIRECTIONS[direction][0]) == bool(DIRECTIONS[other][0]):
+        raise ValueError("Second leg must be perpendicular")
+    if count and int(count) != sum(map(abs, DIRECTIONS[other])):
+        raise ValueError("Unsupported second leg length")
+    return direction, other
+
+
+def displacement(route, fraction=1.0):
+    """Cubic travel with zero endpoint velocity. Coordinates are in field pixels."""
+    if isinstance(route, str):
+        route = (route,)
+    if (
+        not 1 <= len(route) <= 2
+        or not (0 <= fraction <= 1)
+        or any(d not in DIRECTIONS for d in route)
+    ):
+        raise ValueError("Invalid film travel")
+    dx = dy = 0.0
+    for i, direction in enumerate(route):
+        u = max(0, min(1, len(route) * fraction - i))
+        r = u * u * (3 - 2 * u)
+        x, y = DIRECTIONS[direction]
+        dx += x * r
+        dy += y * r
+    return dx, dy
+
+
 def constraints(brief):
     """Read simple dimensions and edge distances in output pixels."""
     s = " ".join(brief.casefold().split())
@@ -38,7 +83,7 @@ def constraints(brief):
 
 def solve(box, direction, limits):
     """Fit once in image space. A fixed nodal point makes all coordinates affine in lens."""
-    dx, dy = DIRECTIONS[direction]
+    dx, dy = displacement(direction)
     left, top, right, bottom = box
     if not all(math.isfinite(x) for x in box) or right <= left or bottom <= top:
         raise ValueError("Empty bounds")
@@ -145,7 +190,7 @@ def fit(scene, facts, direction, limits):
     spec = solve(project(), direction, limits)
     lens.lens *= spec["scale"]
     cx, cy = spec["center"]
-    dx, dy = DIRECTIONS[direction]
+    dx, dy = displacement(direction)
     for t, name in ((-0.5, "first"), (0.5, "last")):
         lens.shift_x = cx + t * dx / W
         lens.shift_y = cy + t * dy / W

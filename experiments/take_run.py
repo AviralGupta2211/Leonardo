@@ -21,6 +21,7 @@ from PIL import Image, ImageChops, ImageStat
 from experiments import (
     draft_panel,
     take_adaptive,
+    take_aperture,
     take_bank,
     take_interaction,
     take_lattice,
@@ -35,8 +36,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CURVE = ROOT / "evidence/19-press/validation.json"
 FILTER = ROOT / "evidence/20-studio/filter.json"
 PHASE = ROOT / "evidence/21-atelier/phase.json"
+APERTURE = ROOT / "evidence/22-foundry/directional.json"
 BANKS = ("linear4", "phase4")
-GATES = ("bilinear", "learned", "adaptive", *BANKS)
+GATES = ("bilinear", "learned", "adaptive", "aperture", *BANKS)
 MODES = ("legacy", "off", "on", "direct", *GATES, "probe")
 DIRECTIONS = ("left", "right", "up", "down")
 
@@ -391,8 +393,13 @@ def attempt(row, out, asset, mode, blender, result, stop):
     elif mode in GATES:
         with phase(result, "reconstruct"):
             weights = read(FILTER)["weights"] if mode != "bilinear" else None
+            if mode == "aperture":
+                weights = read(APERTURE)
+                result["aperture_sha256"] = sha(APERTURE)
             result["capture"] = sha(folder / "capture.png")
-            developer = take_adaptive if mode == "adaptive" else take_lattice
+            developer = {"adaptive": take_adaptive, "aperture": take_aperture}.get(
+                mode, take_lattice
+            )
             developer.develop(folder / "capture.png", folder, meta["offsets"], weights)
             (folder / "capture.png").rename(out / "capture.png")
     with phase(result, "check"):
@@ -544,6 +551,7 @@ def main():
             "panel": sha(cfg.panel),
             "filter": sha(FILTER),
             "sensor_samples": cfg.sensor_samples,
+            "aperture": sha(APERTURE) if any(m == "aperture" for _, _, m, _, _ in queue) else None,
             "phase": sha(PHASE) if any(m == "phase4" for _, _, m, _, _ in queue) else None,
             "recovery": sha(CURVE),
             "jobs": [[ident, alias] for *_, ident, alias in queue],
