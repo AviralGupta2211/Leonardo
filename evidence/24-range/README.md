@@ -87,7 +87,7 @@ For the hybrid vase, the compact method fell below the local similarity floor on
 
 The separate [diagnostic](../../experiments/take_disagreement.py) compares aperture with bilinear using only the candidate and its own dense capture. It ranks the frames by their lowest local SSIM and suggests five per movie, with earlier frames first for ties. It uses no direct frame to make this list. This experiment was designed after seeing the failure. No scored decisions, methods or timings were changed.
 
-The [six diagnostic records](diagnostic/) cover both asset modes of the mug, mouse and vase. Of 576 frames, the direct comparisons showed just one violation of that threshold by the aperture method. Frame 15 of the hybrid vase, with its worst block at x = 320, y = 32, ranked **27th** by disagreement. All 30 suggestions missed that defect. This diagnostic is unsuitable as a replacement for full verification. The six measurements took 15.25 s together including writing records, excluding interpreter startup.
+The [six diagnostic records](diagnostic/) cover both asset modes of the mug, mouse and vase. Of 576 frames, the direct comparisons showed just one violation of that threshold by the aperture method. Frame 15 of the hybrid vase, with its worst block at x = 320, y = 32, ranked **27th** by disagreement. All 30 suggestions missed that defect. This diagnostic is unsuitable as a replacement for full verification. The six recorded `wall_s` values sum to 15.242 s. They include candidate verification and reconstruction comparison. They exclude interpreter startup and writing the records.
 
 ## Reproduction
 
