@@ -168,7 +168,7 @@ def test_physical_arc_and_clear_frame_around_receiver(width):
         az = math.atan2(z[0], -z[1])
         x = (math.cos(az), math.sin(az), 0)
         y = (-z[2] * x[1], z[2] * x[0], math.hypot(*z[:2]))
-        for v in product((-width / 2, width / 2), (-1.275, 1.275), (-0.731, 0.30)):
+        for v in product((-width / 2, width / 2), (-1.275, 1.275), (-0.731, 0.361)):
 
             def dot(axis, v=v, eye=eye):
                 return sum((a - b) * c for a, b, c in zip(v, eye, axis, strict=True))
