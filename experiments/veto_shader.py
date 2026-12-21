@@ -86,7 +86,7 @@ _FILTER = b"kernel void relay_filter("
 _DISPLAY = b"kernel void relay_display("
 
 
-def source(data: bytes, variant: str) -> bytes:
+def source(data: bytes, variant: str, *, shadow=None) -> bytes:
     """Patch the shadow loop in an existing paired shader. Preserve all kernels' ABI."""
     require(variant in VARIANTS, f"Unknown veto variant {variant!r}")
     # The supplied calibration and its provenance belong to the caller. Guard
@@ -133,7 +133,7 @@ def source(data: bytes, variant: str) -> bytes:
     return (
         data.replace(_TRACE, constants + _TRACE)
         .replace(_LIGHT, _PHASE + _LIGHT)
-        .replace(_PAIRED, SHADOW.read_bytes())
+        .replace(_PAIRED, SHADOW.read_bytes() if shadow is None else shadow)
     )
 
 
@@ -187,8 +187,12 @@ def instrument(data: bytes, variant: str, view: str = "work") -> bytes:
     Filters are inert and no LUT is applied. Counts describe logical calls,
     not BVH node visits, SIMD occupancy or elapsed time.
     """
+    return instrument_program(source(data, variant), view)
+
+
+def instrument_program(text, view="work"):
+    """Derive the counter shader directly from immutable beauty shader bytes."""
     require(view in VIEWS, "Unknown veto diagnostic")
-    text = source(data, variant)
 
     def sub(old: bytes, new: bytes):
         nonlocal text

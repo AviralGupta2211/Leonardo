@@ -1,6 +1,8 @@
 """Evaluate shadow-query policies on Forge. Count with separate instrumented runs."""
 
-from . import quota_record, relay_run, signal_record, veto_shader
+from hashlib import sha256
+
+from . import quota_record, relay_run, relay_shader, signal_record, veto_shader
 from .alloy_transfer import build
 from .halo_run import write
 from .lathe_schema import require
@@ -19,10 +21,24 @@ def check_counts(counts, size, samples, mode):
     require(counts["closest"] >= samples * pixels, "Missing primary rays")
 
 
-def instrument(base, alloy, finish, dest, execute):
+def snapshot(table):
+    shadow = veto_shader.SHADOW.read_bytes()
+    programs, expected = {}, {}
+    for budget in BUDGETS:
+        kernel = quota_record.BUDGETS[budget][-1]
+        data = relay_shader.source(table, kernel)
+        for variant in VARIANTS:
+            beauty = veto_shader.source(data, variant, shadow=shadow)
+            pair = (beauty, veto_shader.instrument_program(beauty))
+            programs[data, variant] = pair
+            expected[f"{kernel}-{variant}.metal"] = tuple(sha256(s).hexdigest() for s in pair)
+    return programs, expected
+
+
+def instrument(base, table, finish, dest, execute, programs):
     if execute:
         dest.mkdir()
-    signal_record.kernels(build(alloy), dest, BUDGETS, VARIANTS, veto_shader.instrument, execute)
+    signal_record.kernels(table, dest, BUDGETS, VARIANTS, lambda d, v: programs[d, v][1], execute)
     records = {}
     for case in signal_record.schedules(BUDGETS, VARIANTS):
         args = quota_record.arguments(base, finish, dest, *case)
@@ -38,7 +54,8 @@ def instrument(base, alloy, finish, dest, execute):
             rows.append({"frame": frame, **counts})
         records[args.dest.name] = {
             "counts": rows,
-            "shader": receipt["code"][args.shader.name],
+            "code": receipt["code"],
+            "triangles": receipt["triangles"],
             "sha256": [r["sha256"] for r in receipt["writes"]],
             "device": receipt["device"],
             "project": receipt["project"],
@@ -46,11 +63,20 @@ def instrument(base, alloy, finish, dest, execute):
     return records
 
 
-def validate(results, counters):
+def validate(results, counters, expected):
     for row in results:
         name = row["name"]
         control = name.rsplit("-", 1)[0] + "-identity"
         actual = counters[name]
+        budget, _, variant = name.split("-")
+        filename = f"{quota_record.BUDGETS[budget][-1]}-{variant}.metal"
+        beauty, counter = expected[filename]
+        require(
+            row["code"][filename] == beauty
+            and actual["code"] == {**row["code"], filename: counter}
+            and row["triangles"] == actual["triangles"],
+            "Different diagnostic code or scene",
+        )
         require(
             row["device"] == actual["device"] and row["project"] == actual["project"],
             "Different diagnostic inputs",
@@ -59,17 +85,30 @@ def validate(results, counters):
             for key in ("frame", "eligible", "closest"):
                 require(frame[key] == reference[key], "Modified path proposals")
             require(reference["shadow"] == reference["eligible"], "Invalid baseline")
-        row["diagnostic"] = actual
+        row["diagnostic"] = {
+            **{k: v for k, v in actual.items() if k not in ("code", "triangles")},
+            "shader": counter,
+        }
 
 
 def study(base, alloy, finish, dest, execute):
     if execute:
         dest.mkdir()
+    table = build(alloy)
+    programs, expected = snapshot(table)
     result = signal_record.profile(
-        base, alloy, finish, dest / "beauty", execute, BUDGETS, VARIANTS, veto_shader.source
+        base,
+        alloy,
+        finish,
+        dest / "beauty",
+        execute,
+        BUDGETS,
+        VARIANTS,
+        lambda d, v: programs[d, v][0],
     )
-    counters = instrument(base, alloy, finish, dest / "counts", execute)
-    validate(result["results"], counters)
+    counters = instrument(base, table, finish, dest / "counts", execute, programs)
+    validate(result["results"], counters, expected)
+    require(snapshot(build(alloy))[1] == expected, "Changed shader family")
     return result
 
 

@@ -24,15 +24,20 @@ def test_counter_limits(key, value):
 
 
 def test_same_paths_are_required():
-    info = {"project": "a", "device": "b"}
+    info = {"project": "a", "device": "b", "triangles": "mesh"}
+    key = "joint-strong.metal"
+    expected = {key: ("beauty", "counter")}
     control = {"frame": 1, "eligible": 5, "shadow": 5, "closest": 2}
     actual = {**control, "shadow": 3}
-    results = [{**info, "name": "test-strong"}]
+    results = [{**info, "name": "rapid-edit-strong", "code": {key: "beauty"}}]
     counters = {
-        "test-identity": {**info, "counts": [control]},
-        "test-strong": {**info, "counts": [actual]},
+        "rapid-edit-identity": {**info, "counts": [control]},
+        "rapid-edit-strong": {**info, "counts": [actual], "code": {key: "counter"}},
     }
-    veto_record.validate(results, counters)
+    veto_record.validate(results, counters, expected)
+    for swapped in (("beauty", "selective"), ("other", "counter")):
+        with pytest.raises(ValueError, match="code"):
+            veto_record.validate(results, counters, {key: swapped})
     actual["closest"] = 3
     with pytest.raises(ValueError, match="proposals"):
-        veto_record.validate(results, counters)
+        veto_record.validate(results, counters, expected)
