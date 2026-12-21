@@ -1,0 +1,434 @@
+{
+  "transfer1": {
+    "checks": 88,
+    "options": [
+      {
+        "axis": "v",
+        "change_mm": 2,
+        "id": "lift",
+        "line": 6,
+        "old_mm": -26,
+        "result": {
+          "attempts": 18,
+          "backtracks": 4,
+          "clause_count": 13,
+          "decisions": [
+            {
+              "face": "ground",
+              "id": "quay",
+              "line": 1,
+              "offset_mm": [
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "face": "top",
+              "id": "west",
+              "line": 2,
+              "offset_mm": [
+                -136.0,
+                0.0
+              ]
+            },
+            {
+              "face": "top",
+              "id": "east",
+              "line": 3,
+              "offset_mm": [
+                136.0,
+                0.0
+              ]
+            },
+            {
+              "face": "top",
+              "id": "bridge",
+              "line": 4,
+              "offset_mm": [
+                136.0,
+                0.0
+              ]
+            },
+            {
+              "face": "bottom",
+              "id": "trolley",
+              "line": 5,
+              "offset_mm": [
+                -80.0,
+                0.0
+              ]
+            },
+            {
+              "face": "front",
+              "id": "lift",
+              "line": 6,
+              "offset_mm": [
+                0.0,
+                -24.0
+              ]
+            },
+            {
+              "face": "bottom",
+              "id": "magnet",
+              "line": 7,
+              "offset_mm": [
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "face": "bottom",
+              "id": "crate",
+              "line": 8,
+              "offset_mm": [
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "face": "front",
+              "id": "seal",
+              "line": 9,
+              "offset_mm": [
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "face": "top",
+              "id": "stack",
+              "line": 10,
+              "offset_mm": [
+                0.0,
+                34.0
+              ]
+            },
+            {
+              "face": "top",
+              "id": "skid",
+              "line": 11,
+              "offset_mm": [
+                0.0,
+                -34.0
+              ]
+            },
+            {
+              "face": "top",
+              "id": "socket",
+              "line": 12,
+              "offset_mm": [
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "face": "top",
+              "id": "lamp",
+              "line": 13,
+              "offset_mm": [
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "examples": [
+            {
+              "face": "bottom",
+              "id": "trolley",
+              "line": 5,
+              "offset_mm": [
+                -120.0,
+                0.0
+              ],
+              "reason": "collision:west"
+            },
+            {
+              "face": "top",
+              "id": "stack",
+              "line": 10,
+              "offset_mm": [
+                0.0,
+                34.0
+              ],
+              "reason": "collision:magnet"
+            }
+          ],
+          "plan": {
+            "parts": [
+              {
+                "end": [
+                  0.0,
+                  0.0,
+                  0.20400000000000001
+                ],
+                "finish": "brass",
+                "id": "bridge",
+                "shape": "box",
+                "size": [
+                  0.304,
+                  0.044,
+                  0.02
+                ],
+                "start": [
+                  0.0,
+                  0.0,
+                  0.20400000000000001
+                ]
+              },
+              {
+                "end": [
+                  0.08,
+                  -0.034,
+                  0.046000000000000034
+                ],
+                "finish": "oak",
+                "id": "crate",
+                "shape": "box",
+                "size": [
+                  0.066,
+                  0.052,
+                  0.036
+                ],
+                "start": [
+                  -0.08,
+                  -0.034,
+                  0.07600000000000004
+                ]
+              },
+              {
+                "end": [
+                  0.136,
+                  0.0,
+                  0.10400000000000001
+                ],
+                "finish": "aluminum",
+                "id": "east",
+                "shape": "box",
+                "size": [
+                  0.02,
+                  0.052,
+                  0.18
+                ],
+                "start": [
+                  0.136,
+                  0.0,
+                  0.10400000000000001
+                ]
+              },
+              {
+                "end": [
+                  0.0,
+                  0.0,
+                  0.23100000000000004
+                ],
+                "finish": "ivory",
+                "id": "lamp",
+                "shape": "sphere",
+                "size": [
+                  0.018,
+                  0.018,
+                  0.018
+                ],
+                "start": [
+                  0.0,
+                  0.0,
+                  0.23100000000000004
+                ]
+              },
+              {
+                "end": [
+                  0.08,
+                  -0.034,
+                  0.13100000000000003
+                ],
+                "finish": "aluminum",
+                "id": "lift",
+                "shape": "box",
+                "size": [
+                  0.018,
+                  0.012,
+                  0.11
+                ],
+                "start": [
+                  -0.08,
+                  -0.034,
+                  0.16100000000000003
+                ]
+              },
+              {
+                "end": [
+                  0.08,
+                  -0.034,
+                  0.07000000000000003
+                ],
+                "finish": "rubber",
+                "id": "magnet",
+                "shape": "cylinder",
+                "size": [
+                  0.048,
+                  0.048,
+                  0.012
+                ],
+                "start": [
+                  -0.08,
+                  -0.034,
+                  0.10000000000000003
+                ]
+              },
+              {
+                "end": [
+                  0.0,
+                  0.0,
+                  0.007
+                ],
+                "finish": "navy",
+                "id": "quay",
+                "shape": "box",
+                "size": [
+                  0.32,
+                  0.156,
+                  0.014
+                ],
+                "start": [
+                  0.0,
+                  0.0,
+                  0.007
+                ]
+              },
+              {
+                "end": [
+                  0.08,
+                  -0.062,
+                  0.046000000000000034
+                ],
+                "finish": "brass",
+                "id": "seal",
+                "shape": "cylinder",
+                "size": [
+                  0.018,
+                  0.004,
+                  0.018
+                ],
+                "start": [
+                  -0.08,
+                  -0.062,
+                  0.07600000000000004
+                ]
+              },
+              {
+                "end": [
+                  0.0,
+                  -0.034,
+                  0.022
+                ],
+                "finish": "oak",
+                "id": "skid",
+                "shape": "box",
+                "size": [
+                  0.072,
+                  0.052,
+                  0.016
+                ],
+                "start": [
+                  0.0,
+                  -0.034,
+                  0.022
+                ]
+              },
+              {
+                "end": [
+                  0.0,
+                  0.0,
+                  0.21800000000000003
+                ],
+                "finish": "navy",
+                "id": "socket",
+                "shape": "cylinder",
+                "size": [
+                  0.02,
+                  0.02,
+                  0.008
+                ],
+                "start": [
+                  0.0,
+                  0.0,
+                  0.21800000000000003
+                ]
+              },
+              {
+                "end": [
+                  0.0,
+                  0.034,
+                  0.041
+                ],
+                "finish": "teal",
+                "id": "stack",
+                "shape": "box",
+                "size": [
+                  0.072,
+                  0.052,
+                  0.054
+                ],
+                "start": [
+                  0.0,
+                  0.034,
+                  0.041
+                ]
+              },
+              {
+                "end": [
+                  0.08,
+                  0.0,
+                  0.18500000000000003
+                ],
+                "finish": "teal",
+                "id": "trolley",
+                "shape": "box",
+                "size": [
+                  0.048,
+                  0.056,
+                  0.018
+                ],
+                "start": [
+                  -0.08,
+                  0.0,
+                  0.18500000000000003
+                ]
+              },
+              {
+                "end": [
+                  -0.136,
+                  0.0,
+                  0.10400000000000001
+                ],
+                "finish": "aluminum",
+                "id": "west",
+                "shape": "box",
+                "size": [
+                  0.02,
+                  0.052,
+                  0.18
+                ],
+                "start": [
+                  -0.136,
+                  0.0,
+                  0.10400000000000001
+                ]
+              }
+            ]
+          },
+          "rejections": {
+            "collision:magnet": 1,
+            "collision:west": 1
+          },
+          "status": "verified"
+        },
+        "text": "ground quay box 320 156 14 navy\nfit west box 20 52 180 aluminum onto quay top -136 0 0 0\nfit east box 20 52 180 aluminum onto quay top 136 0 0 0\nfit bridge box 304 44 20 brass onto west top 136 0 0 0\nfit trolley box 48 56 18 teal onto bridge bottom -120|-80|-42 0 160 0\nfit lift box 18 12 110 aluminum onto trolley back|front 0 -24 0 -30\nfit magnet cylinder 48 48 12 rubber onto lift bottom 0 0 0 0\nfit crate box 66 52 36 oak onto magnet bottom 0 0 0 0\nfit seal cylinder 18 4 18 brass onto crate front 0 0 0 0\nfit stack box 72 52 54 teal onto quay top 0 34 0 0\nfit skid box 72 52 16 oak onto quay top 0 -34 0 0\nfit socket cylinder 20 20 8 navy onto bridge top * 0 0 0\nfit lamp sphere 18 18 18 ivory onto socket top 0 0 0 0\n"
+      }
+    ],
+    "plan_sha256": "7b6918152a17b0559ea8f00873252715e807e07f73511b2baceebbeb3ae731de",
+    "status": "proposal",
+    "unresolved": 0,
+    "wall_s": 0.030650208005681634
+  }
+}

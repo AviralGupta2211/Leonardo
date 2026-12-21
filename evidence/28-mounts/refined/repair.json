@@ -1,0 +1,345 @@
+{
+  "clock": {
+    "after": {
+      "changes": [
+        {
+          "axis": "y",
+          "child": "eye_a",
+          "face": "front",
+          "inward_m": 0.004223144322008231,
+          "parent": "bird",
+          "separation_after_m": {
+            "end": 0.0,
+            "start": 0.0
+          },
+          "separation_before_m": {
+            "end": 0.0037131099154195657,
+            "start": 0.0037131099154195588
+          },
+          "shift_xyz_m": [
+            0.0,
+            0.004223144322008231,
+            0.0
+          ]
+        },
+        {
+          "axis": "y",
+          "child": "eye_b",
+          "face": "front",
+          "inward_m": 0.004223144322008231,
+          "parent": "bird",
+          "separation_after_m": {
+            "end": 0.0,
+            "start": 0.0
+          },
+          "separation_before_m": {
+            "end": 0.0037131099154195657,
+            "start": 0.0037131099154195588
+          },
+          "shift_xyz_m": [
+            0.0,
+            0.004223144322008231,
+            0.0
+          ]
+        }
+      ],
+      "limitations": "Ideal spheres only. Tessellated meshes may still show a gap.",
+      "proven_aabb_overlaps": [
+        {
+          "a": "bird",
+          "at": 0.5,
+          "b": "eye_a",
+          "enter": 0.0,
+          "leave": 1.0,
+          "penetration": 0.004223144322008232
+        },
+        {
+          "a": "bird",
+          "at": 0.5,
+          "b": "eye_b",
+          "enter": 0.0,
+          "leave": 1.0,
+          "penetration": 0.004223144322008232
+        }
+      ],
+      "status": "verified"
+    },
+    "before": [
+      {
+        "child": "eye_a",
+        "endpoint": "start",
+        "face": "front",
+        "normal_gap_m": 0.0,
+        "parent": "bird",
+        "tangent_gap_m": 0.015620499351813305
+      },
+      {
+        "child": "eye_a",
+        "endpoint": "end",
+        "face": "front",
+        "normal_gap_m": 3.469446951953614e-18,
+        "parent": "bird",
+        "tangent_gap_m": 0.015620499351813314
+      },
+      {
+        "child": "eye_b",
+        "endpoint": "start",
+        "face": "front",
+        "normal_gap_m": 0.0,
+        "parent": "bird",
+        "tangent_gap_m": 0.015620499351813305
+      },
+      {
+        "child": "eye_b",
+        "endpoint": "end",
+        "face": "front",
+        "normal_gap_m": 3.469446951953614e-18,
+        "parent": "bird",
+        "tangent_gap_m": 0.015620499351813314
+      }
+    ],
+    "original_face_audit": {
+      "checked": 15,
+      "gaps": [
+        {
+          "child": "eye_a",
+          "endpoint": "start",
+          "face": "front",
+          "normal_gap_m": 0.0,
+          "parent": "bird",
+          "tangent_gap_m": 0.015620499351813305
+        },
+        {
+          "child": "eye_a",
+          "endpoint": "end",
+          "face": "front",
+          "normal_gap_m": 3.469446951953614e-18,
+          "parent": "bird",
+          "tangent_gap_m": 0.015620499351813314
+        },
+        {
+          "child": "eye_b",
+          "endpoint": "start",
+          "face": "front",
+          "normal_gap_m": 0.0,
+          "parent": "bird",
+          "tangent_gap_m": 0.015620499351813305
+        },
+        {
+          "child": "eye_b",
+          "endpoint": "end",
+          "face": "front",
+          "normal_gap_m": 3.469446951953614e-18,
+          "parent": "bird",
+          "tangent_gap_m": 0.015620499351813314
+        }
+      ],
+      "passed": false
+    },
+    "plan_sha256": "3ec20f2dd36188428800540945f982c2fe8198721759ebdf0b836bd9e55366ac"
+  },
+  "vise": {
+    "after": {
+      "attempts": 27,
+      "decisions": [
+        {
+          "face": "ground",
+          "id": "plinth",
+          "line": 1,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "bed",
+          "line": 2,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "scale",
+          "line": 3,
+          "offset_mm": [
+            0.0,
+            -52.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "blank",
+          "line": 4,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "shoe_a",
+          "line": 5,
+          "offset_mm": [
+            -80.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "jaw_a",
+          "line": 6,
+          "offset_mm": [
+            16.0,
+            0.0
+          ]
+        },
+        {
+          "face": "right",
+          "id": "pad_a",
+          "line": 7,
+          "offset_mm": [
+            0.0,
+            8.0
+          ]
+        },
+        {
+          "face": "left",
+          "id": "hub_a",
+          "line": 8,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "left",
+          "id": "grip_a",
+          "line": 9,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "index_a",
+          "line": 10,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "shoe_b",
+          "line": 11,
+          "offset_mm": [
+            80.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "jaw_b",
+          "line": 12,
+          "offset_mm": [
+            -16.0,
+            0.0
+          ]
+        },
+        {
+          "face": "left",
+          "id": "pad_b",
+          "line": 13,
+          "offset_mm": [
+            0.0,
+            8.0
+          ]
+        },
+        {
+          "face": "right",
+          "id": "hub_b",
+          "line": 14,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "right",
+          "id": "grip_b",
+          "line": 15,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "index_b",
+          "line": 16,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "events": [
+        {
+          "end_gap_m": 3.469446951953614e-18,
+          "end_overlap_m": 0.023999999999999987,
+          "face": "left",
+          "moving": "pad_a",
+          "passed": true,
+          "start_gap_m": 0.036000000000000004,
+          "target": "blank"
+        },
+        {
+          "end_gap_m": 3.469446951953614e-18,
+          "end_overlap_m": 0.023999999999999987,
+          "face": "right",
+          "moving": "pad_b",
+          "passed": true,
+          "start_gap_m": 0.036000000000000004,
+          "target": "blank"
+        }
+      ],
+      "rejections": {
+        "collision:blank": 5,
+        "collision:shoe_a": 2,
+        "missed_closure:pad_a": 3
+      },
+      "status": "verified"
+    },
+    "before": [
+      {
+        "end_gap_m": -0.12,
+        "end_overlap_m": 0.023999999999999987,
+        "face": "left",
+        "moving": "pad_a",
+        "passed": false,
+        "start_gap_m": -0.084,
+        "target": "blank"
+      },
+      {
+        "end_gap_m": -0.12,
+        "end_overlap_m": 0.023999999999999987,
+        "face": "right",
+        "moving": "pad_b",
+        "passed": false,
+        "start_gap_m": -0.084,
+        "target": "blank"
+      }
+    ],
+    "original_face_audit": {
+      "checked": 15,
+      "gaps": [],
+      "passed": true
+    },
+    "plan_sha256": "4b438e241f236e98b58562e00b4e4670e8deb75962973198cc6b2a1799cdab8c"
+  },
+  "wall_s": 0.019072458992013708
+}

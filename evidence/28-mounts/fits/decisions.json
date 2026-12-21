@@ -1,0 +1,963 @@
+{
+  "runs": {
+    "incoming": {
+      "attempts": 20,
+      "backtracks": 0,
+      "clause_count": 18,
+      "decisions": [
+        {
+          "face": "ground",
+          "id": "bed",
+          "line": 1,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "deck",
+          "line": 2,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "stage",
+          "line": 3,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "glass",
+          "line": 4,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "left_track",
+          "line": 5,
+          "offset_mm": [
+            -239.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "right_track",
+          "line": 6,
+          "offset_mm": [
+            239.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "carriage",
+          "line": 7,
+          "offset_mm": [
+            0.0,
+            -134.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "runner",
+          "line": 8,
+          "offset_mm": [
+            0.0,
+            -134.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "bridge",
+          "line": 9,
+          "offset_mm": [
+            239.0,
+            0.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "stripe",
+          "line": 10,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "loupe",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "bezel",
+          "line": 12,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "lens",
+          "line": 13,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "key",
+          "line": 14,
+          "offset_mm": [
+            -264.0,
+            -170.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "switch",
+          "line": 15,
+          "offset_mm": [
+            -264.0,
+            -140.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "carriage_mark",
+          "line": 16,
+          "offset_mm": [
+            206.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "hood",
+          "line": 17,
+          "offset_mm": [
+            118.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "indicator",
+          "line": 18,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "face": "top",
+          "id": "key",
+          "line": 14,
+          "offset_mm": [
+            -239.0,
+            -170.0
+          ],
+          "reason": "collision:left_track"
+        },
+        {
+          "face": "top",
+          "id": "carriage_mark",
+          "line": 16,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:loupe"
+        },
+        {
+          "face": "top",
+          "id": "hood",
+          "line": 17,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:loupe"
+        }
+      ],
+      "plan_sha256": "d6082e514765d4cb7b0ba8bc811ac262c60803f0b3a6e47bced13437c14a77cf",
+      "rejections": {
+        "collision:left_track": 1,
+        "collision:loupe": 2
+      },
+      "source_sha256": "1a20ef92599ff911efa6fba35d3223ccf0c322c1075874e8a435dc30cbb12af8",
+      "status": "verified",
+      "wall_s": 0.0033871250052470714
+    },
+    "scanner": {
+      "attempts": 17,
+      "backtracks": 0,
+      "clause_count": 16,
+      "decisions": [
+        {
+          "face": "ground",
+          "id": "bed",
+          "line": 1,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "deck",
+          "line": 2,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "stage",
+          "line": 3,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "glass",
+          "line": 4,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "left_track",
+          "line": 5,
+          "offset_mm": [
+            -239.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "right_track",
+          "line": 6,
+          "offset_mm": [
+            239.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "carriage",
+          "line": 7,
+          "offset_mm": [
+            0.0,
+            -134.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "runner",
+          "line": 8,
+          "offset_mm": [
+            0.0,
+            -134.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "bridge",
+          "line": 9,
+          "offset_mm": [
+            239.0,
+            0.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "stripe",
+          "line": 10,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "loupe",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "bezel",
+          "line": 12,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "lens",
+          "line": 13,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "key",
+          "line": 14,
+          "offset_mm": [
+            -264.0,
+            -170.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "switch",
+          "line": 15,
+          "offset_mm": [
+            -264.0,
+            -140.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "carriage_mark",
+          "line": 16,
+          "offset_mm": [
+            206.0,
+            0.0
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "face": "top",
+          "id": "key",
+          "line": 14,
+          "offset_mm": [
+            -239.0,
+            -170.0
+          ],
+          "reason": "collision:left_track"
+        },
+        {
+          "face": "top",
+          "id": "carriage_mark",
+          "line": 16,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:loupe"
+        }
+      ],
+      "plan_sha256": "59988e7298046ff2e71bd5c55cb3be123679618b73557b3442c96bf4a7cd21fa",
+      "rejections": {
+        "collision:left_track": 1,
+        "collision:loupe": 1
+      },
+      "source_sha256": "e75e6fc80d5267485da3f7ea51c26cb7734def8237e4dc144e887b77f02572f2",
+      "status": "verified",
+      "wall_s": 0.0034635420015547425
+    },
+    "transfer1": {
+      "attempts": 17,
+      "backtracks": 13,
+      "clause_count": 13,
+      "decisions": [],
+      "examples": [
+        {
+          "face": "bottom",
+          "id": "trolley",
+          "line": 5,
+          "offset_mm": [
+            -120.0,
+            0.0
+          ],
+          "reason": "collision:west"
+        },
+        {
+          "face": "top",
+          "id": "stack",
+          "line": 10,
+          "offset_mm": [
+            0.0,
+            34.0
+          ],
+          "reason": "collision:magnet"
+        },
+        {
+          "face": "top",
+          "id": "skid",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            -34.0
+          ],
+          "reason": "collision:crate"
+        },
+        {
+          "face": "bottom",
+          "id": "trolley",
+          "line": 5,
+          "offset_mm": [
+            -42.0,
+            0.0
+          ],
+          "reason": "collision:east"
+        }
+      ],
+      "rejections": {
+        "collision:crate": 1,
+        "collision:east": 1,
+        "collision:magnet": 1,
+        "collision:west": 1
+      },
+      "source_sha256": "0d7c5bb0309320e0e855beb28bf82d39d9c93e4c3827e8c390d6ba983852cb45",
+      "status": "infeasible",
+      "wall_s": 0.0003599170013330877
+    },
+    "transfer2": {
+      "attempts": 23,
+      "backtracks": 2,
+      "clause_count": 16,
+      "decisions": [
+        {
+          "face": "ground",
+          "id": "plinth",
+          "line": 1,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "bed",
+          "line": 2,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "scale",
+          "line": 3,
+          "offset_mm": [
+            0.0,
+            -52.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "blank",
+          "line": 4,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "shoe_a",
+          "line": 5,
+          "offset_mm": [
+            40.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "jaw_a",
+          "line": 6,
+          "offset_mm": [
+            16.0,
+            0.0
+          ]
+        },
+        {
+          "face": "right",
+          "id": "pad_a",
+          "line": 7,
+          "offset_mm": [
+            0.0,
+            8.0
+          ]
+        },
+        {
+          "face": "left",
+          "id": "hub_a",
+          "line": 8,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "left",
+          "id": "grip_a",
+          "line": 9,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "index_a",
+          "line": 10,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "shoe_b",
+          "line": 11,
+          "offset_mm": [
+            -40.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "jaw_b",
+          "line": 12,
+          "offset_mm": [
+            -16.0,
+            0.0
+          ]
+        },
+        {
+          "face": "left",
+          "id": "pad_b",
+          "line": 13,
+          "offset_mm": [
+            0.0,
+            8.0
+          ]
+        },
+        {
+          "face": "right",
+          "id": "hub_b",
+          "line": 14,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "right",
+          "id": "grip_b",
+          "line": 15,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "index_b",
+          "line": 16,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "face": "top",
+          "id": "shoe_a",
+          "line": 5,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:blank"
+        },
+        {
+          "face": "top",
+          "id": "shoe_a",
+          "line": 5,
+          "offset_mm": [
+            -40.0,
+            0.0
+          ],
+          "reason": "collision:blank"
+        },
+        {
+          "face": "left",
+          "id": "hub_a",
+          "line": 8,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:pad_a"
+        },
+        {
+          "face": "left",
+          "id": "grip_a",
+          "line": 9,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:jaw_a"
+        },
+        {
+          "face": "top",
+          "id": "shoe_b",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:blank"
+        },
+        {
+          "face": "left",
+          "id": "hub_b",
+          "line": 14,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:pad_b"
+        }
+      ],
+      "plan_sha256": "f18a83ea2e04d1a77e7262161e65913d90c6a3ca415e3ef47343bcbcb7cfe447",
+      "rejections": {
+        "collision:blank": 3,
+        "collision:jaw_a": 1,
+        "collision:pad_a": 1,
+        "collision:pad_b": 1
+      },
+      "source_sha256": "05dd2ce4f39740f70f1c0dc7cf656a3675baf952a5b5efe6efecafcf24e6daa5",
+      "status": "verified",
+      "wall_s": 0.002987499989103526
+    },
+    "transfer3": {
+      "attempts": 48,
+      "backtracks": 14,
+      "clause_count": 16,
+      "decisions": [
+        {
+          "face": "ground",
+          "id": "foot",
+          "line": 1,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "guide",
+          "line": 2,
+          "offset_mm": [
+            0.0,
+            52.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "port",
+          "line": 3,
+          "offset_mm": [
+            -54.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "starboard",
+          "line": 4,
+          "offset_mm": [
+            54.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "roof",
+          "line": 5,
+          "offset_mm": [
+            54.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "crown",
+          "line": 6,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "screen",
+          "line": 7,
+          "offset_mm": [
+            0.0,
+            -47.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "dial",
+          "line": 8,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "hand",
+          "line": 9,
+          "offset_mm": [
+            0.0,
+            7.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "shelf",
+          "line": 10,
+          "offset_mm": [
+            0.0,
+            -58.0
+          ]
+        },
+        {
+          "face": "top",
+          "id": "bird",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            12.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "eye_a",
+          "line": 12,
+          "offset_mm": [
+            -12.0,
+            10.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "eye_b",
+          "line": 13,
+          "offset_mm": [
+            12.0,
+            10.0
+          ]
+        },
+        {
+          "face": "front",
+          "id": "beak",
+          "line": 14,
+          "offset_mm": [
+            0.0,
+            -5.0
+          ]
+        },
+        {
+          "face": "left",
+          "id": "wing_a",
+          "line": 15,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "face": "right",
+          "id": "wing_b",
+          "line": 16,
+          "offset_mm": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "face": "front",
+          "id": "shelf",
+          "line": 10,
+          "offset_mm": [
+            -12.0,
+            -58.0
+          ],
+          "reason": "collision:port"
+        },
+        {
+          "face": "front",
+          "id": "shelf",
+          "line": 10,
+          "offset_mm": [
+            -12.0,
+            -38.0
+          ],
+          "reason": "collision:port"
+        },
+        {
+          "face": "front",
+          "id": "shelf",
+          "line": 10,
+          "offset_mm": [
+            -12.0,
+            -18.0
+          ],
+          "reason": "collision:port"
+        },
+        {
+          "face": "top",
+          "id": "bird",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:screen"
+        },
+        {
+          "face": "front",
+          "id": "beak",
+          "line": 14,
+          "offset_mm": [
+            0.0,
+            -5.0
+          ],
+          "reason": "collision:screen"
+        },
+        {
+          "face": "top",
+          "id": "bird",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            24.0
+          ],
+          "reason": "collision:guide"
+        },
+        {
+          "face": "top",
+          "id": "bird",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:roof"
+        },
+        {
+          "face": "top",
+          "id": "bird",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            12.0
+          ],
+          "reason": "collision:roof"
+        },
+        {
+          "face": "top",
+          "id": "bird",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            24.0
+          ],
+          "reason": "collision:guide"
+        },
+        {
+          "face": "top",
+          "id": "bird",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            0.0
+          ],
+          "reason": "collision:roof"
+        },
+        {
+          "face": "top",
+          "id": "bird",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            12.0
+          ],
+          "reason": "collision:roof"
+        },
+        {
+          "face": "top",
+          "id": "bird",
+          "line": 11,
+          "offset_mm": [
+            0.0,
+            24.0
+          ],
+          "reason": "collision:guide"
+        }
+      ],
+      "plan_sha256": "2718be062303f568a944cd44024afc1c094e83b14488a31ba16c54fc8217db65",
+      "rejections": {
+        "collision:guide": 3,
+        "collision:port": 6,
+        "collision:roof": 4,
+        "collision:screen": 3,
+        "collision:starboard": 3
+      },
+      "source_sha256": "3c649fd5c1f6112bb0ecefe96f2af5e70e2be58d53d7c7fa9486b7510f17ea9a",
+      "status": "verified",
+      "wall_s": 0.003312249988084659
+    }
+  },
+  "sources": {
+    "leonardo.assembly": "60b0f5cc58e7f57ee04a64ce260d3f899e92252e4bd74105fe4180dd8a476daf",
+    "leonardo.fitting": "931dcd7aad9f6c3e5fd08144c2f401aeba4abd571713b800fbf2ea9076a778de",
+    "leonardo.swept": "51488f701c43000901e93dd470c608c7cdf402173b2fb6586fc64d3328910c5a"
+  }
+}

@@ -1,0 +1,16 @@
+ground bed box 550 395 44 navy
+fit deck box 420 375 6 aluminum onto bed top 0 0 0 0
+fit stage box 374 300 8 rubber onto deck top 0 0 0 0
+fit glass box 342 270 4 teal onto stage top 0 0 0 0
+fit left_track box 24 365 52 aluminum onto bed top -239 0 0 0
+fit right_track box 24 365 52 aluminum onto bed top 239 0 0 0
+fit carriage box 46 66 24 navy onto left_track top 0 -134 0 268
+fit runner box 46 66 24 navy onto right_track top 0 -134 0 268
+fit bridge box 524 57 50 teal onto carriage top 239 0 0 0
+fit stripe box 524 3 8 brass onto bridge front 0 0 0 0
+fit loupe cylinder 53 53 18 rubber onto bridge top 0 0 0 0
+fit bezel cylinder 45 45 6 brass onto loupe top 0 0 0 0
+fit lens cylinder 34 34 6 navy onto bezel top 0 0 0 0
+fit key cylinder 18 18 9 brass onto bed top -239|-264 -170 0 0
+fit switch cylinder 18 18 9 ivory onto bed top -264 -140 0 0
+fit carriage_mark box 32 16 2 ivory onto bridge top 0|206 0 0 0

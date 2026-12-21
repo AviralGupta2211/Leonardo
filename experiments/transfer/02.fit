@@ -1,0 +1,16 @@
+ground plinth box 260 136 18 oak
+fit bed box 216 80 16 aluminum onto plinth top 0 0 0 0
+fit scale box 180 12 12 brass onto plinth top 0 -52 0 0
+fit blank box 20 40 54 brass onto bed top 0 0 0 0
+fit shoe_a box 56 80 14 navy onto bed top * 0 36 0
+fit jaw_a box 24 74 48 teal onto shoe_a top 16 0 0 0
+fit pad_a box 6 68 32 rubber onto jaw_a left|right 0 8 0 0
+fit hub_a cylinder 16 32 32 aluminum onto jaw_a left|right 0 0 0 0
+fit grip_a cylinder 12 48 48 navy onto hub_a left 0 0 0 0
+fit index_a box 6 16 10 ivory onto shoe_a front 0 0 0 0
+fit shoe_b box 56 80 14 navy onto bed top * 0 -36 0
+fit jaw_b box 24 74 48 teal onto shoe_b top -16 0 0 0
+fit pad_b box 6 68 32 rubber onto jaw_b left|right 0 8 0 0
+fit hub_b cylinder 16 32 32 aluminum onto jaw_b left|right 0 0 0 0
+fit grip_b cylinder 12 48 48 navy onto hub_b right 0 0 0 0
+fit index_b box 6 16 10 ivory onto shoe_b front 0 0 0 0
