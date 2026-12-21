@@ -1,0 +1,302 @@
+{
+  "scope": "direct visibility of a uniform aperture only",
+  "groups": {
+    "1280x720-track0": {
+      "seconds_median": {
+        "sweep_s": 0.776794871,
+        "axis_s": 0.128419129,
+        "pair_s": 0.366416919
+      },
+      "fastest_control": "pair_s",
+      "relative_to_fastest": 2.853289240110015,
+      "relative_to_sweep": 6.048903127196884,
+      "runs": [
+        {
+          "width": 1280,
+          "height": 720,
+          "frames": 96,
+          "track": 0,
+          "axis_s": 0.112053672,
+          "sweep_s": 0.644287205,
+          "pair_s": 0.310583126,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0054997176802968
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "frames": 96,
+          "track": 0,
+          "axis_s": 0.141230833,
+          "sweep_s": 0.829813498,
+          "pair_s": 0.39670396,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0054997176802968
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "frames": 96,
+          "track": 0,
+          "axis_s": 0.128419129,
+          "sweep_s": 0.776794871,
+          "pair_s": 0.366416919,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0054997176802968
+        }
+      ]
+    },
+    "1280x720-track1": {
+      "seconds_median": {
+        "sweep_s": 1.316903002,
+        "axis_s": 0.132987876
+      },
+      "fastest_control": "sweep_s",
+      "relative_to_fastest": 9.902429015408893,
+      "relative_to_sweep": 9.902429015408893,
+      "runs": [
+        {
+          "width": 1280,
+          "height": 720,
+          "frames": 96,
+          "track": 1,
+          "axis_s": 0.171690324,
+          "sweep_s": 1.516107827,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0056037227985294
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "frames": 96,
+          "track": 1,
+          "axis_s": 0.132987876,
+          "sweep_s": 1.316903002,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0056037227985294
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "frames": 96,
+          "track": 1,
+          "axis_s": 0.125100374,
+          "sweep_s": 1.246920416,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0056037227985294
+        }
+      ]
+    },
+    "1920x1080-track0": {
+      "seconds_median": {
+        "sweep_s": 2.580005586,
+        "axis_s": 0.497978753,
+        "pair_s": 1.499272958
+      },
+      "fastest_control": "pair_s",
+      "relative_to_fastest": 3.010716720277421,
+      "relative_to_sweep": 5.1809551521167005,
+      "runs": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "frames": 96,
+          "track": 0,
+          "axis_s": 0.497978753,
+          "sweep_s": 2.580005586,
+          "pair_s": 1.499272958,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.005786659773359
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "frames": 96,
+          "track": 0,
+          "axis_s": 0.660404841,
+          "sweep_s": 3.128848956,
+          "pair_s": 2.165008465,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.005786659773359
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "frames": 96,
+          "track": 0,
+          "axis_s": 0.298325252,
+          "sweep_s": 1.747473173,
+          "pair_s": 0.839219878,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.005786659773359
+        }
+      ]
+    },
+    "1920x1080-track1": {
+      "seconds_median": {
+        "sweep_s": 5.383594588,
+        "axis_s": 0.839510627
+      },
+      "fastest_control": "sweep_s",
+      "relative_to_fastest": 6.412777176196484,
+      "relative_to_sweep": 6.412777176196484,
+      "runs": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "frames": 96,
+          "track": 1,
+          "axis_s": 0.927556207,
+          "sweep_s": 6.701241673,
+          "max_abs_error": 5.5511151231258e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0055756477813097
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "frames": 96,
+          "track": 1,
+          "axis_s": 0.839510627,
+          "sweep_s": 5.383594588,
+          "max_abs_error": 5.5511151231258e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0055756477813097
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "frames": 96,
+          "track": 1,
+          "axis_s": 0.51948029,
+          "sweep_s": 4.034710204,
+          "max_abs_error": 5.5511151231258e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0055756477813097
+        }
+      ]
+    },
+    "640x360-track0": {
+      "seconds_median": {
+        "sweep_s": 0.232001703,
+        "axis_s": 0.03839158,
+        "pair_s": 0.10763616
+      },
+      "fastest_control": "pair_s",
+      "relative_to_fastest": 2.8036397564257576,
+      "relative_to_sweep": 6.043036077181507,
+      "runs": [
+        {
+          "width": 640,
+          "height": 360,
+          "frames": 96,
+          "track": 0,
+          "axis_s": 0.014092666,
+          "sweep_s": 0.086500413,
+          "pair_s": 0.040416419,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.005786659773359
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "frames": 96,
+          "track": 0,
+          "axis_s": 0.04349304,
+          "sweep_s": 0.247983036,
+          "pair_s": 0.13083687,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.005786659773359
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "frames": 96,
+          "track": 0,
+          "axis_s": 0.03839158,
+          "sweep_s": 0.232001703,
+          "pair_s": 0.10763616,
+          "max_abs_error": 4.4408920985006e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.005786659773359
+        }
+      ]
+    },
+    "640x360-track1": {
+      "seconds_median": {
+        "sweep_s": 0.453445624,
+        "axis_s": 0.047566204
+      },
+      "fastest_control": "sweep_s",
+      "relative_to_fastest": 9.532936956667806,
+      "relative_to_sweep": 9.532936956667806,
+      "runs": [
+        {
+          "width": 640,
+          "height": 360,
+          "frames": 96,
+          "track": 1,
+          "axis_s": 0.016926456,
+          "sweep_s": 0.16278342,
+          "max_abs_error": 5.5511151231258e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0053063782298389
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "frames": 96,
+          "track": 1,
+          "axis_s": 0.080336548,
+          "sweep_s": 0.499244544,
+          "max_abs_error": 5.5511151231258e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0053063782298389
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "frames": 96,
+          "track": 1,
+          "axis_s": 0.047566204,
+          "sweep_s": 0.453445624,
+          "max_abs_error": 5.5511151231258e-16,
+          "rays_per_probe": 16384,
+          "probe_count": 2688,
+          "max_ray_difference": 0.0053063782298389
+        }
+      ]
+    }
+  },
+  "peak_child_rss_bytes": 51445760,
+  "child_cpu_seconds": 43.170151,
+  "elapsed_with_checks_s": 48.28145900001982
+}

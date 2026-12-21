@@ -1,0 +1,847 @@
+{
+  "scope": "Sparse development diagnostic only. No full-take score.",
+  "temporal_metric": "Not applicable to nonadjacent frames",
+  "hard_frames": [
+    37,
+    62
+  ],
+  "control_frame": 80,
+  "seed_order": [
+    37,
+    193
+  ],
+  "baseline_samples": 12,
+  "matches_pilot_project": true,
+  "renders": {
+    "samples-12-seed-37": {
+      "times": [
+        [
+          37,
+          3.3563026250049006
+        ],
+        [
+          62,
+          3.6396853330079466
+        ],
+        [
+          80,
+          3.857560750009725
+        ]
+      ],
+      "project_sha256": "a6a1940928ead49b7871fcb603fdcbf12a0c97b20b03d18c1e979e75394a26b5",
+      "blender": "4.5.18 LTS",
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "backend": "METAL",
+      "engine": "CYCLES",
+      "compute": "GPU",
+      "samples": 12,
+      "seed": 37,
+      "animated_seed": false,
+      "adaptive": false,
+      "denoiser": "OPENIMAGEDENOISE",
+      "gpu_denoise_requested": true,
+      "moving": true,
+      "size": [
+        640,
+        360
+      ],
+      "percentage": 100,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "process_wall_s": 4.696140915999422,
+      "frame_count": 3,
+      "frame_sha256": {
+        "frame_0037.png": "891c4b42f2430d576cbd9bd0fa792be268f519b5c084733f6c05e8b760f0c513",
+        "frame_0062.png": "fd008daeef26ba57e5b61ba756c6c0294c056cc771a7e1cd5bef051f82816a0a",
+        "frame_0080.png": "4e66058640194feac88a04d554e9d4fdad7c97917839cf3fcee8f60ec94554a4"
+      }
+    },
+    "samples-12-seed-193": {
+      "times": [
+        [
+          37,
+          1.9864891670004
+        ],
+        [
+          62,
+          2.2051906250126194
+        ],
+        [
+          80,
+          2.422312458016677
+        ]
+      ],
+      "project_sha256": "a6a1940928ead49b7871fcb603fdcbf12a0c97b20b03d18c1e979e75394a26b5",
+      "blender": "4.5.18 LTS",
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "backend": "METAL",
+      "engine": "CYCLES",
+      "compute": "GPU",
+      "samples": 12,
+      "seed": 193,
+      "animated_seed": false,
+      "adaptive": false,
+      "denoiser": "OPENIMAGEDENOISE",
+      "gpu_denoise_requested": true,
+      "moving": true,
+      "size": [
+        640,
+        360
+      ],
+      "percentage": 100,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "process_wall_s": 3.255161917011719,
+      "frame_count": 3,
+      "frame_sha256": {
+        "frame_0037.png": "fb305df50550e8c48c2a851cd2a1e4dd0443a0fd6c57d343569832f917dccd87",
+        "frame_0062.png": "dd27114feabef6285c563691edf335fd28ead3e64162c18eb9697d8742f2c126",
+        "frame_0080.png": "3fe439050b22396c26f83a711135b54bac1c5db4c1e930d6a822d3d33ad2d10e"
+      }
+    },
+    "samples-48-seed-37": {
+      "times": [
+        [
+          37,
+          1.482537375006359
+        ],
+        [
+          62,
+          1.8791740410088096
+        ],
+        [
+          80,
+          2.2674627079977654
+        ]
+      ],
+      "project_sha256": "a6a1940928ead49b7871fcb603fdcbf12a0c97b20b03d18c1e979e75394a26b5",
+      "blender": "4.5.18 LTS",
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "backend": "METAL",
+      "engine": "CYCLES",
+      "compute": "GPU",
+      "samples": 48,
+      "seed": 37,
+      "animated_seed": false,
+      "adaptive": false,
+      "denoiser": "OPENIMAGEDENOISE",
+      "gpu_denoise_requested": true,
+      "moving": true,
+      "size": [
+        640,
+        360
+      ],
+      "percentage": 100,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "process_wall_s": 2.8054393749916926,
+      "frame_count": 3,
+      "frame_sha256": {
+        "frame_0037.png": "e4c9cbb6e52d703811d497fba7e1a49b60d51587b5f989797a4d1f60e251ca4e",
+        "frame_0062.png": "8efb0cb16ffb4db593c97a504c597b0729e74b722e5445381b9efdeb483ef1da",
+        "frame_0080.png": "6f7a6c05324b7d137c69b9dde7a3790f1405caacf8302a2f5cfc45c19d6eaa74"
+      }
+    },
+    "samples-48-seed-193": {
+      "times": [
+        [
+          37,
+          1.5480326249962673
+        ],
+        [
+          62,
+          1.9572846250084694
+        ],
+        [
+          80,
+          2.3541099159920122
+        ]
+      ],
+      "project_sha256": "a6a1940928ead49b7871fcb603fdcbf12a0c97b20b03d18c1e979e75394a26b5",
+      "blender": "4.5.18 LTS",
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "backend": "METAL",
+      "engine": "CYCLES",
+      "compute": "GPU",
+      "samples": 48,
+      "seed": 193,
+      "animated_seed": false,
+      "adaptive": false,
+      "denoiser": "OPENIMAGEDENOISE",
+      "gpu_denoise_requested": true,
+      "moving": true,
+      "size": [
+        640,
+        360
+      ],
+      "percentage": 100,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "process_wall_s": 2.9567587089841254,
+      "frame_count": 3,
+      "frame_sha256": {
+        "frame_0037.png": "f834c45680965d816e4e97e8f15232f772203d34a16bda67a85cc1f36d51c9ee",
+        "frame_0062.png": "77b0bb448c43eae6a8330a149489e0e17af87165c27652fe7ec441421805b44b",
+        "frame_0080.png": "ab116e80ac41618be289665a217b77aa2208fcea8fbc01da2c69f4684325e8be"
+      }
+    },
+    "samples-192-seed-37": {
+      "times": [
+        [
+          37,
+          2.25532050000038
+        ],
+        [
+          62,
+          3.4952649589977227
+        ],
+        [
+          80,
+          4.686136750009609
+        ]
+      ],
+      "project_sha256": "a6a1940928ead49b7871fcb603fdcbf12a0c97b20b03d18c1e979e75394a26b5",
+      "blender": "4.5.18 LTS",
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "backend": "METAL",
+      "engine": "CYCLES",
+      "compute": "GPU",
+      "samples": 192,
+      "seed": 37,
+      "animated_seed": false,
+      "adaptive": false,
+      "denoiser": "OPENIMAGEDENOISE",
+      "gpu_denoise_requested": true,
+      "moving": true,
+      "size": [
+        640,
+        360
+      ],
+      "percentage": 100,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "process_wall_s": 5.29599708301248,
+      "frame_count": 3,
+      "frame_sha256": {
+        "frame_0037.png": "c3eb544d0d71f7eb9aa59011278bc337c616c1fbf09c52a74ce6fa99fa633756",
+        "frame_0062.png": "3b40a2ce599ffda1703d1c4c18afef1089f20e9dd3aa1f09dfe745f1f27d95dd",
+        "frame_0080.png": "5490bb80ecc25aa0a2df43bcd38ff5d1db9599e7e95af8b53d883f0019c78000"
+      }
+    },
+    "samples-192-seed-193": {
+      "times": [
+        [
+          37,
+          2.382661334006116
+        ],
+        [
+          62,
+          3.5468977499986067
+        ],
+        [
+          80,
+          4.657157292007469
+        ]
+      ],
+      "project_sha256": "a6a1940928ead49b7871fcb603fdcbf12a0c97b20b03d18c1e979e75394a26b5",
+      "blender": "4.5.18 LTS",
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "backend": "METAL",
+      "engine": "CYCLES",
+      "compute": "GPU",
+      "samples": 192,
+      "seed": 193,
+      "animated_seed": false,
+      "adaptive": false,
+      "denoiser": "OPENIMAGEDENOISE",
+      "gpu_denoise_requested": true,
+      "moving": true,
+      "size": [
+        640,
+        360
+      ],
+      "percentage": 100,
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "process_wall_s": 5.206930124986684,
+      "frame_count": 3,
+      "frame_sha256": {
+        "frame_0037.png": "6ba9ae00d5f5b076b1056cb367c6f152531749467109277039209d1a63ac22c1",
+        "frame_0062.png": "d58f0a42bb93522a3237c3e09bad880b8d1ee5bf9864536c9f81579c1d1a629f",
+        "frame_0080.png": "9683f552cd772b2701c2179ee058c7e1a0e106c9a0346d0baa19c107a8d0ed51"
+      }
+    }
+  },
+  "comparisons": {
+    "12": {
+      "worst_frame": 37,
+      "min_block_ssim": 0.4401095864587776,
+      "min_block_xyxy": [
+        192,
+        224,
+        208,
+        240
+      ],
+      "block_floor": 0.92,
+      "frames_below_block_floor": 2,
+      "below_floor_frames": [
+        37,
+        62
+      ],
+      "min_ssim": 0.9933871480853828,
+      "mean_ssim": 0.9939423284178632,
+      "max_luma_mae": 0.0038209763071895427,
+      "max_rgb_mae": 0.003938583651053013,
+      "max_tile_mae": 0.0392156862745098,
+      "max_temporal_mae": null,
+      "frame_metrics": [
+        {
+          "frame": 37,
+          "luma_mae": 0.0038209763071895427,
+          "rgb_mae": 0.003938583651053013,
+          "max_tile_mae": 0.03529411764705882,
+          "worst_tile_xyxy": [
+            320,
+            192,
+            336,
+            208
+          ],
+          "worst_tile_channel": "R",
+          "ssim": 0.9933871480853828,
+          "min_block_ssim": 0.4401095864587776,
+          "min_block_xyxy": [
+            192,
+            224,
+            208,
+            240
+          ],
+          "temporal_mae": null,
+          "reference_p95": 0.6941176470588235,
+          "p95": 0.6941176470588235,
+          "worst_block": {
+            "xyxy": [
+              192,
+              224,
+              208,
+              240
+            ],
+            "ssim": 0.4401095864587776,
+            "luma_mae": 0.005407475490196078,
+            "luma_mean_8bit": [
+              95.79296875,
+              95.125
+            ],
+            "luma_stddev_8bit": [
+              7.979472527148862,
+              2.6634094690828145
+            ]
+          },
+          "pilot_block": {
+            "xyxy": [
+              192,
+              224,
+              208,
+              240
+            ],
+            "ssim": 0.4401095864587776,
+            "luma_mae": 0.005407475490196078,
+            "luma_mean_8bit": [
+              95.79296875,
+              95.125
+            ],
+            "luma_stddev_8bit": [
+              7.979472527148862,
+              2.6634094690828145
+            ]
+          }
+        },
+        {
+          "frame": 62,
+          "luma_mae": 0.003593835103485839,
+          "rgb_mae": 0.0037271638979665942,
+          "max_tile_mae": 0.0392156862745098,
+          "worst_tile_xyxy": [
+            288,
+            192,
+            304,
+            208
+          ],
+          "worst_tile_channel": "B",
+          "ssim": 0.9943992416423219,
+          "min_block_ssim": 0.9168004879138019,
+          "min_block_xyxy": [
+            208,
+            96,
+            224,
+            112
+          ],
+          "temporal_mae": null,
+          "reference_p95": 0.6705882352941176,
+          "p95": 0.6705882352941176,
+          "worst_block": {
+            "xyxy": [
+              208,
+              96,
+              224,
+              112
+            ],
+            "ssim": 0.9168004879138019,
+            "luma_mae": 0.01052389705882353,
+            "luma_mean_8bit": [
+              61.91015625,
+              62.25
+            ],
+            "luma_stddev_8bit": [
+              18.225897353781676,
+              21.235472975660326
+            ]
+          },
+          "pilot_block": {
+            "xyxy": [
+              256,
+              192,
+              272,
+              208
+            ],
+            "ssim": 0.9442690451601651,
+            "luma_mae": 0.006265318627450981,
+            "luma_mean_8bit": [
+              62.36328125,
+              62.2265625
+            ],
+            "luma_stddev_8bit": [
+              17.20864776742782,
+              15.797653526191596
+            ]
+          }
+        },
+        {
+          "frame": 80,
+          "luma_mae": 0.0036720452069716777,
+          "rgb_mae": 0.0038083185820624544,
+          "max_tile_mae": 0.0392156862745098,
+          "worst_tile_xyxy": [
+            272,
+            192,
+            288,
+            208
+          ],
+          "worst_tile_channel": "R",
+          "ssim": 0.9940405955258853,
+          "min_block_ssim": 0.9305374797528733,
+          "min_block_xyxy": [
+            432,
+            208,
+            448,
+            224
+          ],
+          "temporal_mae": null,
+          "reference_p95": 0.6313725490196078,
+          "p95": 0.6313725490196078,
+          "worst_block": {
+            "xyxy": [
+              432,
+              208,
+              448,
+              224
+            ],
+            "ssim": 0.9305374797528733,
+            "luma_mae": 0.015441176470588236,
+            "luma_mean_8bit": [
+              163.875,
+              161.484375
+            ],
+            "luma_stddev_8bit": [
+              24.8608628168855,
+              29.43145754731449
+            ]
+          }
+        }
+      ],
+      "min_block_ssim_change": 0.0
+    },
+    "48": {
+      "worst_frame": 80,
+      "min_block_ssim": 0.9118871866130229,
+      "min_block_xyxy": [
+        176,
+        144,
+        192,
+        160
+      ],
+      "block_floor": 0.92,
+      "frames_below_block_floor": 1,
+      "below_floor_frames": [
+        80
+      ],
+      "min_ssim": 0.9961462715868535,
+      "mean_ssim": 0.996236479310013,
+      "max_luma_mae": 0.002818661492374728,
+      "max_rgb_mae": 0.0028768949709513437,
+      "max_tile_mae": 0.03137254901960784,
+      "max_temporal_mae": null,
+      "frame_metrics": [
+        {
+          "frame": 37,
+          "luma_mae": 0.002818661492374728,
+          "rgb_mae": 0.0028768949709513437,
+          "max_tile_mae": 0.03137254901960784,
+          "worst_tile_xyxy": [
+            176,
+            224,
+            192,
+            240
+          ],
+          "worst_tile_channel": "R",
+          "ssim": 0.996233980474642,
+          "min_block_ssim": 0.9374648286797984,
+          "min_block_xyxy": [
+            192,
+            224,
+            208,
+            240
+          ],
+          "temporal_mae": null,
+          "reference_p95": 0.6941176470588235,
+          "p95": 0.6941176470588235,
+          "worst_block": {
+            "xyxy": [
+              192,
+              224,
+              208,
+              240
+            ],
+            "ssim": 0.9374648286797984,
+            "luma_mae": 0.001991421568627451,
+            "luma_mean_8bit": [
+              95.19140625,
+              95.12890625
+            ],
+            "luma_stddev_8bit": [
+              3.023101866868025,
+              3.9024962432667296
+            ]
+          },
+          "pilot_block": {
+            "xyxy": [
+              192,
+              224,
+              208,
+              240
+            ],
+            "ssim": 0.9374648286797984,
+            "luma_mae": 0.001991421568627451,
+            "luma_mean_8bit": [
+              95.19140625,
+              95.12890625
+            ],
+            "luma_stddev_8bit": [
+              3.023101866868025,
+              3.9024962432667296
+            ]
+          }
+        },
+        {
+          "frame": 62,
+          "luma_mae": 0.002676470588235294,
+          "rgb_mae": 0.0027512254901960785,
+          "max_tile_mae": 0.027450980392156862,
+          "worst_tile_xyxy": [
+            384,
+            80,
+            400,
+            96
+          ],
+          "worst_tile_channel": "R",
+          "ssim": 0.9963291858685434,
+          "min_block_ssim": 0.9452235059380285,
+          "min_block_xyxy": [
+            176,
+            144,
+            192,
+            160
+          ],
+          "temporal_mae": null,
+          "reference_p95": 0.6705882352941176,
+          "p95": 0.6705882352941176,
+          "worst_block": {
+            "xyxy": [
+              176,
+              144,
+              192,
+              160
+            ],
+            "ssim": 0.9452235059380285,
+            "luma_mae": 0.014200367647058823,
+            "luma_mean_8bit": [
+              69.15625,
+              68.40234375
+            ],
+            "luma_stddev_8bit": [
+              28.678971362960354,
+              26.48227285859044
+            ]
+          },
+          "pilot_block": {
+            "xyxy": [
+              256,
+              192,
+              272,
+              208
+            ],
+            "ssim": 0.9822649005678231,
+            "luma_mae": 0.004335171568627451,
+            "luma_mean_8bit": [
+              62.55859375,
+              62.828125
+            ],
+            "luma_stddev_8bit": [
+              18.224202774674698,
+              18.227773012202423
+            ]
+          }
+        },
+        {
+          "frame": 80,
+          "luma_mae": 0.0027265625,
+          "rgb_mae": 0.0028028776325344953,
+          "max_tile_mae": 0.03137254901960784,
+          "worst_tile_xyxy": [
+            272,
+            192,
+            288,
+            208
+          ],
+          "worst_tile_channel": "R",
+          "ssim": 0.9961462715868535,
+          "min_block_ssim": 0.9118871866130229,
+          "min_block_xyxy": [
+            176,
+            144,
+            192,
+            160
+          ],
+          "temporal_mae": null,
+          "reference_p95": 0.6313725490196078,
+          "p95": 0.6313725490196078,
+          "worst_block": {
+            "xyxy": [
+              176,
+              144,
+              192,
+              160
+            ],
+            "ssim": 0.9118871866130229,
+            "luma_mae": 0.01292892156862745,
+            "luma_mean_8bit": [
+              59.20703125,
+              59.07421875
+            ],
+            "luma_stddev_8bit": [
+              23.826359757871604,
+              23.456208353592626
+            ]
+          }
+        }
+      ],
+      "min_block_ssim_change": 0.4717776001542453
+    },
+    "192": {
+      "worst_frame": 37,
+      "min_block_ssim": 0.9613365842558804,
+      "min_block_xyxy": [
+        192,
+        224,
+        208,
+        240
+      ],
+      "block_floor": 0.92,
+      "frames_below_block_floor": 0,
+      "below_floor_frames": [],
+      "min_ssim": 0.9979496627938649,
+      "mean_ssim": 0.9980051970455097,
+      "max_luma_mae": 0.0019321555010893246,
+      "max_rgb_mae": 0.00196789329157589,
+      "max_tile_mae": 0.023529411764705882,
+      "max_temporal_mae": null,
+      "frame_metrics": [
+        {
+          "frame": 37,
+          "luma_mae": 0.0019321555010893246,
+          "rgb_mae": 0.00196789329157589,
+          "max_tile_mae": 0.023529411764705882,
+          "worst_tile_xyxy": [
+            176,
+            224,
+            192,
+            240
+          ],
+          "worst_tile_channel": "R",
+          "ssim": 0.9979496627938649,
+          "min_block_ssim": 0.9613365842558804,
+          "min_block_xyxy": [
+            192,
+            224,
+            208,
+            240
+          ],
+          "temporal_mae": null,
+          "reference_p95": 0.6941176470588235,
+          "p95": 0.6941176470588235,
+          "worst_block": {
+            "xyxy": [
+              192,
+              224,
+              208,
+              240
+            ],
+            "ssim": 0.9613365842558804,
+            "luma_mae": 0.0021752450980392158,
+            "luma_mean_8bit": [
+              95.125,
+              95.2265625
+            ],
+            "luma_stddev_8bit": [
+              4.025310547026154,
+              3.2994195601035265
+            ]
+          },
+          "pilot_block": {
+            "xyxy": [
+              192,
+              224,
+              208,
+              240
+            ],
+            "ssim": 0.9613365842558804,
+            "luma_mae": 0.0021752450980392158,
+            "luma_mean_8bit": [
+              95.125,
+              95.2265625
+            ],
+            "luma_stddev_8bit": [
+              4.025310547026154,
+              3.2994195601035265
+            ]
+          }
+        },
+        {
+          "frame": 62,
+          "luma_mae": 0.001849605119825708,
+          "rgb_mae": 0.001893319943718228,
+          "max_tile_mae": 0.0196078431372549,
+          "worst_tile_xyxy": [
+            384,
+            80,
+            400,
+            96
+          ],
+          "worst_tile_channel": "R",
+          "ssim": 0.9980525540270766,
+          "min_block_ssim": 0.9807978042540592,
+          "min_block_xyxy": [
+            208,
+            96,
+            224,
+            112
+          ],
+          "temporal_mae": null,
+          "reference_p95": 0.6705882352941176,
+          "p95": 0.6705882352941176,
+          "worst_block": {
+            "xyxy": [
+              208,
+              96,
+              224,
+              112
+            ],
+            "ssim": 0.9807978042540592,
+            "luma_mae": 0.0061121323529411764,
+            "luma_mean_8bit": [
+              62.453125,
+              62.48046875
+            ],
+            "luma_stddev_8bit": [
+              21.22438138637673,
+              20.907151731650906
+            ]
+          },
+          "pilot_block": {
+            "xyxy": [
+              256,
+              192,
+              272,
+              208
+            ],
+            "ssim": 0.9918353132661283,
+            "luma_mae": 0.003324142156862745,
+            "luma_mean_8bit": [
+              62.875,
+              62.88671875
+            ],
+            "luma_stddev_8bit": [
+              18.4801413685069,
+              18.518963553838493
+            ]
+          }
+        },
+        {
+          "frame": 80,
+          "luma_mae": 0.0018538773148148147,
+          "rgb_mae": 0.0018878165849673203,
+          "max_tile_mae": 0.023529411764705882,
+          "worst_tile_xyxy": [
+            272,
+            192,
+            288,
+            208
+          ],
+          "worst_tile_channel": "R",
+          "ssim": 0.9980133743155875,
+          "min_block_ssim": 0.9737735543657956,
+          "min_block_xyxy": [
+            288,
+            288,
+            304,
+            304
+          ],
+          "temporal_mae": null,
+          "reference_p95": 0.6313725490196078,
+          "p95": 0.6313725490196078,
+          "worst_block": {
+            "xyxy": [
+              288,
+              288,
+              304,
+              304
+            ],
+            "ssim": 0.9737735543657956,
+            "luma_mae": 0.005269607843137255,
+            "luma_mean_8bit": [
+              64.359375,
+              64.7109375
+            ],
+            "luma_stddev_8bit": [
+              17.53622784721318,
+              18.833419574551346
+            ]
+          }
+        }
+      ],
+      "min_block_ssim_change": 0.5212269977971028
+    }
+  },
+  "total_process_wall_s": 24.216428124986123
+}
