@@ -265,3 +265,35 @@ def test_failed_cut_guard():
         run.guard([32, 0, 1920, 1080], {})
     with pytest.raises(ValueError, match="Window guard"):
         run.guard([32, 0, 1920, 1080], {"left": {"max": 10, "edge": 5, "retained": 1}})
+
+
+@pytest.mark.parametrize("mode", ["full", "interval", "fixed", "native"])
+def test_host_finishes_must_fit_in_assembly(mode):
+    cost = {"wall_s": 3.5, "cpu_s": 1, "peak_rss_bytes": 1}
+    n = 96 if mode == "full" else 4
+    timeline = ["test"] * 96
+    data = {
+        "binding": {"mode": mode},
+        "edit": cost,
+        "worker": cost,
+        "driver_cpu_s": 1,
+        "children_cpu_s": 1,
+        "assembly_wall_s": 4,
+        "prep_s": 4,
+        "wall_s": 10,
+        "rgb_sha256": timeline,
+        "sink": {
+            "encode_s": 4,
+            "verify_s": 1,
+            "wall_s": 5,
+            "rgb_sha256": timeline,
+            "decoded_rgb_sha256": timeline,
+        },
+        "writes": [{"read_s": 0.03, "finish_s": 0.01} for _ in range(n)],
+    }
+    run.check_clock(data)
+    # Each finish is feasible in isolation, the series is not.
+    for item in data["writes"]:
+        item["finish_s"] = 0.02 if mode == "full" else 0.1
+    with pytest.raises(ValueError):
+        run.check_clock(data)

@@ -241,7 +241,14 @@ def check_clock(result):
         cost = result[key]
         positive(cost["wall_s"], cost["cpu_s"], cost["peak_rss_bytes"])
     positive(result["driver_cpu_s"], result["children_cpu_s"], sink["verify_s"])
-    durations([result["worker"]["wall_s"]], result["assembly_wall_s"])
+    worker = result["worker"]["wall_s"]
+    durations([worker], result["assembly_wall_s"])
+    # Partial mode cannot open replacement TGAs until worker.result() returns.
+    # Full mode consumes finished TGAs while the renderer is still running.
+    parts = [t[k] for t in result["writes"] for k in ("read_s", "finish_s")]
+    if result["binding"]["mode"] != "full":
+        parts.append(worker)
+    durations(parts, result["assembly_wall_s"])
     durations([result["assembly_wall_s"]], sink["encode_s"])
     durations([sink["encode_s"], sink["verify_s"]], sink["wall_s"])
     durations([result["edit"]["wall_s"]], result["prep_s"])
