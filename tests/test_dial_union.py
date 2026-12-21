@@ -40,6 +40,32 @@ def test_union_keeps_control_out_and_only_reuses_identical_seed():
         dial_union.select(r)
 
 
+def test_first_pair_can_pass_before_control_exposes_a_new_frame(tmp_path, monkeypatch):
+    report = first([], [37])
+    report["project_sha256"] = "source"
+    selected = dial_union.select(report)
+    assert selected["reused"] == []
+    calls = []
+
+    def read(folder, seed, frames, *args, **kwargs):
+        calls.append(folder.parent.name)
+        return {
+            "process_wall_s": 1,
+            "frame_sha256": {
+                f"frame_{f:04d}.png": f"{folder.parent.name}-{seed}-{f}" for f in frames
+            },
+        }
+
+    monkeypatch.setattr(dial_union.verify, "score", lambda *a: report)
+    monkeypatch.setattr(dial_union.verify, "_read", lambda p: selected)
+    monkeypatch.setattr(dial_union.verify, "_verify", read)
+    monkeypatch.setattr(dial_union, "comparisons", lambda *a: {})
+    results = dial_union.audit(tmp_path, tmp_path / "project")
+    assert results["total_render_s_including_round_one"] == 8
+    assert "patch" not in calls
+    assert calls.count("union") == 4
+
+
 @pytest.mark.parametrize("broken", [None, False, -2, 8, float("nan")])
 def test_reject_unmeasured_fields(broken):
     metrics = rows([1])

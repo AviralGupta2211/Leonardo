@@ -31,7 +31,7 @@ Each number counts **complete seed pairs** that pass all spatial and temporal li
 
 One M3 Pro with 18-core Metal GPU, Blender 4.5.18 LTS, same moving camera, rotating hand, moving softbox and saved project as [the pilot](../25-meridian/README.md). Full renders requested GPU denoising and disabled adaptive sampling. AC power was detected and battery charge rose from 26% at launch to 41% after the frozen expansion. CPU-side development and some test compilation continued during this quality study. Treat wall times as costs. No controlled performance comparison was attempted.
 
-- The initial two full sequences took 220.93 s. Selection and the first six extra renders took 28.42 s including verification by the controller. The first separate audit took 4.17 s.
+- The initial two full sequences took 220.93 s. Selection and the first six extra renders took 28.42 s including verification by the controller. The first separate audit took 4.17 s. Recomputing with the final receipt schema took 4.50 s. Each frame metric was identical.
 - The frozen expansion added 30 new renders after reuse. Its controller took 132.84 s including 128.65 s in Blender. Including four full originals and the prior six patches, cumulative Blender wall time was 595.07 s. The four-seed audit took 15.27 s.
 - The final diagnostic added eight renders in 39.99 s and took 51.51 s including checks. The cumulative Blender cost was **635.05 seconds across 428 rendered frames**. These counts exclude the earlier pilot, the old three-frame study, software development and human assessment. The model requested no human repair decisions. The coordinator set the policy between iterations.
 

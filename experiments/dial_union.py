@@ -152,7 +152,7 @@ def audit(root, project, refit_blender=None):
     for seed in SEEDS:
         originals[seed] = read(None, seed, verify._FRAMES)
         patches[seed] = {}
-        if seed in policy.SEEDS:
+        if seed in policy.SEEDS and selected["reused"]:
             patches[seed].update(read(Path("patch"), seed, selected["reused"], True))
         new = selected["new_frames"][f"s{seed}"]
         if new:

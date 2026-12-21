@@ -2727,6 +2727,7 @@
         "failed_frames": [
           20
         ],
+        "frame_metrics_sha256": "7d51921d41c84036ef2ea5882ca42c0756e635290c80201a324a0edd3016e037",
         "reference_digest": "dd495f1f174c68cf638ba60a1c1d555a011d39a7ce0c3164d939875959abd881",
         "candidate_digest": "f200b6ac9bac77e0ac05985ad790fc8d8341dc684c87651518116a251ea3f914"
       },
@@ -5097,6 +5098,7 @@
         "failed_frames": [
           37
         ],
+        "frame_metrics_sha256": "7a33b428ff745431e470acedf3c916cc9dfe79fe4c678f308aac3a2862e737d0",
         "reference_digest": "09121080915e0374f62b7c8f9f5057a5cfec3f43d22410961278869a98500695",
         "candidate_digest": "dd495f1f174c68cf638ba60a1c1d555a011d39a7ce0c3164d939875959abd881"
       },
@@ -7468,14 +7470,17 @@
           37,
           88
         ],
+        "frame_metrics_sha256": "9f38d9bd494d2cb04802698d586afbaee74657f6fbe69b8d92f6284cd754a988",
         "reference_digest": "09121080915e0374f62b7c8f9f5057a5cfec3f43d22410961278869a98500695",
         "candidate_digest": "f200b6ac9bac77e0ac05985ad790fc8d8341dc684c87651518116a251ea3f914"
       }
     },
     "whole_take_passed": false,
+    "reference_process_wall_s": 220.9310248750262,
+    "control_process_wall_s": 110.83466595798382,
     "repair_process_wall_s": 0,
     "process_wall_s": 331.76569083301,
-    "comparison_wall_s": 2.0633840830123518
+    "comparison_wall_s": 2.121939874981763
   },
   "patched": {
     "comparisons": {
@@ -9842,6 +9847,7 @@
         ],
         "visual_review_required": true,
         "failed_frames": [],
+        "frame_metrics_sha256": "471dfc4775a13c33a26b16dcb3bb4fac59f7a15d51d9e1270ecd208e4d479025",
         "reference_digest": "42ec4bf06253ddc9b0180017e7944a196e72a5c414a82c98ca4b91453312e67d",
         "candidate_digest": "1cb76da8c11029dc2fc7851088df87ddda5bb1da62ce2d8c7562e9c3fd097097"
       },
@@ -12212,6 +12218,7 @@
         "failed_frames": [
           37
         ],
+        "frame_metrics_sha256": "348f51ff8c876ec996e57721a8b59bc8fb130ac42d1aa45e20ee199c3c9a4594",
         "reference_digest": "09121080915e0374f62b7c8f9f5057a5cfec3f43d22410961278869a98500695",
         "candidate_digest": "42ec4bf06253ddc9b0180017e7944a196e72a5c414a82c98ca4b91453312e67d"
       },
@@ -14583,16 +14590,19 @@
           37,
           88
         ],
+        "frame_metrics_sha256": "106efd8f403000f8b58ca6b5c1366b17524a1b1c1a5f4b790014bef6526586c5",
         "reference_digest": "09121080915e0374f62b7c8f9f5057a5cfec3f43d22410961278869a98500695",
         "candidate_digest": "1cb76da8c11029dc2fc7851088df87ddda5bb1da62ce2d8c7562e9c3fd097097"
       }
     },
     "whole_take_passed": false,
+    "reference_process_wall_s": 248.26621745803277,
+    "control_process_wall_s": 110.83466595798382,
     "repair_process_wall_s": 27.335192583006574,
     "process_wall_s": 359.1008834160166,
-    "comparison_wall_s": 1.9948586669925135
+    "comparison_wall_s": 2.2382343329954892
   },
   "total_process_wall_s": 359.1008834160166,
-  "audit_wall_s": 4.171754417009652,
-  "audit_cpu_s": 4.102929
+  "audit_wall_s": 4.497631042002467,
+  "audit_cpu_s": 4.410798000000001
 }
