@@ -2,7 +2,7 @@
 
 [Beauty and counter receipts](study.json) · [Estimator](../../experiments/veto_shader.py) · [GPU implementation](../../experiments/veto_shadow.metal)
 
-The aggressive policy skipped **49.7% of eligible shadow queries** and **32.6% of all ray calls** at eight samples. GPU time fell by 16.0% across six 1080p probes. It also introduced 30 additional repeatable local failures in aggregate. We rejected this as a quality-preserving replacement. The exact policy preserved all images but saved no calls.
+The aggressive policy skipped **49.7% of eligible shadow queries** and **32.6% of all ray calls** at eight samples. GPU time fell by 16.0% across six 1080p probes. It also introduced 30 additional repeatable local failures in aggregate. We rejected this as a quality-preserving replacement. The exact policy preserved all images and skipped only 5 of 104,091,893 eligible calls at two samples and 187 of 460,949,387 at eight. Both savings round to 0.0%.
 
 ## Experiment
 
