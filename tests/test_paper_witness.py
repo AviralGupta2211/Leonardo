@@ -79,6 +79,12 @@ def test_transfer():
     assert witness.encode(-1) == 0
 
 
+def test_high_energy_cap():
+    gray = (witness.decode(128),) * 3
+    assert witness.shade(gray, 100, math.pi) == (176,) * 3
+    assert witness.shade(gray, 0, math.pi) == (witness.encode(gray[0] * 0.34),) * 3
+
+
 def synthetic(tmp_path, frozen=False):
     scene, raw = tmp_path / "scene.json", tmp_path / "frames.rgb"
     scene.write_text(json.dumps(SCENE))

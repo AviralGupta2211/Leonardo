@@ -58,6 +58,26 @@ def test_structural_edit_and_raw_equivalence(paper):
     assert render(paper, [samples[1]], "series") == series[stride : 2 * stride]
 
 
+def test_closed_projection_boundary(paper, tmp_path):
+    path = tmp_path / "border.json"
+    path.write_text(
+        json.dumps(
+            {
+                "name": "border",
+                "ground": "#808080",
+                "layers": [],
+                "camera": [[0, 0, 5]] * 2,
+                "light": [[1.35, 0, 1.7, 0.1, 1, 2]] * 2,
+            }
+        )
+    )
+    row = paper_scene.sample(paper_scene.load_scene(path), 1)
+    for mode in ("series", "exact"):
+        subprocess.run(
+            [paper, mode, "640", "360"], check=True, input=row.encode(), capture_output=True
+        )
+
+
 def test_zero_energy_and_bad_input(paper):
     sample = "0 0 8 0 0 4 2 2 0 255 0 0 0"
     assert set(render(paper, [sample], "exact")[::3]) == {158}

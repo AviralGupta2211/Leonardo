@@ -58,7 +58,7 @@ def encode(c):
 
 
 def shade(albedo, energy, irradiance):
-    scale = 0.34 + energy * irradiance / math.pi
+    scale = min(2.0, 0.34 + energy * irradiance / math.pi)
     return tuple(encode(c * scale) for c in albedo)
 
 
