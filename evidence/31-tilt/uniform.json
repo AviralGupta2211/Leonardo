@@ -1,0 +1,1571 @@
+{
+  "executables": {
+    "tilt_study": "baf06f4ac8492a1e4c242f75814ee4604736b0b84f60f8a349725e1f03f89a23",
+    "tilt_texture": "93ec2b1e7e83e8b41a0cd1fa154036c73676840c69b7d9690fd86d6e40705c12"
+  },
+  "sources": {
+    "tilt.h": "81d9696085972b6bf70184decd3b89c8f48ebb605b14baccb1e71cca1419870a",
+    "tilt_flux.h": "fde42de6010b6023c2ffb4861c2f3c3fd0faff6ac046b991676d528c584fb81b",
+    "tilt_flux_test.cpp": "712e2a7dd67079fd829a4fa6bf962ce0000393a91cbff51f88448a482b2cfca2",
+    "tilt_moment.h": "47edd9f5439ad9a359d066f9fcd3be1b9d6dece18bee0d80863a30c59ce3e243",
+    "tilt_moment_test.cpp": "18c9b32f496bf92edbbeee054d3d860ba11441023766f594313505c11df3c07b",
+    "tilt_policy.h": "e96fe90e677f7bd1ba25fd5071aa5b6b073fae71dc5710b9b2bf70f331770edc",
+    "tilt_policy_test.cpp": "b454f2de86566a415c3f41ffe7a2ee1a87d540c089d6ceaa0d215caa5ea79082",
+    "tilt_rays.h": "343a6b41c51d936438f844471b5072aa6410ef88a497bfdfb47fe9fbce305298",
+    "tilt_rays_test.cpp": "fc1ec6b61f0979b952e99bea26650ba52666a9700f252e6fafd89f9f4c8e2cbd",
+    "tilt_study.cpp": "3f29c365349d48de52c56d1336093664416c056d2280b479b1acb93ec5622514",
+    "tilt_texture.cpp": "2fdcbdfc9901a5ea7458c089326cacd5db51134b485b24adb60487da36d9c752",
+    "tilt_track.h": "c64d5065eb17cc996f1afa80af128f4145a4049a6770807279a41d358a32fca1",
+    "tilt_transfer.h": "ff542cef9ed1e82ff778b6a42f27416639fb6a987238bdd19cb433cd133afc78"
+  },
+  "runs": {
+    "0": [
+      {
+        "track": 0,
+        "count": 96,
+        "repeats": 512,
+        "order": 0,
+        "side": 512,
+        "preparation_s": 1.6417e-05,
+        "forecast_s": 2.0667e-05,
+        "allocation_s": 1.9208e-05,
+        "cold_flux_s": 5.625e-05,
+        "midpoint_s": 0.133736792,
+        "min_probability": 0.052582092488165,
+        "max_probability": 0.55723064611226,
+        "mean_probability": 0.25,
+        "min_truth": 0.067828242624877,
+        "max_truth": 0.13967994674816,
+        "grid_errors": {
+          "rmse": 3.450164366464e-06,
+          "mean_error": 5.6039550116379e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 1.4035526928108e-05,
+          "max_abs": 2.0184602489426e-05,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0050306643012757,
+          "mean_error": -0.00015487560896522,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.01557397873869,
+          "max_abs": 0.016688416604339,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "fixed": {
+            "timed_s": 0.011661625,
+            "one_pass_with_setup_s": 5.9860611328125e-05,
+            "mean_rays_per_point": 32.052083333333,
+            "rmse": 0.010535419262993,
+            "mean_error": 1.6019739770702e-05,
+            "trajectory_mean_se": 4.689311942038e-05,
+            "p99_abs": 0.044412106416179,
+            "max_abs": 0.10313020102547,
+            "negative_fraction": 0.00016276041666667
+          },
+          "adaptive": {
+            "timed_s": 0.01167,
+            "one_pass_with_setup_s": 7.908496875e-05,
+            "mean_rays_per_point": 32.135416666667,
+            "rmse": 0.0097960422421355,
+            "mean_error": -2.3541116816827e-05,
+            "trajectory_mean_se": 4.2107817978312e-05,
+            "p99_abs": 0.03824407674499,
+            "max_abs": 0.11652354543391,
+            "negative_fraction": 0
+          },
+          "equal_rays": {
+            "timed_s": 0.022654334,
+            "one_pass_with_setup_s": 6.066374609375e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0047679532050409,
+            "mean_error": 9.039661102187e-06,
+            "trajectory_mean_se": 2.1091832709704e-05,
+            "p99_abs": 0.015940278674029,
+            "max_abs": 0.029807285341879,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.040473792,
+            "one_pass_with_setup_s": 9.5467375e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0028621024473239,
+            "mean_error": -6.0545671079363e-06,
+            "trajectory_mean_se": 1.3485795579906e-05,
+            "p99_abs": 0.0092687362028519,
+            "max_abs": 0.019917296989147,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.02429125,
+            "one_pass_with_setup_s": 4.744384765625e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          }
+        }
+      },
+      {
+        "track": 0,
+        "count": 96,
+        "repeats": 512,
+        "order": 1,
+        "side": 512,
+        "preparation_s": 1.5916e-05,
+        "forecast_s": 2.0834e-05,
+        "allocation_s": 1.8916e-05,
+        "cold_flux_s": 5.5417e-05,
+        "midpoint_s": 0.14322025,
+        "min_probability": 0.052582092488165,
+        "max_probability": 0.55723064611226,
+        "mean_probability": 0.25,
+        "min_truth": 0.067828242624877,
+        "max_truth": 0.13967994674816,
+        "grid_errors": {
+          "rmse": 3.450164366464e-06,
+          "mean_error": 5.6039550116379e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 1.4035526928108e-05,
+          "max_abs": 2.0184602489426e-05,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0050306643012757,
+          "mean_error": -0.00015487560896522,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.01557397873869,
+          "max_abs": 0.016688416604339,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "adaptive": {
+            "timed_s": 0.011648583,
+            "one_pass_with_setup_s": 7.8417138671875e-05,
+            "mean_rays_per_point": 31.81640625,
+            "rmse": 0.0098463880647651,
+            "mean_error": -5.755007074366e-05,
+            "trajectory_mean_se": 4.4007069039253e-05,
+            "p99_abs": 0.038139661195581,
+            "max_abs": 0.14709484786423,
+            "negative_fraction": 2.0345052083333e-05
+          },
+          "equal_rays": {
+            "timed_s": 0.022336167,
+            "one_pass_with_setup_s": 5.9541326171875e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0047712749700557,
+            "mean_error": 1.0912516221507e-05,
+            "trajectory_mean_se": 2.1491801523455e-05,
+            "p99_abs": 0.015895601871727,
+            "max_abs": 0.032684817739231,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.041705583,
+            "one_pass_with_setup_s": 9.7372216796875e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.002847544402442,
+            "mean_error": -2.9374746958661e-05,
+            "trajectory_mean_se": 1.2245100618788e-05,
+            "p99_abs": 0.0092133768617945,
+            "max_abs": 0.020491552889935,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.025219417,
+            "one_pass_with_setup_s": 4.9256673828125e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.010811667,
+            "one_pass_with_setup_s": 5.7866537109375e-05,
+            "mean_rays_per_point": 31.8515625,
+            "rmse": 0.010329982828226,
+            "mean_error": 4.989162060845e-05,
+            "trajectory_mean_se": 4.5892201536682e-05,
+            "p99_abs": 0.04354685587266,
+            "max_abs": 0.10213280758811,
+            "negative_fraction": 6.103515625e-05
+          }
+        }
+      },
+      {
+        "track": 0,
+        "count": 96,
+        "repeats": 512,
+        "order": 2,
+        "side": 512,
+        "preparation_s": 1.5125e-05,
+        "forecast_s": 2.1083e-05,
+        "allocation_s": 1.9458e-05,
+        "cold_flux_s": 5.675e-05,
+        "midpoint_s": 0.131574917,
+        "min_probability": 0.052582092488165,
+        "max_probability": 0.55723064611226,
+        "mean_probability": 0.25,
+        "min_truth": 0.067828242624877,
+        "max_truth": 0.13967994674816,
+        "grid_errors": {
+          "rmse": 3.450164366464e-06,
+          "mean_error": 5.6039550116379e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 1.4035526928108e-05,
+          "max_abs": 2.0184602489426e-05,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0050306643012757,
+          "mean_error": -0.00015487560896522,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.01557397873869,
+          "max_abs": 0.016688416604339,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "equal_rays": {
+            "timed_s": 0.022401125,
+            "one_pass_with_setup_s": 5.8877197265625e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0047089659878743,
+            "mean_error": 3.167273167309e-05,
+            "trajectory_mean_se": 2.0433178151645e-05,
+            "p99_abs": 0.015521961149302,
+            "max_abs": 0.033445697980411,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.041378917,
+            "one_pass_with_setup_s": 9.5943197265625e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0028312669065087,
+            "mean_error": -6.8378543644363e-06,
+            "trajectory_mean_se": 1.3023420123768e-05,
+            "p99_abs": 0.0092979881325783,
+            "max_abs": 0.018813269997169,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.025491166,
+            "one_pass_with_setup_s": 4.978743359375e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.011628917,
+            "one_pass_with_setup_s": 5.8920728515625e-05,
+            "mean_rays_per_point": 32.059895833333,
+            "rmse": 0.010455799273076,
+            "mean_error": 9.1132063909779e-07,
+            "trajectory_mean_se": 4.761202433342e-05,
+            "p99_abs": 0.043777213754324,
+            "max_abs": 0.10007025981402,
+            "negative_fraction": 0.00020345052083333
+          },
+          "adaptive": {
+            "timed_s": 0.011883792,
+            "one_pass_with_setup_s": 7.887653125e-05,
+            "mean_rays_per_point": 31.946614583333,
+            "rmse": 0.0098114542395986,
+            "mean_error": 2.1278508784016e-05,
+            "trajectory_mean_se": 4.2514685015722e-05,
+            "p99_abs": 0.038608459213733,
+            "max_abs": 0.14599567064735,
+            "negative_fraction": 4.0690104166667e-05
+          }
+        }
+      },
+      {
+        "track": 0,
+        "count": 96,
+        "repeats": 512,
+        "order": 3,
+        "side": 512,
+        "preparation_s": 1.625e-05,
+        "forecast_s": 1.9875e-05,
+        "allocation_s": 1.8958e-05,
+        "cold_flux_s": 5.4042e-05,
+        "midpoint_s": 0.133050667,
+        "min_probability": 0.052582092488165,
+        "max_probability": 0.55723064611226,
+        "mean_probability": 0.25,
+        "min_truth": 0.067828242624877,
+        "max_truth": 0.13967994674816,
+        "grid_errors": {
+          "rmse": 3.450164366464e-06,
+          "mean_error": 5.6039550116379e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 1.4035526928108e-05,
+          "max_abs": 2.0184602489426e-05,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0050306643012757,
+          "mean_error": -0.00015487560896522,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.01557397873869,
+          "max_abs": 0.016688416604339,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "full_rays": {
+            "timed_s": 0.042120916,
+            "one_pass_with_setup_s": 9.85174140625e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.002859381715142,
+            "mean_error": -1.8391650221368e-05,
+            "trajectory_mean_se": 1.2745995611052e-05,
+            "p99_abs": 0.0092938236982609,
+            "max_abs": 0.019160993807918,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.024030333,
+            "one_pass_with_setup_s": 4.6934244140625e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.011486292,
+            "one_pass_with_setup_s": 5.85591640625e-05,
+            "mean_rays_per_point": 32.114583333333,
+            "rmse": 0.010317828580063,
+            "mean_error": 4.1841767719309e-05,
+            "trajectory_mean_se": 4.7462396107701e-05,
+            "p99_abs": 0.043262834619378,
+            "max_abs": 0.10526605486075,
+            "negative_fraction": 0.00010172526041667
+          },
+          "adaptive": {
+            "timed_s": 0.011633083,
+            "one_pass_with_setup_s": 7.7803865234375e-05,
+            "mean_rays_per_point": 31.955729166667,
+            "rmse": 0.00989024443843,
+            "mean_error": -3.6539408774619e-05,
+            "trajectory_mean_se": 4.5304971281661e-05,
+            "p99_abs": 0.038713171477289,
+            "max_abs": 0.1817509657374,
+            "negative_fraction": 4.0690104166667e-05
+          },
+          "equal_rays": {
+            "timed_s": 0.022448209,
+            "one_pass_with_setup_s": 6.0094158203125e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0047566914014668,
+            "mean_error": -1.8218993729365e-05,
+            "trajectory_mean_se": 2.0948140018216e-05,
+            "p99_abs": 0.015922414235166,
+            "max_abs": 0.034108298427703,
+            "negative_fraction": 0
+          }
+        }
+      },
+      {
+        "track": 0,
+        "count": 96,
+        "repeats": 512,
+        "order": 4,
+        "side": 512,
+        "preparation_s": 1.5292e-05,
+        "forecast_s": 2.1334e-05,
+        "allocation_s": 1.95e-05,
+        "cold_flux_s": 5.7375e-05,
+        "midpoint_s": 0.131415583,
+        "min_probability": 0.052582092488165,
+        "max_probability": 0.55723064611226,
+        "mean_probability": 0.25,
+        "min_truth": 0.067828242624877,
+        "max_truth": 0.13967994674816,
+        "grid_errors": {
+          "rmse": 3.450164366464e-06,
+          "mean_error": 5.6039550116379e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 1.4035526928108e-05,
+          "max_abs": 2.0184602489426e-05,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0050306643012757,
+          "mean_error": -0.00015487560896522,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.01557397873869,
+          "max_abs": 0.016688416604339,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "angular": {
+            "timed_s": 0.024531042,
+            "one_pass_with_setup_s": 4.791219140625e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.011009417,
+            "one_pass_with_setup_s": 5.8128767578125e-05,
+            "mean_rays_per_point": 31.90625,
+            "rmse": 0.010449538619027,
+            "mean_error": -2.4601615741431e-05,
+            "trajectory_mean_se": 4.6983519430822e-05,
+            "p99_abs": 0.043926725067305,
+            "max_abs": 0.10377230339207,
+            "negative_fraction": 0.00016276041666667
+          },
+          "adaptive": {
+            "timed_s": 0.01117,
+            "one_pass_with_setup_s": 7.794240625e-05,
+            "mean_rays_per_point": 31.83203125,
+            "rmse": 0.0097500570835649,
+            "mean_error": 4.6702810133984e-05,
+            "trajectory_mean_se": 4.1867948156154e-05,
+            "p99_abs": 0.038068943922944,
+            "max_abs": 0.13687374755189,
+            "negative_fraction": 2.0345052083333e-05
+          },
+          "equal_rays": {
+            "timed_s": 0.022274042,
+            "one_pass_with_setup_s": 5.879598828125e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.004781867975283,
+            "mean_error": -1.6825116992201e-05,
+            "trajectory_mean_se": 2.1495725977914e-05,
+            "p99_abs": 0.015998922818756,
+            "max_abs": 0.034650723645539,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.042395875,
+            "one_pass_with_setup_s": 9.8096443359375e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0028513556381199,
+            "mean_error": 6.9114662012072e-06,
+            "trajectory_mean_se": 1.29072525325e-05,
+            "p99_abs": 0.0093037068522475,
+            "max_abs": 0.020056691921121,
+            "negative_fraction": 0
+          }
+        }
+      }
+    ],
+    "1": [
+      {
+        "track": 1,
+        "count": 96,
+        "repeats": 512,
+        "order": 0,
+        "side": 512,
+        "preparation_s": 1.725e-05,
+        "forecast_s": 3.7875e-05,
+        "allocation_s": 1.9625e-05,
+        "cold_flux_s": 8.6834e-05,
+        "midpoint_s": 0.21614475,
+        "min_probability": 0.11020280735478,
+        "max_probability": 0.5407978925338,
+        "mean_probability": 0.25,
+        "min_truth": 0.012578701514468,
+        "max_truth": 0.11665349432037,
+        "grid_errors": {
+          "rmse": 7.5755356733938e-07,
+          "mean_error": 1.6726838984868e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 3.0485336024767e-06,
+          "max_abs": 4.6665534010198e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0022593934627445,
+          "mean_error": 0.00044808378625948,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0063890183553299,
+          "max_abs": 0.011682546386875,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "fixed": {
+            "timed_s": 0.016858208,
+            "one_pass_with_setup_s": 8.80511875e-05,
+            "mean_rays_per_point": 31.796875,
+            "rmse": 0.0046076584154447,
+            "mean_error": -4.1274698822558e-06,
+            "trajectory_mean_se": 2.0747449367236e-05,
+            "p99_abs": 0.020720632417934,
+            "max_abs": 0.065273520755867,
+            "negative_fraction": 0
+          },
+          "adaptive": {
+            "timed_s": 0.017356333,
+            "one_pass_with_setup_s": 0.00010864908789063,
+            "mean_rays_per_point": 31.944010416667,
+            "rmse": 0.0038052559382794,
+            "mean_error": 4.8666052818239e-06,
+            "trajectory_mean_se": 1.7146650745853e-05,
+            "p99_abs": 0.016334157605063,
+            "max_abs": 0.035269109834286,
+            "negative_fraction": 0.00010172526041667
+          },
+          "equal_rays": {
+            "timed_s": 0.0349945,
+            "one_pass_with_setup_s": 8.55986328125e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0021196801721198,
+            "mean_error": 2.7874119389443e-06,
+            "trajectory_mean_se": 9.5245281094471e-06,
+            "p99_abs": 0.0080023855645035,
+            "max_abs": 0.018160243267483,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.06300775,
+            "one_pass_with_setup_s": 0.00014031201171875,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0011737668621916,
+            "mean_error": 6.1827467970245e-06,
+            "trajectory_mean_se": 4.9987054606649e-06,
+            "p99_abs": 0.0044129940880474,
+            "max_abs": 0.0098003955827361,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.037518834,
+            "one_pass_with_setup_s": 7.327897265625e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          }
+        }
+      },
+      {
+        "track": 1,
+        "count": 96,
+        "repeats": 512,
+        "order": 1,
+        "side": 512,
+        "preparation_s": 1.8708e-05,
+        "forecast_s": 3.5958e-05,
+        "allocation_s": 1.9167e-05,
+        "cold_flux_s": 0.000107,
+        "midpoint_s": 0.215709334,
+        "min_probability": 0.11020280735478,
+        "max_probability": 0.5407978925338,
+        "mean_probability": 0.25,
+        "min_truth": 0.012578701514468,
+        "max_truth": 0.11665349432037,
+        "grid_errors": {
+          "rmse": 7.5755356733938e-07,
+          "mean_error": 1.6726838984868e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 3.0485336024767e-06,
+          "max_abs": 4.6665534010198e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0022593934627445,
+          "mean_error": 0.00044808378625948,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0063890183553299,
+          "max_abs": 0.011682546386875,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "adaptive": {
+            "timed_s": 0.017224459,
+            "one_pass_with_setup_s": 0.00010747452148438,
+            "mean_rays_per_point": 31.923177083333,
+            "rmse": 0.0038675175758356,
+            "mean_error": -1.545420856717e-05,
+            "trajectory_mean_se": 1.813544268838e-05,
+            "p99_abs": 0.016490551445539,
+            "max_abs": 0.033160154176483,
+            "negative_fraction": 0.00016276041666667
+          },
+          "equal_rays": {
+            "timed_s": 0.03806825,
+            "one_pass_with_setup_s": 9.306005078125e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0021139925497156,
+            "mean_error": 3.0256177943371e-06,
+            "trajectory_mean_se": 9.9881134985982e-06,
+            "p99_abs": 0.0079223240830775,
+            "max_abs": 0.021372814057045,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.065540958,
+            "one_pass_with_setup_s": 0.00014671768359375,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0011816035398255,
+            "mean_error": -5.5928567431451e-06,
+            "trajectory_mean_se": 5.5200392950414e-06,
+            "p99_abs": 0.0044369518756495,
+            "max_abs": 0.010245508642244,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.039149875,
+            "one_pass_with_setup_s": 7.6464599609375e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.0172425,
+            "one_pass_with_setup_s": 8.83427578125e-05,
+            "mean_rays_per_point": 32.06640625,
+            "rmse": 0.0045752278392093,
+            "mean_error": -1.4034201769873e-05,
+            "trajectory_mean_se": 2.1646363565706e-05,
+            "p99_abs": 0.020652209321189,
+            "max_abs": 0.064473662046839,
+            "negative_fraction": 2.0345052083333e-05
+          }
+        }
+      },
+      {
+        "track": 1,
+        "count": 96,
+        "repeats": 512,
+        "order": 2,
+        "side": 512,
+        "preparation_s": 1.9417e-05,
+        "forecast_s": 4.3708e-05,
+        "allocation_s": 2.0917e-05,
+        "cold_flux_s": 9.0458e-05,
+        "midpoint_s": 0.220131625,
+        "min_probability": 0.11020280735478,
+        "max_probability": 0.5407978925338,
+        "mean_probability": 0.25,
+        "min_truth": 0.012578701514468,
+        "max_truth": 0.11665349432037,
+        "grid_errors": {
+          "rmse": 7.5755356733938e-07,
+          "mean_error": 1.6726838984868e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 3.0485336024767e-06,
+          "max_abs": 4.6665534010198e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0022593934627445,
+          "mean_error": 0.00044808378625948,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0063890183553299,
+          "max_abs": 0.011682546386875,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "equal_rays": {
+            "timed_s": 0.036975542,
+            "one_pass_with_setup_s": 9.163485546875e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0021401140211711,
+            "mean_error": 9.7712575305306e-06,
+            "trajectory_mean_se": 1.0228313234846e-05,
+            "p99_abs": 0.0081277269358577,
+            "max_abs": 0.018224845554597,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.063181625,
+            "one_pass_with_setup_s": 0.00014281861132813,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0011795933762773,
+            "mean_error": -1.0327959268079e-05,
+            "trajectory_mean_se": 5.5478824686686e-06,
+            "p99_abs": 0.0043978373052477,
+            "max_abs": 0.010311624938693,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.037264042,
+            "one_pass_with_setup_s": 7.278133203125e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.017342541,
+            "one_pass_with_setup_s": 9.6997150390625e-05,
+            "mean_rays_per_point": 32.233072916667,
+            "rmse": 0.0046671729215948,
+            "mean_error": -2.0104025554681e-05,
+            "trajectory_mean_se": 2.1744511935403e-05,
+            "p99_abs": 0.021109083194442,
+            "max_abs": 0.063354946521993,
+            "negative_fraction": 2.0345052083333e-05
+          },
+          "adaptive": {
+            "timed_s": 0.016352125,
+            "one_pass_with_setup_s": 0.00011597974414063,
+            "mean_rays_per_point": 32,
+            "rmse": 0.003805519728345,
+            "mean_error": 2.1898083802227e-05,
+            "trajectory_mean_se": 1.7455853182824e-05,
+            "p99_abs": 0.0162155806268,
+            "max_abs": 0.035893136848316,
+            "negative_fraction": 0.0001220703125
+          }
+        }
+      },
+      {
+        "track": 1,
+        "count": 96,
+        "repeats": 512,
+        "order": 3,
+        "side": 512,
+        "preparation_s": 1.7167e-05,
+        "forecast_s": 3.8584e-05,
+        "allocation_s": 1.9875e-05,
+        "cold_flux_s": 8.55e-05,
+        "midpoint_s": 0.215449542,
+        "min_probability": 0.11020280735478,
+        "max_probability": 0.5407978925338,
+        "mean_probability": 0.25,
+        "min_truth": 0.012578701514468,
+        "max_truth": 0.11665349432037,
+        "grid_errors": {
+          "rmse": 7.5755356733938e-07,
+          "mean_error": 1.6726838984868e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 3.0485336024767e-06,
+          "max_abs": 4.6665534010198e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0022593934627445,
+          "mean_error": 0.00044808378625948,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0063890183553299,
+          "max_abs": 0.011682546386875,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "full_rays": {
+            "timed_s": 0.062172708,
+            "one_pass_with_setup_s": 0.0001385980703125,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0011795104622235,
+            "mean_error": 1.585495290594e-06,
+            "trajectory_mean_se": 5.3284312502792e-06,
+            "p99_abs": 0.0044829748495899,
+            "max_abs": 0.012173360865489,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.037466375,
+            "one_pass_with_setup_s": 7.3176513671875e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.016722541,
+            "one_pass_with_setup_s": 8.8412212890625e-05,
+            "mean_rays_per_point": 32.09375,
+            "rmse": 0.004549574257443,
+            "mean_error": 2.033209484592e-05,
+            "trajectory_mean_se": 2.0692841381401e-05,
+            "p99_abs": 0.020323827459353,
+            "max_abs": 0.061908229803242,
+            "negative_fraction": 0
+          },
+          "adaptive": {
+            "timed_s": 0.017186709,
+            "one_pass_with_setup_s": 0.00010919379101562,
+            "mean_rays_per_point": 32.033854166667,
+            "rmse": 0.0037885577616216,
+            "mean_error": -2.2415141993385e-06,
+            "trajectory_mean_se": 1.6951651719714e-05,
+            "p99_abs": 0.016166773923187,
+            "max_abs": 0.037032737615891,
+            "negative_fraction": 0.00014241536458333
+          },
+          "equal_rays": {
+            "timed_s": 0.035406167,
+            "one_pass_with_setup_s": 8.6319669921875e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0021179427611611,
+            "mean_error": -1.3540832125763e-05,
+            "trajectory_mean_se": 9.2770934043623e-06,
+            "p99_abs": 0.0080070237633922,
+            "max_abs": 0.018126441276124,
+            "negative_fraction": 0
+          }
+        }
+      },
+      {
+        "track": 1,
+        "count": 96,
+        "repeats": 512,
+        "order": 4,
+        "side": 512,
+        "preparation_s": 1.75e-05,
+        "forecast_s": 3.775e-05,
+        "allocation_s": 1.9041e-05,
+        "cold_flux_s": 8.3375e-05,
+        "midpoint_s": 0.217811542,
+        "min_probability": 0.11020280735478,
+        "max_probability": 0.5407978925338,
+        "mean_probability": 0.25,
+        "min_truth": 0.012578701514468,
+        "max_truth": 0.11665349432037,
+        "grid_errors": {
+          "rmse": 7.5755356733938e-07,
+          "mean_error": 1.6726838984868e-08,
+          "trajectory_mean_se": 0,
+          "p99_abs": 3.0485336024767e-06,
+          "max_abs": 4.6665534010198e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0022593934627445,
+          "mean_error": 0.00044808378625948,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0063890183553299,
+          "max_abs": 0.011682546386875,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "angular": {
+            "timed_s": 0.036966917,
+            "one_pass_with_setup_s": 7.2201009765625e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.0168905,
+            "one_pass_with_setup_s": 8.82392578125e-05,
+            "mean_rays_per_point": 31.908854166667,
+            "rmse": 0.0045034149580481,
+            "mean_error": -9.0750628377204e-06,
+            "trajectory_mean_se": 1.9414131991854e-05,
+            "p99_abs": 0.019953958461805,
+            "max_abs": 0.063963120484149,
+            "negative_fraction": 0
+          },
+          "adaptive": {
+            "timed_s": 0.016237042,
+            "one_pass_with_setup_s": 0.00010600397265625,
+            "mean_rays_per_point": 32.135416666667,
+            "rmse": 0.0038350776611983,
+            "mean_error": -1.3801672219286e-05,
+            "trajectory_mean_se": 1.8146628637283e-05,
+            "p99_abs": 0.016363860990338,
+            "max_abs": 0.036971887247039,
+            "negative_fraction": 0.00016276041666667
+          },
+          "equal_rays": {
+            "timed_s": 0.035851541,
+            "one_pass_with_setup_s": 8.7522541015625e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0021204001696209,
+            "mean_error": 7.9424940853269e-06,
+            "trajectory_mean_se": 9.8774811477821e-06,
+            "p99_abs": 0.0079472093446495,
+            "max_abs": 0.018650535641424,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.061809875,
+            "one_pass_with_setup_s": 0.00013822241210937,
+            "mean_rays_per_point": 64,
+            "rmse": 0.001180702696879,
+            "mean_error": 1.9076494460212e-06,
+            "trajectory_mean_se": 5.4870343919162e-06,
+            "p99_abs": 0.0044266077570022,
+            "max_abs": 0.011569155743335,
+            "negative_fraction": 0
+          }
+        }
+      }
+    ],
+    "2": [
+      {
+        "track": 2,
+        "count": 96,
+        "repeats": 512,
+        "order": 0,
+        "side": 512,
+        "preparation_s": 1.7209e-05,
+        "forecast_s": 1.3875e-05,
+        "allocation_s": 2.0042e-05,
+        "cold_flux_s": 4.0542e-05,
+        "midpoint_s": 0.087676542,
+        "min_probability": 0.05,
+        "max_probability": 0.76675001180925,
+        "mean_probability": 0.25,
+        "min_truth": 0,
+        "max_truth": 0.080052012512496,
+        "grid_errors": {
+          "rmse": 1.4214289698568e-06,
+          "mean_error": -1.1487033548989e-07,
+          "trajectory_mean_se": 0,
+          "p99_abs": 8.4138528566036e-06,
+          "max_abs": 8.8344634410209e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0016997225396164,
+          "mean_error": 8.8136876144037e-06,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0052532568988343,
+          "max_abs": 0.0062048663085923,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "fixed": {
+            "timed_s": 0.008903125,
+            "one_pass_with_setup_s": 4.8472916015625e-05,
+            "mean_rays_per_point": 32.141927083333,
+            "rmse": 0.0036381503522702,
+            "mean_error": 1.9760576532554e-05,
+            "trajectory_mean_se": 1.5736326210075e-05,
+            "p99_abs": 0.017397131219043,
+            "max_abs": 0.038779828350162,
+            "negative_fraction": 0.00044759114583333
+          },
+          "adaptive": {
+            "timed_s": 0.010782,
+            "one_pass_with_setup_s": 7.218459375e-05,
+            "mean_rays_per_point": 32.009114583333,
+            "rmse": 0.0025201699811914,
+            "mean_error": -1.236334903337e-06,
+            "trajectory_mean_se": 1.1669364569521e-05,
+            "p99_abs": 0.0098196855838612,
+            "max_abs": 0.032888283661628,
+            "negative_fraction": 0.00030517578125
+          },
+          "equal_rays": {
+            "timed_s": 0.016972292,
+            "one_pass_with_setup_s": 5.03580078125e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0018215037646832,
+            "mean_error": 7.4572130948855e-06,
+            "trajectory_mean_se": 8.1185232888531e-06,
+            "p99_abs": 0.0069928857991396,
+            "max_abs": 0.01415257343733,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.031167167,
+            "one_pass_with_setup_s": 7.8082373046875e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0010467411093097,
+            "mean_error": -3.2476725031173e-06,
+            "trajectory_mean_se": 4.9379603248179e-06,
+            "p99_abs": 0.0040687310324678,
+            "max_abs": 0.0087536081411356,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.017178083,
+            "one_pass_with_setup_s": 3.3550943359375e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          }
+        }
+      },
+      {
+        "track": 2,
+        "count": 96,
+        "repeats": 512,
+        "order": 1,
+        "side": 512,
+        "preparation_s": 1.6625e-05,
+        "forecast_s": 1.4e-05,
+        "allocation_s": 2.0333e-05,
+        "cold_flux_s": 4.1042e-05,
+        "midpoint_s": 0.088839583,
+        "min_probability": 0.05,
+        "max_probability": 0.76675001180925,
+        "mean_probability": 0.25,
+        "min_truth": 0,
+        "max_truth": 0.080052012512496,
+        "grid_errors": {
+          "rmse": 1.4214289698568e-06,
+          "mean_error": -1.1487033548989e-07,
+          "trajectory_mean_se": 0,
+          "p99_abs": 8.4138528566036e-06,
+          "max_abs": 8.8344634410209e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0016997225396164,
+          "mean_error": 8.8136876144037e-06,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0052532568988343,
+          "max_abs": 0.0062048663085923,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "adaptive": {
+            "timed_s": 0.010577458,
+            "one_pass_with_setup_s": 7.161709765625e-05,
+            "mean_rays_per_point": 31.852864583333,
+            "rmse": 0.0024885821667405,
+            "mean_error": -8.2375378333453e-06,
+            "trajectory_mean_se": 1.0300747125415e-05,
+            "p99_abs": 0.009732578317136,
+            "max_abs": 0.029659246182109,
+            "negative_fraction": 0.00022379557291667
+          },
+          "equal_rays": {
+            "timed_s": 0.017415958,
+            "one_pass_with_setup_s": 5.064054296875e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0018026286463543,
+            "mean_error": 9.9310553845578e-07,
+            "trajectory_mean_se": 7.8209249546772e-06,
+            "p99_abs": 0.0069046272723084,
+            "max_abs": 0.014174205025178,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.031391667,
+            "one_pass_with_setup_s": 7.7936849609375e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0010408746565112,
+            "mean_error": -8.880005089372e-07,
+            "trajectory_mean_se": 4.958167717375e-06,
+            "p99_abs": 0.0040325258575856,
+            "max_abs": 0.008077843020067,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.01722975,
+            "one_pass_with_setup_s": 3.365185546875e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.008500667,
+            "one_pass_with_setup_s": 4.7227865234375e-05,
+            "mean_rays_per_point": 32.10546875,
+            "rmse": 0.0036547060078975,
+            "mean_error": -1.5572001378477e-05,
+            "trajectory_mean_se": 1.6018433642261e-05,
+            "p99_abs": 0.017382695715123,
+            "max_abs": 0.035657180600881,
+            "negative_fraction": 0.00079345703125
+          }
+        }
+      },
+      {
+        "track": 2,
+        "count": 96,
+        "repeats": 512,
+        "order": 2,
+        "side": 512,
+        "preparation_s": 1.8e-05,
+        "forecast_s": 1.375e-05,
+        "allocation_s": 1.975e-05,
+        "cold_flux_s": 4.1e-05,
+        "midpoint_s": 0.087452167,
+        "min_probability": 0.05,
+        "max_probability": 0.76675001180925,
+        "mean_probability": 0.25,
+        "min_truth": 0,
+        "max_truth": 0.080052012512496,
+        "grid_errors": {
+          "rmse": 1.4214289698568e-06,
+          "mean_error": -1.1487033548989e-07,
+          "trajectory_mean_se": 0,
+          "p99_abs": 8.4138528566036e-06,
+          "max_abs": 8.8344634410209e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0016997225396164,
+          "mean_error": 8.8136876144037e-06,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0052532568988343,
+          "max_abs": 0.0062048663085923,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "equal_rays": {
+            "timed_s": 0.017397917,
+            "one_pass_with_setup_s": 5.1980306640625e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0018183102346461,
+            "mean_error": 1.0056310276607e-05,
+            "trajectory_mean_se": 7.7273174614823e-06,
+            "p99_abs": 0.006921791362801,
+            "max_abs": 0.015264436209407,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.030360166,
+            "one_pass_with_setup_s": 7.729719921875e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0010547409147304,
+            "mean_error": 5.0090734243257e-06,
+            "trajectory_mean_se": 4.7863296315116e-06,
+            "p99_abs": 0.0040570119514929,
+            "max_abs": 0.0093074786944833,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.017533209,
+            "one_pass_with_setup_s": 3.4244548828125e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.008476209,
+            "one_pass_with_setup_s": 4.8305095703125e-05,
+            "mean_rays_per_point": 32.08984375,
+            "rmse": 0.0035969112548273,
+            "mean_error": 1.1410058913752e-05,
+            "trajectory_mean_se": 1.6882841486289e-05,
+            "p99_abs": 0.017345936640327,
+            "max_abs": 0.038347803041627,
+            "negative_fraction": 0.00042724609375
+          },
+          "adaptive": {
+            "timed_s": 0.009921,
+            "one_pass_with_setup_s": 7.0876953125e-05,
+            "mean_rays_per_point": 31.919270833333,
+            "rmse": 0.0024913029855555,
+            "mean_error": -1.0567232182006e-05,
+            "trajectory_mean_se": 1.1352646026707e-05,
+            "p99_abs": 0.0095964418164802,
+            "max_abs": 0.029165212332427,
+            "negative_fraction": 0.00032552083333333
+          }
+        }
+      },
+      {
+        "track": 2,
+        "count": 96,
+        "repeats": 512,
+        "order": 3,
+        "side": 512,
+        "preparation_s": 1.5209e-05,
+        "forecast_s": 1.4416e-05,
+        "allocation_s": 1.9667e-05,
+        "cold_flux_s": 4.125e-05,
+        "midpoint_s": 0.087572667,
+        "min_probability": 0.05,
+        "max_probability": 0.76675001180925,
+        "mean_probability": 0.25,
+        "min_truth": 0,
+        "max_truth": 0.080052012512496,
+        "grid_errors": {
+          "rmse": 1.4214289698568e-06,
+          "mean_error": -1.1487033548989e-07,
+          "trajectory_mean_se": 0,
+          "p99_abs": 8.4138528566036e-06,
+          "max_abs": 8.8344634410209e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0016997225396164,
+          "mean_error": 8.8136876144037e-06,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0052532568988343,
+          "max_abs": 0.0062048663085923,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "full_rays": {
+            "timed_s": 0.030901875,
+            "one_pass_with_setup_s": 7.5564224609375e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0010490563518888,
+            "mean_error": 2.0922838556975e-07,
+            "trajectory_mean_se": 4.7755746005154e-06,
+            "p99_abs": 0.0040188803451428,
+            "max_abs": 0.0092354806878981,
+            "negative_fraction": 0
+          },
+          "angular": {
+            "timed_s": 0.0168165,
+            "one_pass_with_setup_s": 3.28447265625e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.008253666,
+            "one_pass_with_setup_s": 4.574544140625e-05,
+            "mean_rays_per_point": 32.162760416667,
+            "rmse": 0.0036292300721089,
+            "mean_error": 3.2300220486226e-06,
+            "trajectory_mean_se": 1.6349667620745e-05,
+            "p99_abs": 0.017143135153101,
+            "max_abs": 0.035258975244576,
+            "negative_fraction": 0.00044759114583333
+          },
+          "adaptive": {
+            "timed_s": 0.01040175,
+            "one_pass_with_setup_s": 6.960791796875e-05,
+            "mean_rays_per_point": 32.30078125,
+            "rmse": 0.0025187624083681,
+            "mean_error": 1.1612917999935e-05,
+            "trajectory_mean_se": 1.1457309410548e-05,
+            "p99_abs": 0.0096346510402259,
+            "max_abs": 0.031720956999626,
+            "negative_fraction": 0.00018310546875
+          },
+          "equal_rays": {
+            "timed_s": 0.016908875,
+            "one_pass_with_setup_s": 4.8234146484375e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0018182796860125,
+            "mean_error": -4.8393304891163e-06,
+            "trajectory_mean_se": 7.9818812472183e-06,
+            "p99_abs": 0.0068804922160625,
+            "max_abs": 0.013906093688067,
+            "negative_fraction": 0
+          }
+        }
+      },
+      {
+        "track": 2,
+        "count": 96,
+        "repeats": 512,
+        "order": 4,
+        "side": 512,
+        "preparation_s": 1.5209e-05,
+        "forecast_s": 1.375e-05,
+        "allocation_s": 1.9625e-05,
+        "cold_flux_s": 3.9291e-05,
+        "midpoint_s": 0.08670675,
+        "min_probability": 0.05,
+        "max_probability": 0.76675001180925,
+        "mean_probability": 0.25,
+        "min_truth": 0,
+        "max_truth": 0.080052012512496,
+        "grid_errors": {
+          "rmse": 1.4214289698568e-06,
+          "mean_error": -1.1487033548989e-07,
+          "trajectory_mean_se": 0,
+          "p99_abs": 8.4138528566036e-06,
+          "max_abs": 8.8344634410209e-06,
+          "negative_fraction": 0
+        },
+        "prior_errors": {
+          "rmse": 0.0016997225396164,
+          "mean_error": 8.8136876144037e-06,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0.0052532568988343,
+          "max_abs": 0.0062048663085923,
+          "negative_fraction": 0
+        },
+        "methods": {
+          "angular": {
+            "timed_s": 0.017297292,
+            "one_pass_with_setup_s": 3.37837734375e-05,
+            "mean_rays_per_point": 0,
+            "rmse": 0,
+            "mean_error": 0,
+            "trajectory_mean_se": 0,
+            "p99_abs": 0,
+            "max_abs": 0,
+            "negative_fraction": 0
+          },
+          "fixed": {
+            "timed_s": 0.0084425,
+            "one_pass_with_setup_s": 4.54482578125e-05,
+            "mean_rays_per_point": 32.071614583333,
+            "rmse": 0.0036668454829842,
+            "mean_error": 1.5786614249226e-05,
+            "trajectory_mean_se": 1.6168463896169e-05,
+            "p99_abs": 0.017508239810625,
+            "max_abs": 0.042456302705216,
+            "negative_fraction": 0.00069173177083333
+          },
+          "adaptive": {
+            "timed_s": 0.00991625,
+            "one_pass_with_setup_s": 6.795167578125e-05,
+            "mean_rays_per_point": 31.725260416667,
+            "rmse": 0.0024497264357112,
+            "mean_error": -1.2262952772253e-05,
+            "trajectory_mean_se": 1.1313193258894e-05,
+            "p99_abs": 0.0095319883412968,
+            "max_abs": 0.028999931175354,
+            "negative_fraction": 0.00020345052083333
+          },
+          "equal_rays": {
+            "timed_s": 0.017581125,
+            "one_pass_with_setup_s": 4.9547134765625e-05,
+            "mean_rays_per_point": 32,
+            "rmse": 0.0018060931068088,
+            "mean_error": -3.155237256263e-06,
+            "trajectory_mean_se": 7.975263251988e-06,
+            "p99_abs": 0.0068147577946672,
+            "max_abs": 0.013403982797657,
+            "negative_fraction": 0
+          },
+          "full_rays": {
+            "timed_s": 0.029756083,
+            "one_pass_with_setup_s": 7.3326349609375e-05,
+            "mean_rays_per_point": 64,
+            "rmse": 0.0010484958133252,
+            "mean_error": 8.8051241693593e-06,
+            "trajectory_mean_se": 4.47764917088e-06,
+            "p99_abs": 0.0040934288789224,
+            "max_abs": 0.0086159704369091,
+            "negative_fraction": 0
+          }
+        }
+      }
+    ]
+  },
+  "summary": {
+    "0": {
+      "max_grid_gap": 2.0184602489426e-05,
+      "median_cold_flux_s": 5.625e-05,
+      "median_midpoint_s": 0.133050667,
+      "method_medians": {
+        "fixed": {
+          "timed_s": 0.011486292,
+          "one_pass_with_setup_s": 5.85591640625e-05,
+          "mean_rays_per_point": 32.052083333333,
+          "rmse": 0.010449538619027,
+          "mean_error": 1.6019739770702e-05,
+          "trajectory_mean_se": 4.6983519430822e-05,
+          "p99_abs": 0.043777213754324,
+          "max_abs": 0.10313020102547,
+          "negative_fraction": 0.00016276041666667
+        },
+        "adaptive": {
+          "timed_s": 0.011648583,
+          "one_pass_with_setup_s": 7.8417138671875e-05,
+          "mean_rays_per_point": 31.946614583333,
+          "rmse": 0.0098114542395986,
+          "mean_error": -2.3541116816827e-05,
+          "trajectory_mean_se": 4.2514685015722e-05,
+          "p99_abs": 0.03824407674499,
+          "max_abs": 0.14599567064735,
+          "negative_fraction": 2.0345052083333e-05
+        },
+        "equal_rays": {
+          "timed_s": 0.022401125,
+          "one_pass_with_setup_s": 5.9541326171875e-05,
+          "mean_rays_per_point": 32,
+          "rmse": 0.0047679532050409,
+          "mean_error": 9.039661102187e-06,
+          "trajectory_mean_se": 2.1091832709704e-05,
+          "p99_abs": 0.015922414235166,
+          "max_abs": 0.033445697980411,
+          "negative_fraction": 0
+        },
+        "full_rays": {
+          "timed_s": 0.041705583,
+          "one_pass_with_setup_s": 9.7372216796875e-05,
+          "mean_rays_per_point": 64,
+          "rmse": 0.0028513556381199,
+          "mean_error": -6.8378543644363e-06,
+          "trajectory_mean_se": 1.29072525325e-05,
+          "p99_abs": 0.0092938236982609,
+          "max_abs": 0.019917296989147,
+          "negative_fraction": 0
+        },
+        "angular": {
+          "timed_s": 0.024531042,
+          "one_pass_with_setup_s": 4.791219140625e-05,
+          "mean_rays_per_point": 0,
+          "rmse": 0,
+          "mean_error": 0,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0,
+          "max_abs": 0,
+          "negative_fraction": 0
+        }
+      }
+    },
+    "1": {
+      "max_grid_gap": 4.6665534010198e-06,
+      "median_cold_flux_s": 8.6834e-05,
+      "median_midpoint_s": 0.21614475,
+      "method_medians": {
+        "fixed": {
+          "timed_s": 0.0168905,
+          "one_pass_with_setup_s": 8.83427578125e-05,
+          "mean_rays_per_point": 32.06640625,
+          "rmse": 0.0045752278392093,
+          "mean_error": -9.0750628377204e-06,
+          "trajectory_mean_se": 2.0747449367236e-05,
+          "p99_abs": 0.020652209321189,
+          "max_abs": 0.063963120484149,
+          "negative_fraction": 0
+        },
+        "adaptive": {
+          "timed_s": 0.017186709,
+          "one_pass_with_setup_s": 0.00010864908789063,
+          "mean_rays_per_point": 32,
+          "rmse": 0.003805519728345,
+          "mean_error": -2.2415141993385e-06,
+          "trajectory_mean_se": 1.7455853182824e-05,
+          "p99_abs": 0.016334157605063,
+          "max_abs": 0.035893136848316,
+          "negative_fraction": 0.00014241536458333
+        },
+        "equal_rays": {
+          "timed_s": 0.035851541,
+          "one_pass_with_setup_s": 8.7522541015625e-05,
+          "mean_rays_per_point": 32,
+          "rmse": 0.0021196801721198,
+          "mean_error": 3.0256177943371e-06,
+          "trajectory_mean_se": 9.8774811477821e-06,
+          "p99_abs": 0.0080023855645035,
+          "max_abs": 0.018224845554597,
+          "negative_fraction": 0
+        },
+        "full_rays": {
+          "timed_s": 0.06300775,
+          "one_pass_with_setup_s": 0.00014031201171875,
+          "mean_rays_per_point": 64,
+          "rmse": 0.0011795933762773,
+          "mean_error": 1.585495290594e-06,
+          "trajectory_mean_se": 5.4870343919162e-06,
+          "p99_abs": 0.0044266077570022,
+          "max_abs": 0.010311624938693,
+          "negative_fraction": 0
+        },
+        "angular": {
+          "timed_s": 0.037466375,
+          "one_pass_with_setup_s": 7.3176513671875e-05,
+          "mean_rays_per_point": 0,
+          "rmse": 0,
+          "mean_error": 0,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0,
+          "max_abs": 0,
+          "negative_fraction": 0
+        }
+      }
+    },
+    "2": {
+      "max_grid_gap": 8.8344634410209e-06,
+      "median_cold_flux_s": 4.1e-05,
+      "median_midpoint_s": 0.087572667,
+      "method_medians": {
+        "fixed": {
+          "timed_s": 0.008476209,
+          "one_pass_with_setup_s": 4.7227865234375e-05,
+          "mean_rays_per_point": 32.10546875,
+          "rmse": 0.0036381503522702,
+          "mean_error": 1.1410058913752e-05,
+          "trajectory_mean_se": 1.6168463896169e-05,
+          "p99_abs": 0.017382695715123,
+          "max_abs": 0.038347803041627,
+          "negative_fraction": 0.00044759114583333
+        },
+        "adaptive": {
+          "timed_s": 0.01040175,
+          "one_pass_with_setup_s": 7.0876953125e-05,
+          "mean_rays_per_point": 31.919270833333,
+          "rmse": 0.0024913029855555,
+          "mean_error": -8.2375378333453e-06,
+          "trajectory_mean_se": 1.1352646026707e-05,
+          "p99_abs": 0.0096346510402259,
+          "max_abs": 0.029659246182109,
+          "negative_fraction": 0.00022379557291667
+        },
+        "equal_rays": {
+          "timed_s": 0.017397917,
+          "one_pass_with_setup_s": 5.03580078125e-05,
+          "mean_rays_per_point": 32,
+          "rmse": 0.0018182796860125,
+          "mean_error": 9.9310553845578e-07,
+          "trajectory_mean_se": 7.975263251988e-06,
+          "p99_abs": 0.0069046272723084,
+          "max_abs": 0.01415257343733,
+          "negative_fraction": 0
+        },
+        "full_rays": {
+          "timed_s": 0.030901875,
+          "one_pass_with_setup_s": 7.729719921875e-05,
+          "mean_rays_per_point": 64,
+          "rmse": 0.0010484958133252,
+          "mean_error": 2.0922838556975e-07,
+          "trajectory_mean_se": 4.7863296315116e-06,
+          "p99_abs": 0.0040570119514929,
+          "max_abs": 0.0087536081411356,
+          "negative_fraction": 0
+        },
+        "angular": {
+          "timed_s": 0.01722975,
+          "one_pass_with_setup_s": 3.365185546875e-05,
+          "mean_rays_per_point": 0,
+          "rmse": 0,
+          "mean_error": 0,
+          "trajectory_mean_se": 0,
+          "p99_abs": 0,
+          "max_abs": 0,
+          "negative_fraction": 0
+        }
+      }
+    }
+  },
+  "uniform_wall_s": 4.42434191700886,
+  "texture_wall_s": 1.2098872499773279,
+  "child_cpu_s": 5.000883,
+  "child_peak_rss_bytes": 2605056
+}
