@@ -1,0 +1,88 @@
+{
+  "label": "Forge",
+  "seed": 79129,
+  "crop_xyxy": [
+    480,
+    270,
+    1440,
+    810
+  ],
+  "panels": {
+    "01.png": {
+      "shot": "original",
+      "frame": 96,
+      "left": {
+        "method": "cycles",
+        "path": "hdoriginal/frame_0096.png",
+        "sha256": "f7f0f99ff4b789fcfcbf440725863f2b4972c7d19b84d44c5ef4f2af00c9dc45",
+        "result_sha256": "3ed0ef6b9bf61d651002deb223db05951fa442ae72604304c31402a3ed7502f6",
+        "samples": 64
+      },
+      "right": {
+        "method": "metal",
+        "path": "largepairoriginal/frame_0096.png",
+        "sha256": "b4c48e000c5dc7307196d751ef71b42adeae891e2207bcb4d64bddafbc1434ce",
+        "result_sha256": "8585546bdd2814035685a585868bc2900ab9628802e0b723abc1c235b9a90689",
+        "samples": 8
+      },
+      "sha256": "88208290744c03e9a54504630cfe02a33ea95df00bada6c4dd7d45a58d18a830"
+    },
+    "02.png": {
+      "shot": "edit",
+      "frame": 96,
+      "left": {
+        "method": "metal",
+        "path": "largepairedit/frame_0096.png",
+        "sha256": "efa1ecd267ac33ad3c39f787381223ccd78e47c4c1eaea912864bd266335ff7d",
+        "result_sha256": "a8dc9eff61e9748e9ebb537f8ff088e4aefd6bb30381de69ad0cb9041c559b88",
+        "samples": 8
+      },
+      "right": {
+        "method": "cycles",
+        "path": "hdedit/frame_0096.png",
+        "sha256": "e98d3dd6ada010db2cd256b72d6f510f4811533c8cdde88b2b4b7b63fc00040c",
+        "result_sha256": "74bd045b2c64e3803a27b22dea55f78037c3debcb1602448376919267122b8c9",
+        "samples": 64
+      },
+      "sha256": "427eebc4db2878f9af9cded739c344f10ad09811e12ec856baa44915cbcbede2"
+    },
+    "03.png": {
+      "shot": "edit",
+      "frame": 1,
+      "left": {
+        "method": "cycles",
+        "path": "hdedit/frame_0001.png",
+        "sha256": "35f8ab596910ccd94ac81c4e0aaf9532793a48af34848e8d498c447954a1e117",
+        "result_sha256": "74bd045b2c64e3803a27b22dea55f78037c3debcb1602448376919267122b8c9",
+        "samples": 64
+      },
+      "right": {
+        "method": "metal",
+        "path": "largepairedit/frame_0001.png",
+        "sha256": "1beb5d699d8b70e8c895512c381941cef36dcfba0810a16506b25d2bd02d04e1",
+        "result_sha256": "a8dc9eff61e9748e9ebb537f8ff088e4aefd6bb30381de69ad0cb9041c559b88",
+        "samples": 8
+      },
+      "sha256": "060be1123fd7713b3b707e495d2cc02975bf3ac0685f4f70845cc97c284e43f3"
+    },
+    "04.png": {
+      "shot": "original",
+      "frame": 1,
+      "left": {
+        "method": "metal",
+        "path": "largepairoriginal/frame_0001.png",
+        "sha256": "e985c2f9420d4bd77022192e07e04ca7425f481916f79e205a6ccc2142978eb2",
+        "result_sha256": "8585546bdd2814035685a585868bc2900ab9628802e0b723abc1c235b9a90689",
+        "samples": 8
+      },
+      "right": {
+        "method": "cycles",
+        "path": "hdoriginal/frame_0001.png",
+        "sha256": "c1a931b4b17f6d0c8dc14762d48183126421b85216eba92344e2462c86559fcb",
+        "result_sha256": "3ed0ef6b9bf61d651002deb223db05951fa442ae72604304c31402a3ed7502f6",
+        "samples": 64
+      },
+      "sha256": "5eb251d852e959f1e2833bc39f99e2dab78d789934405fae11355c9076cbd216"
+    }
+  }
+}
