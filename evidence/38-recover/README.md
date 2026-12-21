@@ -14,10 +14,14 @@ All four files came from a generator with regular 192-sector rings. Reconstructi
 
 | Project | Meshes | Placed parts | Fit and verify (s) | Restore local frame (s) |
 |---|---:|---:|---:|---:|
-| Nightshift | 96 | 112 | 2.84 | 2.04 |
-| Single | 96 | 114 | 2.23 | 1.57 |
-| Satsuma | 50 | 107 | 2.48 | 1.88 |
-| Trio | 59 | 116 | 3.08 | 2.33 |
+| Nightshift | 96 | 112 | 2.89 | 2.07 |
+| Single | 96 | 114 | 2.21 | 1.57 |
+| Satsuma | 50 | 107 | 2.54 | 1.89 |
+| Trio | 59 | 116 | 3.11 | 2.39 |
+
+Independent review found that a fitted triangular prism could grow outward by half its circumradius at the midpoint of a side when replaced. Replacement now requires **192 sectors**. The corresponding ideal angular facet gap is at most 1 − cos(π/192), about .0134% of the local radius. The check for thin walls also uses the polygon apothem and two vertex error allowances. A synthetic 192-sector sleeve with crossing walls and a disconnected two-shell profile now fail validation. The motion check compares every extracted world pose against the audited design before composing a fitted offset. Maximum observed position and quaternion chord differences are below 3 × 10⁻⁷. A changed translation or rotation at frame 57 fails the check.
+
+The stricter checks were timed on the same extractions. The rebuilt input files for both arms matched the originals byte for byte. We reused the existing renders and recomputed the comparisons.
 
 Timings include reading the extraction and assembling the proposal. Blender extraction, negative controls, separate revalidation and rendering are outside these columns. We keep the original file on every path. Unsupported transforms, modifiers, shape keys and incompatible topology stop automatic replacement. A failed fit leaves the original as the route. A failed alignment stops replay before rendering the candidate. This is a whole-scene decision. We haven't implemented automatic separation of arbitrary mixed topology, transparent materials or deforming surfaces.
 

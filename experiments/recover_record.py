@@ -16,7 +16,7 @@ from .lathe_record import SUBJECTS, durations, matches, read
 from .lathe_run import check
 from .lathe_schema import load, require
 from .lumen_run import frames
-from .recover_scene import assemble, reject_tests
+from .recover_scene import assemble, check_motion, reject_tests
 from .recover_space import align
 from .recover_verify import verify
 
@@ -100,6 +100,7 @@ def geometry(root, source, name):
         "realignment_s": final["wall_s"],
         "rejection": early["faults"],
         "poses": total * 96,
+        "motion": check_motion(load(original), data["objects"]),
         "unaligned_sha256": early["candidate_sha256"],
         "aligned_sha256": final["candidate_sha256"],
     }

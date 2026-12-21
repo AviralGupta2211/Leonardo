@@ -44,6 +44,7 @@ def classify(meshes):
         begin = perf_counter()
         try:
             form = fit(vertices, faces)
+            require(form["sectors"] == 192, "Unsupported tessellation")
             result["fit_s"] = perf_counter() - begin
             start = perf_counter()
             audit = verify(vertices, faces, form)
@@ -56,6 +57,23 @@ def classify(meshes):
         result["wall_s"] = perf_counter() - begin
         proposals.append(result)
     return proposals
+
+
+def check_motion(look, objects):
+    # Compare pre-composition world poses to independently authored and
+    # Blender-audited tracks. Do not reuse rotate() or compose() here.
+    reference = {v["id"]: v["poses"] for v in look["objects"]}
+    position = quaternion = 0.0
+    for obj in objects:
+        rows = reference[obj["id"]]
+        require(len(rows) == len(obj["poses"]) == 96, "Incomplete motion")
+        for p, q in zip(rows, obj["poses"], strict=True):
+            d = math.dist(p[:3], q[:3])
+            e = min(math.dist(p[3:], q[3:]), math.dist(p[3:], [-x for x in q[3:]]))
+            require(d <= 1e-6 and e <= 1e-6, "Extracted motion differs from audited track")
+            position = max(position, d)
+            quaternion = max(quaternion, e)
+    return {"max_position_error": position, "max_quaternion_chord": quaternion}
 
 
 def assemble(look, proposal, objects, skipped):
@@ -71,11 +89,13 @@ def assemble(look, proposal, objects, skipped):
         "Missing or duplicate parts",
     )
     require(all(v["accepted"] for v in proposal), "Partial reconstruction, keep Blender")
+    require(all(v["form"]["sectors"] == 192 for v in proposal), "Unsupported tessellation")
     used = {v["mesh"] for v in objects}
     require(
         used == set(range(len(proposal))) and all(type(v["mesh"]) is int for v in objects),
         "Inconsistent mesh assignments",
     )
+    check_motion(look, objects)
     parts = []
     for v in objects:
         form = proposal[v["mesh"]]["form"]

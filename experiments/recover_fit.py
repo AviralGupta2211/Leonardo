@@ -210,7 +210,9 @@ def _measure(rows, centers, axis, radial, n, tol):
         _require(error <= tol, "nonuniform or misaligned samples")
     # A float32 acceptance ceiling should not erase thin features in much
     # more precise inputs. Use the actual residual to bound feature resolution.
-    resolution = max(32 * math.ulp(1.0), 2 * error)
+    # On a sector bisector the faceted radius is r*cos(pi/n). Two
+    # nonadjacent bands may each move inward by a full vertex residual.
+    resolution = max(32 * math.ulp(1.0), 2 * error) / math.cos(math.pi / n)
     smallest = min(r for r, _ in profile if r)
     _require(2 * smallest * math.sin(math.pi / n) > resolution, "unresolved ring")
     return _orient(profile, resolution), q, error

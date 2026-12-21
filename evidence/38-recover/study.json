@@ -11,8 +11,8 @@
       "faces": 187008,
       "max_relative_error": 5.10692144949382e-08,
       "max_absolute_error": 1.7744030285471317e-06,
-      "recovery_s": 2.4798425000044517,
-      "realignment_s": 1.8835805419948883,
+      "recovery_s": 2.5436992089962587,
+      "realignment_s": 1.8910745840112213,
       "rejection": {
         "deformation": {
           "index": 0,
@@ -20,7 +20,7 @@
           "faces": 17472,
           "accepted": false,
           "reason": "unrecognized or incomplete lathe",
-          "wall_s": 0.06521454200264998
+          "wall_s": 0.06940787500934675
         },
         "missing_face": {
           "index": 0,
@@ -28,19 +28,23 @@
           "faces": 17471,
           "accepted": false,
           "reason": "open or nonmanifold",
-          "wall_s": 0.03467399999499321
+          "wall_s": 0.05578475000220351
         },
         "reversed_winding": {
           "index": 0,
           "vertices": 17282,
           "faces": 17472,
           "accepted": false,
-          "fit_s": 0.050229041022248566,
+          "fit_s": 0.05108016598387621,
           "reason": "duplicate directed edge or inconsistent winding",
-          "wall_s": 0.19606183300493285
+          "wall_s": 0.19779820798430592
         }
       },
       "poses": 10272,
+      "motion": {
+        "max_position_error": 2.3070120946738933e-07,
+        "max_quaternion_chord": 1.353576437616649e-07
+      },
       "unaligned_sha256": "f558b1622a07fdbc8dd1027a608967415945b6dfe721a30415803390b953de92",
       "aligned_sha256": "4a736a8f37071f6619e0ddc20a294d18aa7de67ebb0cdfc0c2a049053b7dbe1d"
     },
@@ -54,8 +58,8 @@
       "faces": 238272,
       "max_relative_error": 5.43874538642826e-08,
       "max_absolute_error": 3.718765500160012e-06,
-      "recovery_s": 2.8404929579992313,
-      "realignment_s": 2.041140125016682,
+      "recovery_s": 2.8876892080006655,
+      "realignment_s": 2.0672370830143336,
       "rejection": {
         "deformation": {
           "index": 0,
@@ -63,7 +67,7 @@
           "faces": 17664,
           "accepted": false,
           "reason": "unrecognized or incomplete lathe",
-          "wall_s": 0.05506216600770131
+          "wall_s": 0.04616658401209861
         },
         "missing_face": {
           "index": 0,
@@ -71,19 +75,23 @@
           "faces": 17663,
           "accepted": false,
           "reason": "open or nonmanifold",
-          "wall_s": 0.06485958397388458
+          "wall_s": 0.05872570798965171
         },
         "reversed_winding": {
           "index": 0,
           "vertices": 17474,
           "faces": 17664,
           "accepted": false,
-          "fit_s": 0.057973792019765824,
+          "fit_s": 0.050798083015251905,
           "reason": "duplicate directed edge or inconsistent winding",
-          "wall_s": 0.22385237499838695
+          "wall_s": 0.2106099580123555
         }
       },
       "poses": 10752,
+      "motion": {
+        "max_position_error": 1.32012449042762e-07,
+        "max_quaternion_chord": 1.7177538887183327e-07
+      },
       "unaligned_sha256": "4b139f53b00a310f88516792d16cb338f2e6e80460119d132f27d0d0bcd33f66",
       "aligned_sha256": "64a8293a8c3b1e900ed01d8346cbe4b59dcf8d696434608a0edf05c320299c8e"
     },
@@ -97,8 +105,8 @@
       "faces": 230208,
       "max_relative_error": 5.59156589400115e-08,
       "max_absolute_error": 1.7744030285471317e-06,
-      "recovery_s": 3.0832130829803646,
-      "realignment_s": 2.3274436249921564,
+      "recovery_s": 3.1143191669834778,
+      "realignment_s": 2.3942336660111323,
       "rejection": {
         "deformation": {
           "index": 0,
@@ -106,7 +114,7 @@
           "faces": 17472,
           "accepted": false,
           "reason": "unrecognized or incomplete lathe",
-          "wall_s": 0.04654108302202076
+          "wall_s": 0.04543116598506458
         },
         "missing_face": {
           "index": 0,
@@ -114,19 +122,23 @@
           "faces": 17471,
           "accepted": false,
           "reason": "open or nonmanifold",
-          "wall_s": 0.03467216601711698
+          "wall_s": 0.03469633299391717
         },
         "reversed_winding": {
           "index": 0,
           "vertices": 17282,
           "faces": 17472,
           "accepted": false,
-          "fit_s": 0.07468458299990743,
+          "fit_s": 0.07405679099611007,
           "reason": "duplicate directed edge or inconsistent winding",
-          "wall_s": 0.21950266699423082
+          "wall_s": 0.21911054098745808
         }
       },
       "poses": 11136,
+      "motion": {
+        "max_position_error": 2.3070120946738933e-07,
+        "max_quaternion_chord": 1.353576437616649e-07
+      },
       "unaligned_sha256": "3a7384259bfdd588f0c8700d240c53503883f7249bbcf29820f9942b328d0e11",
       "aligned_sha256": "eaf943ce84d739bbaa13a2447351c0724f77a159e2a33dcf922497294d474687"
     },
@@ -140,8 +152,8 @@
       "faces": 196224,
       "max_relative_error": 5.43874538642826e-08,
       "max_absolute_error": 3.718765500160012e-06,
-      "recovery_s": 2.2260526659956668,
-      "realignment_s": 1.5653015839925501,
+      "recovery_s": 2.211556791997282,
+      "realignment_s": 1.5691607920161914,
       "rejection": {
         "deformation": {
           "index": 0,
@@ -149,7 +161,7 @@
           "faces": 17664,
           "accepted": false,
           "reason": "unrecognized or incomplete lathe",
-          "wall_s": 0.04693712500738911
+          "wall_s": 0.046588625002186745
         },
         "missing_face": {
           "index": 0,
@@ -157,19 +169,23 @@
           "faces": 17663,
           "accepted": false,
           "reason": "open or nonmanifold",
-          "wall_s": 0.05980712498421781
+          "wall_s": 0.0546483329962939
         },
         "reversed_winding": {
           "index": 0,
           "vertices": 17474,
           "faces": 17664,
           "accepted": false,
-          "fit_s": 0.05563324998365715,
+          "fit_s": 0.050876708002761006,
           "reason": "duplicate directed edge or inconsistent winding",
-          "wall_s": 0.21601670898962766
+          "wall_s": 0.20438316601212136
         }
       },
       "poses": 10944,
+      "motion": {
+        "max_position_error": 1.3045411466921633e-07,
+        "max_quaternion_chord": 2.7733130306044975e-07
+      },
       "unaligned_sha256": "b66d6e9d1298caabaf75b6098ac75da7662b2ca804fe358ba607e9dd20f682e4",
       "aligned_sha256": "5c15df99dff9f3c19b806a64f56de56015e860f72f4c5ad5ba998583d61ee5aa"
     }
@@ -7686,5 +7702,5 @@
     "oidn": "5aa5c63763b2bceafd368418c12261daa02188c6d7c83915a9c37035db75f1c6"
   },
   "collector_includes_render": false,
-  "collector_s": 30.71592829201836
+  "collector_s": 32.65832983399741
 }

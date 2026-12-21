@@ -66,7 +66,37 @@ def _profile(rows):
             if not (points[i - 1][0] or b[0]):
                 continue
         rings.append(a)
+    _require(sum(r == 0 for r, _ in rings) in (0, 2), "disconnected axis runs")
     return rings, bottom, scale
+
+
+def _clearance(rings, sectors, worst):
+    # Project onto (maximum dot with sector midpoint normals, height).
+    # This projection is 1-Lipschitz. An ideal polygonal band maps to
+    # its meridian segment with radii reduced to apothems. Disjoint
+    # tubes of radius worst exclude contact under vertex perturbations.
+    c = math.cos(math.pi / sectors)
+    points = [(r * c, z) for r, z in rings]
+    segments = list(pairwise(points + points[:1]))
+    bound = 2 * worst + 32 * math.ulp(1.0)
+
+    def distance(p, a, b):
+        v = (b[0] - a[0], b[1] - a[1])
+        t = ((p[0] - a[0]) * v[0] + (p[1] - a[1]) * v[1]) / (v[0] ** 2 + v[1] ** 2)
+        t = max(0.0, min(1.0, t))
+        return math.dist(p, (a[0] + t * v[0], a[1] + t * v[1]))
+
+    for i, (a, b) in enumerate(segments):
+        _require(math.dist(a, b) > bound, "unresolved band")
+        for j in range(i + 2, len(segments)):
+            if i == 0 and j == len(segments) - 1:
+                continue
+            d, e = segments[j]
+            _require(
+                min(distance(a, d, e), distance(b, d, e), distance(d, a, b), distance(e, a, b))
+                > bound,
+                "unresolved wall clearance",
+            )
 
 
 def _frame(q):
@@ -207,6 +237,7 @@ def verify(vertices, faces, fit):
         cycles, edges = _topology(faces, count)
         face_count = len(cycles)
         _check_bands(local, cycles, rings, slots, phase, sectors)
+        _clearance(rings, sectors, worst)
     except (TypeError, KeyError, ArithmeticError) as exc:
         raise ValueError("invalid mesh or fit") from exc
     return {
