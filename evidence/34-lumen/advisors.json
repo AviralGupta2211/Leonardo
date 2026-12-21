@@ -1,0 +1,141 @@
+{
+  "audit_sha256": "2ff5c562eea768ac59f530b9ce7192778f56e6c051a61dd984ec0b1144bb0c94",
+  "code_sha256": {
+    "assembly_advice": "8c5214383b4d1f73276755229a1bca3643f5d9535af58ee359cd643233096252",
+    "lumen_advice": "efafbe859017eef578c6d212420444dce78c3005a635b29abeadff9fa2a415d9",
+    "motion_deepseek": "9510baba5d82bb5761317e337804334bf7e59822aa08e8281ea92687582a7312",
+    "motion_kimi": "65e423fa4b66c3304edc6de05423064f7bdef9e54fd1630c305b719034268fe2",
+    "motion_trial": "88c2ea7df8c3ac4de4d5bf3d2c32c12a534fb0f0a97f79f818b23cdf0a59ecc0"
+  },
+  "control_s": 0.004614584060618654,
+  "input_sha256": {
+    "frame_0001.png": "b03dde510d8738ed0b8247dd9c86668af6c47b343c0ac8988075acf29b0be63a",
+    "frame_0048.png": "c4beb575f4da0437c44d0db58566054f33cd38f564c6d564052b1a988a36994a",
+    "frame_0096.png": "6b0666ce0596d9b938b19d5e5dca130bbcc2fa586a21f50a01db55d005b9439a"
+  },
+  "limit_s_per_worker": 300,
+  "mae_threshold": 2.0,
+  "prepare_s": 0.14365633294801228,
+  "purpose": "development_lumen_crop_damage",
+  "requests_sha256": {
+    "deepseek": "79cd28929b73e3ca1ce642a9e6215bca32992a0dba0e8f437ae0c05f22eb452b",
+    "kimi": "dc458e6222b0c779f11274e489bdf0fab0d77047895d0fb06768c3968136e672"
+  },
+  "scores": {
+    "deepseek": {
+      "by_kind": {
+        "clean": {
+          "correct": 3,
+          "total": 6
+        },
+        "clipping": {
+          "correct": 0,
+          "total": 1
+        },
+        "inset": {
+          "correct": 1,
+          "total": 2
+        },
+        "shift": {
+          "correct": 1,
+          "total": 2
+        },
+        "stale": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "correct": 6,
+      "false_alarms": 3,
+      "fixes": 0,
+      "missed": 3,
+      "regressions": 6,
+      "total": 12
+    },
+    "kimi": {
+      "by_kind": {
+        "clean": {
+          "correct": 3,
+          "total": 6
+        },
+        "clipping": {
+          "correct": 0,
+          "total": 1
+        },
+        "inset": {
+          "correct": 1,
+          "total": 2
+        },
+        "shift": {
+          "correct": 1,
+          "total": 2
+        },
+        "stale": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "correct": 6,
+      "false_alarms": 3,
+      "fixes": 0,
+      "missed": 3,
+      "regressions": 6,
+      "total": 12
+    },
+    "mae": {
+      "by_kind": {
+        "clean": {
+          "correct": 6,
+          "total": 6
+        },
+        "clipping": {
+          "correct": 1,
+          "total": 1
+        },
+        "inset": {
+          "correct": 2,
+          "total": 2
+        },
+        "shift": {
+          "correct": 2,
+          "total": 2
+        },
+        "stale": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "correct": 12,
+      "false_alarms": 0,
+      "fixes": 0,
+      "missed": 0,
+      "regressions": 0,
+      "total": 12
+    }
+  },
+  "start_utc": "2026-12-21T02:31:22.266567+00:00",
+  "wall_s": 25.138596208998933,
+  "workers": {
+    "deepseek": {
+      "backend": "llama.cpp-Metal",
+      "raw_sha256": "19be286b8773450b3ee16e3089ba629328d48a92deeae8a0ce178bc21a4e9148",
+      "verify_s": 2.026273791998392,
+      "wall_s": 11.624310917017283,
+      "weights": {
+        "DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf": "731ece8d06dc7eda6f6572997feb9ee1258db0784827e642909d9b565641937b"
+      },
+      "worker_s": 9.588365081930533
+    },
+    "kimi": {
+      "backend": "mlx-metal",
+      "raw_sha256": "a8aa90f0489104f94ce7fb26fda93cf9f2abc325ef861d68c12a6baf03042699",
+      "verify_s": 4.350321000005351,
+      "wall_s": 13.36573008299456,
+      "weights": {
+        "model-00001-of-00002.safetensors": "9fa24384962d98e76557bbb00193e2ac40aa6456f617cbd79730eb63787c40a4",
+        "model-00002-of-00002.safetensors": "63ce34dfdd6f4ca593e196cfffe6336c304984d7c870112c9df86b6f3b719433"
+      },
+      "worker_s": 8.961
+    }
+  }
+}
