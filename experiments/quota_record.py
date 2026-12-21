@@ -130,13 +130,27 @@ def verify(args):
     return receipt
 
 
-def pinned(path, expected):
+def pinned(path, expected, size=SIZE):
     """Decode exactly the PNG bytes checked by alloy_control or verify above."""
     require(path.is_file() and not path.is_symlink(), "Invalid probe path")
     data = path.read_bytes()
     require(sha256(data).hexdigest() == expected, "Changed probe")
-    with Image.open(BytesIO(data), formats=["PNG"]) as image:
-        require(image.size == SIZE and image.mode == "RGB", "Unexpected probe format")
+    stream = BytesIO(data)
+    with Image.open(stream, formats=["PNG"]) as image:
+        require(
+            image.size == size
+            and image.mode == "RGB"
+            and data[24:26] == b"\x08\x02"
+            and not image.is_animated
+            and "transparency" not in image.info,
+            "Unexpected probe format",
+        )
+        image.verify()
+    require(
+        data.endswith(take_metrics._IEND) and stream.tell() in (len(data) - 4, len(data)),
+        "Invalid PNG end chunk",
+    )
+    with Image.open(stream, formats=["PNG"]) as image:
         return image.copy()
 
 

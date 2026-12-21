@@ -2,7 +2,6 @@
 
 import argparse
 import hashlib
-from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
@@ -23,7 +22,7 @@ from .alloy_transfer import build
 from .halo_run import digest, write
 from .lathe_record import durations, matches, read
 from .lathe_schema import require
-from .quota_record import references
+from .quota_record import pinned, references
 from .relay_shader import source
 from .stream_relay import FRAMES, SIZE
 
@@ -182,12 +181,7 @@ def frozen_control(base, shot):
 def reference_frame(reference, i):
     folder, hashes = reference
     path = folder / f"frame_{i:04d}.png"
-    require(not path.is_symlink() and path.is_file(), "Invalid reference file")
-    data = path.read_bytes()
-    # alloy_control.verify validated the format of precisely these bytes.
-    require(hashlib.sha256(data).hexdigest() == hashes[str(i)], "Changed reference frame")
-    with Image.open(BytesIO(data), formats=["PNG"]) as img:
-        return img.copy()
+    return pinned(path, hashes[str(i)], SIZE)
 
 
 def score(movie, sink, reference, shot, controls):

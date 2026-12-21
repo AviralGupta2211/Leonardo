@@ -91,14 +91,24 @@ def test_invalid_cycles_components(field, value):
         dispatch_record.check_components({**components(), field: value}, True)
 
 
-def test_control_pinned_at_decode(tmp_path):
+def test_control_pinned_at_decode(tmp_path, monkeypatch):
+    monkeypatch.setattr(dispatch_record, "SIZE", (2, 2))
     frame = tmp_path / "frame_0001.png"
     Image.new("RGB", (2, 2), "red").save(frame)
     reference = tmp_path, {"1": hashlib.sha256(frame.read_bytes()).hexdigest()}
     assert dispatch_record.reference_frame(reference, 1).getpixel((0, 0)) == (255, 0, 0)
     Image.new("RGB", (2, 2), "blue").save(frame)
-    with pytest.raises(ValueError, match="Changed reference"):
+    with pytest.raises(ValueError, match="Changed probe"):
         dispatch_record.reference_frame(reference, 1)
+
+
+def test_matching_hash_cannot_hide_extra_png_payload(tmp_path):
+    frame = tmp_path / "probe.png"
+    Image.new("RGB", (2, 2)).save(frame)
+    data = frame.read_bytes() + b"garbage"
+    frame.write_bytes(data)
+    with pytest.raises(ValueError, match="end chunk"):
+        quota_record.pinned(frame, hashlib.sha256(data).hexdigest(), (2, 2))
 
 
 def test_witness_replacement_after_verification(tmp_path, monkeypatch):
