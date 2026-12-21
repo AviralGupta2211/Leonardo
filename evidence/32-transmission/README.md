@@ -23,6 +23,12 @@ The fault hit all 161 sampled configurations of the idler-output pair. The repai
 
 [Slipped output](fault.png) · [Corresponding repaired frame](repair.png) · [Earlier lighting](pilot.png)
 
+## Independent review and stronger checks
+
+Review found that checking only vertices missed a long chord across a flank and that short rotations could be extrapolated beyond their stroke. The revised checker limits extra measured samples to the shorter of one tooth period and the actual stroke. It bounds tangential error along every flank segment using the endpoints and stationary angular offsets. For signed distance s along a chord from the perpendicular foot and axis distance q, equating angular slopes gives |s| equal to the base radius. Multiplying the maximum angular deviation by the larger endpoint radius bounds the tangential error. Circular root and tip subdivisions are outside this flank metric. A regression removes outer samples and exposes the bad chord.
+
+The [second audit](recheck.json) verified ordered mesh connectivity and these bounds on all five unchanged project copies after review. Maximum segment deviation was below 0.000064 against the 0.0005 limit. Measured plan hashes and all previous diagnostics matched. The initial trial receipt records vertex errors. A fresh replay also reports the edge bound in each wheel entry. The additional audit is outside the original timings. Compare [pilot frame 96](pilot96.png) with [revised frame 96](repair96.png).
+
 ## Costs and interventions
 
 The coordinator chose both light setups, including a second pass after inspecting excessive highlights. Reducing the softbox power and widening the lens from 62 to 59 mm lowered the share of pixels with display luminance at least 250 on frame 96 from 1.694% to 0.105%. That signal measures bright coverage, without judging aesthetic quality. The detector and correction ran without manual wheel edits. There was no blind viewing panel.

@@ -102,6 +102,37 @@ class _Wheel:
         )
 
 
+def _edge_bound(a, b, pitch, base, period, half):
+    """Bound tangential deviation along one straight flank, including radial joins."""
+    u, v = a
+    x, y = b
+    r0, r1 = hypot(u, v), hypot(x, y)
+    for radius in (pitch + _MODULE, pitch - 1.25 * _MODULE):
+        if max(abs(r0 - radius), abs(r1 - radius)) <= _LENGTH_TOL:
+            return 0.0  # Tip and root arcs are outside the flank metric.
+    length = hypot(x - u, y - v)
+    if length == 0:
+        return 0.0
+    dx, dy = (x - u) / length, (y - v) / length
+    start = u * dx + v * dy
+    side = -1 if r1 > r0 else 1
+    first = remainder(atan2(v, u), period)
+    # s measures signed distance along the edge from the foot of the
+    # perpendicular. Its distance to the axis is q and r^2 = s^2 + q^2.
+    # The angular slope has magnitude q/r^2. The involute angle's slope
+    # has magnitude |s| sqrt(r^2-base^2)/(base r^2). Equal slopes require
+    # |s|=base. Below the base circle the target angle is constant.
+    maximum = 0.0
+    for t in (0.0, length, base - start, -base - start):
+        if 0 <= t <= length:
+            px, py = u + t * dx, v + t * dy
+            phi = acos(min(1.0, base / hypot(px, py)))
+            target = half + tan(_PRESSURE) - _PRESSURE - (tan(phi) - phi)
+            angle = first + atan2(u * py - v * px, u * px + v * py)
+            maximum = max(maximum, abs(side * angle - target))
+    return maximum * max(r0, r1)
+
+
 def _outline(w, failures):
     """Measure each tooth, including both actual polygon crossings of the pitch circle."""
     pitch = w.pitch
@@ -110,7 +141,7 @@ def _outline(w, failures):
     period = tau / w.n
     tips, roots = set(), set()
     rising, falling = [], []
-    flank_error = pitch_error = 0.0
+    flank_error = pitch_error = edge_bound = 0.0
     flanks = set()
     for i, (x, y) in enumerate(w.points):
         r = hypot(x, y)
@@ -129,6 +160,7 @@ def _outline(w, failures):
             flanks.add((tooth, offset > 0))
 
         u, v = w.points[i - 1]
+        edge_bound = max(edge_bound, _edge_bound((u, v), (x, y), pitch, base, period, half))
         start = hypot(u, v)
         if (start < pitch) == (r < pitch):
             continue
@@ -152,7 +184,7 @@ def _outline(w, failures):
         or abs(w.root - pitch + 1.25 * _MODULE) > _LENGTH_TOL
     ):
         failures.add("radii")
-    if max(flank_error, pitch_error) > _FLANK_TOL or len(flanks) != 2 * w.n:
+    if max(flank_error, pitch_error, edge_bound) > _FLANK_TOL or len(flanks) != 2 * w.n:
         failures.add("profile")
     return {
         "id": w.name,
@@ -162,6 +194,7 @@ def _outline(w, failures):
         "pitch_radius": pitch,
         "tip_radius": w.tip,
         "max_flank_error": flank_error,
+        "flank_edge_bound": edge_bound,
         "max_pitch_error": pitch_error,
     }
 
@@ -261,11 +294,10 @@ def _pair(a, b, failures):
     hits = 0
     first_hit = None
     max_error = 0.0
-    # Extra samples include the end of one tooth period, even if the keyed
-    # frames alias to just a few distinct contact positions.
+    # Cover up to one tooth period without extrapolating beyond the stroke.
     times = [i / (_FRAMES - 1) for i in range(_FRAMES)]
     if a.omega:
-        period = tau / (a.n * abs(a.omega))
+        period = min(1.0, tau / (a.n * abs(a.omega)))
         times.extend(period * i / _PERIOD_STEPS for i in range(_PERIOD_STEPS + 1))
     for time in times:
         angle_a = a.phase + a.omega * time - bearing

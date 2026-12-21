@@ -124,8 +124,31 @@ def visible(obj, graph, collections):
     return ob
 
 
+def connectivity(n, counts, indices):
+    """Check ordered rings and all side faces for the exact authored prism."""
+    if counts != [n, n] + [4] * n:
+        return False
+    if indices[:n] != list(reversed(range(n))) or indices[n : 2 * n] != list(range(n, 2 * n)):
+        return False
+    if len(indices) != 6 * n:
+        return False
+    for i in range(n):
+        j = (i + 1) % n
+        k = 2 * n + 4 * i
+        if indices[k : k + 4] != [i, j, j + n, i + n]:
+            return False
+    return True
+
+
 def coordinates(np, mesh, expected, name, stats):
     require(len(mesh.vertices) == len(expected) and len(mesh.polygons), name + " mesh")
+    n = len(expected) // 2
+    require(len(mesh.polygons) == n + 2 and len(mesh.loops) == 6 * n, name + " face counts")
+    counts = np.empty(n + 2, dtype=np.int32)
+    indices = np.empty(6 * n, dtype=np.int32)
+    mesh.polygons.foreach_get("loop_total", counts)
+    mesh.loops.foreach_get("vertex_index", indices)
+    require(connectivity(n, counts.tolist(), indices.tolist()), name + " faces")
     xyz = np.empty(expected.shape, dtype=np.float32)
     mesh.vertices.foreach_get("co", xyz.ravel())
     error = float(np.abs(xyz - expected).max())
