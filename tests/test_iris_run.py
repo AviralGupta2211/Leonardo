@@ -65,3 +65,15 @@ def test_wrong_pose(field):
         actual[field][-1] += 0.01
     with pytest.raises(ValueError, match=field):
         iris_stage.witness(96, pose, actual)
+
+
+@pytest.mark.parametrize("offset", ["location", "evaluated"])
+def test_displaced_journal(offset):
+    from experiments.iris_journals import origin
+
+    journal = Obj(location=[0.0] * 3, matrix_local=Obj(translation=[0.0] * 3))
+    origin(journal, 7)
+    point = journal.location if offset == "location" else journal.matrix_local.translation
+    point[0] = 0.1
+    with pytest.raises(ValueError, match="Displaced journal 7"):
+        origin(journal, 7)

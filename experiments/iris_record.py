@@ -53,11 +53,20 @@ def shot(root, name, movie):
     }
 
 
-if __name__ == "__main__":
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--full", action="store_true")
-    args = p.parse_args()
+    args = p.parse_args(argv)
     results = {n: shot(args.root / n, n, args.full) for n in ("original", "edit")}
     write(args.output, results)
+    if not args.full:
+        return 0
+    # The native arm is the reference and has no quality score.
+    comparisons = (arm for result in results.values() for arm in result["arms"][1:])
+    return int(any(not arm["quality"]["passed"] for arm in comparisons))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

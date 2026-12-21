@@ -15,7 +15,7 @@ The last three columns compare the four-span result to its full native take. The
 
 ## Scope
 
-This development scene has 144 radial flutes, shingled leaves, pivots and a rotating slotted cam. Changing the recipe rebuilds the mechanism from 37 to 43 meshes. The iris opens through the shot while the housing turns, the perspective camera shifts and tilts, and the key changes position and power. The rear optic is an opaque coated surface. It does not model refractive transport. This is a procedural visual mechanism with an evaluated pose audit. Manufacturing clearance and lens design are outside the test. The stage uses a finite receiver and uniform world. The reference includes the same stage. No object, light, shadow or reflection was dropped inside the support.
+This development scene has 132 radial grip ribs across 144 nominal positions, shingled leaves, pivots and a rotating slotted cam. Changing the recipe rebuilds the mechanism from 37 to 43 meshes. The iris opens through the shot while the housing turns, the perspective camera shifts and tilts, and the key changes position and power. The rear optic is an opaque coated surface. It does not model refractive transport. This is a procedural visual mechanism with an evaluated pose audit. Manufacturing clearance and lens design are outside the test. The [original](original-journals.json) and [edit](edit-journals.json) also passed a separate read-only check of all 2,016 journal origins on the preserved stages. The stage uses a finite receiver and uniform world. The reference includes the same stage. No object, light, shadow or reflection was dropped inside the support.
 
 Each film clock begins with the saved stage and includes planning, Cycles rendering, RGB reconstruction, lossless encoding and decoded verification. Separate generation and Blender reopen clocks were 1.015 s and .970 s. These clocks cannot be combined into a continuous delivery measurement. Quality analysis and optional review were offline. One observation per cell on Apple M3 Pro, AC power, background CPU activity. No generalization, sealed test or tenfold claim.
 
@@ -47,7 +47,12 @@ do
   "$Y" -m experiments.window_run "$R/$s/stage" "$R/$s/film-$m" "$m" --transport tga --frames full
 done
 "$Y" -m experiments.iris_record "$R" "$R-film.json" --full
-python -m pytest -q tests/test_iris_model.py tests/test_iris_run.py
+for s in original edit
+do
+  "$B" -b --factory-startup --disable-autoexec "$R/$s/stage/interval.blend" \
+    --python-exit-code 1 -P experiments/iris_journals.py -- "$s" "$R/$s/journals.json"
+done
+python -m pytest -q tests/test_iris*.py
 ```
 
-Builds produce different file hashes. Verify each bundle against its own receipts. The controlled settings here use eight samples, seed 37, adaptive .05, high-quality guided OIDN, AgX and an undithered box filter.
+Full comparison exits with an error after writing evidence if any numerical check fails. Builds produce different file hashes. Verify each bundle against its own receipts. The controlled settings here use eight samples, seed 37, adaptive .05, high-quality guided OIDN, AgX and an undithered box filter.
