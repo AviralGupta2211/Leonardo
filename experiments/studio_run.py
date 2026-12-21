@@ -12,7 +12,8 @@ From the repository root, on a reserved machine with ffmpeg and ffprobe on PATH:
             "$Y" -m experiments.studio_run "$shot" "$route" "$B" "$R/$route-$shot" || exit 1
         done
     done
-    "$Y" -m experiments.studio_record "$R" "$R/summary.json"
+    "$Y" -m experiments.studio_audit "$R" "$R-audits" --blender "$B"
+    "$Y" -m experiments.studio_record "$R" "$R-reviewed.json" --audits "$R-audits"
 
 Each destination must be new. Keep failed attempts and account for retries.
 The parent measures interpreter startup through exit, including the solve,
