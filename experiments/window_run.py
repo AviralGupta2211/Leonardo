@@ -16,6 +16,7 @@ from time import perf_counter, process_time
 
 from . import dispatch_control, interval_run, stream_sink, window_cycles, window_film, window_plan
 from .alloy_cycles import BOUNCES, LOOK, digest, write
+from .lathe_record import durations
 from .lathe_schema import require, unique
 
 
@@ -357,10 +358,14 @@ def checked(stage, dest, *, redecode=False):
                 "Changed saved frame",
             )
     require(set(dest.glob("*.png")) == pngs and data["unique_rgb"] == len(first), "Bad timeline")
+    durations([row[k] for row in data["writes"] for k in ("read_s", "finish_s")], elapsed)
     sink, movie = data["sink"], dest / "movie.mp4"
     if job["movie"]:
+        durations([sink["encode_s"], sink["verify_s"]], sink["wall_s"])
+        durations([data["prep_s"], sink["wall_s"]], data["wall_s"])
         require(
-            sink["rgb_sha256"] == sink["decoded_rgb_sha256"] == hashes
+            sink["verify_s"] > 0
+            and sink["rgb_sha256"] == sink["decoded_rgb_sha256"] == hashes
             and not movie.is_symlink()
             and movie.stat().st_size == sink["movie_bytes"]
             and digest(movie) == sink["movie_sha256"]

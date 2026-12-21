@@ -187,6 +187,7 @@ def test_ordered_movie_and_validation(studio, monkeypatch):
             "movie_sha256": run.digest(movie),
             "movie_bytes": movie.stat().st_size,
             "encode_s": run.perf_counter() - begin,
+            "verify_s": 1e-10,
             "wall_s": run.perf_counter() - begin,
         }
 
@@ -204,6 +205,19 @@ def test_ordered_movie_and_validation(studio, monkeypatch):
         run.stream_sink, "_verify", lambda *a: {"decoded_rgb_sha256": data["sink"]["rgb_sha256"]}
     )
     assert run.checked(studio.project, dest, redecode=True) == data
+    receipt = dest / "result.json"
+    original = receipt.read_bytes()
+    for arm in ("verify", "assembly"):
+        bad = run.read(receipt)
+        if arm == "verify":
+            bad["sink"]["verify_s"] = data["wall_s"]
+        else:
+            for row in bad["writes"]:
+                row["finish_s"] = data["wall_s"] / 2
+        receipt.write_text(run.json.dumps(bad))
+        with pytest.raises(ValueError, match="durations"):
+            run.checked(studio.project, dest, redecode=True)
+        receipt.write_bytes(original)
     monkeypatch.setattr(run.stream_sink, "_verify", lambda *a: {"decoded_rgb_sha256": []})
     with pytest.raises(ValueError, match="Changed movie verification"):
         run.checked(studio.project, dest, redecode=True)
