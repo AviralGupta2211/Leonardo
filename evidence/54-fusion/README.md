@@ -11,7 +11,7 @@ Keep Relay's camera rays, sampled lighting and paired estimate of high-frequency
 | Filter | 2 samples | 4 samples | 8 samples |
 |---|---:|---:|---:|
 | Relay | 11,209 / .412 | 9,117 / .747 | 4,630 / 1.921 |
-| Color | 7,530 / 1.020 | 4,974 / 1.257 | 1,688 / 2.442 |
+| Color | 7,530 / 1.020 | 4,974 / 1.256 | 1,688 / 2.442 |
 | Albedo | 7,588 / 1.064 | 5,061 / 1.295 | 1,725 / 2.435 |
 | Guided | 7,080 / 1.039 | 4,795 / 1.326 | 1,557 / 2.422 |
 | Grid | 7,021 / 1.035 | 4,791 / 1.363 | 1,565 / 2.574 |

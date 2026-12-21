@@ -6,11 +6,62 @@ from pathlib import Path
 
 import pytest
 
-from experiments import alloy_transfer, fusion_build, fusion_shader, relay_shader
+from experiments import alloy_transfer, fusion_build, fusion_film, fusion_shader, relay_shader
+from experiments.halo_run import write
 from experiments.lathe_record import read
 
 HERE = Path(__file__).resolve().parent
 IMPORTS = ["_oidnNewMetalDevice", "_oidnNewSharedBufferFromMetal"]
+
+
+@pytest.mark.parametrize(
+    "field", ["quality", "probes", "cycles8_png_sha256", "gpu_s", "receipt_sha256"]
+)
+def test_deny_movie_score_injection(tmp_path, field):
+    movie = dict.fromkeys((*fusion_film.MOVIE_FIELDS, "worker", "frames", field))
+    write(tmp_path / "result.json", movie)
+    with pytest.raises(ValueError, match="Unexpected movie fields"):
+        fusion_film.check(tmp_path, tmp_path, tmp_path, "original", tmp_path, {}, ())
+
+
+@pytest.mark.parametrize("key", ["agx.png", "scene.json", "original-report.json"])
+def test_require_archived_film_inputs(tmp_path, monkeypatch, key):
+    frames = list(range(1, 97))
+    code = {"scene.json": "scene", "agx.png": "display", "original-report.json": "audit"}
+    base = tmp_path / "hero"
+    (base / "rapidoriginal").mkdir(parents=True)
+    (base / "kernels").mkdir()
+    for name in ("relay", "kernels/joint.metal"):
+        file = base / name
+        file.write_bytes(b"reference")
+        code[file.name] = fusion_film.digest(file)
+    write(
+        base / "rapidoriginal/result.json",
+        {
+            "project": "p",
+            "triangles": "t",
+            "backend": "relay",
+            "code": code,
+            "frames": frames,
+            "size": [1920, 1080],
+            "samples": 2,
+            "mode": 1,
+            "seed": 37,
+            "iterations": 4,
+        },
+    )
+    scene = {
+        "project": "p",
+        "triangles": "t",
+        "frames": [{"frame": i, "camera": [0, 0, 0, 36 / 118]} for i in frames],
+    }
+    code[key] = "different"
+    movie = dict.fromkeys((*fusion_film.MOVIE_FIELDS, "worker", "frames"))
+    movie["code"] = code
+    write(tmp_path / "result.json", movie)
+    monkeypatch.setattr(fusion_film.relay_run, "inputs", lambda *_: (scene, code))
+    with pytest.raises(ValueError, match="Mismatched " + key):
+        fusion_film.check(base, tmp_path, tmp_path, "original", tmp_path, {}, ())
 
 
 @pytest.fixture(scope="module")

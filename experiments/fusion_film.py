@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+from types import SimpleNamespace
 
 from . import dispatch_record, fusion_record, quota_record, relay_run, stream_relay
 from .alloy_record import positive
@@ -19,16 +20,32 @@ def timeline(movie):
     durations([movie["prep_s"], sink["wall_s"]], movie["wall_s"])
 
 
-def check(root, finish, shot, folder, controls, reference):
+MOVIE_FIELDS = (
+    "backend",
+    "code",
+    "shot",
+    "project",
+    "triangles",
+    "size",
+    "samples",
+    "mode",
+    "iterations",
+    "seed",
+    "prep_s",
+    "sink",
+    "wall_s",
+)
+
+
+def check(base, root, finish, shot, folder, controls, reference):
     receipt = folder / "result.json"
     sha = digest(receipt)
     movie = read(receipt)
+    require(set(movie) == {*MOVIE_FIELDS, "worker", "frames"}, "Unexpected movie fields")
     shader = root / "kernels/fusion.metal"
     scene, code = relay_run.inputs(root, shot, finish, shader)
-    require(
-        all(abs(f["camera"][3] - 36 / (2 * 59)) < 1e-7 for f in scene["frames"]),
-        "Unexpected camera",
-    )
+    args = SimpleNamespace(control_root=base, name=shot)
+    quota_record.aligned(args, scene, code)
     matches(
         movie,
         {
@@ -61,7 +78,7 @@ def check(root, finish, shot, folder, controls, reference):
         "quality": quality,
         "probes": probes,
         "cycles8_png_sha256": reference[1],
-        **{k: v for k, v in movie.items() if k not in ("worker", "frames")},
+        **{k: movie[k] for k in MOVIE_FIELDS},
     }
 
 
@@ -72,7 +89,7 @@ def study(base, alloy, finish, oidn, dest):
     results = []
     for shot in ("original", "edit"):
         ref = dispatch_record.frozen_control(base, shot)
-        row = check(root, finish, shot, dest / f"film-{shot}", controls, ref)
+        row = check(base, root, finish, shot, dest / f"film-{shot}", controls, ref)
         results.append(row)
         print(shot, row["wall_s"], row["quality"]["defects"], flush=True)
     require(info == fusion_record.verify_build(root, base, alloy, oidn), "Changed build")
