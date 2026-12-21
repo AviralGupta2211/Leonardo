@@ -1,0 +1,16 @@
+ground foot cylinder 200 200 18 navy
+fit guide box 72 16 150 oak onto foot top 0 44|52|60 0 0
+fit port box 24 80 150 teal onto foot top -54 0 0 0
+fit starboard box 24 80 150 teal onto foot top 54 0 0 0
+fit roof box 140 100 12 oak onto port top 54 0 0 0
+fit crown sphere 24 24 24 brass onto roof top 0 0 0 0
+fit screen box 84 14 58 navy onto foot top 0 -47 0 0
+fit dial cylinder 44 8 44 ivory onto screen front 0 0 0 0
+fit hand box 4 4 18 brass onto dial front 0 7 0 0
+fit shelf box 72 76 10 aluminum onto guide front -12|0|12 -58|-38|-18 0 64
+fit bird sphere 52 52 52 ivory onto shelf top 0 0|12|24 0 -36
+fit eye_a sphere 10 10 10 navy onto bird front -12 10 0 0
+fit eye_b sphere 10 10 10 navy onto bird front 12 10 0 0
+fit beak cylinder 12 18 12 brass onto bird front 0 -5 0 0
+fit wing_a cylinder 8 34 34 teal onto bird left 0 0 0 0
+fit wing_b cylinder 8 34 34 teal onto bird right 0 0 0 0

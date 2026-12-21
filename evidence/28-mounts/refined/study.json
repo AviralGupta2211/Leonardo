@@ -1,0 +1,221 @@
+{
+  "audits": {
+    "clock": {
+      "failures": [],
+      "frames_checked": 96,
+      "materials": {
+        "beak": [
+          "brass"
+        ],
+        "bird": [
+          "ivory"
+        ],
+        "crown": [
+          "brass"
+        ],
+        "dial": [
+          "ivory"
+        ],
+        "eye_a": [
+          "navy"
+        ],
+        "eye_b": [
+          "navy"
+        ],
+        "foot": [
+          "navy"
+        ],
+        "guide": [
+          "oak"
+        ],
+        "hand": [
+          "brass"
+        ],
+        "port": [
+          "teal"
+        ],
+        "roof": [
+          "oak"
+        ],
+        "screen": [
+          "navy"
+        ],
+        "shelf": [
+          "aluminum"
+        ],
+        "starboard": [
+          "teal"
+        ],
+        "wing_a": [
+          "teal"
+        ],
+        "wing_b": [
+          "teal"
+        ]
+      },
+      "max_bounds_error_m": 8.313680535665391e-09,
+      "max_camera_displacement_m": 0.35248880088329315,
+      "max_floor_error_m": 0.0,
+      "max_light_displacement_m": 8.399999618530273,
+      "min_image_margin_fraction": 0.0837181680804775,
+      "part_count": 16,
+      "passed": true,
+      "plan_sha256": "3ec20f2dd36188428800540945f982c2fe8198721759ebdf0b836bd9e55366ac",
+      "project_sha256": "3996881dc9b067a7efac8cf8899f093e97bb8f8d59c65c1d6ece485556fc2176",
+      "tolerance_m": 0.0001
+    },
+    "vise": {
+      "failures": [],
+      "frames_checked": 96,
+      "materials": {
+        "bed": [
+          "aluminum"
+        ],
+        "blank": [
+          "brass"
+        ],
+        "grip_a": [
+          "navy"
+        ],
+        "grip_b": [
+          "navy"
+        ],
+        "hub_a": [
+          "aluminum"
+        ],
+        "hub_b": [
+          "aluminum"
+        ],
+        "index_a": [
+          "ivory"
+        ],
+        "index_b": [
+          "ivory"
+        ],
+        "jaw_a": [
+          "teal"
+        ],
+        "jaw_b": [
+          "teal"
+        ],
+        "pad_a": [
+          "rubber"
+        ],
+        "pad_b": [
+          "rubber"
+        ],
+        "plinth": [
+          "oak"
+        ],
+        "scale": [
+          "brass"
+        ],
+        "shoe_a": [
+          "navy"
+        ],
+        "shoe_b": [
+          "navy"
+        ]
+      },
+      "max_bounds_error_m": 4.768371586472142e-09,
+      "max_camera_displacement_m": 0.27274173498153687,
+      "max_floor_error_m": 0.0,
+      "max_light_displacement_m": 8.399999618530273,
+      "min_image_margin_fraction": 0.16984471673864343,
+      "part_count": 16,
+      "passed": true,
+      "plan_sha256": "4b438e241f236e98b58562e00b4e4670e8deb75962973198cc6b2a1799cdab8c",
+      "project_sha256": "fd13a09e9ec40dbe8ea88492e825f39b19ddc70e40d344aba03fc43e461ca84e",
+      "tolerance_m": 0.0001
+    }
+  },
+  "operations": {
+    "audit-clock": {
+      "exit": 0,
+      "wall_s": 0.5725387079874054
+    },
+    "audit-vise": {
+      "exit": 0,
+      "wall_s": 0.5968037919956259
+    },
+    "build-clock": {
+      "exit": 0,
+      "wall_s": 0.5093900419888087
+    },
+    "build-vise": {
+      "exit": 0,
+      "wall_s": 0.5206627089937683
+    },
+    "probe-clock": {
+      "exit": 0,
+      "wall_s": 2.356267250026576
+    },
+    "probe-vise": {
+      "exit": 0,
+      "wall_s": 2.494019292003941
+    },
+    "publish-clock": {
+      "exit": 0,
+      "wall_s": 0.12756870800512843
+    },
+    "publish-vise": {
+      "exit": 0,
+      "wall_s": 0.17464970899163745
+    }
+  },
+  "projects": {
+    "clock": "3996881dc9b067a7efac8cf8899f093e97bb8f8d59c65c1d6ece485556fc2176",
+    "vise": "fd13a09e9ec40dbe8ea88492e825f39b19ddc70e40d344aba03fc43e461ca84e"
+  },
+  "renders": {
+    "clock": {
+      "blender": "4.5.18 LTS",
+      "cpu_s": 1.578787,
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "first_write_in_blender_s": 1.27448787499452,
+      "frame_bytes": 645200,
+      "frame_count": 3,
+      "frames_digest": "97e6d6fcbafe3b00cb22b80b6afd9a3a5da2542c4412499e905e0c274599f6d6",
+      "gpu_denoise_requested": true,
+      "height": 360,
+      "max_interval_s": 0.28645045799203217,
+      "median_interval_s": 0.2844292499939911,
+      "moving": true,
+      "outside_write_interval_s": 1.7570764580159448,
+      "peak_rss_bytes": 709771264,
+      "probe": true,
+      "process_wall_s": 2.325934958003927,
+      "project_sha256": "3996881dc9b067a7efac8cf8899f093e97bb8f8d59c65c1d6ece485556fc2176",
+      "samples": 32,
+      "seed": 37,
+      "still_sha256": "be4115073d19c89f060388be64350b191bd23f92e1c0b2d222d87eba0a71de86"
+    },
+    "vise": {
+      "blender": "4.5.18 LTS",
+      "cpu_s": 1.593158,
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "first_write_in_blender_s": 1.3553284159861505,
+      "frame_bytes": 686679,
+      "frame_count": 3,
+      "frames_digest": "59c39ae6de3b91fffc95e7bc7948d9b50e3c0ed95942551c8cd91c1398cd5cfd",
+      "gpu_denoise_requested": true,
+      "height": 360,
+      "max_interval_s": 0.33000512499711476,
+      "median_interval_s": 0.30820491700433195,
+      "moving": true,
+      "outside_write_interval_s": 1.8476662909961306,
+      "peak_rss_bytes": 654688256,
+      "probe": true,
+      "process_wall_s": 2.4640761250047944,
+      "project_sha256": "fd13a09e9ec40dbe8ea88492e825f39b19ddc70e40d344aba03fc43e461ca84e",
+      "samples": 32,
+      "seed": 37,
+      "still_sha256": "aadd84542b09238b9bbfca4c42b110f336e15c5283ce9802fe181bc49f917d2f"
+    }
+  },
+  "wall_s": 7.360193375003291
+}

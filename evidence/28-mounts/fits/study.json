@@ -1,0 +1,629 @@
+{
+  "audits": {
+    "merged": {
+      "failures": [],
+      "frames_checked": 96,
+      "materials": {
+        "bed": [
+          "navy"
+        ],
+        "bezel": [
+          "brass"
+        ],
+        "bridge": [
+          "ivory"
+        ],
+        "carriage": [
+          "navy"
+        ],
+        "carriage_mark": [
+          "ivory"
+        ],
+        "deck": [
+          "aluminum"
+        ],
+        "glass": [
+          "teal"
+        ],
+        "hood": [
+          "navy"
+        ],
+        "indicator": [
+          "brass"
+        ],
+        "key": [
+          "brass"
+        ],
+        "left_track": [
+          "aluminum"
+        ],
+        "lens": [
+          "navy"
+        ],
+        "loupe": [
+          "rubber"
+        ],
+        "right_track": [
+          "aluminum"
+        ],
+        "runner": [
+          "navy"
+        ],
+        "stage": [
+          "rubber"
+        ],
+        "stripe": [
+          "brass"
+        ],
+        "switch": [
+          "ivory"
+        ]
+      },
+      "max_bounds_error_m": 7.926039172212462e-09,
+      "max_camera_displacement_m": 0.6250331401824951,
+      "max_floor_error_m": 0.0,
+      "max_light_displacement_m": 8.399999618530273,
+      "min_image_margin_fraction": 0.1785861770496261,
+      "part_count": 18,
+      "passed": true,
+      "plan_sha256": "9689c402ddd9f92fdaa199d507122ccccc0299345d1b3cac6c6cbd003d31fb00",
+      "project_sha256": "12a038d5f0bf1a4ce50100f9df74ebbe908a55bdbef6df2fb0647a913462da00",
+      "tolerance_m": 0.0001
+    },
+    "scanner": {
+      "failures": [],
+      "frames_checked": 96,
+      "materials": {
+        "bed": [
+          "navy"
+        ],
+        "bezel": [
+          "brass"
+        ],
+        "bridge": [
+          "teal"
+        ],
+        "carriage": [
+          "navy"
+        ],
+        "carriage_mark": [
+          "ivory"
+        ],
+        "deck": [
+          "aluminum"
+        ],
+        "glass": [
+          "teal"
+        ],
+        "key": [
+          "brass"
+        ],
+        "left_track": [
+          "aluminum"
+        ],
+        "lens": [
+          "navy"
+        ],
+        "loupe": [
+          "rubber"
+        ],
+        "right_track": [
+          "aluminum"
+        ],
+        "runner": [
+          "navy"
+        ],
+        "stage": [
+          "rubber"
+        ],
+        "stripe": [
+          "brass"
+        ],
+        "switch": [
+          "ivory"
+        ]
+      },
+      "max_bounds_error_m": 7.926039172212462e-09,
+      "max_camera_displacement_m": 0.6250331401824951,
+      "max_floor_error_m": 0.0,
+      "max_light_displacement_m": 8.399999618530273,
+      "min_image_margin_fraction": 0.1785861770496261,
+      "part_count": 16,
+      "passed": true,
+      "plan_sha256": "59988e7298046ff2e71bd5c55cb3be123679618b73557b3442c96bf4a7cd21fa",
+      "project_sha256": "5e2ca11461f861716e6f4850cc54190efe4c26e60e589bf72ffff35dcf27b04e",
+      "tolerance_m": 0.0001
+    },
+    "transfer1-proposed": {
+      "failures": [],
+      "frames_checked": 96,
+      "materials": {
+        "bridge": [
+          "brass"
+        ],
+        "crate": [
+          "oak"
+        ],
+        "east": [
+          "aluminum"
+        ],
+        "lamp": [
+          "ivory"
+        ],
+        "lift": [
+          "aluminum"
+        ],
+        "magnet": [
+          "rubber"
+        ],
+        "quay": [
+          "navy"
+        ],
+        "seal": [
+          "brass"
+        ],
+        "skid": [
+          "oak"
+        ],
+        "socket": [
+          "navy"
+        ],
+        "stack": [
+          "teal"
+        ],
+        "trolley": [
+          "teal"
+        ],
+        "west": [
+          "aluminum"
+        ]
+      },
+      "max_bounds_error_m": 7.74621961019406e-09,
+      "max_camera_displacement_m": 0.38053126633167267,
+      "max_floor_error_m": 0.0,
+      "max_light_displacement_m": 8.399999618530273,
+      "min_image_margin_fraction": 0.06833180414181617,
+      "part_count": 13,
+      "passed": true,
+      "plan_sha256": "7b6918152a17b0559ea8f00873252715e807e07f73511b2baceebbeb3ae731de",
+      "project_sha256": "0fc00db9c6f1272ca03bcd2359e1915d266946fd2501f3be1f32c7e6a4001c55",
+      "tolerance_m": 0.0001
+    },
+    "transfer2": {
+      "failures": [],
+      "frames_checked": 96,
+      "materials": {
+        "bed": [
+          "aluminum"
+        ],
+        "blank": [
+          "brass"
+        ],
+        "grip_a": [
+          "navy"
+        ],
+        "grip_b": [
+          "navy"
+        ],
+        "hub_a": [
+          "aluminum"
+        ],
+        "hub_b": [
+          "aluminum"
+        ],
+        "index_a": [
+          "ivory"
+        ],
+        "index_b": [
+          "ivory"
+        ],
+        "jaw_a": [
+          "teal"
+        ],
+        "jaw_b": [
+          "teal"
+        ],
+        "pad_a": [
+          "rubber"
+        ],
+        "pad_b": [
+          "rubber"
+        ],
+        "plinth": [
+          "oak"
+        ],
+        "scale": [
+          "brass"
+        ],
+        "shoe_a": [
+          "navy"
+        ],
+        "shoe_b": [
+          "navy"
+        ]
+      },
+      "max_bounds_error_m": 4.768371586472142e-09,
+      "max_camera_displacement_m": 0.27274173498153687,
+      "max_floor_error_m": 0.0,
+      "max_light_displacement_m": 8.399999618530273,
+      "min_image_margin_fraction": 0.16984471673864343,
+      "part_count": 16,
+      "passed": true,
+      "plan_sha256": "f18a83ea2e04d1a77e7262161e65913d90c6a3ca415e3ef47343bcbcb7cfe447",
+      "project_sha256": "7089d73c770384cf9c5dbc6fa008be20a81a3d2696ff24c9bbac4a6b55ccb9e5",
+      "tolerance_m": 0.0001
+    },
+    "transfer3": {
+      "failures": [],
+      "frames_checked": 96,
+      "materials": {
+        "beak": [
+          "brass"
+        ],
+        "bird": [
+          "ivory"
+        ],
+        "crown": [
+          "brass"
+        ],
+        "dial": [
+          "ivory"
+        ],
+        "eye_a": [
+          "navy"
+        ],
+        "eye_b": [
+          "navy"
+        ],
+        "foot": [
+          "navy"
+        ],
+        "guide": [
+          "oak"
+        ],
+        "hand": [
+          "brass"
+        ],
+        "port": [
+          "teal"
+        ],
+        "roof": [
+          "oak"
+        ],
+        "screen": [
+          "navy"
+        ],
+        "shelf": [
+          "aluminum"
+        ],
+        "starboard": [
+          "teal"
+        ],
+        "wing_a": [
+          "teal"
+        ],
+        "wing_b": [
+          "teal"
+        ]
+      },
+      "max_bounds_error_m": 8.313680535665391e-09,
+      "max_camera_displacement_m": 0.35248880088329315,
+      "max_floor_error_m": 0.0,
+      "max_light_displacement_m": 8.399999618530273,
+      "min_image_margin_fraction": 0.0837181680804775,
+      "part_count": 16,
+      "passed": true,
+      "plan_sha256": "2718be062303f568a944cd44024afc1c094e83b14488a31ba16c54fc8217db65",
+      "project_sha256": "de7ea747ca4cf4ceb5b75808b7ef17e6620f442789e3b4603691d98e83d525da",
+      "tolerance_m": 0.0001
+    }
+  },
+  "operations": {
+    "artist": {
+      "exit": 0,
+      "receipt": {
+        "added": [],
+        "changed": {
+          "bridge": "ivory"
+        },
+        "command": "artist",
+        "finishes": {
+          "bed": "navy",
+          "bezel": "brass",
+          "bridge": "ivory",
+          "carriage": "navy",
+          "carriage_mark": "ivory",
+          "deck": "aluminum",
+          "glass": "teal",
+          "key": "brass",
+          "left_track": "aluminum",
+          "lens": "navy",
+          "loupe": "rubber",
+          "right_track": "aluminum",
+          "runner": "navy",
+          "stage": "rubber",
+          "stripe": "brass",
+          "switch": "ivory"
+        },
+        "status": "ok"
+      },
+      "wall_s": 0.45592866599326953
+    },
+    "audit-merged": {
+      "exit": 0,
+      "wall_s": 0.5774685420037713
+    },
+    "audit-scanner": {
+      "exit": 0,
+      "wall_s": 0.6229395419941284
+    },
+    "audit-transfer1-proposed": {
+      "exit": 0,
+      "wall_s": 0.5527481669851113
+    },
+    "audit-transfer2": {
+      "exit": 0,
+      "wall_s": 0.5621069159824401
+    },
+    "audit-transfer3": {
+      "exit": 0,
+      "wall_s": 0.5747293749882374
+    },
+    "build-scanner": {
+      "exit": 0,
+      "wall_s": 0.6277997079887427
+    },
+    "build-transfer1-proposed": {
+      "exit": 0,
+      "wall_s": 0.49192687499453314
+    },
+    "build-transfer2": {
+      "exit": 0,
+      "wall_s": 0.5005396659835242
+    },
+    "build-transfer3": {
+      "exit": 0,
+      "wall_s": 0.5117859590100124
+    },
+    "competing": {
+      "exit": 1,
+      "receipt": {
+        "reason": "competing finishes",
+        "status": "conflict"
+      },
+      "wall_s": 0.44554683298338205
+    },
+    "inspect": {
+      "exit": 0,
+      "receipt": {
+        "command": "check",
+        "finishes": {
+          "bed": "navy",
+          "bezel": "brass",
+          "bridge": "ivory",
+          "carriage": "navy",
+          "carriage_mark": "ivory",
+          "deck": "aluminum",
+          "glass": "teal",
+          "hood": "navy",
+          "indicator": "brass",
+          "key": "brass",
+          "left_track": "aluminum",
+          "lens": "navy",
+          "loupe": "rubber",
+          "right_track": "aluminum",
+          "runner": "navy",
+          "stage": "rubber",
+          "stripe": "brass",
+          "switch": "ivory"
+        },
+        "status": "ok"
+      },
+      "wall_s": 0.44764604201191105
+    },
+    "merged": {
+      "exit": 0,
+      "receipt": {
+        "added": [
+          "hood",
+          "indicator"
+        ],
+        "changed": {},
+        "command": "merge",
+        "finishes": {
+          "bed": "navy",
+          "bezel": "brass",
+          "bridge": "ivory",
+          "carriage": "navy",
+          "carriage_mark": "ivory",
+          "deck": "aluminum",
+          "glass": "teal",
+          "hood": "navy",
+          "indicator": "brass",
+          "key": "brass",
+          "left_track": "aluminum",
+          "lens": "navy",
+          "loupe": "rubber",
+          "right_track": "aluminum",
+          "runner": "navy",
+          "stage": "rubber",
+          "stripe": "brass",
+          "switch": "ivory"
+        },
+        "status": "ok"
+      },
+      "wall_s": 0.43686012498801574
+    },
+    "probe-merged": {
+      "exit": 0,
+      "wall_s": 2.291230834001908
+    },
+    "probe-scanner": {
+      "exit": 0,
+      "wall_s": 2.3186318750085775
+    },
+    "probe-transfer1-proposed": {
+      "exit": 0,
+      "wall_s": 2.3229112080007326
+    },
+    "probe-transfer2": {
+      "exit": 0,
+      "wall_s": 2.2900527919991873
+    },
+    "probe-transfer3": {
+      "exit": 0,
+      "wall_s": 2.279908249998698
+    },
+    "publish-merged": {
+      "exit": 0,
+      "wall_s": 0.12541629100451246
+    },
+    "publish-scanner": {
+      "exit": 0,
+      "wall_s": 0.19796987500740215
+    },
+    "publish-transfer1-proposed": {
+      "exit": 0,
+      "wall_s": 0.12550795800052583
+    },
+    "publish-transfer2": {
+      "exit": 0,
+      "wall_s": 0.12362533301347867
+    },
+    "publish-transfer3": {
+      "exit": 0,
+      "wall_s": 0.12607741702231579
+    }
+  },
+  "projects": {
+    "artist": "6726f3f66df057b8fe2d566ccd0231eb29654c18dae179fefc70eda80cde5020",
+    "merged": "12a038d5f0bf1a4ce50100f9df74ebbe908a55bdbef6df2fb0647a913462da00",
+    "scanner": "5e2ca11461f861716e6f4850cc54190efe4c26e60e589bf72ffff35dcf27b04e",
+    "transfer1-proposed": "0fc00db9c6f1272ca03bcd2359e1915d266946fd2501f3be1f32c7e6a4001c55",
+    "transfer2": "7089d73c770384cf9c5dbc6fa008be20a81a3d2696ff24c9bbac4a6b55ccb9e5",
+    "transfer3": "de7ea747ca4cf4ceb5b75808b7ef17e6620f442789e3b4603691d98e83d525da"
+  },
+  "renders": {
+    "merged": {
+      "blender": "4.5.18 LTS",
+      "cpu_s": 1.554571,
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "first_write_in_blender_s": 1.2298677499929909,
+      "frame_bytes": 666956,
+      "frame_count": 3,
+      "frames_digest": "5cf71611a662ff6ca634679cab10840c6bce461d2514ab176761f8701491eaab",
+      "gpu_denoise_requested": true,
+      "height": 360,
+      "max_interval_s": 0.2931952080107294,
+      "median_interval_s": 0.286714812493301,
+      "moving": true,
+      "outside_write_interval_s": 1.6884988750098273,
+      "peak_rss_bytes": 709787648,
+      "probe": true,
+      "process_wall_s": 2.2619284999964293,
+      "project_sha256": "12a038d5f0bf1a4ce50100f9df74ebbe908a55bdbef6df2fb0647a913462da00",
+      "samples": 32,
+      "seed": 37,
+      "still_sha256": "ed210b1d8302f55c2165246f7a22450abaa93820b2927c619de5f54f13c0cd2b"
+    },
+    "scanner": {
+      "blender": "4.5.18 LTS",
+      "cpu_s": 1.561331,
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "first_write_in_blender_s": 1.2601894580002408,
+      "frame_bytes": 669749,
+      "frame_count": 3,
+      "frames_digest": "184f4145951a8c415b713efa3ef0f8924a9790df705671e63d39a284545762c2",
+      "gpu_denoise_requested": true,
+      "height": 360,
+      "max_interval_s": 0.2861287079867907,
+      "median_interval_s": 0.2840101459878497,
+      "moving": true,
+      "outside_write_interval_s": 1.7222365000343416,
+      "peak_rss_bytes": 707461120,
+      "probe": true,
+      "process_wall_s": 2.290256792010041,
+      "project_sha256": "5e2ca11461f861716e6f4850cc54190efe4c26e60e589bf72ffff35dcf27b04e",
+      "samples": 32,
+      "seed": 37,
+      "still_sha256": "6ce7fe9c77707e2886f774dbcd44332f5d3ca05b3c22e3d32a802d4f61e2c66d"
+    },
+    "transfer1-proposed": {
+      "blender": "4.5.18 LTS",
+      "cpu_s": 1.563367,
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "first_write_in_blender_s": 1.237375124997925,
+      "frame_bytes": 661181,
+      "frame_count": 3,
+      "frames_digest": "d79066b481ba9335dc36e2b769a595fcdc514a8f9a628f99b0a0cbc7f59eb4f4",
+      "gpu_denoise_requested": true,
+      "height": 360,
+      "max_interval_s": 0.2900372080039233,
+      "median_interval_s": 0.28571835400362033,
+      "moving": true,
+      "outside_write_interval_s": 1.7196244999940973,
+      "peak_rss_bytes": 705511424,
+      "probe": true,
+      "process_wall_s": 2.291061208001338,
+      "project_sha256": "0fc00db9c6f1272ca03bcd2359e1915d266946fd2501f3be1f32c7e6a4001c55",
+      "samples": 32,
+      "seed": 37,
+      "still_sha256": "74d130d1448856c10b83259997e383cc68f41855e2d46481ee0b52de3a1b3b92"
+    },
+    "transfer2": {
+      "blender": "4.5.18 LTS",
+      "cpu_s": 1.542605,
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "first_write_in_blender_s": 1.2224181249912363,
+      "frame_bytes": 690372,
+      "frame_count": 3,
+      "frames_digest": "7fea2b5d56827947af0405bdb9eee710024b61282ca6544c025f7ecd06b8504e",
+      "gpu_denoise_requested": true,
+      "height": 360,
+      "max_interval_s": 0.29307841701665893,
+      "median_interval_s": 0.29193683349876665,
+      "moving": true,
+      "outside_write_interval_s": 1.6779759170021862,
+      "peak_rss_bytes": 703889408,
+      "probe": true,
+      "process_wall_s": 2.2618495839997195,
+      "project_sha256": "7089d73c770384cf9c5dbc6fa008be20a81a3d2696ff24c9bbac4a6b55ccb9e5",
+      "samples": 32,
+      "seed": 37,
+      "still_sha256": "2ec736a5c57d0bfd3007ff47b148714a017ae5affa284ca2a9b876344f6b15da"
+    },
+    "transfer3": {
+      "blender": "4.5.18 LTS",
+      "cpu_s": 1.551046,
+      "device": [
+        "Apple M3 Pro (GPU - 18 cores)"
+      ],
+      "first_write_in_blender_s": 1.2258282499969937,
+      "frame_bytes": 644865,
+      "frame_count": 3,
+      "frames_digest": "6cea7504d50372ff7f3154ecde45b76a19bd69a42d47baf51138d218287d43b4",
+      "gpu_denoise_requested": true,
+      "height": 360,
+      "max_interval_s": 0.2900129590125289,
+      "median_interval_s": 0.2868831875093747,
+      "moving": true,
+      "outside_write_interval_s": 1.6778597079974134,
+      "peak_rss_bytes": 704331776,
+      "probe": true,
+      "process_wall_s": 2.2516260830161627,
+      "project_sha256": "de7ea747ca4cf4ceb5b75808b7ef17e6620f442789e3b4603691d98e83d525da",
+      "samples": 32,
+      "seed": 37,
+      "still_sha256": "ce6f5a5081fca6a322693829a636c833cab3ec92264e00f9fa9d7848e7a2fb88"
+    }
+  },
+  "wall_s": 19.034600082988618
+}

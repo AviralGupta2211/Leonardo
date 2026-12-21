@@ -1,0 +1,13 @@
+ground quay box 320 156 14 navy
+fit west box 20 52 180 aluminum onto quay top -136 0 0 0
+fit east box 20 52 180 aluminum onto quay top 136 0 0 0
+fit bridge box 304 44 20 brass onto west top 136 0 0 0
+fit trolley box 48 56 18 teal onto bridge bottom -120|-80|-42 0 160 0
+fit lift box 18 12 110 aluminum onto trolley back|front 0 -26 0 -30
+fit magnet cylinder 48 48 12 rubber onto lift bottom 0 0 0 0
+fit crate box 66 52 36 oak onto magnet bottom 0 0 0 0
+fit seal cylinder 18 4 18 brass onto crate front 0 0 0 0
+fit stack box 72 52 54 teal onto quay top 0 34 0 0
+fit skid box 72 52 16 oak onto quay top 0 -34 0 0
+fit socket cylinder 20 20 8 navy onto bridge top * 0 0 0
+fit lamp sphere 18 18 18 ivory onto socket top 0 0 0 0
