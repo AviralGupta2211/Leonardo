@@ -1,0 +1,3170 @@
+{
+  "settings": {
+    "rapid": [
+      2,
+      1,
+      4,
+      "joint"
+    ],
+    "middle": [
+      4,
+      1,
+      4,
+      "joint"
+    ],
+    "fine": [
+      8,
+      2,
+      3,
+      "tangent"
+    ]
+  },
+  "reference_sha256": {
+    "original-1": [
+      "9c96b36adc5c91aa011c8e761b563a0dad56cac575e9847db65ba3d8d3234d99",
+      "6c6b79fe2c008ef204703eae972f9be4afa037c3da151a561dfe960212af0297"
+    ],
+    "original-48": [
+      "0cffd76698bbe9ecf7243e2488ee4096e8e56cdc8f6b967bdfbad163574690f6",
+      "036a4dc7834cc5184125ec3f45874c11ffaf5e78e325775ccbde695685ca40df"
+    ],
+    "original-96": [
+      "a950fad9caad34d2abc0798b6f4099fd4608a8568ae9531eb9287ac09c8af08f",
+      "da62307b226328a45ebbd8e692761136c86b91147e888227fd65888bb108903f"
+    ],
+    "edit-1": [
+      "7ec68fd5c05a9e596018f7ae0fdb2a30194e472555170fcc572ecccba3bf9571",
+      "2a0e5a3c0700274e41607d80ccab8b2ae13ab7c22675bb6a1fcbc317ec423030"
+    ],
+    "edit-48": [
+      "eb13eb9bc30a925f9c866f4687539379ef82a4bc739df2c3a60fbe0804c6724d",
+      "360967facb4d69a4acdd17ae13975b0404e01909d8dc8ac7872b728eca06a6c5"
+    ],
+    "edit-96": [
+      "e02ea6689f38c11e88920ef5c2184440116d5803b75d14ed78d68be269e5ba74",
+      "6323bf3236320b99e63548f79b8cf11842461ad8ba1544eafcbb97cb00580493"
+    ]
+  },
+  "results": [
+    {
+      "name": "rapid-original-identity",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-identity.metal": "dc31f68ba4124055b78c02da77839b7ea143a65bf9b0dd395e87ebf8366a97d8",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "213182f3ca711d1f2dec4e8f947835dbb6d3c3d404acd8e4a93432fdab932026",
+        "3386d6b9e04d3dd6981b87a50db50c5f9b5cad85f28b8afa5b2de36252986612",
+        "0695d204a8c9d8dd237598df2f2e627c82a5c5922d821e234995ca12fb001127"
+      ],
+      "worker_s": 0.31685783399734646,
+      "wall_s": 0.39323966699885204,
+      "gpu_s": 0.20119562500622123,
+      "recurrent": 5124,
+      "signed_mse": 0.001461546798932193,
+      "mean_ssim_a": 0.9339122410480591,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.001340448133077971,
+          "mse_xa": 0.0013879456134709188,
+          "mse_xb": 0.0013828922290492894,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 1730,
+          "failures_xb": 1748,
+          "failures_ab": 61,
+          "failures_both": 1673,
+          "failures_both_with_agreement": 1612,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.2589014229824474,
+          "ssim_a": 0.9393034322073056,
+          "min_block_ssim_a": -0.2589014229824474,
+          "max_tile_mae_a": 0.1843137254901961
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0015111088738226672,
+          "mse_xa": 0.0015626884118248284,
+          "mse_xb": 0.0015678148134304153,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 1853,
+          "failures_xb": 1867,
+          "failures_ab": 97,
+          "failures_both": 1793,
+          "failures_both_with_agreement": 1696,
+          "worst_persistent_xyxy": [
+            1744,
+            816,
+            1760,
+            832
+          ],
+          "worst_persistent_ssim": -0.09393450795593726,
+          "ssim_a": 0.9341506225864328,
+          "min_block_ssim_a": -0.09428738537559146,
+          "max_tile_mae_a": 0.39215686274509803
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0015330833898959406,
+          "mse_xa": 0.0015932936228231307,
+          "mse_xb": 0.0015892803253694764,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 2088,
+          "failures_xb": 2112,
+          "failures_ab": 204,
+          "failures_both": 2018,
+          "failures_both_with_agreement": 1816,
+          "worst_persistent_xyxy": [
+            1472,
+            784,
+            1488,
+            800
+          ],
+          "worst_persistent_ssim": -0.17118152290828997,
+          "ssim_a": 0.9282826683504392,
+          "min_block_ssim_a": -0.17118152290828997,
+          "max_tile_mae_a": 0.3254901960784314
+        }
+      ]
+    },
+    {
+      "name": "rapid-original-split",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-split.metal": "ff1aa1e12e5a887afee7d8799478d4ef0e69edfbb961522e0937298b0f2b89d1",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "68eb11659190cf69659445b9b006ad8f82b3653accc1762fbef515228b6f3abc",
+        "ab5424384c3497eb054e39ce3994b3afd70c2c436836b25eeb251f215435025d",
+        "fdad09de8166e919642a21371e8f9515c6baa6387b417201da0f95d863d0b1de"
+      ],
+      "worker_s": 0.5657912080059759,
+      "wall_s": 0.6354544579808135,
+      "gpu_s": 0.2140483750263229,
+      "recurrent": 4792,
+      "signed_mse": 0.0013522600511027994,
+      "mean_ssim_a": 0.9328815716733921,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.001240352560071071,
+          "mse_xa": 0.00128980419943738,
+          "mse_xb": 0.0012808424970690284,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 1640,
+          "failures_xb": 1638,
+          "failures_ab": 61,
+          "failures_both": 1568,
+          "failures_both_with_agreement": 1509,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.27132611534273915,
+          "ssim_a": 0.9381965032646251,
+          "min_block_ssim_a": -0.27132611534273915,
+          "max_tile_mae_a": 0.17254901960784313
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0014106787137109342,
+          "mse_xa": 0.0014642377896954795,
+          "mse_xb": 0.0014654051153362984,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 1768,
+          "failures_xb": 1770,
+          "failures_ab": 97,
+          "failures_both": 1695,
+          "failures_both_with_agreement": 1598,
+          "worst_persistent_xyxy": [
+            1744,
+            816,
+            1760,
+            832
+          ],
+          "worst_persistent_ssim": -0.10486866504148608,
+          "ssim_a": 0.9327033920664852,
+          "min_block_ssim_a": -0.10519533566082177,
+          "max_tile_mae_a": 0.4
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.001405748879526393,
+          "mse_xa": 0.001466592297221075,
+          "mse_xb": 0.0014613126302324368,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1975,
+          "failures_xb": 1961,
+          "failures_ab": 204,
+          "failures_both": 1888,
+          "failures_both_with_agreement": 1685,
+          "worst_persistent_xyxy": [
+            1520,
+            768,
+            1536,
+            784
+          ],
+          "worst_persistent_ssim": -0.14047769991942974,
+          "ssim_a": 0.9277448196890661,
+          "min_block_ssim_a": -0.14047769991942974,
+          "max_tile_mae_a": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "name": "rapid-original-transfer",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-transfer.metal": "438613875870a025dd75f081668e2889effd465168448e223aef687b437b275a",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "02f94db9b5db25eb7e6dee55cac6bfe818ac8e9c3487d42e2fc31e683928a206",
+        "cfff4319e20cca3470cb42a589d6fd6468fe4a6057a0d1335f5d4e3f636db291",
+        "aad06c69a60314df6c72e2e40739c850bdf78ef017f4b6115f9366a1e04e6f3a"
+      ],
+      "worker_s": 0.7971158750005998,
+      "wall_s": 0.8708033329749014,
+      "gpu_s": 0.4185203333327081,
+      "recurrent": 4903,
+      "signed_mse": 0.001446910858418652,
+      "mean_ssim_a": 0.9340366373835624,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0012947961115778515,
+          "mse_xa": 0.0013442746478483268,
+          "mse_xb": 0.0013352591516716426,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 1627,
+          "failures_xb": 1635,
+          "failures_ab": 61,
+          "failures_both": 1564,
+          "failures_both_with_agreement": 1503,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.27157479150859526,
+          "ssim_a": 0.9399113490873099,
+          "min_block_ssim_a": -0.27157479150859526,
+          "max_tile_mae_a": 0.17254901960784313
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.001511276391103928,
+          "mse_xa": 0.0015647166460588916,
+          "mse_xb": 0.001566121613758874,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 1797,
+          "failures_xb": 1800,
+          "failures_ab": 97,
+          "failures_both": 1714,
+          "failures_both_with_agreement": 1617,
+          "worst_persistent_xyxy": [
+            1744,
+            816,
+            1760,
+            832
+          ],
+          "worst_persistent_ssim": -0.10756863965352846,
+          "ssim_a": 0.9341869895827216,
+          "min_block_ssim_a": -0.10822980855073461,
+          "max_tile_mae_a": 0.4
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.001534660072574176,
+          "mse_xa": 0.001595395492276633,
+          "mse_xb": 0.001590331821272445,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 2057,
+          "failures_xb": 2048,
+          "failures_ab": 204,
+          "failures_both": 1984,
+          "failures_both_with_agreement": 1783,
+          "worst_persistent_xyxy": [
+            1520,
+            768,
+            1536,
+            784
+          ],
+          "worst_persistent_ssim": -0.14060549302156317,
+          "ssim_a": 0.9280115734806557,
+          "min_block_ssim_a": -0.14060549302156317,
+          "max_tile_mae_a": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "name": "rapid-original-local",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-local.metal": "1d388fcbf481928fa3f35bb750ea167b6a94ee5bbed61ccfe72444e0b6848254",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "83d0e5f6cbe5fff9a20643b32eadfa9f088f1260576736d8b4be155bc4802406",
+        "5c2bf6eebcf115106d14529ac0f45f33518852d5c8e7992a036ecc24a95c06bb",
+        "cbf16a12c5fb3abadc37c764e0bfc9642a8784477ca3f5a6b33df5393fa242ff"
+      ],
+      "worker_s": 0.6203855829953682,
+      "wall_s": 0.7054883329838049,
+      "gpu_s": 0.3950840833422262,
+      "recurrent": 10096,
+      "signed_mse": 0.001962340176024416,
+      "mean_ssim_a": 0.8682223544470764,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0017324136100115024,
+          "mse_xa": 0.0017812699823231963,
+          "mse_xb": 0.0017734988140640747,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 3388,
+          "failures_xb": 3359,
+          "failures_ab": 61,
+          "failures_both": 3327,
+          "failures_both_with_agreement": 3266,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.2724214559895608,
+          "ssim_a": 0.8743477831560655,
+          "min_block_ssim_a": -0.2724214559895608,
+          "max_tile_mae_a": 0.17254901960784313
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0021847060816075803,
+          "mse_xa": 0.0022381298102937615,
+          "mse_xb": 0.0022395678305313087,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 3590,
+          "failures_xb": 3588,
+          "failures_ab": 97,
+          "failures_both": 3533,
+          "failures_both_with_agreement": 3436,
+          "worst_persistent_xyxy": [
+            1744,
+            816,
+            1760,
+            832
+          ],
+          "worst_persistent_ssim": -0.10639674879705531,
+          "ssim_a": 0.8574589400687105,
+          "min_block_ssim_a": -0.10830536959547485,
+          "max_tile_mae_a": 0.40784313725490196
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.001969900836454165,
+          "mse_xa": 0.0020306226544317394,
+          "mse_xb": 0.002025586186877317,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 3646,
+          "failures_xb": 3650,
+          "failures_ab": 204,
+          "failures_both": 3586,
+          "failures_both_with_agreement": 3394,
+          "worst_persistent_xyxy": [
+            1520,
+            768,
+            1536,
+            784
+          ],
+          "worst_persistent_ssim": -0.1106190920216038,
+          "ssim_a": 0.8728603401164531,
+          "min_block_ssim_a": -0.1106190920216038,
+          "max_tile_mae_a": 0.3843137254901961
+        }
+      ]
+    },
+    {
+      "name": "rapid-original-signal",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-signal.metal": "dc91a09af96bfc016efba39d71c11a0e2bec918db3bf59bc1bd5227d37ccb70e",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "a315f2604e45c44eb66f3ec6e7c094429b7b3638f150201d6b87b1f1a150e893",
+        "ef6aae811e1b05aec41a10ad4d65750656d9a9779bbe92186b6af02d14dda56f",
+        "3eddb29e6396649028892296bb93bd6b2af56986c29066eea9177b765f924c98"
+      ],
+      "worker_s": 0.6415489170176443,
+      "wall_s": 0.7092783340194728,
+      "gpu_s": 0.4253502083593048,
+      "recurrent": 4211,
+      "signed_mse": 0.001314453540113832,
+      "mean_ssim_a": 0.9432076215160053,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.001188972390426759,
+          "mse_xa": 0.0012380925056720824,
+          "mse_xb": 0.0012297938515457019,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 1437,
+          "failures_xb": 1432,
+          "failures_ab": 61,
+          "failures_both": 1373,
+          "failures_both_with_agreement": 1312,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.2767607996551943,
+          "ssim_a": 0.9474123948543076,
+          "min_block_ssim_a": -0.2767607996551943,
+          "max_tile_mae_a": 0.17254901960784313
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.00137488206646937,
+          "mse_xa": 0.0014283931136805565,
+          "mse_xb": 0.0014296564968680927,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 1567,
+          "failures_xb": 1566,
+          "failures_ab": 97,
+          "failures_both": 1496,
+          "failures_both_with_agreement": 1400,
+          "worst_persistent_xyxy": [
+            1744,
+            816,
+            1760,
+            832
+          ],
+          "worst_persistent_ssim": -0.10831167966304794,
+          "ssim_a": 0.9430968073594843,
+          "min_block_ssim_a": -0.11008599396117062,
+          "max_tile_mae_a": 0.4
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0013795061634453668,
+          "mse_xa": 0.0014402695282401672,
+          "mse_xb": 0.0014351499670512925,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1757,
+          "failures_xb": 1776,
+          "failures_ab": 204,
+          "failures_both": 1691,
+          "failures_both_with_agreement": 1499,
+          "worst_persistent_xyxy": [
+            1520,
+            768,
+            1536,
+            784
+          ],
+          "worst_persistent_ssim": -0.13469661130319624,
+          "ssim_a": 0.9391136623342242,
+          "min_block_ssim_a": -0.13469661130319624,
+          "max_tile_mae_a": 0.32941176470588235
+        }
+      ]
+    },
+    {
+      "name": "rapid-edit-signal",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-signal.metal": "dc91a09af96bfc016efba39d71c11a0e2bec918db3bf59bc1bd5227d37ccb70e",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "ad5834331beef0c3695622374d2cbe8066fea0b049d81e0bb14952a8afa43d78",
+        "92a303eb75317d3133668b5171fa1eb8450f58b16f868b8ae8796307eab568d3",
+        "4435cb3c58cdd14354c4dd8c789af66e399a6de9a8e78450f4338fdfecc01463"
+      ],
+      "worker_s": 0.5204962500138208,
+      "wall_s": 0.5869699580071028,
+      "gpu_s": 0.4330763333418872,
+      "recurrent": 5089,
+      "signed_mse": 0.0014561195615514558,
+      "mean_ssim_a": 0.9287918681297983,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0013442806526810676,
+          "mse_xa": 0.0013903843270948338,
+          "mse_xb": 0.001388126853612017,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 1772,
+          "failures_xb": 1781,
+          "failures_ab": 135,
+          "failures_both": 1715,
+          "failures_both_with_agreement": 1585,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.08236197220835059,
+          "ssim_a": 0.933628342159445,
+          "min_block_ssim_a": -0.09664390504814299,
+          "max_tile_mae_a": 0.1843137254901961
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0016131048688538597,
+          "mse_xa": 0.0016695643013014936,
+          "mse_xb": 0.0016657598948963915,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 1819,
+          "failures_xb": 1831,
+          "failures_ab": 101,
+          "failures_both": 1755,
+          "failures_both_with_agreement": 1656,
+          "worst_persistent_xyxy": [
+            928,
+            736,
+            944,
+            752
+          ],
+          "worst_persistent_ssim": -0.13409158005209668,
+          "ssim_a": 0.9293425006957111,
+          "min_block_ssim_a": -0.14620157518496824,
+          "max_tile_mae_a": 0.4549019607843137
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0014109731631194397,
+          "mse_xa": 0.001470977066137114,
+          "mse_xb": 0.0014732499113984333,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 2234,
+          "failures_xb": 2258,
+          "failures_ab": 323,
+          "failures_both": 2163,
+          "failures_both_with_agreement": 1848,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.19785053682183,
+          "ssim_a": 0.9234047615342388,
+          "min_block_ssim_a": -0.19785053682183,
+          "max_tile_mae_a": 0.2549019607843137
+        }
+      ]
+    },
+    {
+      "name": "rapid-edit-local",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-local.metal": "1d388fcbf481928fa3f35bb750ea167b6a94ee5bbed61ccfe72444e0b6848254",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "6f275bb94d2126e305845dc57516ccec1b9cbd7948df7a2911ad873a7f07d996",
+        "37e0fe92eb7dddd7f0cc95e6af48ebac2a03957e6a00a32980361dd148060560",
+        "a1e6c9de97ced4f144d4a37c2e697bebc35a246a194cb5f88f5b94ba4297d09f"
+      ],
+      "worker_s": 0.48820925000472926,
+      "wall_s": 0.5641661660047248,
+      "gpu_s": 0.40127854168531485,
+      "recurrent": 10301,
+      "signed_mse": 0.002149984850714271,
+      "mean_ssim_a": 0.8544906806384639,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0020545262792642273,
+          "mse_xa": 0.002101524671284232,
+          "mse_xb": 0.0020974777625889377,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 3618,
+          "failures_xb": 3621,
+          "failures_ab": 135,
+          "failures_both": 3567,
+          "failures_both_with_agreement": 3437,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.07924583101216937,
+          "ssim_a": 0.855165004222115,
+          "min_block_ssim_a": -0.09365994253438921,
+          "max_tile_mae_a": 0.2196078431372549
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0024412034317680916,
+          "mse_xa": 0.00249641193815136,
+          "mse_xb": 0.0024951093838749897,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 3679,
+          "failures_xb": 3677,
+          "failures_ab": 101,
+          "failures_both": 3629,
+          "failures_both_with_agreement": 3530,
+          "worst_persistent_xyxy": [
+            928,
+            736,
+            944,
+            752
+          ],
+          "worst_persistent_ssim": -0.13243400906922376,
+          "ssim_a": 0.840794046187494,
+          "min_block_ssim_a": -0.14607051427193557,
+          "max_tile_mae_a": 0.45098039215686275
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0019542248411104943,
+          "mse_xa": 0.002013817874139892,
+          "mse_xb": 0.0020169124593777637,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 3732,
+          "failures_xb": 3718,
+          "failures_ab": 323,
+          "failures_both": 3652,
+          "failures_both_with_agreement": 3334,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.10460227596296572,
+          "ssim_a": 0.8675129915057825,
+          "min_block_ssim_a": -0.10460227596296572,
+          "max_tile_mae_a": 0.30980392156862746
+        }
+      ]
+    },
+    {
+      "name": "rapid-edit-transfer",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-transfer.metal": "438613875870a025dd75f081668e2889effd465168448e223aef687b437b275a",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "49fa1d01221f450268b294165c8866eabe923e34c28f47585ebf6e0eccfe1670",
+        "1b0f88d15bdf1b675b418977fcddd9457329ca4870cec990a712f4a2d6e8ce3d",
+        "450996c3e2dd6fc850efe6fe92b78d4d01b888ebfd5d3fd1456f3680c71b5cf6"
+      ],
+      "worker_s": 0.5107582090131473,
+      "wall_s": 0.5844071250176057,
+      "gpu_s": 0.4237342916894704,
+      "recurrent": 5906,
+      "signed_mse": 0.0015744930510397763,
+      "mean_ssim_a": 0.9179679510022941,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0014564209585028235,
+          "mse_xa": 0.0015025099261442654,
+          "mse_xb": 0.0015002818662060967,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 1992,
+          "failures_xb": 2018,
+          "failures_ab": 135,
+          "failures_both": 1940,
+          "failures_both_with_agreement": 1805,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.08104606020301479,
+          "ssim_a": 0.9240266139996137,
+          "min_block_ssim_a": -0.09453520273779739,
+          "max_tile_mae_a": 0.1843137254901961
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0017329868997243859,
+          "mse_xa": 0.0017900961692875327,
+          "mse_xb": 0.001784992088651405,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 2133,
+          "failures_xb": 2120,
+          "failures_ab": 101,
+          "failures_both": 2052,
+          "failures_both_with_agreement": 1951,
+          "worst_persistent_xyxy": [
+            928,
+            736,
+            944,
+            752
+          ],
+          "worst_persistent_ssim": -0.1309256389687469,
+          "ssim_a": 0.9181919037891815,
+          "min_block_ssim_a": -0.14347041262965138,
+          "max_tile_mae_a": 0.4549019607843137
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0015340712948921198,
+          "mse_xa": 0.0015937023099100852,
+          "mse_xb": 0.0015967209311708221,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 2546,
+          "failures_xb": 2562,
+          "failures_ab": 323,
+          "failures_both": 2473,
+          "failures_both_with_agreement": 2150,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.20851915086439035,
+          "ssim_a": 0.9116853352180873,
+          "min_block_ssim_a": -0.20851915086439035,
+          "max_tile_mae_a": 0.25882352941176473
+        }
+      ]
+    },
+    {
+      "name": "rapid-edit-split",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-split.metal": "ff1aa1e12e5a887afee7d8799478d4ef0e69edfbb961522e0937298b0f2b89d1",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "4cc2639b49837b73272b3cc1c5d8330ca0bff133734ea40d5c7799d446011fb0",
+        "93a3288923c5891ed71ccab0272a3052d6df14b74bcef3c6c6a875e711db45a6",
+        "dc2d13a075c663b958f4d4680be6f26f15884c5a942066fea94c2ffc46b960b4"
+      ],
+      "worker_s": 0.2942190000030678,
+      "wall_s": 0.35346491599921137,
+      "gpu_s": 0.21540066663874313,
+      "recurrent": 6142,
+      "signed_mse": 0.0014957027844624497,
+      "mean_ssim_a": 0.9097625850248471,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0013929555920245932,
+          "mse_xa": 0.001438697784901502,
+          "mse_xb": 0.0014371632744924001,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 2036,
+          "failures_xb": 2044,
+          "failures_ab": 135,
+          "failures_both": 1978,
+          "failures_both_with_agreement": 1844,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.08212123918911486,
+          "ssim_a": 0.9188596847757351,
+          "min_block_ssim_a": -0.09548541208943287,
+          "max_tile_mae_a": 0.1803921568627451
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0016308572829498943,
+          "mse_xa": 0.0016878291978354321,
+          "mse_xb": 0.0016829998265545224,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 2207,
+          "failures_xb": 2204,
+          "failures_ab": 101,
+          "failures_both": 2128,
+          "failures_both_with_agreement": 2027,
+          "worst_persistent_xyxy": [
+            928,
+            736,
+            944,
+            752
+          ],
+          "worst_persistent_ssim": -0.1339433081288469,
+          "ssim_a": 0.9121401020653929,
+          "min_block_ssim_a": -0.14623192173301416,
+          "max_tile_mae_a": 0.4549019607843137
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.001463295478412861,
+          "mse_xa": 0.0015225183996579346,
+          "mse_xb": 0.0015263532084644558,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 2656,
+          "failures_xb": 2678,
+          "failures_ab": 323,
+          "failures_both": 2594,
+          "failures_both_with_agreement": 2271,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.2059503144966228,
+          "ssim_a": 0.8982879682334133,
+          "min_block_ssim_a": -0.2059503144966228,
+          "max_tile_mae_a": 0.25882352941176473
+        }
+      ]
+    },
+    {
+      "name": "rapid-edit-identity",
+      "counts_per_frame": {
+        "spp_min": 2,
+        "spp_max": 2,
+        "primary_rays": 4147200,
+        "secondary_rays_max": 8294400,
+        "shadow_rays_max": 33177600,
+        "total_rays_min": 4147200,
+        "total_rays_max": 45619200
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-identity.metal": "dc31f68ba4124055b78c02da77839b7ea143a65bf9b0dd395e87ebf8366a97d8",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "46550d7dcf9f9d40c43eb5cc72ca3af8a88ba99fdcccee91f368e8a19d11ee7e",
+        "422101d3a9cf67f0a5ee08b07068b1ff116d422803e798050f25e4bfc01b3146",
+        "4ae10cb4f56e384c1ab98273c67de2001fe4683f7be01dd0ed51ae0b4779ab7a"
+      ],
+      "worker_s": 0.2838949169963598,
+      "wall_s": 0.34621229200274684,
+      "gpu_s": 0.20032583331339993,
+      "recurrent": 6085,
+      "signed_mse": 0.0015714592409390394,
+      "mean_ssim_a": 0.9186708495763202,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0015077248205422732,
+          "mse_xa": 0.0015543595332912475,
+          "mse_xb": 0.0015510399831380143,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 2086,
+          "failures_xb": 2079,
+          "failures_ab": 135,
+          "failures_both": 2019,
+          "failures_both_with_agreement": 1885,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.07687863298680311,
+          "ssim_a": 0.9249705402686377,
+          "min_block_ssim_a": -0.09093450969718832,
+          "max_tile_mae_a": 0.1803921568627451
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0017519408242398064,
+          "mse_xa": 0.00180773380925032,
+          "mse_xb": 0.0018052622977194589,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 2188,
+          "failures_xb": 2194,
+          "failures_ab": 101,
+          "failures_both": 2124,
+          "failures_both_with_agreement": 2023,
+          "worst_persistent_xyxy": [
+            1168,
+            496,
+            1184,
+            512
+          ],
+          "worst_persistent_ssim": -0.31422433022150625,
+          "ssim_a": 0.919421466370424,
+          "min_block_ssim_a": -0.34779317169169843,
+          "max_tile_mae_a": 0.45098039215686275
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0014547120780350386,
+          "mse_xa": 0.0015135499038435676,
+          "mse_xb": 0.001518154903523178,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 2577,
+          "failures_xb": 2586,
+          "failures_ab": 323,
+          "failures_both": 2500,
+          "failures_both_with_agreement": 2177,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.2048154376475939,
+          "ssim_a": 0.911620542089899,
+          "min_block_ssim_a": -0.2048154376475939,
+          "max_tile_mae_a": 0.25882352941176473
+        }
+      ]
+    },
+    {
+      "name": "middle-original-signal",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-signal.metal": "dc91a09af96bfc016efba39d71c11a0e2bec918db3bf59bc1bd5227d37ccb70e",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "1a7b37a3e3c8f2faccf79471d32587b51219499b9666c811f2c1278e078470e7",
+        "088ee5e7c18be7e1bbabca66166ba9211115b2c9127b3312b3ed94aa7e63075d",
+        "eaac684b2698d73fbf3550fae1880d70c4849b93e07e39d02e577b34e7fd4a75"
+      ],
+      "worker_s": 0.8966788749967236,
+      "wall_s": 0.9675948749936651,
+      "gpu_s": 0.8073531667178031,
+      "recurrent": 2532,
+      "signed_mse": 0.0008171793229785526,
+      "mean_ssim_a": 0.9597333185756952,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0007751749609006032,
+          "mse_xa": 0.0008214427237347775,
+          "mse_xb": 0.0008188487744306954,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 897,
+          "failures_xb": 903,
+          "failures_ab": 61,
+          "failures_both": 848,
+          "failures_both_with_agreement": 793,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.270630677304562,
+          "ssim_a": 0.9620454008432074,
+          "min_block_ssim_a": -0.270630677304562,
+          "max_tile_mae_a": 0.17254901960784313
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0008484820949682221,
+          "mse_xa": 0.0009007829570140006,
+          "mse_xb": 0.000904466710532353,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 919,
+          "failures_xb": 936,
+          "failures_ab": 97,
+          "failures_both": 870,
+          "failures_both_with_agreement": 796,
+          "worst_persistent_xyxy": [
+            1744,
+            816,
+            1760,
+            832
+          ],
+          "worst_persistent_ssim": -0.0037294425951341454,
+          "ssim_a": 0.9602852107717752,
+          "min_block_ssim_a": -0.012216122800341553,
+          "max_tile_mae_a": 0.34901960784313724
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0008278809130668325,
+          "mse_xa": 0.0008869054251451246,
+          "mse_xb": 0.0008852635693892663,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1166,
+          "failures_xb": 1183,
+          "failures_ab": 204,
+          "failures_both": 1102,
+          "failures_both_with_agreement": 943,
+          "worst_persistent_xyxy": [
+            1520,
+            768,
+            1536,
+            784
+          ],
+          "worst_persistent_ssim": -0.1099948262109686,
+          "ssim_a": 0.9568693441121029,
+          "min_block_ssim_a": -0.1099948262109686,
+          "max_tile_mae_a": 0.3411764705882353
+        }
+      ]
+    },
+    {
+      "name": "middle-original-local",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-local.metal": "1d388fcbf481928fa3f35bb750ea167b6a94ee5bbed61ccfe72444e0b6848254",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "b7db061d21973e495bd3ba90945c28cbb4a029b85f8da57eceefe07be8f502c7",
+        "c9db357c1779ab1664a6c9d7ce719a6ac271f5fe2ee55e16de60bb60c3230062",
+        "806c3db1332cce7374d86a5507247884150ef91116f1a4898538e2071a39710d"
+      ],
+      "worker_s": 0.8918335000053048,
+      "wall_s": 0.9773706249834504,
+      "gpu_s": 0.7961161249841098,
+      "recurrent": 5150,
+      "signed_mse": 0.0010346810866046034,
+      "mean_ssim_a": 0.9276263966392486,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.000944339979143033,
+          "mse_xa": 0.000990375266694671,
+          "mse_xb": 0.0009882462679556613,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 1764,
+          "failures_xb": 1764,
+          "failures_ab": 61,
+          "failures_both": 1702,
+          "failures_both_with_agreement": 1647,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.2674232030730523,
+          "ssim_a": 0.9296949863456383,
+          "min_block_ssim_a": -0.2674232030730523,
+          "max_tile_mae_a": 0.17254901960784313
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.001143320415897336,
+          "mse_xa": 0.0011956372998949438,
+          "mse_xb": 0.0011992890095096377,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 2017,
+          "failures_xb": 2017,
+          "failures_ab": 97,
+          "failures_both": 1960,
+          "failures_both_with_agreement": 1884,
+          "worst_persistent_xyxy": [
+            1744,
+            816,
+            1760,
+            832
+          ],
+          "worst_persistent_ssim": -0.004818215758890935,
+          "ssim_a": 0.9200455267369341,
+          "min_block_ssim_a": -0.013493490918112057,
+          "max_tile_mae_a": 0.35294117647058826
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0010163828647734411,
+          "mse_xa": 0.001075722285706827,
+          "mse_xb": 0.0010734506122407812,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1840,
+          "failures_xb": 1863,
+          "failures_ab": 204,
+          "failures_both": 1778,
+          "failures_both_with_agreement": 1619,
+          "worst_persistent_xyxy": [
+            1520,
+            768,
+            1536,
+            784
+          ],
+          "worst_persistent_ssim": -0.10312493617685665,
+          "ssim_a": 0.9331386768351733,
+          "min_block_ssim_a": -0.10312493617685665,
+          "max_tile_mae_a": 0.3764705882352941
+        }
+      ]
+    },
+    {
+      "name": "middle-original-transfer",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-transfer.metal": "438613875870a025dd75f081668e2889effd465168448e223aef687b437b275a",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "c0d120e625b8895119cd93ca3d937a2f8e903db9aadec70a344006f59083facf",
+        "764bd02bd7a1a4729ff48154ef69488c849938d6f9c5ac1e9cf811030d46f4e8",
+        "a5cd9678b7ee785a643989796aeb3b0f78dc1003a86defe4053c77eb731c29bf"
+      ],
+      "worker_s": 0.8837113750050776,
+      "wall_s": 0.951298375002807,
+      "gpu_s": 0.7934279166802298,
+      "recurrent": 2851,
+      "signed_mse": 0.0009009299884791593,
+      "mean_ssim_a": 0.9565070713001883,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0008418089952938329,
+          "mse_xa": 0.0008890253832611072,
+          "mse_xb": 0.0008845341836908248,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 981,
+          "failures_xb": 990,
+          "failures_ab": 61,
+          "failures_both": 936,
+          "failures_both_with_agreement": 878,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.2642907815742852,
+          "ssim_a": 0.9596617671155322,
+          "min_block_ssim_a": -0.2642907815742852,
+          "max_tile_mae_a": 0.17254901960784313
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0009373577455370916,
+          "mse_xa": 0.0009897944913360324,
+          "mse_xb": 0.0009932064773480601,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 1077,
+          "failures_xb": 1082,
+          "failures_ab": 97,
+          "failures_both": 1016,
+          "failures_both_with_agreement": 926,
+          "worst_persistent_xyxy": [
+            1744,
+            816,
+            1760,
+            832
+          ],
+          "worst_persistent_ssim": -0.004250922632603287,
+          "ssim_a": 0.9566389334126326,
+          "min_block_ssim_a": -0.011898477534497267,
+          "max_tile_mae_a": 0.34901960784313724
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0009236232246065537,
+          "mse_xa": 0.0009834327628816394,
+          "mse_xb": 0.0009802208547321938,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1303,
+          "failures_xb": 1318,
+          "failures_ab": 204,
+          "failures_both": 1231,
+          "failures_both_with_agreement": 1047,
+          "worst_persistent_xyxy": [
+            1520,
+            768,
+            1536,
+            784
+          ],
+          "worst_persistent_ssim": -0.11343455274779495,
+          "ssim_a": 0.9532205133724002,
+          "min_block_ssim_a": -0.11343455274779495,
+          "max_tile_mae_a": 0.3411764705882353
+        }
+      ]
+    },
+    {
+      "name": "middle-original-split",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-split.metal": "ff1aa1e12e5a887afee7d8799478d4ef0e69edfbb961522e0937298b0f2b89d1",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "9099b527d77e06456851bc65eb00c59a4f3ffc5388f73c24ad31e77e79281e33",
+        "f6dab400255a99c17ea75ac862bf15aa32b7e590fe51a5602126ab20a11d4eb7",
+        "fd5224e57d0c0f0d57910c25fad1ef7a5cddc527fbb8566de72cb19c12c188f8"
+      ],
+      "worker_s": 0.4880750000011176,
+      "wall_s": 0.5628680000081658,
+      "gpu_s": 0.39235295832622796,
+      "recurrent": 3248,
+      "signed_mse": 0.0009152530736635007,
+      "mean_ssim_a": 0.9512350039629945,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0008663543906427253,
+          "mse_xa": 0.0009135341464109245,
+          "mse_xb": 0.0009091162112387923,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 1167,
+          "failures_xb": 1168,
+          "failures_ab": 61,
+          "failures_both": 1122,
+          "failures_both_with_agreement": 1063,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.2644315640353657,
+          "ssim_a": 0.9540696999811524,
+          "min_block_ssim_a": -0.2644315640353657,
+          "max_tile_mae_a": 0.17254901960784313
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0009540810712245844,
+          "mse_xa": 0.0010068006720863928,
+          "mse_xb": 0.0010096469479726855,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 1258,
+          "failures_xb": 1255,
+          "failures_ab": 97,
+          "failures_both": 1195,
+          "failures_both_with_agreement": 1100,
+          "worst_persistent_xyxy": [
+            1744,
+            816,
+            1760,
+            832
+          ],
+          "worst_persistent_ssim": -0.0014363857896753207,
+          "ssim_a": 0.9504045551602153,
+          "min_block_ssim_a": -0.008751166289156556,
+          "max_tile_mae_a": 0.34901960784313724
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0009253237591231926,
+          "mse_xa": 0.0009854749251633195,
+          "mse_xb": 0.0009815797614837914,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1339,
+          "failures_xb": 1359,
+          "failures_ab": 204,
+          "failures_both": 1284,
+          "failures_both_with_agreement": 1085,
+          "worst_persistent_xyxy": [
+            1520,
+            768,
+            1536,
+            784
+          ],
+          "worst_persistent_ssim": -0.11591659177812955,
+          "ssim_a": 0.9492307567476161,
+          "min_block_ssim_a": -0.11591659177812955,
+          "max_tile_mae_a": 0.3411764705882353
+        }
+      ]
+    },
+    {
+      "name": "middle-original-identity",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-identity.metal": "dc31f68ba4124055b78c02da77839b7ea143a65bf9b0dd395e87ebf8366a97d8",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "55c92f564957be738a26fc536de1295481511c572fbf440b238ed0d1a0ebca31",
+        "7119d4d65f167b6be18013725083be0d0fb1211dea44e71fadfd40c752d87ad9",
+        "39600f8406c2fb42b926dab074d876d79fef73f1f02f8b59a7ce74611f336e70"
+      ],
+      "worker_s": 0.4708872920018621,
+      "wall_s": 0.5438640420034062,
+      "gpu_s": 0.37816074999864213,
+      "recurrent": 4167,
+      "signed_mse": 0.0012880813810334107,
+      "mean_ssim_a": 0.9463391771958028,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0011759004678083612,
+          "mse_xa": 0.0012221570194788961,
+          "mse_xb": 0.0012195854925020925,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 1414,
+          "failures_xb": 1425,
+          "failures_ab": 61,
+          "failures_both": 1368,
+          "failures_both_with_agreement": 1308,
+          "worst_persistent_xyxy": [
+            1456,
+            960,
+            1472,
+            976
+          ],
+          "worst_persistent_ssim": -0.25295766678184184,
+          "ssim_a": 0.9507241743331665,
+          "min_block_ssim_a": -0.25295766678184184,
+          "max_tile_mae_a": 0.17647058823529413
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.001329043232620249,
+          "mse_xa": 0.0013801834190869924,
+          "mse_xb": 0.0013861885237634148,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 1542,
+          "failures_xb": 1557,
+          "failures_ab": 97,
+          "failures_both": 1492,
+          "failures_both_with_agreement": 1396,
+          "worst_persistent_xyxy": [
+            1568,
+            736,
+            1584,
+            752
+          ],
+          "worst_persistent_ssim": -0.0036648639064678925,
+          "ssim_a": 0.9461109592304362,
+          "min_block_ssim_a": -0.1143727927197408,
+          "max_tile_mae_a": 0.3568627450980392
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.001359300442671622,
+          "mse_xa": 0.001419059608582802,
+          "mse_xb": 0.001415948445161168,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1729,
+          "failures_xb": 1739,
+          "failures_ab": 204,
+          "failures_both": 1660,
+          "failures_both_with_agreement": 1463,
+          "worst_persistent_xyxy": [
+            1472,
+            784,
+            1488,
+            800
+          ],
+          "worst_persistent_ssim": -0.1594468433516093,
+          "ssim_a": 0.9421823980238058,
+          "min_block_ssim_a": -0.1594468433516093,
+          "max_tile_mae_a": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "name": "middle-edit-identity",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-identity.metal": "dc31f68ba4124055b78c02da77839b7ea143a65bf9b0dd395e87ebf8366a97d8",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "d931c97044728f48effab71c6cd258c4849fac0a60f30f471c7b0f08f8623699",
+        "c8d091aca38f4f463b4d3cfc7b6a1895c3041c1d9416f02a6431f2dd93744b96",
+        "3dbe8b887c2ebe658e59bb4ec0e0d19dbb1213ae69c3be35af6ad0df425c731e"
+      ],
+      "worker_s": 0.4822298749932088,
+      "wall_s": 0.5457867500081193,
+      "gpu_s": 0.3959786249906756,
+      "recurrent": 4950,
+      "signed_mse": 0.0013813993050116845,
+      "mean_ssim_a": 0.9339879438793081,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0013158226625799194,
+          "mse_xa": 0.0013616484781296526,
+          "mse_xb": 0.0013599467223749018,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 1708,
+          "failures_xb": 1702,
+          "failures_ab": 135,
+          "failures_both": 1635,
+          "failures_both_with_agreement": 1508,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.07916931459411253,
+          "ssim_a": 0.9394391570331238,
+          "min_block_ssim_a": -0.09373372832996053,
+          "max_tile_mae_a": 0.1803921568627451
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0015584324143096276,
+          "mse_xa": 0.0016147380770572572,
+          "mse_xb": 0.0016112412100521643,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 1823,
+          "failures_xb": 1831,
+          "failures_ab": 101,
+          "failures_both": 1758,
+          "failures_both_with_agreement": 1663,
+          "worst_persistent_xyxy": [
+            928,
+            736,
+            944,
+            752
+          ],
+          "worst_persistent_ssim": -0.17440037103658806,
+          "ssim_a": 0.9336436065516632,
+          "min_block_ssim_a": -0.18072710823889349,
+          "max_tile_mae_a": 0.4627450980392157
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.001269942838145506,
+          "mse_xa": 0.0013287289319120694,
+          "mse_xb": 0.0013334373956756106,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 2193,
+          "failures_xb": 2174,
+          "failures_ab": 323,
+          "failures_both": 2097,
+          "failures_both_with_agreement": 1779,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.19564973286364437,
+          "ssim_a": 0.9288810680531372,
+          "min_block_ssim_a": -0.19564973286364437,
+          "max_tile_mae_a": 0.25882352941176473
+        }
+      ]
+    },
+    {
+      "name": "middle-edit-split",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-split.metal": "ff1aa1e12e5a887afee7d8799478d4ef0e69edfbb961522e0937298b0f2b89d1",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "196f144bc3425899dbbd118e745f788446795bfe7267d26810c556fae4505d28",
+        "b9b82eea3e444d36171a9d2f4d49e161ad1a09617ae6043d0a0cb29b86ac8350",
+        "0e2fd79b23005d7b60c5086025c8510959a803cc1bccb675144e418f4809b687"
+      ],
+      "worker_s": 0.4738105419964995,
+      "wall_s": 0.5376095829997212,
+      "gpu_s": 0.39143608332960866,
+      "recurrent": 4585,
+      "signed_mse": 0.0010490561461008192,
+      "mean_ssim_a": 0.9302081216701471,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0009872990148613306,
+          "mse_xa": 0.0010327267834229633,
+          "mse_xb": 0.0010318211216444133,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 1564,
+          "failures_xb": 1557,
+          "failures_ab": 135,
+          "failures_both": 1500,
+          "failures_both_with_agreement": 1368,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.08676574406099431,
+          "ssim_a": 0.9372125634281916,
+          "min_block_ssim_a": -0.10141246797822212,
+          "max_tile_mae_a": 0.1803921568627451
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.001154400046753148,
+          "mse_xa": 0.0012126894699015732,
+          "mse_xb": 0.0012052250820948891,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 1668,
+          "failures_xb": 1674,
+          "failures_ab": 101,
+          "failures_both": 1608,
+          "failures_both_with_agreement": 1508,
+          "worst_persistent_xyxy": [
+            928,
+            736,
+            944,
+            752
+          ],
+          "worst_persistent_ssim": -0.11773700977129802,
+          "ssim_a": 0.9323711338439199,
+          "min_block_ssim_a": -0.12995868184796344,
+          "max_tile_mae_a": 0.4666666666666667
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0010054693766879785,
+          "mse_xa": 0.0010645176114402026,
+          "mse_xb": 0.0010687017932324225,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 2087,
+          "failures_xb": 2084,
+          "failures_ab": 323,
+          "failures_both": 2029,
+          "failures_both_with_agreement": 1709,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.19940277098083592,
+          "ssim_a": 0.9210406677383298,
+          "min_block_ssim_a": -0.19940277098083592,
+          "max_tile_mae_a": 0.25882352941176473
+        }
+      ]
+    },
+    {
+      "name": "middle-edit-transfer",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-transfer.metal": "438613875870a025dd75f081668e2889effd465168448e223aef687b437b275a",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "753bd4a8696c73130831ff16a20deb3d1c2cac300e0637974be9db4390a79467",
+        "c47172ee06655cd0c3473b2723de115105beaac59e2d99a00f8342d58e758544",
+        "d6b74c9fe088ab76fc1197439511420a6a4fd042365b287f726ee0f1ddab1c64"
+      ],
+      "worker_s": 0.8776082910189871,
+      "wall_s": 0.9376094170147553,
+      "gpu_s": 0.7946661666501313,
+      "recurrent": 3497,
+      "signed_mse": 0.0010229818957795064,
+      "mean_ssim_a": 0.943647833907758,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0009629224915274751,
+          "mse_xa": 0.001008698911209364,
+          "mse_xb": 0.0010070959471903018,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 1266,
+          "failures_xb": 1247,
+          "failures_ab": 135,
+          "failures_both": 1191,
+          "failures_both_with_agreement": 1080,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.0861856601467711,
+          "ssim_a": 0.9470962467160726,
+          "min_block_ssim_a": -0.10105636698239351,
+          "max_tile_mae_a": 0.1803921568627451
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.00113328939101058,
+          "mse_xa": 0.001191883105164522,
+          "mse_xb": 0.0011838101353468038,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 1288,
+          "failures_xb": 1301,
+          "failures_ab": 101,
+          "failures_both": 1209,
+          "failures_both_with_agreement": 1118,
+          "worst_persistent_xyxy": [
+            928,
+            736,
+            944,
+            752
+          ],
+          "worst_persistent_ssim": -0.11521974155019257,
+          "ssim_a": 0.9435148849874692,
+          "min_block_ssim_a": -0.12750541975573654,
+          "max_tile_mae_a": 0.4666666666666667
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0009727338048004645,
+          "mse_xa": 0.001032195646202078,
+          "mse_xb": 0.0010355526146955192,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 1693,
+          "failures_xb": 1676,
+          "failures_ab": 323,
+          "failures_both": 1600,
+          "failures_both_with_agreement": 1299,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.2040592744845342,
+          "ssim_a": 0.940332370019732,
+          "min_block_ssim_a": -0.2040592744845342,
+          "max_tile_mae_a": 0.25882352941176473
+        }
+      ]
+    },
+    {
+      "name": "middle-edit-local",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-local.metal": "1d388fcbf481928fa3f35bb750ea167b6a94ee5bbed61ccfe72444e0b6848254",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "5693ba46f86911d3869fed1c1c2cf575375228d5cf5466aa00b8cf9c2d1302a7",
+        "f6b3a6ebcb54ac312a8bf0f058757b442e4b8de1fa417c6b14ff1d4bf357db02",
+        "0d50db7439239012ae8758a89a9a368ef53dff86a4a2a6177b277293abea3bb0"
+      ],
+      "worker_s": 0.8468557920132298,
+      "wall_s": 0.910684541973751,
+      "gpu_s": 0.7651562499522697,
+      "recurrent": 5834,
+      "signed_mse": 0.0011786228168679453,
+      "mean_ssim_a": 0.9120217759710747,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0011179627043769174,
+          "mse_xa": 0.0011641611137414702,
+          "mse_xb": 0.0011617141703570801,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 2051,
+          "failures_xb": 2044,
+          "failures_ab": 135,
+          "failures_both": 1979,
+          "failures_both_with_agreement": 1877,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.08370113274974272,
+          "ssim_a": 0.9122884178693227,
+          "min_block_ssim_a": -0.09938182078746537,
+          "max_tile_mae_a": 0.1803921568627451
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0013339516333342827,
+          "mse_xa": 0.0013912619028689504,
+          "mse_xb": 0.001385755822289781,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 2348,
+          "failures_xb": 2342,
+          "failures_ab": 101,
+          "failures_both": 2281,
+          "failures_both_with_agreement": 2196,
+          "worst_persistent_xyxy": [
+            928,
+            736,
+            944,
+            752
+          ],
+          "worst_persistent_ssim": -0.11992317356851076,
+          "ssim_a": 0.9015498468798196,
+          "min_block_ssim_a": -0.13247860118029248,
+          "max_tile_mae_a": 0.4627450980392157
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0010839541128926354,
+          "mse_xa": 0.001143395754422563,
+          "mse_xb": 0.001146793122659376,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 2118,
+          "failures_xb": 2110,
+          "failures_ab": 323,
+          "failures_both": 2025,
+          "failures_both_with_agreement": 1761,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.15841841305922855,
+          "ssim_a": 0.9222270631640817,
+          "min_block_ssim_a": -0.15841841305922855,
+          "max_tile_mae_a": 0.25882352941176473
+        }
+      ]
+    },
+    {
+      "name": "middle-edit-signal",
+      "counts_per_frame": {
+        "spp_min": 4,
+        "spp_max": 4,
+        "primary_rays": 8294400,
+        "secondary_rays_max": 16588800,
+        "shadow_rays_max": 66355200,
+        "total_rays_min": 8294400,
+        "total_rays_max": 91238400
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "joint-signal.metal": "dc91a09af96bfc016efba39d71c11a0e2bec918db3bf59bc1bd5227d37ccb70e",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "5bdc5aeaec540fc79414b83d53726382b2ba2479c9dda61339e40404ed6c125b",
+        "eef69525752b5f741bfd3a90848fcf5d17afa797f9860fb8770766e12957999a",
+        "51135bb6578a001dcd9ddd5131c122c95035d578af333e4df86d1c1cb6e0c594"
+      ],
+      "worker_s": 0.8931260000099428,
+      "wall_s": 0.949083374987822,
+      "gpu_s": 0.8051505416806322,
+      "recurrent": 3150,
+      "signed_mse": 0.000948779892480944,
+      "mean_ssim_a": 0.9471443954998165,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.000889428505556584,
+          "mse_xa": 0.0009349782471287554,
+          "mse_xb": 0.0009338286393291279,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 1136,
+          "failures_xb": 1130,
+          "failures_ab": 135,
+          "failures_both": 1065,
+          "failures_both_with_agreement": 972,
+          "worst_persistent_xyxy": [
+            976,
+            928,
+            992,
+            944
+          ],
+          "worst_persistent_ssim": -0.08589276800319409,
+          "ssim_a": 0.9502067713742516,
+          "min_block_ssim_a": -0.10136563244056046,
+          "max_tile_mae_a": 0.1803921568627451
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0010599728010000902,
+          "mse_xa": 0.001117931505945798,
+          "mse_xb": 0.0011111285545445484,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 1132,
+          "failures_xb": 1141,
+          "failures_ab": 101,
+          "failures_both": 1073,
+          "failures_both_with_agreement": 988,
+          "worst_persistent_xyxy": [
+            928,
+            736,
+            944,
+            752
+          ],
+          "worst_persistent_ssim": -0.11779402487113932,
+          "ssim_a": 0.9473674807993024,
+          "min_block_ssim_a": -0.1300637427481202,
+          "max_tile_mae_a": 0.4627450980392157
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0008969383708861581,
+          "mse_xa": 0.0009566656980814596,
+          "mse_xb": 0.0009594916949875246,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 1546,
+          "failures_xb": 1533,
+          "failures_ab": 323,
+          "failures_both": 1447,
+          "failures_both_with_agreement": 1190,
+          "worst_persistent_xyxy": [
+            1328,
+            736,
+            1344,
+            752
+          ],
+          "worst_persistent_ssim": -0.19802889694974807,
+          "ssim_a": 0.9438589343258955,
+          "min_block_ssim_a": -0.19802889694974807,
+          "max_tile_mae_a": 0.2549019607843137
+        }
+      ]
+    },
+    {
+      "name": "fine-original-identity",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-identity.metal": "ca49540b364b011ef1f1798ee8a9ae2039f3e4dc62c9b5e220ad12983bf6a4e0",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "7d1169593fd10328c95d0baccae26a4a4878f46590f89394aff0179424f82ace",
+        "58c61f56dc6b5643a9ed4b690547eafd343c1b81f12ea7c9910a76d0614d3057",
+        "3edb8ff7e52658be4b43f3c620f185ba53bf5ae7015c8e2934bce871527c2e5d"
+      ],
+      "worker_s": 1.033394458994735,
+      "wall_s": 1.1092403750226367,
+      "gpu_s": 0.9454673749860376,
+      "recurrent": 2172,
+      "signed_mse": 0.0006066357431377295,
+      "mean_ssim_a": 0.9683324954044731,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0005978208266684387,
+          "mse_xa": 0.0006444115699010985,
+          "mse_xb": 0.0006411716598000453,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 760,
+          "failures_xb": 770,
+          "failures_ab": 61,
+          "failures_both": 715,
+          "failures_both_with_agreement": 656,
+          "worst_persistent_xyxy": [
+            400,
+            256,
+            416,
+            272
+          ],
+          "worst_persistent_ssim": 0.25545021992257017,
+          "ssim_a": 0.9714551316464055,
+          "min_block_ssim_a": 0.2423447443037327,
+          "max_tile_mae_a": 0.09803921568627451
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0006200548607847884,
+          "mse_xa": 0.0006751725382015147,
+          "mse_xb": 0.0006732226609779715,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 901,
+          "failures_xb": 887,
+          "failures_ab": 97,
+          "failures_both": 844,
+          "failures_both_with_agreement": 754,
+          "worst_persistent_xyxy": [
+            1472,
+            464,
+            1488,
+            480
+          ],
+          "worst_persistent_ssim": 0.13573989098445047,
+          "ssim_a": 0.9671767177580971,
+          "min_block_ssim_a": 0.11862070957071391,
+          "max_tile_mae_a": 0.11764705882352941
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0006020315419599616,
+          "mse_xa": 0.0006610554508356235,
+          "mse_xb": 0.0006594148014850256,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1023,
+          "failures_xb": 1026,
+          "failures_ab": 204,
+          "failures_both": 941,
+          "failures_both_with_agreement": 762,
+          "worst_persistent_xyxy": [
+            512,
+            304,
+            528,
+            320
+          ],
+          "worst_persistent_ssim": 0.41568437417365,
+          "ssim_a": 0.9663656368089164,
+          "min_block_ssim_a": 0.41568437417365,
+          "max_tile_mae_a": 0.10588235294117647
+        }
+      ]
+    },
+    {
+      "name": "fine-original-split",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-split.metal": "ff1aa1e12e5a887afee7d8799478d4ef0e69edfbb961522e0937298b0f2b89d1",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "f34107e31107ce8017d9909e11ab656f6368bc2d1ffc7c49c12ffb260b82f617",
+        "9fd450176213801ed1bab46826955e1ac4046bfbfd39f9882ad400631faaa4f8",
+        "dff9e07ba69a7750cea5e33bf1d8ea5a894afc34bc731e5b3448803c31215586"
+      ],
+      "worker_s": 1.0142097499920055,
+      "wall_s": 1.0793710840225685,
+      "gpu_s": 0.929692374978913,
+      "recurrent": 2458,
+      "signed_mse": 0.0005960567309107133,
+      "mean_ssim_a": 0.9620731347013457,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0005957738264050072,
+          "mse_xa": 0.0006431595981206975,
+          "mse_xb": 0.0006383296310535834,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 922,
+          "failures_xb": 934,
+          "failures_ab": 61,
+          "failures_both": 878,
+          "failures_both_with_agreement": 820,
+          "worst_persistent_xyxy": [
+            1008,
+            704,
+            1024,
+            720
+          ],
+          "worst_persistent_ssim": 0.31877507373224,
+          "ssim_a": 0.9641319647974553,
+          "min_block_ssim_a": 0.27534351074417024,
+          "max_tile_mae_a": 0.12549019607843137
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0006025571465272142,
+          "mse_xa": 0.0006575684056504067,
+          "mse_xb": 0.000655831365013931,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 1014,
+          "failures_xb": 1007,
+          "failures_ab": 97,
+          "failures_both": 966,
+          "failures_both_with_agreement": 871,
+          "worst_persistent_xyxy": [
+            1472,
+            464,
+            1488,
+            480
+          ],
+          "worst_persistent_ssim": 0.15417672507858832,
+          "ssim_a": 0.960815451148739,
+          "min_block_ssim_a": 0.11027056631857853,
+          "max_tile_mae_a": 0.13333333333333333
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0005898392197999187,
+          "mse_xa": 0.000649731493248877,
+          "mse_xb": 0.0006463541147516862,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1040,
+          "failures_xb": 1031,
+          "failures_ab": 204,
+          "failures_both": 965,
+          "failures_both_with_agreement": 767,
+          "worst_persistent_xyxy": [
+            512,
+            304,
+            528,
+            320
+          ],
+          "worst_persistent_ssim": 0.16929009934755063,
+          "ssim_a": 0.9612719881578426,
+          "min_block_ssim_a": 0.16929009934755063,
+          "max_tile_mae_a": 0.12156862745098039
+        }
+      ]
+    },
+    {
+      "name": "fine-original-transfer",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-transfer.metal": "438613875870a025dd75f081668e2889effd465168448e223aef687b437b275a",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "45e2250bee7252ad7c5b56185daaf1f542540937771c6ba85d883ee71f01b24e",
+        "9a03294b234cdc952ae4cc13549f3f543f49e9223ace619bb37e0fc86db20680",
+        "66ec5d6d32a733a1266bab7443585adaa0da3cc190f877408ec5877a5acaf6ae"
+      ],
+      "worker_s": 1.8933343329990748,
+      "wall_s": 1.9637825000099838,
+      "gpu_s": 1.8030370833294,
+      "recurrent": 2038,
+      "signed_mse": 0.00054364790136246,
+      "mean_ssim_a": 0.9678061865526469,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0005477341855103213,
+          "mse_xa": 0.0005949737943067165,
+          "mse_xb": 0.0005904361530781924,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 734,
+          "failures_xb": 751,
+          "failures_ab": 61,
+          "failures_both": 688,
+          "failures_both_with_agreement": 635,
+          "worst_persistent_xyxy": [
+            400,
+            256,
+            416,
+            272
+          ],
+          "worst_persistent_ssim": 0.3324801508442839,
+          "ssim_a": 0.9700108021046022,
+          "min_block_ssim_a": 0.3109987413662873,
+          "max_tile_mae_a": 0.12156862745098039
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0005466698146921966,
+          "mse_xa": 0.0006015879309240036,
+          "mse_xb": 0.0006000371760702991,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 810,
+          "failures_xb": 799,
+          "failures_ab": 97,
+          "failures_both": 749,
+          "failures_both_with_agreement": 663,
+          "worst_persistent_xyxy": [
+            1472,
+            464,
+            1488,
+            480
+          ],
+          "worst_persistent_ssim": 0.15186465943078772,
+          "ssim_a": 0.9673830928937299,
+          "min_block_ssim_a": 0.11027056631857853,
+          "max_tile_mae_a": 0.11764705882352941
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0005365397038848622,
+          "mse_xa": 0.0005965440939144964,
+          "mse_xb": 0.0005929424822559541,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 993,
+          "failures_xb": 996,
+          "failures_ab": 204,
+          "failures_both": 926,
+          "failures_both_with_agreement": 740,
+          "worst_persistent_xyxy": [
+            512,
+            304,
+            528,
+            320
+          ],
+          "worst_persistent_ssim": 0.16756207148214622,
+          "ssim_a": 0.9660246646596083,
+          "min_block_ssim_a": 0.16756207148214622,
+          "max_tile_mae_a": 0.11372549019607843
+        }
+      ]
+    },
+    {
+      "name": "fine-original-local",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-local.metal": "1d388fcbf481928fa3f35bb750ea167b6a94ee5bbed61ccfe72444e0b6848254",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "b80b5fdaa979f7bda6da62105ca65b284d1653250723234cd96d1c9b0e7e7d9a",
+        "d3e8ea04d01c063c6bcc2ba0240481af373929f6fb7033b4281127ce93aa2819",
+        "d88a5d0d488793a70abd945181d409975bf1085e9e89da4e5fdd56120d05dd1d"
+      ],
+      "worker_s": 1.891699083003914,
+      "wall_s": 1.9715865000034682,
+      "gpu_s": 1.7999377500091214,
+      "recurrent": 3616,
+      "signed_mse": 0.0005673203323059771,
+      "mean_ssim_a": 0.9556674875654201,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0005636994313480254,
+          "mse_xa": 0.0006098819324792775,
+          "mse_xb": 0.0006074585065810396,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 1272,
+          "failures_xb": 1282,
+          "failures_ab": 61,
+          "failures_both": 1227,
+          "failures_both_with_agreement": 1183,
+          "worst_persistent_xyxy": [
+            400,
+            256,
+            416,
+            272
+          ],
+          "worst_persistent_ssim": 0.3325006700437238,
+          "ssim_a": 0.9570742437390802,
+          "min_block_ssim_a": 0.3110042357136765,
+          "max_tile_mae_a": 0.11764705882352941
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0005985688918712809,
+          "mse_xa": 0.0006535021425559653,
+          "mse_xb": 0.0006519211187965059,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 1473,
+          "failures_xb": 1472,
+          "failures_ab": 97,
+          "failures_both": 1418,
+          "failures_both_with_agreement": 1348,
+          "worst_persistent_xyxy": [
+            1472,
+            464,
+            1488,
+            480
+          ],
+          "worst_persistent_ssim": 0.15206000588087354,
+          "ssim_a": 0.9512745246466364,
+          "min_block_ssim_a": 0.10929810794747721,
+          "max_tile_mae_a": 0.12941176470588237
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0005396926736986249,
+          "mse_xa": 0.0005988976818032951,
+          "mse_xb": 0.0005968948339946808,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 1314,
+          "failures_xb": 1299,
+          "failures_ab": 204,
+          "failures_both": 1216,
+          "failures_both_with_agreement": 1085,
+          "worst_persistent_xyxy": [
+            512,
+            304,
+            528,
+            320
+          ],
+          "worst_persistent_ssim": 0.17052157416516933,
+          "ssim_a": 0.9586536943105438,
+          "min_block_ssim_a": 0.17052157416516933,
+          "max_tile_mae_a": 0.11764705882352941
+        }
+      ]
+    },
+    {
+      "name": "fine-original-signal",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-signal.metal": "dc91a09af96bfc016efba39d71c11a0e2bec918db3bf59bc1bd5227d37ccb70e",
+        "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "7a8aec228d49a20316f3dda652888fe0c5d76341025b4d26a3120da6b76d4366",
+        "4e8debf71ab9e8babcc328eb495503b9f426608cbcabe8bc05be6fc488b583d2",
+        "4fb9109d078374067f7281768a9d5d026fe76fcecdc67992acd81a14cc551066"
+      ],
+      "worker_s": 1.8811091250099707,
+      "wall_s": 1.946296291978797,
+      "gpu_s": 1.7936727500054985,
+      "recurrent": 1667,
+      "signed_mse": 0.0004730613388843797,
+      "mean_ssim_a": 0.9720660983287045,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0004882254648813451,
+          "mse_xa": 0.0005344940682437745,
+          "mse_xb": 0.000531898437883182,
+          "noise_floor": 4.497078818213318e-05,
+          "blocks": 8160,
+          "failures_xa": 620,
+          "failures_xb": 635,
+          "failures_ab": 61,
+          "failures_both": 581,
+          "failures_both_with_agreement": 538,
+          "worst_persistent_xyxy": [
+            400,
+            256,
+            416,
+            272
+          ],
+          "worst_persistent_ssim": 0.33215164674271724,
+          "ssim_a": 0.9735940147563659,
+          "min_block_ssim_a": 0.3106826912803751,
+          "max_tile_mae_a": 0.11764705882352941
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.00047220427694397377,
+          "mse_xa": 0.0005269622997367268,
+          "mse_xb": 0.0005257317317611302,
+          "noise_floor": 5.4142738804954725e-05,
+          "blocks": 8160,
+          "failures_xa": 644,
+          "failures_xb": 642,
+          "failures_ab": 97,
+          "failures_both": 595,
+          "failures_both_with_agreement": 529,
+          "worst_persistent_xyxy": [
+            1472,
+            464,
+            1488,
+            480
+          ],
+          "worst_persistent_ssim": 0.15198402705727335,
+          "ssim_a": 0.9719338670942357,
+          "min_block_ssim_a": 0.10999311630235804,
+          "max_tile_mae_a": 0.11372549019607843
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.00045875427482782024,
+          "mse_xa": 0.0005180600721588562,
+          "mse_xb": 0.0005158556458975101,
+          "noise_floor": 5.820358420036295e-05,
+          "blocks": 8160,
+          "failures_xa": 832,
+          "failures_xb": 815,
+          "failures_ab": 204,
+          "failures_both": 733,
+          "failures_both_with_agreement": 600,
+          "worst_persistent_xyxy": [
+            512,
+            304,
+            528,
+            320
+          ],
+          "worst_persistent_ssim": 0.17093446052025782,
+          "ssim_a": 0.9706704131355121,
+          "min_block_ssim_a": 0.17093446052025782,
+          "max_tile_mae_a": 0.11372549019607843
+        }
+      ]
+    },
+    {
+      "name": "fine-edit-signal",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-signal.metal": "dc91a09af96bfc016efba39d71c11a0e2bec918db3bf59bc1bd5227d37ccb70e",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "9bcda4719f0e675c2143ecddb5aa4fb6c0e5a0c6808c9e75194b8c31d7d72487",
+        "e130cadaf50c2017c58557a1f25b29b82434fe1498c1496aa3cb85b6c55c4886",
+        "33fe9db227a0ec6e9285165cfbf617390a767b4b81ff9b5a273fb9fa958bd5e7"
+      ],
+      "worker_s": 1.922212290985044,
+      "wall_s": 1.983085874991957,
+      "gpu_s": 1.8339695833274163,
+      "recurrent": 2095,
+      "signed_mse": 0.0005117798897780689,
+      "mean_ssim_a": 0.9648423993229146,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0005172450193262167,
+          "mse_xa": 0.000562253759831214,
+          "mse_xb": 0.0005621861541659349,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 803,
+          "failures_xb": 822,
+          "failures_ab": 135,
+          "failures_both": 744,
+          "failures_both_with_agreement": 662,
+          "worst_persistent_xyxy": [
+            416,
+            288,
+            432,
+            304
+          ],
+          "worst_persistent_ssim": 0.3187095724348055,
+          "ssim_a": 0.9668210237095606,
+          "min_block_ssim_a": 0.3160367611859616,
+          "max_tile_mae_a": 0.11372549019607843
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0005294770218363308,
+          "mse_xa": 0.0005842339692473456,
+          "mse_xb": 0.000583834532915482,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 791,
+          "failures_xb": 786,
+          "failures_ab": 101,
+          "failures_both": 730,
+          "failures_both_with_agreement": 653,
+          "worst_persistent_xyxy": [
+            1200,
+            336,
+            1216,
+            352
+          ],
+          "worst_persistent_ssim": 0.1735492946199458,
+          "ssim_a": 0.9660555900984596,
+          "min_block_ssim_a": 0.1568676600986364,
+          "max_tile_mae_a": 0.13333333333333333
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0004886176281716592,
+          "mse_xa": 0.0005501387934642105,
+          "mse_xb": 0.000549377114175776,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 1119,
+          "failures_xb": 1127,
+          "failures_ab": 323,
+          "failures_both": 1016,
+          "failures_both_with_agreement": 780,
+          "worst_persistent_xyxy": [
+            960,
+            688,
+            976,
+            704
+          ],
+          "worst_persistent_ssim": 0.32894175755104454,
+          "ssim_a": 0.9616505841607235,
+          "min_block_ssim_a": 0.31669254435034494,
+          "max_tile_mae_a": 0.12156862745098039
+        }
+      ]
+    },
+    {
+      "name": "fine-edit-local",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-local.metal": "1d388fcbf481928fa3f35bb750ea167b6a94ee5bbed61ccfe72444e0b6848254",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "8e8ede5ec441ec2da3236b54cf7fb88732ff82e5b9f065f74ce7f6cfd3513d1a",
+        "6aef5e99d6f148d3b276d745c1927a36fa8972274a49e1a9e6f95f48cc3b1824",
+        "63a4cc4ab1d18ff2299b2f884d493f666b2a25c714c2d4dba687fffda33111ae"
+      ],
+      "worker_s": 1.9418889160151593,
+      "wall_s": 2.010236292000627,
+      "gpu_s": 1.8599328332929872,
+      "recurrent": 4047,
+      "signed_mse": 0.0006051877692327367,
+      "mean_ssim_a": 0.9466987393788786,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0006166983595261715,
+          "mse_xa": 0.0006617421278101331,
+          "mse_xb": 0.0006616044665869252,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 1490,
+          "failures_xb": 1510,
+          "failures_ab": 135,
+          "failures_both": 1439,
+          "failures_both_with_agreement": 1350,
+          "worst_persistent_xyxy": [
+            896,
+            544,
+            912,
+            560
+          ],
+          "worst_persistent_ssim": 0.12641593337967988,
+          "ssim_a": 0.9468692721633805,
+          "min_block_ssim_a": 0.12641593337967988,
+          "max_tile_mae_a": 0.11372549019607843
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0006360010538246606,
+          "mse_xa": 0.0006902998045623479,
+          "mse_xb": 0.0006908167615771395,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 1655,
+          "failures_xb": 1640,
+          "failures_ab": 101,
+          "failures_both": 1583,
+          "failures_both_with_agreement": 1506,
+          "worst_persistent_xyxy": [
+            1200,
+            336,
+            1216,
+            352
+          ],
+          "worst_persistent_ssim": 0.1725710505335523,
+          "ssim_a": 0.9424751832185172,
+          "min_block_ssim_a": 0.15651067621425133,
+          "max_tile_mae_a": 0.13333333333333333
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0005628638943473783,
+          "mse_xa": 0.0006242975581764215,
+          "mse_xb": 0.000623710881815003,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 1539,
+          "failures_xb": 1540,
+          "failures_ab": 323,
+          "failures_both": 1431,
+          "failures_both_with_agreement": 1191,
+          "worst_persistent_xyxy": [
+            1008,
+            768,
+            1024,
+            784
+          ],
+          "worst_persistent_ssim": 0.2583051481342503,
+          "ssim_a": 0.950751762754738,
+          "min_block_ssim_a": 0.25408447685040697,
+          "max_tile_mae_a": 0.12156862745098039
+        }
+      ]
+    },
+    {
+      "name": "fine-edit-transfer",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-transfer.metal": "438613875870a025dd75f081668e2889effd465168448e223aef687b437b275a",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "8af30bad79f2da6c5cc22f8d49dd8f7457d5e35e9e0eb9fd71342eb10f7b1a9c",
+        "379678a3b891d17390e228e79ac65a9f00f81eb870f35c2f76b814bd060fcb2f",
+        "bf3ac75d1c9e6a7c4973ad0dffd94c87d516ee46ba29e7ff522c958ee56236fc"
+      ],
+      "worker_s": 1.9770259580109268,
+      "wall_s": 2.04125695899711,
+      "gpu_s": 1.8904689166520257,
+      "recurrent": 2514,
+      "signed_mse": 0.0005743397461024539,
+      "mean_ssim_a": 0.9597924146912868,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0005843613513044207,
+          "mse_xa": 0.0006293132894043601,
+          "mse_xb": 0.0006293592885491968,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 994,
+          "failures_xb": 990,
+          "failures_ab": 135,
+          "failures_both": 914,
+          "failures_both_with_agreement": 799,
+          "worst_persistent_xyxy": [
+            416,
+            288,
+            432,
+            304
+          ],
+          "worst_persistent_ssim": 0.3186712365652755,
+          "ssim_a": 0.9616200377456562,
+          "min_block_ssim_a": 0.31545237590682623,
+          "max_tile_mae_a": 0.11372549019607843
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0005920157553560438,
+          "mse_xa": 0.0006469517229247061,
+          "mse_xb": 0.0006461942462775476,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 965,
+          "failures_xb": 965,
+          "failures_ab": 101,
+          "failures_both": 894,
+          "failures_both_with_agreement": 806,
+          "worst_persistent_xyxy": [
+            1200,
+            336,
+            1216,
+            352
+          ],
+          "worst_persistent_ssim": 0.173319194892638,
+          "ssim_a": 0.9604825061505177,
+          "min_block_ssim_a": 0.15662848002695626,
+          "max_tile_mae_a": 0.13333333333333333
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0005466421316468974,
+          "mse_xa": 0.0006081073573119234,
+          "mse_xb": 0.0006074575572785396,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 1326,
+          "failures_xb": 1325,
+          "failures_ab": 323,
+          "failures_both": 1212,
+          "failures_both_with_agreement": 909,
+          "worst_persistent_xyxy": [
+            960,
+            688,
+            976,
+            704
+          ],
+          "worst_persistent_ssim": 0.3295832214240872,
+          "ssim_a": 0.9572747001776865,
+          "min_block_ssim_a": 0.3172391641701877,
+          "max_tile_mae_a": 0.12156862745098039
+        }
+      ]
+    },
+    {
+      "name": "fine-edit-split",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-split.metal": "ff1aa1e12e5a887afee7d8799478d4ef0e69edfbb961522e0937298b0f2b89d1",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "706dc66a245656e8d3a3b9e70eb4c82f9f25237d70396b8a0ab47e0b20a12147",
+        "a68fe13e9922b2ffd7fb9996060b0624661b0d8ad432b48e9c3401a97984fe60",
+        "fa8e6e35e83f52609e6e7864412cbec1741173815cf165539d7bcc0478aca2d4"
+      ],
+      "worker_s": 1.0560282919905148,
+      "wall_s": 1.117299333011033,
+      "gpu_s": 0.9698738749721088,
+      "recurrent": 3646,
+      "signed_mse": 0.0006418727699631723,
+      "mean_ssim_a": 0.9461720565313487,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0006352663406603665,
+          "mse_xa": 0.0006803509462568211,
+          "mse_xb": 0.0006801316104086272,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 1279,
+          "failures_xb": 1291,
+          "failures_ab": 135,
+          "failures_both": 1219,
+          "failures_both_with_agreement": 1086,
+          "worst_persistent_xyxy": [
+            1696,
+            608,
+            1712,
+            624
+          ],
+          "worst_persistent_ssim": 0.20276682228845125,
+          "ssim_a": 0.9515272817279473,
+          "min_block_ssim_a": 0.20276682228845125,
+          "max_tile_mae_a": 0.11372549019607843
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0006602104035049831,
+          "mse_xa": 0.0007147392785182337,
+          "mse_xb": 0.0007147959869818984,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 1368,
+          "failures_xb": 1363,
+          "failures_ab": 101,
+          "failures_both": 1308,
+          "failures_both_with_agreement": 1209,
+          "worst_persistent_xyxy": [
+            1200,
+            336,
+            1216,
+            352
+          ],
+          "worst_persistent_ssim": 0.173319194892638,
+          "ssim_a": 0.9489945057341821,
+          "min_block_ssim_a": 0.15662848002695626,
+          "max_tile_mae_a": 0.13725490196078433
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.0006301415657241675,
+          "mse_xa": 0.0006915337371231072,
+          "mse_xb": 0.0006910300456218959,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 1745,
+          "failures_xb": 1744,
+          "failures_ab": 323,
+          "failures_both": 1671,
+          "failures_both_with_agreement": 1351,
+          "worst_persistent_xyxy": [
+            1008,
+            272,
+            1024,
+            288
+          ],
+          "worst_persistent_ssim": 0.3260752023159093,
+          "ssim_a": 0.9379943821319167,
+          "min_block_ssim_a": 0.31322675252299864,
+          "max_tile_mae_a": 0.12156862745098039
+        }
+      ]
+    },
+    {
+      "name": "fine-edit-identity",
+      "counts_per_frame": {
+        "spp_min": 8,
+        "spp_max": 8,
+        "primary_rays": 16588800,
+        "secondary_rays_max": 49766400,
+        "shadow_rays_max": 199065600,
+        "total_rays_min": 16588800,
+        "total_rays_max": 265420800
+      },
+      "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "code": {
+        "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+        "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
+        "tangent-identity.metal": "ca49540b364b011ef1f1798ee8a9ae2039f3e4dc62c9b5e220ad12983bf6a4e0",
+        "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+      },
+      "device": "Apple M3 Pro",
+      "sha256": [
+        "fd481342595f4d36792d1a8ad6bd2627c10cb0c5fd2be7d232b807774fcbd757",
+        "4c308a34b29fe0c6cc36db75997b547b3bc61487678b9a91299b81aa222d034b",
+        "c465b8998f35bd0588a2715bb1b884ea94401c031f5f180b98e0b298cfe5d007"
+      ],
+      "worker_s": 1.1133196669979952,
+      "wall_s": 1.175731374998577,
+      "gpu_s": 1.0071747500041965,
+      "recurrent": 2458,
+      "signed_mse": 0.0006207759326699291,
+      "mean_ssim_a": 0.962549715107953,
+      "probes": [
+        {
+          "frame": 1,
+          "signed_mse": 0.0006178589658852325,
+          "mse_xa": 0.0006628412495273265,
+          "mse_xb": 0.000662826557587854,
+          "noise_floor": 4.4974937672357735e-05,
+          "blocks": 8160,
+          "failures_xa": 973,
+          "failures_xb": 969,
+          "failures_ab": 135,
+          "failures_both": 906,
+          "failures_both_with_agreement": 786,
+          "worst_persistent_xyxy": [
+            912,
+            512,
+            928,
+            528
+          ],
+          "worst_persistent_ssim": 0.31791992344261577,
+          "ssim_a": 0.965479315470863,
+          "min_block_ssim_a": 0.3041965793280181,
+          "max_tile_mae_a": 0.09411764705882353
+        },
+        {
+          "frame": 48,
+          "signed_mse": 0.0006580150277552319,
+          "mse_xa": 0.0007125395394379813,
+          "mse_xb": 0.0007126049745626484,
+          "noise_floor": 5.4557229245083006e-05,
+          "blocks": 8160,
+          "failures_xa": 920,
+          "failures_xb": 936,
+          "failures_ab": 101,
+          "failures_both": 863,
+          "failures_both_with_agreement": 764,
+          "worst_persistent_xyxy": [
+            1168,
+            496,
+            1184,
+            512
+          ],
+          "worst_persistent_ssim": 0.08132654057090068,
+          "ssim_a": 0.9626341280353616,
+          "min_block_ssim_a": 0.06131347085988998,
+          "max_tile_mae_a": 0.16470588235294117
+        },
+        {
+          "frame": 96,
+          "signed_mse": 0.000586453804369323,
+          "mse_xa": 0.0006473741823143362,
+          "mse_xb": 0.0006478140777209778,
+          "noise_floor": 6.114032564833405e-05,
+          "blocks": 8160,
+          "failures_xa": 1310,
+          "failures_xb": 1316,
+          "failures_ab": 323,
+          "failures_both": 1215,
+          "failures_both_with_agreement": 908,
+          "worst_persistent_xyxy": [
+            960,
+            688,
+            976,
+            704
+          ],
+          "worst_persistent_ssim": 0.39406438914615866,
+          "ssim_a": 0.9595357018176341,
+          "min_block_ssim_a": 0.3777635220146594,
+          "max_tile_mae_a": 0.11372549019607843
+        }
+      ]
+    }
+  ]
+}
