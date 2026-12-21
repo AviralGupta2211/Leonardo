@@ -51,6 +51,18 @@ def test_cost_integrity():
             check({**row, **bad}, 1, 128, 11)
     with pytest.raises(ValueError):
         check({**row, "repaired": 1, "primary": 144}, 1, 128, 9)
+    for mode in (11, 12):
+        with pytest.raises(ValueError, match="adaptive ray count"):
+            check({**row, "repaired": 1, "primary": 144}, 1, 128, mode)
+        check({**row, "repaired": 1, "primary": 160}, 1, 128, mode)
+
+
+def test_vertical_after_float_conversion():
+    p = pose(1, "orbit")
+    x, y, z = p["eye"]
+    p["target"] = [x + 1e-9, y, z - 1]
+    with pytest.raises(ValueError):
+        pack(p)
 
 
 def test_consistent_runs_and_transfer_contract():

@@ -18,6 +18,12 @@ from .paper_series import _timed
 
 def pack(p):
     values = list(map(float, payload(p).split()))
+    # The Metal camera normalizes both the original and the projected
+    # forward vector. Check the float representation before dispatch.
+    cam = struct.unpack("<6f", struct.pack("<6f", *values[:6]))
+    delta = [cam[i] - cam[i + 3] for i in range(3)]
+    if math.hypot(*delta[:2]) <= 1e-12 * max(1, math.hypot(*delta)):
+        raise ValueError("Degenerate float camera")
     return struct.pack("<192d", *values, *([0.0] * (192 - len(values))))
 
 
@@ -41,7 +47,7 @@ def check(row, index, pixels, grid):
         raise ValueError("Unexpected uniform ray count")
     count -= repaired * 16
     if grid in (0, 9, 10, 11, 12) and (
-        count < pixels or count > pixels * 17 or (count - pixels) % 16
+        count < pixels + 16 * repaired or count > pixels * 17 or (count - pixels) % 16
     ):
         raise ValueError("Unexpected adaptive ray count")
 

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .halo_record import Spec, collect
-from .halo_run import write
+from .halo_run import digest, write
 from .prism_run import check, sources
 
 CASES = [
@@ -36,6 +36,10 @@ for scene, height, reference, paths in CASES:
 def study(folder):
     code = sources(folder / "prism", Path(__file__).resolve().parent)
     result = collect(folder, PAIRS, MATRIX, code)
+    result["sources_at_verification"] = {
+        name: digest(Path(__file__).with_name(name))
+        for name in ("prism.mm", "halo_cpu.h", "halo.cpp", "halo_integral.h")
+    }
     devices = set()
     for name, record in result["runs"].items():
         if record["backend"] != "METAL":

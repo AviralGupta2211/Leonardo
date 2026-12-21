@@ -4727,5 +4727,11 @@
   "saved_frames": 1632,
   "render_sum_s": 527.9573890410247,
   "compare_sum_s": 61.42617416699068,
-  "qualified": false
+  "qualified": false,
+  "sources_at_verification": {
+    "prism.mm": "581daaada53890fce96548fe775cf58a8ff8145cd1ba25b4f8f72fdd0003f3a5",
+    "halo_cpu.h": "81070f30f9c3a1a855adbc4730485dcd6e7f736d4a993da5ead7bb4a0ee7b0d0",
+    "halo.cpp": "7552845517807f434f751c04c26458d0b7fdeb1e4fb4de00eb8cc1425a796c94",
+    "halo_integral.h": "a620627edab62ce8e23098119e96f9185cfe4e5df9dd337e10e8598ddec45061"
+  }
 }
