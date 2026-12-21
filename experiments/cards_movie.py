@@ -186,7 +186,7 @@ def _validate_probe(data, size):
     }
 
 
-def _probe(movie, size):
+def _probe(movie, size, *, threads=None):
     fields = (
         "format=format_name:format_tags:stream_tags:"
         "stream=codec_type,codec_name,width,height,pix_fmt,color_range,color_space,"
@@ -197,6 +197,7 @@ def _probe(movie, size):
         "ffprobe",
         "-v",
         "error",
+        *([] if threads is None else ["-threads", str(threads)]),
         "-count_frames",
         "-show_frames",
         "-show_entries",
@@ -245,7 +246,7 @@ def _verify(raw, decoded, size, rgb_hashes):
     return verified
 
 
-def encode(folder: Path, out: Path, *, height: int = 360) -> dict:
+def encode(folder: Path, out: Path, *, height: int = 360, probe_threads=None) -> dict:
     """Use identical settings for any arm. Only a successful run issues a receipt."""
     start, cpu = perf_counter(), process_time()
     if height not in _SIZES or ImageFile.LOAD_TRUNCATED_IMAGES:
@@ -263,7 +264,9 @@ def encode(folder: Path, out: Path, *, height: int = 360) -> dict:
         png, rgb, loading, hashing = _load(folder, size, raw, identities)
         encode_time = _encode(raw, movie, size)
         identity = _identity(movie)
-        probe, probe_time = _probe(movie, size)
+        probe, probe_time = (
+            _probe(movie, size) if probe_threads is None else _probe(movie, size, threads=probe_threads)
+        )
         decode_time = _decode(movie, decoded)
         tick = perf_counter()
         verified = _verify(raw, decoded, size, rgb)
