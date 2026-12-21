@@ -64,6 +64,7 @@ def check_times(r):
         durations([t["pose_s"], t["gpu_s"]], t["wall_s"])
         # Writers in two threads overlap each other and the next dispatch.
         durations([r["setup_s"], w["display_png_s"]], r["wall_s"])
+    durations([w["display_png_s"] for w in r["writes"]], 2 * (r["wall_s"] - r["setup_s"]))
 
 
 def config(root, finish, name, entry, full):

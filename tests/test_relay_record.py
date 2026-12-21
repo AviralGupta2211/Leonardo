@@ -62,3 +62,14 @@ def test_parallel_costs():
     r["writes"][0]["display_png_s"] = 0.6
     with pytest.raises(ValueError):
         check_times(r)
+    # Each duration fits, but only two writers can run at the same time.
+    r["frames"].append(3)
+    r["writes"].append(dict(r["writes"][1], worker=dict(r["writes"][1]["worker"], index=3)))
+    r["worker"]["wall_s"] = 0.47
+    for row in r["writes"]:
+        row["display_png_s"] = 0.45
+    with pytest.raises(ValueError):
+        check_times(r)
+    for row in r["writes"]:
+        row["display_png_s"] = 0.05
+    check_times(r)
