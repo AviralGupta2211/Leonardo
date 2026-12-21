@@ -2,8 +2,13 @@
 
 import argparse
 import hashlib
+import os
+import select
+import signal
 import subprocess
 import sys
+import tempfile
+from contextlib import suppress
 from itertools import permutations
 from pathlib import Path
 from time import perf_counter
@@ -14,6 +19,8 @@ from .halo_run import digest, write
 from .lathe_record import durations, matches, read
 from .lathe_schema import require
 from .stream_relay import SIZE
+
+_STUDY_TIMEOUT_S = 1800  # One deadline across staging, all 18 trials and replay.
 
 
 def versions():
@@ -124,7 +131,7 @@ def audit(root, label, count, binding):
     }
 
 
-def study(folder, root, run):
+def _study(folder, root, run):
     info, binding = sources(folder)
     if run:
         prepare(folder, root, info, binding)
@@ -144,7 +151,75 @@ def study(folder, root, run):
     return {**manifest, "cases": results}
 
 
-if __name__ == "__main__":
+# The wrapper is outside the per-trial clocks. Keep its PID reserved until
+# the parent has inspected the status of the command and made a cleanup
+# decision. This also works on Darwin Python builds without os.waitid.
+_LEADER = """
+import os, subprocess, sys
+fd = int(sys.argv[1])
+status = subprocess.call(sys.argv[2:], close_fds=True)
+os.write(fd, str(status).encode("ascii"))
+os.close(fd)
+sys.exit(0 if status == 0 else 1)
+"""
+
+
+def _guard(command, timeout):
+    """Use one session for the complete benchmark or offline replay."""
+    if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
+        raise RuntimeError("Study requires normal child reaping")
+    deadline = perf_counter() + timeout
+    rd, wr = os.pipe()
+    with os.fdopen(rd, "rb", buffering=0) as reader:
+        try:
+            child = subprocess.Popen(
+                [sys.executable, "-c", _LEADER, str(wr), *command],
+                stdin=subprocess.DEVNULL,
+                start_new_session=True,
+                pass_fds=(wr,),
+            )
+        finally:
+            os.close(wr)
+        try:
+            if not select.select([reader], [], [], max(0, deadline - perf_counter()))[0]:
+                raise TimeoutError(f"Shard study exceeded {timeout}s")
+            raw = reader.read(32)
+            if not raw:
+                raise ValueError("Missing study status")
+            status = int(raw)
+            if status:
+                raise ValueError(f"Shard study failed (status {status})")
+        except BaseException:
+            # The wrapper is this process's unreaped child. A non-reaping
+            # identity check also catches unrelated child-management hooks.
+            with suppress(ProcessLookupError):
+                if os.getpgid(child.pid) == child.pid:
+                    os.killpg(child.pid, signal.SIGKILL)
+            raise
+        finally:
+            child.wait(timeout=5)
+        require(child.returncode == 0, "Unexpected guardian exit")
+
+
+def study(folder, root, run):
+    """Isolate both modes without changing the trial parent's wait4 accounting."""
+    with tempfile.TemporaryDirectory(prefix="shard-report-") as scratch:
+        report = Path(scratch) / "report.json"
+        command = [
+            sys.executable,
+            "-c",
+            "from experiments.shard_record import _main, _study; _main(_study)",
+            str(folder.absolute()),
+            str(root.absolute()),
+            str(report),
+        ]
+        if run:
+            command.append("--run")
+        _guard(command, _STUDY_TIMEOUT_S)
+        return read(report)
+
+
+def _main(driver):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
     p.add_argument("work", type=Path)
@@ -161,4 +236,8 @@ if __name__ == "__main__":
     elif args.output is None:
         p.error("Expected a fresh report path")
     else:
-        write(args.output, study(args.source, args.work, args.run))
+        write(args.output, driver(args.source, args.work, args.run))
+
+
+if __name__ == "__main__":
+    _main(study)

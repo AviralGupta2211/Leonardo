@@ -9,9 +9,10 @@ import os
 import stat
 import subprocess
 import tempfile
-from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
-from contextlib import ExitStack
+from concurrent.futures import FIRST_EXCEPTION, Future, wait
+from contextlib import ExitStack, suppress
 from pathlib import Path
+from threading import Event, Thread
 from time import perf_counter
 
 from . import cards_movie, duet, stream_sink
@@ -48,32 +49,48 @@ def _check(status, errors):
         raise ValueError(f"ffmpeg failed (exit {status}): {detail}")
 
 
-def _feed(child, errors, frames):
-    with child.stdin as pipe:
-        hashes = [stream_sink._write_frame(pipe, _read(*frame)) for frame in frames]
-    _check(child.wait(timeout=stream_sink._TIMEOUT_S), errors)
-    return hashes
+def _feed(child, errors, frames, stop, job):
+    try:
+        hashes = []
+        with child.stdin as pipe:
+            for frame in frames:
+                if stop.is_set():
+                    return
+                pixels = _read(*frame)
+                if stop.is_set():
+                    return
+                hashes.append(stream_sink._write_frame(pipe, pixels))
+        if not stop.is_set():
+            _check(child.wait(timeout=stream_sink._TIMEOUT_S), errors)
+            job.set_result(hashes)
+    except BaseException as exc:  # noqa: BLE001 - propagate thread failures via job.result()
+        job.set_exception(exc)
 
 
 def _parallel(frames, outputs, size):
     count = _COUNT // len(outputs)
-    children, jobs = [], []
-    with ExitStack() as stack, ThreadPoolExecutor(max_workers=len(outputs)) as pool:
+    children, jobs, workers = [], [], []
+    stop = Event()
+    # No executor exit hook or Popen.__exit__: both can wait indefinitely.
+    with ExitStack() as stack:
         try:
             for i, path in enumerate(outputs):
                 errors = stack.enter_context(tempfile.TemporaryFile())
-                child = stack.enter_context(
-                    subprocess.Popen(
-                        stream_sink._command(path, size),
-                        stdin=subprocess.PIPE,
-                        bufsize=0,
-                        stdout=subprocess.DEVNULL,
-                        stderr=errors,
-                    )
+                child = subprocess.Popen(
+                    stream_sink._command(path, size),
+                    stdin=subprocess.PIPE,
+                    bufsize=0,
+                    stdout=subprocess.DEVNULL,
+                    stderr=errors,
                 )
                 children.append(child)
+                stack.callback(child.stdin.close)
                 group = frames[i * count : (i + 1) * count]
-                jobs.append(pool.submit(_feed, child, errors, group))
+                job = Future()
+                jobs.append(job)
+                worker = Thread(target=_feed, args=(child, errors, group, stop, job), daemon=True)
+                worker.start()
+                workers.append(worker)
 
             # Observe a failed peer even if an earlier shard is blocked on stdin.
             done, pending = wait(jobs, timeout=stream_sink._TIMEOUT_S, return_when=FIRST_EXCEPTION)
@@ -83,10 +100,21 @@ def _parallel(frames, outputs, size):
                 raise TimeoutError("Parallel encoding timed out")
             return [digest for job in jobs for digest in job.result()]
         except BaseException:
-            # Release blocked pipe writes before the pool joins and Popen reaps.
+            stop.set()
             for child in children:
-                child.kill()
+                with suppress(ProcessLookupError):
+                    child.kill()
+            deadline = perf_counter() + 2
+            for child in children:
+                with suppress(subprocess.TimeoutExpired):
+                    child.wait(timeout=max(0, deadline - perf_counter()))
             raise
+        finally:
+            # A kernel read or a write to an inherited pipe may outlive FFmpeg.
+            # Only the caller can join the files, verify, or publish.
+            deadline = perf_counter() + 0.2
+            for worker in workers:
+                worker.join(timeout=max(0, deadline - perf_counter()))
 
 
 def _join(outputs, staged):

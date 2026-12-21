@@ -5,9 +5,8 @@ import logging
 import os
 import shutil
 import subprocess
-from contextlib import nullcontext
-from threading import Event
-from unittest.mock import Mock
+from threading import Event, current_thread
+from unittest.mock import MagicMock, Mock
 
 import pytest
 
@@ -139,8 +138,8 @@ def test_aborts_blocked_peer(paths, tmp_path, monkeypatch, failure):
 
     def launch(command, **kwargs):
         child = Mock()
-        child.stdin = nullcontext(Mock())
-        pipe = child.stdin.enter_result
+        child.stdin = MagicMock()
+        pipe = child.stdin.__enter__.return_value
         if not children:
             pipe.write.side_effect = blocked
             child.kill.side_effect = killed.set
@@ -152,7 +151,7 @@ def test_aborts_blocked_peer(paths, tmp_path, monkeypatch, failure):
             child.wait.return_value = 0
         command[-1].write_bytes(b"partial")
         children.append(child)
-        return nullcontext(child)
+        return child
 
     monkeypatch.setattr(subprocess, "Popen", launch)
     if failure == "timeout":
@@ -165,6 +164,58 @@ def test_aborts_blocked_peer(paths, tmp_path, monkeypatch, failure):
     for child in children:
         child.kill.assert_called_once()
     assert list(tmp_path.iterdir()) == [paths[0].parent]
+
+
+@pytest.mark.parametrize("stall", ["read", "write"])
+def test_kill_cannot_release_operation(paths, tmp_path, monkeypatch, stall):
+    started, release = Event(), Event()
+    stuck, children = [], []
+
+    def block():
+        stuck.append(current_thread())
+        started.set()
+        release.wait(4)  # A kill deliberately has no effect.
+
+    def blocked_write(data):
+        block()
+        return len(data)
+
+    def read(path, identity):
+        if path == paths[0]:
+            if stall == "read":
+                block()
+        else:
+            assert started.wait(2)
+            raise ValueError("peer failed")
+        return b"test"
+
+    def launch(command, **kwargs):
+        child = Mock()
+        child.stdin = MagicMock()
+        if stall == "write":
+            child.stdin.__enter__.return_value.write.side_effect = blocked_write
+        command[-1].write_bytes(b"partial")
+        children.append(child)
+        return child
+
+    monkeypatch.setattr(shard, "_read", read)
+    monkeypatch.setattr(subprocess, "Popen", launch)
+    try:
+        with pytest.raises(ValueError, match="peer failed"):
+            shard.encode(paths, tmp_path / "take.mp4", SIZE)
+        assert stuck[0].daemon and stuck[0].is_alive()
+        assert list(tmp_path.iterdir()) == [paths[0].parent]
+        for child in children:
+            child.kill.assert_called_once()
+            assert 0 <= child.wait.call_args.kwargs["timeout"] <= 2
+            child.stdin.close.assert_called_once()
+    finally:
+        release.set()
+        for worker in stuck:
+            worker.join(timeout=1)
+            assert not worker.is_alive()
+    if stall == "read":
+        children[0].stdin.__enter__.return_value.write.assert_not_called()
 
 
 @pytest.mark.parametrize("failure", ["join", "diagnostic", "verify", "changed", "race"])
