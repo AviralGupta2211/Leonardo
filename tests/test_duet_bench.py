@@ -51,6 +51,9 @@ def test_counterbalanced_pairs_and_all_samples(control, monkeypatch, reverse):
     assert report["paired_baseline_over_duet"] == [2, 2, 2]
     assert report["result_sha256"] == hashlib.sha256(result.read_bytes()).hexdigest()
     assert report["matched"] == verified
+    saved = tuning.raw
+    report["duet_threads"]["raw"] = -1
+    assert tuning.raw == saved
 
 
 @pytest.mark.parametrize("problem", ["source", "sha", "symlink", "duplicate", "size", "timeline"])

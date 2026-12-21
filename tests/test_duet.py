@@ -4,6 +4,8 @@ import hashlib
 import json
 import os
 import subprocess
+from threading import Event
+from time import perf_counter
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -145,6 +147,29 @@ def test_exact_receipt_and_bounded_buffers(tools, monkeypatch):
     assert tools.children["ffmpeg"].stdout.closed
     for child in tools.children.values():
         child.kill.assert_not_called()
+
+
+@pytest.mark.parametrize("movie", [True, False])
+def test_stalled_hash_cannot_extend_verification(tools, monkeypatch, movie):
+    release, entered, done = Event(), Event(), Event()
+
+    def stalled(*args):
+        entered.set()
+        release.wait(timeout=4)
+        done.set()
+        return "unused"
+
+    monkeypatch.setattr(cards_movie if movie else duet, "_sha" if movie else "_digest", stalled)
+    start = perf_counter()
+    try:
+        with pytest.raises(TimeoutError):
+            duet.verify(tools.movie, (1, 1), HASHES, timeout=0.25)
+        assert entered.is_set() and not done.is_set()
+        assert perf_counter() - start < 2
+        assert tools.children["ffmpeg"].stdout.closed
+    finally:
+        release.set()
+    assert done.wait(timeout=2)
 
 
 def test_short_nonblocking_reads_are_reassembled(tools, monkeypatch):

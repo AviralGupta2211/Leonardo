@@ -29,6 +29,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from dataclasses import asdict
 from pathlib import Path
 from statistics import median
 from time import perf_counter, process_time
@@ -195,7 +196,7 @@ def benchmark(movie, result, *, repeats=4, reverse=False, tuning=duet.DEFAULT):
                     "movie": str(movie),
                     "size": size,
                     "hashes": hashes,
-                    "tuning": vars(tuning) if arm == "duet" else {},
+                    "tuning": asdict(tuning) if arm == "duet" else {},
                 }
             )
             stable()
@@ -222,7 +223,7 @@ def benchmark(movie, result, *, repeats=4, reverse=False, tuning=duet.DEFAULT):
         "result": str(result),
         "result_sha256": result_sha,
         "matched": expected,
-        "duet_threads": vars(tuning),
+        "duet_threads": asdict(tuning),
         "reverse": reverse,
         "samples": samples,
         "median_verify_s": {

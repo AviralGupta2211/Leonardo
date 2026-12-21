@@ -9,16 +9,16 @@
     "duet": "duet.verify"
   },
   "source_sha256": {
-    "duet_bench.py": "3118e3e3b113683a046af5a2a7d74625460bb567e242cafd94795ffd319e03bd",
-    "duet.py": "543b75b6689dabc8c0c2db9f4dceaa69d052081079725ca5d3b57d033ea5a528",
+    "duet_bench.py": "e8abefa582bdb7bfbdc229944b8652f83a7fa4f2b5e46aaa76cba76d04f3ace3",
+    "duet.py": "b5fa9d5839c4567d87dfee9c1b722b94c00b9ec8a8ddf902aeaf411bf1ad3d05",
     "stream_sink.py": "cc65163c3407e91c3fdd42cc0b4dab87bbf4d5184e3714cc53309e5b824f7e9f",
     "cards_movie.py": "58f8ca5497e165f907abffccd8c14d8ce1c1b1d93022ef675d134e178c78855d",
     "cards_metrics.py": "c4ea6d693e99e11c3a83a54c589c4f4478c2b4138ee076c426cf8165a9e8bf4c",
     "paper_series.py": "4fd4153cda5e10e9657d98e25e14c5772943ef9be2828db150d7cf940e28d858",
     "take_metrics.py": "cca197eb18687999e6c2722d14e412bce7f0af05b23c767327f56242b0d0197f"
   },
-  "swap_before": "total = 6144.00M  used = 5284.31M  free = 859.69M  (encrypted)",
-  "swap_after": "total = 6144.00M  used = 5284.31M  free = 859.69M  (encrypted)",
+  "swap_before": "total = 7168.00M  used = 5630.00M  free = 1538.00M  (encrypted)",
+  "swap_after": "total = 7168.00M  used = 5582.00M  free = 1586.00M  (encrypted)",
   "movie": "fresh/rapid-original/movie/movie.mp4",
   "result": "fresh/rapid-original/movie/result.json",
   "result_sha256": "cc1cad2281998159ea75dbbbffe39925028553b70d00d3c78081111adbb34264",
@@ -250,94 +250,94 @@
     {
       "pair": 1,
       "arm": "duet",
-      "verify_s": 0.9145977910084184,
-      "driver_cpu_s": 0.5377730000000001,
-      "children_cpu_s": 8.452571,
-      "driver_peak_rss_native": 38977536,
-      "largest_child_peak_rss_native": 500060160,
-      "worker_wall_s": 0.9874146670044865
+      "verify_s": 0.9537515409756452,
+      "driver_cpu_s": 0.578623,
+      "children_cpu_s": 8.488738999999999,
+      "driver_peak_rss_native": 39010304,
+      "largest_child_peak_rss_native": 448761856,
+      "worker_wall_s": 1.0487139589968137
     },
     {
       "pair": 1,
       "arm": "baseline",
-      "verify_s": 1.2288633749994915,
-      "driver_cpu_s": 0.46692,
-      "children_cpu_s": 8.154774,
-      "driver_peak_rss_native": 32587776,
-      "largest_child_peak_rss_native": 528003072,
-      "worker_wall_s": 1.3179814580071252
+      "verify_s": 1.2723504999885336,
+      "driver_cpu_s": 0.483131,
+      "children_cpu_s": 8.224901,
+      "driver_peak_rss_native": 32768000,
+      "largest_child_peak_rss_native": 502554624,
+      "worker_wall_s": 1.348359875031747
     },
     {
       "pair": 2,
       "arm": "baseline",
-      "verify_s": 1.240588790999027,
-      "driver_cpu_s": 0.46589400000000003,
-      "children_cpu_s": 8.172239999999999,
-      "driver_peak_rss_native": 32489472,
-      "largest_child_peak_rss_native": 537133056,
-      "worker_wall_s": 1.3004844580136705
+      "verify_s": 1.3331167920259759,
+      "driver_cpu_s": 0.501092,
+      "children_cpu_s": 8.351079,
+      "driver_peak_rss_native": 32817152,
+      "largest_child_peak_rss_native": 521342976,
+      "worker_wall_s": 1.3960574999800883
     },
     {
       "pair": 2,
       "arm": "duet",
-      "verify_s": 0.9228281670075376,
-      "driver_cpu_s": 0.546942,
-      "children_cpu_s": 8.393798,
-      "driver_peak_rss_native": 38862848,
-      "largest_child_peak_rss_native": 462970880,
-      "worker_wall_s": 0.9870562500145752
+      "verify_s": 0.9738710420206189,
+      "driver_cpu_s": 0.572957,
+      "children_cpu_s": 8.471732999999999,
+      "driver_peak_rss_native": 38912000,
+      "largest_child_peak_rss_native": 484859904,
+      "worker_wall_s": 1.027194416965358
     },
     {
       "pair": 3,
       "arm": "duet",
-      "verify_s": 0.8954245419881772,
-      "driver_cpu_s": 0.542117,
-      "children_cpu_s": 8.416895,
-      "driver_peak_rss_native": 39026688,
-      "largest_child_peak_rss_native": 473231360,
-      "worker_wall_s": 0.9899201249936596
+      "verify_s": 0.9254229589714669,
+      "driver_cpu_s": 0.576316,
+      "children_cpu_s": 8.467414,
+      "driver_peak_rss_native": 39043072,
+      "largest_child_peak_rss_native": 453992448,
+      "worker_wall_s": 0.9792150420253165
     },
     {
       "pair": 3,
       "arm": "baseline",
-      "verify_s": 1.251356458000373,
-      "driver_cpu_s": 0.467761,
-      "children_cpu_s": 8.183048,
-      "driver_peak_rss_native": 32686080,
-      "largest_child_peak_rss_native": 505548800,
-      "worker_wall_s": 1.3319154999917373
+      "verify_s": 1.3479646670166403,
+      "driver_cpu_s": 0.483718,
+      "children_cpu_s": 8.411918,
+      "driver_peak_rss_native": 32669696,
+      "largest_child_peak_rss_native": 530259968,
+      "worker_wall_s": 1.4216462090262212
     },
     {
       "pair": 4,
       "arm": "baseline",
-      "verify_s": 1.2261408329941332,
-      "driver_cpu_s": 0.457962,
-      "children_cpu_s": 8.151822,
-      "driver_peak_rss_native": 32686080,
-      "largest_child_peak_rss_native": 501895168,
-      "worker_wall_s": 1.3234996249957476
+      "verify_s": 1.322548458003439,
+      "driver_cpu_s": 0.46782799999999997,
+      "children_cpu_s": 8.391629,
+      "driver_peak_rss_native": 32833536,
+      "largest_child_peak_rss_native": 490831872,
+      "worker_wall_s": 1.3985777080524713
     },
     {
       "pair": 4,
       "arm": "duet",
-      "verify_s": 0.886126208002679,
-      "driver_cpu_s": 0.547242,
-      "children_cpu_s": 8.386043,
-      "driver_peak_rss_native": 38977536,
-      "largest_child_peak_rss_native": 452554752,
-      "worker_wall_s": 0.9450115830113646
+      "verify_s": 0.9133044170448557,
+      "driver_cpu_s": 0.555785,
+      "children_cpu_s": 8.456264,
+      "driver_peak_rss_native": 39141376,
+      "largest_child_peak_rss_native": 468512768,
+      "worker_wall_s": 0.9836951249744743
     }
   ],
   "median_verify_s": {
-    "baseline": 1.2347260829992592,
-    "duet": 0.9050111664982978
+    "baseline": 1.3278326250147074,
+    "duet": 0.939587249973556
   },
   "paired_baseline_over_duet": [
-    1.3436106965058048,
-    1.3443334689510988,
-    1.3975007377192208,
-    1.3837090269092078
+    1.334048172217867,
+    1.3688843127114472,
+    1.45659306801162,
+    1.4480916037642286
   ],
-  "median_paired_baseline_over_duet": 1.3640212479301534,
-  "study_wall_s": 9.333129374979762
+  "median_paired_baseline_over_duet": 1.408487958237838,
+  "study_wall_s": 9.75608312501572
 }

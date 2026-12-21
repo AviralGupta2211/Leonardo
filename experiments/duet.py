@@ -13,7 +13,8 @@ The movie digest overlaps both processes, with a final identity check after
 all readers finish. Memory for raw frames is bounded at two frames plus pipes.
 
 POSIX, local regular files and directly launched FFmpeg tools. A single deadline
-covers verification, including pipe stalls and exit after EOF. No timer is
+covers waits for hash workers, pipe stalls and exit after EOF. OS calls such
+as stat, process launch and termination can take additional time. No timer is
 applied to the renderer. Use the same software build and machine for both arms.
 """
 
@@ -24,10 +25,12 @@ import select
 import stat
 import subprocess
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from queue import SimpleQueue
+from threading import Event, Thread
 from time import perf_counter
 from types import FunctionType, SimpleNamespace
 
@@ -141,7 +144,54 @@ def _digest(frame):
     return hashlib.sha256(frame).hexdigest()
 
 
-def _read_hashes(pipe, stride, expected, pool, check):
+@contextmanager
+def _hashers(deadline):
+    """Only the caller publishes. Late hashes cannot authorize a failed movie.
+
+    Two private daemon workers avoid the interpreter's unbounded executor
+    exit join. A device read already inside the OS cannot be preempted by
+    Python. Abandon that read on timeout and stop before taking any more work.
+    """
+    queue = SimpleQueue()
+    stop = Event()
+
+    def worker():
+        while (item := queue.get()) is not None:
+            future, fn, args = item
+            if stop.is_set():
+                future.cancel()
+                continue
+            try:
+                _remaining(deadline)
+                value = fn(*args)
+                _remaining(deadline)
+            except (ValueError, OSError, RuntimeError) as exc:
+                future.set_exception(exc)
+            else:
+                future.set_result(value)
+
+    def submit(fn, *args):
+        _remaining(deadline)
+        future = Future()
+        queue.put((future, fn, args))
+        return future
+
+    workers = []
+    try:
+        for _ in range(2):
+            t = Thread(target=worker, daemon=True)
+            t.start()
+            workers.append(t)
+        yield submit
+    finally:
+        stop.set()
+        for _ in workers:
+            queue.put(None)
+        for t in workers:
+            t.join(timeout=max(0, min(0.1, deadline - perf_counter())))
+
+
+def _read_hashes(pipe, stride, expected, submit, check, deadline):
     """Drain short reads directly into alternating buffers. Never queue a take."""
     os.set_blocking(pipe.fileno(), False)
     ready = select.poll()
@@ -157,7 +207,7 @@ def _read_hashes(pipe, stride, expected, pool, check):
     decoded = []
 
     def collect(job):
-        actual = job.result()
+        actual = job.result(timeout=_remaining(deadline))
         if actual != expected[len(decoded)]:
             raise ValueError(f"RGB24 mismatch at frame {len(decoded) + 1}")
         decoded.append(actual)
@@ -175,7 +225,7 @@ def _read_hashes(pipe, stride, expected, pool, check):
         # Retire the previous buffer before it can be reused.
         if pending is not None:
             collect(pending)
-        pending = pool.submit(_digest, frame)
+        pending = submit(_digest, frame)
     collect(pending)
     if read(bytearray(1)):
         raise ValueError("Extra decoded RGB24 bytes")
@@ -195,14 +245,14 @@ def verify(path: Path, size, expected, *, tuning=DEFAULT, timeout=60.0):
     if len(expected) != _COUNT:
         raise ValueError(f"Expected exactly {_COUNT} source hashes")
 
-    # Unwind both subprocess contexts before joining any Python threads.
+    # Unwind both subprocess contexts before stopping the hash workers.
     with (
-        ThreadPoolExecutor(max_workers=2) as pool,
+        _hashers(deadline) as submit,
         tempfile.TemporaryFile() as report,
         _tool(_probe_command(path, tuning), report) as (probe, probe_err),
         _tool(_decode_command(path, tuning), subprocess.PIPE) as (decoder, decode_err),
     ):
-        movie = pool.submit(cards_movie._sha, path, identity)
+        movie = submit(cards_movie._sha, path, identity)
         metadata = None
 
         def check(*, final=False):
@@ -215,11 +265,14 @@ def verify(path: Path, size, expected, *, tuning=DEFAULT, timeout=60.0):
                 report.seek(0)
                 metadata = cards_movie._validate_probe(json.load(report), size)
 
-        decoded = _read_hashes(decoder.stdout, size[0] * size[1] * 3, expected, pool, check)
+        decoded = _read_hashes(
+            decoder.stdout, size[0] * size[1] * 3, expected, submit, check, deadline
+        )
         _finish("ffmpeg", decoder, decode_err, deadline)
         check(final=True)
         digest = movie.result(timeout=_remaining(deadline))
 
+    _remaining(deadline)
     if cards_movie._identity(path) != identity:
         raise ValueError("Movie changed during verification")
     return {

@@ -1,8 +1,8 @@
 {
   "scope": "From audited export through verified movie, including render and encode",
   "code": {
-    "duet_bench.py": "3118e3e3b113683a046af5a2a7d74625460bb567e242cafd94795ffd319e03bd",
-    "duet.py": "543b75b6689dabc8c0c2db9f4dceaa69d052081079725ca5d3b57d033ea5a528",
+    "duet_bench.py": "e8abefa582bdb7bfbdc229944b8652f83a7fa4f2b5e46aaa76cba76d04f3ace3",
+    "duet.py": "b5fa9d5839c4567d87dfee9c1b722b94c00b9ec8a8ddf902aeaf411bf1ad3d05",
     "stream_sink.py": "cc65163c3407e91c3fdd42cc0b4dab87bbf4d5184e3714cc53309e5b824f7e9f",
     "cards_movie.py": "58f8ca5497e165f907abffccd8c14d8ce1c1b1d93022ef675d134e178c78855d",
     "cards_metrics.py": "c4ea6d693e99e11c3a83a54c589c4f4478c2b4138ee076c426cf8165a9e8bf4c",
@@ -211,15 +211,15 @@
   },
   "cases": [
     {
-      "wall_s": 8.43662645801669,
-      "cpu_s": 12.683211,
-      "max_child_rss_native_lifetime": 507990016,
-      "max_self_rss_native_lifetime": 83755008,
+      "wall_s": 8.142618209007196,
+      "cpu_s": 12.464887,
+      "max_child_rss_native_lifetime": 501882880,
+      "max_self_rss_native_lifetime": 83525632,
       "platform": "darwin",
       "order": "ab",
       "shot": "original",
       "arm": "baseline",
-      "receipt": "33f4f2dd75335797c21b9bb0ab74e1230836aa76372982002724c28dfd4d8e39",
+      "receipt": "20fe72add436b23db2039032877ee5067619dcde09cf73a95ca8b6208b4f0087",
       "inputs": {
         "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
         "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
@@ -228,9 +228,9 @@
         "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
       },
       "device": "Apple M3 Pro",
-      "worker_s": 6.915955167030916,
-      "encode_s": 7.050844791985583,
-      "verify_s": 1.3228749160189182,
+      "worker_s": 6.69871124997735,
+      "encode_s": 6.782899874961004,
+      "verify_s": 1.2900003340328112,
       "probe": {
         "codec_type": "video",
         "codec_name": "h264",
@@ -350,15 +350,15 @@
       "movie_sha256": "69a620e91501069ee383ee9d646f104d0b528fe1b4d00ba0eabff280ab12e3b7"
     },
     {
-      "wall_s": 8.052931167010684,
-      "cpu_s": 12.790317,
-      "max_child_rss_native_lifetime": 507990016,
-      "max_self_rss_native_lifetime": 84672512,
+      "wall_s": 7.7434840420028195,
+      "cpu_s": 12.683525999999999,
+      "max_child_rss_native_lifetime": 501882880,
+      "max_self_rss_native_lifetime": 84443136,
       "platform": "darwin",
       "order": "ab",
       "shot": "original",
       "arm": "duet",
-      "receipt": "0e94988ab01c6399c72a8e844521b59cdffd687bb0f63f88e538208f50872d35",
+      "receipt": "ec0642c1abc545ed2ba3aff98b92d7f23c8e1b32af57e55e98b88de17c2a6c66",
       "inputs": {
         "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
         "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
@@ -367,9 +367,9 @@
         "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
       },
       "device": "Apple M3 Pro",
-      "worker_s": 6.936832708015572,
-      "encode_s": 7.0661866659647785,
-      "verify_s": 0.9295134170097299,
+      "worker_s": 6.699729749991093,
+      "encode_s": 6.792333375022281,
+      "verify_s": 0.8952962909825146,
       "probe": {
         "codec_type": "video",
         "codec_name": "h264",
@@ -489,15 +489,15 @@
       "movie_sha256": "69a620e91501069ee383ee9d646f104d0b528fe1b4d00ba0eabff280ab12e3b7"
     },
     {
-      "wall_s": 8.440025167015847,
-      "cpu_s": 13.459649999999998,
-      "max_child_rss_native_lifetime": 507990016,
-      "max_self_rss_native_lifetime": 84688896,
+      "wall_s": 7.908764666994102,
+      "cpu_s": 13.300915999999997,
+      "max_child_rss_native_lifetime": 508391424,
+      "max_self_rss_native_lifetime": 84459520,
       "platform": "darwin",
       "order": "ab",
       "shot": "edit",
       "arm": "duet",
-      "receipt": "a0d0187a40b0c8e2fdf14449b8d647c8b3c45ace100eebf0789216656383e037",
+      "receipt": "b6ec1d2592289b12a98bdd3b0818c6f0cbe96a05312f05d2587b1ea7fc616332",
       "inputs": {
         "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
         "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
@@ -506,9 +506,9 @@
         "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
       },
       "device": "Apple M3 Pro",
-      "worker_s": 7.121995082998183,
-      "encode_s": 7.254418458032887,
-      "verify_s": 1.1375613340060227,
+      "worker_s": 6.7930769579834305,
+      "encode_s": 6.879535499960184,
+      "verify_s": 0.9820277920225635,
       "probe": {
         "codec_type": "video",
         "codec_name": "h264",
@@ -628,15 +628,15 @@
       "movie_sha256": "ce330cc65a735de2f77f8fcb12ba3d3a3700fc179c02b2f3378e77ca687694d8"
     },
     {
-      "wall_s": 8.67922108300263,
-      "cpu_s": 13.396726000000003,
-      "max_child_rss_native_lifetime": 507990016,
-      "max_self_rss_native_lifetime": 84688896,
+      "wall_s": 8.434492582979146,
+      "cpu_s": 13.325613999999998,
+      "max_child_rss_native_lifetime": 537612288,
+      "max_self_rss_native_lifetime": 84459520,
       "platform": "darwin",
       "order": "ab",
       "shot": "edit",
       "arm": "baseline",
-      "receipt": "b663d7f771396bf9efef726d2ac2347b1dbc1c82617a29446f92f4ea5705414c",
+      "receipt": "eb015905f09bbac12efa41cc5de3f65b99c1acbf25a0e8b94f0387c187fb605c",
       "inputs": {
         "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
         "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
@@ -645,9 +645,9 @@
         "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
       },
       "device": "Apple M3 Pro",
-      "worker_s": 7.077796083001886,
-      "encode_s": 7.208539167011622,
-      "verify_s": 1.4280823749722913,
+      "worker_s": 6.939108457998373,
+      "encode_s": 7.030453499988653,
+      "verify_s": 1.3592016249895096,
       "probe": {
         "codec_type": "video",
         "codec_name": "h264",
@@ -767,15 +767,15 @@
       "movie_sha256": "ce330cc65a735de2f77f8fcb12ba3d3a3700fc179c02b2f3378e77ca687694d8"
     },
     {
-      "wall_s": 8.210341917001642,
-      "cpu_s": 12.908759000000005,
-      "max_child_rss_native_lifetime": 507990016,
-      "max_self_rss_native_lifetime": 106512384,
+      "wall_s": 7.746587458008435,
+      "cpu_s": 12.795303000000002,
+      "max_child_rss_native_lifetime": 537612288,
+      "max_self_rss_native_lifetime": 112197632,
       "platform": "darwin",
       "order": "ba",
       "shot": "original",
       "arm": "duet",
-      "receipt": "5a13a7bcc70e5891f4e28666c19e62e4391d974c29eac1844181d9bad8f0ff00",
+      "receipt": "4d6e5787258adf09dfb973bd5a577e96b389e901e913391027dc41e036e63fdb",
       "inputs": {
         "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
         "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
@@ -784,9 +784,9 @@
         "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
       },
       "device": "Apple M3 Pro",
-      "worker_s": 7.034542625013273,
-      "encode_s": 7.165013624995481,
-      "verify_s": 0.9902343330322765,
+      "worker_s": 6.709548166953027,
+      "encode_s": 6.795968291989993,
+      "verify_s": 0.89337504201103,
       "probe": {
         "codec_type": "video",
         "codec_name": "h264",
@@ -906,15 +906,15 @@
       "movie_sha256": "69a620e91501069ee383ee9d646f104d0b528fe1b4d00ba0eabff280ab12e3b7"
     },
     {
-      "wall_s": 8.476352500030771,
-      "cpu_s": 12.517470999999999,
-      "max_child_rss_native_lifetime": 507990016,
-      "max_self_rss_native_lifetime": 110198784,
+      "wall_s": 7.955032332974952,
+      "cpu_s": 12.436539000000005,
+      "max_child_rss_native_lifetime": 537612288,
+      "max_self_rss_native_lifetime": 112197632,
       "platform": "darwin",
       "order": "ba",
       "shot": "original",
       "arm": "baseline",
-      "receipt": "b5d5edaa6a82a5a087c47ef9c3321af5b7c7dfa880f95c52d4bcadcc71ab548e",
+      "receipt": "4b793054dc4a95d65c85823034f38e27c2b2020b4010829c199b3d546d057d57",
       "inputs": {
         "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
         "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
@@ -923,9 +923,9 @@
         "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
       },
       "device": "Apple M3 Pro",
-      "worker_s": 7.01585587504087,
-      "encode_s": 7.152728750021197,
-      "verify_s": 1.2504187499871477,
+      "worker_s": 6.609644083015155,
+      "encode_s": 6.699608208029531,
+      "verify_s": 1.2011598329991102,
       "probe": {
         "codec_type": "video",
         "codec_name": "h264",
@@ -1045,15 +1045,15 @@
       "movie_sha256": "69a620e91501069ee383ee9d646f104d0b528fe1b4d00ba0eabff280ab12e3b7"
     },
     {
-      "wall_s": 8.406177458993625,
-      "cpu_s": 13.107492000000008,
-      "max_child_rss_native_lifetime": 528154624,
-      "max_self_rss_native_lifetime": 110198784,
+      "wall_s": 8.098167292017024,
+      "cpu_s": 12.967895999999985,
+      "max_child_rss_native_lifetime": 537612288,
+      "max_self_rss_native_lifetime": 112197632,
       "platform": "darwin",
       "order": "ba",
       "shot": "edit",
       "arm": "baseline",
-      "receipt": "1d81353499e192cb5019945e1d17890b496d6e328db478f3d5c8a6bf68e287f3",
+      "receipt": "0bb00b026ed15d5a68707ee073de932149f3b000dda29cb50d00a5a4eab7a3bb",
       "inputs": {
         "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
         "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
@@ -1062,9 +1062,9 @@
         "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
       },
       "device": "Apple M3 Pro",
-      "worker_s": 6.899496999976691,
-      "encode_s": 7.031069834018126,
-      "verify_s": 1.3343490829574876,
+      "worker_s": 6.717374500003643,
+      "encode_s": 6.80880287499167,
+      "verify_s": 1.2464160830131732,
       "probe": {
         "codec_type": "video",
         "codec_name": "h264",
@@ -1184,15 +1184,15 @@
       "movie_sha256": "ce330cc65a735de2f77f8fcb12ba3d3a3700fc179c02b2f3378e77ca687694d8"
     },
     {
-      "wall_s": 8.066905500018038,
-      "cpu_s": 13.333843999999987,
-      "max_child_rss_native_lifetime": 528154624,
-      "max_self_rss_native_lifetime": 110198784,
+      "wall_s": 7.836958416970447,
+      "cpu_s": 13.51831300000001,
+      "max_child_rss_native_lifetime": 537612288,
+      "max_self_rss_native_lifetime": 112197632,
       "platform": "darwin",
       "order": "ba",
       "shot": "edit",
       "arm": "duet",
-      "receipt": "9b9c2521c47843060416246cbf3941da6a1e5ff18138315f4bb52d84b662d031",
+      "receipt": "21fca8a98aae880914f469efb0142c9c1cd4549af5b71f8854fb0f2868c2e08a",
       "inputs": {
         "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
         "relay": "2be5407fe2ac41efcf7a32dc8b809c3f9a474dc2fd08246046b5b9cf7e24a258",
@@ -1201,9 +1201,9 @@
         "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
       },
       "device": "Apple M3 Pro",
-      "worker_s": 6.953498499991838,
-      "encode_s": 7.084331249992829,
-      "verify_s": 0.9418340839911252,
+      "worker_s": 6.7213794169947505,
+      "encode_s": 6.806439750012942,
+      "verify_s": 0.989068082999438,
       "probe": {
         "codec_type": "video",
         "codec_name": "h264",
