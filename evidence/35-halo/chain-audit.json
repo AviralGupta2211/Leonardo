@@ -1,0 +1,20 @@
+{
+  "blend_sha256": "45ade56d081c322646de7d154aee32d4a5dca0564698626c99f510ccc3685fad",
+  "blender": "4.5.18 LTS",
+  "floor_half_extent": 4096.0,
+  "fps": 24,
+  "frames_checked": 96,
+  "lights": 3,
+  "max_radial_normal_error": 0.00023542175767943263,
+  "objects": 11,
+  "passed": true,
+  "poses_sha256": "65c7844044c6a5ec61b114198801b5a6d84a51e1de8ffc46a35d53b126ef563b",
+  "primary_view_light_intersections": 0,
+  "resolution": [
+    640,
+    360
+  ],
+  "sphere_rings": 128,
+  "sphere_segments": 256,
+  "version": 1
+}
