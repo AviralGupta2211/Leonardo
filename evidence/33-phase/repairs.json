@@ -1,0 +1,318 @@
+{
+  "results": {
+    "a": {
+      "before": {
+        "decisions": [
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "aligned"
+          }
+        ],
+        "max_abs": 0.01848030089048569,
+        "proposal": null,
+        "render": {
+          "first_write_in_blender_s": 1.3163670839858241,
+          "median_interval_s": 0.2474770830012858,
+          "max_interval_s": 0.25318650002009235,
+          "frame_count": 3,
+          "process_wall_s": 2.290474917012034,
+          "outside_write_interval_s": 1.7955207510094624,
+          "project_sha256": "f3be77cff7bc5802d682df7f3575b558c41b529f0e5768fed9d2bd96f6fc73db",
+          "frames_digest": "eb9eb4441a334365cb12372b473876f87607ae305e1834e898fe49ac2450a7aa",
+          "peak_rss_bytes": 703938560,
+          "cpu_s": 1.6736429999999998,
+          "frame_bytes": 962511,
+          "device": [
+            "Apple M3 Pro (GPU - 18 cores)"
+          ],
+          "blender": "4.5.18 LTS",
+          "samples": 16,
+          "seed": 37,
+          "gpu_denoise_requested": true,
+          "height": 360,
+          "moving": true,
+          "probe": true
+        }
+      }
+    },
+    "b": {
+      "before": {
+        "decisions": [
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "slip"
+          },
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "slip"
+          },
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "slip"
+          }
+        ],
+        "max_abs": 0.32117684725564377,
+        "proposal": "output",
+        "render": {
+          "first_write_in_blender_s": 1.0196516659925692,
+          "median_interval_s": 0.24970056250458583,
+          "max_interval_s": 0.25714187501580454,
+          "frame_count": 3,
+          "process_wall_s": 2.0194158340163995,
+          "outside_write_interval_s": 1.5200147090072278,
+          "project_sha256": "dbdf956ae4f9c36976ff73bf674f0ee3a186fe91160f6b3070e76a5781bdfba3",
+          "frames_digest": "4967050b42ff1f83acb5a6875f0b5262d0f9a2fab819b48951791d567448a778",
+          "peak_rss_bytes": 709574656,
+          "cpu_s": 1.573569,
+          "frame_bytes": 963516,
+          "device": [
+            "Apple M3 Pro (GPU - 18 cores)"
+          ],
+          "blender": "4.5.18 LTS",
+          "samples": 16,
+          "seed": 37,
+          "gpu_denoise_requested": true,
+          "height": 360,
+          "moving": true,
+          "probe": true
+        }
+      },
+      "change_s": 0.5336535829992499,
+      "after": {
+        "decisions": [
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "aligned"
+          }
+        ],
+        "max_abs": 0.012274721901356145,
+        "proposal": null,
+        "render": {
+          "first_write_in_blender_s": 2.0126469999959227,
+          "median_interval_s": 0.30081012500158977,
+          "max_interval_s": 0.30981091602006927,
+          "frame_count": 3,
+          "process_wall_s": 3.285529916000087,
+          "outside_write_interval_s": 2.6839096659969073,
+          "project_sha256": "17c9642fabf442c5c5efc1dd520c01a7402bd759f783bafadfc8a0bb9c1aea98",
+          "frames_digest": "c6922c709f3d9280ed16daa61e64bcd48434313bab68cf3e280ee78c158ab461",
+          "peak_rss_bytes": 530497536,
+          "cpu_s": 2.146106,
+          "frame_bytes": 963722,
+          "device": [
+            "Apple M3 Pro (GPU - 18 cores)"
+          ],
+          "blender": "4.5.18 LTS",
+          "samples": 16,
+          "seed": 37,
+          "gpu_denoise_requested": true,
+          "height": 360,
+          "moving": true,
+          "probe": true
+        }
+      }
+    },
+    "c": {
+      "before": {
+        "decisions": [
+          {
+            "driver": "slip",
+            "output": "aligned"
+          },
+          {
+            "driver": "slip",
+            "output": "aligned"
+          },
+          {
+            "driver": "slip",
+            "output": "aligned"
+          }
+        ],
+        "max_abs": 0.4650227235797421,
+        "proposal": "driver",
+        "render": {
+          "first_write_in_blender_s": 1.0154768750071526,
+          "median_interval_s": 0.2505200000014156,
+          "max_interval_s": 0.25945845898240805,
+          "frame_count": 3,
+          "process_wall_s": 1.996222374989884,
+          "outside_write_interval_s": 1.4951823749870528,
+          "project_sha256": "751582206b2469aa39782546444fd05c63d3b84705ae0daff82645c522d082bd",
+          "frames_digest": "b07ee1fdcca349b2c84af54b01bbc7b15e491e3a0147f9a4ef6d87c28ffa3a4f",
+          "peak_rss_bytes": 702480384,
+          "cpu_s": 1.5713219999999999,
+          "frame_bytes": 994930,
+          "device": [
+            "Apple M3 Pro (GPU - 18 cores)"
+          ],
+          "blender": "4.5.18 LTS",
+          "samples": 16,
+          "seed": 37,
+          "gpu_denoise_requested": true,
+          "height": 360,
+          "moving": true,
+          "probe": true
+        }
+      },
+      "change_s": 0.5922290839953348,
+      "after": {
+        "decisions": [
+          {
+            "driver": "aligned",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "output": "aligned"
+          }
+        ],
+        "max_abs": 0.00715381605144394,
+        "proposal": null,
+        "render": {
+          "first_write_in_blender_s": 1.1800710420066025,
+          "median_interval_s": 0.2925385830021696,
+          "max_interval_s": 0.2958137500099838,
+          "frame_count": 3,
+          "process_wall_s": 2.2875675419927575,
+          "outside_write_interval_s": 1.7024903759884182,
+          "project_sha256": "d1739cac6db337c17eb468c2578c2763795b40b0628c13f363cce6d3f339796b",
+          "frames_digest": "fed9daad98065694d87e55a678b831942e83c5bfb0c202c039dd099d2b0774e6",
+          "peak_rss_bytes": 674840576,
+          "cpu_s": 1.770751,
+          "frame_bytes": 995607,
+          "device": [
+            "Apple M3 Pro (GPU - 18 cores)"
+          ],
+          "blender": "4.5.18 LTS",
+          "samples": 16,
+          "seed": 37,
+          "gpu_denoise_requested": true,
+          "height": 360,
+          "moving": true,
+          "probe": true
+        }
+      }
+    },
+    "d": {
+      "before": {
+        "decisions": [
+          {
+            "driver": "aligned",
+            "idler": "slip",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "idler": "slip",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "idler": "slip",
+            "output": "aligned"
+          }
+        ],
+        "max_abs": 0.39823710865884726,
+        "proposal": "idler",
+        "render": {
+          "first_write_in_blender_s": 0.9942632500024047,
+          "median_interval_s": 0.2696603959921049,
+          "max_interval_s": 0.274369916995056,
+          "frame_count": 3,
+          "process_wall_s": 2.031976999976905,
+          "outside_write_interval_s": 1.4926562079926953,
+          "project_sha256": "47a414ff59f88b1259f31d952ba8acd43bc6b7c285f94b6dd60cf95e75d93357",
+          "frames_digest": "030d512d5636b2079736596dc356b2e1f9cdd0165b92de39e2ca61f85c4b2f97",
+          "peak_rss_bytes": 707575808,
+          "cpu_s": 1.601428,
+          "frame_bytes": 962368,
+          "device": [
+            "Apple M3 Pro (GPU - 18 cores)"
+          ],
+          "blender": "4.5.18 LTS",
+          "samples": 16,
+          "seed": 37,
+          "gpu_denoise_requested": true,
+          "height": 360,
+          "moving": true,
+          "probe": true
+        }
+      },
+      "change_s": 0.4239714579889551,
+      "after": {
+        "decisions": [
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "aligned"
+          },
+          {
+            "driver": "aligned",
+            "idler": "aligned",
+            "output": "aligned"
+          }
+        ],
+        "max_abs": 0.01846462096942636,
+        "proposal": null,
+        "render": {
+          "first_write_in_blender_s": 0.9216441670141649,
+          "median_interval_s": 0.24613702099304646,
+          "max_interval_s": 0.24629474998801015,
+          "frame_count": 3,
+          "process_wall_s": 1.8701083329797257,
+          "outside_write_interval_s": 1.3778342909936327,
+          "project_sha256": "9aeaf87d682060c5edc5d6b3179c38de8c4b6a1b189f79ee3052a2f4ebb006f2",
+          "frames_digest": "7910bfb2f884b83a09fd9de6b60b0ef0c4dc9d2f4e6bb2a1574abb55eb68969d",
+          "peak_rss_bytes": 704692224,
+          "cpu_s": 1.4878799999999999,
+          "frame_bytes": 962360,
+          "device": [
+            "Apple M3 Pro (GPU - 18 cores)"
+          ],
+          "blender": "4.5.18 LTS",
+          "samples": 16,
+          "seed": 37,
+          "gpu_denoise_requested": true,
+          "height": 360,
+          "moving": true,
+          "probe": true
+        }
+      }
+    }
+  },
+  "total_s": 9.823412957979599
+}

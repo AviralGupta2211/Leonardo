@@ -1,0 +1,574 @@
+{
+  "wall_s": 3.543848834000528,
+  "results": {
+    "b": {
+      "audit": {
+        "passed": true,
+        "failures": [],
+        "frames_checked": 96,
+        "blend_sha256": "17c9642fabf442c5c5efc1dd520c01a7402bd759f783bafadfc8a0bb9c1aea98",
+        "plan_sha256": "198e317bd79939215eed733a95dbcc31898b615a08513d4a9eaea0bdd0a86afc",
+        "blender": [
+          4,
+          5,
+          18
+        ],
+        "wheels": {
+          "driver": {
+            "max_vertex_error": 1.4849272866879204e-08,
+            "max_angle_error": 2.3658225867251303e-07,
+            "min_margin": 0.13548872116230132
+          },
+          "idler": {
+            "max_vertex_error": 2.9631150422204655e-08,
+            "max_angle_error": 1.1045672287934849e-07,
+            "min_margin": 0.22007668974211203
+          },
+          "output": {
+            "max_vertex_error": 2.9751543895173427e-08,
+            "max_angle_error": 2.100071085919808e-07,
+            "min_margin": 0.08617770153659593
+          }
+        },
+        "camera_motion": 2.307907293419961,
+        "key_motion": 4.698606173634727,
+        "key_energy_change": 98.956787109375,
+        "measured_sha256": "83f6fdff11f69e1ea800a0cadb96dc42673ea1351a86c7a5aee9a7eddfc221d4"
+      },
+      "nominal": "variation",
+      "geometry": {
+        "passed": true,
+        "failures": [],
+        "ratio": [
+          9,
+          5
+        ],
+        "speed_ratio": 1.7999999795094332,
+        "direction": "same",
+        "width": 3.480000009777324,
+        "height": 1.5200000578676838,
+        "wheels": [
+          {
+            "id": "driver",
+            "teeth": 20,
+            "outline_teeth": 20,
+            "root_radius": 0.3499999870394201,
+            "pitch_radius": 0.4,
+            "tip_radius": 0.4400000094537114,
+            "max_flank_error": 1.767960263177061e-08,
+            "flank_edge_bound": 3.528566000494574e-05,
+            "max_pitch_error": 1.0477292100574688e-08
+          },
+          {
+            "id": "idler",
+            "teeth": 29,
+            "outline_teeth": 29,
+            "root_radius": 0.5299999713897705,
+            "pitch_radius": 0.58,
+            "tip_radius": 0.6200000280534044,
+            "max_flank_error": 3.3041093221569616e-08,
+            "flank_edge_bound": 5.116692743178847e-05,
+            "max_pitch_error": 1.796823765498612e-08
+          },
+          {
+            "id": "output",
+            "teeth": 36,
+            "outline_teeth": 36,
+            "root_radius": 0.6699999734776125,
+            "pitch_radius": 0.72,
+            "tip_radius": 0.7600000289338419,
+            "max_flank_error": 2.9885134200271625e-08,
+            "flank_edge_bound": 6.351536502781729e-05,
+            "max_pitch_error": 2.2081942154805743e-08
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "driver",
+              "idler"
+            ],
+            "center_distance": 0.9799999594688416,
+            "expected_distance": 0.98,
+            "contact_ratio": 1.601393075051755,
+            "max_phase_error": 8.259586891101733e-07,
+            "frames_checked": 96,
+            "period_samples": 65,
+            "mesh_checks": 161,
+            "interference_samples": 0,
+            "first_interference_time": null
+          },
+          {
+            "pair": [
+              "idler",
+              "output"
+            ],
+            "center_distance": 1.300000011920929,
+            "expected_distance": 1.2999999999999998,
+            "contact_ratio": 1.6691962599318189,
+            "max_phase_error": 1.0371915489804096e-06,
+            "frames_checked": 96,
+            "period_samples": 65,
+            "mesh_checks": 161,
+            "interference_samples": 0,
+            "first_interference_time": null
+          }
+        ],
+        "frames_checked": 96,
+        "mesh_checks": 322,
+        "limits": {
+          "module": 0.04,
+          "pressure_angle_degrees": 20,
+          "ratio": [
+            9,
+            5
+          ],
+          "direction": "same",
+          "teeth": [
+            18,
+            84
+          ],
+          "driver_teeth": [
+            18,
+            24
+          ],
+          "max_width": 3.48,
+          "max_height": 1.6,
+          "min_contact_ratio": 1.0,
+          "length_tolerance": 1e-06,
+          "envelope_tolerance": 2e-06,
+          "phase_tolerance_pitches": 0.0001,
+          "angle_tolerance": 1e-05,
+          "flank_tolerance": 0.0005,
+          "period_steps": 64
+        }
+      },
+      "clearance": {
+        "passed": true,
+        "scope": "Numerical bound on ideal interpolated XY profiles. No engineering guarantees.",
+        "assumptions": [
+          "Inspected plan with simple closed polygons enclosing their own centers.",
+          "Fixed centers and rigid rotations phase + omega*t for t in [0,1].",
+          "Binary64 and libm errors within the stated absolute rounding allowance."
+        ],
+        "rounding_allowance": 1e-09,
+        "samples_per_period": 256,
+        "pairs": [
+          {
+            "pair": [
+              "driver",
+              "idler"
+            ],
+            "passed": true,
+            "lower_bound": 0.0004673200257122868,
+            "method": "one tooth period",
+            "sample_gap_target": 0.001,
+            "motion_allowance": 0.0005323442469575577,
+            "symmetry_allowance": 1.639702916206868e-07,
+            "drift_allowance": 1.7075703853480443e-07
+          },
+          {
+            "pair": [
+              "driver",
+              "output"
+            ],
+            "passed": true,
+            "lower_bound": 1.0799999320022171,
+            "method": "disjoint disks"
+          },
+          {
+            "pair": [
+              "idler",
+              "output"
+            ],
+            "passed": true,
+            "lower_bound": 0.00047814025324228353,
+            "method": "one tooth period",
+            "sample_gap_target": 0.001,
+            "motion_allowance": 0.0005214359431949701,
+            "symmetry_allowance": 2.239889511972762e-07,
+            "drift_allowance": 1.9881461154900863e-07
+          }
+        ],
+        "wheels": [
+          {
+            "id": "driver",
+            "radius": 0.4400000094537114,
+            "max_tooth_error": 2.595918124403069e-08
+          },
+          {
+            "id": "idler",
+            "radius": 0.6200000280534044,
+            "max_tooth_error": 5.6025964566312706e-08
+          },
+          {
+            "id": "output",
+            "radius": 0.7600000289338419,
+            "max_tooth_error": 5.59685110323254e-08
+          }
+        ]
+      },
+      "same_measured_plan": true
+    },
+    "c": {
+      "audit": {
+        "passed": true,
+        "failures": [],
+        "frames_checked": 96,
+        "blend_sha256": "d1739cac6db337c17eb468c2578c2763795b40b0628c13f363cce6d3f339796b",
+        "plan_sha256": "f29c4ab5db1f1c25b460809505f5d03c897e97abf250b9e6b8afba08725d4769",
+        "blender": [
+          4,
+          5,
+          18
+        ],
+        "wheels": {
+          "driver": {
+            "max_vertex_error": 2.855516179067763e-08,
+            "max_angle_error": 2.3658225867251303e-07,
+            "min_margin": 0.1680299837157853
+          },
+          "output": {
+            "max_vertex_error": 2.9796639600121466e-08,
+            "max_angle_error": 1.1836060131997783e-07,
+            "min_margin": 0.07067219232409366
+          }
+        },
+        "camera_motion": 1.8630427755333432,
+        "key_motion": 4.698606173634727,
+        "key_energy_change": 98.956787109375,
+        "measured_sha256": "2da985f85b4b7dd62733d5115f0d59752a749d1e0a7b47338d94eb5ca79fad82"
+      },
+      "nominal": "edit",
+      "geometry": {
+        "passed": true,
+        "failures": [],
+        "ratio": [
+          7,
+          4
+        ],
+        "speed_ratio": 1.7500000913063505,
+        "direction": "opposite",
+        "width": 2.7200000167507588,
+        "height": 1.7600000523921204,
+        "wheels": [
+          {
+            "id": "driver",
+            "teeth": 24,
+            "outline_teeth": 24,
+            "root_radius": 0.42999998635658376,
+            "pitch_radius": 0.48,
+            "tip_radius": 0.520000027509578,
+            "max_flank_error": 1.844871827831486e-08,
+            "flank_edge_bound": 4.23354868155355e-05,
+            "max_pitch_error": 1.2051426043768742e-08
+          },
+          {
+            "id": "output",
+            "teeth": 42,
+            "outline_teeth": 42,
+            "root_radius": 0.7899999674358991,
+            "pitch_radius": 0.84,
+            "tip_radius": 0.8800000261960602,
+            "max_flank_error": 4.001330727887697e-08,
+            "flank_edge_bound": 5.885767097612239e-05,
+            "max_pitch_error": 2.7253500376467343e-08
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "driver",
+              "output"
+            ],
+            "center_distance": 1.3199999630451202,
+            "expected_distance": 1.3199999999999998,
+            "contact_ratio": 1.6624231477483582,
+            "max_phase_error": 6.817368763956111e-07,
+            "frames_checked": 96,
+            "period_samples": 65,
+            "mesh_checks": 161,
+            "interference_samples": 0,
+            "first_interference_time": null
+          }
+        ],
+        "frames_checked": 96,
+        "mesh_checks": 161,
+        "limits": {
+          "module": 0.04,
+          "pressure_angle_degrees": 20,
+          "ratio": [
+            7,
+            4
+          ],
+          "direction": "opposite",
+          "teeth": [
+            18,
+            84
+          ],
+          "driver_teeth": [
+            20,
+            26
+          ],
+          "max_width": 3.76,
+          "max_height": 1.85,
+          "min_contact_ratio": 1.0,
+          "length_tolerance": 1e-06,
+          "envelope_tolerance": 2e-06,
+          "phase_tolerance_pitches": 0.0001,
+          "angle_tolerance": 1e-05,
+          "flank_tolerance": 0.0005,
+          "period_steps": 64
+        }
+      },
+      "clearance": {
+        "passed": true,
+        "scope": "Numerical bound on ideal interpolated XY profiles. No engineering guarantees.",
+        "assumptions": [
+          "Inspected plan with simple closed polygons enclosing their own centers.",
+          "Fixed centers and rigid rotations phase + omega*t for t in [0,1].",
+          "Binary64 and libm errors within the stated absolute rounding allowance."
+        ],
+        "rounding_allowance": 1e-09,
+        "samples_per_period": 256,
+        "pairs": [
+          {
+            "pair": [
+              "driver",
+              "output"
+            ],
+            "passed": true,
+            "lower_bound": 0.0004766043213793637,
+            "method": "one tooth period",
+            "sample_gap_target": 0.001,
+            "motion_allowance": 0.0005230144236853502,
+            "symmetry_allowance": 2.1540551288440935e-07,
+            "drift_allowance": 1.6484942240167358e-07
+          }
+        ],
+        "wheels": [
+          {
+            "id": "driver",
+            "radius": 0.520000027509578,
+            "max_tooth_error": 3.975291778999473e-08
+          },
+          {
+            "id": "output",
+            "radius": 0.8800000261960602,
+            "max_tooth_error": 6.794983865220995e-08
+          }
+        ]
+      },
+      "same_measured_plan": true
+    },
+    "d": {
+      "audit": {
+        "passed": true,
+        "failures": [],
+        "frames_checked": 96,
+        "blend_sha256": "9aeaf87d682060c5edc5d6b3179c38de8c4b6a1b189f79ee3052a2f4ebb006f2",
+        "plan_sha256": "6cc74986da73a98b7dcc37e66317119b276eda6ab2a391dcf4ddd140f5aae807",
+        "blender": [
+          4,
+          5,
+          18
+        ],
+        "wheels": {
+          "driver": {
+            "max_vertex_error": 2.855516179067763e-08,
+            "max_angle_error": 2.3658225867251303e-07,
+            "min_margin": 0.1343853807545502
+          },
+          "idler": {
+            "max_vertex_error": 2.9475625829000762e-08,
+            "max_angle_error": 1.1465876914584783e-07,
+            "min_margin": 0.2505757412058527
+          },
+          "output": {
+            "max_vertex_error": 2.9796639600121466e-08,
+            "max_angle_error": 2.3278943128701712e-07,
+            "min_margin": 0.060440764505777234
+          }
+        },
+        "camera_motion": 2.4447902010499534,
+        "key_motion": 4.698606173634727,
+        "key_energy_change": 98.956787109375,
+        "measured_sha256": "fb7d9fa53fcac72a25ba6a113074c8d2c335470798a9c6047fb962d72ba45d01"
+      },
+      "nominal": "repair",
+      "geometry": {
+        "passed": true,
+        "failures": [],
+        "ratio": [
+          7,
+          4
+        ],
+        "speed_ratio": 1.7499999750982698,
+        "direction": "same",
+        "width": 3.7600000680107533,
+        "height": 1.7600000523921204,
+        "wheels": [
+          {
+            "id": "driver",
+            "teeth": 24,
+            "outline_teeth": 24,
+            "root_radius": 0.42999998635658376,
+            "pitch_radius": 0.48,
+            "tip_radius": 0.520000027509578,
+            "max_flank_error": 1.844871827831486e-08,
+            "flank_edge_bound": 4.23354868155355e-05,
+            "max_pitch_error": 1.2051426043768742e-08
+          },
+          {
+            "id": "idler",
+            "teeth": 26,
+            "outline_teeth": 26,
+            "root_radius": 0.4699999858379319,
+            "pitch_radius": 0.52,
+            "tip_radius": 0.5600000284593003,
+            "max_flank_error": 2.1476362874362365e-08,
+            "flank_edge_bound": 4.58698655612882e-05,
+            "max_pitch_error": 1.4252842738260442e-08
+          },
+          {
+            "id": "output",
+            "teeth": 42,
+            "outline_teeth": 42,
+            "root_radius": 0.7899999674358991,
+            "pitch_radius": 0.84,
+            "tip_radius": 0.8800000261960602,
+            "max_flank_error": 4.001330727887697e-08,
+            "flank_edge_bound": 5.885767097612239e-05,
+            "max_pitch_error": 2.7253500376467343e-08
+          }
+        ],
+        "pairs": [
+          {
+            "pair": [
+              "driver",
+              "idler"
+            ],
+            "center_distance": 1.0,
+            "expected_distance": 1.0,
+            "contact_ratio": 1.611398193991197,
+            "max_phase_error": 9.170266195845933e-07,
+            "frames_checked": 96,
+            "period_samples": 65,
+            "mesh_checks": 161,
+            "interference_samples": 0,
+            "first_interference_time": null
+          },
+          {
+            "pair": [
+              "idler",
+              "output"
+            ],
+            "center_distance": 1.3600000143051147,
+            "expected_distance": 1.3599999999999999,
+            "contact_ratio": 1.6719162286831655,
+            "max_phase_error": 1.5949928457992257e-06,
+            "frames_checked": 96,
+            "period_samples": 65,
+            "mesh_checks": 161,
+            "interference_samples": 0,
+            "first_interference_time": null
+          }
+        ],
+        "frames_checked": 96,
+        "mesh_checks": 322,
+        "limits": {
+          "module": 0.04,
+          "pressure_angle_degrees": 20,
+          "ratio": [
+            7,
+            4
+          ],
+          "direction": "same",
+          "teeth": [
+            18,
+            84
+          ],
+          "driver_teeth": [
+            20,
+            26
+          ],
+          "max_width": 3.76,
+          "max_height": 1.85,
+          "min_contact_ratio": 1.0,
+          "length_tolerance": 1e-06,
+          "envelope_tolerance": 2e-06,
+          "phase_tolerance_pitches": 0.0001,
+          "angle_tolerance": 1e-05,
+          "flank_tolerance": 0.0005,
+          "period_steps": 64
+        }
+      },
+      "clearance": {
+        "passed": true,
+        "scope": "Numerical bound on ideal interpolated XY profiles. No engineering guarantees.",
+        "assumptions": [
+          "Inspected plan with simple closed polygons enclosing their own centers.",
+          "Fixed centers and rigid rotations phase + omega*t for t in [0,1].",
+          "Binary64 and libm errors within the stated absolute rounding allowance."
+        ],
+        "rounding_allowance": 1e-09,
+        "samples_per_period": 256,
+        "pairs": [
+          {
+            "pair": [
+              "driver",
+              "idler"
+            ],
+            "passed": true,
+            "lower_bound": 0.0004694994623459634,
+            "method": "one tooth period",
+            "sample_gap_target": 0.001,
+            "motion_allowance": 0.0005302067203374312,
+            "symmetry_allowance": 1.9011392361836872e-07,
+            "drift_allowance": 1.0270339298703767e-07
+          },
+          {
+            "pair": [
+              "driver",
+              "output"
+            ],
+            "passed": true,
+            "lower_bound": 0.9599999595994766,
+            "method": "disjoint disks"
+          },
+          {
+            "pair": [
+              "idler",
+              "output"
+            ],
+            "passed": true,
+            "lower_bound": 0.0004781665151374306,
+            "method": "one tooth period",
+            "sample_gap_target": 0.001,
+            "motion_allowance": 0.0005214411094229829,
+            "symmetry_allowance": 2.4650776534279915e-07,
+            "drift_allowance": 1.4486767424361613e-07
+          }
+        ],
+        "wheels": [
+          {
+            "id": "driver",
+            "radius": 0.520000027509578,
+            "max_tooth_error": 3.975291778999473e-08
+          },
+          {
+            "id": "idler",
+            "radius": 0.5600000284593003,
+            "max_tooth_error": 5.530404401918963e-08
+          },
+          {
+            "id": "output",
+            "radius": 0.8800000261960602,
+            "max_tooth_error": 6.794983865220995e-08
+          }
+        ]
+      },
+      "same_measured_plan": true
+    }
+  }
+}
