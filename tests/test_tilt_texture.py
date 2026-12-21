@@ -115,3 +115,11 @@ def test_unknown_option(binary):
         [binary, "--unknown"], cwd=binary.parent, capture_output=True, check=False
     )
     assert invalid.returncode != 0 and not invalid.stdout
+
+
+@pytest.mark.skipif(not shutil.which("c++"), reason="needs C++17")
+def test_quadratic_predictor_and_reverse_winding(tmp_path):
+    target = tmp_path / "bilinear"
+    path = Path(__file__).with_name("tilt_bilinear.cpp")
+    subprocess.run(["c++", "-std=c++17", str(path), "-o", str(target)], check=True)
+    subprocess.run([target], check=True)

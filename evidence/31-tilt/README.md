@@ -10,7 +10,7 @@ The largest absolute discrepancy between clipped angular integration and an inde
 
 | Trajectory | Ordinary 32 rays | Ordinary 64 rays | Fixed correction | Adaptive correction |
 | --- | ---: | ---: | ---: | ---: |
-| Development | 0.004768 | 0.002851 | 0.010449 | 0.009811 |
+| Development | 0.004768 | 0.002851 | 0.010450 | 0.009811 |
 | Four rolling blockers | 0.002120 | 0.001180 | 0.004575 | 0.003806 |
 | Grazing | 0.001818 | 0.001048 | 0.003638 | 0.002491 |
 

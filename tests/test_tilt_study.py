@@ -29,5 +29,26 @@ def test_native_components(source, tmp_path):
         assert report["min_probability"] >= 0.05
         assert report["max_probability"] <= 1
         assert report["methods"]["equal_rays"]["mean_rays_per_point"] == 32
+        repeat = json.loads(subprocess.check_output(cmd))
+        for name, row in report["methods"].items():
+            for k, v in row.items():
+                if not k.endswith("_s"):
+                    assert repeat["methods"][name][k] == v
     with pytest.raises(ValueError):
         summarize([report])
+
+
+def test_published_medians_and_costs():
+    record = json.loads((ROOT / "evidence/31-tilt/uniform.json").read_text())
+    for k, rows in record["runs"].items():
+        assert summarize(rows) == record["summary"][k]
+        for row in rows:
+            for method, value in row["methods"].items():
+                total = value["timed_s"] / row["repeats"]
+                if method != "angular":
+                    total += row["preparation_s"]
+                if method in ("adaptive", "fixed"):
+                    total += row["forecast_s"]
+                if method == "adaptive":
+                    total += row["allocation_s"]
+                assert total == pytest.approx(value["one_pass_with_setup_s"], rel=1.0e-10)

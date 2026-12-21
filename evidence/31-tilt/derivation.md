@@ -44,7 +44,7 @@ This expands the reciprocal about one and keeps the leading mixed term. The affi
 
 [Texture receipts](textured.json) cover three fields, three tracks, 32 poses and 128 repeats. Times include fresh fitting, angular work and stratified correction, excluding reference generation, buffer allocation and statistics. The fixed method order and short timings make these exploratory CPU measurements. Each method gets its own fixed random seed. Compare within-pose standard deviation to isolate sampling variance from finite reference error. One point is one scalar light interaction. Timing ratios here cannot represent render or delivery speed.
 
-Use Python 3.11+, pytest and C++17 from the repository root. Supply a fresh destination.
+The recorded batch used Apple clang 15.0.0 (clang-1500.1.0.2.5), arm64. Use Python 3.11+, pytest and C++17 from the repository root. Supply a fresh destination.
 
 ~~~sh
 D="$HOME/leonardo-tilt"
