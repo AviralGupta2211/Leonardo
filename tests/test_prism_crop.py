@@ -346,3 +346,25 @@ def test_check_only_measures_native_pose_matches(monkeypatch, capsys):
     control["job"]["seed"] += 1
     with pytest.raises(ValueError, match="Unmatched seed"):
         prism_crop.main(args)
+
+
+@pytest.mark.parametrize("key,value", [("runs", 2), ("support", "prism")])
+def test_cpu_control_requires_exact_window_job(monkeypatch, tmp_path, key, value):
+    from experiments import prism_study, window_record, window_run
+
+    root = tmp_path / "window2/original-interval"
+    root.mkdir(parents=True)
+    (root / "result.json").write_bytes(b"{}")
+    monkeypatch.setattr(prism_study, "DELIVERY", tmp_path)
+    source = {"shot": "original"}
+    args = window_run.parser().parse_args(
+        ["stage", str(root), "interval", "--transport", "tga", "--frames", "full"]
+    )
+    job = window_run.make_job(source, args)
+    assert job["runs"] == 4 and "support" not in job
+    job[key] = value
+    monkeypatch.setattr(window_run, "inputs", lambda *_: (None, source))
+    monkeypatch.setattr(window_run, "checked", lambda *_: {"job": job, "unique_rgb": 96})
+    monkeypatch.setattr(window_record, "costs", lambda *_: None)
+    with pytest.raises(ValueError, match="Mismatched job"):
+        prism_study.control(tmp_path, source, "original", 2, "interval")

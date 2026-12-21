@@ -15,6 +15,7 @@ from . import (
     prism_support,
     window_film,
     window_plan,
+    window_record,
     window_run,
 )
 from .alloy_cycles import digest
@@ -28,47 +29,11 @@ HERO = Path("output/forge/hero")
 def control(stage, source, shot, number, mode):
     """Check settings, exposure witnesses and schedule. No movie readback here."""
     root = DELIVERY / f"window{number}" / f"{shot}-{mode}"
-    data = window_run.read(root / "result.json")
+    require(number in (1, 2), "Unknown Window stage")
+    data, _ = window_record.audit(stage, root, shot, mode, number == 2)
+    require(window_run.inputs(stage)[1] == source, "Changed Window stage")
     plan = window_run.read(root / "plan.json")
-    job = data["job"]
-    expected = dict(
-        source,
-        mode=mode,
-        size=list(SIZE),
-        samples=8,
-        adaptive=0.05,
-        seed=37,
-        transport="tga",
-        movie=number == 2,
-        save_png=number == 1,
-        grid=32,
-        margin=32,
-    )
-    require(
-        all(job[k] == v for k, v in expected.items())
-        and data["trim"] == window_film.TRIM
-        and data["plan_sha256"] == digest(root / "plan.json"),
-        f"Incompatible {root}",
-    )
-    window_run.check_worker(job, plan, data, data["worker"]["wall_s"])
-    if number == 1:
-        window_run.checked(stage, root)
-    else:
-        worker = window_run.read(root / "worker.json")
-        require(
-            digest(root / "worker.json") == data["worker_sha256"]
-            and worker["writes"]
-            == [
-                {key: row[key] for key in ("frame", "rect", "pose", "seconds")}
-                for row in data["writes"]
-            ]
-            and worker["job"] == job
-            and worker["plan_sha256"] == data["plan_sha256"]
-            and data["sink"]["rgb_sha256"]
-            == data["sink"]["decoded_rgb_sha256"]
-            == [row["rgb_sha256"] for row in data["writes"]],
-            "Inconsistent worker or sink",
-        )
+    require(data["plan_sha256"] == digest(root / "plan.json"), "Changed Window plan")
     return data, plan
 
 
