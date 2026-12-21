@@ -1,9 +1,10 @@
-"""Compare two complete 96-frame 640x360 RGB PNG takes against the study limits."""
+"""Compare two complete 96-frame RGB PNG takes against the study limits."""
 
 import argparse
 import json
 import sys
 from itertools import accumulate
+from math import ceil
 from operator import itemgetter
 from pathlib import Path
 from statistics import fmean, median
@@ -13,10 +14,10 @@ from time import perf_counter, process_time
 from PIL import Image, ImageChops, ImageFile
 
 _SIZE = (640, 360)
+_SIZES = {f"{w}x{h}": (w, h) for w, h in (_SIZE, (1280, 720), (1920, 1080))}
 _COUNT = 96
 _NAMES = tuple(f"frame_{i:04d}.png" for i in range(1, _COUNT + 1))
 _BLOCK = 16
-_PIXELS = _SIZE[0] * _SIZE[1]
 _SQUARES = [i * i for i in range(256)]
 _IEND = bytes.fromhex("0000000049454e44ae426082")
 _LIMITS = {
@@ -43,7 +44,7 @@ def _timeline(folder):
         raise InvalidTake(f"Invalid timeline in {folder}: missing {missing}, unexpected {extra}")
 
 
-def _read(path):
+def _read(path, size):
     try:
         if path.is_symlink() or not path.is_file():
             raise ValueError("expected a regular frame file")
@@ -54,8 +55,8 @@ def _read(path):
                 raise ValueError("expected an 8-bit RGB PNG")
             # verify checks chunk CRCs. Decode separately on the same open file.
             with Image.open(stream, formats=["PNG"]) as png:
-                if png.size != _SIZE:
-                    raise ValueError(f"expected {_SIZE}, got {png.size}")
+                if png.size != size:
+                    raise ValueError(f"expected {size}, got {png.size}")
                 if png.mode != "RGB" or "transparency" in png.info or png.is_animated:
                     raise ValueError("expected a single opaque RGB frame")
                 png.verify()
@@ -78,14 +79,16 @@ def _sum_codes(image):
 
 
 def _p95(luma):
-    rank = _PIXELS * 95 // 100
-    return next(i for i, total in enumerate(accumulate(luma.histogram())) if total >= rank) / 255
+    histogram = luma.histogram()
+    rank = ceil(sum(histogram) * 95 / 100)
+    return next(i for i, total in enumerate(accumulate(histogram)) if total >= rank) / 255
 
 
-def _box(index):
-    row, column = divmod(index, _SIZE[0] // _BLOCK)
+def _box(index, size):
+    width, height = size
+    row, column = divmod(index, ceil(width / _BLOCK))
     x, y = column * _BLOCK, row * _BLOCK
-    return [x, y, min(x + _BLOCK, _SIZE[0]), min(y + _BLOCK, _SIZE[1])]
+    return [x, y, min(x + _BLOCK, width), min(y + _BLOCK, height)]
 
 
 def _means(image):
@@ -112,10 +115,11 @@ def _structure(a, b, absolute):
         luminance = (2 * x * y + c1) / (x * x + y * y + c1)
         scores.append(luminance * ((variance - residual_variance + c2) / (variance + c2)))
     floor = min(scores)
-    return fmean(scores), floor, _box(scores.index(floor))
+    return fmean(scores), floor, _box(scores.index(floor), a.size)
 
 
 def _measure(frame, reference, candidate, previous):
+    pixels = reference.width * reference.height
     error = ImageChops.difference(reference, candidate)
     # The study rounds mean absolute error per tile and channel.
     tiles = error.reduce(_BLOCK).tobytes()
@@ -131,13 +135,13 @@ def _measure(frame, reference, candidate, previous):
     temporal = None
     if previous is not None:
         delta = sum(_sum_codes(ImageChops.difference(u, v)) for u, v in zip(residual, previous))
-        temporal = delta / (_PIXELS * 255)
+        temporal = delta / (pixels * 255)
     return {
         "frame": frame,
-        "luma_mae": _sum_codes(absolute) / (_PIXELS * 255),
-        "rgb_mae": _sum_codes(error) / (_PIXELS * 3 * 255),
+        "luma_mae": _sum_codes(absolute) / (pixels * 255),
+        "rgb_mae": _sum_codes(error) / (pixels * 3 * 255),
         "max_tile_mae": peak / 255,
-        "worst_tile_xyxy": _box(tile),
+        "worst_tile_xyxy": _box(tile, reference.size),
         "worst_tile_channel": "RGB"[channel],
         "ssim": mean,
         "min_block_ssim": floor,
@@ -148,7 +152,7 @@ def _measure(frame, reference, candidate, previous):
     }, residual
 
 
-def _summary(rows):
+def _summary(rows, size):
     worst, metrics, ratios = {}, {}, {}
     for key, field, extreme in (
         ("max_luma_mae", "luma_mae", max),
@@ -175,7 +179,7 @@ def _summary(rows):
         "defects": defects,
         "thresholds": dict(_LIMITS),
         "frames": len(rows),
-        "size": list(_SIZE),
+        "size": list(size),
         **metrics,
         "mean_luma_mae": fmean(r["luma_mae"] for r in rows),
         "mean_rgb_mae": fmean(r["rgb_mae"] for r in rows),
@@ -195,13 +199,21 @@ def _summary(rows):
     }
 
 
-def compare(reference: Path, candidate: Path) -> dict:
+def compare(reference: Path, candidate: Path, *, size: tuple[int, int] = _SIZE) -> dict:
     """Score the complete pair or raise InvalidTake on a malformed input.
 
+    Both takes must match the requested (width, height), defaulting to 640x360.
     Frame numbers start at one. Transitions belong to the later frame.
     No score is a substitute for independent motion and visual review.
     """
     start, cpu = perf_counter(), process_time()
+    if (
+        not isinstance(size, tuple)
+        or len(size) != 2
+        or any(type(n) is not int for n in size)
+        or size not in _SIZES.values()
+    ):
+        raise InvalidTake(f"Expected a (width, height) tuple for one of {', '.join(_SIZES)}")
     if ImageFile.LOAD_TRUNCATED_IMAGES:
         raise InvalidTake("Pillow must have LOAD_TRUNCATED_IMAGES disabled")
     _timeline(reference)
@@ -211,11 +223,11 @@ def compare(reference: Path, candidate: Path) -> dict:
     decode = 0.0
     for frame, name in enumerate(_NAMES, 1):
         tick = perf_counter()
-        a, b = _read(reference / name), _read(candidate / name)
+        a, b = _read(reference / name, size), _read(candidate / name, size)
         decode += perf_counter() - tick
         row, previous = _measure(frame, a, b, previous)
         rows.append(row)
-    result = _summary(rows)
+    result = _summary(rows, size)
     result["timings"] = {
         "wall_s": perf_counter() - start,
         "cpu_s": process_time() - cpu,
@@ -232,9 +244,15 @@ def main(argv=None):
     )
     parser.add_argument("reference", type=Path)
     parser.add_argument("candidate", type=Path)
+    parser.add_argument(
+        "--size",
+        choices=_SIZES,
+        default="640x360",
+        help="Required frame size (default: %(default)s)",
+    )
     args = parser.parse_args(argv)
     try:
-        result = compare(args.reference, args.candidate)
+        result = compare(args.reference, args.candidate, size=_SIZES[args.size])
     except InvalidTake as exc:
         print(json.dumps({"passed": False, "error": str(exc)}), file=sys.stderr)
         return 2

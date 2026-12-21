@@ -53,6 +53,11 @@ def sweep(scene, facts, direction, brief):
 
 
 def build(job):
+    # Blender does not put the script directory on sys.path.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from take_format import job_size
+
+    width, height = job_size(job)
     import bpy
 
     directory = Path(job["dest"])
@@ -64,7 +69,7 @@ def build(job):
     scene = bpy.context.scene
     scene.frame_start, scene.frame_end = 1, 96
     r = scene.render
-    r.resolution_x, r.resolution_y, r.resolution_percentage = 640, 360, 100
+    r.resolution_x, r.resolution_y, r.resolution_percentage = width, height, 100
     r.fps = 24
     r.fps_base = 1
     r.engine = "CYCLES"
@@ -74,7 +79,6 @@ def build(job):
     r.image_settings.compression = 12
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
     grammar = importlib.import_module("take_" + family)
     facts = grammar.build(job["spec"], job["asset"], job["resources"])
     scene = bpy.context.scene
@@ -86,7 +90,8 @@ def build(job):
     scene.view_settings.exposure += job.get("exposure_ev", 0.0)
     r.filepath = "//frame_"
     r.engine = "CYCLES"
-    r.resolution_x, r.resolution_y, r.resolution_percentage = 640, 360, 100
+    # Builders may reset the raster. Keep their normalized camera framing unchanged.
+    r.resolution_x, r.resolution_y, r.resolution_percentage = width, height, 100
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode = "RGB"
     r.image_settings.color_depth = "8"

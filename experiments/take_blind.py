@@ -14,6 +14,11 @@ from time import perf_counter
 
 from PIL import Image, ImageFile
 
+if __package__:
+    from .take_format import DEFAULT_SIZE, SIZES, checked_size
+else:
+    from take_format import DEFAULT_SIZE, SIZES, checked_size
+
 FRAMES = tuple(f"frame_{n:04d}.png" for n in range(1, 97))
 INSPECT = (1, 24, 48, 72, 96)
 SHEETS = tuple(f"sheet_{n:02d}.png" for n in range(1, 7))
@@ -55,7 +60,7 @@ def _regular(path):
         raise InvalidInput("Expected regular frame and preview files.")
 
 
-def _frame(path):
+def _frame(path, size=DEFAULT_SIZE):
     _regular(path)
     with path.open("rb") as stream:
         # Pillow also exposes 16-bit RGB as RGB after downsampling.
@@ -64,12 +69,12 @@ def _frame(path):
             raise InvalidInput("Expected an 8-bit RGB PNG.")
         with Image.open(stream, formats=["PNG"]) as image:
             if (
-                image.size != (640, 360)
+                image.size != size
                 or image.mode != "RGB"
                 or "transparency" in image.info
                 or image.is_animated
             ):
-                raise InvalidInput("Expected one opaque 640x360 RGB frame.")
+                raise InvalidInput(f"Expected one opaque {size[0]}x{size[1]} RGB frame.")
             image.verify()
         stream.seek(-12, os.SEEK_END)
         if stream.read() != bytes.fromhex("0000000049454e44ae426082"):
@@ -103,7 +108,7 @@ def _check_tags(section, allowed):
             raise InvalidInput("Unexpected preview metadata.")
 
 
-def _preview(source, dest):
+def _preview(source, dest, size=DEFAULT_SIZE):
     _regular(source)
     # Copy bytes only, then check the exact file that will be published.
     shutil.copyfile(source, dest)
@@ -142,15 +147,15 @@ def _preview(source, dest):
     video = streams[0]
     if (
         video.get("codec_type") != "video"
-        or (video.get("width"), video.get("height")) != (640, 360)
+        or (video.get("width"), video.get("height")) != size
         or video.get("nb_read_frames") != "96"
     ):
-        raise InvalidInput("Expected a 96-frame 640x360 video.")
+        raise InvalidInput(f"Expected a 96-frame {size[0]}x{size[1]} video.")
     _check_tags(probe["format"], _FORMAT)
     _check_tags(video, _VIDEO)
 
 
-def _prepare(folder, dest):
+def _prepare(folder, dest, size=DEFAULT_SIZE):
     names = {
         p.name
         for p in folder.iterdir()
@@ -159,11 +164,15 @@ def _prepare(folder, dest):
     if names != set(FRAMES):
         raise InvalidInput("Expected exactly frame_0001.png through frame_0096.png.")
     dest.mkdir()
-    _preview(folder / "preview.mp4", dest / "preview.mp4")
+    source, target = folder / "preview.mp4", dest / "preview.mp4"
+    if size == DEFAULT_SIZE:
+        _preview(source, target)
+    else:
+        _preview(source, target, size)
     for first in range(0, len(FRAMES), 16):
         sheet = Image.new("RGB", (1280, 720))
         for cell, name in enumerate(FRAMES[first : first + 16]):
-            frame = _frame(folder / name)
+            frame = _frame(folder / name, size)
             if first + cell + 1 in INSPECT:
                 frame.save(dest / name)
             tile = frame.resize((320, 180), Image.Resampling.LANCZOS)
@@ -171,8 +180,12 @@ def _prepare(folder, dest):
         sheet.save(dest / SHEETS[first // 16])
 
 
-def prepare(manifest: Path, output: Path) -> None:
+def prepare(manifest: Path, output: Path, size=DEFAULT_SIZE) -> None:
     """Reserve a new private set and publish only after every take passes."""
+    try:
+        size = checked_size(size)
+    except ValueError as exc:
+        raise InvalidInput(str(exc)) from exc
     if ImageFile.LOAD_TRUNCATED_IMAGES:
         raise InvalidInput("Disable truncated image loading.")
     sources = _sources(manifest, output)
@@ -184,7 +197,7 @@ def prepare(manifest: Path, output: Path) -> None:
             for index, (key, folder) in enumerate(sources, 1):
                 label = f"{index:03d}"
                 start = perf_counter()
-                _prepare(folder, stage / label)
+                _prepare(folder, stage / label, size)
                 owner["prep_seconds"][label] = perf_counter() - start
                 owner["key_to_id"][key] = label
 
@@ -215,9 +228,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path, help="Absolute private JSON path")
     parser.add_argument("--out", required=True, type=Path, help="Absolute new set directory")
+    sizes = {f"{w}x{h}": (w, h) for w, h in SIZES}
+    parser.add_argument("--size", choices=sizes, default="640x360")
     args = parser.parse_args(argv)
     try:
-        prepare(args.input, args.out)
+        prepare(args.input, args.out, size=sizes[args.size])
     except InvalidInput as exc:
         print(exc, file=sys.stderr)
     except FileExistsError:

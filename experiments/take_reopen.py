@@ -8,12 +8,22 @@ import sys
 import tempfile
 from pathlib import Path
 
+if __package__:
+    from .take_format import DEFAULT_SIZE, job_size
+else:  # Blender does not put the script directory on sys.path.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from take_format import DEFAULT_SIZE, job_size
+
 
 def validate(job):
     errors = []
     facts = job.get("facts")
     if not isinstance(facts, dict):
         return ["invalid facts"]
+    try:
+        job_size(job)
+    except ValueError as exc:
+        errors.append(str(exc))
     if job.get("asset") not in ("procedural", "hybrid"):
         errors.append("invalid asset")
     if type(job.get("samples")) is not int or job["samples"] < 1:
@@ -53,15 +63,15 @@ def settings(scene):
     }
 
 
-def mismatches(actual, samples):
+def mismatches(actual, samples, size=DEFAULT_SIZE):
     required = {
         "start": 1,
         "end": 96,
         "step": 1,
         "fps": 24,
         "remap": False,
-        "width": 640,
-        "height": 360,
+        "width": size[0],
+        "height": size[1],
         "percent": 100,
         "border": False,
         "engine": "CYCLES",
@@ -255,7 +265,11 @@ def camera_state(scene, graph, np):
     r = scene.render
     projection = np.array(
         cam.calc_matrix_camera(
-            graph, x=640, y=360, scale_x=r.pixel_aspect_x, scale_y=r.pixel_aspect_y
+            graph,
+            x=r.resolution_x,
+            y=r.resolution_y,
+            scale_x=r.pixel_aspect_x,
+            scale_y=r.pixel_aspect_y,
         )
     )
     optics = [
@@ -361,6 +375,7 @@ def active_collections(layer):
 def audit(job, report, bpy, np):
     scene = bpy.context.scene
     facts = job["facts"]
+    size = job_size(job)
     failures = report["failures"]
 
     def fail(code):
@@ -401,7 +416,7 @@ def audit(job, report, bpy, np):
         try:
             scene.frame_set(f)
             graph = bpy.context.evaluated_depsgraph_get()
-            errors.extend(mismatches(settings(scene), job["samples"]))
+            errors.extend(mismatches(settings(scene), job["samples"], size))
             if scene.frame_current != f or scene.frame_current_final != f:
                 errors.append("frame time")
             vp = None

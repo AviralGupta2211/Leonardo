@@ -1,0 +1,143 @@
+{
+    "code": {
+        "assembly_advice.py": "8c5214383b4d1f73276755229a1bca3643f5d9535af58ee359cd643233096252",
+        "motion_deepseek.py": "9510baba5d82bb5761317e337804334bf7e59822aa08e8281ea92687582a7312",
+        "motion_kimi.py": "65e423fa4b66c3304edc6de05423064f7bdef9e54fd1630c305b719034268fe2",
+        "motion_trial.py": "88c2ea7df8c3ac4de4d5bf3d2c32c12a534fb0f0a97f79f818b23cdf0a59ecc0"
+    },
+    "controls_s": 3.583001671358943e-06,
+    "limit_s_per_worker": 300,
+    "moves_dx": {
+        "both": {
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "p5": 0,
+            "p6": 0,
+            "p7": 0
+        },
+        "deepseek": {
+            "p0": 56,
+            "p1": -56,
+            "p2": 56,
+            "p3": 56,
+            "p4": 56,
+            "p5": 56,
+            "p6": 56,
+            "p7": 56
+        },
+        "geometry": {
+            "p0": 0,
+            "p1": 56,
+            "p2": -56,
+            "p3": 0,
+            "p4": 0,
+            "p5": 56,
+            "p6": -56,
+            "p7": 0
+        },
+        "keep": {
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "p5": 0,
+            "p6": 0,
+            "p7": 0
+        },
+        "kimi": {
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "p5": 0,
+            "p6": 0,
+            "p7": 0
+        }
+    },
+    "requests_sha256": {
+        "deepseek": "b94c007895afec0ea8a82246ef7b1544cf21ab3bca967e4b5b8781fd43b56983",
+        "kimi": "2ac0057e82e02f854a99335d815377418512768458b5b507cf1534f93b76f417"
+    },
+    "scores": {
+        "both": {
+            "clean_edits": 0,
+            "exact": 4,
+            "exact_repairs": 0,
+            "missed": 4,
+            "total": 8,
+            "wrong_direction": 0
+        },
+        "deepseek": {
+            "clean_edits": 4,
+            "exact": 1,
+            "exact_repairs": 1,
+            "missed": 0,
+            "total": 8,
+            "wrong_direction": 3
+        },
+        "geometry": {
+            "clean_edits": 0,
+            "exact": 8,
+            "exact_repairs": 4,
+            "missed": 0,
+            "total": 8,
+            "wrong_direction": 0
+        },
+        "keep": {
+            "clean_edits": 0,
+            "exact": 4,
+            "exact_repairs": 0,
+            "missed": 4,
+            "total": 8,
+            "wrong_direction": 0
+        },
+        "kimi": {
+            "clean_edits": 0,
+            "exact": 4,
+            "exact_repairs": 0,
+            "missed": 4,
+            "total": 8,
+            "wrong_direction": 0
+        }
+    },
+    "start_utc": "2026-12-21T00:32:34.655774+00:00",
+    "truth_dx": {
+        "p0": 0,
+        "p1": 56,
+        "p2": -56,
+        "p3": 0,
+        "p4": 0,
+        "p5": 56,
+        "p6": -56,
+        "p7": 0
+    },
+    "wall_s": 28.793749917007517,
+    "workers": {
+        "deepseek": {
+            "backend": "llama.cpp-Metal",
+            "raw_sha256": "b736c7299ae3315029b6844b89bdb576dfff971c34205f8f658661da6450742f",
+            "verify_s": 2.0584163749881554,
+            "wall_s": 16.949441208998905,
+            "weights": {
+                "DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf": "731ece8d06dc7eda6f6572997feb9ee1258db0784827e642909d9b565641937b"
+            },
+            "worker_s": 14.883168375963578
+        },
+        "kimi": {
+            "backend": "mlx-metal",
+            "raw_sha256": "1c36ab86b15e55f64a529bef8439bacdc3f9c56e2d92c012345cf4cee56a53c3",
+            "verify_s": 4.609140458982438,
+            "wall_s": 11.836012458981713,
+            "weights": {
+                "model-00001-of-00002.safetensors": "9fa24384962d98e76557bbb00193e2ac40aa6456f617cbd79730eb63787c40a4",
+                "model-00002-of-00002.safetensors": "63ce34dfdd6f4ca593e196cfffe6336c304984d7c870112c9df86b6f3b719433"
+            },
+            "worker_s": 7.158
+        }
+    }
+}
