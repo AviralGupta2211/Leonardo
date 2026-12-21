@@ -42,12 +42,13 @@ NSString* source(NSString* directory, NSString* file) {
     throw std::runtime_error(reason ? reason : operation);
 }
 
-id<MTLLibrary> compile(id<MTLDevice> device, NSString* directory) {
+id<MTLLibrary> compile(id<MTLDevice> device, NSString* directory, bool guided) {
     NSString* cap = source(directory, @"lathe_geometry.metal");
     NSString* trace = source(directory, @"lathe_shade.metal");
     NSString* path = source(directory, @"lathe_path.metal");
     NSString* pixel = source(directory, @"lathe_pixel.metal");
     NSString* shader = [NSString stringWithFormat:@"%@\n%@\n%@\n%@", cap, trace, path, pixel];
+    if (guided) shader = [shader stringByAppendingFormat:@"\n%@",source(directory,@"finish_trace.metal")];
     MTLCompileOptions* options = [MTLCompileOptions new];
     options.languageVersion = MTLLanguageVersion2_4;
     options.fastMathEnabled = NO;
@@ -120,7 +121,7 @@ void run(int argc, char** argv) {
     require(directory.length>0, "Missing sources");
     uint32_t w = number(argv[2], 1, 3840), h = number(argv[3], 1, 2160);
     uint32_t spp = number(argv[4], 1, 512), count = number(argv[5], 1, 96);
-    uint32_t bvh = number(argv[6],0,1), mode=number(argv[7],0,3), seed=number(argv[8],0,65535);
+    uint32_t bvh = number(argv[6],0,1), mode=number(argv[7],0,6), seed=number(argv[8],0,65535);
     U counts = readArray<U>(1).front();
     require(counts.x>0 && counts.x<=128 && counts.y>=3 && counts.y<=counts.x*96 &&
             counts.z>0 && counts.z<=32 && counts.w>0 && counts.w<=4, "Invalid counts");
@@ -136,12 +137,14 @@ void run(int argc, char** argv) {
     require(device!=nil, "Metal unavailable");
     auto queue=[device newCommandQueue];
     require(queue!=nil, "Metal queue unavailable");
-    auto library=compile(device,directory);
-    auto state=pipeline(library,bvh?@"lathe_tree":@"lathe_linear");
+    const bool guided = mode>=4;
+    require(!guided || bvh, "Linear transport requires a BVH");
+    auto library=compile(device,directory,guided);
+    auto state=pipeline(library,guided?@"finish_trace":(bvh?@"lathe_tree":@"lathe_linear"));
     auto edges=upload(device,profile);
     auto mat=upload(device,finish);
     auto lut=upload(device,table);
-    auto rgb=[device newBufferWithLength:size_t(w)*h*3 options:MTLResourceStorageModeShared];
+    auto rgb=[device newBufferWithLength:size_t(w)*h*(guided?36:3) options:MTLResourceStorageModeShared];
     require(rgb!=nil,"Cannot allocate RGB buffer");
     NSUInteger x=std::min<NSUInteger>(16,state.maxTotalThreadsPerThreadgroup);
     require(x>0,"Invalid group size");
