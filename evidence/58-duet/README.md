@@ -1,0 +1,42 @@
+# Duet · Parallel movie verification
+
+[Complete take clocks and decoded hashes](takes.json) · [Original AB](original-ab.json) and [BA](original-ba.json) · [Edit AB](edit-ab.json) and [BA](edit-ba.json)
+
+**The verifier got about 27% faster in isolation. The complete exported-scene workflow saved 2.8–4.5% in these four pairs.** Each of the 768 newly rendered 1080p frames matched the corresponding decoded RGB from the previous [Dispatch](../50-dispatch/README.md) preview. The MP4 hashes also matched on this installation. The preview still fails the local visual criteria. Duet changes archive handling only.
+
+Run the FFprobe presentation check and FFmpeg RGB readback concurrently with hashing the MP4. A pair of buffers bounds the number of decoded frames held by the reader. Both child processes must finish successfully within the verifier deadline. Every frame hash, presentation timestamp, duration, frame count and movie identity must match. The unchanged Stream encoder runs alongside rendering and publishes only after a successful check. The optional wrapper uses a private copy of the existing function bindings for each call. It depends on the pinned implementation of Stream. Reverting to the original Stream entry point drops the experiment.
+
+## Complete runs
+
+The parent times a fresh Relay worker, preparation from an audited export, render, display conversion, concurrent libx264rgb encoding, verification and receipt generation. All entries use the same two primary samples, lights, seed, camera and geometry. Reversing the order on both layouts gives a small check on order effects. The study also runs the previous verifier again on all eight files outside those clocks. There was no post-selection by speed.
+
+| Layout and order | Stream seconds | Duet seconds | Stream verification | Duet verification |
+|---|---:|---:|---:|---:|
+| Original, Stream first | 8.437 | 8.053 | 1.323 | .930 |
+| Original, Duet first | 8.476 | 8.210 | 1.250 | .990 |
+| Edit, Duet first | 8.679 | 8.440 | 1.428 | 1.138 |
+| Edit, Stream first | 8.406 | 8.067 | 1.334 | .942 |
+
+The separate verifier benchmark reopens the two archived Rapid movies from Dispatch with warm inputs. Both orders comprise four alternating pairs each per layout, 16 pairs in total. Median Stream times ranged from 1.235 to 1.281 seconds per group. Duet ranged from .905 to .953 seconds. Each observation includes launch of both video tools. A first attempted launch stopped at the swap query before any timed sample. The four reports replace absolute paths with paths relative to the delivery directory.
+
+The independent offline quality check of the Studio runs overlapped part of the complete take study. Background load, swap and thermal behavior were uncontrolled. Duet consumed slightly more CPU in all four take comparisons. Two orders per shot cannot establish statistical confidence. Scene building, setup, creative acceptance and quality review are outside these clocks. No speedup from this experiment may be multiplied into a separately measured end-to-end result.
+
+## Replay
+
+Use the prior Forge, Alloy, Rapid and AgX inputs, a fresh destination and the same Apple Silicon Python environment. The paired verifier reads existing artifacts and creates no movie. The take study creates fresh renders. Omit `--run` on the last command to recheck all eight movies in place with a new report path.
+
+```sh
+export PYTHONPATH=src
+D=output/delivery
+for shot in original edit
+do
+  V="$D/fresh/rapid-$shot/movie"
+  "$Y" -m experiments.duet_bench "$V/movie.mp4" "$V/result.json" --repeats 4 \
+    --output "$D/$shot-ab.json"
+  "$Y" -m experiments.duet_bench "$V/movie.mp4" "$V/result.json" --repeats 4 \
+    --reverse --output "$D/$shot-ba.json"
+done
+"$Y" -m experiments.duet_record output/forge/hero output/alloy output/finish \
+  "$D/dual1" "$D/dual1.json" --run
+"$Y" -m pytest -q tests/test_duet*.py
+```
