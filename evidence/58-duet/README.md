@@ -12,9 +12,9 @@ The parent times a fresh Relay worker, preparation from an audited export, rende
 
 | Layout and order | Stream seconds | Duet seconds | Stream verification | Duet verification |
 |---|---:|---:|---:|---:|
-| Original, Stream first | 8.143 | 7.744 | 1.290 | .895 |
+| Original, Stream first | 8.143 | 7.743 | 1.290 | .895 |
 | Original, Duet first | 7.955 | 7.747 | 1.201 | .893 |
-| Edit, Duet first | 8.435 | 7.909 | 1.359 | .982 |
+| Edit, Duet first | 8.434 | 7.909 | 1.359 | .982 |
 | Edit, Stream first | 8.098 | 7.837 | 1.246 | .989 |
 
 The separate verifier benchmark reopens the two archived Rapid movies from Dispatch with warm inputs. Both orders comprise four alternating pairs each per layout, 16 pairs in total. Median Stream times ranged from 1.318 to 1.411 seconds per group. Duet ranged from .885 to .954 seconds. Each observation includes launch of both video tools. A first attempted launch stopped at the swap query before any timed sample. The four reports replace absolute paths with paths relative to the delivery directory.
