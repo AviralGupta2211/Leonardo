@@ -39,5 +39,9 @@ for name in case case-edit other other-edit; do
     render "$name" "$name-probe" --samples 8 --probe
 done
 "$PY" -m experiments.meridian_report "$R" > "$R/report.json"
+for pair in "case-edit:case" "other-edit:cabinet"; do
+    ffmpeg -nostdin -loglevel error -i "$R/${pair%:*}-probe/frame_0096.png" \
+        -vf sidedata=mode=delete -map_metadata -1 -frames:v 1 "$R/${pair#*:}.png"
+done
 ffmpeg -nostdin -loglevel error -framerate 24 -start_number 1 -i "$R/dolly-12/frame_%04d.png" \
     -an -map_metadata -1 -pix_fmt yuv420p -c:v libx264 -crf 16 -movflags +faststart "$R/meridian.mp4"

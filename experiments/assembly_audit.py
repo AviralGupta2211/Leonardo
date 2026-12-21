@@ -4,6 +4,7 @@ Only tagged meshes are assembly parts. Floor means world Z=0. Framing tests the
 camera frustum, without inferring occlusion, illumination or pairwise contacts.
 """
 
+import hashlib
 import json
 import math
 import sys
@@ -229,8 +230,15 @@ def unique_fields(pairs):
 def main():
     source, output = map(Path, sys.argv[sys.argv.index("--") + 1 :])
     try:
-        plan = json.loads(source.read_text(encoding="utf8"), object_pairs_hook=unique_fields)
+        import bpy
+
+        raw = source.read_bytes()
+        plan = json.loads(raw.decode("utf8"), object_pairs_hook=unique_fields)
+        project = Path(bpy.data.filepath)
+        before = hashlib.sha256(project.read_bytes()).hexdigest()
         report = validate(plan, measurements())
+        require(hashlib.sha256(project.read_bytes()).hexdigest() == before, "project changed")
+        report.update(project_sha256=before, plan_sha256=hashlib.sha256(raw).hexdigest())
     except (OSError, ValueError, RuntimeError, AttributeError, ReferenceError, ImportError):
         # Never copy Blender diagnostics, input text or filesystem paths to JSON.
         report = {"passed": False, "failures": ["could not read plan or measure scene"]}

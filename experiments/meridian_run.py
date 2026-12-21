@@ -18,6 +18,13 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
+def frame_digest(folder, stamps):
+    combined = sha256()
+    for i, _ in stamps:
+        combined.update(bytes.fromhex(digest(folder / f"frame_{i:04d}.png")))
+    return combined.hexdigest()
+
+
 def summarize(meta, wall):
     frames = [1, 48, N] if meta["probe"] else list(range(1, N + 1))
     if [i for i, _ in meta["times"]] != frames:
@@ -74,6 +81,7 @@ def main():
         cmd.append("--probe")
     if args.gpu_denoise:
         cmd.append("--gpu-denoise")
+    project_hash = digest(project)
     with dest.with_name(dest.name + ".log").open("x") as log:
         start = time.perf_counter()
         subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -89,9 +97,12 @@ def main():
         args.probe,
     ):
         raise ValueError("Render settings do not match")
+    if digest(project) != project_hash:
+        raise ValueError("Project changed during render")
     receipt = summarize(meta, elapsed)
     receipt.update(
-        project_sha256=digest(project),
+        project_sha256=project_hash,
+        frames_digest=frame_digest(dest, meta["times"]),
         peak_rss_bytes=used.ru_maxrss * (1 if sys.platform == "darwin" else 1024),
         cpu_s=used.ru_utime + used.ru_stime,
         frame_bytes=sum((dest / f"frame_{i:04d}.png").stat().st_size for i, _ in meta["times"]),

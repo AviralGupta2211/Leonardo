@@ -1,12 +1,12 @@
 # Leonardo III · What actually limits a moving shot?
 
-[Watch Meridian](meridian.mp4) · [Timing, image and assembly measurements](report.json) · [Offline model results](advice.json) · [Research plan](../../docs/LEONARDO_III.md)
+[Watch Meridian](meridian.mp4) · [Verified replay](report.json) · [Exploratory run](exploratory.json) · [Frame timestamps](write-times.json) · [Offline model results](advice.json) · [Research plan](../../docs/LEONARDO_III.md)
 
 A brass hand sweeps across a dial while a softbox travels 8.4 metres and the camera orbits by 0.55 radians. The hand casts a moving shadow, crosses the lettering and changes the brass reflections. The editable project uses only Blender geometry, text, lights and materials. The movie shows the 12-sample reference. The comparison uses the original 8-bit RGB PNGs before encoding.
 
 ## Development result
 
-Same saved project, 96 frames at 640 × 360, 24 fps, Blender 4.5.18 LTS, Cycles Metal on one 18-core M3 Pro GPU with 18 GB unified memory. The reference used the default CPU Open Image Denoise path. Each row is one process from launch to exit. The driver had compiled kernels during a separate framing test. The order below is chronological.
+Two runs each used a single saved project, 96 frames at 640 × 360, 24 fps, Blender 4.5.18 LTS, Cycles Metal on one 18-core M3 Pro GPU with 18 GB unified memory. Each row below is one process from launch to exit in the exploratory run. A separate framing test preceded that run. Driver cache state was not measured. The first two renders used the default Open Image Denoise settings. Their receipts lack a device request, so those fields are null. Frame hashes in this initial run were computed during analysis.
 
 | Configuration | Seconds | Worst block SSIM | Frames below 0.92 | Finding |
 | --- | ---: | ---: | ---: | --- |
@@ -15,9 +15,13 @@ Same saved project, 96 frames at 640 × 360, 24 fps, Blender 4.5.18 LTS, Cycles 
 | 12 samples, seed 193 | 50.68 | 0.4400 | 90 | Reference is unstable |
 | 12 samples, seed 37, GPU denoising requested | 23.11 | 0.9982 | 0 | Repeat this configuration |
 
-Moving denoising to the GPU setting gave a **2.18× raw time ratio** at the same seed and passed all paired pixel limits. The receipt records the requested setting and selected Cycles adapter. It does not instrument the driver to verify each denoising kernel. This is an available conventional optimization. Include it among future controls. It earns no algorithmic speed credit.
+The GPU denoising request gave a 2.18× raw time ratio in the first run and a 0.63× ratio in the replay. **No repeatable speedup established.** Both requests are conventional Cycles settings. The GPU selector records the request and adapter. It does not instrument the driver to verify each denoising kernel. Include both settings among future controls.
+
+During the replay, the median of the first 24 intervals between GPU-requested frame writes was 0.210 s. The last 24 had a median of 2.488 s. The longest interval lasted 4.966 s. A compiler test overlapped part of the slowdown. The machine also reported very low battery despite detecting external power. The cause is unresolved. Separate system load and power state before the next ordering test.
 
 The four-sample rendering averaged 0.991 frame SSIM, yet frame 62 failed badly in the block starting at (256, 192). Changing only the reference seed produced a worse minimum on frame 37. Before certifying any shortcut, repeat independent reference seeds at higher quality. Keep the local floor and test motion separately. No blind approval, 10× result or end-to-end claim follows from this pilot.
+
+**Replay with stronger receipts.** The four configurations in table order took 50.28, 46.37, 50.62 and 79.28 seconds. The two failures repeated on the same blocks. The GPU request still passed all image limits, with a minimum of 0.9981. All four assembly audits passed again. Total rendering time across another 399 frames was 295.36 s.
 
 ## Reusable construction
 
@@ -52,7 +56,7 @@ sh experiments/meridian_replay.sh
 "$PY" -m pytest -q tests/test_assembly*.py tests/test_meridian.py tests/test_take_sizes.py tests/test_take_format.py
 ```
 
-The script regenerates the projects, renders, audits, report and movie. It runs serially. It omits model trials and the initial preview. Start with warm driver caches for timing comparisons. The recorded trial placed the separate model test between the second and third complete renders. Rebuilding a Blender project can change file hashes. Within each replay, the controller checks that every timed comparison uses its intended project. The reported frame digest hashes the ordered concatenation of binary SHA-256 digests of PNG files. Time and pixel values can vary.
+The script regenerates projects, renders, audits, report, publication stills and movie in sequence. It omits model trials and the initial preview. The exploratory trial placed the model test between the second and third complete renders. Rebuilding a Blender project can change file hashes. Within each replay, the controller checks that every timed comparison uses its intended project. At render completion it hashes the ordered concatenation of binary SHA-256 digests of PNG files. The report recomputes this digest and checks the geometry audits against project and plan hashes. Time and pixel values can vary.
 
 To repeat the model test, first follow [the offline setup](../../docs/MODEL_SETUP.md). Point MODELS at the directory containing DeepSeek and Kimi. Without the models option, the same command runs just the controls.
 

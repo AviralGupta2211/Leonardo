@@ -1,13 +1,12 @@
 """Recompute development comparisons from the private render folders."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 from experiments import assembly_pilot, take_metrics
 from experiments.meridian import N
-from experiments.meridian_run import digest, summarize
+from experiments.meridian_run import digest, frame_digest, summarize
 
 ASSEMBLIES = ("case", "case-edit", "other", "other-edit")
 CANDIDATES = {"dolly-4": (4, 37, False), "alt-12": (12, 193, False), "gpu-12": (12, 37, True)}
@@ -31,20 +30,21 @@ def verify_receipt(root, folder, project, *, probe=False):
     if data["height"] != 360 or data["probe"] != probe or data["moving"] != (project != "still"):
         raise ValueError(f"Invalid setup for {folder}")
     config = CANDIDATES.get(folder, (8 if project in ASSEMBLIES else 12, 37, False))
-    if (data["samples"], data["seed"], data.get("gpu_denoise_requested", False)) != config:
+    if (data["samples"], data["seed"], meta.get("gpu_denoise_requested")) != config:
         raise ValueError(f"Configuration mismatch for {folder}")
-    # Early runs with the stock CPU denoiser predate the explicit GPU flag.
-    data.setdefault("gpu_denoise_requested", False)
-    h = hashlib.sha256()
-    size = 0
-    for i, _ in meta["times"]:
-        frame = path / f"frame_{i:04d}.png"
-        h.update(bytes.fromhex(digest(frame)))
-        size += frame.stat().st_size
+    if data.get("frames_digest") != frame_digest(path, meta["times"]):
+        raise ValueError(f"Frame digest mismatch for {folder}")
+    size = sum((path / f"frame_{i:04d}.png").stat().st_size for i, _ in meta["times"])
     if data["frame_bytes"] != size:
         raise ValueError(f"Byte count mismatch for {folder}")
-    data["frames_digest"] = h.hexdigest()
     return data
+
+
+def verify_audit(root, name, audit, receipt):
+    if audit.get("project_sha256") != receipt["project_sha256"] or audit.get(
+        "plan_sha256"
+    ) != digest(root / f"{name}.json"):
+        raise ValueError(f"Stale assembly audit for {name}")
 
 
 def report(root):
@@ -78,8 +78,9 @@ def report(root):
             raise ValueError(f"Invalid audit or material assignment for {name}")
         audits[name] = audit
         renders[name] = verify_receipt(root, name + "-probe", name, probe=True)
+        verify_audit(root, name, audit, renders[name])
     return {
-        "scope": "development only, warm driver cache, no end-to-end or final score",
+        "scope": "development only, cache state unmeasured, no end-to-end or final score",
         "renders": renders,
         "comparisons": comparisons,
         "assemblies": audits,

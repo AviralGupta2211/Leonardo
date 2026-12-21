@@ -13,7 +13,9 @@ Use the checkout's Python with Pillow and the local FFmpeg installation with `ff
 }
 ```
 
-Each folder must contain exactly `frame_0001.png` through `frame_0096.png` in its numbered sequence. Supply single, opaque 8-bit RGB PNGs at 640 × 360 and a matching FFmpeg `preview.mp4` with 96 frames at the same size. Use regular files and keep the inputs stable. Other sidecars stay behind.
+Each folder must contain exactly `frame_0001.png` through `frame_0096.png` in its numbered sequence. Supply single, opaque 8-bit RGB PNGs and a matching FFmpeg `preview.mp4` with 96 frames at the same size. Use regular files and keep the inputs stable. Other sidecars stay behind.
+
+Default size is 640 × 360. To review HD inputs add `--size 1280x720` or `--size 1920x1080` to each standalone preparation command. All inputs in that set must match. The contact sheets keep their original layout. The legacy take runner and optical shortcut still require 640 × 360.
 
 Use the same encoding settings for all previews. Supply video only, without custom metadata, identifying overlays or chapters. The tool checks frame count, dimensions, streams, chapters and tags with `ffprobe`. It permits standard FFmpeg technical fields and rejects unexpected tags. The movie is copied byte for byte. The check cannot detect identifying content in pixels or arbitrary embedded payloads, or prove that the movie matches the stills.
 
@@ -42,7 +44,7 @@ Each ID folder such as `001` holds exactly 12 files.
 
 - Watch `preview.mp4` in full.
 - Read `sheet_01.png` through `sheet_06.png` left to right, top to bottom. Each 1280 × 720 sheet holds 16 consecutive 320 × 180 tiles in a 4 × 4 grid. The first page starts at frame 1 and the last ends at frame 96.
-- Inspect `frame_0001.png`, `frame_0024.png`, `frame_0048.png`, `frame_0072.png` and `frame_0096.png` at 640 × 360.
+- Inspect `frame_0001.png`, `frame_0024.png`, `frame_0048.png`, `frame_0072.png` and `frame_0096.png` at the requested resolution.
 
 Pillow writes fresh PNGs from pixels. Review files and directories receive a common modification time. The sibling `owner.json` has mode `0600`. Find the reviewed ID among the values of `key_to_id` to recover its original key. Use that set's own file. The `prep_seconds` object records elapsed seconds by ID for source checks, movie copying and verification, PNG decoding, resizing and writing. It excludes the shared final publication step.
 

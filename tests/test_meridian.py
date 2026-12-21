@@ -53,7 +53,7 @@ def test_receipt_rejects_mixed_run(tmp_path):
     import json
 
     from experiments.meridian_report import verify_receipt
-    from experiments.meridian_run import digest
+    from experiments.meridian_run import digest, frame_digest
 
     shot = tmp_path / "still" / "shot.blend"
     shot.parent.mkdir()
@@ -62,21 +62,61 @@ def test_receipt_rejects_mixed_run(tmp_path):
     dest.mkdir()
     stamps = [[1, 1], [48, 2], [96, 3]]
     for i, _ in stamps:
-        (dest / f"frame_{i:04d}.png").write_bytes(b"x")
+        (dest / f"frame_{i:04d}.png").write_bytes(bytes([i]))
     meta = {
         "height": 360,
         "samples": 12,
         "probe": True,
         "seed": 37,
+        "gpu_denoise_requested": False,
         "moving": False,
         "times": stamps,
     }
     (dest / "render.json").write_text(json.dumps(meta))
     record = {**meta, **summarize(meta, 4), "project_sha256": digest(shot), "frame_bytes": 3}
+    record["frames_digest"] = frame_digest(dest, stamps)
     (dest / "receipt.json").write_text(json.dumps(record))
     assert verify_receipt(tmp_path, dest.name, "still", probe=True)["frame_count"] == 3
     with pytest.raises(ValueError, match="Invalid setup"):
         verify_receipt(tmp_path, dest.name, "still")
+    for i, j in [(1, 48), (48, 1)]:
+        (dest / f"frame_{i:04d}.png").write_bytes(bytes([j]))
+    with pytest.raises(ValueError, match="Frame digest mismatch"):
+        verify_receipt(tmp_path, dest.name, "still", probe=True)
+    del meta["gpu_denoise_requested"]
+    (dest / "render.json").write_text(json.dumps(meta))
+    with pytest.raises(ValueError, match="Configuration mismatch"):
+        verify_receipt(tmp_path, dest.name, "still", probe=True)
     shot.write_bytes(b"two")
     with pytest.raises(ValueError, match="Project mismatch"):
         verify_receipt(tmp_path, dest.name, "still", probe=True)
+
+
+def test_stale_audit_rejected(tmp_path):
+    from experiments.meridian_report import verify_audit
+    from experiments.meridian_run import digest
+
+    plan = tmp_path / "original.json"
+    plan.write_bytes(b"first")
+    audit = {"project_sha256": "a", "plan_sha256": digest(plan)}
+    verify_audit(tmp_path, "original", audit, {"project_sha256": "a"})
+    with pytest.raises(ValueError, match="Stale"):
+        verify_audit(tmp_path, "original", audit, {"project_sha256": "b"})
+    plan.write_bytes(b"second")
+    with pytest.raises(ValueError, match="Stale"):
+        verify_audit(tmp_path, "original", audit, {"project_sha256": "a"})
+
+
+def test_published_frames_are_free_of_blender_paths():
+    from pathlib import Path
+
+    from PIL import Image
+
+    root = Path(__file__).resolve().parents[1] / "evidence" / "25-meridian"
+    for name in ("case.png", "cabinet.png"):
+        with Image.open(root / name) as frame:
+            frame.load()
+            assert frame.mode == "RGB" and frame.size == (640, 360)
+            assert not frame.text
+            assert not frame.getexif()
+        assert b"/Users/" not in (root / name).read_bytes()
