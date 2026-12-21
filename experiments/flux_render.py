@@ -146,9 +146,16 @@ def probe_cases(scalar):
     for key in ("tune", "transfer"):
         matches(controls[key], {"cases": cases(key)})
         for row, value in zip(cases(key), controls[key]["reference"], strict=True):
-            payload.append([*row["v"], *row["axis"], row["radius"], row["rough"]])
+            # Near a hemispherical cap distinct radii round to the same float.
+            # Check the double value before packing the Metal inputs.
+            payload.append(metal_input(row))
             ref.append(value)
     return np.array(payload, dtype="<f8").tobytes(), np.asarray(ref)
+
+
+def metal_input(row):
+    require(0 < row["radius"] <= 0.99, "Cap radius outside measured Metal range")
+    return [*row["v"], *row["axis"], row["radius"], row["rough"]]
 
 
 def collect(folder, binary, scalar, method):

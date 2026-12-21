@@ -4,7 +4,9 @@
 
 ![Twenty moving beads lit by a travelling luminous sphere](mobile.png)
 
-A light grazes the horizon of a polished surface. A planar approximation gives almost the full highlight in a case where the visible reflection contributes very little. On 240 open stress directions the largest absolute error in this approximation is **.941** on a unit radiance scale. The revised eight-point Metal integration reduces the worst measured error on those directions to **.000344 or less**.
+A spherical light covers most of a hemisphere in case `tune-scatter-23`. The planar approximation gives .00523 where the angular control gives .94627. Across 240 open stress directions the largest absolute error in this approximation is **.941** on a unit radiance scale. The revised eight-point Metal integration reduces the worst measured error on those directions to **.000344 or less**.
+
+The Metal study is restricted to radius-to-distance ratios up to .99. Beyond that, two distinct near-hemisphere inputs can lose their distinction in 32-bit arithmetic. Independent review identified ratios .99999998 and .99999999999999 that both round to 1. With view height .01, view azimuth π, a horizontal emitter at azimuth π/2 and roughness .1 the reference responses differ by about .194. The Python stress driver rejects such inputs before packing. Low-level shader callers must enforce the bound themselves. No uniform error guarantee follows even inside the measured domain.
 
 The scope is the direct specular response of an isotropic GGX surface to an unblocked spherical emitter with unit Fresnel and separable Smith masking. Its inputs are the local view and light directions, the sine of the light's angular radius, and perceptual roughness. The model omits occlusion by other surfaces, diffuse reflection, varying Fresnel, correlated masking and subsequent path segments. The complete product renderer needs those terms.
 

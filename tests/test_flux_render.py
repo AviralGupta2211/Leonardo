@@ -4,7 +4,16 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
-from experiments.flux_render import MODES, distribution, unpack
+from experiments.flux_render import MODES, distribution, metal_input, unpack
+
+
+def test_cap_precision_limit():
+    row = {"v": [-(0.9999**0.5), 0, 0.01], "axis": [0, 1, 0], "radius": 0.99, "rough": 0.1}
+    assert metal_input(row)[6] == 0.99
+    for radius in [0.99999998, 0.99999999999999]:
+        assert np.float32(radius) == 1.0
+        with pytest.raises(ValueError, match="Cap radius"):
+            metal_input({**row, "radius": radius})
 
 
 def test_unpack():
