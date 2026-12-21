@@ -4,6 +4,7 @@ set -eu
 B=${BLENDER:-blender}
 P=${PYTHON:-python3}
 : "${OIDN:?Set OIDN to the path of libOpenImageDenoise.dylib}"
+mkdir -p "$(dirname "$1")"
 mkdir "$1"
 A=$(cd "$1" && pwd)
 "$P" -c 'import platform,numpy,PIL; assert platform.machine()=="arm64"'

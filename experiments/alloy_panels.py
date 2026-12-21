@@ -54,6 +54,10 @@ def sources(root, shot, frames):
     ref, metal = records["cycles"], records["metal"]
     require(ref["shot"] == shot and ref["samples"] == 64, f"{shot}: expected 64 spp Cycles")
     require(
+        metal["samples"] == 8 and metal["mode"] == 2 and metal["filter"] == "paired",
+        f"{shot}: expected 8 spp paired Alloy mode 2",
+    )
+    require(
         re.fullmatch("[0-9a-f]{64}", ref["project"])
         and ref["project"] == metal["project"]
         and re.fullmatch("[0-9a-f]{64}", ref["audit_sha256"])

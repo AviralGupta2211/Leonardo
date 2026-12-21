@@ -30,15 +30,17 @@ Apple M3 Pro, Blender 4.5.18, persistent Cycles Metal, AgX Medium High Contrast,
 | Layout and method | Render wall s | Component sum s | Raw ratios render / sum | Mean frame SSIM vs Cycles 8 | Worst block |
 |---|---:|---:|---:|---:|---:|
 | Original Cycles 8 | 108.73 | 117.09 | 1 / 1 | — | — |
-| Original Movie 8 | 37.37 | 47.69 | 2.91 / 2.46 | .9798 | −.662 |
+| Original Movie 8 | 37.37 | 47.69 | 2.91 / 2.45 | .9798 | −.662 |
 | Original Sprint 4 | 24.81 | 35.15 | 4.38 / 3.33 | .9761 | −.647 |
 | Edit Cycles 8 | 109.11 | 116.97 | 1 / 1 | — | — |
 | Edit Movie 8 | 38.03 | 48.10 | 2.87 / 2.43 | .9758 | −.786 |
 | Edit Sprint 4 | 25.17 | 35.50 | 4.34 / 3.29 | .9713 | −.782 |
 
-**Zero qualified deliveries.** All 384 alternative frames miss the minimum .92 local SSIM criterion. All four takes also exceed the .15 worst-tile limit. Worst temporal error is at most .0134 against a .020 limit. Even Cycles 8 vs 64 misses the local floor on the probes. Keep both the fidelity and preference results.
+**Zero qualified deliveries.** All 384 alternative frames miss the minimum .92 local SSIM criterion. All four takes also exceed the .15 worst-tile limit. Worst temporal error is approximately .0134 against a .020 limit. Even Cycles 8 vs 64 misses the local floor on the probes. Keep both the fidelity and preference results.
 
 The render timer covers the driver, worker, filtering, PNGs and hashes inside each run. Filtering can overlap tracing. GPU time alone omits pose updates and other work. Both sums add per-layout planning, build, reopen, inspection, separation, lossless encoding, decoding and verification. Charge Alloy the repeated byte-checked export, calibration and both shader generation times on each layout. The material table is learned once on the original. These are component sums from separate invocations, excluding compilation, common display preparation, research probes, comparison scoring, viewing copies and review. They are not continuous prompt-to-delivery measurements. No manual mesh or frame adjustments during replay. The design, experiments and evaluation were directed by agents.
+
+Both Alloy layouts use nominal roughness from .19 to .42. Do not use this kernel on zero or near-zero roughness, which can create a singular GGX denominator. Extraction checks mesh identity at endpoints and at intervening frames on modified animated objects. It assumes remaining geometry is rigid throughout the shot.
 
 ## Blind observations
 

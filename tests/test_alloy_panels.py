@@ -32,7 +32,13 @@ def root(tmp_path, monkeypatch):
             if prefix == "hd":
                 record.update(backend="cycles", shot=shot, samples=64, audit_sha256=audit)
             else:
-                record.update(backend="alloy", samples=8, code={f"{shot}-report.json": audit})
+                record.update(
+                    backend="alloy",
+                    samples=8,
+                    mode=2,
+                    filter="paired",
+                    code={f"{shot}-report.json": audit},
+                )
             metadata = PngImagePlugin.PngInfo()
             metadata.add_text("source", folder.name)
             for frame in record["frames"]:
@@ -116,6 +122,9 @@ def test_reproducible_and_no_overwrite(root, tmp_path):
         ("largepairoriginal", "project", "0" * 64),
         ("largepairoriginal", "code", {"original-report.json": "0" * 64}),
         ("largepairedit", "seed", 99),
+        ("largepairedit", "samples", 4),
+        ("largepairedit", "mode", 3),
+        ("largepairedit", "filter", "guided"),
         ("hdoriginal", "frames", [1, 96]),
     ],
 )
