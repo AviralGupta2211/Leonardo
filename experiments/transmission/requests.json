@@ -1,0 +1,35 @@
+{
+  "original": {
+    "ratio": [
+      7,
+      4
+    ],
+    "direction": "same",
+    "max_width": 3.76,
+    "max_height": 1.85,
+    "min_driver": 20,
+    "max_driver": 26
+  },
+  "edit": {
+    "ratio": [
+      7,
+      4
+    ],
+    "direction": "opposite",
+    "max_width": 3.76,
+    "max_height": 1.85,
+    "min_driver": 20,
+    "max_driver": 26
+  },
+  "variation": {
+    "ratio": [
+      9,
+      5
+    ],
+    "direction": "same",
+    "max_width": 3.48,
+    "max_height": 1.6,
+    "min_driver": 18,
+    "max_driver": 24
+  }
+}
