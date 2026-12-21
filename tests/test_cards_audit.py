@@ -210,7 +210,13 @@ def test_settings():
         image_settings=NS(file_format="PNG", color_mode="RGB", color_depth="8"),
     )
     view = NS(view_transform="Standard", look="None", exposure=0, gamma=1, use_curve_mapping=False)
-    cycles = NS(use_denoising=False, use_adaptive_sampling=False, max_bounces=0)
+    cycles = NS(
+        use_denoising=False,
+        use_adaptive_sampling=False,
+        max_bounces=0,
+        pixel_filter_type="BOX",
+        filter_width=1,
+    )
     scene = NS(
         frame_start=1,
         frame_end=96,
@@ -228,6 +234,8 @@ def test_settings():
         (render, "resolution_y", 361),
         (cycles, "use_denoising", True),
         (cycles, "use_adaptive_sampling", True),
+        (cycles, "pixel_filter_type", "GAUSSIAN"),
+        (cycles, "filter_width", 1.5),
         (view, "view_transform", "AgX"),
     ]:
         old = getattr(owner, field)
@@ -276,7 +284,12 @@ def test_report_contract_in_memory(monkeypatch, source, rows):
 
     monkeypatch.setitem(sys.modules, "bpy", NS(data=NS(filepath="shot.blend")))
     monkeypatch.setattr(sys, "argv", ["blender", "--", "input.json", "report.json"])
-    monkeypatch.setattr(audit, "measurements", lambda digest: iter(rows))
+
+    def measured(digest, modes):
+        modes.add(True)
+        return iter(rows)
+
+    monkeypatch.setattr(audit, "measurements", measured)
     with monkeypatch.context() as patch:
         patch.setattr(Path, "open", open_file)
         audit.main()

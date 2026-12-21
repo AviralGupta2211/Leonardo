@@ -105,6 +105,24 @@ def _encode(raw, movie, size):
     return _run(command, stdin=raw)
 
 
+def _stream_tags(tags):
+    # Older MOV demuxers expose the zeroed vendor field and may synthesize
+    # default handler or codec identifiers even for metadata-free raw input.
+    defaults = {
+        "language": {"und"},
+        "vendor_id": {"[0][0][0][0]", "FFMP"},
+        "handler_name": {"", "VideoHandler"},
+    }
+    for key, value in tags.items():
+        if key == "encoder" and re.fullmatch(
+            r"(?:Lavc(?:[0-9]+(?:\.[0-9]+){0,2})? )?libx264rgb", value
+        ):
+            continue
+        if value not in defaults.get(key, ()):
+            return False
+    return True
+
+
 def _validate_probe(data, size):
     expected = {
         "codec_type": "video",
@@ -129,12 +147,16 @@ def _validate_probe(data, size):
         if (
             "mp4" not in container["format_name"].split(",")
             or container.get("tags", {}).keys() - _BRAND_TAGS
-            or stream.get("tags", {}) not in ({}, {"language": "und"})
+            or not _stream_tags(stream.get("tags", {}))
             or any(type(stream[k]) is not type(v) or stream[k] != v for k, v in expected.items())
             or type(stream["duration_ts"]) is not int
             or len(frames) != take._COUNT
         ):
-            raise ValueError("Unexpected MP4 stream, tags or frame count")
+            mismatches = [k for k, v in expected.items() if stream.get(k) != v]
+            raise ValueError(
+                f"Unexpected MP4 stream or frame count ({mismatches}, "
+                f"validated tags={_stream_tags(stream.get('tags', {}))}, frames={len(frames)})"
+            )
         base = stream["time_base"]
         if not re.fullmatch(r"[1-9]\d*/[1-9]\d*", base):
             raise ValueError("Invalid time base")

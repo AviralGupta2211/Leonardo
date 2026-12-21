@@ -184,6 +184,9 @@ def check_settings(scene):
         and not r.use_motion_blur
         and not scene.cycles.use_denoising
         and not scene.cycles.use_adaptive_sampling
+        and scene.cycles.pixel_filter_type == "BOX"
+        and (scene.cycles.filter_width if hasattr(scene.cycles, "filter_width") else r.filter_size)
+        == 1
         and scene.cycles.max_bounces == 0
         and not scene.use_nodes,
         "Cycles settings",
@@ -357,8 +360,8 @@ def measure_plane(scene, graph, camera, obj):
         "emission sampling",
     )
     attributes = measure_material(surface(material, graph), emitter)
-    if not emitter:
-        require(attributes["camera_only"] != bool(scene.get("legacy_fill", False)), "fill scope")
+    if not emitter and "legacy_fill" in scene:
+        require(attributes["camera_only"] != bool(scene["legacy_fill"]), "fill scope")
     return {
         "visible_camera": obj.visible_camera,
         "world": [tuple(v) for v in vertices],
@@ -368,7 +371,7 @@ def measure_plane(scene, graph, camera, obj):
     }
 
 
-def measurements(source_hash):
+def measurements(source_hash, modes):
     import bpy
 
     scene = bpy.context.scene
@@ -403,6 +406,9 @@ def measurements(source_hash):
                 "viewport differs from render",
             )
             planes[obj.name] = measure_plane(scene, graph, camera, obj.evaluated_get(graph))
+            if obj.name != "emitter":
+                modes.add(planes[obj.name]["camera_only"])
+                require(len(modes) == 1, "inconsistent fill scope")
         yield {
             "frame": scene.frame_current,
             "camera": tuple(camera.matrix_world.translation),
@@ -423,7 +429,11 @@ def main():
         project = Path(bpy.data.filepath)
         with project.open("rb") as handle:
             blend_hash = hashlib.file_digest(handle, "sha256").hexdigest()
-        report = validate(plan, measurements(source_hash))
+        modes = set()
+        report = validate(plan, measurements(source_hash, modes))
+        if report["passed"]:
+            require(len(modes) == 1, "empty fill scope")
+            report.update(camera_only_fill=modes.pop(), unit_box_filter=True)
         require(hashlib.sha256(source.read_bytes()).hexdigest() == source_hash, "source changed")
         report.update(source_sha256=source_hash, blend_sha256=blend_hash)
     except (OSError, ValueError, RuntimeError, ArithmeticError, RecursionError):

@@ -93,6 +93,19 @@ class Study:
         base = self.root / key
         data = load(base / "prepared.json")
         audit = data["audit"]
+        # Original timings predate explicit filter and fill fields. Those
+        # four projects were reopened again without changing their hashes.
+        if "camera_only_fill" not in audit:
+            extra = load(base / "rechecked.json")
+            require(all(extra[k] == v for k, v in audit.items()), key)
+            data["recheck"] = extra
+        else:
+            extra = audit
+        require(
+            extra["camera_only_fill"] is key.startswith("only-")
+            and extra["unit_box_filter"] is True,
+            key,
+        )
         require(
             audit["passed"]
             and audit["frames_checked"] == 96

@@ -41,6 +41,8 @@ def prepare(source, out, blender, legacy_fill=False):
     audit = json.loads(report.read_text())
     if (
         not audit["passed"]
+        or audit["camera_only_fill"] == legacy_fill
+        or not audit["unit_box_filter"]
         or audit["source_sha256"] != digest
         or audit["blend_sha256"] != hashlib.sha256(project.read_bytes()).hexdigest()
     ):

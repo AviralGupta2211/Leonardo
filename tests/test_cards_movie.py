@@ -154,6 +154,17 @@ def test_probe_requires_every_pts_and_duration():
         movie._validate_probe(data, SIZE)
 
 
+def test_accept_only_known_demuxer_defaults():
+    data = report()
+    tags = {"language": "und", "vendor_id": "[0][0][0][0]", "encoder": "Lavc60.31.102 libx264rgb"}
+    data["streams"][0]["tags"] = tags
+    assert movie._validate_probe(data, SIZE)["ticks_per_frame"] == 1000
+    for key in ("vendor_id", "encoder", "handler_name", "language", "private"):
+        data["streams"][0]["tags"] = {**tags, key: "artist"}
+        with pytest.raises(ValueError):
+            movie._validate_probe(data, SIZE)
+
+
 def test_probe_requires_one_stream_and_complete_frame_info():
     data = report()
     data["streams"].append(data["streams"][0])
