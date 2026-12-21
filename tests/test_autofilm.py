@@ -214,6 +214,10 @@ def test_receipt_invalidation(original):
         (("arms", 1, "rects", 0, 0), 999),
         (("arms", 1, "wall_s"), float("nan")),
         (("arms", 1, "wall_s"), 1.0),
+        (("arms", 1, "plan_sha256"), "a" * 64),
+        (("arms", 1, "archive", "verify_s"), 22),
+        (("arms", 1, "worker", "wall_s"), 2),
+        (("arms", 1, "render_write_s"), 100),
         (("arms", 1, "archive", "probe", "nb_frames"), "3"),
         (("arms", 1, "trim"), 0),
     ]:
@@ -224,3 +228,12 @@ def test_receipt_invalidation(original):
         target[path[-1]] = value
         with pytest.raises(ValueError):
             offline._film(forecast, changed)
+
+
+def test_changed_bounds_with_identical_rectangles_still_invalidate_receipts(original):
+    forecast = film.predict(original["bounds"], validated_window=True)
+    original["bounds"][0][0] = 159
+    updated = film.predict(original["bounds"], validated_window=True)
+    assert forecast["arms"] == updated["arms"]
+    with pytest.raises(ValueError, match="Stale plan receipt"):
+        offline._film(updated, original)

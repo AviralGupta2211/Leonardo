@@ -24,8 +24,15 @@ def _directory(folder, bounds):
     require(model.canonical(plan) == model.canonical(expected), "Changed projection or schedule")
     writes = data["writes"]
     require([w["frame"] for w in writes] == model.JOB["frames"], "Incomplete timeline")
+    require(all(0 < w["seconds"] < math.inf for w in writes), "Invalid render duration")
+    require(
+        all(0 <= w[k] < math.inf for w in writes for k in ("read_s", "finish_s"))
+        and sum(w["read_s"] + w["finish_s"] for w in writes) <= data["worker"]["wall_s"],
+        "Invalid assembly duration",
+    )
     return {
         **data,
+        "render_write_s": sum(w["seconds"] for w in writes),
         "rects": [w["rect"] for w in writes],
         "archive": data["sink"],
     }
@@ -38,6 +45,9 @@ def _compare(forecast, rows):
         job, settings = row["job"], row["settings"]
         model.validate_profile(job, settings)
         mode = job["mode"]
+        plan = model.schedule(mode, forecast["bounds"])
+        encoded = (json.dumps(plan, allow_nan=False, indent=2) + "\n").encode()
+        require(hashlib.sha256(encoded).hexdigest() == row["plan_sha256"], "Stale plan receipt")
         require(mode not in clocks, "Duplicate mode")
         identity = [job[k] for k in ("shot", "project", "parent", "build_sha256", "scene_sha256")]
         require(all(isinstance(v, str) and v for v in identity), "Missing project identity")
@@ -68,10 +78,23 @@ def _compare(forecast, rows):
         observed = row["wall_s"]
         require(type(observed) in (float, int) and 0 < observed < math.inf, "Bad wall clock")
         archive = row["archive"]
+        times = (
+            row["driver_cpu_s"],
+            row["children_cpu_s"],
+            row["prep_s"],
+            row["worker"]["wall_s"],
+            row["render_write_s"],
+            row["plan_s"],
+            archive["encode_s"],
+            archive["verify_s"],
+            archive["wall_s"],
+        )
         require(
-            0 < row["worker"]["wall_s"] <= archive["encode_s"] <= archive["wall_s"]
-            and 0 < archive["verify_s"] <= archive["wall_s"]
-            and 0 <= row["prep_s"] <= observed - archive["wall_s"],
+            all(type(t) in (float, int) and 0 < t < math.inf for t in times)
+            and row["plan_s"] + row["render_write_s"] <= row["worker"]["wall_s"]
+            and row["worker"]["wall_s"] <= archive["encode_s"]
+            and archive["encode_s"] + archive["verify_s"] <= archive["wall_s"]
+            and row["prep_s"] + archive["wall_s"] <= observed,
             "Inconsistent saved-scene wall clock",
         )
         predicted = arm["predicted_wall_s"]

@@ -16,7 +16,7 @@ The Aster pilot projections were available before the full takes. We generated p
 
 ## Replay and fallback
 
-Use Python 3.11 from the repository root. The last command in the loop needs the independently recorded Aster film evidence from issue #107. The same report can use the three actual film directories instead of a film JSON and shot name.
+Use Python 3.11 from the repository root. The last command in the loop needs the [Aster film evidence from #117](https://github.com/AviralGupta2211/Leonardo/blob/8590f4715461972767d19c7df6f22acdcc381834/evidence/60-iris/film.json). The pinned file has SHA-256 `b8fdf2669621b396fec8dc555597cde26e5f18344b46f323f010e372e45549e9`. For an isolated checkout without that directory, extract it from the named commit in a separate worktree and supply that path below. The same report can use the three actual film directories instead of a film JSON and shot name.
 
 ```sh
 set -e
