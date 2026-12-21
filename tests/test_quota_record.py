@@ -29,3 +29,36 @@ def test_reject_unexpected_kernel_before_render(tmp_path, monkeypatch):
     (tmp_path / "joint-identity.metal").write_bytes(b"different")
     with pytest.raises(ValueError, match="shader"):
         study.execute(None, None, None, tmp_path, False)
+
+
+def test_reject_one_misaligned_pose(tmp_path):
+    opts = study.arguments(tmp_path, tmp_path, tmp_path, "rapid", "original", "identity")
+    frames = [{"frame": i, "camera": [0, 0, 0, 36 / 118]} for i in range(1, 97)]
+    frames[27]["camera"][3] = 36 / 70
+    with pytest.raises(ValueError, match="59 mm"):
+        study.aligned(opts, {"frames": frames}, {})
+
+
+def test_bind_to_exported_control(tmp_path, monkeypatch):
+    opts = study.arguments(tmp_path, tmp_path, tmp_path, "rapid", "edit", "strong")
+    frames = [{"frame": i, "camera": [0, 0, 0, 36 / 118]} for i in range(1, 97)]
+    scene = {"frames": frames, "project": "project", "triangles": "geometry"}
+    code = {"scene.json": "scene", "edit-report.json": "audit", "agx.png": "agx"}
+    frozen = {
+        "backend": "relay",
+        "project": "project",
+        "triangles": "geometry",
+        "frames": list(range(1, 97)),
+        "size": [1920, 1080],
+        "samples": 2,
+        "mode": 1,
+        "seed": 37,
+        "iterations": 4,
+        "code": {**code, "relay": "relay", "joint.metal": "joint.metal"},
+    }
+    monkeypatch.setattr(study, "read", lambda path: frozen)
+    monkeypatch.setattr(study, "digest", lambda path: path.name)
+    study.aligned(opts, scene, code)
+    for field in code:
+        with pytest.raises(ValueError, match="Mismatched"):
+            study.aligned(opts, scene, {**code, field: "other"})

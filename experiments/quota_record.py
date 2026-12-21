@@ -47,6 +47,7 @@ def arguments(base, finish, dest, budget, name, variant):
     spp, mode, iterations, kernel = BUDGETS[budget]
     return SimpleNamespace(
         root=base,
+        control_root=base,
         name=name,
         finish=finish,
         shader=dest / f"{kernel}-{variant}.metal",
@@ -60,8 +61,46 @@ def arguments(base, finish, dest, budget, name, variant):
     )
 
 
+def aligned(args, scene, code):
+    frames = scene["frames"]
+    require(
+        [f["frame"] for f in frames] == list(range(1, 97))
+        and all(abs(f["camera"][3] - 36 / (2 * 59)) < 1e-7 for f in frames),
+        "Expected Relay 59 mm camera throughout",
+    )
+    control = args.control_root
+    frozen = read(control / ("rapid" + args.name) / "result.json")
+    matches(
+        frozen,
+        {
+            "backend": "relay",
+            "project": scene["project"],
+            "triangles": scene["triangles"],
+            "frames": list(range(1, 97)),
+            "size": list(SIZE),
+            "samples": 2,
+            "mode": 1,
+            "seed": 37,
+            "iterations": 4,
+        },
+    )
+    # Compare against the archived Relay control before accepting a new shader.
+    # A replacement worker must separately record and verify its own build.
+    matches(
+        frozen["code"],
+        {
+            "scene.json": code["scene.json"],
+            args.name + "-report.json": code[args.name + "-report.json"],
+            "agx.png": code["agx.png"],
+            "relay": digest(control / "relay"),
+            "joint.metal": digest(control / "kernels/joint.metal"),
+        },
+    )
+
+
 def verify(args):
     scene, code = relay_run.inputs(args.root, args.name, args.finish, args.shader)
+    aligned(args, scene, code)
     folder = args.dest
     receipt = read(folder / "result.json")
     matches(
