@@ -3,6 +3,7 @@
 #define LEONARDO_IRRADIANCE_MODES_H
 
 #include "shadow_area.h"
+#include <limits>
 #include <utility>
 
 namespace modes {
@@ -16,7 +17,9 @@ inline double transform(double x) { return 1 - 2/(x*x+1.5); }
 inline int choose_rank(const Shot& s, Rect v) {
     auto bound = [sH=s.height](double a, double b, double c, double d) {
         double distance = std::max(std::abs(a-d), std::abs(b-c))/sH;
-        if (!std::isfinite(distance) || distance > 2)
+        // Allow roundoff at the closed boundary when reconstructing a view
+        // from pixels. Rank selection still uses the actual larger distance.
+        if (!std::isfinite(distance) || distance > 2+32*std::numeric_limits<double>::epsilon())
             throw std::domain_error("Outside certified receiver domain");
         return std::max(1./3, std::abs(transform(distance)));
     };

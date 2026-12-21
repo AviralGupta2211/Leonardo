@@ -1,0 +1,65 @@
+{
+  "status": "pass",
+  "width": 640,
+  "height": 360,
+  "frames": 96,
+  "grid_counts": {
+    "hard": 181,
+    "soft": 1467,
+    "lit": 5554
+  },
+  "groups": {
+    "hard": {
+      "samples": 307,
+      "frames": 93,
+      "outside_tolerance": 0,
+      "mean_max_rgb_error": 0.0,
+      "max_rgb_error": 0
+    },
+    "soft": {
+      "samples": 2490,
+      "frames": 96,
+      "outside_tolerance": 0,
+      "mean_max_rgb_error": 0.023293172690763052,
+      "max_rgb_error": 1
+    },
+    "lit": {
+      "samples": 5554,
+      "frames": 96,
+      "outside_tolerance": 0,
+      "mean_max_rgb_error": 0.018365142239827152,
+      "max_rgb_error": 1
+    },
+    "moving": {
+      "samples": 1933,
+      "frames": 86,
+      "outside_tolerance": 0,
+      "mean_max_rgb_error": 0.022762545266425245,
+      "max_rgb_error": 1
+    }
+  },
+  "frozen_control": {
+    "model": "frame 1 visibility at current ground point, current unblocked lighting",
+    "detected": true,
+    "samples": 8351,
+    "frames": 96,
+    "outside_tolerance": 2194,
+    "mean_max_rgb_error": 7.2621242964914385,
+    "max_rgb_error": 106
+  },
+  "failed_groups": [],
+  "failed_frames": [],
+  "empty_frames": [],
+  "insufficient": [],
+  "criteria": {
+    "max_rgb_error_bytes": 3,
+    "min_group_inlier_fraction": 0.99,
+    "min_frame_inlier_fraction": 0.95,
+    "moving_min_frozen_difference_bytes": 8,
+    "min_moving_samples": 24,
+    "min_moving_frames": 6
+  },
+  "scene_sha256": "e04b4bf8f30e385b8941e28dd419b076cc5dba21c2f0f7dba1b23ad397f01f82",
+  "raw_sha256": "eac0ac36c3bb1b737bdaac54963fd8bcdd93933ec986336afb9664c6505f04bc",
+  "witness_wall_s": 0.21113995800260454
+}
