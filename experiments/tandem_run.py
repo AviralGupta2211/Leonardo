@@ -14,7 +14,37 @@ from .lathe_schema import require
 
 
 def recipe():
+    """Pin solve, scene, lighting, Cycles settings, crop, transport and verification code."""
+    from leonardo import gear_check, involute, transmission
+
+    from .gear_trial import REQUESTS
+
     files = (
+        "dispatch_run",
+        "dispatch_control",
+        "dispatch_cycles",
+        "gear_trial",
+        "rapidbuild",
+        "rapidbuild_reopen",
+        "forge_design",
+        "forge_audit",
+        "gear_reopen",
+        "gear_clearance",
+        "alloy_extract",
+        "alloy_control",
+        "alloy_cycles",
+        "interval_run",
+        "interval_stage",
+        "interval_plan",
+        "rescue_cycles",
+        "window_cycles",
+        "cards_movie",
+        "cards_metrics",
+        "take_metrics",
+        "paper_series",
+        "lathe_record",
+        "lathe_schema",
+        "halo_run",
         "tandem_run",
         "duet",
         "stream_sink",
@@ -26,7 +56,11 @@ def recipe():
         "window_run",
         "studio_run",
     )
-    return {f: digest(Path(__file__).with_name(f + ".py")) for f in files}
+    hashes = {f: digest(Path(__file__).with_name(f + ".py")) for f in files}
+    for module in (transmission, involute, gear_check):
+        hashes[module.__name__] = digest(Path(module.__file__))
+    hashes["requests"] = digest(REQUESTS)
+    return hashes
 
 
 def options(root, blender):

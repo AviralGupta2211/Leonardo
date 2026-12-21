@@ -502,3 +502,12 @@ def test_repeat_requires_matching_hulls_windows_and_passing_pairs():
         altered[path[0]][path[1]] = value
         with pytest.raises(ValueError):
             pair(base, altered, base, base)
+
+
+@pytest.mark.parametrize("name", ["alloy_cycles", "window_cycles", "rescue_cycles", "cards_movie"])
+def test_dependency_mutation_changes_recipe(monkeypatch, name):
+    before = run.recipe()
+    actual = run.digest
+    monkeypatch.setattr(run, "digest", lambda p: "different" if p.stem == name else actual(p))
+    after = run.recipe()
+    assert {k for k in before if after[k] != before[k]} == {name}

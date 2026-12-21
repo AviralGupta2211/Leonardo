@@ -3,8 +3,9 @@
 import argparse
 from pathlib import Path
 
-from . import studio_record, studio_run, tandem_record, window_record
+from . import studio_record, studio_run, tandem_record, tandem_truth, window_record
 from .halo_run import digest, write
+from .lathe_record import matches, read
 from .lathe_schema import require
 
 
@@ -43,7 +44,36 @@ def pair(first, second, studio, repeat):
     ]
 
 
-def study(studio, root, repeat, other):
+def audit_vertices(arm, path, row):
+    proof = read(path)
+    binding, shot, route, _, writes = tandem_truth.inputs(arm)
+    matches(
+        proof,
+        {
+            "binding": binding,
+            "shot": shot,
+            "route": route,
+            "frames_checked": 96,
+            "passed": True,
+            "size": list(tandem_truth.SIZE),
+            "trim": tandem_truth.TRIM,
+            "guard": tandem_truth.GUARD,
+        },
+    )
+    matches(row["clock"], {"receipt": binding["delivery"]})
+    for index, frame, rendered in zip(range(1, 97), proof["frames"], writes, strict=True):
+        matches(frame, {"frame": index, "rect": rendered["rect"]})
+        require(
+            frame["meshes"] > 0
+            and frame["vertices"] > 0
+            and frame["clearance_px"]
+            == tandem_truth.coverage(rendered, frame["bounds"], route == "native"),
+            "Inconsistent vertex clearance",
+        )
+    return proof
+
+
+def study(studio, root, repeat, other, audits):
     controls = studio_record.study(studio)
     rows = [r for v in controls["shots"].values() for r in v["arms"]]
     result = {}
@@ -53,6 +83,14 @@ def study(studio, root, repeat, other):
         second = tandem_record.compare(studio, other, shot, group)
         later = alternate(studio, repeat, shot, group)
         prior = next(r for r in group["arms"] if r["route"] == "interval")
+        native = audit_vertices(
+            studio / f"native-{shot}", audits / f"native-{shot}.json", group["arms"][0]
+        )
+        proofs = {"native": native}
+        for label, folder, row in (("first", root, first), ("second", other, second)):
+            proof = audit_vertices(folder / f"tandem-{shot}", audits / f"{label}-{shot}.json", row)
+            tandem_truth.compare(native, proof)
+            proofs[label] = proof
         rows.extend([first, second, later])
         arms = [first, second, prior, later]
         ratios = pair(*arms) if all(r["quality"]["passed"] for r in arms) else None
@@ -62,6 +100,7 @@ def study(studio, root, repeat, other):
             "studio": prior,
             "studio_repeat": later,
             "studio_over_tandem": ratios,
+            "independent_reopen": proofs,
         }
         print(shot, ratios, flush=True)
     studio_record.check_independent(rows)
@@ -70,9 +109,9 @@ def study(studio, root, repeat, other):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for k in ("studio", "root", "repeat", "other", "output"):
+    for k in ("studio", "root", "repeat", "other", "audits", "output"):
         parser.add_argument(k, type=Path)
     a = parser.parse_args()
-    evidence = study(a.studio, a.root, a.repeat, a.other)
+    evidence = study(a.studio, a.root, a.repeat, a.other, a.audits)
     write(a.output, evidence)
     raise SystemExit(int(any(v["studio_over_tandem"] is None for v in evidence.values())))
