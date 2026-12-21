@@ -504,7 +504,18 @@ def test_repeat_requires_matching_hulls_windows_and_passing_pairs():
             pair(base, altered, base, base)
 
 
-@pytest.mark.parametrize("name", ["alloy_cycles", "window_cycles", "rescue_cycles", "cards_movie"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "alloy_cycles",
+        "window_cycles",
+        "rescue_cycles",
+        "cards_movie",
+        "lumen_bounds",
+        "interval_film",
+        "lathe_oidn",
+    ],
+)
 def test_dependency_mutation_changes_recipe(monkeypatch, name):
     before = run.recipe()
     actual = run.digest

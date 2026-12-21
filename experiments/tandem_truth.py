@@ -339,6 +339,41 @@ def compare(native, tandem):
             and [r["frame"] for r in report["frames"]] == FRAMES,
             "incomplete audit",
         )
+    names = {"driver", "output"}
+    if native["shot"] == "original":
+        names.add("idler")
+    shafts = native.get("shafts", {})
+    require(set(shafts) == names and shafts == tandem.get("shafts"), "different shafts")
+    for shaft in shafts.values():
+        require(
+            all(
+                type(shaft.get(key)) in (float, int) and math.isfinite(shaft[key])
+                for key in (
+                    "radius",
+                    "bore_radius",
+                    "radial_clearance",
+                    "z_min",
+                    "z_max",
+                    "max_angle_error",
+                )
+            )
+            and 0 < shaft["radius"] < shaft["bore_radius"]
+            and 0 < shaft["radial_clearance"]
+            and math.isclose(
+                shaft["bore_radius"] - shaft["radius"], shaft["radial_clearance"], abs_tol=1e-12
+            )
+            and shaft["z_min"] < shaft["z_max"]
+            and 0 <= shaft["max_angle_error"] <= 1e-5,
+            "invalid shaft clearance or motion",
+        )
+    for a, b in zip(native["frames"], tandem["frames"], strict=True):
+        require(
+            all(a[k] == b[k] for k in ("meshes", "vertices", "bounds"))
+            and all(type(a[k]) is int and a[k] > 0 for k in ("meshes", "vertices")),
+            "different vertex support",
+        )
+        x, y, r, t = a["bounds"]
+        require(0 <= x < r <= SIZE[0] and 0 <= y < t <= SIZE[1], "invalid vertex bounds")
     for part in PARTS:
         require(native["fingerprint"][part] == tandem["fingerprint"][part], "different " + part)
     return native["fingerprint"]

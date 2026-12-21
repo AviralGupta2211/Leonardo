@@ -1,5 +1,6 @@
 """Offline contract tests for the Blender audit, without importing bpy."""
 
+from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
@@ -61,12 +62,47 @@ def test_paired_reports(part):
         "shot": "edit",
         "passed": True,
         "frames_checked": 96,
-        "frames": [{"frame": f} for f in range(1, 97)],
+        "frames": [
+            {"frame": f, "meshes": 20, "vertices": 85292, "bounds": [12, 14, 100, 400]}
+            for f in range(1, 97)
+        ],
+        "shafts": {
+            k: {
+                "radius": 1,
+                "bore_radius": 1.5,
+                "radial_clearance": 0.5,
+                "max_angle_error": 0,
+                "z_min": -1,
+                "z_max": 1,
+            }
+            for k in ("driver", "output")
+        },
         "binding": {"delivery": "a", "audit_script": "worker"},
         "fingerprint": dict.fromkeys(truth.PARTS, "abc"),
     }
     tandem = {**native, "route": "tandem", "binding": {**native["binding"], "delivery": "b"}}
     assert truth.compare(native, tandem) == native["fingerprint"]
+    changed = deepcopy(tandem)
+    del changed["shafts"]
+    with pytest.raises(ValueError, match="shafts"):
+        truth.compare(native, changed)
+    for key in ("meshes", "vertices", "bounds"):
+        changed = deepcopy(tandem)
+        changed["frames"][-1][key] = [112, 14, 200, 400] if key == "bounds" else 1
+        with pytest.raises(ValueError, match="vertex support"):
+            truth.compare(native, changed)
+    changed = deepcopy(tandem)
+    bad = deepcopy(native)
+    for r in (bad, changed):
+        r["shafts"]["driver"]["radial_clearance"] = -0.1
+    with pytest.raises(ValueError, match="invalid shaft"):
+        truth.compare(bad, changed)
+    for bounds in ([200, 14, 112, 400], [112, 400, 200, 14], [0, 0, 1921, 1080]):
+        bad, changed = deepcopy(native), deepcopy(tandem)
+        for r in (bad, changed):
+            r["frames"][-1]["bounds"] = bounds
+        with pytest.raises(ValueError, match="invalid vertex bounds"):
+            truth.compare(bad, changed)
     tandem["fingerprint"] = {**native["fingerprint"], part: "def"}
     with pytest.raises(ValueError, match="different " + part):
         truth.compare(native, tandem)
