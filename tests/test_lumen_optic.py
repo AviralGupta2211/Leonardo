@@ -13,7 +13,16 @@ def test_optic_in_blender():
     if not blender:
         pytest.skip("Set BLENDER to run the optic geometry checks")
     subprocess.run(
-        [blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python", __file__],
+        [
+            blender,
+            "-b",
+            "--factory-startup",
+            "--disable-autoexec",
+            "--python-exit-code",
+            "1",
+            "--python",
+            __file__,
+        ],
         check=True,
     )
 
@@ -93,5 +102,6 @@ def _check(variant):
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     classic_count, classic_mat = _check("classic")
+    assert _check("pilot") == (classic_count, classic_mat)
     brass_count, brass_mat = _check("brass")
     assert brass_count != classic_count and brass_mat != classic_mat

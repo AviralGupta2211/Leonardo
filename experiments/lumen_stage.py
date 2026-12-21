@@ -136,6 +136,16 @@ def draw(job):
     dest = Path(job["dest"])
     if sha(path) != job["project"] or r.engine != "CYCLES" or not r.film_transparent:
         raise ValueError("Unexpected input")
+    # These guards reject unrelated inputs. They do not authenticate a project.
+    if (
+        s.name != "Lumen"
+        or s.camera is None
+        or s.camera.name != "Dolly"
+        or (s.frame_start, s.frame_end) != (1, 96)
+        or not {"Prime | 50 mm", "Prime | focus ring", "Prime | floating cell", "Travelling silk"}
+        <= set(s.objects.keys())
+    ):
+        raise ValueError("Expected a generated Lumen project")
     prefs = bpy.context.preferences.addons["cycles"].preferences
     prefs.compute_device_type = "METAL"
     prefs.refresh_devices()

@@ -41,9 +41,11 @@ The second design has a scalloped brass collar, changed stud geometry, an inner 
 
 The generator evolved while the pilot was rendering. The first rebuild differed, so the measured single-coating design is now an explicit `pilot` preset. A fresh build matched the original mesh fingerprint and all 96 sampled transform fingerprints. Independent rerenders of frames 1, 48 and 96 exceeded 0.99927 worst-block similarity. The fingerprint covers geometry, slots and motion. Material graphs and Blender binary identity are outside that guarantee. The pilot output, new builds and brass edit were kept separate.
 
-Run from the repository root with Python 3.11+, Pillow, Blender 4.5 on Metal, FFmpeg and ffprobe. Supply a fresh directory under a preexisting parent. Use the pinned offline model setup only for the optional last command.
+Run from the repository root with Python 3.11+, Pillow, Blender 4.5.18 on Apple Silicon Metal, FFmpeg and ffprobe. Supply a fresh directory under a preexisting parent. Use the pinned offline model setup only for the optional last command.
 
 ```bash
+mkdir -p output
+export PYTHONPATH="$PWD/src"
 export BLENDER="$HOME/Applications/Blender.app/Contents/MacOS/Blender"
 export PYTHON="$PWD/.venv/bin/python"
 "$PYTHON" -m pytest -q tests/test_lumen*.py
@@ -53,4 +55,4 @@ sandbox-exec -p '(version 1)(allow default)(deny network*)' \
   output/lumen-replay/take-aligned output/lumen-replay/observers --models "$MODEL_PARENT"
 ```
 
-A completed experiment can record a failed comparison. Inspect the full-take verdicts and confidence labels in the study. Revert the Lumen squash commit to remove this experiment. Existing engine defaults are unchanged.
+The replica gate compares hashes with the checked-in pilot. Floating-point differences across builds may stop this strict replay. A completed experiment can record a failed comparison. Inspect the full-take verdicts and confidence labels in the study. Revert the Lumen squash commit to remove this experiment. Existing engine defaults are unchanged.

@@ -13,6 +13,10 @@ def verify(root):
     a, b = (json.loads((root / f"{name}-reopen.json").read_text()) for name in ["mark1", "pilot3"])
     if any(a[k] != b[k] for k in a if k != "project"):
         raise ValueError("Non-reproducible geometry or motion")
+    baseline = Path(__file__).resolve().parents[1] / "evidence/34-lumen/replica.json"
+    original = json.loads(baseline.read_text())["pilot"]
+    if any(a[key] != original[key] for key in ("mesh_sha256", "motion_sha256")):
+        raise ValueError("Geometry or motion differs from the recorded Blender 4.5.18 pilot")
     folders = [root / "hd_grid", root / "pilot3-check"]
     ref, new = map(_load, folders)
     for name, record, meta in zip(["mark1", "pilot3"], [ref, new], [a, b], strict=True):
