@@ -6,7 +6,7 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from experiments import dispatch_control, dispatch_record, dispatch_run, forge_audit
+from experiments import dispatch_control, dispatch_record, dispatch_run, forge_audit, quota_record
 
 
 @pytest.mark.parametrize("shot,direction", [("edit", "opposite"), ("original", "same")])
@@ -99,3 +99,19 @@ def test_control_pinned_at_decode(tmp_path):
     Image.new("RGB", (2, 2), "blue").save(frame)
     with pytest.raises(ValueError, match="Changed reference"):
         dispatch_record.reference_frame(reference, 1)
+
+
+def test_witness_replacement_after_verification(tmp_path, monkeypatch):
+    frame = tmp_path / "seed101original" / "frame_0001.png"
+    frame.parent.mkdir()
+    Image.new("RGB", (2, 2), "red").save(frame)
+    verified = {"frame": 1, "sha256": hashlib.sha256(frame.read_bytes()).hexdigest()}
+
+    def verify(_):
+        Image.new("RGB", (2, 2), "blue").save(frame)
+        return {"seed101original": {"writes": [verified]}}
+
+    monkeypatch.setattr(quota_record.witness_runs, "verify", verify)
+    monkeypatch.setattr(quota_record.witness_runs, "SHOTS", ("original",))
+    with pytest.raises(ValueError, match="Changed probe"):
+        quota_record.references(tmp_path)

@@ -5,9 +5,13 @@ reference images. The scoring step runs only after all candidates finish.
 """
 
 import argparse
+from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from statistics import fmean
 from types import SimpleNamespace
+
+from PIL import Image
 
 from . import (
     quota_shader,
@@ -126,11 +130,21 @@ def verify(args):
     return receipt
 
 
+def pinned(path, expected):
+    """Decode exactly the PNG bytes checked by alloy_control or verify above."""
+    require(path.is_file() and not path.is_symlink(), "Invalid probe path")
+    data = path.read_bytes()
+    require(sha256(data).hexdigest() == expected, "Changed probe")
+    with Image.open(BytesIO(data), formats=["PNG"]) as image:
+        require(image.size == SIZE and image.mode == "RGB", "Unexpected probe format")
+        return image.copy()
+
+
 def score(args, references, variant):
     receipt = verify(args)
     reports = []
-    for frame in FRAMES:
-        image = take_metrics._read(args.dest / f"frame_{frame:04d}.png", SIZE)
+    for frame, row in zip(FRAMES, receipt["writes"], strict=True):
+        image = pinned(args.dest / f"frame_{frame:04d}.png", row["sha256"])
         a, b = references[args.name, frame]
         report = witness_math.measure(image, a, b)
         # Sparse probes cannot measure flicker.
@@ -163,14 +177,20 @@ def score(args, references, variant):
 
 
 def references(base):
-    witness_runs.verify(base)
+    records = witness_runs.verify(base)
     inputs = {}
     hashes = {}
     for name in witness_runs.SHOTS:
-        for frame in FRAMES:
-            paths = [base / f"seed{seed}{name}" / f"frame_{frame:04d}.png" for seed in (101, 211)]
-            inputs[name, frame] = tuple(take_metrics._read(path, SIZE) for path in paths)
-            hashes[f"{name}-{frame}"] = list(map(digest, paths))
+        for index, frame in enumerate(FRAMES):
+            pair, expected = [], []
+            for seed in (101, 211):
+                run = f"seed{seed}{name}"
+                row = records[run]["writes"][index]
+                require(row["frame"] == frame, "Unexpected probe order")
+                pair.append(pinned(base / run / f"frame_{frame:04d}.png", row["sha256"]))
+                expected.append(row["sha256"])
+            inputs[name, frame] = tuple(pair)
+            hashes[f"{name}-{frame}"] = expected
     return inputs, hashes
 
 
