@@ -2,10 +2,14 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 from statistics import fmean
+from typing import NamedTuple
 
 from .halo_run import digest, write
+from .halo_scene import scene
+from .halo_score import compare
 
 # Named replay groups are kept here so the script and reported denominators agree.
 PAIRS = [
@@ -26,10 +30,82 @@ PAIRS = [
 ]
 
 
-def record(root, name, scenes):
+class Spec(NamedTuple):
+    scene: str
+    height: int
+    backend: str
+    budget: int
+    seed: int = 37
+    adaptive: bool = False
+    full: bool = False
+
+
+MATRIX = {
+    "ref128": Spec("silver", 360, "cycles", 128),
+    "ref512": Spec("silver", 360, "cycles", 512),
+    "ref512b": Spec("silver", 360, "cycles", 512, 193),
+    "chain128": Spec("chain", 360, "cycles", 128),
+    "denoise": Spec("silver", 360, "cycles", 64, adaptive=True),
+    "hd64": Spec("silver", 1080, "cycles", 64, adaptive=True),
+    "hd256": Spec("silver", 1080, "cycles", 256),
+    "hd256b": Spec("silver", 1080, "cycles", 256, 193),
+    "sil": Spec("silver", 360, "native", 0),
+    "links": Spec("chain", 360, "native", 0),
+    "refc4": Spec("silver", 360, "native", 4),
+    "refhdc4": Spec("silver", 1080, "native", 4),
+    "cpuHD": Spec("silver", 1080, "native", 0),
+    "base96": Spec("silver", 360, "native", 0, full=True),
+    "grid96": Spec("silver", 360, "native", 4, full=True),
+    "other96": Spec("chain", 360, "native", 0, full=True),
+    "chain96": Spec("chain", 360, "native", 4, full=True),
+    "silverHQ": Spec("silver", 1080, "native", 4, full=True),
+    "silverCheap": Spec("silver", 1080, "native", 0, full=True),
+}
+
+
+def enforce(data, spec, scene_hash, binary):
+    expected = {
+        "scene_sha256": scene_hash,
+        "size": [spec.height * 16 // 9, spec.height],
+        "frames": list(range(1, 97)) if spec.full else [1, 48, 96],
+        "backend": spec.backend,
+    }
+    if spec.backend == "native":
+        expected.update(threads=8, grid=spec.budget, binary_sha256=binary)
+    elif spec.backend == "cycles":
+        expected.update(
+            samples=spec.budget,
+            seed=spec.seed,
+            denoise=spec.adaptive,
+            adaptive=0.03 if spec.adaptive else 0.0,
+        )
+    elif spec.backend == "METAL":
+        expected.update(grid=spec.budget, code=binary)
+    else:
+        raise ValueError("Unknown backend")
+    for key, value in expected.items():
+        if json.dumps(data.get(key), sort_keys=True) != json.dumps(value, sort_keys=True):
+            raise ValueError(f"Unexpected run configuration for {key}")
+    if not math.isfinite(data["wall_s"]) or data["wall_s"] <= 0:
+        raise ValueError("Bad render time")
+
+
+def verify_comparison(score, remeasured):
+    # Derive rows and all reductions again from the original image bytes.
+    # Only the runtime is observational rather than a function of the PNGs.
+    if (
+        not math.isfinite(score["wall_s"])
+        or score["wall_s"] <= 0
+        or {**score, "wall_s": 0} != {**remeasured, "wall_s": 0}
+    ):
+        raise ValueError("Recorded comparison differs from pixel replay")
+
+
+def record(root, name, scenes, spec, binary):
     folder = root / name
     path = folder / "result.json"
     data = json.loads(path.read_text())
+    enforce(data, spec, digest(root / (spec.scene + ".json")), binary)
     if data["scene_sha256"] not in scenes:
         raise ValueError("Unknown scene")
     source = scenes[data["scene_sha256"]]
@@ -64,13 +140,20 @@ def record(root, name, scenes):
     return data
 
 
-def collect(root, pairs):
+def collect(root, pairs, matrix=MATRIX, metal_code=None):
+    for stem, variant in [("silver", "orbit"), ("chain", "arc")]:
+        if json.loads((root / (stem + ".json")).read_text()) != scene(variant):
+            raise ValueError("Scene differs from intended choreography")
+    expected = digest(root / "renderer")
     scenes = {digest(p): p for p in [root / "silver.json", root / "chain.json"]}
     runs, scores = {}, {}
     for a, b in pairs:
         for name in (a, b):
             if name not in runs:
-                runs[name] = record(root, name, scenes)
+                spec = matrix[name]
+                runs[name] = record(
+                    root, name, scenes, spec, metal_code if spec.backend == "METAL" else expected
+                )
         label = a + "-" + b
         score = json.loads((root / (label + ".json")).read_text())
         if (
@@ -80,12 +163,18 @@ def collect(root, pairs):
             or any(runs[a][key] != runs[b][key] for key in ("frames", "size", "scene_sha256"))
         ):
             raise ValueError("Comparison binding mismatch")
+        verify_comparison(score, compare(root / a, root / b))
         if score["summary"] is not None:
             rows = score.pop("rows")
             score["below_block_floor"] = [
                 row["frame"] for row in rows if row["min_block_ssim"] < 0.92
             ]
         scores[label] = score
+    devices = {
+        (tuple(r["devices"]), r["blender"]) for r in runs.values() if r["backend"] == "cycles"
+    }
+    if len(devices) > 1 or any(not names or not version for names, version in devices):
+        raise ValueError("Changed Cycles setup")
     return {
         "runs": runs,
         "scores": scores,
