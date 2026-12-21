@@ -1,0 +1,78 @@
+"""Evaluate shadow-query policies on Forge. Count with separate instrumented runs."""
+
+from . import quota_record, relay_run, signal_record, veto_shader
+from .alloy_transfer import build
+from .halo_run import write
+from .lathe_schema import require
+
+BUDGETS = ("rapid", "fine")
+VARIANTS = veto_shader.VARIANTS
+
+
+def check_counts(counts, size, samples, mode):
+    pixels = size[0] * size[1]
+    limits = veto_shader.count_limits(samples, mode)
+    require(set(counts) == set(limits), "Unexpected counters")
+    for field, limit in limits.items():
+        require(type(counts[field]) is int and 0 <= counts[field] <= pixels * limit, "Out of range")
+    require(counts["shadow"] <= counts["eligible"], "Impossible shadow count")
+    require(counts["closest"] >= samples * pixels, "Missing primary rays")
+
+
+def instrument(base, alloy, finish, dest, execute):
+    if execute:
+        dest.mkdir()
+    signal_record.kernels(build(alloy), dest, BUDGETS, VARIANTS, veto_shader.instrument, execute)
+    records = {}
+    for case in signal_record.schedules(BUDGETS, VARIANTS):
+        args = quota_record.arguments(base, finish, dest, *case)
+        args.iterations = 0
+        if execute:
+            relay_run.run(args)
+        receipt = quota_record.verify(args)
+        rows = []
+        for frame, row in zip(quota_record.FRAMES, receipt["writes"], strict=True):
+            pixels = quota_record.pinned(args.dest / f"frame_{frame:04d}.png", row["sha256"])
+            counts = veto_shader.totals(pixels.tobytes())
+            check_counts(counts, pixels.size, args.samples, args.mode)
+            rows.append({"frame": frame, **counts})
+        records[args.dest.name] = {
+            "counts": rows,
+            "shader": receipt["code"][args.shader.name],
+            "sha256": [r["sha256"] for r in receipt["writes"]],
+            "device": receipt["device"],
+            "project": receipt["project"],
+        }
+    return records
+
+
+def validate(results, counters):
+    for row in results:
+        name = row["name"]
+        control = name.rsplit("-", 1)[0] + "-identity"
+        actual = counters[name]
+        require(
+            row["device"] == actual["device"] and row["project"] == actual["project"],
+            "Different diagnostic inputs",
+        )
+        for frame, reference in zip(actual["counts"], counters[control]["counts"], strict=True):
+            for key in ("frame", "eligible", "closest"):
+                require(frame[key] == reference[key], "Modified path proposals")
+            require(reference["shadow"] == reference["eligible"], "Invalid baseline")
+        row["diagnostic"] = actual
+
+
+def study(base, alloy, finish, dest, execute):
+    if execute:
+        dest.mkdir()
+    result = signal_record.profile(
+        base, alloy, finish, dest / "beauty", execute, BUDGETS, VARIANTS, veto_shader.source
+    )
+    counters = instrument(base, alloy, finish, dest / "counts", execute)
+    validate(result["results"], counters)
+    return result
+
+
+if __name__ == "__main__":
+    a = signal_record.arguments(__doc__)
+    write(a.output, study(a.base, a.alloy, a.finish, a.dest, a.render))
