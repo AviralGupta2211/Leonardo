@@ -1,5 +1,7 @@
 # Leonardo
 
+[Leonardo III research plan](docs/LEONARDO_III.md) · [Watch Meridian](evidence/25-meridian/meridian.mp4) · [Dynamic rendering and assembly results](evidence/25-meridian/README.md)
+
 [Watch the brass press](evidence/19-press/mint-preview.mp4) · [See the fitted recovery law, alternative controls and editable project instructions](evidence/19-press/README.md)
 
 [Local DeepSeek and Kimi trials](evidence/18-models/README.md) cover 24 new motion sequences. Both models improved on the previous detector. Geometry matched their best scores without inference.
