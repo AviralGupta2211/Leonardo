@@ -3,6 +3,7 @@
 import json
 import math
 import re
+import struct
 
 COUNT = 96
 
@@ -57,6 +58,11 @@ def validate_profile(points):
             require(not crosses(a, b, *edges[j]), "Self intersection")
 
 
+def f32(row):
+    fmt = f"<{len(row)}f"
+    return struct.unpack(fmt, struct.pack(fmt, *row))
+
+
 def validate(doc):
     require(
         set(doc) == {"version", "name", "materials", "objects", "camera", "lights"}
@@ -94,6 +100,9 @@ def validate(doc):
                 for pose in o["poses"]:
                     vec(pose, 6, -1e5, 1e5)
                     require(min(pose[3:]) >= 0, "Negative emission")
+                    require(
+                        math.hypot(*pose[:3]) + o["radius"] <= 2400, "Emitter outside ray range"
+                    )
             else:
                 require(
                     set(o) == {"id", "material", "profile", "poses"} and o["material"] in materials,
@@ -101,15 +110,21 @@ def validate(doc):
                 )
                 try:
                     validate_profile(o["profile"])
+                    points = [f32(pair) for pair in o["profile"]]
+                    validate_profile(points)
+                    extent = max(math.hypot(*pair) for pair in points)
                 except ValueError as exc:
                     raise ValueError(f"{name}: {exc}") from exc
                 for pose in o["poses"]:
                     vec(pose, 7)
                     require(abs(math.hypot(*pose[3:]) - 1) < 1e-5, "Non-unit quaternion")
+                    require(math.hypot(*pose[:3]) + extent <= 2400, "Part outside ray range")
     require(len(doc["camera"]) == COUNT, "Expected 96 cameras")
     for cam in doc["camera"]:
         vec(cam, 7)
         require(0.1 < cam[-1] < 160 and math.dist(cam[:2], cam[3:5]) > 1.0e-5, "Invalid camera")
+        packed = f32(cam)
+        require(math.dist(packed[:2], packed[3:5]) > 1.0e-5, "Invalid float32 camera")
     return doc
 
 

@@ -83,6 +83,16 @@ value is therefore $I$ times the integral of this density over the visible
 cap $S=\{L:B\cdot L\ge\cos\beta,\ N\cdot L>0\}$. This accounts for the
 horizon test even when the center is below the horizon.
 
+There is a second, independent approximation in the recorded Disk diffuse
+term. For light direction $L$, the shader uses $r^2 (N\cdot L)_+$ with the
+projected samples above. The inverse-density weight should also divide by
+$B\cdot L$. For an unblocked normal-facing light the expected value of the
+recorded term is
+$2[1-(1-r^2)^{3/2}]/3$, from integrating $\sqrt{1-t}$ over $t\in[0,r^2]$.
+The physical diffuse result is $r^2$. For $r=0.8$ the recorded model gives
+0.52267 instead of 0.64, an 18.33% underestimate. Repeating samples will
+preserve that bias. Path samples uniform solid angle with explicit weights.
+
 For the reference let $H=(V+L)/|V+L|$, $\mu_X=N\cdot X$ and use isotropic
 GGX with separable Smith masking and shadowing. The incident cosine cancels
 the BRDF's $\mu_L$ denominator, giving

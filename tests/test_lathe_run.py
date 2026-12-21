@@ -77,3 +77,68 @@ def test_study_arms():
     for key, val in (("gpu_s", float("nan")), ("wall_s", -0.1), ("index", 3), ("device", "")):
         with pytest.raises(ValueError):
             check([{**good, key: val}], [48])
+
+
+def test_rejects_geometry_lost_in_transit_and_distant_lights(tea):
+    cam = copy.deepcopy(tea)
+    cam["camera"][0] = [900, 1, 3, 900.00002, 1, 1, 34]
+    with pytest.raises(ValueError, match="float32 camera"):
+        schema.validate(cam)
+    part = copy.deepcopy(tea)
+    part["objects"][0]["profile"] = [(0, 4), (1, 4), (1, 4.0000002), (0, 4.0000002)]
+    schema.validate_profile(part["objects"][0]["profile"])
+    with pytest.raises(ValueError, match="zero area"):
+        schema.validate(part)
+    light = copy.deepcopy(tea)
+    light["lights"][0]["poses"][0][0] = 7000
+    with pytest.raises(ValueError, match="outside ray range"):
+        schema.validate(light)
+
+
+def test_worker_costs():
+    from experiments.lathe_record import durations
+
+    assert durations([1, 2], 4) == [1, 2]
+    for costs in ([60] * 3, [-1], [float("inf")], [float("nan")], [True], []):
+        with pytest.raises(ValueError):
+            durations(costs, 6.62)
+
+
+def test_movie_must_agree_with_decoded_sources(tmp_path, monkeypatch):
+    from experiments import cards_movie as video
+    from experiments import lathe_record as lr
+
+    path = tmp_path / "movie.mp4"
+    path.write_bytes(b"mock")
+    png = ["aa"] * 96
+    rgb = ["bb"] * 96
+    probe = {"nb_read_frames": "96"}
+    receipt = {
+        "width": 1920,
+        "height": 1080,
+        "fps": 24,
+        "frames": list(range(1, 97)),
+        "probe": probe,
+        "png_sha256": png,
+        "rgb24_sha256": rgb,
+        "decoded_rgb24_sha256": rgb,
+        "movie_sha256": lr.digest(path),
+        "movie_bytes": 4,
+    }
+    monkeypatch.setattr(lr, "read", lambda file: receipt)
+    monkeypatch.setattr(video, "_identity", lambda p: None)
+    monkeypatch.setattr(video, "_load", lambda *a: (png, rgb, 0, 0))
+    monkeypatch.setattr(video, "_decode", lambda *a: None)
+    monkeypatch.setattr(video, "_probe", lambda *a: (probe, None))
+    monkeypatch.setattr(video, "_verify", lambda *a: rgb)
+    assert lr.archive(tmp_path, tmp_path, png) == receipt
+    receipt["probe"] = {"nb_read_frames": "1"}
+    with pytest.raises(ValueError, match="probe"):
+        lr.archive(tmp_path, tmp_path, png)
+    receipt.update(probe=probe, rgb24_sha256=["bad"] * 96, decoded_rgb24_sha256=["bad"] * 96)
+    with pytest.raises(ValueError, match="rgb24_sha256"):
+        lr.archive(tmp_path, tmp_path, png)
+    monkeypatch.setattr(lr, "archive", lambda *a: receipt)
+    monkeypatch.setattr(lr, "diagnose", lambda *a: {"passed": False})
+    with pytest.raises(ValueError, match="diagnostics"):
+        lr.delivery(tmp_path, "Nightshift", {"sha256": png}, False)

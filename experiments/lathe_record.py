@@ -6,7 +6,7 @@ import math
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
 from time import perf_counter
 from types import SimpleNamespace
 from typing import NamedTuple
@@ -138,6 +138,19 @@ def run(root, name, label, s, blender):
     subprocess.run([sys.executable, "-m", *cmd], check=True)
 
 
+def durations(rows, wall):
+    require(
+        type(wall) in (float, int)
+        and math.isfinite(wall)
+        and wall > 0
+        and rows
+        and all(type(v) in (float, int) and math.isfinite(v) and v >= 0 for v in rows)
+        and sum(rows) <= wall,
+        "Invalid per-frame durations",
+    )
+    return rows
+
+
 def verify(root, name, label, s, code):
     folder = root / (label + name)
     r = read(folder / "result.json")
@@ -158,12 +171,15 @@ def verify(root, name, label, s, code):
             },
         )
         require(len(r["devices"]) == 1 and r["blender"], "Missing control device")
+        times = [v["seconds"] for v in r["writes"]]
     else:
         matches(r, {"code": code, "mode": s.mode, "bvh": s.tree, "backend": "lathe"})
         rows = [v["worker"] for v in r["writes"]]
         check(rows, r["frames"])
         require(sum(v["gpu_s"] for v in rows) == r["gpu_s"], "Invalid cumulative GPU time")
         r["devices"] = [rows[0]["device"]]
+        times = [v["wall_s"] for v in rows]
+    r["frame_s"] = durations(times, r["worker"]["wall_s"])
     require([v["frame"] for v in r["writes"]] == r["frames"], "Unexpected output order")
     require(
         {p.name for p in folder.glob("*.png")} == {f"frame_{n:04d}.png" for n in r["frames"]},
@@ -176,12 +192,19 @@ def verify(root, name, label, s, code):
     return r
 
 
-def delivery(root, name, r, execute):
-    folder = root / ("animation" + name)
-    dest = root / (name + "-Disk-lossless")
-    if execute:
-        cards_movie.encode(folder, dest, height=1080)
+def archive(folder, dest, hashes):
     movie = read(dest / "receipt.json")
+    path = dest / "movie.mp4"
+    key = digest(path)
+    size = (1920, 1080)
+    probe, _ = cards_movie._probe(path, size)
+    names = [f"frame_{i:04d}.png" for i in frames("full")]
+    identities = {name: cards_movie._identity(folder / name) for name in names}
+    with TemporaryFile() as raw, TemporaryFile() as decoded:
+        png, rgb, _, _ = cards_movie._load(folder, size, raw, identities)
+        require(png == hashes, "Source frame mismatch")
+        cards_movie._decode(path, decoded)
+        observed = cards_movie._verify(raw, decoded, size, rgb)
     matches(
         movie,
         {
@@ -189,16 +212,27 @@ def delivery(root, name, r, execute):
             "height": 1080,
             "fps": 24,
             "frames": frames("full"),
-            "png_sha256": r["sha256"],
-            "movie_sha256": digest(dest / "movie.mp4"),
+            "png_sha256": png,
+            "rgb24_sha256": rgb,
+            "decoded_rgb24_sha256": observed,
+            "probe": probe,
+            "movie_sha256": key,
+            "movie_bytes": path.stat().st_size,
         },
     )
-    require(
-        movie["rgb24_sha256"] == movie["decoded_rgb24_sha256"] and len(movie["rgb24_sha256"]) == 96,
-        "Movie mismatch",
-    )
+    require(digest(path) == key, "Archive changed")
+    return movie
+
+
+def delivery(root, name, r, execute):
+    folder = root / ("animation" + name)
+    dest = root / (name + "-Disk-lossless")
+    if execute:
+        cards_movie.encode(folder, dest, height=1080)
+    movie = archive(folder, dest, r["sha256"])
     start = perf_counter()
     checks = diagnose(folder, root / (name + ".json"))
+    require(checks["passed"] is True, "Sequence failed diagnostics")
     checks["seconds"] = perf_counter() - start
     checks["rows"] = [v for v in checks["rows"] if v["issues"]]
     return {"movie": movie, "diagnostics": checks}
