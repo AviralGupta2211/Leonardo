@@ -1,0 +1,449 @@
+{
+  "cases": [
+    {
+      "offset": 0.0,
+      "render": {
+        "first_write_in_blender_s": 14.344481584004825,
+        "median_interval_s": 0.23305214550055098,
+        "max_interval_s": 0.23981054101022892,
+        "frame_count": 3,
+        "process_wall_s": 15.293041750002885,
+        "outside_write_interval_s": 14.826937459001783,
+        "project_sha256": "6e52b311acd29d5f57a4280fe4bbe4bf152575337b2eabd96f23a430d0f284d5",
+        "frames_digest": "6825aa027e6ab94e0f2e1eaca3184b1e87fa4384793a94768cee5b11b368ac07",
+        "peak_rss_bytes": 622460928,
+        "cpu_s": 2.285948,
+        "frame_bytes": 962606,
+        "device": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "blender": "4.5.18 LTS",
+        "samples": 16,
+        "seed": 37,
+        "gpu_denoise_requested": true,
+        "height": 360,
+        "moving": true,
+        "probe": true
+      },
+      "frames": [
+        {
+          "frame": 1,
+          "fine": 0.0021198881896058452,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 0.008886490007295023,
+          "strength": 0.830347479480547,
+          "combined": 0.0021198881896058452,
+          "combined_verdict": "aligned"
+        },
+        {
+          "frame": 48,
+          "fine": -0.0042915872733928495,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 0.021336351685488975,
+          "strength": 0.8578013175776472,
+          "combined": -0.0042915872733928495,
+          "combined_verdict": "aligned"
+        },
+        {
+          "frame": 96,
+          "fine": 0.005010489393679762,
+          "fine_verdict": "aligned",
+          "spoke_pitches": -0.0033263988215104234,
+          "strength": 0.8557747042831728,
+          "combined": 0.005010489393679762,
+          "combined_verdict": "aligned"
+        }
+      ]
+    },
+    {
+      "offset": 0.1,
+      "render": {
+        "first_write_in_blender_s": 1.0885332920006476,
+        "median_interval_s": 0.2314860415062867,
+        "max_interval_s": 0.23285374999977648,
+        "frame_count": 3,
+        "process_wall_s": 2.0664635410066694,
+        "outside_write_interval_s": 1.603491457994096,
+        "project_sha256": "cf8f8a0a559042a4d15c8a343aeff920ef9ee6d90b88ae255025eeed3ab951ad",
+        "frames_digest": "167f5bbb802cbfa6430e7e86866c3f5bd9e2d890e0fb28d3b6584222a358d803",
+        "peak_rss_bytes": 705560576,
+        "cpu_s": 1.695006,
+        "frame_bytes": 962512,
+        "device": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "blender": "4.5.18 LTS",
+        "samples": 16,
+        "seed": 37,
+        "gpu_denoise_requested": true,
+        "height": 360,
+        "moving": true,
+        "probe": true
+      },
+      "frames": [
+        {
+          "frame": 1,
+          "fine": 0.10210420267730047,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 0.10790780782976217,
+          "strength": 0.8332715972036867,
+          "combined": 0.10210420267730047,
+          "combined_verdict": "aligned"
+        },
+        {
+          "frame": 48,
+          "fine": 0.09892966653119828,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 0.12010926749868212,
+          "strength": 0.8568976416810946,
+          "combined": 0.09892966653119828,
+          "combined_verdict": "aligned"
+        },
+        {
+          "frame": 96,
+          "fine": 0.11019580677747598,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 0.09406767379434111,
+          "strength": 0.855233972438823,
+          "combined": 0.11019580677747598,
+          "combined_verdict": "aligned"
+        }
+      ]
+    },
+    {
+      "offset": 0.16,
+      "render": {
+        "first_write_in_blender_s": 1.3216297499893699,
+        "median_interval_s": 0.26201747950108256,
+        "max_interval_s": 0.26420508400769904,
+        "frame_count": 3,
+        "process_wall_s": 2.4002723330049776,
+        "outside_write_interval_s": 1.8762373740028124,
+        "project_sha256": "580852002c1f7c32bbdc719eb12388f19ca41bcee49bfc4f01998a5d4241823d",
+        "frames_digest": "33724413bd6102e4a0dbb164a0329769810c23cdf3dd9ab48d248b08a88438e6",
+        "peak_rss_bytes": 628244480,
+        "cpu_s": 2.046152,
+        "frame_bytes": 963064,
+        "device": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "blender": "4.5.18 LTS",
+        "samples": 16,
+        "seed": 37,
+        "gpu_denoise_requested": true,
+        "height": 360,
+        "moving": true,
+        "probe": true
+      },
+      "frames": [
+        {
+          "frame": 1,
+          "fine": 0.15874481086772363,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 0.17358672364029282,
+          "strength": 0.8307672521191669,
+          "combined": 0.15874481086772363,
+          "combined_verdict": "aligned"
+        },
+        {
+          "frame": 48,
+          "fine": 0.1621868556852597,
+          "fine_verdict": "slip",
+          "spoke_pitches": 0.1718586731228373,
+          "strength": 0.8572377172381184,
+          "combined": 0.1621868556852597,
+          "combined_verdict": "slip"
+        },
+        {
+          "frame": 96,
+          "fine": 0.16826083753513288,
+          "fine_verdict": "slip",
+          "spoke_pitches": 0.1617182271071531,
+          "strength": 0.8541897697521302,
+          "combined": 0.16826083753513288,
+          "combined_verdict": "slip"
+        }
+      ]
+    },
+    {
+      "offset": 0.2,
+      "render": {
+        "first_write_in_blender_s": 1.3423070419812575,
+        "median_interval_s": 0.2553661040001316,
+        "max_interval_s": 0.25611049999133684,
+        "frame_count": 3,
+        "process_wall_s": 2.39506429200992,
+        "outside_write_interval_s": 1.8843320840096567,
+        "project_sha256": "ecff8b8f1e1ca751e1f0ee2305f58177bc5c29cdab9a4663f9278b958cdec2ed",
+        "frames_digest": "673e71f09d332016625bc1e5740ee7f0eefccd5530a670cb964758f6473f5359",
+        "peak_rss_bytes": 703266816,
+        "cpu_s": 2.082459,
+        "frame_bytes": 962763,
+        "device": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "blender": "4.5.18 LTS",
+        "samples": 16,
+        "seed": 37,
+        "gpu_denoise_requested": true,
+        "height": 360,
+        "moving": true,
+        "probe": true
+      },
+      "frames": [
+        {
+          "frame": 1,
+          "fine": 0.1989002532473192,
+          "fine_verdict": "slip",
+          "spoke_pitches": 0.20756767334595638,
+          "strength": 0.83126701478783,
+          "combined": 0.1989002532473192,
+          "combined_verdict": "slip"
+        },
+        {
+          "frame": 48,
+          "fine": 0.20169549111539098,
+          "fine_verdict": "slip",
+          "spoke_pitches": 0.213756426924538,
+          "strength": 0.8570000588955077,
+          "combined": 0.20169549111539098,
+          "combined_verdict": "slip"
+        },
+        {
+          "frame": 96,
+          "fine": 0.20859275351704198,
+          "fine_verdict": "slip",
+          "spoke_pitches": 0.19576447880726722,
+          "strength": 0.8542336762326496,
+          "combined": 0.20859275351704198,
+          "combined_verdict": "slip"
+        }
+      ]
+    },
+    {
+      "offset": 1.0,
+      "render": {
+        "first_write_in_blender_s": 1.3504396670032293,
+        "median_interval_s": 0.2763463125011185,
+        "max_interval_s": 0.2806665840034839,
+        "frame_count": 3,
+        "process_wall_s": 2.4524495840014424,
+        "outside_write_interval_s": 1.8997569589992054,
+        "project_sha256": "852f13cd95906dc013bd5e3bb33f6dc9802dc113be484bd8b6c8f6ba3234bffa",
+        "frames_digest": "cd0bce34a944a6a81943f82145aafcd8e0825068b6781d42e4ab12c8c70f42e4",
+        "peak_rss_bytes": 707215360,
+        "cpu_s": 2.063391,
+        "frame_bytes": 962792,
+        "device": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "blender": "4.5.18 LTS",
+        "samples": 16,
+        "seed": 37,
+        "gpu_denoise_requested": true,
+        "height": 360,
+        "moving": true,
+        "probe": true
+      },
+      "frames": [
+        {
+          "frame": 1,
+          "fine": 0.0020358455139719567,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 1.0138386887755955,
+          "strength": 0.8304994770880049,
+          "combined": 1.002035845513972,
+          "combined_verdict": "slip"
+        },
+        {
+          "frame": 48,
+          "fine": -0.004447858606997812,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 1.0104284518376345,
+          "strength": 0.8638410594522299,
+          "combined": 0.9955521413930022,
+          "combined_verdict": "slip"
+        },
+        {
+          "frame": 96,
+          "fine": 0.0038930546458537663,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 1.0034782609353545,
+          "strength": 0.8506721819508537,
+          "combined": 1.0038930546458538,
+          "combined_verdict": "slip"
+        }
+      ]
+    },
+    {
+      "offset": -2.0,
+      "render": {
+        "first_write_in_blender_s": 1.3373146659869235,
+        "median_interval_s": 0.2620280210103374,
+        "max_interval_s": 0.2673847500118427,
+        "frame_count": 3,
+        "process_wall_s": 2.462913708994165,
+        "outside_write_interval_s": 1.9388576669734903,
+        "project_sha256": "07de5dbe606fda5d9f90ebf059d38ac1885af94f7c9893e0350b8419c8000418",
+        "frames_digest": "8c751353c23ad3f65c0ea598784b848570d5ccc1b0be50be26d328ce564fb126",
+        "peak_rss_bytes": 631046144,
+        "cpu_s": 2.080547,
+        "frame_bytes": 962779,
+        "device": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "blender": "4.5.18 LTS",
+        "samples": 16,
+        "seed": 37,
+        "gpu_denoise_requested": true,
+        "height": 360,
+        "moving": true,
+        "probe": true
+      },
+      "frames": [
+        {
+          "frame": 1,
+          "fine": 0.0018210935453915056,
+          "fine_verdict": "aligned",
+          "spoke_pitches": -1.9995765446613534,
+          "strength": 0.8234582261433117,
+          "combined": -1.9981789064546085,
+          "combined_verdict": "slip"
+        },
+        {
+          "frame": 48,
+          "fine": -0.0045127159562170505,
+          "fine_verdict": "aligned",
+          "spoke_pitches": -1.978418771191842,
+          "strength": 0.8696829818413464,
+          "combined": -2.004512715956217,
+          "combined_verdict": "slip"
+        },
+        {
+          "frame": 96,
+          "fine": 0.0049370517147373505,
+          "fine_verdict": "aligned",
+          "spoke_pitches": -1.9933678605092329,
+          "strength": 0.8594917079522226,
+          "combined": -1.9950629482852626,
+          "combined_verdict": "slip"
+        }
+      ]
+    },
+    {
+      "offset": 3.0,
+      "render": {
+        "first_write_in_blender_s": 1.4073715840058867,
+        "median_interval_s": 0.2608683750004275,
+        "max_interval_s": 0.2682433750014752,
+        "frame_count": 3,
+        "process_wall_s": 2.5439769169897772,
+        "outside_write_interval_s": 2.0222401669889223,
+        "project_sha256": "aff34528fccb308cda14149bc9643d69f3c28cb639f2d5e757dab39458c9d066",
+        "frames_digest": "c2a8430cfc6336a74af6c212d8e9526376f1d701dd809c88fb1b3ad66b7c6d9a",
+        "peak_rss_bytes": 704266240,
+        "cpu_s": 2.144214,
+        "frame_bytes": 962880,
+        "device": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "blender": "4.5.18 LTS",
+        "samples": 16,
+        "seed": 37,
+        "gpu_denoise_requested": true,
+        "height": 360,
+        "moving": true,
+        "probe": true
+      },
+      "frames": [
+        {
+          "frame": 1,
+          "fine": 0.0018144562321209534,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 3.006703010619164,
+          "strength": 0.8354638033638052,
+          "combined": 3.001814456232121,
+          "combined_verdict": "slip"
+        },
+        {
+          "frame": 48,
+          "fine": -0.003924935686281827,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 3.0104848822010655,
+          "strength": 0.8709301488297826,
+          "combined": 2.996075064313718,
+          "combined_verdict": "slip"
+        },
+        {
+          "frame": 96,
+          "fine": 0.004965188209030913,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 3.003076191870444,
+          "strength": 0.8548564905432908,
+          "combined": 3.004965188209031,
+          "combined_verdict": "slip"
+        }
+      ]
+    },
+    {
+      "offset": 7.0,
+      "render": {
+        "first_write_in_blender_s": 1.4268670409801416,
+        "median_interval_s": 0.26425158350321,
+        "max_interval_s": 0.26471791698713787,
+        "frame_count": 3,
+        "process_wall_s": 2.521088042005431,
+        "outside_write_interval_s": 1.992584874999011,
+        "project_sha256": "9543273da53bbe7818897fca95e71a11a34d1834bb713f735aff3c932c7e6f51",
+        "frames_digest": "32f70a4669968aaedc918eec8b458f2336677980eee72a250d7ab840a0009319",
+        "peak_rss_bytes": 705069056,
+        "cpu_s": 2.1153839999999997,
+        "frame_bytes": 962189,
+        "device": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "blender": "4.5.18 LTS",
+        "samples": 16,
+        "seed": 37,
+        "gpu_denoise_requested": true,
+        "height": 360,
+        "moving": true,
+        "probe": true
+      },
+      "frames": [
+        {
+          "frame": 1,
+          "fine": 0.002376713509232964,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 0.008782357502428395,
+          "strength": 0.8304687691670863,
+          "combined": 0.002376713509232964,
+          "combined_verdict": "aligned"
+        },
+        {
+          "frame": 48,
+          "fine": -0.0044220351354233856,
+          "fine_verdict": "aligned",
+          "spoke_pitches": 0.021755785635546143,
+          "strength": 0.8577615741702902,
+          "combined": -0.0044220351354233856,
+          "combined_verdict": "aligned"
+        },
+        {
+          "frame": 96,
+          "fine": 0.00454424434586187,
+          "fine_verdict": "aligned",
+          "spoke_pitches": -0.003356093623144929,
+          "strength": 0.8559212360780412,
+          "combined": 0.00454424434586187,
+          "combined_verdict": "aligned"
+        }
+      ]
+    }
+  ],
+  "wall_s": 0.8762602079950739,
+  "observer_sha256": "d1e0ec1e65af41a5022555b933eb5b62734f83376870a8326fed3965097c8c10",
+  "camera_sha256": "545e27c6cccdabc02ae1714dac111febedcd4e07be4fca8edbcfa3c9fb11bd62",
+  "source_sha256": "6cc74986da73a98b7dcc37e66317119b276eda6ab2a391dcf4ddd140f5aae807",
+  "render_s": 32.13527016801527
+}
