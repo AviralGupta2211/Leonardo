@@ -19,7 +19,7 @@ No frame hash was identical between the two separately rendered paths. Both deli
 
 One new observation per request on Apple M3 Pro. The new measurements ran in edit then original order. Energy source changed between AC and battery. CPU activity including independent offline audits overlapped parts of the runs. Earlier Dispatch controls were collected separately. Each parent times the fresh child through solve, Blender build, independent reopen, geometry and clearance checks, rendering, conversion, lossless libx264rgb archive, full decoded verification, receipts and exit. External scoring, creative selection and review follow the timed work.
 
-Use the Dispatch fresh Cycles8 folders with retained PNGs, Blender 4.5.18 LTS, arm64 Python 3.11 with Pillow and the same FFmpeg installation. D is the delivery directory. Use a new destination on each rerun. The verifier pins the earlier controls by receipt. Reproductions on other installations should preserve the original benchmark and separately label a new baseline if hashes differ. To roll back select the Dispatch cycles8 route.
+The default replay needs the original archived Dispatch Cycles8 folders and retained PNGs at their recorded paths. Use Blender 4.5.18 LTS, arm64 Python 3.11 with Pillow and the same FFmpeg installation. D is the delivery directory. Use a new destination for each new render. The verifier pins the earlier controls by receipt. To roll back select the Dispatch cycles8 route.
 
 ```sh
 set -e
@@ -30,4 +30,10 @@ do
 done
 "$Y" -m experiments.direct3_record "$D/fresh" "$D/direct3" "$D/direct3.json"
 python -m pytest -q tests/test_direct3.py
+```
+
+On another installation regenerate both Dispatch controls and the corresponding study by following [the earlier replay](../50-dispatch/README.md). Set S to that independent study JSON and PIN to its SHA-256 digest recorded before the new comparison. Keep the regenerated folders intact. Run the same Direct rendering loop above, then substitute the following command for its comparison. It requires both controls and labels the resulting report as a replication. It cannot be used to amend the original evidence.
+
+```sh
+"$Y" -m experiments.direct3_record "$D/fresh" "$D/direct3" "$D/reproduction.json" --replication "$S" "$PIN"
 ```

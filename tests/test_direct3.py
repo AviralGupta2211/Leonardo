@@ -362,3 +362,32 @@ def test_changed_measured_train(pair):
         record.check_build(
             arm, "original", dispatch_run.plan("original")[1], read(arm / "delivery.json"), False
         )
+
+
+def test_pinned_replication(tmp_path):
+    path = tmp_path / "replication.json"
+    rows = list(record.controls().values())
+    write(path, {"results": rows})
+    assert record.controls(path, digest(path)) == record.controls()
+    with pytest.raises(ValueError, match="Changed Dispatch"):
+        record.controls(path, "a" * 64)
+    extra = tmp_path / "duplicate.json"
+    write(extra, {"results": rows + rows})
+    with pytest.raises(ValueError, match="exactly one"):
+        record.controls(extra, digest(extra))
+
+
+def test_asymmetric_rgb_peak(monkeypatch):
+    from PIL import Image
+
+    monkeypatch.setattr(record, "SIZE", (32, 32))
+
+    def seq(red):
+        for i in record.FRAMES:
+            color = (red if i == 48 else 23, 171, 56)
+            yield {"frame": i, "rgb_sha256": str(color)}, Image.new("RGB", (32, 32), color)
+
+    result = record.score(seq(23), seq(30))
+    assert result["max_rgb_code_error"] == 7
+    assert 48 not in result["pixel_identical_frames"]
+    assert len(result["pixel_identical_frames"]) == 95

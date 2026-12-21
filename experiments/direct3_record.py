@@ -35,10 +35,15 @@ DISPATCH = Path(__file__).resolve().parents[1] / "evidence/50-dispatch/study.jso
 DISPATCH_SHA = "3d23a3044963af4c855782987e054f8a75e127a99e0d05778ad232ab2e988b2a"
 
 
-def controls():
-    data, sha = forge_design.read_hashed(DISPATCH)
-    require(sha == DISPATCH_SHA, "Changed Dispatch study")
-    return {r["shot"]: r for r in data["results"] if r["route"] == "cycles8"}
+def controls(path=DISPATCH, expected=DISPATCH_SHA):
+    data, sha = forge_design.read_hashed(path)
+    require(sha == expected, "Changed Dispatch study")
+    rows = [r for r in data["results"] if r["route"] == "cycles8"]
+    require(
+        len(rows) == 2 and {r["shot"] for r in rows} == {"original", "edit"},
+        "Expected exactly one Dispatch control per shot",
+    )
+    return {r["shot"]: r for r in rows}
 
 
 def check_poses(plan, writes):
@@ -282,8 +287,8 @@ def compare(fresh, root, shot, frozen):
     }
 
 
-def study(fresh, root):
-    frozen = controls()
+def study(fresh, root, replication=None):
+    frozen = controls() if replication is None else controls(Path(replication[0]), replication[1])
     shots = {s: compare(fresh, root, s, frozen[s]) for s in ("original", "edit")}
     seen = set()
     for pair in shots.values():
@@ -301,7 +306,8 @@ def study(fresh, root):
     return {
         "scope": "Matched Forge hero development deliveries before creative review",
         "delivery_qualified": False,
-        "dispatch_sha256": DISPATCH_SHA,
+        "dispatch_sha256": DISPATCH_SHA if replication is None else replication[1],
+        **({"replication": True} if replication is not None else {}),
         "shots": shots,
     }
 
@@ -310,10 +316,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("fresh", "root", "output"):
         parser.add_argument(key, type=Path)
+    parser.add_argument(
+        "--replication",
+        nargs=2,
+        metavar=("DISPATCH_STUDY", "SHA256"),
+        help="Use a separately regenerated and pinned Dispatch comparison",
+    )
     args = parser.parse_args(argv)
     if args.output.exists() or args.output.is_symlink():
         raise FileExistsError(args.output)
-    result = study(args.fresh, args.root)
+    result = study(args.fresh, args.root, args.replication)
     write(args.output, result)
     return int(any(not r["quality"]["passed"] for r in result["shots"].values()))
 
