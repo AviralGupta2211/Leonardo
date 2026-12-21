@@ -9,7 +9,7 @@ from types import SimpleNamespace as NS
 import pytest
 from PIL import Image
 
-from experiments import alloy_cycles
+from experiments import alloy_cycles, interval_record
 from experiments import interval_run as run
 
 
@@ -99,6 +99,21 @@ def arms(tmp_path, monkeypatch):
             ]
         )
     return tmp_path
+
+
+def test_check_excludes_impossible_worker_timing(arms):
+    path = arms / "full" / "result.json"
+    data = run._load(path)
+    data["worker"]["wall_s"] = 0.000035
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="durations"):
+        run.checked(path.parent)
+
+
+def test_reject_copied_repeat_even_with_new_job(arms):
+    full = run.checked(arms / "full")
+    with pytest.raises(ValueError, match="Reused receipt"):
+        interval_record.independent({"full": full, "repeat": {**full, "job_sha256": "af" * 32}})
 
 
 def test_replay_and_no_duplicate_credit(arms):

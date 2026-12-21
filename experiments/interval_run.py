@@ -16,6 +16,7 @@ from PIL import Image
 
 from . import alloy_control, interval_film, interval_plan, interval_stage, paper_series
 from .alloy_cycles import BOUNCES, LOOK, digest, write
+from .lathe_record import durations
 from .lathe_schema import require, unique
 from .lumen_run import frames
 
@@ -251,17 +252,22 @@ def render(a):
     data = _launch(a.blender, root / "interval.blend", job, dest)
     require(_build_job(a, root) == job, "Changed input")
     result = verify(dest, data)
-    require(
-        sum(r["seconds"] for r in result["writes"]) + result["plan_s"] <= data["worker"]["wall_s"],
-        "Invalid worker timing",
-    )
+    check_timing(result)
     return _save(dest, result, start, cpu)
+
+
+def check_timing(result):
+    durations(
+        [result["plan_s"], *(r["seconds"] for r in result["writes"])],
+        result["worker"]["wall_s"],
+    )
 
 
 def checked(root):
     saved, worker = _read_worker(root)
     replay = verify(root, worker)
     require(all(saved[k] == v for k, v in replay.items()), "Changed pixels or receipt")
+    check_timing(saved)
     return saved
 
 

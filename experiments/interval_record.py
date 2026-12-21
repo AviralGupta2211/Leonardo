@@ -1,12 +1,13 @@
 """Recheck Interval controls and spatial differences on three distinct poses per layout."""
 
 import argparse
+import hashlib
 from pathlib import Path
 from types import SimpleNamespace
 
 from . import alloy_control, interval_run, take_metrics
 from .halo_run import digest, write
-from .lathe_record import durations, matches
+from .lathe_record import matches
 from .lathe_schema import require
 
 MODES = (
@@ -37,13 +38,21 @@ def configuration(label, library):
     )
 
 
-def difference(root, left, right):
+def independent(arms):
+    for key in ("worker_sha256", "job_sha256"):
+        require(len({data[key] for data in arms.values()}) == len(arms), "Reused receipt")
+
+
+def difference(root, arms, left, right):
     scores = []
-    for frame in (1, 48, 96):
+    for index, frame in enumerate((1, 48, 96)):
         a, b = (
             take_metrics._read(root / key / f"frame_{frame:04d}.png", (1920, 1080))
             for key in (left, right)
         )
+        for label, image in ((left, a), (right, b)):
+            row = arms[label]["writes"][index]
+            require(hashlib.sha256(image.tobytes()).hexdigest() == row["rgb_sha256"], "Changed RGB")
         # No temporal score on nonconsecutive frames.
         record, _ = take_metrics._measure(frame, a, b, None)
         scores.append(record)
@@ -60,19 +69,17 @@ def shot(design, root, name, library):
         job = interval_run._build_job(configuration(label, library), stage)
         data = interval_run.checked(root / label)
         matches(data, {"job": job, "unique_rgb": 3})
-        durations(
-            [data["plan_s"], *(row["seconds"] for row in data["writes"])], data["worker"]["wall_s"]
-        )
         arms[label] = data
+    independent(arms)
     records = []
     for label, data in arms.items():
         reference = "uniform" if label.startswith("uniform") else "full"
         record = interval_run.compare(arms[reference], data)
         record["label"] = label
         record["linear_control"] = reference
-        record["probes_vs_control"] = difference(root, reference, label)
+        record["probes_vs_control"] = difference(root, arms, reference, label)
         if reference == "full":
-            record["probes_vs_native"] = difference(root, "native", label)
+            record["probes_vs_native"] = difference(root, arms, "native", label)
         record["writes"] = data["writes"]
         record["worker"] = data["worker"]
         record["plan_s"] = data["plan_s"]
