@@ -13,7 +13,8 @@ from tempfile import TemporaryFile
 from time import perf_counter, process_time
 from types import SimpleNamespace
 
-from . import cards_movie, relay_run, stream_relay, take_metrics
+from . import cards_movie, relay_record, relay_run, stream_relay, take_metrics
+from .alloy_record import positive
 from .alloy_transfer import build
 from .halo_run import digest, write
 from .lathe_record import durations, matches, read
@@ -71,6 +72,46 @@ def decode(path, receipt):
         yield from stream_relay.rgb_frames(raw, SIZE, len(FRAMES))
 
 
+def binding(name, folder, route):
+    bound = {"shot": name, "route": route, "result_sha256": digest(folder / route / "result.json")}
+    if route == "png":
+        bound["archive_sha256"] = digest(folder / "archive" / "receipt.json")
+    return bound
+
+
+def check_clock(costs, name, folder):
+    require(set(costs) == {"stream", "png"}, "Missing route")
+    for route, timing in costs.items():
+        matches(timing, binding(name, folder, route))
+        positive(
+            timing["wall_s"],
+            timing["cpu_s"],
+            timing["max_child_rss_native_lifetime"],
+            timing["max_self_rss_native_lifetime"],
+        )
+
+
+def check_archive(record):
+    matches(
+        record,
+        {
+            "width": SIZE[0],
+            "height": SIZE[1],
+            "frames": FRAMES,
+            "fps": 24,
+            "encoder": {"codec": "libx264rgb", "crf": 0, "preset": "ultrafast", "input": "rgb24"},
+        },
+    )
+    t = record["timings"]
+    elapsed = [t[k]["wall_s"] for k in ("encode", "probe", "decode")]
+    elapsed.extend(
+        t[k]
+        for k in ("png_verify_decode_and_raw_write_s", "png_and_rgb24_sha256_s", "verification_s")
+    )
+    positive(*elapsed, t["wall_s"])
+    durations(elapsed, t["wall_s"])
+
+
 def compare_frames(saved, streamed, folder):
     hashes = []
     for i, a, b in zip(FRAMES, saved, streamed, strict=True):
@@ -82,6 +123,7 @@ def compare_frames(saved, streamed, folder):
 
 
 def verify(base, finish, shader, name, folder, timings):
+    check_clock(timings, name, folder)
     scene, code = relay_run.inputs(base, name, finish, shader)
     expected = {
         "project": scene["project"],
@@ -108,7 +150,8 @@ def verify(base, finish, shader, name, folder, timings):
     durations([streamed["prep_s"], sink["wall_s"]], streamed["wall_s"])
     durations([worker["wall_s"]], sink["encode_s"])
     durations([sink["encode_s"], sink["verify_s"]], sink["wall_s"])
-    durations([saved["setup_s"], saved["worker"]["wall_s"]], saved["wall_s"])
+    positive(streamed["prep_s"], worker["wall_s"], sink["encode_s"], sink["verify_s"])
+    relay_record.check_times(saved)
     stream_relay.validate_worker(worker["rows"], worker["wall_s"])
     stream_relay.validate_worker([r["worker"] for r in saved["writes"]], saved["worker"]["wall_s"])
     matches(worker["rows"][0], {"device": saved["device"]})
@@ -117,6 +160,7 @@ def verify(base, finish, shader, name, folder, timings):
     movie = folder / "stream" / "movie.mp4"
     archive = folder / "archive" / "movie.mp4"
     original = read(folder / "archive" / "receipt.json")
+    check_archive(original)
     hashes = compare_frames(decode(archive, original), decode(movie, sink), png)
     matches(
         sink, {"rgb_sha256": hashes, "decoded_rgb_sha256": hashes, "movie_sha256": digest(movie)}
@@ -134,6 +178,7 @@ def verify(base, finish, shader, name, folder, timings):
     )
     for row, frame, sha in zip(saved["writes"], FRAMES, png_hashes, strict=True):
         matches(row, {"frame": frame, "sha256": sha})
+    check_clock(timings, name, folder)
     return {
         "shot": name,
         **expected,
@@ -165,6 +210,7 @@ def study(base, alloy, finish, dest, execute, reverse=False):
             costs = {}
             for route in order:
                 costs[route] = timed(run, base, finish, shader, name, folder, route)
+                costs[route].update(binding(name, folder, route))
                 print(name, route, costs[route], flush=True)
             write(folder / "clock.json", costs)
         timings = read(folder / "clock.json")

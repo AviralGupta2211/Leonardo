@@ -156,11 +156,12 @@ def _verify(path, size, expected):
     }
 
 
-def encode(frames: Iterable[bytes], movie: Path, size: tuple[int, int]) -> dict:
+def encode(frames: Iterable[bytes], movie: Path, size: tuple[int, int], *, validate=None) -> dict:
     """Consume 96 ordered RGB24 frames at 24 fps. The parent directory must exist.
 
     encode_s spans source iteration, overlapped hashing/writes and encoder exit.
     verify_s covers the probe, full RGB decode and movie hash. Both are in wall_s.
+    The optional validate() hook must raise on stale inputs before publication.
     """
     start = perf_counter()
     if (
@@ -182,6 +183,8 @@ def encode(frames: Iterable[bytes], movie: Path, size: tuple[int, int]) -> dict:
         encoded = perf_counter()
         verified = _verify(staged, size, rgb)
         checked = perf_counter()
+        if validate is not None:
+            validate()
         # Same filesystem. Atomic create, even if a competing writer won the race.
         os.link(staged, movie)
 

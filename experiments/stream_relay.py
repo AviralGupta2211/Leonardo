@@ -87,6 +87,11 @@ def render(root, name, finish, shader, dest, *, samples, mode, iterations, seed=
         "Unexpected camera",
     )
     worker = {}
+
+    def validate():
+        require(worker, "Incomplete stream")
+        require(relay_run.inputs(root, name, finish, shader) == (scene, code), "Input changed")
+
     data = root / ("export" + name) / "tri.bin"
     cmd = [(root / "relay").absolute(), shader, str(iterations)]
     with TemporaryFile() as inp, (dest / "renderer.log").open("x+b") as log:
@@ -94,9 +99,7 @@ def render(root, name, finish, shader, dest, *, samples, mode, iterations, seed=
         relay_run.append_lut(inp, finish / "agx.png")
         prep = perf_counter() - start
         with closing(produce(cmd, inp, log, size, worker)) as frames:
-            sink = stream_sink.encode(frames, dest / "movie.mp4", size)
-    require(worker and len(sink["rgb_sha256"]) == len(FRAMES), "Incomplete stream")
-    require(relay_run.inputs(root, name, finish, shader) == (scene, code), "Input changed")
+            sink = stream_sink.encode(frames, dest / "movie.mp4", size, validate=validate)
     result = {
         "backend": "relay-stream",
         "code": code,

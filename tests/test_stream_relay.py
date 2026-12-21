@@ -69,3 +69,34 @@ def test_pixel_comparison_detects_one_code_change(tmp_path, monkeypatch):
         stream_record.compare_frames([b, b], [b, b], tmp_path)
     with pytest.raises(ValueError):
         stream_record.compare_frames([a, b], [a], tmp_path)
+
+
+def test_stale_inputs_never_publish(tmp_path, monkeypatch):
+    """Simulate an input change between rendering and publication."""
+    scene = {"frames": [{"camera": [0, 0, 0, 36 / 118]}], "project": "a", "triangles": "b"}
+    shader = tmp_path / "shader"
+    shader.write_bytes(b"initial")
+    dest = tmp_path / "new"
+    run = stream_relay.relay_run
+    sink = stream_relay.stream_sink
+    monkeypatch.setattr(run, "inputs", lambda *args: (scene, {"shader": shader.read_bytes()}))
+    monkeypatch.setattr(run, "pack", lambda *args: None)
+    monkeypatch.setattr(run, "append_lut", lambda *args: None)
+
+    def produce(command, inp, log, size, worker):
+        worker["rows"] = []
+        yield b"pixels"
+
+    def stream(frames, path, size):
+        path.write_bytes(next(frames))
+        shader.write_bytes(b"replacement")
+        return ["hash"] * 96
+
+    monkeypatch.setattr(stream_relay, "produce", produce)
+    monkeypatch.setattr(sink, "_stream", stream)
+    monkeypatch.setattr(sink, "_verify", lambda *args: {})
+    with pytest.raises(ValueError, match="Input changed"):
+        stream_relay.render(
+            tmp_path, "original", tmp_path, shader, dest, samples=2, mode=1, iterations=4
+        )
+    assert [p.name for p in dest.iterdir()] == ["renderer.log"]

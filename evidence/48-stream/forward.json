@@ -122,18 +122,25 @@
       "device": "Apple M3 Pro",
       "timings": {
         "png": {
-          "wall_s": 11.347496875008801,
-          "cpu_s": 19.201332,
-          "max_child_rss_native_lifetime": 644812800,
-          "max_self_rss_native_lifetime": 149061632,
-          "platform": "darwin"
+          "wall_s": 11.900272166996729,
+          "cpu_s": 21.230942,
+          "max_child_rss_native_lifetime": 669794304,
+          "max_self_rss_native_lifetime": 150437888,
+          "platform": "darwin",
+          "shot": "original",
+          "route": "png",
+          "result_sha256": "78abba9fcc0d2b26cf9c709ad35d9f1e8d116eec5336b74259b35e14c2bd6d13",
+          "archive_sha256": "13784b58d2cee78dd5caf91e107d541766a7122d4827e4ce35998d841b584064"
         },
         "stream": {
-          "wall_s": 8.144905916007701,
-          "cpu_s": 12.521662000000001,
-          "max_child_rss_native_lifetime": 644812800,
-          "max_self_rss_native_lifetime": 149979136,
-          "platform": "darwin"
+          "wall_s": 8.27346233400749,
+          "cpu_s": 13.739883000000003,
+          "max_child_rss_native_lifetime": 669794304,
+          "max_self_rss_native_lifetime": 150716416,
+          "platform": "darwin",
+          "shot": "original",
+          "route": "stream",
+          "result_sha256": "1020770ec25b2ec45fa344260b2dce60f74ea4c8111b5a7cd0366d67d57bab1f"
         }
       },
       "rgb_sha256": [
@@ -236,11 +243,11 @@
       ],
       "stream_movie_sha256": "69a620e91501069ee383ee9d646f104d0b528fe1b4d00ba0eabff280ab12e3b7",
       "archive_movie_sha256": "69a620e91501069ee383ee9d646f104d0b528fe1b4d00ba0eabff280ab12e3b7",
-      "stream_worker_s": 6.716836541017983,
-      "stream_verify_s": 1.2391678749991115,
-      "png_driver_s": 6.861931249994086,
-      "archive_s": 4.46349191700574,
-      "saved_over_stream": 1.3932017130740386
+      "stream_worker_s": 6.703216583991889,
+      "stream_verify_s": 1.3765604169748258,
+      "png_driver_s": 6.939258208993124,
+      "archive_s": 4.929923083022004,
+      "saved_over_stream": 1.438366633770905
     },
     {
       "shot": "edit",
@@ -362,18 +369,25 @@
       "device": "Apple M3 Pro",
       "timings": {
         "stream": {
-          "wall_s": 8.268555166985607,
-          "cpu_s": 13.010260999999995,
-          "max_child_rss_native_lifetime": 644812800,
-          "max_self_rss_native_lifetime": 326664192,
-          "platform": "darwin"
+          "wall_s": 8.38222579099238,
+          "cpu_s": 14.178592000000005,
+          "max_child_rss_native_lifetime": 669794304,
+          "max_self_rss_native_lifetime": 328024064,
+          "platform": "darwin",
+          "shot": "edit",
+          "route": "stream",
+          "result_sha256": "862812138174765822aefe02abceeab4f6a7f2f08f380d3f517a48c375d9e987"
         },
         "png": {
-          "wall_s": 11.629537208005786,
-          "cpu_s": 20.09989400000001,
-          "max_child_rss_native_lifetime": 662564864,
-          "max_self_rss_native_lifetime": 355401728,
-          "platform": "darwin"
+          "wall_s": 11.991476833005436,
+          "cpu_s": 22.013764999999996,
+          "max_child_rss_native_lifetime": 669794304,
+          "max_self_rss_native_lifetime": 328024064,
+          "platform": "darwin",
+          "shot": "edit",
+          "route": "png",
+          "result_sha256": "45988f53e553da16106a5ede128a7ee9fe1bd3a4a440c04e325f04ec45fb1929",
+          "archive_sha256": "5dd9ecc2ad60c99528968fc1647e474cc53776011d2a41344717ce9def4bbbda"
         }
       },
       "rgb_sha256": [
@@ -476,11 +490,11 @@
       ],
       "stream_movie_sha256": "ce330cc65a735de2f77f8fcb12ba3d3a3700fc179c02b2f3378e77ca687694d8",
       "archive_movie_sha256": "ce330cc65a735de2f77f8fcb12ba3d3a3700fc179c02b2f3378e77ca687694d8",
-      "stream_worker_s": 6.834216333983932,
-      "stream_verify_s": 1.2590162499982398,
-      "png_driver_s": 6.8871345419902354,
-      "archive_s": 4.717961540998658,
-      "saved_over_stream": 1.4064775493595048
+      "stream_worker_s": 6.820723167009419,
+      "stream_verify_s": 1.3762975419813301,
+      "png_driver_s": 6.876108750002459,
+      "archive_s": 5.089116666989867,
+      "saved_over_stream": 1.43058384873044
     }
   ]
 }
