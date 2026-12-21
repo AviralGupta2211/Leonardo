@@ -14,6 +14,13 @@ from experiments.meridian_run import digest
 ROOT = Path(__file__).resolve().parent
 
 
+def validate_conflict(receipt, destination):
+    if receipt != {"status": "conflict", "reason": "competing finishes"}:
+        raise ValueError("expected a specific finish dispute")
+    if destination.exists() or destination.is_symlink():
+        raise ValueError("conflicting edit created a project")
+
+
 def study(blender, d, probes=True, repairs=False):
     before = perf_counter()
     operations = {}
@@ -57,8 +64,8 @@ def study(blender, d, probes=True, repairs=False):
         if len(rows) != 1 or rows[0]["status"] != ("conflict" if conflict else "ok"):
             raise ValueError(f"missing edit receipt {label}")
         operations[label]["receipt"] = rows[0]
-        if conflict and args[-1].exists():
-            raise ValueError("conflicting edit created a project")
+        if conflict:
+            validate_conflict(rows[0], args[-1])
         if not conflict and args[0] != "check":
             projects[label] = args[-1]
 

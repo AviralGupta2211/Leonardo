@@ -53,6 +53,12 @@ def test_transfer_and_receipt_replay(tmp_path):
     for folder in (src, dst):
         root = EVIDENCE / folder.name
         study = read(root / "study.json")
+        required = (
+            {"vise", "clock"}
+            if folder == dst
+            else {"scanner", "merged", "transfer1-proposed", "transfer2", "transfer3"}
+        )
+        assert set(study["audits"]) == set(study["renders"]) == required
         for name, audit in study["audits"].items():
             plan = folder / ("expected.json" if name == "merged" else f"{name}.json")
             assert sha256(plan.read_bytes()).hexdigest() == audit["plan_sha256"]
@@ -64,7 +70,7 @@ def test_transfer_and_receipt_replay(tmp_path):
             assert not any(k in still for k in (b"/Users/", b"tEXt", b"iTXt", b"zTXt", b"eXIf"))
             assert sha256(still).hexdigest() == render["still_sha256"]
     ops = read(EVIDENCE / "fits/study.json")["operations"]
-    assert ops["competing"]["receipt"]["status"] == "conflict"
+    assert ops["competing"]["receipt"] == {"status": "conflict", "reason": "competing finishes"}
     assert ops["inspect"]["receipt"]["finishes"]["bridge"] == "ivory"
     assert set(ops["merged"]["receipt"]["added"]) == {"hood", "indicator"}
 
@@ -73,6 +79,9 @@ def test_original_vise_opens_and_fixed_contacts_close():
     text = (FIT / "02.fit").read_text()
     original = fitting.solve(text)
     before = closure.inspect(original["plan"], GOALS)
+    assert closure.inspect(original["plan"], iter(GOALS)) == before
+    with pytest.raises(ValueError):
+        closure.inspect(original["plan"], iter(()))
     # Both original pads are on the opposite side of the target and moving away.
     assert all(r["end_gap_m"] < r["start_gap_m"] < 0 and not r["passed"] for r in before)
     result = closure.solve(text, GOALS)
@@ -97,3 +106,29 @@ def test_offset_policy_refuses_partial_search():
     assert suggest((FIT / "03.fit").read_text())["status"] == "verified"
     with pytest.raises(ValueError):
         suggest(brief, radius=-1)
+
+
+def test_exact_dispute_and_domain(tmp_path):
+    from experiments.fit_blender import validate_conflict
+    from leonardo import curved_mount, face_audit
+
+    receipt = {"status": "conflict", "reason": "competing finishes"}
+    dest = tmp_path / "test.blend"
+    validate_conflict(receipt, dest)
+    with pytest.raises(ValueError):
+        validate_conflict({"status": "conflict", "reason": "cannot read"}, dest)
+    dest.touch()
+    with pytest.raises(ValueError):
+        validate_conflict(receipt, dest)
+    brief = (FIT / "02.fit").read_text()
+    invalid = fitting.solve(brief.replace("top * 0 36", "top 41 0 36"))
+    assert invalid["status"] == "verified"
+    assert not face_audit.inspect(brief, invalid)["passed"]
+    assert curved_mount.repair(brief, invalid)["status"] == "unsupported"
+
+
+def test_contact_overlap_is_actual_intersection():
+    event = closure.Close("pad", "target", "right")
+    pad = ((4, 0, 0), (2, 0, 0), (2, 2, 2))
+    target = ((0, 0, 0), (0, 0, 0), (2, 10, 10))
+    assert event.check(pad, target, 1000)["end_overlap_m"] == pytest.approx(0.002)

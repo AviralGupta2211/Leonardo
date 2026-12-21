@@ -36,6 +36,7 @@ def _validate(mounts, result):
     if result["status"] != "verified":
         raise ValueError("Expected a verified solve result")
     names = {m.name for m in mounts}
+    dimensions = {m.name: m.dims for m in mounts}
     parts = _index(result["plan"]["parts"], names)
     decisions = _index(result["decisions"], names)
     for m in mounts:
@@ -50,8 +51,13 @@ def _validate(mounts, result):
         if choice["face"] not in (m.faces or ("ground",)):
             raise ValueError(f"Undeclared face for {m.name}")
         offsets = _vector(choice["offset_mm"], 2)
-        for offset, options in zip(offsets, m.slots or ((0,), (0,)), strict=True):
-            if options is not None and offset * 4 not in options:
+        normal = FACES[choice["face"]][0] if m.parent else 2
+        tangent = [i for i in range(3) if i != normal]
+        for offset, options, axis in zip(offsets, m.slots or ((0,), (0,)), tangent, strict=True):
+            if options is None:
+                gap = max(dimensions[m.parent][axis] - m.dims[axis], 0)
+                options = tuple(k * (gap // 4) for k in range(-2, 3))
+            if offset * 4 not in options:
                 raise ValueError(f"Undeclared offset for {m.name}")
     return parts, decisions
 

@@ -10,7 +10,7 @@ A box can clear every other part and still move the wrong way. We tested a new m
 | --- | --- | --- |
 | Gantry | Infeasible. A trolley path hits a support or the lift assembly hits the cargo stack or skid. | A separate counterproposal search tried 88 scalar changes. Raising the lift attachment 2 mm was the sole nearest feasible change. This alters the request. The original is still infeasible. |
 | Vise | 16 parts fit without interference. Both shoes move away from the workpiece. | We translated the written requirement into two end-contact events. The search took 27 attempts. Each pad now starts 36 mm away and closes to within 10⁻⁹ m on its assigned face. |
-| Bird clock | 16 parts fit. Two eye mounts pass the box test but float 3.713 mm from the spherical head. | An analytic seating step moves each eye 4.223 mm inward along its mounting axis. Ideal spheres are tangent throughout. This does not measure contact on the tessellated Blender meshes. |
+| Bird clock | 16 parts fit. Two eye mounts pass the box test but float 3.713 mm from the spherical head. | An analytic seating step moves each eye 4.223 mm inward along its mounting axis. Ideal spheres are tangent throughout. This revision explicitly relaxes the original box-overlap prohibition for two proven spherical pairs. It does not measure contact on the tessellated Blender meshes. |
 
 [First decisions](fits/decisions.json) · [Gantry proposal and cost](fits/alternatives.json) · [Vise and clock diagnostics](refined/repair.json) · [Original project audits](fits/study.json) · [Reopened revisions](refined/study.json)
 
@@ -67,4 +67,4 @@ python -m pytest -q tests/test_mount_study.py tests/test_fitting.py tests/test_s
 sandbox-exec -p '(version 1)(allow default)(deny network*)' python -m experiments.fit_advice "$R/models" --models "$MODELS"
 ```
 
-The archived receipts identify one run. A fresh Blender save has its own project hash. Local tests recompute source and resolved plan hashes, compare the selected interventions and bind the published stills to the audit records. Revert this integration commit to remove the experimental modules, inputs and evidence. The earlier compiler and renderer remain intact.
+The archived receipts identify one run. A fresh Blender save has its own project hash. Local tests recompute source and resolved plan hashes, compare the selected interventions and bind the published stills to the audit records. Revert the combined squash merge of PR #51 on main (including the earlier frozen solver commit) to remove the experimental modules, inputs and evidence. The earlier compiler and renderer remain intact.

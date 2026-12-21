@@ -20,7 +20,10 @@ class Close:
         before = sign * (start[k] - base[k]) - half
         after = sign * (end[k] - stop[k]) - half
         tolerance = 1e-9 * unit
-        overlap = min((size[j] + other[j]) / 2 - abs(end[j] - stop[j]) for j in range(3) if j != k)
+        overlap = min(
+            min(size[j], other[j], (size[j] + other[j]) / 2 - abs(end[j] - stop[j]))
+            for j in range(3) if j != k
+        )
         return {
             "passed": bool(before > tolerance and abs(after) <= tolerance and overlap > tolerance),
             "moving": self.moving,
@@ -47,6 +50,7 @@ def _validate(parts, goals):
 
 
 def inspect(plan, goals):
+    goals = tuple(goals)
     index = {p["id"]: p for p in plan["parts"]}
     _validate({k: p["shape"] for k, p in index.items()}, goals)
 
