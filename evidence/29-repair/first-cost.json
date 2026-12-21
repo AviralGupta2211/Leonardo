@@ -1,0 +1,25 @@
+{
+  "project_sha256": "a6a1940928ead49b7871fcb603fdcbf12a0c97b20b03d18c1e979e75394a26b5",
+  "seed_order": [
+    37,
+    193
+  ],
+  "bad": [
+    20
+  ],
+  "frames": [
+    19,
+    20,
+    21
+  ],
+  "base_samples": 192,
+  "repair_samples": 768,
+  "baseline_wall_s": 220.9310248750262,
+  "selection_wall_s": 1.007816958008334,
+  "repair_process_s": [
+    13.684838540997589,
+    13.650354042008985
+  ],
+  "controller_wall_s": 28.4220864160161,
+  "render_and_controller_s": 249.3531112910423
+}
