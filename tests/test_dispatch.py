@@ -1,8 +1,10 @@
 """Requirements, ordered renderer handoff and timing boundaries."""
 
+import hashlib
 from io import BytesIO
 
 import pytest
+from PIL import Image
 
 from experiments import dispatch_control, dispatch_record, dispatch_run, forge_audit
 
@@ -41,8 +43,8 @@ def test_wrong_order_or_missing_frame(bad):
 @pytest.mark.parametrize("bad", ["delivery", "render", "verify", "build"])
 def test_continuous_time(bad):
     clock = {"wall_s": 15, "cpu_s": 20, "peak_rss_bytes": 100}
-    delivery = {"build_s": 3, "render_archive_s": 11}
-    build = {"timing": {"wall_s": 2.9}}
+    delivery = {"build_s": 3, "render_archive_s": 11, "route": "cycles8"}
+    build = {"timing": components()}
     movie = {
         "prep_s": 0.1,
         "wall_s": 10.9,
@@ -59,3 +61,41 @@ def test_continuous_time(bad):
         movie["wall_s"] = 11.2
     with pytest.raises(ValueError):
         dispatch_record.check_time(clock, delivery, build, movie)
+
+
+def components():
+    return {
+        "wall_s": 2.9,
+        "stage_s": 1,
+        "audit_s": 1,
+        "inspect_s": 0.1,
+        "certify_s": 0.1,
+        "extract_s": 0,
+    }
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("stage_s", 0),
+        ("audit_s", 500),
+        ("extract_s", -1),
+        ("extract_s", 0.01),
+        ("certify_s", float("nan")),
+        ("inspect_s", float("inf")),
+        ("extract_s", False),
+    ],
+)
+def test_invalid_cycles_components(field, value):
+    with pytest.raises(ValueError):
+        dispatch_record.check_components({**components(), field: value}, True)
+
+
+def test_control_pinned_at_decode(tmp_path):
+    frame = tmp_path / "frame_0001.png"
+    Image.new("RGB", (2, 2), "red").save(frame)
+    reference = tmp_path, {"1": hashlib.sha256(frame.read_bytes()).hexdigest()}
+    assert dispatch_record.reference_frame(reference, 1).getpixel((0, 0)) == (255, 0, 0)
+    Image.new("RGB", (2, 2), "blue").save(frame)
+    with pytest.raises(ValueError, match="Changed reference"):
+        dispatch_record.reference_frame(reference, 1)

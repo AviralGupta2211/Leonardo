@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
@@ -27,7 +28,18 @@ from .relay_shader import source
 from .stream_relay import FRAMES, SIZE
 
 
+def check_components(timing, cycles):
+    parts = [timing[k] for k in ("stage_s", "audit_s", "inspect_s", "certify_s")]
+    positive(*parts)
+    if cycles:
+        require(timing["extract_s"] == 0, "Cycles extraction")
+    else:
+        positive(timing["extract_s"])
+    durations([*parts, timing["extract_s"]], timing["wall_s"])
+
+
 def check_time(clock, delivery, build_record, movie):
+    check_components(build_record["timing"], delivery["route"].startswith("cycles"))
     positive(
         clock["cpu_s"],
         clock["peak_rss_bytes"],
@@ -164,7 +176,18 @@ def frozen_control(base, shot):
     r = read(folder / "result.json")
     checked = alloy_control.verify(folder, control(base, shot, 8), r["worker"])
     matches(r, checked)
-    return folder
+    return folder, {str(row["frame"]): row["sha256"] for row in checked["writes"]}
+
+
+def reference_frame(reference, i):
+    folder, hashes = reference
+    path = folder / f"frame_{i:04d}.png"
+    require(not path.is_symlink() and path.is_file(), "Invalid reference file")
+    data = path.read_bytes()
+    # alloy_control.verify validated the format of precisely these bytes.
+    require(hashlib.sha256(data).hexdigest() == hashes[str(i)], "Changed reference frame")
+    with Image.open(BytesIO(data), formats=["PNG"]) as img:
+        return img.copy()
 
 
 def score(movie, sink, reference, shot, controls):
@@ -176,7 +199,7 @@ def score(movie, sink, reference, shot, controls):
     for i, pixel, sha in zip(FRAMES, stream_record.decode(movie, sink), hashes, strict=True):
         require(hashlib.sha256(pixel).hexdigest() == sha, "Different RGB readback")
         image = Image.frombytes("RGB", SIZE, pixel)
-        ref = take_metrics._read(reference / f"frame_{i:04d}.png", SIZE)
+        ref = reference_frame(reference, i)
         row, previous = take_metrics._measure(i, ref, image, previous)
         rows.append(row)
         if (shot, i) in controls:
@@ -219,9 +242,10 @@ def inspect(root, shot, route, base, alloy, finish, controls, reference):
 def study(base, alloy, finish, root, routes):
     controls, hashes = references(base)
     require(routes and len(set(routes)) == len(routes), "Expected distinct routes")
-    rows = []
+    rows, manifest = [], {}
     for shot in ("original", "edit"):
         reference = frozen_control(base, shot)
+        manifest[shot] = reference[1]
         for route in routes:
             folder = root / f"{route}-{shot}"
             row = inspect(folder, shot, route, base, alloy, finish, controls, reference)
@@ -231,6 +255,7 @@ def study(base, alloy, finish, root, routes):
         "scope": "mechanical request through verified movie before external review",
         "delivery_qualified": False,
         "controls": hashes,
+        "cycles8_png_sha256": manifest,
         "results": rows,
     }
 
