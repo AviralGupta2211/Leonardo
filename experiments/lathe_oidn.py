@@ -97,6 +97,12 @@ class Denoiser:
             self._output = ct.create_string_buffer(self._size)
             self._resources = stack.pop_all()
 
+    def __copy__(self):
+        raise TypeError("OIDN handles have a single owner")
+
+    def __deepcopy__(self, memo):
+        raise TypeError("OIDN handles have a single owner")
+
     def _check(self, operation: str) -> None:
         message = ct.c_char_p()
         code = self._lib.oidnGetDeviceError(self._device, ct.byref(message))

@@ -24,8 +24,8 @@ The two Cycles controls use matching audited projects and persistent scene data 
 | Color 8 | .662 | .670 | .676 | .595 | .222 | .657 |
 | Guided 8 | .497 | .652 | .678 | .623 | .133 | .627 |
 | Guided 16 | .744 | .716 | .709 | .628 | .142 | .591 |
-| Guided Disk 8 | .013 | −.134 | .104 | .089 | −.229 | −.066 |
-| Guided Hybrid 8 | .497 | .652 | .678 | .624 | .133 | .582 |
+| Guided Disk 8 | .013 | −.134 | .103 | .089 | −.229 | −.066 |
+| Guided Hybrid 8 | .497 | .652 | .677 | .624 | .133 | .582 |
 | Cycles 8 | .483 | .383 | .685 | .548 | .097 | .678 |
 
 **Color 8** had the best worst-block score among the native options on both full-resolution probe sets. We used it on all four movies. The choice was made on these development subjects. Changing resolution reversed the lead held by Guided 16 in all four small images. No method hit the .92 floor. Low-sample reference variation, mesh tessellation, finish functions, sampling, material models and denoising can all contribute to residuals. The candidate has no access to a reference image during rendering.

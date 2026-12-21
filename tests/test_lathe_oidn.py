@@ -1,5 +1,6 @@
 """Exercise the OIDN bridge without loading any native denoiser or device."""
 
+import copy
 import ctypes as ct
 from array import array
 from pathlib import Path
@@ -25,6 +26,17 @@ def lib(monkeypatch):
     fake.oidnNewBuffer.side_effect = [20, 21, 22, 23]
     fake.oidnNewFilter.return_value = 30
     return fake
+
+
+def test_no_second_owner(lib):
+    with Denoiser(LIBRARY, 2, 1) as device:
+        for clone in (copy.copy, copy.deepcopy):
+            with pytest.raises(TypeError, match="single owner"):
+                clone(device)
+    lib.oidnReleaseDevice.assert_called_once_with(10)
+    with pytest.raises(RuntimeError, match="closed"):
+        device.filter(COLOR)
+    lib.oidnWriteBuffer.assert_not_called()
 
 
 def test_hdr_filter_reuses_device_and_buffers(lib):

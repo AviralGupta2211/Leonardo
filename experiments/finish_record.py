@@ -127,11 +127,20 @@ def validate_times(r):
     rows = r["writes"]
     w = r["worker"]["wall_s"]
     durations([w, r["prepare_s"], r["filter_setup_s"]], r["wall_s"])
-    # GPU execution overlaps host filtering of the previous frame. Bound
-    # each timeline separately. A sum of both could double-count waiting.
+    # Only adjacent frames can overlap. The native writer must hand off
+    # the current frame before the next frame can begin rendering.
     durations([v["worker"]["wall_s"] for v in rows], w)
     durations([v[k] for v in rows for k in ("display_s", "png_s", "filter_s")], w)
     durations([v["worker"]["gpu_s"] for v in rows], w)
+    gpu_done = host_done = 0.0
+    for row in rows:
+        gpu = row["worker"]
+        require(gpu["gpu_s"] <= gpu["wall_s"], "GPU timing exceeds native elapsed")
+        # One frame may be in flight on Metal while Python processes its predecessor.
+        host_start = max(gpu_done + gpu["wall_s"], host_done)
+        gpu_done = host_start
+        host_done = host_start + sum(row[k] for k in ("filter_s", "display_s", "png_s"))
+    require(host_done <= w, "Impossible pipeline timing")
     for k in ("filter_s", "display_s", "png_s", "gpu_s"):
         values = [v["worker"][k] if k == "gpu_s" else v[k] for v in rows]
         matches(r, {k: sum(values)})
@@ -173,6 +182,18 @@ def verify(root, name, label, film, code):
     return r
 
 
+def check_archive_cost(t):
+    durations(
+        [
+            t["png_verify_decode_and_raw_write_s"],
+            t["png_and_rgb24_sha256_s"],
+            *(t[k]["wall_s"] for k in ("encode", "probe", "decode")),
+            t["verification_s"],
+        ],
+        t["wall_s"],
+    )
+
+
 def delivery(root, name, label, run, built, execute):
     stem = name if label == "movie" else name + "-Cycles"
     dest = root / (stem + "-lossless")
@@ -180,6 +201,7 @@ def delivery(root, name, label, run, built, execute):
     if execute:
         cards_movie.encode(src, dest, height=1080)
     movie = archive(src, dest, run["sha256"])
+    check_archive_cost(movie["timings"])
     start = perf_counter()
     checks = diagnose(src, root / (name + ".json"))
     seconds = perf_counter() - start

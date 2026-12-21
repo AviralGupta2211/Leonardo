@@ -44,6 +44,9 @@ def test_overlapping_components_do_not_mask_invalid_totals():
         "png_s": 0.1,
         "gpu_s": 0.71,
     }
+    with pytest.raises(ValueError, match="pipeline"):
+        validate_times(timing)
+    timing.update(wall_s=1.92, worker={"wall_s": 1.73})
     validate_times(timing)
     for overrides in (
         {"filter_s": 0.8},
@@ -56,6 +59,42 @@ def test_overlapping_components_do_not_mask_invalid_totals():
     ):
         with pytest.raises(ValueError):
             validate_times({**timing, **overrides})
+
+
+def test_two_stage_pipeline_and_archive_costs():
+    from experiments.finish_record import check_archive_cost
+
+    row = {
+        "filter_s": 0.25,
+        "display_s": 0.025,
+        "png_s": 0.025,
+        "worker": {"wall_s": 0.3, "gpu_s": 0.2},
+    }
+    r = {
+        "writes": [row] * 3,
+        "filter": "color",
+        "filter_setup_s": 0.01,
+        "prepare_s": 0.01,
+        "worker": {"wall_s": 1.0},
+        "wall_s": 1.4,
+    }
+    for k in ("filter_s", "display_s", "png_s", "gpu_s"):
+        r[k] = sum(v.get(k, v["worker"].get(k)) for v in r["writes"])
+    with pytest.raises(ValueError, match="pipeline"):
+        validate_times(r)
+    validate_times({**r, "worker": {"wall_s": 1.25}})
+    t = {
+        "wall_s": 6.05,
+        "png_verify_decode_and_raw_write_s": 1.88,
+        "png_and_rgb24_sha256_s": 0.30,
+        "encode": {"wall_s": 0.40},
+        "probe": {"wall_s": 2.55},
+        "decode": {"wall_s": 0.44},
+        "verification_s": 0.47,
+    }
+    check_archive_cost(t)
+    with pytest.raises(ValueError):
+        check_archive_cost({**t, "wall_s": 0.01})
 
 
 @pytest.mark.skipif(shutil.which("c++") is None, reason="needs c++")
