@@ -1,0 +1,5700 @@
+{
+  "scope": "Development probes only. No consecutive motion or delivery test.",
+  "delivery_qualified": false,
+  "decision": "Reject for delivery. Full take and visual review outstanding.",
+  "scorer_sha256": "2c3306604076b3c49a561a413aacfcb92051b2b23ca6bbfe15c98f15eb57ec65",
+  "temporal_assessed": false,
+  "direct_study_sha256": "dd29bb42d84d8bef92c994eeffefa6e62694a081ecd4d21c340744bdd6f4db26",
+  "thresholds": {
+    "max_luma_mae": 0.025,
+    "max_rgb_mae": 0.035,
+    "max_tile_mae": 0.15,
+    "max_temporal_mae": 0.02,
+    "min_ssim": 0.92
+  },
+  "frames": [
+    1,
+    48,
+    96
+  ],
+  "shots": {
+    "original": {
+      "project": "df733197a0c2e77d2075ea32e8a135be8ee2b3dc2697478fb7437f079778c00e",
+      "job": {
+        "source": {
+          "shot": "original",
+          "project": "df733197a0c2e77d2075ea32e8a135be8ee2b3dc2697478fb7437f079778c00e",
+          "scene_sha256": "6cc74986da73a98b7dcc37e66317119b276eda6ab2a391dcf4ddd140f5aae807"
+        },
+        "frames": [
+          1,
+          48,
+          96
+        ],
+        "order": [
+          [
+            "warmup",
+            48
+          ],
+          [
+            "baseline",
+            1
+          ],
+          [
+            "baseline",
+            48
+          ],
+          [
+            "baseline",
+            96
+          ],
+          [
+            "raw8",
+            1
+          ],
+          [
+            "raw8",
+            48
+          ],
+          [
+            "raw8",
+            96
+          ],
+          [
+            "exact8",
+            1
+          ],
+          [
+            "exact8",
+            48
+          ],
+          [
+            "exact8",
+            96
+          ],
+          [
+            "fast",
+            1
+          ],
+          [
+            "fast",
+            48
+          ],
+          [
+            "fast",
+            96
+          ],
+          [
+            "balanced",
+            1
+          ],
+          [
+            "balanced",
+            48
+          ],
+          [
+            "balanced",
+            96
+          ],
+          [
+            "raw1",
+            1
+          ],
+          [
+            "raw1",
+            48
+          ],
+          [
+            "raw1",
+            96
+          ]
+        ],
+        "changes": {
+          "baseline": {},
+          "raw8": {
+            "denoise": false
+          },
+          "exact8": {
+            "use_adaptive_sampling": false
+          },
+          "fast": {
+            "prefilter": "FAST"
+          },
+          "balanced": {
+            "quality": "BALANCED"
+          },
+          "raw1": {
+            "denoise": false,
+            "samples": 1
+          }
+        }
+      },
+      "movie": "e70f94ce74a083d8dc236d500afeb822beba2962442eab0affef1ceee4e79159",
+      "clock": {
+        "wall_s": 24.9737020409666,
+        "exit": 0,
+        "log_sha256": "76ede64d25f500ee967d1db00a1d199ca353a857f7e6ed98e3d1be392a1f829d",
+        "script_sha256": "c2b48f6e408f9aa16f0958e71ae36228a33d822b88667684be370b5b0e116404",
+        "worker_sha256": "14dffbd9f735c9636bfef6c6e94029d3728229a761a6dd643f10463270270fea"
+      },
+      "direct_settings": {
+        "blender": "4.5.18 LTS",
+        "devices": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "device": "GPU",
+        "compute_device_type": "METAL",
+        "samples": 8,
+        "seed": 37,
+        "use_animated_seed": false,
+        "use_adaptive_sampling": true,
+        "denoise": true,
+        "denoiser": "OPENIMAGEDENOISE",
+        "denoising_use_gpu": true,
+        "pixel_filter_type": "BOX",
+        "dither_intensity": 0.0,
+        "use_persistent_data": true,
+        "bounces": {
+          "max_bounces": 3,
+          "diffuse_bounces": 1,
+          "glossy_bounces": 2
+        },
+        "view": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "camera": "Track",
+        "preset": "hero",
+        "threshold": 0.05000000074505806,
+        "sampling_pattern": "AUTOMATIC",
+        "prefilter": "ACCURATE",
+        "quality": "HIGH",
+        "guides": "RGB_ALBEDO_NORMAL",
+        "layer_denoise": true,
+        "format": "TARGA_RAW",
+        "color_mode": "RGB",
+        "color_depth": "8",
+        "use_border": false,
+        "size": [
+          1920,
+          1080
+        ],
+        "resolution_percentage": 100,
+        "fps": 24,
+        "fps_base": 1.0,
+        "meshes": 24
+      },
+      "hardware": {
+        "build": "4b433dc91dcc",
+        "metalrt": "AUTO",
+        "kernel_optimization_level": "FULL",
+        "metal_devices": [
+          {
+            "name": "Apple M3 Pro (GPU - 18 cores)",
+            "hardware_rt_supported": true,
+            "oidn_supported": true
+          }
+        ]
+      },
+      "metalrt_log": [],
+      "warmup": {
+        "route": "warmup",
+        "frame": 48,
+        "settings": {
+          "samples": 8,
+          "use_adaptive_sampling": true,
+          "denoise": true,
+          "prefilter": "ACCURATE",
+          "quality": "HIGH",
+          "blender": "4.5.18 LTS",
+          "preset": "hero",
+          "meshes": 24,
+          "bounces": {
+            "max_bounces": 3,
+            "diffuse_bounces": 1,
+            "glossy_bounces": 2
+          },
+          "camera": "Track",
+          "fps": 24,
+          "fps_base": 1.0,
+          "device": "GPU",
+          "compute_device_type": "METAL",
+          "devices": [
+            "Apple M3 Pro (GPU - 18 cores)"
+          ],
+          "seed": 37,
+          "use_animated_seed": false,
+          "sampling_pattern": "AUTOMATIC",
+          "threshold": 0.05000000074505806,
+          "adaptive_min_samples": 0,
+          "time_limit": 0.0,
+          "use_sample_subset": false,
+          "use_layer_samples": "USE",
+          "layer_samples": 0,
+          "layer_denoise": true,
+          "store_passes": false,
+          "denoiser": "OPENIMAGEDENOISE",
+          "denoising_use_gpu": true,
+          "guides": "RGB_ALBEDO_NORMAL",
+          "pixel_filter_type": "BOX",
+          "engine": "CYCLES",
+          "use_persistent_data": true,
+          "size": [
+            1920,
+            1080
+          ],
+          "resolution_percentage": 100,
+          "use_border": false,
+          "dither_intensity": 0.0,
+          "format": "TARGA_RAW",
+          "color_depth": "8",
+          "color_mode": "RGB",
+          "view": "AgX",
+          "look": "AgX - Medium High Contrast"
+        },
+        "pose": {
+          "eye": [
+            2.360668420791626,
+            -4.4268035888671875,
+            4.243187427520752
+          ],
+          "key": [
+            -1.0664458274841309,
+            2.0028951168060303,
+            4.12994384765625,
+            215.79949951171875
+          ],
+          "angle": 3.108523368835449
+        },
+        "seconds": 4.05816416698508,
+        "render_write_s": 4.057957041950431,
+        "sha256": "4d524fb4df3160a0f1a1d16168cc2a52f27509b13f697492f52e0458ff36b5ba",
+        "cycles_progress": [
+          "Loading render kernels (may take a few minutes the first time)",
+          "     29 instances",
+          "Loading denoising kernels (may take a few minutes the first time)",
+          "Sample 0/8 (Using optimized kernels)",
+          "Sample 1/8 (Using optimized kernels)",
+          "Sample 8/8 (Using optimized kernels)",
+          "Time: 00:04.03 (Saving: 00:00.14)"
+        ],
+        "rgb_sha256": "0041e69c2df6a62a78e3a6a7b2b49d95d91be94e4d1bf70459e971d7486cf12f"
+      },
+      "probes": [
+        {
+          "route": "baseline",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              3.5076513290405273,
+              -4.36569881439209,
+              3.7798030376434326
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 1.5643827089807019,
+          "render_write_s": 1.5640351669862866,
+          "sha256": "982b46e7123630ee780c4f076715e182532743ed5ff792e7630c820bc4151fce",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (Using optimized kernels)",
+            "Sample 1/8 (Using optimized kernels)",
+            "Sample 8/8 (Using optimized kernels)",
+            "Time: 00:01.56 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "c4aee5768d0a3687f3928c19bd6bc7942ed768d00ec98513188a0b432bbc2289",
+          "direct_rgb_sha256": "0657d556d77634407cf71b1b2ce7bd6905a4758a2d3f11d19b3210a0de50b0cb",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 9.327342047930284e-06,
+            "rgb_mae": 9.599673202614379e-06,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999753553723728,
+            "min_block_ssim": 0.998824848220552,
+            "min_block_xyxy": [
+              384,
+              832,
+              400,
+              848
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6823529411764706,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "baseline",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.360668420791626,
+              -4.4268035888671875,
+              4.243187427520752
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 1.599470833025407,
+          "render_write_s": 1.599313542013988,
+          "sha256": "34abcffd61df36971a652b09ca4c07ec798e3c09732d8f449c7ee02d3c60fc2b",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (Using optimized kernels)",
+            "Sample 1/8 (Using optimized kernels)",
+            "Sample 8/8 (Using optimized kernels)",
+            "Time: 00:01.59 (Saving: 00:00.03)"
+          ],
+          "rgb_sha256": "a5a2c5fb44dca155549df2c48e96e692b564ea7ee540413d790239eb97120502",
+          "direct_rgb_sha256": "92c6ab312053fb3d67f1312d37d8a6a5da718a8578918480d0f1361dbcd1d3cf",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 2.8174927378358753e-05,
+            "rgb_mae": 2.9361333010570483e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.999940766358067,
+            "min_block_ssim": 0.9989560080729777,
+            "min_block_xyxy": [
+              1024,
+              288,
+              1040,
+              304
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.8274509803921568,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "baseline",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.3016241788864136,
+              -4.15510892868042,
+              4.630241394042969
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 1.1933974160347134,
+          "render_write_s": 1.1930987079977058,
+          "sha256": "e4a0495365311cba0baeb641338c19d14b64e1634a8cdf1190ceb4e0ea158a01",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (Using optimized kernels)",
+            "Sample 1/8 (Using optimized kernels)",
+            "Sample 8/8 (Using optimized kernels)",
+            "Time: 00:01.19 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "b8954f4269b06ce01759b0fa76669e0e4fbadecb61a9bf9bb78a16ffed99faa2",
+          "direct_rgb_sha256": "6eab9271b86e97cb23b068db37740d5a1e55f5277adc129f3f8e136a72f9b9dd",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 2.8653398087630112e-05,
+            "rgb_mae": 2.955612543371258e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999476756952462,
+            "min_block_ssim": 0.998894827312572,
+            "min_block_xyxy": [
+              672,
+              192,
+              688,
+              208
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8705882352941177,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "raw8",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              3.5076513290405273,
+              -4.36569881439209,
+              3.7798030376434326
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 0.7475620839977637,
+          "render_write_s": 0.7472861669957638,
+          "sha256": "f03d1514837fe9b71c82b9c11b64a9b12661e5d7d30e35ced38c4e0396847aef",
+          "cycles_progress": [
+            "Loading render kernels (may take a few minutes the first time)",
+            "     29 instances",
+            "Sample 0/8 (6 kernels to optimize)",
+            "Sample 1/8 (6 kernels to optimize)",
+            "Sample 8/8 (6 kernels to optimize)",
+            "Time: 00:00.74 (Saving: 00:00.05)"
+          ],
+          "rgb_sha256": "dcb7c122e274a2b833c9b0ace191c739abe319754c7d5f142732fe736ec61274",
+          "direct_rgb_sha256": "0657d556d77634407cf71b1b2ce7bd6905a4758a2d3f11d19b3210a0de50b0cb",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 0.037783844710723796,
+            "rgb_mae": 0.038134878308319214,
+            "max_tile_mae": 0.23529411764705882,
+            "worst_tile_xyxy": [
+              480,
+              224,
+              496,
+              240
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.6210859463682616,
+            "min_block_ssim": 0.030519882003754044,
+            "min_block_xyxy": [
+              1408,
+              448,
+              1424,
+              464
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6823529411764706,
+            "max_rgb_code_error": 220,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 0.03778398844105543,
+            "rgb_mae": 0.038134933783184055,
+            "max_tile_mae": 0.23529411764705882,
+            "worst_tile_xyxy": [
+              480,
+              224,
+              496,
+              240
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.6210859675007222,
+            "min_block_ssim": 0.030519882003754044,
+            "min_block_xyxy": [
+              1408,
+              448,
+              1424,
+              464
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6823529411764706,
+            "max_rgb_code_error": 220,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "raw8",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.360668420791626,
+              -4.4268035888671875,
+              4.243187427520752
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 0.7577583329984918,
+          "render_write_s": 0.7575867080013268,
+          "sha256": "48739148168f05d0cd21e08020a253828e58a978fe095c467f274b9bf07dc6c8",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (6 kernels to optimize)",
+            "Sample 1/8 (6 kernels to optimize)",
+            "Sample 8/8 (6 kernels to optimize)",
+            "Time: 00:00.75 (Saving: 00:00.04)"
+          ],
+          "rgb_sha256": "b9aa6c5edbd1e8f5bd9b23e03be074f40a84b7e16d82ff4fb3e6c6eababfc33b",
+          "direct_rgb_sha256": "92c6ab312053fb3d67f1312d37d8a6a5da718a8578918480d0f1361dbcd1d3cf",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 0.04194006445170661,
+            "rgb_mae": 0.04249257519365771,
+            "max_tile_mae": 0.30980392156862746,
+            "worst_tile_xyxy": [
+              1136,
+              736,
+              1152,
+              752
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.6349427353592326,
+            "min_block_ssim": 0.022091777437822094,
+            "min_block_xyxy": [
+              256,
+              272,
+              272,
+              288
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.8352941176470589,
+            "max_rgb_code_error": 215,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 0.04194013253449528,
+            "rgb_mae": 0.04249260923505205,
+            "max_tile_mae": 0.30980392156862746,
+            "worst_tile_xyxy": [
+              1136,
+              736,
+              1152,
+              752
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.6349373398555043,
+            "min_block_ssim": 0.022025521348943745,
+            "min_block_xyxy": [
+              256,
+              272,
+              272,
+              288
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.8352941176470589,
+            "max_rgb_code_error": 215,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "raw8",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.3016241788864136,
+              -4.15510892868042,
+              4.630241394042969
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 0.7603157080011442,
+          "render_write_s": 0.7599813329870813,
+          "sha256": "d8d2e18f2e31936f8e1d4cd94504d3a10a52a5f611781dafee758ca0719458ea",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (6 kernels to optimize)",
+            "Sample 1/8 (6 kernels to optimize)",
+            "Sample 8/8 (6 kernels to optimize)",
+            "Time: 00:00.75 (Saving: 00:00.03)"
+          ],
+          "rgb_sha256": "5b7ebe4bd7b61cf03ae1d7bf3c3eeae0ee53ece7c07c8a3f06bc7729ee3b0350",
+          "direct_rgb_sha256": "6eab9271b86e97cb23b068db37740d5a1e55f5277adc129f3f8e136a72f9b9dd",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 0.04254719650205761,
+            "rgb_mae": 0.042959775679819255,
+            "max_tile_mae": 0.2901960784313726,
+            "worst_tile_xyxy": [
+              1552,
+              640,
+              1568,
+              656
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.618308999631577,
+            "min_block_ssim": 0.022553744467990113,
+            "min_block_xyxy": [
+              48,
+              272,
+              64,
+              288
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8705882352941177,
+            "max_rgb_code_error": 220,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 0.042546733160856935,
+            "rgb_mae": 0.04295953423807795,
+            "max_tile_mae": 0.2901960784313726,
+            "worst_tile_xyxy": [
+              1552,
+              640,
+              1568,
+              656
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.6183118731554847,
+            "min_block_ssim": 0.02257022552283837,
+            "min_block_xyxy": [
+              48,
+              272,
+              64,
+              288
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8705882352941177,
+            "max_rgb_code_error": 220,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "exact8",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": false,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              3.5076513290405273,
+              -4.36569881439209,
+              3.7798030376434326
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 3.03002025000751,
+          "render_write_s": 3.0297212500008754,
+          "sha256": "bba45a3cc2cab7671bb37c776512f108a686d4dd3e42e117ef9d7d77c7b5cb19",
+          "cycles_progress": [
+            "Loading render kernels (may take a few minutes the first time)",
+            "     29 instances",
+            "Loading denoising kernels (may take a few minutes the first time)",
+            "Sample 0/8 (6 kernels to optimize)",
+            "Sample 1/8 (6 kernels to optimize)",
+            "Sample 8/8 (5 kernels to optimize)",
+            "Time: 00:03.01 (Saving: 00:00.14)"
+          ],
+          "rgb_sha256": "149cc5fe7b382e235e54f664429b19bac57774b97d2b64ce30e07b25affdcb7c",
+          "direct_rgb_sha256": "0657d556d77634407cf71b1b2ce7bd6905a4758a2d3f11d19b3210a0de50b0cb",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 4.481738683127572e-05,
+            "rgb_mae": 4.656169309287501e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999022769701568,
+            "min_block_ssim": 0.9989781194494769,
+            "min_block_xyxy": [
+              416,
+              944,
+              432,
+              960
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6823529411764706,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 4.326661220043573e-05,
+            "rgb_mae": 4.492014141047365e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.999908570070823,
+            "min_block_ssim": 0.9983450506383766,
+            "min_block_xyxy": [
+              384,
+              832,
+              400,
+              848
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6823529411764706,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "exact8",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": false,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.360668420791626,
+              -4.4268035888671875,
+              4.243187427520752
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 1.533409500028938,
+          "render_write_s": 1.5330357500351965,
+          "sha256": "049e6cec054c1774c02f7c94a686d06c381159645f055001ba620a896d8e6e48",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (5 kernels to optimize)",
+            "Sample 1/8 (5 kernels to optimize)",
+            "Sample 8/8 (5 kernels to optimize)",
+            "Time: 00:01.53 (Saving: 00:00.04)"
+          ],
+          "rgb_sha256": "a1abaa7fea6b2f3898489e5e1ca6901594a0347d89c1828337ae434a558dd203",
+          "direct_rgb_sha256": "92c6ab312053fb3d67f1312d37d8a6a5da718a8578918480d0f1361dbcd1d3cf",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 4.586132292423142e-05,
+            "rgb_mae": 4.7923348866295487e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999156813212184,
+            "min_block_ssim": 0.9988082339119027,
+            "min_block_xyxy": [
+              1008,
+              304,
+              1024,
+              320
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.8274509803921568,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 4.7775205761316875e-05,
+            "rgb_mae": 4.976284495279593e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999082126156886,
+            "min_block_ssim": 0.9988945090514407,
+            "min_block_xyxy": [
+              80,
+              912,
+              96,
+              928
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.8274509803921568,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "exact8",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": false,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.3016241788864136,
+              -4.15510892868042,
+              4.630241394042969
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 1.2475921669974923,
+          "render_write_s": 1.247286458965391,
+          "sha256": "7a40cfad30a01e2820d898c23639ca2812c994dc161bb5de4ef4d9f0b025c0ca",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (4 kernels to optimize)",
+            "Sample 1/8 (4 kernels to optimize)",
+            "Sample 8/8 (2 kernels to optimize)",
+            "Time: 00:01.24 (Saving: 00:00.03)"
+          ],
+          "rgb_sha256": "5f37f5af1864185efda533b7a7728af0c514b37e2cd1396dd7f9449e80751318",
+          "direct_rgb_sha256": "6eab9271b86e97cb23b068db37740d5a1e55f5277adc129f3f8e136a72f9b9dd",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 4.808536068748487e-05,
+            "rgb_mae": 5.015495138384572e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999126052124658,
+            "min_block_ssim": 0.9986763351285332,
+            "min_block_xyxy": [
+              688,
+              176,
+              704,
+              192
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8705882352941177,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 4.7773314572742676e-05,
+            "rgb_mae": 4.968278463648834e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999147861240612,
+            "min_block_ssim": 0.9988067241005211,
+            "min_block_xyxy": [
+              768,
+              144,
+              784,
+              160
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8705882352941177,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "fast",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "FAST",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              3.5076513290405273,
+              -4.36569881439209,
+              3.7798030376434326
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 0.9312244579778053,
+          "render_write_s": 0.9310527499765158,
+          "sha256": "f3109e1b904158ba0657fa4bc242ba620d3255e924089cf76a72a332b6ca0589",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (2 kernels to optimize)",
+            "Sample 1/8 (2 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.92 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "7b13edcbb592784866d1668ab6ec32bcc96b44d79fca8e69d763abdac1e6bbbc",
+          "direct_rgb_sha256": "0657d556d77634407cf71b1b2ce7bd6905a4758a2d3f11d19b3210a0de50b0cb",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 0.0040004028231663035,
+            "rgb_mae": 0.004123251911361253,
+            "max_tile_mae": 0.0392156862745098,
+            "worst_tile_xyxy": [
+              1280,
+              624,
+              1296,
+              640
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9902682885864897,
+            "min_block_ssim": 0.6041332618805193,
+            "min_block_xyxy": [
+              944,
+              656,
+              960,
+              672
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6862745098039216,
+            "max_rgb_code_error": 81,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 0.004000546553497943,
+            "rgb_mae": 0.00412325065056887,
+            "max_tile_mae": 0.0392156862745098,
+            "worst_tile_xyxy": [
+              1280,
+              624,
+              1296,
+              640
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9902681181413977,
+            "min_block_ssim": 0.6040052119447044,
+            "min_block_xyxy": [
+              944,
+              656,
+              960,
+              672
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6862745098039216,
+            "max_rgb_code_error": 81,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "fast",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "FAST",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.360668420791626,
+              -4.4268035888671875,
+              4.243187427520752
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 0.7906105419970118,
+          "render_write_s": 0.7903816250036471,
+          "sha256": "ee83f328a11d25a19381efc69cc217a3f61ec1397f876397f0f8dbdae2641777",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.78 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "f93fd2234c7045524744c1ab09364fb3b9f9d34c9a30fa338a6185c4e7279526",
+          "direct_rgb_sha256": "92c6ab312053fb3d67f1312d37d8a6a5da718a8578918480d0f1361dbcd1d3cf",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 0.004524078612926652,
+            "rgb_mae": 0.004625484774671186,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              512,
+              240,
+              528,
+              256
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9890504556704987,
+            "min_block_ssim": 0.5400408984018991,
+            "min_block_xyxy": [
+              1712,
+              784,
+              1728,
+              800
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.8274509803921568,
+            "max_rgb_code_error": 86,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 0.004524245037521181,
+            "rgb_mae": 0.004625475949124506,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              512,
+              240,
+              528,
+              256
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9890489656739496,
+            "min_block_ssim": 0.5395805725943521,
+            "min_block_xyxy": [
+              1712,
+              784,
+              1728,
+              800
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.8274509803921568,
+            "max_rgb_code_error": 86,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "fast",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "FAST",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.3016241788864136,
+              -4.15510892868042,
+              4.630241394042969
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 0.7953742090030573,
+          "render_write_s": 0.7949964590370655,
+          "sha256": "b605a3588d9e6ee01100ae2e9b60cd592a2220bea0b6d150021785d71e0e5642",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.79 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "0b435178709ad5f161ddd3b61d1937094c4b92b1c6237a69e833f7a4471cb288",
+          "direct_rgb_sha256": "6eab9271b86e97cb23b068db37740d5a1e55f5277adc129f3f8e136a72f9b9dd",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 0.004905820700193657,
+            "rgb_mae": 0.005026716190591463,
+            "max_tile_mae": 0.054901960784313725,
+            "worst_tile_xyxy": [
+              640,
+              400,
+              656,
+              416
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.9866473089337721,
+            "min_block_ssim": 0.4897568006378448,
+            "min_block_xyxy": [
+              1008,
+              416,
+              1024,
+              432
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8745098039215686,
+            "max_rgb_code_error": 100,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 0.0049059133684337935,
+            "rgb_mae": 0.00502698536976519,
+            "max_tile_mae": 0.054901960784313725,
+            "worst_tile_xyxy": [
+              640,
+              400,
+              656,
+              416
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.986647850818667,
+            "min_block_ssim": 0.489168281163604,
+            "min_block_xyxy": [
+              1008,
+              416,
+              1024,
+              432
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8745098039215686,
+            "max_rgb_code_error": 100,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "balanced",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "BALANCED",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              3.5076513290405273,
+              -4.36569881439209,
+              3.7798030376434326
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 1.385221625037957,
+          "render_write_s": 1.3850874170311727,
+          "sha256": "784fa57b19c8e5868eecbf7a94a2d8f51e4b1be29a7e6978d51c2c0115ee5cc4",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:01.38 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "61fe53de8782ccae69d0171ac4c1a830fe52603133a78af77b8f8bb2a14ee8f4",
+          "direct_rgb_sha256": "0657d556d77634407cf71b1b2ce7bd6905a4758a2d3f11d19b3210a0de50b0cb",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 0.0038466813422900026,
+            "rgb_mae": 0.003909863430969096,
+            "max_tile_mae": 0.0392156862745098,
+            "worst_tile_xyxy": [
+              992,
+              672,
+              1008,
+              688
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9895385988376818,
+            "min_block_ssim": 0.5604673497356513,
+            "min_block_xyxy": [
+              1424,
+              640,
+              1440,
+              656
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6823529411764706,
+            "max_rgb_code_error": 79,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 0.0038468553316388285,
+            "rgb_mae": 0.0039098810820624545,
+            "max_tile_mae": 0.0392156862745098,
+            "worst_tile_xyxy": [
+              992,
+              672,
+              1008,
+              688
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9895389057049372,
+            "min_block_ssim": 0.5604673497356513,
+            "min_block_xyxy": [
+              1424,
+              640,
+              1440,
+              656
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6823529411764706,
+            "max_rgb_code_error": 79,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "balanced",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "BALANCED",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.360668420791626,
+              -4.4268035888671875,
+              4.243187427520752
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 0.9750714169931598,
+          "render_write_s": 0.974917416984681,
+          "sha256": "01995c98b9783fb43c3a8f66c2966fbcbbaa31489ca0cffb30b8d58337dfccb0",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.97 (Saving: 00:00.03)"
+          ],
+          "rgb_sha256": "cbbebfefe3e6ef3205f5a599d947c8eb8148e5669ad57d3b7da75c0695c34618",
+          "direct_rgb_sha256": "92c6ab312053fb3d67f1312d37d8a6a5da718a8578918480d0f1361dbcd1d3cf",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 0.004126666137133866,
+            "rgb_mae": 0.004222295348180425,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              1600,
+              480,
+              1616,
+              496
+            ],
+            "worst_tile_channel": "G",
+            "ssim": 0.9904077510095732,
+            "min_block_ssim": 0.5676570684876672,
+            "min_block_xyxy": [
+              1600,
+              448,
+              1616,
+              464
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.8313725490196079,
+            "max_rgb_code_error": 57,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 0.004126564012950859,
+            "rgb_mae": 0.00422212640200113,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              1600,
+              480,
+              1616,
+              496
+            ],
+            "worst_tile_channel": "G",
+            "ssim": 0.9904074076681759,
+            "min_block_ssim": 0.5676570684876672,
+            "min_block_xyxy": [
+              1600,
+              448,
+              1616,
+              464
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.8313725490196079,
+            "max_rgb_code_error": 57,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "balanced",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "BALANCED",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.3016241788864136,
+              -4.15510892868042,
+              4.630241394042969
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 0.9149593340116553,
+          "render_write_s": 0.9147547089960426,
+          "sha256": "5c96a0d890e4ce5a4bcaaecef8fa6300a06c4354fa29fbd829a49da1720a760b",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.91 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "4789642064efdd29bf7160ffad4df5e29450f121e3d60d91e59632eeaeed13f8",
+          "direct_rgb_sha256": "6eab9271b86e97cb23b068db37740d5a1e55f5277adc129f3f8e136a72f9b9dd",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 0.004223266158315178,
+            "rgb_mae": 0.004380725888606472,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              48,
+              432,
+              64,
+              448
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9902603102722242,
+            "min_block_ssim": 0.6775135046929732,
+            "min_block_xyxy": [
+              48,
+              448,
+              64,
+              464
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8745098039215686,
+            "max_rgb_code_error": 85,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 0.004223218878600823,
+            "rgb_mae": 0.004380872770919067,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              48,
+              432,
+              64,
+              448
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9902605734486292,
+            "min_block_ssim": 0.6776943427767493,
+            "min_block_xyxy": [
+              48,
+              448,
+              64,
+              464
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8745098039215686,
+            "max_rgb_code_error": 85,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "raw1",
+          "frame": 1,
+          "settings": {
+            "samples": 1,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              3.5076513290405273,
+              -4.36569881439209,
+              3.7798030376434326
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 0.22841233405051753,
+          "render_write_s": 0.2281368340482004,
+          "sha256": "693cc94e34ba875d095564f63e920df158d9dc92ca56ca0a5a8425cb80b3be0b",
+          "cycles_progress": [
+            "Loading render kernels (may take a few minutes the first time)",
+            "     29 instances",
+            "Sample 0/1 (1 kernels to optimize)",
+            "Sample 1/1 (1 kernels to optimize)",
+            "Time: 00:00.22 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "91e5951e83770437a50c2b9955d86e531138795811a24b5615c4e979abd2d294",
+          "direct_rgb_sha256": "0657d556d77634407cf71b1b2ce7bd6905a4758a2d3f11d19b3210a0de50b0cb",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 0.13834782362018883,
+            "rgb_mae": 0.13988687414266118,
+            "max_tile_mae": 0.48627450980392156,
+            "worst_tile_xyxy": [
+              752,
+              512,
+              768,
+              528
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.1708593668140777,
+            "min_block_ssim": -0.08396870335717364,
+            "min_block_xyxy": [
+              224,
+              304,
+              240,
+              320
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6352941176470588,
+            "max_rgb_code_error": 255,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 0.1383478463144517,
+            "rgb_mae": 0.13988684136205923,
+            "max_tile_mae": 0.48627450980392156,
+            "worst_tile_xyxy": [
+              752,
+              512,
+              768,
+              528
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.17085565130696342,
+            "min_block_ssim": -0.08448109784562516,
+            "min_block_xyxy": [
+              224,
+              304,
+              240,
+              320
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.6823529411764706,
+            "p95": 0.6352941176470588,
+            "max_rgb_code_error": 255,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "raw1",
+          "frame": 48,
+          "settings": {
+            "samples": 1,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.360668420791626,
+              -4.4268035888671875,
+              4.243187427520752
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 0.1493916250183247,
+          "render_write_s": 0.1492518339655362,
+          "sha256": "c5f25001787c2758fa068bd7513aed22b481a85d7719617231ab3f0d884f862e",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/1 (1 kernels to optimize)",
+            "Sample 1/1 (1 kernels to optimize)",
+            "Time: 00:00.14 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "6bcc98cabcab1f2a9248b32935dd23b1434ee73aa60551ba1dec60fc08bd633d",
+          "direct_rgb_sha256": "92c6ab312053fb3d67f1312d37d8a6a5da718a8578918480d0f1361dbcd1d3cf",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 0.14547848205640282,
+            "rgb_mae": 0.14701205443597193,
+            "max_tile_mae": 0.5372549019607843,
+            "worst_tile_xyxy": [
+              1328,
+              848,
+              1344,
+              864
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.18627273494315877,
+            "min_block_ssim": -0.03963873570323222,
+            "min_block_xyxy": [
+              352,
+              256,
+              368,
+              272
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.7607843137254902,
+            "max_rgb_code_error": 253,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 0.1454781756838538,
+            "rgb_mae": 0.1470119018800936,
+            "max_tile_mae": 0.5372549019607843,
+            "worst_tile_xyxy": [
+              1328,
+              848,
+              1344,
+              864
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.18627382869520168,
+            "min_block_ssim": -0.03974166096952258,
+            "min_block_xyxy": [
+              352,
+              256,
+              368,
+              272
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8274509803921568,
+            "p95": 0.7607843137254902,
+            "max_rgb_code_error": 253,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "raw1",
+          "frame": 96,
+          "settings": {
+            "samples": 1,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 24,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.3016241788864136,
+              -4.15510892868042,
+              4.630241394042969
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 0.15368191699963063,
+          "render_write_s": 0.15353699994739145,
+          "sha256": "f0fe17a991b4ae5540931365c4001201b07e7c7f485c6393fe3b1442cf408ef5",
+          "cycles_progress": [
+            "     29 instances",
+            "Sample 0/1 (1 kernels to optimize)",
+            "Sample 1/1 (1 kernels to optimize)",
+            "Time: 00:00.15 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "ba9f8aca40e73e1821f96b2fe0f42cf7f84091969458ced1e7717f46e8a95d55",
+          "direct_rgb_sha256": "6eab9271b86e97cb23b068db37740d5a1e55f5277adc129f3f8e136a72f9b9dd",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 0.16390111542302105,
+            "rgb_mae": 0.16508396940309045,
+            "max_tile_mae": 0.5450980392156862,
+            "worst_tile_xyxy": [
+              1696,
+              576,
+              1712,
+              592
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.19479112759661174,
+            "min_block_ssim": -0.033080156939779885,
+            "min_block_xyxy": [
+              1360,
+              544,
+              1376,
+              560
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.7607843137254902,
+            "max_rgb_code_error": 250,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 0.16390060291091746,
+            "rgb_mae": 0.16508377713225209,
+            "max_tile_mae": 0.5450980392156862,
+            "worst_tile_xyxy": [
+              1696,
+              576,
+              1712,
+              592
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.19479421276746595,
+            "min_block_ssim": -0.03246631454724624,
+            "min_block_xyxy": [
+              1360,
+              544,
+              1376,
+              560
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.7607843137254902,
+            "max_rgb_code_error": 250,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        }
+      ],
+      "routes": {
+        "baseline": {
+          "total_s": 4.357250958040822,
+          "mean_s": 1.4524169860136074,
+          "median_s": 1.5643827089807019,
+          "min_block_ssim": 0.998824848220552,
+          "failed_frames": [],
+          "failed_vs_current": null
+        },
+        "raw8": {
+          "total_s": 2.2656361249973997,
+          "mean_s": 0.7552120416657999,
+          "median_s": 0.7577583329984918,
+          "min_block_ssim": 0.022091777437822094,
+          "failed_frames": [
+            1,
+            48,
+            96
+          ],
+          "failed_vs_current": [
+            1,
+            48,
+            96
+          ]
+        },
+        "exact8": {
+          "total_s": 5.8110219170339406,
+          "mean_s": 1.9370073056779802,
+          "median_s": 1.533409500028938,
+          "min_block_ssim": 0.9986763351285332,
+          "failed_frames": [],
+          "failed_vs_current": []
+        },
+        "fast": {
+          "total_s": 2.5172092089778744,
+          "mean_s": 0.8390697363259582,
+          "median_s": 0.7953742090030573,
+          "min_block_ssim": 0.4897568006378448,
+          "failed_frames": [
+            1,
+            48,
+            96
+          ],
+          "failed_vs_current": [
+            1,
+            48,
+            96
+          ]
+        },
+        "balanced": {
+          "total_s": 3.275252376042772,
+          "mean_s": 1.0917507920142573,
+          "median_s": 0.9750714169931598,
+          "min_block_ssim": 0.5604673497356513,
+          "failed_frames": [
+            1,
+            48,
+            96
+          ],
+          "failed_vs_current": [
+            1,
+            48,
+            96
+          ]
+        },
+        "raw1": {
+          "total_s": 0.5314858760684729,
+          "mean_s": 0.17716195868949094,
+          "median_s": 0.15368191699963063,
+          "min_block_ssim": -0.08396870335717364,
+          "failed_frames": [
+            1,
+            48,
+            96
+          ],
+          "failed_vs_current": [
+            1,
+            48,
+            96
+          ]
+        }
+      },
+      "differences": {
+        "baseline_minus_raw8": {
+          "paired_s": [
+            0.8168206249829382,
+            0.8417125000269152,
+            0.43308170803356916
+          ],
+          "mean_s": 0.6972049443478076,
+          "median_s": 0.8168206249829382,
+          "fraction_of_left": 0.4800308389819916
+        },
+        "baseline_minus_exact8": {
+          "paired_s": [
+            -1.4656375410268083,
+            0.06606133299646899,
+            -0.054194750962778926
+          ],
+          "mean_s": -0.48459031966437277,
+          "median_s": -0.054194750962778926,
+          "fraction_of_left": -0.3336440735207931
+        },
+        "baseline_minus_fast": {
+          "paired_s": [
+            0.6331582510028966,
+            0.8088602910283953,
+            0.39802320703165606
+          ],
+          "mean_s": 0.6133472496876493,
+          "median_s": 0.6331582510028966,
+          "fraction_of_left": 0.4222941865827938
+        },
+        "baseline_minus_balanced": {
+          "paired_s": [
+            0.17916108394274488,
+            0.6243994160322472,
+            0.2784380820230581
+          ],
+          "mean_s": 0.36066619399935007,
+          "median_s": 0.2784380820230581,
+          "fraction_of_left": 0.2483213825454194
+        },
+        "baseline_minus_raw1": {
+          "paired_s": [
+            1.3359703749301843,
+            1.4500792080070823,
+            1.0397154990350828
+          ],
+          "mean_s": 1.2752550273241166,
+          "median_s": 1.3359703749301843,
+          "fraction_of_left": 0.8780226612635945
+        },
+        "raw8_minus_raw1": {
+          "paired_s": [
+            0.5191497499472462,
+            0.6083667079801671,
+            0.6066337910015136
+          ],
+          "mean_s": 0.578050082976309,
+          "median_s": 0.6066337910015136,
+          "fraction_of_left": 0.7654142824593765
+        }
+      }
+    },
+    "edit": {
+      "project": "bec4a3da6cfae5dc46761ba7c1035c90e19c17fc62af0e8e823aff77d0461cb9",
+      "job": {
+        "source": {
+          "shot": "edit",
+          "project": "bec4a3da6cfae5dc46761ba7c1035c90e19c17fc62af0e8e823aff77d0461cb9",
+          "scene_sha256": "f29c4ab5db1f1c25b460809505f5d03c897e97abf250b9e6b8afba08725d4769"
+        },
+        "frames": [
+          1,
+          48,
+          96
+        ],
+        "order": [
+          [
+            "warmup",
+            48
+          ],
+          [
+            "raw1",
+            1
+          ],
+          [
+            "raw1",
+            48
+          ],
+          [
+            "raw1",
+            96
+          ],
+          [
+            "balanced",
+            1
+          ],
+          [
+            "balanced",
+            48
+          ],
+          [
+            "balanced",
+            96
+          ],
+          [
+            "fast",
+            1
+          ],
+          [
+            "fast",
+            48
+          ],
+          [
+            "fast",
+            96
+          ],
+          [
+            "exact8",
+            1
+          ],
+          [
+            "exact8",
+            48
+          ],
+          [
+            "exact8",
+            96
+          ],
+          [
+            "raw8",
+            1
+          ],
+          [
+            "raw8",
+            48
+          ],
+          [
+            "raw8",
+            96
+          ],
+          [
+            "baseline",
+            1
+          ],
+          [
+            "baseline",
+            48
+          ],
+          [
+            "baseline",
+            96
+          ]
+        ],
+        "changes": {
+          "baseline": {},
+          "raw8": {
+            "denoise": false
+          },
+          "exact8": {
+            "use_adaptive_sampling": false
+          },
+          "fast": {
+            "prefilter": "FAST"
+          },
+          "balanced": {
+            "quality": "BALANCED"
+          },
+          "raw1": {
+            "denoise": false,
+            "samples": 1
+          }
+        }
+      },
+      "movie": "730b978ab313be77c8384b2fb217a2e8cdf9efaad7dc1f3da08d12fea3489a4a",
+      "clock": {
+        "wall_s": 28.56162812502589,
+        "exit": 0,
+        "log_sha256": "28d5129f356c9e712b9745bb9bfa46dadc2fdca7ecc18867b3e1d9e837a1ff3b",
+        "script_sha256": "c2b48f6e408f9aa16f0958e71ae36228a33d822b88667684be370b5b0e116404",
+        "worker_sha256": "d72f85cc22cdaee6fd647fee46e36da16c1b0f2a3b75272450c0413b55860666"
+      },
+      "direct_settings": {
+        "blender": "4.5.18 LTS",
+        "devices": [
+          "Apple M3 Pro (GPU - 18 cores)"
+        ],
+        "device": "GPU",
+        "compute_device_type": "METAL",
+        "samples": 8,
+        "seed": 37,
+        "use_animated_seed": false,
+        "use_adaptive_sampling": true,
+        "denoise": true,
+        "denoiser": "OPENIMAGEDENOISE",
+        "denoising_use_gpu": true,
+        "pixel_filter_type": "BOX",
+        "dither_intensity": 0.0,
+        "use_persistent_data": true,
+        "bounces": {
+          "max_bounces": 3,
+          "diffuse_bounces": 1,
+          "glossy_bounces": 2
+        },
+        "view": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "camera": "Track",
+        "preset": "hero",
+        "threshold": 0.05000000074505806,
+        "sampling_pattern": "AUTOMATIC",
+        "prefilter": "ACCURATE",
+        "quality": "HIGH",
+        "guides": "RGB_ALBEDO_NORMAL",
+        "layer_denoise": true,
+        "format": "TARGA_RAW",
+        "color_mode": "RGB",
+        "color_depth": "8",
+        "use_border": false,
+        "size": [
+          1920,
+          1080
+        ],
+        "resolution_percentage": 100,
+        "fps": 24,
+        "fps_base": 1.0,
+        "meshes": 18
+      },
+      "hardware": {
+        "build": "4b433dc91dcc",
+        "metalrt": "AUTO",
+        "kernel_optimization_level": "FULL",
+        "metal_devices": [
+          {
+            "name": "Apple M3 Pro (GPU - 18 cores)",
+            "hardware_rt_supported": true,
+            "oidn_supported": true
+          }
+        ]
+      },
+      "metalrt_log": [],
+      "warmup": {
+        "route": "warmup",
+        "frame": 48,
+        "settings": {
+          "samples": 8,
+          "use_adaptive_sampling": true,
+          "denoise": true,
+          "prefilter": "ACCURATE",
+          "quality": "HIGH",
+          "blender": "4.5.18 LTS",
+          "preset": "hero",
+          "meshes": 18,
+          "bounces": {
+            "max_bounces": 3,
+            "diffuse_bounces": 1,
+            "glossy_bounces": 2
+          },
+          "camera": "Track",
+          "fps": 24,
+          "fps_base": 1.0,
+          "device": "GPU",
+          "compute_device_type": "METAL",
+          "devices": [
+            "Apple M3 Pro (GPU - 18 cores)"
+          ],
+          "seed": 37,
+          "use_animated_seed": false,
+          "sampling_pattern": "AUTOMATIC",
+          "threshold": 0.05000000074505806,
+          "adaptive_min_samples": 0,
+          "time_limit": 0.0,
+          "use_sample_subset": false,
+          "use_layer_samples": "USE",
+          "layer_samples": 0,
+          "layer_denoise": true,
+          "store_passes": false,
+          "denoiser": "OPENIMAGEDENOISE",
+          "denoising_use_gpu": true,
+          "guides": "RGB_ALBEDO_NORMAL",
+          "pixel_filter_type": "BOX",
+          "engine": "CYCLES",
+          "use_persistent_data": true,
+          "size": [
+            1920,
+            1080
+          ],
+          "resolution_percentage": 100,
+          "use_border": false,
+          "dither_intensity": 0.0,
+          "format": "TARGA_RAW",
+          "color_depth": "8",
+          "color_mode": "RGB",
+          "view": "AgX",
+          "look": "AgX - Medium High Contrast"
+        },
+        "pose": {
+          "eye": [
+            1.8688586950302124,
+            -3.4543662071228027,
+            3.315840721130371
+          ],
+          "key": [
+            -1.0664458274841309,
+            2.0028951168060303,
+            4.12994384765625,
+            215.79949951171875
+          ],
+          "angle": 3.108523368835449
+        },
+        "seconds": 3.7913945409818552,
+        "render_write_s": 3.7911975830211304,
+        "sha256": "2a9a5cdf5eeeeae6b54cf8eecaab6993718feb621bbaff625e1d7b5591edc826",
+        "cycles_progress": [
+          "Loading render kernels (may take a few minutes the first time)",
+          "     23 instances",
+          "Loading denoising kernels (may take a few minutes the first time)",
+          "Sample 0/8 (Using optimized kernels)",
+          "Sample 1/8 (Using optimized kernels)",
+          "Sample 8/8 (Using optimized kernels)",
+          "Time: 00:03.76 (Saving: 00:00.24)"
+        ],
+        "rgb_sha256": "0af591fadc7ab3a58f78b8d32807fe7b5c8244702134f4d416d9a291fea021bc"
+      },
+      "probes": [
+        {
+          "route": "raw1",
+          "frame": 1,
+          "settings": {
+            "samples": 1,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.7420101165771484,
+              -3.399289846420288,
+              2.948171377182007
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 0.45990050002001226,
+          "render_write_s": 0.4582652500248514,
+          "sha256": "c60bf1612e9ec487ca384cb2eb182c1dfd706a73e9b8232b33197f881a7744ad",
+          "cycles_progress": [
+            "Loading render kernels (may take a few minutes the first time)",
+            "     23 instances",
+            "Sample 0/1 (1 kernels to optimize)",
+            "Sample 1/1 (1 kernels to optimize)",
+            "Time: 00:00.45 (Saving: 00:00.04)"
+          ],
+          "rgb_sha256": "781c9ef9e5acfe2719aa52828ad33c927cec6c4e12402b24fb03bd9a4e696cc8",
+          "direct_rgb_sha256": "bfd73cafe002170b456ad0c9429d0f7c8ff0eefc3403355913cb07cdb531f5bf",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 0.15556931395243281,
+            "rgb_mae": 0.15702255746691682,
+            "max_tile_mae": 0.5372549019607843,
+            "worst_tile_xyxy": [
+              368,
+              304,
+              384,
+              320
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.15864955854699725,
+            "min_block_ssim": -0.07943967974047991,
+            "min_block_xyxy": [
+              864,
+              256,
+              880,
+              272
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.7176470588235294,
+            "max_rgb_code_error": 249,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 0.1555692723462842,
+            "rgb_mae": 0.15702223848644395,
+            "max_tile_mae": 0.5372549019607843,
+            "worst_tile_xyxy": [
+              368,
+              304,
+              384,
+              320
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.15864769430635628,
+            "min_block_ssim": -0.07943967974047991,
+            "min_block_xyxy": [
+              864,
+              256,
+              880,
+              272
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.7176470588235294,
+            "max_rgb_code_error": 249,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "raw1",
+          "frame": 48,
+          "settings": {
+            "samples": 1,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.8688586950302124,
+              -3.4543662071228027,
+              3.315840721130371
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 0.1600809579831548,
+          "render_write_s": 0.15993324998999014,
+          "sha256": "96e1aa32695a4944a04ce1c12b8c7e1f27df74fc28abe28dc95bf8cd3cad753e",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/1 (1 kernels to optimize)",
+            "Sample 1/1 (1 kernels to optimize)",
+            "Time: 00:00.15 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "c51f3348a42e2bae2730fc988276b5a760faca898c9b05cf1d179b67513cc294",
+          "direct_rgb_sha256": "fafb4331ac6c36a32c0bc1647456562f87c485d381f1460645bf8ea1f8f31b22",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 0.16935423664064392,
+            "rgb_mae": 0.1707224661855483,
+            "max_tile_mae": 0.615686274509804,
+            "worst_tile_xyxy": [
+              432,
+              256,
+              448,
+              272
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.16308859014768576,
+            "min_block_ssim": -0.07996169600029018,
+            "min_block_xyxy": [
+              1584,
+              528,
+              1600,
+              544
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.8666666666666667,
+            "max_rgb_code_error": 255,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 0.1693538716412491,
+            "rgb_mae": 0.1707223344327443,
+            "max_tile_mae": 0.615686274509804,
+            "worst_tile_xyxy": [
+              432,
+              256,
+              448,
+              272
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.163092804527652,
+            "min_block_ssim": -0.07996169600029018,
+            "min_block_xyxy": [
+              1584,
+              528,
+              1600,
+              544
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.8666666666666667,
+            "max_rgb_code_error": 255,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "raw1",
+          "frame": 96,
+          "settings": {
+            "samples": 1,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.0609331130981445,
+              -3.250328540802002,
+              3.62623929977417
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 0.162819541990757,
+          "render_write_s": 0.16267654200783,
+          "sha256": "89d92620c6a0b4517de942219be50a2fce2b5ca4e9cdef5f8cd6e1ae811e2ff0",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/1 (1 kernels to optimize)",
+            "Sample 1/1 (1 kernels to optimize)",
+            "Time: 00:00.16 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "a2d7226fc67817e8bda81feab4d77ab8192687005c984eba8a6dba0b30ea84d6",
+          "direct_rgb_sha256": "5dc0e7f5a8dd498f1fc1ab2c9150c1b2f516c36f0f390245954f71dc709173ab",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 0.1793950503812636,
+            "rgb_mae": 0.1803506692285968,
+            "max_tile_mae": 0.5411764705882353,
+            "worst_tile_xyxy": [
+              1328,
+              880,
+              1344,
+              896
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.17775306762013213,
+            "min_block_ssim": -0.03665558717907683,
+            "min_block_xyxy": [
+              944,
+              192,
+              960,
+              208
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.7764705882352941,
+            "max_rgb_code_error": 255,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 0.17939493312757201,
+            "rgb_mae": 0.18035052865024612,
+            "max_tile_mae": 0.5411764705882353,
+            "worst_tile_xyxy": [
+              1328,
+              880,
+              1344,
+              896
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.17775318162521667,
+            "min_block_ssim": -0.03642962607229587,
+            "min_block_xyxy": [
+              944,
+              192,
+              960,
+              208
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.7764705882352941,
+            "max_rgb_code_error": 255,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "balanced",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "BALANCED",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.7420101165771484,
+              -3.399289846420288,
+              2.948171377182007
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 3.2983252909616567,
+          "render_write_s": 3.298139040998649,
+          "sha256": "4b3113e1c5fae46b1dfc65baf42f4956e815909f8f76e738c323c823caacb2af",
+          "cycles_progress": [
+            "Loading render kernels (may take a few minutes the first time)",
+            "     23 instances",
+            "Loading denoising kernels (may take a few minutes the first time)",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:03.27 (Saving: 00:00.06)"
+          ],
+          "rgb_sha256": "3d0855b571a5cbc5d751286fb8e8c2f659b62d8c65098974a15c146fbe8e8c41",
+          "direct_rgb_sha256": "bfd73cafe002170b456ad0c9429d0f7c8ff0eefc3403355913cb07cdb531f5bf",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 0.0044917109204793025,
+            "rgb_mae": 0.00461026764100702,
+            "max_tile_mae": 0.043137254901960784,
+            "worst_tile_xyxy": [
+              1456,
+              640,
+              1472,
+              656
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.9854748374922142,
+            "min_block_ssim": 0.4388513276306228,
+            "min_block_xyxy": [
+              1584,
+              496,
+              1600,
+              512
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "max_rgb_code_error": 65,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 0.0044918622155652385,
+            "rgb_mae": 0.004610190732671669,
+            "max_tile_mae": 0.043137254901960784,
+            "worst_tile_xyxy": [
+              1456,
+              640,
+              1472,
+              656
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.9854742246487082,
+            "min_block_ssim": 0.4376631523751656,
+            "min_block_xyxy": [
+              1584,
+              496,
+              1600,
+              512
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "max_rgb_code_error": 65,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "balanced",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "BALANCED",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.8688586950302124,
+              -3.4543662071228027,
+              3.315840721130371
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 0.9937687080237083,
+          "render_write_s": 0.9934261660091579,
+          "sha256": "e4deb37313cdf55e399408c09392e4f49c7497a808badc8bec59dfdffd52bca9",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.99 (Saving: 00:00.03)"
+          ],
+          "rgb_sha256": "622f108c11bc8b6bd182093001c66b5dbb7cc44c2c506ba4d31a0110399608b8",
+          "direct_rgb_sha256": "fafb4331ac6c36a32c0bc1647456562f87c485d381f1460645bf8ea1f8f31b22",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 0.004691866754417817,
+            "rgb_mae": 0.004829017010610829,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              384,
+              304,
+              400,
+              320
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.987489402487545,
+            "min_block_ssim": 0.5651115623727556,
+            "min_block_xyxy": [
+              1472,
+              336,
+              1488,
+              352
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.9019607843137255,
+            "max_rgb_code_error": 67,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 0.004692004811183733,
+            "rgb_mae": 0.004829124808359558,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              384,
+              304,
+              400,
+              320
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.9874887751466497,
+            "min_block_ssim": 0.5651115623727556,
+            "min_block_xyxy": [
+              1472,
+              336,
+              1488,
+              352
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.9019607843137255,
+            "max_rgb_code_error": 67,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "balanced",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "BALANCED",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.0609331130981445,
+              -3.250328540802002,
+              3.62623929977417
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 0.9322186669451185,
+          "render_write_s": 0.9320642919628881,
+          "sha256": "8c0fddd48888b2759b69652f30e6e02251999d7ba61d704e7b77c111ae181a06",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.93 (Saving: 00:00.03)"
+          ],
+          "rgb_sha256": "82597583260c2b0a1bcf2bb94c95b0db5d87e3c06760678a76c0df1b4a419ef5",
+          "direct_rgb_sha256": "5dc0e7f5a8dd498f1fc1ab2c9150c1b2f516c36f0f390245954f71dc709173ab",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 0.005377906756838538,
+            "rgb_mae": 0.005609496036068748,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              1024,
+              592,
+              1040,
+              608
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.982902911694232,
+            "min_block_ssim": 0.6852652057728715,
+            "min_block_xyxy": [
+              1360,
+              224,
+              1376,
+              240
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8745098039215686,
+            "max_rgb_code_error": 88,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 0.005378001316267248,
+            "rgb_mae": 0.005609724869886226,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              1024,
+              592,
+              1040,
+              608
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9829046605276157,
+            "min_block_ssim": 0.6857891305820883,
+            "min_block_xyxy": [
+              1360,
+              224,
+              1376,
+              240
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8745098039215686,
+            "max_rgb_code_error": 88,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "fast",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "FAST",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.7420101165771484,
+              -3.399289846420288,
+              2.948171377182007
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 1.010963000007905,
+          "render_write_s": 1.0107690409640782,
+          "sha256": "d51150274b6e950231fe97a6b8b0c04c533c6c70c7903df0993fd56cfc41c917",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:01.00 (Saving: 00:00.03)"
+          ],
+          "rgb_sha256": "7491c83142014ee53c29a062d46d34e2eea664d56bb59f6a85cfa5c47468e6d9",
+          "direct_rgb_sha256": "bfd73cafe002170b456ad0c9429d0f7c8ff0eefc3403355913cb07cdb531f5bf",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 0.004589799307068506,
+            "rgb_mae": 0.004756723805777455,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              624,
+              288,
+              640,
+              304
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9870417947014256,
+            "min_block_ssim": 0.5141642651849809,
+            "min_block_xyxy": [
+              1456,
+              624,
+              1472,
+              640
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "max_rgb_code_error": 78,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 0.00458974257141128,
+            "rgb_mae": 0.004756872579278625,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              624,
+              288,
+              640,
+              304
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9870436465180713,
+            "min_block_ssim": 0.5159740437290016,
+            "min_block_xyxy": [
+              1456,
+              624,
+              1472,
+              640
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "max_rgb_code_error": 78,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "fast",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "FAST",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.8688586950302124,
+              -3.4543662071228027,
+              3.315840721130371
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 0.7398217919981107,
+          "render_write_s": 0.7396806249744259,
+          "sha256": "90210436d64082729743517728b0a6affe9adbafc4ca36dc28ada42a9f5f9bad",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.73 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "2b72c4309a26bf6d47393fc708819f0bcce84a8459a990472b147968650c73ea",
+          "direct_rgb_sha256": "fafb4331ac6c36a32c0bc1647456562f87c485d381f1460645bf8ea1f8f31b22",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 0.005272688589324619,
+            "rgb_mae": 0.005418450687888324,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              656,
+              240,
+              672,
+              256
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9841696319337097,
+            "min_block_ssim": 0.5510691884647407,
+            "min_block_xyxy": [
+              240,
+              416,
+              256,
+              432
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.9019607843137255,
+            "max_rgb_code_error": 77,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 0.005272781257564754,
+            "rgb_mae": 0.005418412233720649,
+            "max_tile_mae": 0.03529411764705882,
+            "worst_tile_xyxy": [
+              656,
+              240,
+              672,
+              256
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9841690794206523,
+            "min_block_ssim": 0.5511497772162036,
+            "min_block_xyxy": [
+              240,
+              416,
+              256,
+              432
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.9019607843137255,
+            "max_rgb_code_error": 77,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "fast",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "FAST",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.0609331130981445,
+              -3.250328540802002,
+              3.62623929977417
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 0.7265349579975009,
+          "render_write_s": 0.7264036670094356,
+          "sha256": "6c3189afdcd994d12fd7c24c6d02a6976f69b007c2d88c7699ce7265ee60c78a",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.72 (Saving: 00:00.02)"
+          ],
+          "rgb_sha256": "0827572f3b3328a469c97bac4d384818968e61bba7acc1fb4a38b1da55782a8e",
+          "direct_rgb_sha256": "5dc0e7f5a8dd498f1fc1ab2c9150c1b2f516c36f0f390245954f71dc709173ab",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 0.005912793512466715,
+            "rgb_mae": 0.006100326293068668,
+            "max_tile_mae": 0.0392156862745098,
+            "worst_tile_xyxy": [
+              96,
+              320,
+              112,
+              336
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.9785716224031308,
+            "min_block_ssim": 0.46482460946895027,
+            "min_block_xyxy": [
+              912,
+              624,
+              928,
+              640
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8745098039215686,
+            "max_rgb_code_error": 75,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 0.005913205791575889,
+            "rgb_mae": 0.006100456785080287,
+            "max_tile_mae": 0.0392156862745098,
+            "worst_tile_xyxy": [
+              96,
+              320,
+              112,
+              336
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.9785704143414251,
+            "min_block_ssim": 0.4643083040621943,
+            "min_block_xyxy": [
+              912,
+              624,
+              928,
+              640
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8745098039215686,
+            "max_rgb_code_error": 75,
+            "spatial_failures": [
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "exact8",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": false,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.7420101165771484,
+              -3.399289846420288,
+              2.948171377182007
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 2.532862499996554,
+          "render_write_s": 2.5327142080059275,
+          "sha256": "bd58580076ed872087308ade0916b61f13e9e7fc82acdb92c62c19fa54cacb9c",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:02.53 (Saving: 00:00.07)"
+          ],
+          "rgb_sha256": "5a86d4689d78704d31c99744ad0472f5495b682c926214ffecf3125e5492f4ac",
+          "direct_rgb_sha256": "bfd73cafe002170b456ad0c9429d0f7c8ff0eefc3403355913cb07cdb531f5bf",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 4.630953461631566e-05,
+            "rgb_mae": 4.815848664568708e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999064511636941,
+            "min_block_ssim": 0.9990767655466266,
+            "min_block_xyxy": [
+              176,
+              272,
+              192,
+              288
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 4.5208862866134106e-05,
+            "rgb_mae": 4.6935518034374244e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999112249329003,
+            "min_block_ssim": 0.9989449910021001,
+            "min_block_xyxy": [
+              512,
+              768,
+              528,
+              784
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "exact8",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": false,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.8688586950302124,
+              -3.4543662071228027,
+              3.315840721130371
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 1.5986437909887172,
+          "render_write_s": 1.59773562499322,
+          "sha256": "d4f88f2cdc62c8e35c4ea3a77fa63ca8e3be75d1da20e90ba14654f5d72c34c5",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:01.59 (Saving: 00:00.08)"
+          ],
+          "rgb_sha256": "8e23592960feec0ba19ab90fe96cf7718bf46a9ff4fd1c25852fa9fdc0972b75",
+          "direct_rgb_sha256": "fafb4331ac6c36a32c0bc1647456562f87c485d381f1460645bf8ea1f8f31b22",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 5.5455322561123214e-05,
+            "rgb_mae": 5.7729161623497134e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9998850293179923,
+            "min_block_ssim": 0.9990502386916268,
+            "min_block_xyxy": [
+              624,
+              960,
+              640,
+              976
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.9019607843137255,
+            "max_rgb_code_error": 7,
+            "spatial_failures": []
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 5.575223916727185e-05,
+            "rgb_mae": 5.8050033284918904e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9998838496133535,
+            "min_block_ssim": 0.9990080929362808,
+            "min_block_xyxy": [
+              1904,
+              688,
+              1920,
+              704
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.9019607843137255,
+            "max_rgb_code_error": 7,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "exact8",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": false,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.0609331130981445,
+              -3.250328540802002,
+              3.62623929977417
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 1.4451017079991288,
+          "render_write_s": 1.4448179160244763,
+          "sha256": "220b68f884c4364c97ab6654a4285a1181028c25d6b0116c8da35cd081a60486",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:01.43 (Saving: 00:00.10)"
+          ],
+          "rgb_sha256": "cd290679ca89b003c3261bac92fe8ae3461c65acbf53c1f349bb35437b32d4f1",
+          "direct_rgb_sha256": "5dc0e7f5a8dd498f1fc1ab2c9150c1b2f516c36f0f390245954f71dc709173ab",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 5.780417877027354e-05,
+            "rgb_mae": 6.060944182199629e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9998935639326024,
+            "min_block_ssim": 0.9985511549899759,
+            "min_block_xyxy": [
+              624,
+              96,
+              640,
+              112
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8705882352941177,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 5.790252057613169e-05,
+            "rgb_mae": 6.0541989429516666e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9998932591515114,
+            "min_block_ssim": 0.9985511549899759,
+            "min_block_xyxy": [
+              624,
+              96,
+              640,
+              112
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8705882352941177,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "raw8",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.7420101165771484,
+              -3.399289846420288,
+              2.948171377182007
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 0.7703164169797674,
+          "render_write_s": 0.7696732499753125,
+          "sha256": "40c81f138c0f1f6205fcb6e2bc022a2c8f1520f8738abc7ba06ae48e2e5cfe0d",
+          "cycles_progress": [
+            "Loading render kernels (may take a few minutes the first time)",
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.76 (Saving: 00:00.07)"
+          ],
+          "rgb_sha256": "2d44f1e9dd81645344853f7474a33cd2eaaf843d29c5df93db0a52c0b7fd85ae",
+          "direct_rgb_sha256": "bfd73cafe002170b456ad0c9429d0f7c8ff0eefc3403355913cb07cdb531f5bf",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 0.04486877231602517,
+            "rgb_mae": 0.045434629175744375,
+            "max_tile_mae": 0.22745098039215686,
+            "worst_tile_xyxy": [
+              1360,
+              464,
+              1376,
+              480
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.5550342446869554,
+            "min_block_ssim": 0.033133465890296795,
+            "min_block_xyxy": [
+              1024,
+              400,
+              1040,
+              416
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8313725490196079,
+            "max_rgb_code_error": 225,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 1,
+            "luma_mae": 0.044868863093076736,
+            "rgb_mae": 0.045434656913176795,
+            "max_tile_mae": 0.22745098039215686,
+            "worst_tile_xyxy": [
+              1360,
+              464,
+              1376,
+              480
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.55503332532984,
+            "min_block_ssim": 0.033133465890296795,
+            "min_block_xyxy": [
+              1024,
+              400,
+              1040,
+              416
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8313725490196079,
+            "max_rgb_code_error": 225,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "raw8",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.8688586950302124,
+              -3.4543662071228027,
+              3.315840721130371
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 0.6124151249532588,
+          "render_write_s": 0.6122689580079168,
+          "sha256": "c919e09eeba890bb1348e6698240c39054a917ea97c6bb9051aae95ba2df4d6e",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.61 (Saving: 00:00.03)"
+          ],
+          "rgb_sha256": "ddbd7459499fe4ba3378b790dad54efe9c818bba19b98c3f5fd866f849e6fb93",
+          "direct_rgb_sha256": "fafb4331ac6c36a32c0bc1647456562f87c485d381f1460645bf8ea1f8f31b22",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 0.04919257973251029,
+            "rgb_mae": 0.04987201885641088,
+            "max_tile_mae": 0.32941176470588235,
+            "worst_tile_xyxy": [
+              432,
+              272,
+              448,
+              288
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.5591386102093179,
+            "min_block_ssim": 0.023387588325793237,
+            "min_block_xyxy": [
+              128,
+              320,
+              144,
+              336
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.9098039215686274,
+            "max_rgb_code_error": 215,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 48,
+            "luma_mae": 0.0491927329187848,
+            "rgb_mae": 0.04987225273339788,
+            "max_tile_mae": 0.32941176470588235,
+            "worst_tile_xyxy": [
+              432,
+              272,
+              448,
+              288
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.5591354229764361,
+            "min_block_ssim": 0.023387588325793237,
+            "min_block_xyxy": [
+              128,
+              320,
+              144,
+              336
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.9098039215686274,
+            "max_rgb_code_error": 215,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "raw8",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": false,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.0609331130981445,
+              -3.250328540802002,
+              3.62623929977417
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 0.6237172919791192,
+          "render_write_s": 0.6235979580087587,
+          "sha256": "395e0ad7cab2413c8a168f1436da1f196bbf46b651fdc2d0bfb5f807885994bc",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (1 kernels to optimize)",
+            "Time: 00:00.62 (Saving: 00:00.04)"
+          ],
+          "rgb_sha256": "617a8dc06cbdab5688e6d5b17b99ee454ccbea710d3ca1b755568dd3f8c2bdb6",
+          "direct_rgb_sha256": "5dc0e7f5a8dd498f1fc1ab2c9150c1b2f516c36f0f390245954f71dc709173ab",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 0.05020837115710482,
+            "rgb_mae": 0.050598996157104816,
+            "max_tile_mae": 0.25882352941176473,
+            "worst_tile_xyxy": [
+              160,
+              320,
+              176,
+              336
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.5489183447427844,
+            "min_block_ssim": 0.026887068966826657,
+            "min_block_xyxy": [
+              880,
+              704,
+              896,
+              720
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8666666666666667,
+            "max_rgb_code_error": 207,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          },
+          "vs_current": {
+            "frame": 96,
+            "luma_mae": 0.050208511105059306,
+            "rgb_mae": 0.050598950138182844,
+            "max_tile_mae": 0.25882352941176473,
+            "worst_tile_xyxy": [
+              160,
+              320,
+              176,
+              336
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.5489221848215363,
+            "min_block_ssim": 0.026977452331025005,
+            "min_block_xyxy": [
+              880,
+              704,
+              896,
+              720
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8666666666666667,
+            "max_rgb_code_error": 207,
+            "spatial_failures": [
+              "luma_mae",
+              "rgb_mae",
+              "max_tile_mae",
+              "ssim",
+              "min_block_ssim"
+            ]
+          }
+        },
+        {
+          "route": "baseline",
+          "frame": 1,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              2.7420101165771484,
+              -3.399289846420288,
+              2.948171377182007
+            ],
+            "key": [
+              -3.6500000953674316,
+              1.559999942779541,
+              3.7200000286102295,
+              186.0
+            ],
+            "angle": 0.0
+          },
+          "seconds": 2.8295008330023848,
+          "render_write_s": 2.8292095420183614,
+          "sha256": "5dd4f9ee5a4638f7fa206c25230f5c7deafd8ee22efc2813538c3a9a1cc0f930",
+          "cycles_progress": [
+            "Loading render kernels (may take a few minutes the first time)",
+            "     23 instances",
+            "Loading denoising kernels (may take a few minutes the first time)",
+            "Sample 0/8 (1 kernels to optimize)",
+            "Sample 1/8 (1 kernels to optimize)",
+            "Sample 8/8 (Using optimized kernels)",
+            "Time: 00:02.82 (Saving: 00:00.04)"
+          ],
+          "rgb_sha256": "9f9ff6ac2b9550d79223e3f2e802af814f742fd2cf791defd2c42508e6bb34e7",
+          "direct_rgb_sha256": "bfd73cafe002170b456ad0c9429d0f7c8ff0eefc3403355913cb07cdb531f5bf",
+          "vs_direct": {
+            "frame": 1,
+            "luma_mae": 2.476322319051077e-05,
+            "rgb_mae": 2.5681080045186798e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999498894715759,
+            "min_block_ssim": 0.9992093402261149,
+            "min_block_xyxy": [
+              128,
+              496,
+              144,
+              512
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "baseline",
+          "frame": 48,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.8688586950302124,
+              -3.4543662071228027,
+              3.315840721130371
+            ],
+            "key": [
+              -1.0664458274841309,
+              2.0028951168060303,
+              4.12994384765625,
+              215.79949951171875
+            ],
+            "angle": 3.108523368835449
+          },
+          "seconds": 1.6240117910201661,
+          "render_write_s": 1.6237219580216333,
+          "sha256": "004d3b61e4a514760aaebfd39ee75dc8a4957e5dbf51b2036b6a5f6ff0478d28",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (Using optimized kernels)",
+            "Sample 1/8 (Using optimized kernels)",
+            "Sample 8/8 (Using optimized kernels)",
+            "Time: 00:01.62 (Saving: 00:00.03)"
+          ],
+          "rgb_sha256": "e1e7a2551d09d1d7a452f82d0dab682e1767748d916fb977e03615bb139f3196",
+          "direct_rgb_sha256": "fafb4331ac6c36a32c0bc1647456562f87c485d381f1460645bf8ea1f8f31b22",
+          "vs_direct": {
+            "frame": 48,
+            "luma_mae": 2.61835058097313e-05,
+            "rgb_mae": 2.730182865327201e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999402158574808,
+            "min_block_ssim": 0.9990193548400519,
+            "min_block_xyxy": [
+              1904,
+              704,
+              1920,
+              720
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9019607843137255,
+            "p95": 0.9019607843137255,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        },
+        {
+          "route": "baseline",
+          "frame": 96,
+          "settings": {
+            "samples": 8,
+            "use_adaptive_sampling": true,
+            "denoise": true,
+            "prefilter": "ACCURATE",
+            "quality": "HIGH",
+            "blender": "4.5.18 LTS",
+            "preset": "hero",
+            "meshes": 18,
+            "bounces": {
+              "max_bounces": 3,
+              "diffuse_bounces": 1,
+              "glossy_bounces": 2
+            },
+            "camera": "Track",
+            "fps": 24,
+            "fps_base": 1.0,
+            "device": "GPU",
+            "compute_device_type": "METAL",
+            "devices": [
+              "Apple M3 Pro (GPU - 18 cores)"
+            ],
+            "seed": 37,
+            "use_animated_seed": false,
+            "sampling_pattern": "AUTOMATIC",
+            "threshold": 0.05000000074505806,
+            "adaptive_min_samples": 0,
+            "time_limit": 0.0,
+            "use_sample_subset": false,
+            "use_layer_samples": "USE",
+            "layer_samples": 0,
+            "layer_denoise": true,
+            "store_passes": false,
+            "denoiser": "OPENIMAGEDENOISE",
+            "denoising_use_gpu": true,
+            "guides": "RGB_ALBEDO_NORMAL",
+            "pixel_filter_type": "BOX",
+            "engine": "CYCLES",
+            "use_persistent_data": true,
+            "size": [
+              1920,
+              1080
+            ],
+            "resolution_percentage": 100,
+            "use_border": false,
+            "dither_intensity": 0.0,
+            "format": "TARGA_RAW",
+            "color_depth": "8",
+            "color_mode": "RGB",
+            "view": "AgX",
+            "look": "AgX - Medium High Contrast"
+          },
+          "pose": {
+            "eye": [
+              1.0609331130981445,
+              -3.250328540802002,
+              3.62623929977417
+            ],
+            "key": [
+              1.600000023841858,
+              2.4600000381469727,
+              3.7200000286102295,
+              88.0
+            ],
+            "angle": 6.2831854820251465
+          },
+          "seconds": 1.4845820409827866,
+          "render_write_s": 1.4842465830151923,
+          "sha256": "43dc1fb45a64604704c2d1d536f8d23306bd0256f7dd17adddb172f2b7cf6c84",
+          "cycles_progress": [
+            "     23 instances",
+            "Sample 0/8 (Using optimized kernels)",
+            "Sample 1/8 (Using optimized kernels)",
+            "Sample 8/8 (Using optimized kernels)",
+            "Time: 00:01.48 (Saving: 00:00.23)"
+          ],
+          "rgb_sha256": "09dc172a51e3181057bd45eb3809c725a4d9cc74f3a36a6b93fd40bf4a50fedf",
+          "direct_rgb_sha256": "5dc0e7f5a8dd498f1fc1ab2c9150c1b2f516c36f0f390245954f71dc709173ab",
+          "vs_direct": {
+            "frame": 96,
+            "luma_mae": 2.7187726942628904e-05,
+            "rgb_mae": 2.8717698499152747e-05,
+            "max_tile_mae": 0.0,
+            "worst_tile_xyxy": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9999568948276574,
+            "min_block_ssim": 0.9990190014521139,
+            "min_block_xyxy": [
+              1696,
+              864,
+              1712,
+              880
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8705882352941177,
+            "p95": 0.8705882352941177,
+            "max_rgb_code_error": 1,
+            "spatial_failures": []
+          }
+        }
+      ],
+      "routes": {
+        "baseline": {
+          "total_s": 5.9380946650053374,
+          "mean_s": 1.9793648883351125,
+          "median_s": 1.6240117910201661,
+          "min_block_ssim": 0.9990190014521139,
+          "failed_frames": [],
+          "failed_vs_current": null
+        },
+        "raw8": {
+          "total_s": 2.0064488339121453,
+          "mean_s": 0.6688162779707151,
+          "median_s": 0.6237172919791192,
+          "min_block_ssim": 0.023387588325793237,
+          "failed_frames": [
+            1,
+            48,
+            96
+          ],
+          "failed_vs_current": [
+            1,
+            48,
+            96
+          ]
+        },
+        "exact8": {
+          "total_s": 5.5766079989844,
+          "mean_s": 1.8588693329948,
+          "median_s": 1.5986437909887172,
+          "min_block_ssim": 0.9985511549899759,
+          "failed_frames": [],
+          "failed_vs_current": []
+        },
+        "fast": {
+          "total_s": 2.4773197500035167,
+          "mean_s": 0.8257732500011722,
+          "median_s": 0.7398217919981107,
+          "min_block_ssim": 0.46482460946895027,
+          "failed_frames": [
+            1,
+            48,
+            96
+          ],
+          "failed_vs_current": [
+            1,
+            48,
+            96
+          ]
+        },
+        "balanced": {
+          "total_s": 5.2243126659304835,
+          "mean_s": 1.741437555310161,
+          "median_s": 0.9937687080237083,
+          "min_block_ssim": 0.4388513276306228,
+          "failed_frames": [
+            1,
+            48,
+            96
+          ],
+          "failed_vs_current": [
+            1,
+            48,
+            96
+          ]
+        },
+        "raw1": {
+          "total_s": 0.782800999993924,
+          "mean_s": 0.26093366666464135,
+          "median_s": 0.162819541990757,
+          "min_block_ssim": -0.07996169600029018,
+          "failed_frames": [
+            1,
+            48,
+            96
+          ],
+          "failed_vs_current": [
+            1,
+            48,
+            96
+          ]
+        }
+      },
+      "differences": {
+        "baseline_minus_raw8": {
+          "paired_s": [
+            2.0591844160226174,
+            1.0115966660669073,
+            0.8608647490036674
+          ],
+          "mean_s": 1.3105486103643973,
+          "median_s": 1.0115966660669073,
+          "fraction_of_left": 0.6621056168510339
+        },
+        "baseline_minus_exact8": {
+          "paired_s": [
+            0.29663833300583065,
+            0.0253680000314489,
+            0.03948033298365772
+          ],
+          "mean_s": 0.12049555534031242,
+          "median_s": 0.03948033298365772,
+          "fraction_of_left": 0.06087586783539638
+        },
+        "baseline_minus_fast": {
+          "paired_s": [
+            1.8185378329944797,
+            0.8841899990220554,
+            0.7580470829852857
+          ],
+          "mean_s": 1.1535916383339402,
+          "median_s": 0.8841899990220554,
+          "fraction_of_left": 0.5828089833927749
+        },
+        "baseline_minus_balanced": {
+          "paired_s": [
+            -0.46882445795927197,
+            0.6302430829964578,
+            0.5523633740376681
+          ],
+          "mean_s": 0.2379273330249513,
+          "median_s": 0.5523633740376681,
+          "fraction_of_left": 0.12020387672182932
+        },
+        "baseline_minus_raw1": {
+          "paired_s": [
+            2.3696003329823725,
+            1.4639308330370113,
+            1.3217624989920296
+          ],
+          "mean_s": 1.7184312216704711,
+          "median_s": 1.4639308330370113,
+          "fraction_of_left": 0.8681730345918592
+        },
+        "raw8_minus_raw1": {
+          "paired_s": [
+            0.3104159169597551,
+            0.452334166970104,
+            0.4608977499883622
+          ],
+          "mean_s": 0.4078826113060738,
+          "median_s": 0.452334166970104,
+          "fraction_of_left": 0.6098574821528692
+        }
+      }
+    }
+  }
+}
