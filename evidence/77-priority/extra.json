@@ -1,0 +1,1073 @@
+{
+  "scope": "Development transfer within one sweep. Single Direct3 reference. No measured ray counts, temporal or speed claims.",
+  "inputs": {
+    "build": {
+      "transfer": "shared",
+      "sha256": {
+        "relay": "a276bd70282d7ec67116c5bcc96c403e26d71fd3ae6d448366ba718fd27bb8dc",
+        "fusion.metal": "ea6d2dce7c16fb9c70dba08176609d778a9a6258f35a77ed351efcf758a6a812",
+        "generated.mm": "f5fffbe9f4dfdc10cd3e53727da78c3cd372218edb093da8879a7a948426bde1",
+        "fusion_oidn.h": "3165d802f97da9ca32b8382dc5a160d3fe21265f54c3a858c991beb533a21e09",
+        "alloy_accel.h": "7ad8baded06471ba3d554889ad1177049f18b736923474257ebf30b2f9f73a12",
+        "libOpenImageDenoise.dylib": "5aa5c63763b2bceafd368418c12261daa02188c6d7c83915a9c37035db75f1c6",
+        "libOpenImageDenoise_device_cpu.dylib": "e06428887215eea373d5a20c828e28bba144ef7391adf7a78809a6532fcfe438",
+        "libOpenImageDenoise_device_metal.dylib": "cc9e4821dbcfb6a5f84ec08a5d47d7fe107dcb7a63fa5bc9d97479c2ed0e8d5c",
+        "libOpenImageDenoise_core.dylib": "7766275859dc4f5c2e22c532bbe1b41c330b82efd702f2b616ba07f036c98b5e"
+      }
+    },
+    "detector": "b8a5dcf2b559abc587cb2fe083709ace5c66a0902a51a76e5c7725ffe80c0e2f",
+    "flags": [
+      "-std=c++17",
+      "-O3",
+      "-shared",
+      "-fPIC"
+    ],
+    "arch": "arm64",
+    "dispatch": "3d23a3044963af4c855782987e054f8a75e127a99e0d05778ad232ab2e988b2a",
+    "previews": {
+      "original": {
+        "movie_sha256": "69a620e91501069ee383ee9d646f104d0b528fe1b4d00ba0eabff280ab12e3b7",
+        "receipt_sha256": "cc1cad2281998159ea75dbbbffe39925028553b70d00d3c78081111adbb34264",
+        "archive_96_wall_s": 12.294508041028166,
+        "archive_worker_setup_s": 0.210965,
+        "selected_worker_s": 0.211604209,
+        "selected_gpu_s": 0.20356358334538527
+      },
+      "edit": {
+        "movie_sha256": "ce330cc65a735de2f77f8fcb12ba3d3a3700fc179c02b2f3378e77ca687694d8",
+        "receipt_sha256": "af2fb0caa85c56d5b56b878c53b70c480df2319db9c11688b966ba1a20b01160",
+        "archive_96_wall_s": 10.70862649998162,
+        "archive_worker_setup_s": 0.149943,
+        "selected_worker_s": 0.211868667,
+        "selected_gpu_s": 0.20507966665900312
+      }
+    },
+    "poses": {
+      "original-19": {
+        "eye": [
+          3.283709764480591,
+          -4.404221534729004,
+          3.875025987625122
+        ],
+        "key": [
+          -3.1559932231903076,
+          1.6446868181228638,
+          3.9498932361602783,
+          221.30821228027344
+        ],
+        "rgb_sha256": "c4dce1f9652882c553cf3325f909fe35acb975835f1ba127dbc717bc350e8e6b",
+        "spp_sha256": {
+          "uniform": "97c0f40a7dc9b13917811ca513e0db3bf784cc0dbbb4c6960afa5fd013282b99",
+          "priority": "9f2c97d6d3f12deea7b152fa345daecd5478f70896e20117ab0eee99d191b526",
+          "inverted": "0c5f7d25dca5d3202dbfb96c979cfb287a71d7e090416e68b974b8bf7b9a2173"
+        }
+      },
+      "original-53": {
+        "eye": [
+          2.1857147216796875,
+          -4.405544757843018,
+          4.309307098388672
+        ],
+        "key": [
+          -0.6530896425247192,
+          2.073755979537964,
+          4.125468730926514,
+          206.87301635742188
+        ],
+        "rgb_sha256": "5d8439d086ebb5c91495793b8c57b237a930ab2a29f12ed91e8a0c37f48730a1",
+        "spp_sha256": {
+          "uniform": "97c0f40a7dc9b13917811ca513e0db3bf784cc0dbbb4c6960afa5fd013282b99",
+          "priority": "9c37adba6973e3cfa38fb894d2b92895cfe5298f6b06f1911a854e23828078a5",
+          "inverted": "75f5438790d81f3198059143e4130137dc7d8b2b7b070cea90b0ba7801484cc7"
+        }
+      },
+      "original-82": {
+        "eye": [
+          1.4145936965942383,
+          -4.20194149017334,
+          4.590261936187744
+        ],
+        "key": [
+          1.2915550470352173,
+          2.4071238040924072,
+          3.903109550476074,
+          127.9937515258789
+        ],
+        "rgb_sha256": "a16fd3bd41f59583c481fbd38504ad800192f25a9e6e3d036f13078fa43a0bf8",
+        "spp_sha256": {
+          "uniform": "97c0f40a7dc9b13917811ca513e0db3bf784cc0dbbb4c6960afa5fd013282b99",
+          "priority": "f649c11da29915d16e5f572ef20dbccb4c72ea1f183d16544031d01ea8027103",
+          "inverted": "439fb0c63c9865442dfa0e0a9c2314d289f5694f08844ad1872540766d768067"
+        }
+      },
+      "edit-19": {
+        "eye": [
+          2.571749210357666,
+          -3.430656909942627,
+          3.0234713554382324
+        ],
+        "key": [
+          -3.1559932231903076,
+          1.6446868181228638,
+          3.9498932361602783,
+          221.30821228027344
+        ],
+        "rgb_sha256": "d5c582b9daeac3131485a4d9b1c43bede8b7844f39f666a98465696bf5598fee",
+        "spp_sha256": {
+          "uniform": "97c0f40a7dc9b13917811ca513e0db3bf784cc0dbbb4c6960afa5fd013282b99",
+          "priority": "711a19203ee0c9a517da64ba91745529e94bfec920881c3e1b075dfbb3dff050",
+          "inverted": "adc5f264fdba9f0899a4ccaba2b7d0f871a507d2546195ad3b367a61b285fd62"
+        }
+      },
+      "edit-53": {
+        "eye": [
+          1.7354676723480225,
+          -3.4390366077423096,
+          3.368601083755493
+        ],
+        "key": [
+          -0.6530896425247192,
+          2.073755979537964,
+          4.125468730926514,
+          206.87301635742188
+        ],
+        "rgb_sha256": "df17ff0c3c4793c87ffc9a2fb829c4d73d10eb22c8bc97463b5f103c10a02514",
+        "spp_sha256": {
+          "uniform": "97c0f40a7dc9b13917811ca513e0db3bf784cc0dbbb4c6960afa5fd013282b99",
+          "priority": "25b7810e7e91d4ed53ed84259d8b43aa3d6f0b0d6ea80d28f7bb4cbd5ca7385d",
+          "inverted": "875691b531942da7a91d45da1b36afcca1975db598fbad8baaadb701a9f5b78e"
+        }
+      },
+      "edit-82": {
+        "eye": [
+          1.1471494436264038,
+          -3.2859914302825928,
+          3.593975067138672
+        ],
+        "key": [
+          1.2915550470352173,
+          2.4071238040924072,
+          3.903109550476074,
+          127.9937515258789
+        ],
+        "rgb_sha256": "ab5a31ba937df25ca7a02cbdc56bf73ed8833f47d731899d73ade7d17bd03849",
+        "spp_sha256": {
+          "uniform": "97c0f40a7dc9b13917811ca513e0db3bf784cc0dbbb4c6960afa5fd013282b99",
+          "priority": "2b44bbc0295b7a3db245d5a8bed768b25a81e8ff08583f1aa2af364f8e6eb48b",
+          "inverted": "11db25099293896c0e688bd4a763f5547e712742f3b03e11f974eb1d64eb2234"
+        }
+      }
+    },
+    "split": "6/2",
+    "order": [
+      [
+        "original",
+        "uniform"
+      ],
+      [
+        "original",
+        "priority"
+      ],
+      [
+        "original",
+        "inverted"
+      ],
+      [
+        "edit",
+        "inverted"
+      ],
+      [
+        "edit",
+        "priority"
+      ],
+      [
+        "edit",
+        "uniform"
+      ]
+    ],
+    "shaders": {
+      "uniform": "ea6d2dce7c16fb9c70dba08176609d778a9a6258f35a77ed351efcf758a6a812",
+      "priority": "65336fbc8b138aecba5ce64bc5cc46cebe9aa3af23d5eb1cd4ed07b1a628b646",
+      "inverted": "0b55a4de7f5708462cd4f87f21a76a6eba083eb8020276b8f3cbc723c8dc3f13"
+    }
+  },
+  "planning": {
+    "decode_verify_s": {
+      "original": 0.6093239160254598,
+      "edit": 0.6370120840147138
+    },
+    "detect_and_rank_s": {
+      "original-19": 0.00466104201041162,
+      "original-53": 0.0045534580131061375,
+      "original-82": 0.004406708991155028,
+      "edit-19": 0.005264334031380713,
+      "edit-53": 0.00487520796013996,
+      "edit-82": 0.004821832990273833
+    },
+    "compile_load_s": 0.6375875829835422,
+    "generate_all_shaders_s": 0.007005791994743049,
+    "shared_plan_wall_s": 2.0251577920280397,
+    "stage_files_s": 0.0006152919959276915
+  },
+  "direct3_study_sha256": "dd29bb42d84d8bef92c994eeffefa6e62694a081ecd4d21c340744bdd6f4db26",
+  "reference_sha256": {
+    "original-19": "5a5577de427caa6ac898d2255b8dc483dd1057bf5c96152a7c3a07163e26781b",
+    "original-53": "7294703f62db953aa221a673ee0eec263b2497fb2a0b3cdf614728489815b0b8",
+    "original-82": "a1ccedeeec846a054051ba954e234c3e660b0e140b47ff754ceedbebaa3da3ab",
+    "edit-19": "54c8236df59ab07831d69f905b0a47675376ad1988e479bb51b08afec8b994be",
+    "edit-53": "aca6e48ae6bd6598283789a179abf3d089fd2b726241ce44d1ba0f7b0bb253e7",
+    "edit-82": "1bf0d2ced8b38b5a04f430a02a80d5d7779cd9e6f627baacedb322717a519dc3"
+  },
+  "settings": {
+    "frames": [
+      19,
+      53,
+      82
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "reference_samples": 8,
+    "seed": 37,
+    "mode": 1,
+    "guided_profile": 2,
+    "ssim_floor": 0.92,
+    "mean_spp": 4,
+    "spp_high_low_risk": {
+      "uniform": [
+        4,
+        4
+      ],
+      "priority": [
+        6,
+        2
+      ],
+      "inverted": [
+        2,
+        6
+      ]
+    },
+    "theoretical_primary_per_frame": 8294400
+  },
+  "summary": {
+    "uniform": {
+      "blocks": 48960,
+      "failures": 7145,
+      "resolved": 0,
+      "introduced": 0,
+      "retained": 7145,
+      "rgb_mae": 0.014231229112872857,
+      "rgb_mse": 0.0007605165247195734,
+      "ssim": 0.9539113421693878,
+      "min_block_ssim": -0.19019049513796532,
+      "max_tile_mae": 0.5333333333333333,
+      "peak_rgb8": 241,
+      "beauty": {
+        "wall_s": 1.923049125005491,
+        "driver_setup_s": 0.06481333298143,
+        "worker_s": 1.8075192490359768,
+        "worker_setup_s": 0.207799583,
+        "gpu_s": 1.4517886249232106
+      },
+      "delta_vs_uniform": {
+        "failures": 0,
+        "min_block_ssim": 0.0,
+        "rgb_mae": 0.0,
+        "rgb_mse": 0.0,
+        "max_tile_mae": 0.0,
+        "peak_rgb8": 0
+      }
+    },
+    "priority": {
+      "blocks": 48960,
+      "failures": 6940,
+      "resolved": 560,
+      "introduced": 355,
+      "retained": 6585,
+      "rgb_mae": 0.013949584905121172,
+      "rgb_mse": 0.0007250651450600143,
+      "ssim": 0.9547664210732973,
+      "min_block_ssim": -0.19809527696907214,
+      "max_tile_mae": 0.5333333333333333,
+      "peak_rgb8": 248,
+      "beauty": {
+        "wall_s": 2.044003957998939,
+        "driver_setup_s": 0.05342712497804314,
+        "worker_s": 1.9347842909628525,
+        "worker_setup_s": 0.476010292,
+        "gpu_s": 1.3722063750610687
+      },
+      "delta_vs_uniform": {
+        "failures": -205,
+        "min_block_ssim": -0.007904781831106822,
+        "rgb_mae": -0.00028164420775168494,
+        "rgb_mse": -3.5451379659559037e-05,
+        "max_tile_mae": 0.0,
+        "peak_rgb8": 7
+      }
+    },
+    "inverted": {
+      "blocks": 48960,
+      "failures": 8579,
+      "resolved": 282,
+      "introduced": 1716,
+      "retained": 6863,
+      "rgb_mae": 0.015498665241130744,
+      "rgb_mse": 0.00091745637510027,
+      "ssim": 0.9438982059935489,
+      "min_block_ssim": -0.2059453623384369,
+      "max_tile_mae": 0.5372549019607843,
+      "peak_rgb8": 254,
+      "beauty": {
+        "wall_s": 1.7743569169542752,
+        "driver_setup_s": 0.052362833986990154,
+        "worker_s": 1.6684746679966338,
+        "worker_setup_s": 0.338656167,
+        "gpu_s": 1.2436393334064633
+      },
+      "delta_vs_uniform": {
+        "failures": 1434,
+        "min_block_ssim": -0.01575486720047159,
+        "rgb_mae": 0.0012674361282578872,
+        "rgb_mse": 0.00015693985038069667,
+        "max_tile_mae": 0.0039215686274509665,
+        "peak_rgb8": 13
+      }
+    }
+  },
+  "results": {
+    "uniform": [
+      {
+        "shot": "original",
+        "beauty": {
+          "wall_s": 1.0974764589918777,
+          "driver_setup_s": 0.04298929200740531,
+          "worker_s": 1.0324259159970097,
+          "worker_setup_s": 0.140612083,
+          "gpu_s": 0.7888081665732898
+        },
+        "probes": [
+          {
+            "frame": 19,
+            "luma_mae": 0.014253148828976036,
+            "rgb_mae": 0.0142679555747196,
+            "max_tile_mae": 0.16470588235294117,
+            "worst_tile_xyxy": [
+              1008,
+              832,
+              1024,
+              848
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.9636832202656156,
+            "min_block_ssim": -0.1457104095980952,
+            "min_block_xyxy": [
+              1440,
+              960,
+              1456,
+              976
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.7372549019607844,
+            "p95": 0.7372549019607844,
+            "blocks": 8160,
+            "failures": 931,
+            "peak_rgb8": 241,
+            "rgb_mse": 0.000627522551373087,
+            "sha256": "b5a22424a536f86c8c978ced4b58c20dcbd5e6a8976cbb51f91af57859a0f6f9",
+            "gpu_s": 0.36196391662815586,
+            "introduced": 0,
+            "resolved": 0,
+            "retained": 931
+          },
+          {
+            "frame": 53,
+            "luma_mae": 0.01270384176046962,
+            "rgb_mae": 0.012745654679052691,
+            "max_tile_mae": 0.3176470588235294,
+            "worst_tile_xyxy": [
+              1152,
+              640,
+              1168,
+              656
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.960282141437239,
+            "min_block_ssim": -0.1099185079972928,
+            "min_block_xyxy": [
+              1152,
+              608,
+              1168,
+              624
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "blocks": 8160,
+            "failures": 972,
+            "peak_rgb8": 202,
+            "rgb_mse": 0.0006898753847641695,
+            "sha256": "d6fb0f10866ad495ebbac8dfaecb3c3a9e46ffa4b7514a11d502eb183313656a",
+            "gpu_s": 0.21113487496040761,
+            "introduced": 0,
+            "resolved": 0,
+            "retained": 972
+          },
+          {
+            "frame": 82,
+            "luma_mae": 0.012867473069474703,
+            "rgb_mae": 0.012923938917130638,
+            "max_tile_mae": 0.4823529411764706,
+            "worst_tile_xyxy": [
+              1536,
+              736,
+              1552,
+              752
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9588875930630193,
+            "min_block_ssim": -0.036523446616634335,
+            "min_block_xyxy": [
+              1536,
+              752,
+              1552,
+              768
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9058823529411765,
+            "p95": 0.9058823529411765,
+            "blocks": 8160,
+            "failures": 1040,
+            "peak_rgb8": 231,
+            "rgb_mse": 0.0007499295192336597,
+            "sha256": "c4afef9a58ead1cf9fad58b0d6fd38e0667383d4bece8b3820a119e6f8228a29",
+            "gpu_s": 0.2157093749847263,
+            "introduced": 0,
+            "resolved": 0,
+            "retained": 1040
+          }
+        ],
+        "device": "Apple M3 Pro",
+        "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+        "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+        "code": {
+          "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+          "relay": "a276bd70282d7ec67116c5bcc96c403e26d71fd3ae6d448366ba718fd27bb8dc",
+          "fusion-uniform.metal": "ea6d2dce7c16fb9c70dba08176609d778a9a6258f35a77ed351efcf758a6a812",
+          "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+          "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+        }
+      },
+      {
+        "shot": "edit",
+        "beauty": {
+          "wall_s": 0.8255726660136133,
+          "driver_setup_s": 0.021824040974024683,
+          "worker_s": 0.7750933330389671,
+          "worker_setup_s": 0.0671875,
+          "gpu_s": 0.6629804583499208
+        },
+        "probes": [
+          {
+            "frame": 19,
+            "luma_mae": 0.015382751981965625,
+            "rgb_mae": 0.015413473079561042,
+            "max_tile_mae": 0.3215686274509804,
+            "worst_tile_xyxy": [
+              912,
+              752,
+              928,
+              768
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9515071367197516,
+            "min_block_ssim": -0.19019049513796532,
+            "min_block_xyxy": [
+              1312,
+              944,
+              1328,
+              960
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8588235294117647,
+            "p95": 0.8588235294117647,
+            "blocks": 8160,
+            "failures": 1234,
+            "peak_rgb8": 231,
+            "rgb_mse": 0.0007562320769710289,
+            "sha256": "b74d4a5a3371744f0b22d32ad1b2646d1274cd339c9bbd7ea0203aaee71e6430",
+            "gpu_s": 0.21416304167360067,
+            "introduced": 0,
+            "resolved": 0,
+            "retained": 1234
+          },
+          {
+            "frame": 53,
+            "luma_mae": 0.014570161204914065,
+            "rgb_mae": 0.014643763112240782,
+            "max_tile_mae": 0.3843137254901961,
+            "worst_tile_xyxy": [
+              1392,
+              704,
+              1408,
+              720
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9486873893978586,
+            "min_block_ssim": -0.11864343664051535,
+            "min_block_xyxy": [
+              432,
+              528,
+              448,
+              544
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9176470588235294,
+            "p95": 0.9176470588235294,
+            "blocks": 8160,
+            "failures": 1313,
+            "peak_rgb8": 219,
+            "rgb_mse": 0.0008403897707513571,
+            "sha256": "f2e35cc7634f3c139e5288eccaaac93b76acd83af8cc6210957bbfdf78c4b5a5",
+            "gpu_s": 0.2259370000101626,
+            "introduced": 0,
+            "resolved": 0,
+            "retained": 1313
+          },
+          {
+            "frame": 82,
+            "luma_mae": 0.015311113758775115,
+            "rgb_mae": 0.015392589314532397,
+            "max_tile_mae": 0.5333333333333333,
+            "worst_tile_xyxy": [
+              1392,
+              688,
+              1408,
+              704
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9404205721328429,
+            "min_block_ssim": -0.13277220494536424,
+            "min_block_xyxy": [
+              1440,
+              656,
+              1456,
+              672
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9098039215686274,
+            "p95": 0.9098039215686274,
+            "blocks": 8160,
+            "failures": 1655,
+            "peak_rgb8": 237,
+            "rgb_mse": 0.0008991498452241382,
+            "sha256": "0713fea8a16b225e1046d6862b76281672742547044f3b46006e6608e4cc436a",
+            "gpu_s": 0.22288041666615754,
+            "introduced": 0,
+            "resolved": 0,
+            "retained": 1655
+          }
+        ],
+        "device": "Apple M3 Pro",
+        "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+        "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+        "code": {
+          "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+          "relay": "a276bd70282d7ec67116c5bcc96c403e26d71fd3ae6d448366ba718fd27bb8dc",
+          "fusion-uniform.metal": "ea6d2dce7c16fb9c70dba08176609d778a9a6258f35a77ed351efcf758a6a812",
+          "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+          "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+        }
+      }
+    ],
+    "priority": [
+      {
+        "shot": "original",
+        "beauty": {
+          "wall_s": 1.1973171249846928,
+          "driver_setup_s": 0.030682999989949167,
+          "worker_s": 1.139377332990989,
+          "worker_setup_s": 0.406896167,
+          "gpu_s": 0.6868483333382756
+        },
+        "probes": [
+          {
+            "frame": 19,
+            "luma_mae": 0.014034255098644395,
+            "rgb_mae": 0.014042868832203664,
+            "max_tile_mae": 0.16470588235294117,
+            "worst_tile_xyxy": [
+              1008,
+              832,
+              1024,
+              848
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.9648884448007126,
+            "min_block_ssim": -0.14438530637145236,
+            "min_block_xyxy": [
+              1440,
+              960,
+              1456,
+              976
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.7372549019607844,
+            "p95": 0.7372549019607844,
+            "blocks": 8160,
+            "failures": 881,
+            "peak_rgb8": 233,
+            "rgb_mse": 0.0005969567215956826,
+            "sha256": "b13c84b7f636a777db398c5fe7086508194fdcae76d78e6a3e1b45723fc83744",
+            "gpu_s": 0.22748091665562242,
+            "introduced": 30,
+            "resolved": 80,
+            "retained": 851
+          },
+          {
+            "frame": 53,
+            "luma_mae": 0.01242532831033648,
+            "rgb_mae": 0.012458175103889293,
+            "max_tile_mae": 0.3176470588235294,
+            "worst_tile_xyxy": [
+              1152,
+              640,
+              1168,
+              656
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9615867719241937,
+            "min_block_ssim": -0.11214738400915104,
+            "min_block_xyxy": [
+              1152,
+              608,
+              1168,
+              624
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "blocks": 8160,
+            "failures": 924,
+            "peak_rgb8": 248,
+            "rgb_mse": 0.0006554791787307193,
+            "sha256": "613aae63f2014031b45006a12f757d90865b27dd2fef025f1fe4f3a1c5758f3f",
+            "gpu_s": 0.22959054168313742,
+            "introduced": 42,
+            "resolved": 90,
+            "retained": 882
+          },
+          {
+            "frame": 82,
+            "luma_mae": 0.012448302469135803,
+            "rgb_mae": 0.012528095497458243,
+            "max_tile_mae": 0.4823529411764706,
+            "worst_tile_xyxy": [
+              1536,
+              736,
+              1552,
+              752
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9599986723907294,
+            "min_block_ssim": -0.034744921995975515,
+            "min_block_xyxy": [
+              1536,
+              752,
+              1552,
+              768
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9058823529411765,
+            "p95": 0.9058823529411765,
+            "blocks": 8160,
+            "failures": 1016,
+            "peak_rgb8": 175,
+            "rgb_mse": 0.0007087495876467266,
+            "sha256": "8707afb8fe4487356f6cde20163f240bc614ee6a01156610ee73fcd3dfb25746",
+            "gpu_s": 0.2297768749995157,
+            "introduced": 57,
+            "resolved": 81,
+            "retained": 959
+          }
+        ],
+        "device": "Apple M3 Pro",
+        "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+        "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+        "code": {
+          "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+          "relay": "a276bd70282d7ec67116c5bcc96c403e26d71fd3ae6d448366ba718fd27bb8dc",
+          "fusion-priority.metal": "65336fbc8b138aecba5ce64bc5cc46cebe9aa3af23d5eb1cd4ed07b1a628b646",
+          "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+          "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+        }
+      },
+      {
+        "shot": "edit",
+        "beauty": {
+          "wall_s": 0.8466868330142461,
+          "driver_setup_s": 0.022744124988093972,
+          "worker_s": 0.7954069579718634,
+          "worker_setup_s": 0.069114125,
+          "gpu_s": 0.6853580417227931
+        },
+        "probes": [
+          {
+            "frame": 19,
+            "luma_mae": 0.01523352774751876,
+            "rgb_mae": 0.015268575254175744,
+            "max_tile_mae": 0.3215686274509804,
+            "worst_tile_xyxy": [
+              912,
+              752,
+              928,
+              768
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.95212435311553,
+            "min_block_ssim": -0.19809527696907214,
+            "min_block_xyxy": [
+              1312,
+              944,
+              1328,
+              960
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8588235294117647,
+            "p95": 0.8588235294117647,
+            "blocks": 8160,
+            "failures": 1171,
+            "peak_rgb8": 231,
+            "rgb_mse": 0.0007333523935475909,
+            "sha256": "6cace467e1be8401906919e5b20a149311329efdc84cf9fc1c6b41f309c61715",
+            "gpu_s": 0.2263338750344701,
+            "introduced": 38,
+            "resolved": 101,
+            "retained": 1133
+          },
+          {
+            "frame": 53,
+            "luma_mae": 0.014300619553376906,
+            "rgb_mae": 0.014368726297103203,
+            "max_tile_mae": 0.38823529411764707,
+            "worst_tile_xyxy": [
+              1392,
+              704,
+              1408,
+              720
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.949441498847724,
+            "min_block_ssim": -0.12071393807946176,
+            "min_block_xyxy": [
+              432,
+              528,
+              448,
+              544
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9176470588235294,
+            "p95": 0.9176470588235294,
+            "blocks": 8160,
+            "failures": 1280,
+            "peak_rgb8": 219,
+            "rgb_mse": 0.0008012913282798797,
+            "sha256": "7d874a35385b2a9a95ea5b1ffcf2082bae994077c21c911645f26b33e67d3240",
+            "gpu_s": 0.22859912499552593,
+            "introduced": 70,
+            "resolved": 103,
+            "retained": 1210
+          },
+          {
+            "frame": 82,
+            "luma_mae": 0.014932350293512467,
+            "rgb_mae": 0.015031068445896877,
+            "max_tile_mae": 0.5333333333333333,
+            "worst_tile_xyxy": [
+              1392,
+              688,
+              1408,
+              704
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.940558785360894,
+            "min_block_ssim": -0.12941028625410053,
+            "min_block_xyxy": [
+              1440,
+              656,
+              1456,
+              672
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9098039215686274,
+            "p95": 0.9098039215686274,
+            "blocks": 8160,
+            "failures": 1668,
+            "peak_rgb8": 232,
+            "rgb_mse": 0.0008545616605594872,
+            "sha256": "6abaad759a491b1e6b4f27b1ae2da2abbf88302e378593e2b3bbd60ac2a6714c",
+            "gpu_s": 0.2304250416927971,
+            "introduced": 118,
+            "resolved": 105,
+            "retained": 1550
+          }
+        ],
+        "device": "Apple M3 Pro",
+        "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+        "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+        "code": {
+          "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+          "relay": "a276bd70282d7ec67116c5bcc96c403e26d71fd3ae6d448366ba718fd27bb8dc",
+          "fusion-priority.metal": "65336fbc8b138aecba5ce64bc5cc46cebe9aa3af23d5eb1cd4ed07b1a628b646",
+          "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+          "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+        }
+      }
+    ],
+    "inverted": [
+      {
+        "shot": "original",
+        "beauty": {
+          "wall_s": 0.9882501249667257,
+          "driver_setup_s": 0.03020041697891429,
+          "worker_s": 0.9328594589605927,
+          "worker_setup_s": 0.273332958,
+          "gpu_s": 0.6139030000194907
+        },
+        "probes": [
+          {
+            "frame": 19,
+            "luma_mae": 0.015390267565359477,
+            "rgb_mae": 0.015384593999636893,
+            "max_tile_mae": 0.16470588235294117,
+            "worst_tile_xyxy": [
+              1008,
+              832,
+              1024,
+              848
+            ],
+            "worst_tile_channel": "B",
+            "ssim": 0.9549805875702997,
+            "min_block_ssim": -0.13892555079569774,
+            "min_block_xyxy": [
+              1440,
+              960,
+              1456,
+              976
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.7372549019607844,
+            "p95": 0.7372549019607844,
+            "blocks": 8160,
+            "failures": 1135,
+            "peak_rgb8": 247,
+            "rgb_mse": 0.0007725848137508049,
+            "sha256": "3ff1589b0810f51f4c2c94e383eb378c934c84ba5c556f387dae16b605b2bad2",
+            "gpu_s": 0.19601133331889287,
+            "introduced": 251,
+            "resolved": 47,
+            "retained": 884
+          },
+          {
+            "frame": 53,
+            "luma_mae": 0.014061582773541515,
+            "rgb_mae": 0.01410230636750585,
+            "max_tile_mae": 0.3137254901960784,
+            "worst_tile_xyxy": [
+              1152,
+              640,
+              1168,
+              656
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9506369609753177,
+            "min_block_ssim": -0.08144039204784485,
+            "min_block_xyxy": [
+              1152,
+              608,
+              1168,
+              624
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8470588235294118,
+            "p95": 0.8470588235294118,
+            "blocks": 8160,
+            "failures": 1228,
+            "peak_rgb8": 253,
+            "rgb_mse": 0.0008579835870542036,
+            "sha256": "54b48dc5e4f1eac188260c2a60c323d1034a157a1122332edc17512f08955ada",
+            "gpu_s": 0.20604787504998967,
+            "introduced": 290,
+            "resolved": 34,
+            "retained": 938
+          },
+          {
+            "frame": 82,
+            "luma_mae": 0.014159395046598886,
+            "rgb_mae": 0.014220959538650851,
+            "max_tile_mae": 0.4745098039215686,
+            "worst_tile_xyxy": [
+              1536,
+              736,
+              1552,
+              752
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9490801973048129,
+            "min_block_ssim": -0.04577386566968475,
+            "min_block_xyxy": [
+              1536,
+              752,
+              1552,
+              768
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9058823529411765,
+            "p95": 0.9058823529411765,
+            "blocks": 8160,
+            "failures": 1316,
+            "peak_rgb8": 241,
+            "rgb_mse": 0.0009071482206313494,
+            "sha256": "3038a43268d293fe782cbe0cfcd25a7a5a0ac8449e3558be0f0137cba28d4bcf",
+            "gpu_s": 0.21184379165060818,
+            "introduced": 308,
+            "resolved": 32,
+            "retained": 1008
+          }
+        ],
+        "device": "Apple M3 Pro",
+        "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+        "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+        "code": {
+          "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+          "relay": "a276bd70282d7ec67116c5bcc96c403e26d71fd3ae6d448366ba718fd27bb8dc",
+          "fusion-inverted.metal": "0b55a4de7f5708462cd4f87f21a76a6eba083eb8020276b8f3cbc723c8dc3f13",
+          "original-report.json": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+          "scene.json": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d"
+        }
+      },
+      {
+        "shot": "edit",
+        "beauty": {
+          "wall_s": 0.7861067919875495,
+          "driver_setup_s": 0.022162417008075863,
+          "worker_s": 0.735615209036041,
+          "worker_setup_s": 0.065323209,
+          "gpu_s": 0.6297363333869725
+        },
+        "probes": [
+          {
+            "frame": 19,
+            "luma_mae": 0.01657082690329218,
+            "rgb_mae": 0.016610928296215605,
+            "max_tile_mae": 0.3176470588235294,
+            "worst_tile_xyxy": [
+              912,
+              752,
+              928,
+              768
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9414537338817551,
+            "min_block_ssim": -0.2059453623384369,
+            "min_block_xyxy": [
+              1312,
+              944,
+              1328,
+              960
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.8588235294117647,
+            "p95": 0.8588235294117647,
+            "blocks": 8160,
+            "failures": 1486,
+            "peak_rgb8": 251,
+            "rgb_mse": 0.0009125811505308974,
+            "sha256": "f2ec9bade63c4799b77d9831e01a815522bad53a08c971be8cbf47959ce9a612",
+            "gpu_s": 0.20459295838372782,
+            "introduced": 302,
+            "resolved": 50,
+            "retained": 1184
+          },
+          {
+            "frame": 53,
+            "luma_mae": 0.01585323052832244,
+            "rgb_mae": 0.015931019527152424,
+            "max_tile_mae": 0.37254901960784315,
+            "worst_tile_xyxy": [
+              1392,
+              704,
+              1408,
+              720
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.9384857795687906,
+            "min_block_ssim": -0.1716199458351377,
+            "min_block_xyxy": [
+              1152,
+              624,
+              1168,
+              640
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9176470588235294,
+            "p95": 0.9176470588235294,
+            "blocks": 8160,
+            "failures": 1535,
+            "peak_rgb8": 254,
+            "rgb_mse": 0.0009899550544820526,
+            "sha256": "7147c3fba2191ba8084dac00c31c07eed4d780bec8838c3d82eb173b4267049f",
+            "gpu_s": 0.2081366250058636,
+            "introduced": 286,
+            "resolved": 64,
+            "retained": 1249
+          },
+          {
+            "frame": 82,
+            "luma_mae": 0.016662895636649723,
+            "rgb_mae": 0.01674218371762285,
+            "max_tile_mae": 0.5372549019607843,
+            "worst_tile_xyxy": [
+              1392,
+              688,
+              1408,
+              704
+            ],
+            "worst_tile_channel": "R",
+            "ssim": 0.928751976660318,
+            "min_block_ssim": -0.13165711959552173,
+            "min_block_xyxy": [
+              1392,
+              640,
+              1408,
+              656
+            ],
+            "temporal_mae": null,
+            "reference_p95": 0.9098039215686274,
+            "p95": 0.9098039215686274,
+            "blocks": 8160,
+            "failures": 1879,
+            "peak_rgb8": 252,
+            "rgb_mse": 0.0010644854241523124,
+            "sha256": "7475896ac05195fad3f3157caa87d6732b00c7cc87da2b1107c4d48cf4d921ef",
+            "gpu_s": 0.21700674999738112,
+            "introduced": 279,
+            "resolved": 55,
+            "retained": 1600
+          }
+        ],
+        "device": "Apple M3 Pro",
+        "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+        "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+        "code": {
+          "agx.png": "06743348153a5617a80af96b21ef31b885848e6d5efaaa7361248ee914547b45",
+          "relay": "a276bd70282d7ec67116c5bcc96c403e26d71fd3ae6d448366ba718fd27bb8dc",
+          "fusion-inverted.metal": "0b55a4de7f5708462cd4f87f21a76a6eba083eb8020276b8f3cbc723c8dc3f13",
+          "edit-report.json": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+          "scene.json": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f"
+        }
+      }
+    ]
+  }
+}
