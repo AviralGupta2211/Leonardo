@@ -1,0 +1,409 @@
+{
+  "source_sha256": "91d3e1b9d46139cd86c44e046b564c8024b9e2c4c347024610a8f3206af48796",
+  "stud": {
+    "322": [
+      455,
+      318
+    ],
+    "326": [
+      459,
+      310
+    ],
+    "329": [
+      460,
+      307
+    ],
+    "332": [
+      480,
+      305
+    ],
+    "335": [
+      488,
+      302
+    ],
+    "341": [
+      494,
+      298
+    ],
+    "345": [
+      495,
+      295
+    ],
+    "348": [
+      496,
+      292
+    ],
+    "352": [
+      489,
+      284
+    ]
+  },
+  "occluder": {
+    "322": [
+      690,
+      0
+    ],
+    "332": [
+      630,
+      0
+    ],
+    "334": [
+      596,
+      0.1
+    ],
+    "335": [
+      526,
+      0.4
+    ],
+    "336": [
+      440,
+      0.45
+    ],
+    "337": [
+      405,
+      0.25
+    ],
+    "338": [
+      357,
+      0.16
+    ],
+    "339": [
+      317,
+      0.25
+    ],
+    "341": [
+      290,
+      0.2
+    ],
+    "342": [
+      324,
+      0.22
+    ],
+    "343": [
+      360,
+      0.19
+    ],
+    "344": [
+      407,
+      0.11
+    ],
+    "345": [
+      446,
+      0.01
+    ],
+    "346": [
+      483,
+      -0.1
+    ],
+    "347": [
+      509,
+      -0.22
+    ],
+    "348": [
+      529,
+      -0.25
+    ],
+    "349": [
+      541,
+      -0.27
+    ],
+    "350": [
+      537,
+      -0.27
+    ],
+    "352": [
+      523,
+      -0.28
+    ]
+  },
+  "rows": [
+    {
+      "source": 322,
+      "dial": 60,
+      "cg_sha256": "6a1939206ebf654866d4ac7a276ac496ee635e7d6ec30eb45f744dff0ba52641",
+      "visibility": 1.0,
+      "illumination": 0.4351170063018799,
+      "changed": 2206,
+      "leak_changed": 2206
+    },
+    {
+      "source": 323,
+      "dial": 61,
+      "cg_sha256": "0d1aa0cc06c3666bb279a037a3dcc076346b4955947caf6bd10f63b2b8b38df5",
+      "visibility": 1.0,
+      "illumination": 0.4172913134098053,
+      "changed": 2206,
+      "leak_changed": 2206
+    },
+    {
+      "source": 324,
+      "dial": 62,
+      "cg_sha256": "56df2c063b05ce30b964c0aaa886c555041f239252b9e6ce283a574a08d33320",
+      "visibility": 1.0,
+      "illumination": 0.37930139899253845,
+      "changed": 2206,
+      "leak_changed": 2206
+    },
+    {
+      "source": 325,
+      "dial": 63,
+      "cg_sha256": "69bc61e1e52055d958d122c560f4810e2168643fad7b1ed567cdaffebc5417b4",
+      "visibility": 1.0,
+      "illumination": 0.2917315363883972,
+      "changed": 2206,
+      "leak_changed": 2206
+    },
+    {
+      "source": 326,
+      "dial": 64,
+      "cg_sha256": "0f0fe63d194eb5d6ef0c363db18cde5b0eba3d776b07254beb977801417dc13c",
+      "visibility": 1.0,
+      "illumination": 0.24794001877307892,
+      "changed": 2204,
+      "leak_changed": 2204
+    },
+    {
+      "source": 327,
+      "dial": 65,
+      "cg_sha256": "ed568fa1a8af498707ada65308b5020b4979d63ce2b1f66a957d98b8edc871f3",
+      "visibility": 1.0,
+      "illumination": 0.22913561761379242,
+      "changed": 2203,
+      "leak_changed": 2203
+    },
+    {
+      "source": 328,
+      "dial": 66,
+      "cg_sha256": "21a422b8c930dfde68c5369ebd1059642a635142b114b7b2e09dc03e2d9302ea",
+      "visibility": 1.0,
+      "illumination": 0.20955097675323486,
+      "changed": 2206,
+      "leak_changed": 2206
+    },
+    {
+      "source": 329,
+      "dial": 67,
+      "cg_sha256": "7496dffa0215d31b5bc5f6b51a821d54a3c1b946d4c384a2435ac1c4eb5ef336",
+      "visibility": 1.0,
+      "illumination": 0.18652094900608063,
+      "changed": 2204,
+      "leak_changed": 2204
+    },
+    {
+      "source": 330,
+      "dial": 68,
+      "cg_sha256": "d23c2f0d3d1a5905c68ee866875e81728e0e12d1578450bd8f302cc54d121261",
+      "visibility": 1.0,
+      "illumination": 0.18125279247760773,
+      "changed": 2227,
+      "leak_changed": 2227
+    },
+    {
+      "source": 331,
+      "dial": 69,
+      "cg_sha256": "3629efd3e3252d461ae31a844ca7c90a55c33162256d38f134efffc396609887",
+      "visibility": 1.0,
+      "illumination": 0.18053120374679565,
+      "changed": 2226,
+      "leak_changed": 2226
+    },
+    {
+      "source": 332,
+      "dial": 70,
+      "cg_sha256": "d3420d9b72b83eebcc7ca11811d1eb95b64c09fa79508c1e6b93de927faef924",
+      "visibility": 1.0,
+      "illumination": 0.1690140664577484,
+      "changed": 2205,
+      "leak_changed": 2205
+    },
+    {
+      "source": 333,
+      "dial": 71,
+      "cg_sha256": "510d6f7f021ed9e1582fb590684532257235f0d964a113fc9a6e41b7072a85bf",
+      "visibility": 1.0,
+      "illumination": 0.1616985946893692,
+      "changed": 2208,
+      "leak_changed": 2208
+    },
+    {
+      "source": 334,
+      "dial": 72,
+      "cg_sha256": "c02456c783cbc4a17a1636255b4b8a5f0545fefbbd468af7a15eac7d1b0c4549",
+      "visibility": 1.0,
+      "illumination": 0.16106630861759186,
+      "changed": 2209,
+      "leak_changed": 2209
+    },
+    {
+      "source": 335,
+      "dial": 73,
+      "cg_sha256": "b3bccb3c7dc3288b90d626cc055b4eaaee6f229348893507386a0e8c8635e2f8",
+      "visibility": 0.7710312604904175,
+      "illumination": 0.1558208465576172,
+      "changed": 1847,
+      "leak_changed": 2200
+    },
+    {
+      "source": 336,
+      "dial": 74,
+      "cg_sha256": "a5140ab554eaf9fdc66fe34cfed5c26153f8e7e91b70dbd25e00f6ec8fd7c5c0",
+      "visibility": 0.00022526909015141428,
+      "illumination": 0.1568913459777832,
+      "changed": 35,
+      "leak_changed": 2227
+    },
+    {
+      "source": 337,
+      "dial": 75,
+      "cg_sha256": "b32974943bec8578daec1626a721ddea103e9f864c8706554defc4b282a65b12",
+      "visibility": 0.0,
+      "illumination": 0.1509842872619629,
+      "changed": 0,
+      "leak_changed": 2229
+    },
+    {
+      "source": 338,
+      "dial": 76,
+      "cg_sha256": "a0c7e5b2101c0bd606e62f8f543f83ac63ecc80d8ed30e107a60870a1abded7b",
+      "visibility": 0.0,
+      "illumination": 0.15093736350536346,
+      "changed": 0,
+      "leak_changed": 2203
+    },
+    {
+      "source": 339,
+      "dial": 77,
+      "cg_sha256": "18ee837bb1f64a819b2d01198fc8d057e94b756dde3c982d1e67f8258a919bf0",
+      "visibility": 0.0,
+      "illumination": 0.1488722264766693,
+      "changed": 0,
+      "leak_changed": 2232
+    },
+    {
+      "source": 340,
+      "dial": 78,
+      "cg_sha256": "2a97101701a3805b52d07086e19c00b3c600bd4406a728e275e85935dbf3e9d6",
+      "visibility": 0.0,
+      "illumination": 0.15036194026470184,
+      "changed": 0,
+      "leak_changed": 2232
+    },
+    {
+      "source": 341,
+      "dial": 79,
+      "cg_sha256": "8ae11b027a5b1d929bcd052db340fb5201b5480af01e9d62ac723387af4ad715",
+      "visibility": 0.0,
+      "illumination": 0.16164466738700867,
+      "changed": 0,
+      "leak_changed": 2212
+    },
+    {
+      "source": 342,
+      "dial": 80,
+      "cg_sha256": "0265d43c839a73bf91bdcaf58293213e12003dd4e1d75be1659f2b43960b6fbb",
+      "visibility": 0.0,
+      "illumination": 0.18456430733203888,
+      "changed": 0,
+      "leak_changed": 2229
+    },
+    {
+      "source": 343,
+      "dial": 81,
+      "cg_sha256": "991804dd8b32d83471312b66f17883af9a59cc13bc8ca6742032e9db9aebe519",
+      "visibility": 0.0,
+      "illumination": 0.19857032597064972,
+      "changed": 0,
+      "leak_changed": 2230
+    },
+    {
+      "source": 344,
+      "dial": 82,
+      "cg_sha256": "a0ce16b07aee5e6343f43f3df9891222586260e5d1a0ad0be371c7e84c1ac653",
+      "visibility": 0.0,
+      "illumination": 0.22498057782649994,
+      "changed": 0,
+      "leak_changed": 2230
+    },
+    {
+      "source": 345,
+      "dial": 83,
+      "cg_sha256": "bd7aa384efbe4fd57ff4aa75fe7c1819aa6a0e2afb1659372c7cf07f5cb43407",
+      "visibility": 0.00025804428150877357,
+      "illumination": 0.24967509508132935,
+      "changed": 41,
+      "leak_changed": 2210
+    },
+    {
+      "source": 346,
+      "dial": 84,
+      "cg_sha256": "9101439e08bf92c5c3c10f240607a97f2b021b454dce436344ec8648e656edde",
+      "visibility": 0.20647889375686646,
+      "illumination": 0.2670832574367523,
+      "changed": 722,
+      "leak_changed": 2207
+    },
+    {
+      "source": 347,
+      "dial": 85,
+      "cg_sha256": "0d5f48e39975bf743e6ab9ea060c3183d8212c854febed71a36234e1162d2259",
+      "visibility": 0.49226823449134827,
+      "illumination": 0.27518439292907715,
+      "changed": 1317,
+      "leak_changed": 2209
+    },
+    {
+      "source": 348,
+      "dial": 86,
+      "cg_sha256": "c5b1cf3e861940928bfcd0b7670797a8220fa0d08dcd5c057bfb500b870854f4",
+      "visibility": 0.715514600276947,
+      "illumination": 0.2722371816635132,
+      "changed": 1743,
+      "leak_changed": 2205
+    },
+    {
+      "source": 349,
+      "dial": 87,
+      "cg_sha256": "6b77cfad855a17f5e598af9162ceabad0e560c834c7c1cad6b16aaab9547a143",
+      "visibility": 0.8544883131980896,
+      "illumination": 0.260852575302124,
+      "changed": 1998,
+      "leak_changed": 2204
+    },
+    {
+      "source": 350,
+      "dial": 88,
+      "cg_sha256": "9e5038448730eb43b36ff2a1f5c0251b220fac37c84a430e20ebcb180f0b5186",
+      "visibility": 0.8333873152732849,
+      "illumination": 0.2396509349346161,
+      "changed": 1964,
+      "leak_changed": 2208
+    },
+    {
+      "source": 351,
+      "dial": 89,
+      "cg_sha256": "39b4307d093dabbab2f3fa329236ca81ddc08b75384898faf8f9325696519dae",
+      "visibility": 0.7813317775726318,
+      "illumination": 0.24995779991149902,
+      "changed": 1870,
+      "leak_changed": 2208
+    },
+    {
+      "source": 352,
+      "dial": 90,
+      "cg_sha256": "3f71c0d4708721fb5a1975c04a90dfae2d663bf9ad6e8bd878dd8aa12a152e72",
+      "visibility": 0.7261366248130798,
+      "illumination": 0.30177590250968933,
+      "changed": 1759,
+      "leak_changed": 2200
+    }
+  ],
+  "hidden_frames": [
+    338,
+    339,
+    340,
+    341,
+    342,
+    343
+  ],
+  "passed": true
+}
