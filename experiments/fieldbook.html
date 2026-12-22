@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leonardo III · Full-frame inspection</title>
+<link rel="stylesheet" href="fieldbook.css">
+<script defer src="data.js"></script>
+<script defer src="fieldbook.js"></script>
+</head>
+<body>
+<header><a class="brand" href="#top"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor"/><path d="M18 2L7 23H23L26 17M16 8L23 22" fill="none" stroke="currentColor" stroke-width="2"/></svg>LEONARDO <i>III</i></a>
+<nav><a href="#details">Native detail</a><a href="#findings">Results</a><a href="#sources">Files</a></nav>
+<a class="cut" href="Leonardo-III.mp4">Watch both takes ↗</a></header>
+<main id="top">
+<div class="headline"><div><div class="eyebrow">ENGINEERING STUDY &nbsp; / &nbsp; 22 DEC 2026</div><h1>Moving <em>metal</em></h1></div>
+<div class="buttons">
+<div class="toggle" role="group" aria-label="Mechanism"><button id="original" aria-pressed="true">Three gears</button><button id="edit" aria-pressed="false">Two gears</button></div>
+<div class="toggle" role="group" aria-label="Challenger"><button id="net" aria-pressed="true">Net</button><button id="sustain" aria-pressed="false">Sustain</button></div></div></div>
+<div class="grid">
+<section class="stage">
+<div class="screen" id="screen">
+<video id="film" muted playsinline loop preload="auto" hidden></video>
+<canvas width="1920" height="1080" id="picture" aria-label="Synchronized comparison of two renders of the same moving mechanism"></canvas>
+<span class="tag left">DIRECT</span><span class="tag right" id="challenger">NET</span>
+<div class="split" id="split"></div><input type="range" id="wipe" min="0" max="100" value="48" aria-label="Reveal Direct on the left and the comparison on the right">
+</div>
+<div class="transport"><button id="play">▶ Play</button><button id="back" aria-label="Previous frame">←</button>
+<input type="range" id="time" aria-label="Frame" min="1" max="96" value="58">
+<button id="next" aria-label="Next frame">→</button><span id="counter">058 / 096</span></div>
+<div class="caption"><span>Drag to compare · Space to play · ← → to step</span><span>1920 × 1080 &nbsp; / &nbsp; 24 fps</span></div>
+<div id="notice" role="status"></div>
+</section>
+<aside>
+<div class="eyebrow">END TO END &nbsp; / &nbsp; 96 FRAMES</div>
+<div class="key"><strong id="ratio"></strong><span id="verdict"></span></div>
+<div id="times"></div>
+<p id="conclusion"></p>
+<div class="read"><span>Current local SSIM</span><b id="local"></b></div>
+<div class="read"><span>Frame mean SSIM</span><b id="mean"></b></div>
+<div class="read"><span>Temporal error</span><b id="temporal"></b></div>
+<button id="worst">Inspect worst frame →</button>
+</aside>
+</div>
+<section id="trace">
+<div class="row"><h2>Local fidelity</h2><span>Lowest 16 × 16 similarity in each frame &nbsp; / &nbsp; <b>0.92 floor</b></span></div>
+<div class="plot"><canvas width="1600" height="118" id="graph" aria-label="Worst local similarity across 96 frames. Use the frame slider above for keyboard navigation."></canvas></div>
+<div class="caption"><span>01</span><span>Click any point to inspect that exposure</span><span>96</span></div>
+</section>
+<section id="details">
+<div class="row"><h2>Native detail</h2><span id="detailFrame"></span></div>
+<div class="duo"><figure><canvas id="detailA" width="480" height="240"></canvas><figcaption>Direct · reference</figcaption></figure><figure><canvas id="detailB" width="480" height="240"></canvas><figcaption id="detailName"></figcaption></figure></div>
+<p>The outlined area marks Net’s weakest block on this take. Both details come from the lossless masters at the same coordinates. The inspection frame stays fixed as you scrub above. The main player uses compressed viewing copies. The scores use the original RGB frames.</p>
+</section>
+<section id="findings"><div class="eyebrow">RESEARCH VERDICT</div><h2>Keep Direct for delivery.</h2>
+<p class="lede">The 10× target remains open. Both Net films finished in 40.49 seconds combined against Direct’s 232.87, but every Net frame failed the local floor. The slower Sustain films cleared all six numerical checks. The earlier Direct times set the provisional comparison budget.</p>
+<div class="facts">
+<article><small>01 &nbsp; PERSISTENCE</small><strong>1 code</strong><p>Maximum channel change on Sustain. The single animation call took longer than Direct. Its first edit failed the pose audit and cost 118.90 extra seconds.</p></article>
+<article><small>02 &nbsp; TEMPORAL REUSE</small><strong>≈ 81%</strong><p>Pixels matched to a prior surface. Copying their color failed even when every other pixel received fresh reference shading.</p></article>
+<article><small>03 &nbsp; LIGHTING</small><strong>−51.1%</strong><p>Shadow queries in six eight-sample Net probes. GPU time fell 10.1%. The faster two-sample films above are a separate test.</p></article>
+<article><small>04 &nbsp; HYBRID REPAIR</small><strong>6 of 6</strong><p>Live crops needed a full-frame retry. A separate reference drove the fallback and all retries passed. Discarded crops cost 6.435 seconds.</p></article>
+<article><small>05 &nbsp; QUALITY</small><strong>2.49×</strong><p>Faster checks with C++ including decoding, with identical scores. The Astra 6.3 selector found 64.9% of bad blocks at 25% coverage. Keep checking the entire image.</p></article>
+</div>
+<p>All trials use development material on an Apple M3 Pro with 18 GB of memory. The moving camera, lighting and gearing are shared across two related layouts. Same-seed fidelity to an eight-sample render cannot certify photographic realism or generalization. Numerical comparisons and creative review occur after the timed delivery.</p>
+</section>
+<section id="sources"><div class="row"><h2>Open the files</h2><span>Selected mechanism &nbsp; / &nbsp; <b id="fileShot"></b></span></div><div id="downloads"></div></section>
+<footer><span>LEONARDO III &nbsp; / &nbsp; FULL FRAME</span><a href="https://github.com/AviralGupta2211/Leonardo/pull/147">Seven sources and Astra comparison ↗</a><a href="https://github.com/AviralGupta2211/Leonardo/tree/main/evidence">Research archive ↗</a></footer>
+</main>
+</body></html>
