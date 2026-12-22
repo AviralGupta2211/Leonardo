@@ -68,7 +68,7 @@ struct Hit {
 struct Vertex { Vec cam, point, normal; };
 struct Screen { double x,y,iz; };
 struct Buffer {
-    Frame frame;
+    Frame frame{};  // Even the first swap moves the camera before update().
     std::vector<Hit> hits;
 };
 
@@ -80,7 +80,7 @@ constexpr double near_z=1e-3;
 struct Pass {
     int w,h,objects;
     std::vector<Triangle> mesh;
-    Buffer now, old;
+    Buffer now{}, old{};
 
     Pass(int width, int height, int count, const int* ends, const char* raw)
         : w(width), h(height), objects(count), mesh(ends[count-1]) {
