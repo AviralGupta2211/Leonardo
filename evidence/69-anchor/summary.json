@@ -1,0 +1,1255 @@
+{
+  "scope": "Forge hero Cycles 8 RGB8, exact fallback, diagnostic only",
+  "python": "3.11.14",
+  "pillow": "12.2.0",
+  "library_sha256": "4c7cbfb8fc66fc84946c71e663b5836267fdedbe99c4378833334aede10d54d5",
+  "sources": {
+    ".py": "ea749563cf079a6df7863c1d69ff85bb729032d5d5d3dbb227d4a67353fbbe8f",
+    ".cpp": "fee61adc3715758410aea7d998a9bc2091ec2c7d26364f7bf097b00cdf59ac87"
+  },
+  "shots": {
+    "original": {
+      "frames": [
+        1,
+        96
+      ],
+      "costs": {
+        "raster": {
+          "calls": 96,
+          "wall_s": 21.95807591668563,
+          "cpu_s": 19.54600500000001,
+          "mean_ms": 228.7299574654753,
+          "median_ms": 198.46352050080895,
+          "max_ms": 694.3384589976631
+        },
+        "predict": {
+          "calls": 95,
+          "wall_s": 11.779070045915432,
+          "cpu_s": 10.476582000000048,
+          "mean_ms": 123.99021100963613,
+          "median_ms": 103.80841698497534,
+          "max_ms": 433.40812501264736
+        },
+        "feedback_control": {
+          "calls": 95,
+          "wall_s": 11.701644832151942,
+          "cpu_s": 10.429958999999926,
+          "mean_ms": 123.17520875949413,
+          "median_ms": 102.18858299776912,
+          "max_ms": 274.5223329984583
+        },
+        "verify_decode": {
+          "calls": 96,
+          "wall_s": 2.257299797842279,
+          "cpu_s": 1.888071999999948,
+          "mean_ms": 23.513539560857073,
+          "median_ms": 20.239312521880493,
+          "max_ms": 89.58524995250627
+        },
+        "score": {
+          "calls": 96,
+          "wall_s": 46.624606705328915,
+          "cpu_s": 41.17412999999998,
+          "mean_ms": 485.6729865138429,
+          "median_ms": 422.4555625405628,
+          "max_ms": 1426.6264590551145
+        }
+      },
+      "raster_predict_wall_s": 33.73714596260106,
+      "moving_pixels": 63323452,
+      "classification": {
+        "miss": 0,
+        "outside": 356228,
+        "object": 4881965,
+        "material": 9250936,
+        "depth": 1715346,
+        "normal": 1066441,
+        "edge": 20782004,
+        "risk": 14796320,
+        "quiet": 144142760
+      },
+      "counterexamples": {
+        "visibility_reject": {
+          "frame": 66,
+          "xy": [
+            1156,
+            783
+          ],
+          "source_xy": [
+            1155.1837158203125,
+            783.360595703125
+          ],
+          "reason": "object",
+          "moving": false,
+          "predicted": [
+            252,
+            253,
+            252
+          ],
+          "reference": [
+            0,
+            0,
+            0
+          ],
+          "max_channel_error": 0.9921568627450981
+        },
+        "visible_moving": {
+          "frame": 88,
+          "xy": [
+            1564,
+            701
+          ],
+          "source_xy": [
+            1562.887451171875,
+            704.4503173828125
+          ],
+          "reason": "risk",
+          "moving": true,
+          "predicted": [
+            18,
+            22,
+            27
+          ],
+          "reference": [
+            245,
+            235,
+            222
+          ],
+          "max_channel_error": 0.8901960784313725
+        },
+        "quiet": {
+          "frame": 88,
+          "xy": [
+            1413,
+            827
+          ],
+          "source_xy": [
+            1412.5927734375,
+            827.499755859375
+          ],
+          "reason": "quiet",
+          "moving": false,
+          "predicted": [
+            32,
+            42,
+            52
+          ],
+          "reference": [
+            217,
+            221,
+            224
+          ],
+          "max_channel_error": 0.7254901960784313
+        }
+      },
+      "arms": {
+        "fresh": {
+          "defects": [],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.0,
+          "max_rgb_mae": 0.0,
+          "max_tile_mae": 0.0,
+          "max_temporal_mae": 0.0,
+          "min_ssim": 1.0,
+          "min_block_ssim": 1.0,
+          "mean_luma_mae": 0.0,
+          "mean_rgb_mae": 0.0,
+          "mean_ssim": 1.0,
+          "mean_temporal_mae": 0.0,
+          "p95": 0.8294117647058823,
+          "reference_p95": 0.8294117647058823,
+          "worst_frame": 1,
+          "worst_frames": {
+            "max_luma_mae": 1,
+            "max_rgb_mae": 1,
+            "max_tile_mae": 1,
+            "max_temporal_mae": 2,
+            "min_ssim": 1,
+            "min_block_ssim": 1
+          },
+          "worst_tile_xyxy": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 1,
+          "min_block_xy": [
+            0,
+            0
+          ],
+          "min_block_xyxy": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "whole_tile_fraction": 0.0,
+          "transition_coverage": 0.0,
+          "sequence_coverage": 0.0,
+          "min_transition_coverage": 0.0,
+          "reused_rgb_mae": null,
+          "moving_coverage": 0.0,
+          "moving_reused_rgb_mae": null
+        },
+        "hold": {
+          "defects": [
+            "max_luma_mae",
+            "max_rgb_mae",
+            "max_tile_mae",
+            "max_temporal_mae",
+            "min_ssim",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.05600959021725974,
+          "max_rgb_mae": 0.05624869381909142,
+          "max_tile_mae": 0.9725490196078431,
+          "max_temporal_mae": 0.09540524199648995,
+          "min_ssim": 0.7164941277080386,
+          "min_block_ssim": -0.8930822563928065,
+          "mean_luma_mae": 0.04449144725727225,
+          "mean_rgb_mae": 0.04469967151236459,
+          "mean_ssim": 0.7678156017635535,
+          "mean_temporal_mae": 0.07609990874517449,
+          "p95": 0.8274509803921568,
+          "reference_p95": 0.8294117647058823,
+          "worst_frame": 16,
+          "worst_frames": {
+            "max_luma_mae": 64,
+            "max_rgb_mae": 64,
+            "max_tile_mae": 43,
+            "max_temporal_mae": 64,
+            "min_ssim": 63,
+            "min_block_ssim": 16
+          },
+          "worst_tile_xyxy": [
+            1088,
+            864,
+            1104,
+            880
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 16,
+          "min_block_xy": [
+            336,
+            416
+          ],
+          "min_block_xyxy": [
+            336,
+            416,
+            352,
+            432
+          ],
+          "whole_tile_fraction": 1.0,
+          "transition_coverage": 1.0,
+          "sequence_coverage": 0.9895833333333334,
+          "min_transition_coverage": 1.0,
+          "reused_rgb_mae": 0.045170194370389466,
+          "moving_coverage": 1.0,
+          "moving_reused_rgb_mae": 0.11403013781007919
+        },
+        "raw": {
+          "defects": [
+            "max_tile_mae",
+            "max_temporal_mae",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.016836529442023723,
+          "max_rgb_mae": 0.01692080647845558,
+          "max_tile_mae": 0.5450980392156862,
+          "max_temporal_mae": 0.02320196191902687,
+          "min_ssim": 0.9263522175504149,
+          "min_block_ssim": -0.5863835440309139,
+          "mean_luma_mae": 0.014054421571306633,
+          "mean_rgb_mae": 0.014112184334360458,
+          "mean_ssim": 0.9375417162319652,
+          "mean_temporal_mae": 0.019130607433844232,
+          "p95": 0.8313725490196079,
+          "reference_p95": 0.8294117647058823,
+          "worst_frame": 31,
+          "worst_frames": {
+            "max_luma_mae": 64,
+            "max_rgb_mae": 64,
+            "max_tile_mae": 70,
+            "max_temporal_mae": 64,
+            "min_ssim": 63,
+            "min_block_ssim": 31
+          },
+          "worst_tile_xyxy": [
+            896,
+            592,
+            912,
+            608
+          ],
+          "worst_tile_channel": "B",
+          "min_block_frame": 31,
+          "min_block_xy": [
+            1136,
+            400
+          ],
+          "min_block_xyxy": [
+            1136,
+            400,
+            1152,
+            416
+          ],
+          "whole_tile_fraction": 0.9882391640866873,
+          "transition_coverage": 0.998191662605588,
+          "sequence_coverage": 0.9877938327867798,
+          "min_transition_coverage": 0.9975790895061728,
+          "reused_rgb_mae": 0.014286568579343059,
+          "moving_coverage": 0.9999407486502789,
+          "moving_reused_rgb_mae": 0.025559523963987252
+        },
+        "hold_visible": {
+          "defects": [
+            "max_luma_mae",
+            "max_tile_mae",
+            "max_temporal_mae",
+            "min_ssim",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.028919966790728637,
+          "max_rgb_mae": 0.029054645263455175,
+          "max_tile_mae": 0.9450980392156862,
+          "max_temporal_mae": 0.05229751611292665,
+          "min_ssim": 0.8627901057963399,
+          "min_block_ssim": -0.7044147318120908,
+          "mean_luma_mae": 0.022351432264086837,
+          "mean_rgb_mae": 0.022472791364917023,
+          "mean_ssim": 0.8873396981897238,
+          "mean_temporal_mae": 0.04053932704742066,
+          "p95": 0.8254901960784313,
+          "reference_p95": 0.8294117647058823,
+          "worst_frame": 85,
+          "worst_frames": {
+            "max_luma_mae": 64,
+            "max_rgb_mae": 64,
+            "max_tile_mae": 68,
+            "max_temporal_mae": 64,
+            "min_ssim": 61,
+            "min_block_ssim": 85
+          },
+          "worst_tile_xyxy": [
+            1552,
+            912,
+            1568,
+            928
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 85,
+          "min_block_xy": [
+            384,
+            496
+          ],
+          "min_block_xyxy": [
+            384,
+            496,
+            400,
+            512
+          ],
+          "whole_tile_fraction": 0.5281578947368422,
+          "transition_coverage": 0.8068301250812215,
+          "sequence_coverage": 0.7984256446116255,
+          "min_transition_coverage": 0.7830463927469136,
+          "reused_rgb_mae": 0.028146379711849506,
+          "moving_coverage": 0.6433922616852916,
+          "moving_reused_rgb_mae": 0.0943939764512717
+        },
+        "visible": {
+          "defects": [
+            "max_tile_mae",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.007111088416848221,
+          "max_rgb_mae": 0.0071697669551359635,
+          "max_tile_mae": 0.23921568627450981,
+          "max_temporal_mae": 0.009257124107358993,
+          "min_ssim": 0.9707145230318008,
+          "min_block_ssim": -0.33083959100158444,
+          "mean_luma_mae": 0.005499377168562899,
+          "mean_rgb_mae": 0.005531592186932644,
+          "mean_ssim": 0.9770854604084636,
+          "mean_temporal_mae": 0.00711651043458319,
+          "p95": 0.8294117647058823,
+          "reference_p95": 0.8294117647058823,
+          "worst_frame": 55,
+          "worst_frames": {
+            "max_luma_mae": 64,
+            "max_rgb_mae": 64,
+            "max_tile_mae": 93,
+            "max_temporal_mae": 64,
+            "min_ssim": 63,
+            "min_block_ssim": 55
+          },
+          "worst_tile_xyxy": [
+            1248,
+            496,
+            1264,
+            512
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 55,
+          "min_block_xy": [
+            1616,
+            1024
+          ],
+          "min_block_xyxy": [
+            1616,
+            1024,
+            1632,
+            1040
+          ],
+          "whole_tile_fraction": 0.5281578947368422,
+          "transition_coverage": 0.8068301250812215,
+          "sequence_coverage": 0.7984256446116255,
+          "min_transition_coverage": 0.7830463927469136,
+          "reused_rgb_mae": 0.006928124396133781,
+          "moving_coverage": 0.6433922616852916,
+          "moving_reused_rgb_mae": 0.014816786088845568
+        },
+        "quiet": {
+          "defects": [
+            "max_tile_mae",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.005600117631929315,
+          "max_rgb_mae": 0.005646532442709594,
+          "max_tile_mae": 0.23529411764705882,
+          "max_temporal_mae": 0.0071518246187363835,
+          "min_ssim": 0.9756005296544339,
+          "min_block_ssim": -0.33083959100158444,
+          "mean_luma_mae": 0.004091901619267177,
+          "mean_rgb_mae": 0.004116512719976751,
+          "mean_ssim": 0.981399919202758,
+          "mean_temporal_mae": 0.005355181558084572,
+          "p95": 0.8294117647058823,
+          "reference_p95": 0.8294117647058823,
+          "worst_frame": 55,
+          "worst_frames": {
+            "max_luma_mae": 64,
+            "max_rgb_mae": 64,
+            "max_tile_mae": 93,
+            "max_temporal_mae": 64,
+            "min_ssim": 63,
+            "min_block_ssim": 55
+          },
+          "worst_tile_xyxy": [
+            1248,
+            496,
+            1264,
+            512
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 55,
+          "min_block_xy": [
+            1616,
+            1024
+          ],
+          "min_block_xyxy": [
+            1616,
+            1024,
+            1632,
+            1040
+          ],
+          "whole_tile_fraction": 0.5110758513931889,
+          "transition_coverage": 0.7317188515269656,
+          "sequence_coverage": 0.724096780156893,
+          "min_transition_coverage": 0.7061955054012345,
+          "reused_rgb_mae": 0.005685031107422972,
+          "moving_coverage": 0.4100479076851338,
+          "moving_reused_rgb_mae": 0.012457676683941887
+        },
+        "feedback": {
+          "defects": [
+            "max_luma_mae",
+            "max_rgb_mae",
+            "max_tile_mae",
+            "max_temporal_mae",
+            "min_ssim",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.09376274850217865,
+          "max_rgb_mae": 0.09295504833877996,
+          "max_tile_mae": 0.7647058823529411,
+          "max_temporal_mae": 0.034133797809247156,
+          "min_ssim": 0.7366592348177801,
+          "min_block_ssim": -0.851135083004619,
+          "mean_luma_mae": 0.05768281379231219,
+          "mean_rgb_mae": 0.05722966342543211,
+          "mean_ssim": 0.83572300603404,
+          "mean_temporal_mae": 0.023512174715565236,
+          "p95": 0.7431372549019608,
+          "reference_p95": 0.8294117647058823,
+          "worst_frame": 57,
+          "worst_frames": {
+            "max_luma_mae": 84,
+            "max_rgb_mae": 84,
+            "max_tile_mae": 80,
+            "max_temporal_mae": 75,
+            "min_ssim": 93,
+            "min_block_ssim": 57
+          },
+          "worst_tile_xyxy": [
+            1472,
+            784,
+            1488,
+            800
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 57,
+          "min_block_xy": [
+            1376,
+            560
+          ],
+          "min_block_xyxy": [
+            1376,
+            560,
+            1392,
+            576
+          ],
+          "whole_tile_fraction": 0.5281578947368422,
+          "transition_coverage": 0.8068301250812215,
+          "sequence_coverage": 0.7984256446116255,
+          "min_transition_coverage": 0.7830463927469136,
+          "reused_rgb_mae": 0.07167813786000084,
+          "moving_coverage": 0.6433922616852916,
+          "moving_reused_rgb_mae": 0.1569041709535191
+        }
+      },
+      "excluded_rgb_mae": {
+        "raw_minus_visible": 0.045311687407027824,
+        "visible_minus_quiet": 0.019038088060899943
+      },
+      "inputs": {
+        "shot": "original",
+        "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+        "scene_sha256": "6cc74986da73a98b7dcc37e66317119b276eda6ab2a391dcf4ddd140f5aae807",
+        "audit_sha256": "b4090b8cd5f6fbaa2e1976bba54b9e744a4fb561350f0473907244e2131c5727",
+        "measured_sha256": "fb7d9fa53fcac72a25ba6a113074c8d2c335470798a9c6047fb962d72ba45d01",
+        "triangles": 241970,
+        "mesh_sha256": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+        "export_sha256": "351b86660e167fd4369b9a4486f559148f5fa2538399f6933e600cce0d75a48d",
+        "reference_receipt_sha256": "3e8025e287511426d89bfecd3de3808d22be8432d92afd6b756c42b72536afb6",
+        "reference_render_wall_s": 113.75996062500053
+      },
+      "timing": {
+        "setup": {
+          "wall_s": 0.4864055839716457,
+          "cpu_s": 0.05369999999999999
+        },
+        "evaluation": {
+          "wall_s": 94.32946612499654,
+          "cpu_s": 83.52301399999999
+        }
+      },
+      "detail_sha256": "742e2a1485b1d0033163cb08d585587797545ba0bdfc24caeb222109d369fe60"
+    },
+    "edit": {
+      "frames": [
+        1,
+        96
+      ],
+      "costs": {
+        "raster": {
+          "calls": 96,
+          "wall_s": 18.48859121085843,
+          "cpu_s": 17.98641599999992,
+          "mean_ms": 192.58949177977533,
+          "median_ms": 183.12677097856067,
+          "max_ms": 580.8822499820963
+        },
+        "predict": {
+          "calls": 95,
+          "wall_s": 9.592587504186668,
+          "cpu_s": 9.431514999999948,
+          "mean_ms": 100.97460530722809,
+          "median_ms": 98.23333297390491,
+          "max_ms": 197.74216698715463
+        },
+        "feedback_control": {
+          "calls": 95,
+          "wall_s": 9.39986300189048,
+          "cpu_s": 9.252566000000058,
+          "mean_ms": 98.94592633568926,
+          "median_ms": 96.0825000074692,
+          "max_ms": 203.9325829828158
+        },
+        "verify_decode": {
+          "calls": 96,
+          "wall_s": 1.8621960400487296,
+          "cpu_s": 1.69140000000003,
+          "mean_ms": 19.397875417174266,
+          "median_ms": 18.67152049089782,
+          "max_ms": 47.53075004555285
+        },
+        "score": {
+          "calls": 96,
+          "wall_s": 37.98872079199646,
+          "cpu_s": 37.44839699999986,
+          "mean_ms": 395.7158415832964,
+          "median_ms": 384.40791648463346,
+          "max_ms": 538.3230420411564
+        }
+      },
+      "raster_predict_wall_s": 28.081178715045098,
+      "moving_pixels": 79044626,
+      "classification": {
+        "miss": 0,
+        "outside": 423012,
+        "object": 5474925,
+        "material": 8583355,
+        "depth": 1702348,
+        "normal": 974342,
+        "edge": 21230185,
+        "risk": 21240542,
+        "quiet": 137363291
+      },
+      "counterexamples": {
+        "visibility_reject": {
+          "frame": 56,
+          "xy": [
+            1737,
+            598
+          ],
+          "source_xy": [
+            1738.55322265625,
+            601.860107421875
+          ],
+          "reason": "object",
+          "moving": false,
+          "predicted": [
+            255,
+            252,
+            244
+          ],
+          "reference": [
+            0,
+            0,
+            0
+          ],
+          "max_channel_error": 1.0
+        },
+        "visible_moving": {
+          "frame": 46,
+          "xy": [
+            1073,
+            478
+          ],
+          "source_xy": [
+            1071.1861572265625,
+            480.1779479980469
+          ],
+          "reason": "quiet",
+          "moving": true,
+          "predicted": [
+            32,
+            36,
+            39
+          ],
+          "reference": [
+            248,
+            248,
+            248
+          ],
+          "max_channel_error": 0.8470588235294118
+        },
+        "quiet": {
+          "frame": 46,
+          "xy": [
+            1073,
+            478
+          ],
+          "source_xy": [
+            1071.1861572265625,
+            480.1779479980469
+          ],
+          "reason": "quiet",
+          "moving": true,
+          "predicted": [
+            32,
+            36,
+            39
+          ],
+          "reference": [
+            248,
+            248,
+            248
+          ],
+          "max_channel_error": 0.8470588235294118
+        }
+      },
+      "arms": {
+        "fresh": {
+          "defects": [],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.0,
+          "max_rgb_mae": 0.0,
+          "max_tile_mae": 0.0,
+          "max_temporal_mae": 0.0,
+          "min_ssim": 1.0,
+          "min_block_ssim": 1.0,
+          "mean_luma_mae": 0.0,
+          "mean_rgb_mae": 0.0,
+          "mean_ssim": 1.0,
+          "mean_temporal_mae": 0.0,
+          "p95": 0.8901960784313725,
+          "reference_p95": 0.8901960784313725,
+          "worst_frame": 1,
+          "worst_frames": {
+            "max_luma_mae": 1,
+            "max_rgb_mae": 1,
+            "max_tile_mae": 1,
+            "max_temporal_mae": 2,
+            "min_ssim": 1,
+            "min_block_ssim": 1
+          },
+          "worst_tile_xyxy": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 1,
+          "min_block_xy": [
+            0,
+            0
+          ],
+          "min_block_xyxy": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "whole_tile_fraction": 0.0,
+          "transition_coverage": 0.0,
+          "sequence_coverage": 0.0,
+          "min_transition_coverage": 0.0,
+          "reused_rgb_mae": null,
+          "moving_coverage": 0.0,
+          "moving_reused_rgb_mae": null
+        },
+        "hold": {
+          "defects": [
+            "max_luma_mae",
+            "max_rgb_mae",
+            "max_tile_mae",
+            "max_temporal_mae",
+            "min_ssim",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.05832170063241346,
+          "max_rgb_mae": 0.05854139748749294,
+          "max_tile_mae": 0.9764705882352941,
+          "max_temporal_mae": 0.09806335670842412,
+          "min_ssim": 0.7052660007180134,
+          "min_block_ssim": -0.9135791705802895,
+          "mean_luma_mae": 0.04972153203689205,
+          "mean_rgb_mae": 0.04991119043465187,
+          "mean_ssim": 0.7491286966273293,
+          "mean_temporal_mae": 0.08476310904234988,
+          "p95": 0.8901960784313725,
+          "reference_p95": 0.8901960784313725,
+          "worst_frame": 43,
+          "worst_frames": {
+            "max_luma_mae": 64,
+            "max_rgb_mae": 64,
+            "max_tile_mae": 77,
+            "max_temporal_mae": 64,
+            "min_ssim": 65,
+            "min_block_ssim": 43
+          },
+          "worst_tile_xyxy": [
+            1440,
+            912,
+            1456,
+            928
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 43,
+          "min_block_xy": [
+            768,
+            880
+          ],
+          "min_block_xyxy": [
+            768,
+            880,
+            784,
+            896
+          ],
+          "whole_tile_fraction": 1.0,
+          "transition_coverage": 1.0,
+          "sequence_coverage": 0.9895833333333334,
+          "min_transition_coverage": 1.0,
+          "reused_rgb_mae": 0.050436571386595574,
+          "moving_coverage": 1.0,
+          "moving_reused_rgb_mae": 0.10532358639314501
+        },
+        "raw": {
+          "defects": [
+            "max_tile_mae",
+            "max_temporal_mae",
+            "min_ssim",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.019323669359719197,
+          "max_rgb_mae": 0.0194063748184459,
+          "max_tile_mae": 0.6313725490196078,
+          "max_temporal_mae": 0.02477792718167514,
+          "min_ssim": 0.9148286557423324,
+          "min_block_ssim": -0.7627738120555396,
+          "mean_luma_mae": 0.01665913406257565,
+          "mean_rgb_mae": 0.01670985643619802,
+          "mean_ssim": 0.9260461995942206,
+          "mean_temporal_mae": 0.021122553180222707,
+          "p95": 0.8901960784313725,
+          "reference_p95": 0.8901960784313725,
+          "worst_frame": 68,
+          "worst_frames": {
+            "max_luma_mae": 79,
+            "max_rgb_mae": 79,
+            "max_tile_mae": 87,
+            "max_temporal_mae": 82,
+            "min_ssim": 81,
+            "min_block_ssim": 68
+          },
+          "worst_tile_xyxy": [
+            1696,
+            496,
+            1712,
+            512
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 68,
+          "min_block_xy": [
+            768,
+            272
+          ],
+          "min_block_xyxy": [
+            768,
+            272,
+            784,
+            288
+          ],
+          "whole_tile_fraction": 0.9870975232198143,
+          "transition_coverage": 0.9978526437621832,
+          "sequence_coverage": 0.9874583453896605,
+          "min_transition_coverage": 0.9970216049382716,
+          "reused_rgb_mae": 0.01692208741180282,
+          "moving_coverage": 0.9999998102337786,
+          "moving_reused_rgb_mae": 0.025078027430305364
+        },
+        "hold_visible": {
+          "defects": [
+            "max_luma_mae",
+            "max_tile_mae",
+            "max_temporal_mae",
+            "min_ssim",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.03226500279895909,
+          "max_rgb_mae": 0.03238978657306544,
+          "max_tile_mae": 0.9490196078431372,
+          "max_temporal_mae": 0.05739531325647543,
+          "min_ssim": 0.8381172075951752,
+          "min_block_ssim": -0.7634166437002908,
+          "mean_luma_mae": 0.027417888335085835,
+          "mean_rgb_mae": 0.02753605651486096,
+          "mean_ssim": 0.8637907480081576,
+          "mean_temporal_mae": 0.04934556016607423,
+          "p95": 0.888235294117647,
+          "reference_p95": 0.8901960784313725,
+          "worst_frame": 14,
+          "worst_frames": {
+            "max_luma_mae": 64,
+            "max_rgb_mae": 64,
+            "max_tile_mae": 73,
+            "max_temporal_mae": 64,
+            "min_ssim": 74,
+            "min_block_ssim": 14
+          },
+          "worst_tile_xyxy": [
+            1264,
+            944,
+            1280,
+            960
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 14,
+          "min_block_xy": [
+            736,
+            864
+          ],
+          "min_block_xyxy": [
+            736,
+            864,
+            752,
+            880
+          ],
+          "whole_tile_fraction": 0.498671310629515,
+          "transition_coverage": 0.8051282945500325,
+          "sequence_coverage": 0.796741541481803,
+          "min_transition_coverage": 0.783350212191358,
+          "reused_rgb_mae": 0.03456083947078824,
+          "moving_coverage": 0.710459734479609,
+          "moving_reused_rgb_mae": 0.08725346714408584
+        },
+        "visible": {
+          "defects": [
+            "max_tile_mae",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.008493694777293634,
+          "max_rgb_mae": 0.008564810402041476,
+          "max_tile_mae": 0.2784313725490196,
+          "max_temporal_mae": 0.010125442538126361,
+          "min_ssim": 0.9640700242210214,
+          "min_block_ssim": -0.4970321505952374,
+          "mean_luma_mae": 0.007334354634263042,
+          "mean_rgb_mae": 0.007368403882284438,
+          "mean_ssim": 0.9696795695464401,
+          "mean_temporal_mae": 0.008418328464020436,
+          "p95": 0.8901960784313725,
+          "reference_p95": 0.8901960784313725,
+          "worst_frame": 74,
+          "worst_frames": {
+            "max_luma_mae": 64,
+            "max_rgb_mae": 64,
+            "max_tile_mae": 63,
+            "max_temporal_mae": 64,
+            "min_ssim": 64,
+            "min_block_ssim": 74
+          },
+          "worst_tile_xyxy": [
+            288,
+            576,
+            304,
+            592
+          ],
+          "worst_tile_channel": "B",
+          "min_block_frame": 74,
+          "min_block_xy": [
+            192,
+            704
+          ],
+          "min_block_xyxy": [
+            192,
+            704,
+            208,
+            720
+          ],
+          "whole_tile_fraction": 0.498671310629515,
+          "transition_coverage": 0.8051282945500325,
+          "sequence_coverage": 0.796741541481803,
+          "min_transition_coverage": 0.783350212191358,
+          "reused_rgb_mae": 0.009248173339349759,
+          "moving_coverage": 0.710459734479609,
+          "moving_reused_rgb_mae": 0.017439195524121605
+        },
+        "quiet": {
+          "defects": [
+            "max_tile_mae",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.006317731027596224,
+          "max_rgb_mae": 0.006377609209836198,
+          "max_tile_mae": 0.27058823529411763,
+          "max_temporal_mae": 0.007411458333333333,
+          "min_ssim": 0.971575667448312,
+          "min_block_ssim": -0.4970321505952374,
+          "mean_luma_mae": 0.005231668847049494,
+          "mean_rgb_mae": 0.005256579051052005,
+          "mean_ssim": 0.9765677077438227,
+          "mean_temporal_mae": 0.0059978667591955555,
+          "p95": 0.8901960784313725,
+          "reference_p95": 0.8901960784313725,
+          "worst_frame": 74,
+          "worst_frames": {
+            "max_luma_mae": 64,
+            "max_rgb_mae": 64,
+            "max_tile_mae": 93,
+            "max_temporal_mae": 64,
+            "min_ssim": 64,
+            "min_block_ssim": 74
+          },
+          "worst_tile_xyxy": [
+            176,
+            736,
+            192,
+            752
+          ],
+          "worst_tile_channel": "B",
+          "min_block_frame": 74,
+          "min_block_xy": [
+            192,
+            704
+          ],
+          "min_block_xyxy": [
+            192,
+            704,
+            208,
+            720
+          ],
+          "whole_tile_fraction": 0.45123194014447887,
+          "transition_coverage": 0.6973039057423652,
+          "sequence_coverage": 0.6900403233908822,
+          "min_transition_coverage": 0.6691131365740741,
+          "reused_rgb_mae": 0.007617785327705188,
+          "moving_coverage": 0.4420049884226159,
+          "moving_reused_rgb_mae": 0.016041386952586365
+        },
+        "feedback": {
+          "defects": [
+            "max_luma_mae",
+            "max_rgb_mae",
+            "max_tile_mae",
+            "max_temporal_mae",
+            "min_ssim",
+            "min_block_ssim"
+          ],
+          "thresholds": {
+            "max_luma_mae": 0.025,
+            "max_rgb_mae": 0.035,
+            "max_tile_mae": 0.15,
+            "max_temporal_mae": 0.02,
+            "min_ssim": 0.92
+          },
+          "frames": 96,
+          "size": [
+            1920,
+            1080
+          ],
+          "max_luma_mae": 0.10085916696925684,
+          "max_rgb_mae": 0.09997259415597515,
+          "max_tile_mae": 0.8392156862745098,
+          "max_temporal_mae": 0.03734573763919148,
+          "min_ssim": 0.7046774240595447,
+          "min_block_ssim": -0.7489989201916883,
+          "mean_luma_mae": 0.06967333044690678,
+          "mean_rgb_mae": 0.06914657670834216,
+          "mean_ssim": 0.7933038596058442,
+          "mean_temporal_mae": 0.027952522626578248,
+          "p95": 0.8431372549019608,
+          "reference_p95": 0.8901960784313725,
+          "worst_frame": 8,
+          "worst_frames": {
+            "max_luma_mae": 68,
+            "max_rgb_mae": 68,
+            "max_tile_mae": 65,
+            "max_temporal_mae": 64,
+            "min_ssim": 74,
+            "min_block_ssim": 8
+          },
+          "worst_tile_xyxy": [
+            1040,
+            784,
+            1056,
+            800
+          ],
+          "worst_tile_channel": "R",
+          "min_block_frame": 8,
+          "min_block_xy": [
+            1184,
+            528
+          ],
+          "min_block_xyxy": [
+            1184,
+            528,
+            1200,
+            544
+          ],
+          "whole_tile_fraction": 0.498671310629515,
+          "transition_coverage": 0.8051282945500325,
+          "sequence_coverage": 0.796741541481803,
+          "min_transition_coverage": 0.783350212191358,
+          "reused_rgb_mae": 0.08678670950147944,
+          "moving_coverage": 0.710459734479609,
+          "moving_reused_rgb_mae": 0.1587054182601172
+        }
+      },
+      "excluded_rgb_mae": {
+        "raw_minus_visible": 0.048980752416692086,
+        "visible_minus_quiet": 0.01979194679326841
+      },
+      "inputs": {
+        "shot": "edit",
+        "project": "29ffc4b82c36c28e6c09b1c647cc2e4eeb140120553b37dbfb70e0c3f1aec43c",
+        "scene_sha256": "f29c4ab5db1f1c25b460809505f5d03c897e97abf250b9e6b8afba08725d4769",
+        "audit_sha256": "286b4d325dd6fb31473ce140d1f8fd23d198664c077915b7dec45b2b193d7d14",
+        "measured_sha256": "2da985f85b4b7dd62733d5115f0d59752a749d1e0a7b47338d94eb5ca79fad82",
+        "triangles": 169662,
+        "mesh_sha256": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+        "export_sha256": "7587e6f575486ba957ccb3ac551471497707eac96938bac1be2c59625b79b93f",
+        "reference_receipt_sha256": "a45ea9d28e25c8bfb8430b4a9a5603d3386ba6cd8a13fe2516f8a40df8970549",
+        "reference_render_wall_s": 115.73194162501022
+      },
+      "timing": {
+        "setup": {
+          "wall_s": 0.039169083000160754,
+          "cpu_s": 0.03733899999998869
+        },
+        "evaluation": {
+          "wall_s": 77.33904366695788,
+          "cpu_s": 75.81712499999999
+        }
+      },
+      "detail_sha256": "c7db5442b3d50a7e286144196be647afb3a6951d0f3932b3334b2bc0e427d2e7"
+    }
+  }
+}
