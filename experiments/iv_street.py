@@ -207,6 +207,8 @@ def city_cut(root):
     movie = encode(root, "city-edit", "marunouchi", sound="street/mix.wav")
     report = verify(movie, cue=192000, frames=144)
     dump(root / "street/delivery.json", report)
+    master = encode(root, "city-edit", "marunouchi", master=True, sound="street/mix.wav")
+    dump(root / "street/master.json", verify(master, cue=192000, frames=144))
     return report
 
 

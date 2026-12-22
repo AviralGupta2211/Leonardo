@@ -1,7 +1,7 @@
 """Synthesize a four-second stereo contact cue with no recorded sounds.
 
 render_audio(folder, cue_sample) places one dry latch strike at a zero-based
-48 kHz sample index. All four 16-bit PCM stems share the mix's time origin
+48 kHz sample index. All five 16-bit PCM stems share the mix's time origin
 and sum exactly at unity gain. detect_cue(path) measures the strike in PCM.
 """
 

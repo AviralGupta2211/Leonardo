@@ -79,6 +79,7 @@ def diagnose(o):
 def inspect(root):
     cv2.setNumThreads(2)
     rows = json.loads((root / "track.json").read_text())["tracks"]
+    cue = detect_cue(root / "continuous.mp4.decoded.wav")
     errors = []
     observations = []
     for row in rows:
@@ -93,7 +94,7 @@ def inspect(root):
         if diff.any():
             raise ValueError("Unintended change outside the dial window")
         shade = cv2.imread(str(root / "continuous-layers" / "shadow" / name), cv2.IMREAD_UNCHANGED)
-        o = observe(base, comp, warp, row, shade / 65535, 96000)
+        o = observe(base, comp, warp, row, shade / 65535, cue)
         observations.append({"frame": i, **o, "flagged": diagnose(o)})
     return {
         "rms": float(np.sqrt(np.mean(np.square(errors)))),

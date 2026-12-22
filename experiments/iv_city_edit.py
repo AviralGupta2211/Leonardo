@@ -2,6 +2,8 @@
 
 import json
 import sys
+import wave
+from array import array
 from pathlib import Path
 
 import bpy
@@ -30,7 +32,16 @@ def main(root):
     strips = scene.sequence_editor_create().strips
     strips.new_sound("Street", str(root / "street/street.wav"), 1, 1)
     for channel, stem in enumerate(STEMS, 2):
-        strips.new_sound(stem.title(), str(root / "audio" / (stem + ".wav")), channel, 49)
+        # A nonzero strip start can round by one sample in Blender 4.5.
+        # Place all six sources on the same origin, with explicit PCM silence.
+        stem_path = root / "street" / (stem + ".wav")
+        with (
+            wave.open(str(root / "audio" / (stem + ".wav"))) as inp,
+            wave.open(str(stem_path), "wb") as dest,
+        ):
+            dest.setparams(inp.getparams())
+            dest.writeframes(bytes(96000 * 4) + inp.readframes(192000))
+        strips.new_sound(stem.title(), str(stem_path), channel, 1)
     for strip in strips:
         strip.show_waveform = True
         strip.sound.filepath = bpy.path.relpath(strip.sound.filepath, start=str(root))
@@ -65,7 +76,7 @@ def main(root):
     for name in ("Street", *(s.title() for s in STEMS)):
         s = strips[name]
         if (s.frame_final_start, s.frame_final_end, s.sound.samplerate) != (
-            1 if name == "Street" else 49,
+            1,
             145,
             48000,
         ):
@@ -73,7 +84,23 @@ def main(root):
     bpy.ops.sound.mixdown(
         filepath=str(root / "street/reopened.wav"), container="WAV", codec="PCM", format="S16"
     )
-    print("Verified all 144 pictures and six sound strips")
+    with (
+        wave.open(str(root / "street/mix.wav")) as expected,
+        wave.open(str(root / "street/reopened.wav")) as actual,
+    ):
+        a = array("h", expected.readframes(288000))
+        b = array("h", actual.readframes(288000))
+        peak = max(abs(x - y) for x, y in zip(a, b, strict=True))
+        if peak > 1 or any(actual.readframes(actual.getnframes())):
+            raise ValueError(f"Unexpected Blender mix difference of {peak}")
+        summary = {
+            "frames": 144,
+            "tracks": 6,
+            "peak_pcm_error": peak,
+            "silent_padding": actual.getnframes() - 288000,
+        }
+    (root / "street/reopened.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(summary)
 
 
 if __name__ == "__main__":
