@@ -51,7 +51,7 @@ def ffmpeg(*args):
     subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-n", *map(str, args)], check=True)
 
 
-def encode(root, seq, stem, master=False):
+def encode(root, seq, stem, master=False, sound="audio/mix.wav"):
     mov = root / (stem + (".mov" if master else ".mp4"))
     codec = (
         ["-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le", "-c:a", "pcm_s16le"]
@@ -79,7 +79,7 @@ def encode(root, seq, stem, master=False):
         "-i",
         root / seq / "%04d.png",
         "-i",
-        root / "audio/mix.wav",
+        root / sound,
         "-map",
         "0:v:0",
         "-map",
@@ -102,7 +102,7 @@ def encode(root, seq, stem, master=False):
     return mov
 
 
-def verify(path, cue=96000):
+def verify(path, cue=96000, frames=96):
     path = Path(path)
 
     def probe(*fields):
@@ -119,22 +119,32 @@ def verify(path, cue=96000):
         )["frames"]
     ]
     if (
-        len(times) != 96
+        len(times) != frames
         or max(abs(t - i / 24) for i, t in enumerate(times)) > 0.000001
         or (video["width"], video["height"], video["avg_frame_rate"]) != (1920, 1080, "24/1")
         or int(audio["sample_rate"]) != 48000
         or audio["channels"] != 2
         or abs(float(audio["start_time"])) > 0.00001
-        or abs(float(audio["duration"]) - 4) > 1 / 48000
+        or abs(float(audio["duration"]) - frames / 24) > 1 / 48000
     ):
         raise ValueError(f"Unexpected delivery timestamps or format in {path.name}")
     wav = path.with_suffix(path.suffix + ".decoded.wav")
-    # AAC frames include tail padding. Measure the declared four-second presentation.
-    ffmpeg("-i", path, "-map", "0:a:0", "-af", "atrim=end_sample=192000", "-c:a", "pcm_s16le", wav)
+    # AAC frames include tail padding. Measure the declared presentation.
+    ffmpeg(
+        "-i",
+        path,
+        "-map",
+        "0:a:0",
+        "-af",
+        f"atrim=end_sample={frames * 2000}",
+        "-c:a",
+        "pcm_s16le",
+        wav,
+    )
     with wave.open(str(wav), "rb") as f:
         samples = f.getnframes()
     attack = detect_cue(wav)
-    if samples != 192000 or abs(attack - cue) > 2000:
+    if samples != frames * 2000 or abs(attack - cue) > 2000:
         raise ValueError(f"Missing samples or late click in {path.name}")
     return {
         "file": path.name,

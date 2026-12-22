@@ -15,8 +15,8 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
-from experiments.iv_timeline import make_timeline  # noqa: E402
-from leonardo.involute import profile  # noqa: E402
+from experiments.iv_timeline import make_timeline
+from leonardo.involute import profile
 
 MODULE = 0.022
 ELEVATION = 0.655  # sine of the elevation of the orthographic plate camera
@@ -117,7 +117,63 @@ def bar(name, xy, z, length, width, height, angle, mat, bevel=0.002, parent=None
     return place(obj, name, (*xy, z + height / 2), mat, bevel, parent)
 
 
-def movement(revision):
+def shutters(ink, steel, edge, nickel):
+    """Two independent leaves and their fixed retainer above the train."""
+    enamel = surface("Midnight enamel", (0.012, 0.023, 0.041), 0.64, 0.285, 245)
+    # The insert camera sits inside this cover. Only the dial needs the leaves.
+    for side in (-1, 1):
+        angle = 0.29 + (pi if side < 0 else 0)
+        leaf = bpy.data.objects.new("Carriage L" if side < 0 else "Carriage R", None)
+        bpy.context.collection.objects.link(leaf)
+        leaf.rotation_euler.z = angle
+        leaf.empty_display_size = 0.08
+        leaf["part_id_shutter"] = f"cover.{side}"
+        bar("Enamel leaf", (0.586, 0), 0.026, 1.166, 2.18, 0.019, 0, enamel, 0.004, leaf)
+        bar("Leading bevel", (0.013, 0), 0.0445, 2.14, 0.012, 0.003, pi / 2, edge, 0.001, leaf)
+        bar("Seal", (0.031, 0), 0.045, 2.14, 0.012, 0.002, pi / 2, ink, 0.0007, leaf)
+        for y in (-0.39, 0.39):
+            bar("Slide", (0.63, y), 0.045, 1.12, 0.012, 0.002, 0, steel, 0.0007, leaf)
+            bar("Slide catch", (0.12, y), 0.046, 0.092, 0.009, 0.002, 0, nickel, 0.00065, leaf)
+        for j in range(3):
+            bar(
+                "Flute",
+                (0.235 + j * 0.048, 0),
+                0.045,
+                0.18,
+                0.015,
+                0.0018,
+                1.11,
+                steel,
+                0.0006,
+                leaf,
+            )
+        # A rigid opening motion. No resampling or synthetic motion of the plate.
+        for frame in range(47, 64):
+            u = min(1.0, max(0.0, (frame - 47) / 14))
+            travel = 1.10 * (u * u * (3 - 2 * u))
+            leaf.location = (*polar(travel, angle), 0)
+            leaf.keyframe_insert("location", frame=frame + 1)
+    center = (0, 0)
+    ring("Retaining wall", center, 0.052, 0.900, 1.075, 0.025, ink, 0.004)
+    ring("Lifted bezel", center, 0.075, 0.908, 1.0, 0.009, steel, 0.003)
+    ring("Inside bevel", center, 0.076, 0.9, 0.917, 0.012, edge, 0.002)
+    ring("Outer bevel", center, 0.078, 0.984, 1.0, 0.006, nickel, 0.002)
+    for i in range(48):
+        a = i * tau / 48
+        bar(
+            "Bezel index",
+            polar(0.949, a),
+            0.084,
+            0.031 if i % 4 == 0 else 0.011,
+            0.008,
+            0.002,
+            a,
+            edge if i % 4 == 0 else nickel,
+            0.0006,
+        )
+
+
+def movement(revision, show_cover):
     brass = surface("Pale champagne • fine gold", (0.81, 0.44, 0.143), 0.94, 0.22, 290)
     edge = surface("Diamond polish", (0.91, 0.67, 0.33), 0.96, 0.135)
     nickel = surface("Rhodium", (0.45, 0.535, 0.62), 0.96, 0.215, 235)
@@ -147,16 +203,18 @@ def movement(revision):
             edge if i % 5 == 0 else nickel,
             0.001,
         )
+    if show_cover:
+        shutters(ink, steel, edge, nickel)
     # Each satellite meshes only with the common driver. The line of centres
     # defines its own pitch phase. Spokes and hubs rotate in the same local frame.
     frames = make_timeline()["frames"]
     layout = [
         (DRIVER, 0, 0, brass, 5),
         (22, 2.68, 1, nickel, 4),
-        (23, 0.33, 1, brass, 6),
+        (23, 0.33, 1, steel, 6),
         (19, 1.55, 1, steel, 4),
         (22, -1.12, 1, nickel, 5),
-        (18, -2.35, 1, brass, 4),
+        (18, -2.35, 1, nickel, 4),
     ]
     for idx, (teeth, a, satellite, metal, spokes) in enumerate(layout):
         r = MODULE * teeth / 2
@@ -164,7 +222,7 @@ def movement(revision):
         gear = bpy.data.objects.new(f"Wheel {idx:02d} · {teeth}T", None)
         bpy.context.collection.objects.link(gear)
         gear.empty_display_size = 0.055
-        gear.location = (*center, -0.104)
+        gear.location = (*center, -0.111 if satellite else -0.104)
         gear["teeth"] = teeth
         gear["part_id"] = f"iv.wheel.{idx}"
         outer = profile(teeth, MODULE)
@@ -290,7 +348,7 @@ def studio(scene, shot):
     macro.name = "Inside · macro dolly"
     macro.data.lens = 67
     macro.data.dof.use_dof = True
-    macro.data.dof.aperture_fstop = 1.08
+    macro.data.dof.aperture_fstop = 1.65
     macro.data.dof.aperture_blades = 9
     for f, x in [(44, -0.2), (56, 0.0), (76, 0.3)]:
         look = (x, 0.074, -0.05)
@@ -328,7 +386,7 @@ def run(args):
     s.frame_start, s.frame_end = 1, 96
     s.render.use_persistent_data = True
     s.render.use_motion_blur = True
-    s.render.motion_blur_shutter = 0.5
+    s.render.motion_blur_shutter = 0.36
     s.render.resolution_x, s.render.resolution_y = (
         (1920, 1080) if args.shot == "insert" else (960, 720)
     )
@@ -338,10 +396,10 @@ def run(args):
     s.render.image_settings.color_depth = "8" if args.shot == "insert" else "16"
     s.view_settings.view_transform = "AgX"
     s.view_settings.look = "AgX - Medium High Contrast"
-    s["wheel_count"] = movement(args.revision)
+    s["wheel_count"] = movement(args.revision, args.shot == "dial")
     s["revision"] = int(args.revision)
     studio(s, args.shot)
-    s.frame_set(60)
+    s.frame_set(67)
     s.render.filepath = "//" + args.shot + "/"
     project = root / (args.shot + ".blend")
     if not args.resume:

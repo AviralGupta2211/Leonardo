@@ -37,8 +37,10 @@ def extract(video, root):
                 "-select_streams",
                 "v:0",
                 "-show_entries",
-                "stream=width,height,color_space,color_transfer,color_primaries,avg_frame_rate,nb_frames:"
-                "frame=best_effort_timestamp_time",
+                (
+                    "stream=width,height,color_space,color_transfer,color_primaries,avg_frame_rate,nb_frames:"
+                    "frame=best_effort_timestamp_time"
+                ),
                 "-of",
                 "json",
                 str(video),
@@ -58,8 +60,10 @@ def extract(video, root):
             "-i",
             str(video),
             "-vf",
-            f"trim=start_frame={START}:end_frame={START + 96},setpts=PTS-STARTPTS,"
-            "scale=in_color_matrix=bt709:in_range=tv:out_range=full,format=rgb24",
+            (
+                f"trim=start_frame={START}:end_frame={START + 96},setpts=PTS-STARTPTS,"
+                "scale=in_color_matrix=bt709:in_range=tv:out_range=full,format=rgb24"
+            ),
             "-fps_mode",
             "passthrough",
             "-start_number",
@@ -121,7 +125,7 @@ def features(gray):
 
 
 def solve(reference, gray, anchors):
-    opts = dict(winSize=(31, 31), maxLevel=4, criteria=(3, 35, 0.005))
+    opts = {"winSize": (31, 31), "maxLevel": 4, "criteria": (3, 35, 0.005)}
     check = np.float32(WITNESSES)
     points = np.vstack((anchors, check))
     tracked, status, _ = cv2.calcOpticalFlowPyrLK(reference, gray, points, None, **opts)

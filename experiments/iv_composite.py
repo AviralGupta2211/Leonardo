@@ -1,4 +1,4 @@
-"""Plate-space iris, occlusion, contact shadow and focus match for the watch."""
+"""Fixed bezel, occlusion, contact shadow and focus match for the watch."""
 
 import json
 
@@ -21,7 +21,8 @@ DEFAULT = {
     "shadow_offset": [3, 6],
     "shadow_strength": 0.72,
     "grain": 1.65,
-    "size": 0.92,
+    "size": 0.91,
+    "recess_px": 13.0,
 }
 
 
@@ -64,23 +65,17 @@ def shadow(alpha, grade):
     return cv2.warpAffine(blur, np.float32([[1, 0, x], [0, 1, y]]), blur.shape[::-1])
 
 
-def iris(delay):
-    # Twelve overlapping leaves, represented by their changing aperture silhouette.
-    u = float(smooth((delay + 1) / 13))
-    return u, 0.07 + u * 0.93
-
-
-def project(warp, plane, delay):
+def project(warp, plane):
     m = warp @ plane
     inv = np.linalg.inv(m).astype(np.float32)
     w = inv[2, 0] * X + inv[2, 1] * Y + inv[2, 2]
     x = (inv[0, 0] * X + inv[0, 1] * Y + inv[0, 2]) / w
     y = (inv[1, 0] * X + inv[1, 1] * Y + inv[1, 2]) / w
-    radius = cv2.magnitude(x, y)
-    u, size = iris(delay)
-    limit = size - (1 - u) * 0.018 * np.cos(12 * cv2.phase(x, y) + 9 * u)
-    alpha = smooth((limit - radius + 0.018) / 0.036)
-    return m, radius, alpha, limit
+    # The top of the physical bezel sits at z = .084. Project that
+    # plane instead of animating an aperture in the composite.
+    sine = 0.655
+    radius = cv2.magnitude(x, y + 0.084 * (1 - sine**2) ** 0.5 / sine)
+    return m, radius, smooth((1.027 - radius) / 0.042)
 
 
 def read_cg(file):
@@ -95,9 +90,11 @@ def composite(plate, cg, warp, frame, grade=DEFAULT, plane=PLANE, *, hide=True, 
     # AgX is already baked into the CGI. Blend display-light values using a
     # documented transfer approximation, without pretending to recover camera RAW.
     orig = plate[ROI]
-    m, radius, alpha, limit = project(
-        warp, plane @ np.diag([grade["size"], grade["size"], 1.0]), frame - 48
-    )
+    # The movement sits below the photographed hand. Its axis projects
+    # slightly lower than the red hub under this oblique viewing angle.
+    inset = np.array(plane, dtype=float, copy=True)
+    inset[1, 2] += grade["recess_px"]
+    m, radius, alpha = project(warp, inset @ np.diag([grade["size"], grade["size"], 1.0]))
     src = np.array(
         [
             [2.1 / 960, 0, -479.5 * 2.1 / 960],
@@ -108,14 +105,11 @@ def composite(plate, cg, warp, frame, grade=DEFAULT, plane=PLANE, *, hide=True, 
     lit = cv2.warpPerspective(cg, LOCAL @ m @ src, alpha.shape[::-1], flags=cv2.INTER_LINEAR)
     key = matte(orig)
     shade = shadow(key if lag is None else lag, grade)
-    # Emulate the measured shallow focal plane. Darken the lower edge of the
-    # well. The moving edge of the aperture catches a narrow line of warm light.
+    # Approximate the shallow focal plane and darken the rim of the well.
     lighting = (1 - 0.36 * radius**3) * grade["gain"]
     lighting *= 1 - grade["shadow_strength"] * shade
     lighting *= 1 - 0.36 * smooth((radius - 0.82) / 0.17)
-    lip = 0.19 * np.exp(-(((radius - limit + 0.016) / 0.012) ** 2)) * smooth((61 - frame) / 4.0)
     lit *= np.maximum(lighting, 0.0)[..., None] * np.float32(grade["warmth"])
-    lit += lip[..., None] * np.float32([0.42, 0.76, 1.0])
     # A low-amplitude reflection across the crystal and a masked local exposure
     # reading allow the plate highlights to move independently of the mechanism.
     bgr = to_linear(orig)
@@ -126,7 +120,13 @@ def composite(plate, cg, warp, frame, grade=DEFAULT, plane=PLANE, *, hide=True, 
     soft = cv2.GaussianBlur(lit, (0, 0), grade["blur"] * 2.65)
     lit = sharp + (soft - sharp) * focus[..., None]
     if hide:
-        alpha = alpha * (1 - key)
+        # The silver hands can cross the northern edge of the glass. Preserve
+        # neutral highlights locally, excluding the lettering below the hub.
+        pivot = m[1, 2] / m[2, 2]
+        silver = smooth((np.min(orig, axis=2).astype(np.float32) - 24) / 45) * smooth(
+            (pivot - 98 - Y) / 30
+        )
+        alpha = alpha * (1 - np.maximum(key, silver))
     # Retain the captured foreground and every pixel outside the local edit.
     value = bgr + (lit - bgr) * alpha[..., None]
     result = display(value).astype(np.float32)
@@ -145,8 +145,6 @@ def save_png(path, im):
 
 
 def assemble(root, frames=range(96), folder="continuous", cg_dir=None, grade=DEFAULT):
-    import os
-
     cv2.setNumThreads(3)
     info = json.loads((root / "track.json").read_text())
     dest = root / folder
@@ -158,9 +156,6 @@ def assemble(root, frames=range(96), folder="continuous", cg_dir=None, grade=DEF
     for f in frames:
         pic = f"{f:04d}.png"
         src = root / "plate" / pic
-        if f < info["event"]:
-            (dest / pic).symlink_to(os.path.relpath(src, dest))
-            continue
         plate = cv2.imread(str(src))
         cg = read_cg((cg_dir or root / "dial") / pic)
         warp = np.asarray(info["tracks"][f]["homography"])

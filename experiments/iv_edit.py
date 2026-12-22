@@ -11,7 +11,7 @@ from pathlib import Path
 
 import bpy
 
-STEMS = ("air", "ring", "click", "pulse")
+STEMS = ("air", "ring", "click", "pulse", "escapement")
 INSERT_START = 45
 INSERT_END = 75  # Exclusive. Both cuts use the same 30 source images.
 
@@ -52,10 +52,10 @@ def populate(scene, root, edit):
     strips = scene.sequence_editor.strips
     # Leave the entire plate under the insert so either trim remains reversible.
     if edit["variant"] == "continuous":
-        picture(strips, root, "continuous", 5, 0, scene.frame_end)
+        picture(strips, root, "continuous", 6, 0, scene.frame_end)
     else:
-        picture(strips, root, "plate", 5, 0, scene.frame_end)
-        insert = picture(strips, root, "insert", 6, INSERT_START, INSERT_END)
+        picture(strips, root, "plate", 6, 0, scene.frame_end)
+        insert = picture(strips, root, "insert", 7, INSERT_START, INSERT_END)
         start = edit["cut"]
         end = start + sum(row["shot"] == "insert" for row in edit["frames"])
         insert.frame_offset_start = start - INSERT_START
@@ -123,7 +123,7 @@ def main(root):
         raise ValueError("Expected Continuous as the active scene")
     for name, edit in edits.items():
         verify(bpy.data.scenes[name], edit)
-    print(f"Verified three edits and four stems per scene in {path}")
+    print(f"Verified three edits and five stems per scene in {path}")
 
 
 if __name__ == "__main__":

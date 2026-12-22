@@ -173,21 +173,21 @@ def run(source, dest):
             rows.append(row)
     withheld.close()
     summary, guard = summarize(rows)
-    data = dict(
-        source_sha256=SOURCE,
-        script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        cv=cv.__version__,
-        numpy=np.__version__,
-        credit=__doc__,
-        anchors=KEYS,
-        boxes=BOXES,
-        rule=RULE,
-        tile_mae_limit=FAIL,
-        summary=summary,
-        guard=guard,
-        intervals=intervals,
-        rows=rows,
-    )
+    data = {
+        "source_sha256": SOURCE,
+        "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "cv": cv.__version__,
+        "numpy": np.__version__,
+        "credit": __doc__,
+        "anchors": KEYS,
+        "boxes": BOXES,
+        "rule": RULE,
+        "tile_mae_limit": FAIL,
+        "summary": summary,
+        "guard": guard,
+        "intervals": intervals,
+        "rows": rows,
+    }
     with report.open("x") as out:
         json.dump(data, out, indent=2, allow_nan=False)
     print("source", SOURCE, "anchors", len(KEYS), "withheld", len(rows))

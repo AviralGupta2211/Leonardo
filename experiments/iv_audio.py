@@ -13,6 +13,8 @@ from operator import add, sub
 from pathlib import Path
 from random import Random
 
+from experiments.iv_timeline import FPS, _cg_motion
+
 SAMPLE_RATE = 48_000
 SAMPLES = 4 * SAMPLE_RATE
 _LEAD = round(1.25 * SAMPLE_RATE)
@@ -102,6 +104,51 @@ def _air():
         yield gain * (soft_l - low_l), gain * (soft_r - low_r)
 
 
+def tooth_events():
+    """Invert the retimed 32-tooth driver to place each unobstructed tick."""
+    elapsed = []
+    for tooth in range(1, 12):
+        lo, hi = 48.0, 84.0
+        for _ in range(28):
+            frame = (lo + hi) / 2
+            if (_cg_motion(frame, 48)[0] - 48) * 0.01 * 32 < tooth:
+                lo = frame
+            else:
+                hi = frame
+        elapsed.append((hi - 48) / FPS)
+    return elapsed
+
+
+def _escapement():
+    # Two quiet preparatory beats, a paired latch, then the pitch-timed ratchet.
+    rng = Random(398)
+    events = [(-0.96, 0.019), (-0.46, 0.024), (0.035, 0.052), (0.063, 0.03)]
+    events += [(t, 0.06 * (1 - t * 0.29)) for t in tooth_events()]
+    track = [[0.0, 0.0] for _ in range(_LEAD + _TAIL)]
+    for n, (delay, gain) in enumerate(events):
+        sample = _LEAD + round(delay * SAMPLE_RATE)
+        freq = (2410 if n % 2 else 2880) * rng.uniform(0.98, 1.02)
+        friction = 0.0
+        for i in range(1980):
+            t = i / SAMPLE_RATE
+            phase = tau * freq * t
+            env = _fade(t / 0.0005) * _fade((1980 - i) / 240)
+            friction += 0.56 * (rng.uniform(-1.0, 1.0) - friction)
+            tick = (
+                env
+                * gain
+                * (
+                    0.52 * sin(phase) * exp(-392 * t)
+                    + 0.32 * sin(phase * 1.83) * exp(-640 * t)
+                    + 0.23 * sin(phase * 0.41) * exp(-253 * t)
+                    + 1.12 * friction * exp(-274 * t)
+                )
+            )
+            track[sample + i][0] += tick * (0.69 if n % 2 else 1)
+            track[sample + i][1] += tick * (1 if n % 2 else 0.77)
+    return track
+
+
 @cache
 def _score() -> dict[str, bytes]:
     """Cache only cue-relative PCM so retiming needs no resynthesis."""
@@ -111,6 +158,7 @@ def _score() -> dict[str, bytes]:
         ("pulse.wav", _LEAD, _pulse()),
         ("ring.wav", _LEAD, _ring()),
         ("air.wav", 0, _air()),
+        ("escapement.wav", 0, _escapement()),
     ):
         pcm = array("h", [0]) * (2 * (_LEAD + _TAIL))
         for i, (left, right) in enumerate(voice, start):
@@ -124,7 +172,7 @@ def _score() -> dict[str, bytes]:
 
 
 def render_audio(folder: Path | str, cue_sample: int = 96_000) -> dict:
-    """Write mix.wav and four editable stereo stems. Return JSON-safe relative names.
+    """Write mix.wav and five editable stereo stems. Return JSON-safe relative names.
 
     The inclusive range 64000..112000 keeps both fades intact, even for
     sample-accurate edits between the 24 fps contact frames 32 and 56.

@@ -49,7 +49,13 @@ def test_one_bad_patch_survives_averaging():
     assert bad["hand"]["peak"] == bad["ignition"]["peak"] == 0
     good = study.score(a, a)
     rows = [
-        dict(index=i, preserve=False, hold=good, linear=good, flow=bad if i == 126 else good)
+        {
+            "index": i,
+            "preserve": False,
+            "hold": good,
+            "linear": good,
+            "flow": bad if i == 126 else good,
+        }
         for i in study.TARGETS
     ]
     summary, guard = study.summarize(rows)

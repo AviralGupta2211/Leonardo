@@ -1,5 +1,6 @@
 """Reopen the actual Blender projects in a separate process. No saves over originals."""
 
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -7,8 +8,8 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from iv_edit import verify  # noqa: E402
-from iv_timeline import make_timeline  # noqa: E402
+from iv_edit import verify
+from iv_timeline import make_timeline
 
 
 def open_asset(path, revision):
@@ -35,7 +36,7 @@ def open_asset(path, revision):
             ) * primary["teeth"]
             if abs(residual) > 0.0002:
                 raise ValueError("Unexpected angular ratio")
-    if not all(a > b for a, b in zip(angles, angles[1:])):
+    if not all(a > b for a, b in itertools.pairwise(angles)):
         raise ValueError("Non-clockwise primary")
     return {"spokes": spokes, "parts": sorted(parts), "angles": angles, "camera": scene.camera.name}
 

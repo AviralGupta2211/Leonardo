@@ -69,6 +69,28 @@ def finish(root, app):
     blender(root, app, "edit", "timeline", root)
     blender(root, app, "reopen", "reopened", root)
     outcome["reopened"] = verify_reopen(root)
+    with (root / "clearance.log").open("xb") as log:
+        subprocess.run(
+            [
+                app,
+                "-b",
+                "--factory-startup",
+                "--disable-autoexec",
+                "-t",
+                "2",
+                root / "insert.blend",
+                "--python-exit-code",
+                "1",
+                "-P",
+                SCRIPTS / "iv_clearance.py",
+                "--",
+                root / "clearance.json",
+            ],
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=True,
+        )
+    outcome["rim_check"] = json.loads((root / "clearance.json").read_text())["frames_45_74"]
     outcome["track"] = inspect(root)
     outcome["controls"] = controls(root)
     outcome["transfer_controls"] = controls(root, transfer=True)
@@ -106,7 +128,7 @@ def run(args):
     stage("edit and sound", prepare, root)
     stage("macro", shoot, root, args.blender, args.metal, "insert", 45, 74, 32)
     stage("cut and restoration", first_cut, root)
-    stage("wrist", shoot, root, args.blender, args.metal, "dial", 48, 95, 20)
+    stage("wrist", shoot, root, args.blender, args.metal, "dial", 0, 95, 20)
     stage("composite", assemble, root)
     stage("exports", deliver, root)
     stage("new part", shoot, root, args.blender, args.metal, "dial", 75, 75, 20, True)

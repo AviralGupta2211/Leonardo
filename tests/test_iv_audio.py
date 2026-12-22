@@ -26,7 +26,9 @@ class AudioTests(unittest.TestCase):
         self.assertEqual(json.loads(json.dumps(info, allow_nan=False)), info)
         self.assertEqual(info["cue_sample"], 96_000)
         self.assertEqual(info["mix"], "mix.wav")
-        self.assertCountEqual(info["stems"], ["click.wav", "pulse.wav", "ring.wav", "air.wav"])
+        self.assertCountEqual(
+            info["stems"], ["click.wav", "pulse.wav", "ring.wav", "air.wav", "escapement.wav"]
+        )
         tracks = {}
         for name in [info["mix"], *info["stems"]]:
             params, pcm = _read(self.folder / name)

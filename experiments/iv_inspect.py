@@ -86,10 +86,6 @@ def inspect(root):
         errors.extend(reprojection(warp, row))
         i = row["frame"]
         name = f"{i:04d}.png"
-        if i < 48:
-            if digest(root / "plate" / name) != digest(root / "continuous" / name):
-                raise ValueError("Unexpected edit before the movement")
-            continue
         base = cv2.imread(str(root / "plate" / name))
         comp = cv2.imread(str(root / "continuous" / name))
         diff = np.any(base != comp, axis=2)
