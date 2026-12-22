@@ -82,7 +82,7 @@ def sequence(fn, size, workers=4):
 
         def _compute(frame, a, b):
             nonlocal next_frame
-            require(type(frame) is int and frame == next_frame <= tm._COUNT, "Frame order")
+            require(type(frame) is int and 1 <= frame == next_frame <= tm._COUNT, "Frame order")
             require(all(type(x) is bytes and len(x) == pixels * 3 for x in (a, b)), "RGB24 size")
             next_frame = -1  # A partial or failed read poisons the rest of this sequence.
             futures = [

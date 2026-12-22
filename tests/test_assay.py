@@ -117,3 +117,31 @@ def test_comparison_refuses_mismatch_before_decode():
     for b in (a, (a[0], {"shot": "edit", "project": "y"})):
         with pytest.raises(ValueError, match="independent"):
             assay_study.compare(a, b, None)
+
+
+def test_failed_band_seals_history_when_another_band_is_busy():
+    from threading import Event
+
+    active, release = Event(), Event()
+    called = []
+
+    def fail_or_delay(a, b, w, h, start, *args):
+        called.append(start)
+        if start:
+            active.set()
+            assert release.wait(timeout=5)
+            return 0
+        assert active.wait(timeout=5)
+        return -1
+
+    buf = bytes(640 * 360 * 3)
+    with assay.sequence(fail_or_delay, (640, 360), workers=2) as score:
+        try:
+            with pytest.raises(ValueError, match="measurement band"):
+                score(1, buf, buf)
+            for f in (-1, 0, 1, 2):
+                with pytest.raises(ValueError, match="order"):
+                    score(f, buf, buf)
+            assert len(called) == 2
+        finally:
+            release.set()

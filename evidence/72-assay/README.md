@@ -8,15 +8,17 @@ The native implementation and Pillow returned **exactly equal Python score recor
 
 | 1080p sequence | Pillow metrics s | C++ metrics s | Pillow comparison s | C++ comparison s | Comparison ratio |
 |---|---:|---:|---:|---:|---:|
-| Direct original | 4.453 | 0.584 | 5.272 | 1.952 | 2.70× |
-| Direct edit | 4.136 | 0.603 | 4.957 | 1.883 | 2.63× |
-| Rapid original | 3.899 | 0.572 | 4.733 | 2.024 | 2.34× |
-| Rapid edit | 3.858 | 0.609 | 4.682 | 1.948 | 2.40× |
-| Pooled medians | 4.037 | 0.590 | 4.873 | 1.948 | 2.50× |
+| Direct original | 4.527 | 0.568 | 5.458 | 1.931 | 2.83× |
+| Rapid edit | 3.918 | 0.570 | 4.842 | 2.132 | 2.27× |
+| Rapid original | 3.861 | 0.598 | 4.721 | 1.907 | 2.48× |
+| Direct edit | 4.444 | 0.536 | 5.455 | 2.245 | 2.43× |
+| Pooled medians | 4.077 | 0.576 | 4.986 | 2.005 | 2.49× |
 
-Each case has two observations per method in ABBA or BAAB order. The last row pools eight observations per method. Ratios divide unrounded medians. Comparing preexisting movies includes both input checks, probes, concurrent software decodes, RGB hashes, metrics, summaries and worker teardown. The clock excludes interpreter startup, study orchestration, source hashing for the study itself, report serialization and compilation. The recorded 0.992 s compile and load cost would put a first comparison at roughly 2.94 s if added to the warm median. That estimate excludes development time. No performance credit for rendering, sourcing, repairs or review. Both movies have to exist already.
+Each case has two observations per method in ABBA or BAAB order. The last row pools eight observations per method. Ratios divide unrounded medians. Comparing preexisting movies includes both input checks, probes, concurrent software decodes, RGB hashes, metrics, summaries and worker teardown. It excludes interpreter startup, study orchestration, source hashing for the study itself, report serialization and compilation.
 
-The metric portion alone was 6.84× faster. Pillow includes converting packed RGB into image objects. The native route processes the incoming bytes in four row bands and reuses a signed residual plane across frames. Pooled total CPU time including FFmpeg was 20.38 and 19.56 seconds respectively. This is a throughput improvement with a much smaller CPU reduction. The test changes language, memory traffic and parallelism together. It cannot isolate any one of those, establish hardware independence, or rank coding assistants. Power state, caching and CPU activity were uncontrolled. No timed render ran concurrently.
+A separate seventeenth comparison timed the **first use** continuously from before compilation through verification of the Direct original. It took **3.647 seconds**, including 1.122 seconds to build and load. Its complete score matched the other four observations on that pair. Existing compiler and file caches were left intact. No performance credit for rendering, sourcing, repairs or review. Both movies have to exist already.
+
+The metric portion alone was **7.08× faster**. Pillow includes converting packed RGB into image objects. The native route processes the incoming bytes in four row bands and reuses a signed residual plane across frames. Median total CPU seconds including FFmpeg were 20.82 for Pillow and 19.14 for C++. The test changes language, memory traffic and parallelism together. It cannot isolate any one of those, establish hardware independence, or rank coding assistants. Power state, caching and other CPU activity were uncontrolled. No timed render ran concurrently. A failed worker invalidates the sequence, including negative, zero and out-of-order frame indices.
 
 ## Numerical contract
 

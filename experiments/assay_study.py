@@ -203,9 +203,17 @@ def study(root):
         "workers": 4,
         "cases": [],
     }
+    pairs = list(cases(root))
+    cold_start = perf_counter()
     with assay.compile_kernel() as (fn, meta):
+        cold_score, cold_clock = compare(*pairs[0], fn)
+        result["first_use"] = {
+            "compile_to_comparison_s": perf_counter() - cold_start,
+            "comparison": cold_clock,
+            "movies": [p[1]["movie"] for p in pairs[0]],
+        }
         result["build"] = meta
-        for i, (left, right) in enumerate(cases(root)):
+        for i, (left, right) in enumerate(pairs):
             clocks = []
             check = None
             # Reverse the order within each pair of layouts and across repetitions.
@@ -221,6 +229,8 @@ def study(root):
             require(
                 check["passed"] == (right[1]["route"] == "direct3"), "Unexpected control verdict"
             )
+            if i == 0:
+                require(cold_score == check, "Nonidentical fresh-build comparison")
             rows = check.pop("frame_metrics")
             packed = json.dumps(
                 rows, sort_keys=True, separators=(",", ":"), allow_nan=False
