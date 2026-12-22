@@ -1,0 +1,427 @@
+{
+  "scope": "Comparison only, both takes already exist",
+  "sources": {
+    "experiments/assay.py": "74ebcb40113034886714845760445b17082b4eff8927dc403a62839c90f2ae61",
+    "experiments/assay_study.py": "49cdd781d95fad3adeabe7bc0fafa0b5ad10ab922eb81ce37ab779063dcb3ab5",
+    "experiments/alloy_cycles.py": "33b281263a241cbcac751e9f7d955592fa61869ac7c22124a0a463bfeb3da977",
+    "experiments/duet.py": "b5fa9d5839c4567d87dfee9c1b722b94c00b9ec8a8ddf902aeaf411bf1ad3d05",
+    "experiments/cards_movie.py": "58f8ca5497e165f907abffccd8c14d8ce1c1b1d93022ef675d134e178c78855d",
+    "experiments/cards_metrics.py": "c4ea6d693e99e11c3a83a54c589c4f4478c2b4138ee076c426cf8165a9e8bf4c",
+    "experiments/take_metrics.py": "cca197eb18687999e6c2722d14e412bce7f0af05b23c767327f56242b0d0197f",
+    "experiments/lathe_record.py": "2a217596a3f501903a7a4d6966676bebc595195687bc46fb17d8be5de3cae8e9",
+    "experiments/lathe_schema.py": "f239f795a1dc72a65604298f0b7d23fe1266a3b84e2054e374f5c541e629eaf5",
+    "experiments/assay.cpp": "c56c1f9cf2fac7243d3b29eb2699576c60f99c567c30b86defb4439b19e6ae90",
+    "evidence/66-direct/study.json": "dd29bb42d84d8bef92c994eeffefa6e62694a081ecd4d21c340744bdd6f4db26",
+    "evidence/50-dispatch/study.json": "3d23a3044963af4c855782987e054f8a75e127a99e0d05778ad232ab2e988b2a"
+  },
+  "machine": "arm64",
+  "python": "3.11.14",
+  "pillow": "12.2.0",
+  "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "workers": 4,
+  "cases": [
+    {
+      "shot": "original",
+      "route": "direct3",
+      "movies": [
+        "4536143a0f421e1692aac16ba41599049dd7108e641741163b414c1a1b9b7229",
+        "e70f94ce74a083d8dc236d500afeb822beba2962442eab0affef1ceee4e79159"
+      ],
+      "metrics_sha256": "ee4a10bf3eafd4bc97761278920b7de58d77fcc224245637a0a4bfb119241ffa",
+      "quality": {
+        "passed": true,
+        "protocol_passed": true,
+        "defects": [],
+        "thresholds": {
+          "max_luma_mae": 0.025,
+          "max_rgb_mae": 0.035,
+          "max_tile_mae": 0.15,
+          "max_temporal_mae": 0.02,
+          "min_ssim": 0.92
+        },
+        "frames": 96,
+        "size": [
+          1920,
+          1080
+        ],
+        "max_luma_mae": 4.212622549019608e-05,
+        "max_rgb_mae": 4.414097171790527e-05,
+        "max_tile_mae": 0.0,
+        "max_temporal_mae": 7.02727850399419e-05,
+        "min_ssim": 0.9998979500771645,
+        "min_block_ssim": 0.9984021502398033,
+        "mean_luma_mae": 2.3750275010338498e-05,
+        "mean_rgb_mae": 2.4804632340333255e-05,
+        "mean_ssim": 0.999949749727616,
+        "mean_temporal_mae": 4.731027198078712e-05,
+        "p95": 0.8294117647058823,
+        "reference_p95": 0.8294117647058823,
+        "worst_frame": 5,
+        "worst_frames": {
+          "max_luma_mae": 42,
+          "max_rgb_mae": 42,
+          "max_tile_mae": 1,
+          "max_temporal_mae": 73,
+          "min_ssim": 27,
+          "min_block_ssim": 5
+        },
+        "worst_tile_xyxy": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "worst_tile_channel": "R",
+        "min_block_frame": 5,
+        "min_block_xy": [
+          416,
+          848
+        ],
+        "min_block_xyxy": [
+          416,
+          848,
+          432,
+          864
+        ],
+        "visual_review_required": true
+      },
+      "clocks": [
+        {
+          "method": "pillow",
+          "wall_s": 5.470649750030134,
+          "cpu_s": 21.199037999999998,
+          "metric_s": 4.551145834557246
+        },
+        {
+          "method": "native",
+          "wall_s": 1.8702100000227802,
+          "cpu_s": 18.885244,
+          "metric_s": 0.588027793855872
+        },
+        {
+          "method": "native",
+          "wall_s": 1.991893250029534,
+          "cpu_s": 18.625596,
+          "metric_s": 0.5481079160817899
+        },
+        {
+          "method": "pillow",
+          "wall_s": 5.445775291998871,
+          "cpu_s": 20.203275000000005,
+          "metric_s": 4.503147539740894
+        }
+      ]
+    },
+    {
+      "shot": "edit",
+      "route": "rapid",
+      "movies": [
+        "25b04b6cb18268559c4a2c962ce770e31303e4e5702626237ef22e77df9c7677",
+        "ce330cc65a735de2f77f8fcb12ba3d3a3700fc179c02b2f3378e77ca687694d8"
+      ],
+      "metrics_sha256": "0f660de6536b8d6e77ce185d44e337e49478c71f4313a0ab21ce792aad51a10d",
+      "quality": {
+        "passed": false,
+        "protocol_passed": false,
+        "defects": [
+          "max_tile_mae",
+          "max_temporal_mae",
+          "min_ssim",
+          "min_block_ssim"
+        ],
+        "thresholds": {
+          "max_luma_mae": 0.025,
+          "max_rgb_mae": 0.035,
+          "max_tile_mae": 0.15,
+          "max_temporal_mae": 0.02,
+          "min_ssim": 0.92
+        },
+        "frames": 96,
+        "size": [
+          1920,
+          1080
+        ],
+        "max_luma_mae": 0.02027051750484144,
+        "max_rgb_mae": 0.020406595457112885,
+        "max_tile_mae": 0.5568627450980392,
+        "max_temporal_mae": 0.020088004569111594,
+        "min_ssim": 0.9006894120692153,
+        "min_block_ssim": -0.4969974993877679,
+        "mean_luma_mae": 0.0196857802397901,
+        "mean_rgb_mae": 0.019803028481089797,
+        "mean_ssim": 0.9124848011780977,
+        "mean_temporal_mae": 0.017652224256742982,
+        "p95": 0.888235294117647,
+        "reference_p95": 0.8901960784313725,
+        "worst_frame": 54,
+        "worst_frames": {
+          "max_luma_mae": 80,
+          "max_rgb_mae": 80,
+          "max_tile_mae": 83,
+          "max_temporal_mae": 64,
+          "min_ssim": 81,
+          "min_block_ssim": 54
+        },
+        "worst_tile_xyxy": [
+          1392,
+          688,
+          1408,
+          704
+        ],
+        "worst_tile_channel": "R",
+        "min_block_frame": 54,
+        "min_block_xy": [
+          1040,
+          800
+        ],
+        "min_block_xyxy": [
+          1040,
+          800,
+          1056,
+          816
+        ],
+        "visual_review_required": true
+      },
+      "clocks": [
+        {
+          "method": "native",
+          "wall_s": 2.245985791028943,
+          "cpu_s": 19.962030999999996,
+          "metric_s": 0.5684632091433741
+        },
+        {
+          "method": "pillow",
+          "wall_s": 4.822932499984745,
+          "cpu_s": 20.990336999999997,
+          "metric_s": 3.8996516188490205
+        },
+        {
+          "method": "pillow",
+          "wall_s": 4.861491209012456,
+          "cpu_s": 20.936302000000012,
+          "metric_s": 3.9365769638097845
+        },
+        {
+          "method": "native",
+          "wall_s": 2.0184942499618046,
+          "cpu_s": 19.606989999999968,
+          "metric_s": 0.5724180429824628
+        }
+      ]
+    },
+    {
+      "shot": "original",
+      "route": "rapid",
+      "movies": [
+        "4536143a0f421e1692aac16ba41599049dd7108e641741163b414c1a1b9b7229",
+        "69a620e91501069ee383ee9d646f104d0b528fe1b4d00ba0eabff280ab12e3b7"
+      ],
+      "metrics_sha256": "3cead83b9eab249cc89fb09349907db0d793c6ce7d93a4f5c6d0cf8652569727",
+      "quality": {
+        "passed": false,
+        "protocol_passed": false,
+        "defects": [
+          "max_tile_mae",
+          "min_block_ssim"
+        ],
+        "thresholds": {
+          "max_luma_mae": 0.025,
+          "max_rgb_mae": 0.035,
+          "max_tile_mae": 0.15,
+          "max_temporal_mae": 0.02,
+          "min_ssim": 0.92
+        },
+        "frames": 96,
+        "size": [
+          1920,
+          1080
+        ],
+        "max_luma_mae": 0.018821167317235536,
+        "max_rgb_mae": 0.01883403433389817,
+        "max_tile_mae": 0.5411764705882353,
+        "max_temporal_mae": 0.01936374364560639,
+        "min_ssim": 0.9230166323082275,
+        "min_block_ssim": -0.5737413565970935,
+        "mean_luma_mae": 0.017890076338614794,
+        "mean_rgb_mae": 0.017979052479589874,
+        "mean_ssim": 0.9306467237563462,
+        "mean_temporal_mae": 0.01644124556864656,
+        "p95": 0.8254901960784313,
+        "reference_p95": 0.8294117647058823,
+        "worst_frame": 58,
+        "worst_frames": {
+          "max_luma_mae": 7,
+          "max_rgb_mae": 7,
+          "max_tile_mae": 83,
+          "max_temporal_mae": 64,
+          "min_ssim": 88,
+          "min_block_ssim": 58
+        },
+        "worst_tile_xyxy": [
+          1536,
+          736,
+          1552,
+          752
+        ],
+        "worst_tile_channel": "R",
+        "min_block_frame": 58,
+        "min_block_xy": [
+          1536,
+          752
+        ],
+        "min_block_xyxy": [
+          1536,
+          752,
+          1552,
+          768
+        ],
+        "visual_review_required": true
+      },
+      "clocks": [
+        {
+          "method": "pillow",
+          "wall_s": 4.706834874988999,
+          "cpu_s": 19.590411000000017,
+          "metric_s": 3.8545946297235787
+        },
+        {
+          "method": "native",
+          "wall_s": 1.9079264579922892,
+          "cpu_s": 18.485948000000036,
+          "metric_s": 0.5918120430433191
+        },
+        {
+          "method": "native",
+          "wall_s": 1.9058193750097416,
+          "cpu_s": 18.492564999999985,
+          "metric_s": 0.6032743297400884
+        },
+        {
+          "method": "pillow",
+          "wall_s": 4.735698041971773,
+          "cpu_s": 19.47940200000002,
+          "metric_s": 3.8681414211168885
+        }
+      ]
+    },
+    {
+      "shot": "edit",
+      "route": "direct3",
+      "movies": [
+        "25b04b6cb18268559c4a2c962ce770e31303e4e5702626237ef22e77df9c7677",
+        "730b978ab313be77c8384b2fb217a2e8cdf9efaad7dc1f3da08d12fea3489a4a"
+      ],
+      "metrics_sha256": "8c08750e3624d4d059d489c21dce4c00764009bee890c68fa561208d0896a925",
+      "quality": {
+        "passed": true,
+        "protocol_passed": true,
+        "defects": [],
+        "thresholds": {
+          "max_luma_mae": 0.025,
+          "max_rgb_mae": 0.035,
+          "max_tile_mae": 0.15,
+          "max_temporal_mae": 0.02,
+          "min_ssim": 0.92
+        },
+        "frames": 96,
+        "size": [
+          1920,
+          1080
+        ],
+        "max_luma_mae": 4.588779956427015e-05,
+        "max_rgb_mae": 4.7813659928992174e-05,
+        "max_tile_mae": 0.0,
+        "max_temporal_mae": 7.832168361171629e-05,
+        "min_ssim": 0.9999102097442475,
+        "min_block_ssim": 0.9984902152454062,
+        "mean_luma_mae": 2.4794211103294198e-05,
+        "mean_rgb_mae": 2.5806036390250544e-05,
+        "mean_ssim": 0.9999490186457763,
+        "mean_temporal_mae": 4.9452769655620534e-05,
+        "p95": 0.8901960784313725,
+        "reference_p95": 0.8901960784313725,
+        "worst_frame": 40,
+        "worst_frames": {
+          "max_luma_mae": 91,
+          "max_rgb_mae": 91,
+          "max_tile_mae": 1,
+          "max_temporal_mae": 92,
+          "min_ssim": 91,
+          "min_block_ssim": 40
+        },
+        "worst_tile_xyxy": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "worst_tile_channel": "R",
+        "min_block_frame": 40,
+        "min_block_xy": [
+          64,
+          1024
+        ],
+        "min_block_xyxy": [
+          64,
+          1024,
+          80,
+          1040
+        ],
+        "visual_review_required": true
+      },
+      "clocks": [
+        {
+          "method": "native",
+          "wall_s": 2.0775062919710763,
+          "cpu_s": 19.40102200000001,
+          "metric_s": 0.5791373779647984
+        },
+        {
+          "method": "pillow",
+          "wall_s": 5.110503165982664,
+          "cpu_s": 20.712221999999997,
+          "metric_s": 4.216858628031332
+        },
+        {
+          "method": "pillow",
+          "wall_s": 5.7992574170348234,
+          "cpu_s": 20.93258800000001,
+          "metric_s": 4.672140116104856
+        },
+        {
+          "method": "native",
+          "wall_s": 2.411603250016924,
+          "cpu_s": 19.482921999999974,
+          "metric_s": 0.4920517489663325
+        }
+      ]
+    }
+  ],
+  "first_use": {
+    "compile_to_comparison_s": 3.647353957989253,
+    "comparison": {
+      "method": "native",
+      "wall_s": 2.4939504580106586,
+      "cpu_s": 19.548794,
+      "metric_s": 0.5240888742846437
+    },
+    "movies": [
+      "4536143a0f421e1692aac16ba41599049dd7108e641741163b414c1a1b9b7229",
+      "e70f94ce74a083d8dc236d500afeb822beba2962442eab0affef1ceee4e79159"
+    ]
+  },
+  "build": {
+    "build_s": 1.122431708034128,
+    "cpp": "c56c1f9cf2fac7243d3b29eb2699576c60f99c567c30b86defb4439b19e6ae90",
+    "binary": "c18ca1d425da9467e7a6d547ce59f4810acd01fdc77fe13a644b06c9185d2bc8",
+    "flags": [
+      "-std=c++17",
+      "-O3",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-shared",
+      "-fPIC"
+    ],
+    "compiler": "Apple clang version 15.0.0 (clang-1500.1.0.2.5)"
+  }
+}
