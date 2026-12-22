@@ -1,0 +1,12 @@
+{
+  "models": {
+    "a": "gpt-6.3-astra",
+    "b": "gpt-6.2-astra"
+  },
+  "reasoning": "ultra",
+  "brief": "a7ef1d1fd142a6d6cb6ce0d49ee6f80649d9c5564660de24e9032fa02baa674d",
+  "sources": {
+    "a": "b8a5dcf2b559abc587cb2fe083709ace5c66a0902a51a76e5c7725ffe80c0e2f",
+    "b": "232f5f583e8ca4272cd727d702903cedfcf97272522b618d7a50749ed358f804"
+  }
+}
