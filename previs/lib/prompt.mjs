@@ -97,7 +97,7 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
       return `${standIn(entry)} ${be(entry)} ${entry.label}${from.length ? ` from ${andList(from)}` : ''}${entry.is ? `, ${entry.is}` : ''}`;
     });
     lines.push(medium(film));
-    lines.push(`${tags.video(1)} sets the camera, the framing, every position and movement, and the moment of each cut. Follow it exactly. Its plain shapes stand for real things: ${key.join('; ')}.`);
+    lines.push(`${tags.video(1)} sets the camera, the framing, every position and movement${many ? ', and the moment of each cut. Follow it exactly.' : '. Follow it exactly, in one continuous shot with no cuts.'} Its plain shapes stand for real things: ${key.join('; ')}.`);
     lines.push(keyText, where, opening);
     chosen.forEach((f, i) => {
       const action = f.events.map((e) => sentence(e.does)).join(' ');
