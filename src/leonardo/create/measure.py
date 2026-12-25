@@ -412,6 +412,66 @@ class Scene:
 
         return self.hold(c["when"], test)
 
+    def cut(self, objects):
+        """Share of the shape inside the picture, and the edges that cut it."""
+        camera = self.scene.camera.evaluated_get(self.graph)
+        points = [p for o in objects for p in self.tree(o)[1]]
+        inside, edges, slack = 0, set(), 0.002
+        for p in points:
+            v = world_to_camera_view(self.scene, camera, p)
+            if v.z <= 0:
+                edges.add("behind camera")
+                continue
+            out = {
+                name
+                for name, past in (
+                    ("left", v.x < -slack),
+                    ("right", v.x > 1 + slack),
+                    ("bottom", v.y < -slack),
+                    ("top", v.y > 1 + slack),
+                )
+                if past
+            }
+            edges |= out
+            inside += not out
+        # Rounded down, so a part that is barely cut never reads as whole.
+        share = math.floor(1000 * inside / max(1, len(points))) / 1000
+        return share, sorted(edges)
+
+    def framed(self, c):
+        """The whole object is inside the picture. visible only asks for part of it."""
+        objects = self.named(c["object"])
+
+        def test(_frame):
+            share, edges = self.cut(objects)
+            return bool(share) and not edges, {"inside": share, "cut_by": edges}
+
+        return self.hold(c["when"], test)
+
+    def crops(self):
+        """Required things that the picture cuts. A note for the author, not a failure."""
+        checks = self.spec["requirements"]["checks"]
+        names = [c[k] for c in checks for k in ("object", "a", "b", "first", "then") if k in c]
+        ruled = {c["object"] for c in checks if c["check"] == "framed"}
+        worst = {}
+        for frame in sorted({self.first, (self.first + self.last) // 2, self.last}):
+            self.go(frame)
+            for name in dict.fromkeys(names):
+                if name in ruled:
+                    continue
+                try:
+                    objects = self.named(name)
+                except Missing:
+                    continue
+                if any(o.get("leonardo_role") == "ground" for o in objects):
+                    continue
+                share, edges = self.cut(objects)
+                if edges and share < worst.get(name, {"inside": 2})["inside"]:
+                    worst[name] = {
+                        "object": name, "frame": frame, "inside": share, "cut_by": edges,
+                    }  # fmt: skip
+        return sorted(worst.values(), key=lambda r: r["inside"])
+
     def changes(self, c):
         what = c["what"]
         if what == "light":
@@ -616,6 +676,7 @@ def main():
             "frames": [scene.first, scene.last],
             "objects": len(scene.solids),
             "checks": results,
+            "crops": scene.crops(),
         }
     except Exception as err:  # noqa: BLE001 - reported to the loop
         report = {"ok": False, "error": f"{type(err).__name__}: {err}"}
