@@ -665,7 +665,7 @@ SMALLEST = 0.05  # share of the frame's height below which a subject is not judg
 PLAIN = 0.1  # the same for one of no everyday class, which only its colour can give away
 CLOSE = 64  # pixels: what is lower than this in the detector's own picture gets a closer look
 NEAR = 0.15  # share of the frame: this far from its drafted place a subject still counts as there
-FAINT = 0.25  # the score that will do in a closer look, as the draft says that something is there
+HINT = 0.25  # the score that will do in a closer look, as the draft says that something is there
 SLACK = 0.04  # share of the frame's height that a subject may be off, however small it is
 FACE = 0.78  # height of a found face over the height of the head it is on, both ending at the chin
 # A detector may call a pickup a truck. One of the same family is accepted, and said.
@@ -919,7 +919,7 @@ def spot(picture: np.ndarray, seats: list, names: set[str]) -> list[detect.Found
         part, (x0, y0, x1, y1) = _around(picture, box)
         size = np.array([x1 - x0, y1 - y0] * 2)
         found = [detect.Found(t.name, tuple(map(float, t.box * size + [x0, y0, x0, y0])), t.score)
-                 for t in detect.objects(part, score=FAINT, names=_family(kind))]
+                 for t in detect.objects(part, score=HINT, names=_family(kind))]
         found = [t for t in found if np.hypot(*(_middle(t.box) - _middle(box))) < NEAR]
         if not found:
             continue
