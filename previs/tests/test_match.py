@@ -770,6 +770,17 @@ def plan(tmp_path_factory) -> Path:
     return draft(tmp_path_factory.mktemp("stage") / "draft")
 
 
+@pytest.mark.parametrize("tilt", [-20, 0, 20])
+@pytest.mark.parametrize("turn", [-50, -20, 0, 35])
+def test_the_turn_of_a_head_is_read_from_its_nose(turn, tilt):
+    side, lean = np.radians([turn, tilt])
+    # Eyes one apart, the nose in front of them and below, seen from afar and then tilted.
+    seen = np.array([[-np.cos(side) / 2, 0], [np.cos(side) / 2, 0], [match.NOSE * np.sin(side), 0.5]])
+    seen = seen @ [[np.cos(lean), np.sin(lean)], [-np.sin(lean), np.cos(lean)]] * 0.1 + 0.5
+    face = match.detect.Found("face", (0.4, 0.4, 0.6, 0.6), 0.9, tuple(map(tuple, seen / [21 / 9, 1])))
+    assert match.head_turn(face, 21 / 9) == pytest.approx(turn, abs=0.1)
+
+
 def test_a_film_without_a_fault_has_no_complaints(plan, tmp_path):
     report = match.match(plan, film(tmp_path / "film.mp4", 7).path)
     assert alarms(report) == [] and report["verdict"] == "pass"

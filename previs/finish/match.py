@@ -719,7 +719,8 @@ CLOSE = 64  # pixels: what is lower than this in the detector's own picture gets
 NEAR = 0.15  # share of the frame: this far from its drafted place a subject still counts as there
 HINT = 0.25  # the score that will do in a closer look, as the draft says that something is there
 FACED = 0.12  # share of the frame's height that a head needs before its face is judged
-TURNED = 0.3  # how far a nose is off the middle of the eyes, in gaps between them, to show a side
+NOSE = 0.58  # how far a nose stands out in front of the eyes, in gaps between them
+ASTRAY = 45  # degrees between the drafted turn of a head and the one that is seen
 SLACK = 0.04  # share of the frame's height that a subject may be off, however small it is
 FACE = 0.78  # height of a found face over the height of the head it is on, both ending at the chin
 # A detector may call a pickup a truck. One of the same family is accepted, and said.
@@ -1148,12 +1149,23 @@ def placed(shot: Drafted, sight: Sighting, shares: list[float], times: list[floa
     return checks
 
 
+def head_turn(face: detect.Found, aspect: float) -> float:
+    """Degrees that a head is turned, positive to the right of the frame.
+
+    The nose moves along the line of the eyes, to the side that a head turns to, by the tangent of
+    the turn. `aspect` is the frame's width over its height.
+    """
+    right, left, nose = (np.array(p) * [aspect, 1] for p in face.points[:3])
+    eyes = left - right
+    aside = (nose - (right + left) / 2) @ eyes / max(eyes @ eyes, 1e-12)
+    return float(np.degrees(np.arctan(aside / NOSE)))
+
+
 def looking(shot: Drafted, stills: list[np.ndarray], sights: list[Sighting], shares: list[float],
             times: list[float]) -> list[Check]:
     """Whether a face can be seen where the draft shows one, and is turned to the drafted side.
 
-    The nose moves off the middle of the eyes to the side that a head turns to. A profile may or may
-    not pass for a face, so a head turned by more than 60 degrees is not judged.
+    A profile may or may not pass for a face, so a head turned by more than 60 degrees is not judged.
     """
     checks = []
     for sight in sights:
@@ -1170,7 +1182,6 @@ def looking(shot: Drafted, stills: list[np.ndarray], sights: list[Sighting], sha
             if 60 < abs(turn) < 130:
                 continue
             (front if abs(turn) <= 60 else back).append(k)
-            high, wide = stills[k].shape[:2]
             here = [f for f in detect.faces(stills[k])
                     if body[0] - 0.05 <= _middle(f.box)[0] <= body[2] + 0.05
                     and body[1] - 0.05 <= _middle(f.box)[1] <= body[3]]
@@ -1180,10 +1191,9 @@ def looking(shot: Drafted, stills: list[np.ndarray], sights: list[Sighting], sha
             if not here:
                 lost.append(k)
                 continue
-            right, left, nose = (np.array(p) * [wide, high] for p in max(
-                here, key=lambda f: f.box[3] - f.box[1]).points[:3])
-            aside = (nose - (right + left) / 2)[0] / max(np.hypot(*(right - left)), 1e-6)
-            if abs(turn) > 15 and aside * np.sign(turn) < -TURNED:
+            high, wide = stills[k].shape[:2]
+            seen = head_turn(max(here, key=lambda f: f.box[3] - f.box[1]), wide / high)
+            if abs(turn) > 15 and seen * turn < 0 and abs(seen - turn) > ASTRAY:
                 wrong.append(k)
         if len(front) >= 3:
             side = np.median([shot.seen(sight.name, shares[k])["facing"] for k in front])
