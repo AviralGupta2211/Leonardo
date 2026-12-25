@@ -283,3 +283,42 @@ YUNET = Weights(
     "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/"
     "face_detection_yunet/face_detection_yunet_2023mar.onnx",
     "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4", "MIT")
+
+
+# ------------------------------------------------------------------------------------------------
+# Single frames without jumping into the file
+# ------------------------------------------------------------------------------------------------
+def pick_frames(path: str | Path, numbers: list[int], *, width: int | None = None,
+                height: int | None = None) -> Iterator[tuple[int, np.ndarray]]:
+    """Yield (number, frame) for the wanted frames, in order, from one pass over the whole file.
+
+    `frame_at` jumps to a time, which is quick for one frame, but some files show rubbish when they
+    are entered in the middle. Frame n here is the one at n / fps seconds, also when the file has
+    uneven frames.
+    """
+    clip, wanted = probe(path), sorted({int(n) for n in numbers if n >= 0})
+    if not wanted:
+        return
+    if shutil.which("ffmpeg") is None:
+        raise ToolError("ffmpeg is not installed or not on PATH")
+    if width and not height:
+        height = max(2, round(width * clip.height / clip.width))
+    elif height and not width:
+        width = max(2, round(height * clip.width / clip.height))
+    width, height = width or clip.width, height or clip.height
+    chosen = "+".join(f"eq(n,{n})" for n in wanted)
+    filters = f"fps={clip.fps},select='{chosen}',scale={width}:{height}:flags=area"
+    command = [*FFMPEG[:-1], "-i", str(path), "-vf", filters, "-fps_mode", "passthrough",
+               "-frames:v", str(len(wanted)), "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    size = width * height * 3
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                          bufsize=size) as proc:
+        try:
+            for number in wanted:
+                raw = proc.stdout.read(size)
+                if len(raw) < size:
+                    return
+                yield number, np.frombuffer(raw, np.uint8).reshape(height, width, 3)
+        finally:
+            proc.stdout.close()
+            proc.kill()
