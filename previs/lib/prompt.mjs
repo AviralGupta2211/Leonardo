@@ -63,11 +63,11 @@ const exactly = (film, names) => {
   const only = names.map((n) => film.cast[n]).filter((c) => c.count !== false).map((c) => c.one ?? `one ${c.label.replace(/^(the|a|an) /, '')}`);
   return only.length ? `In the whole scene there is exactly ${andList(only)}.` : '';
 };
-const lookWords = (film, style = []) => [film.look.light, film.look.palette, film.look.texture, ...style].map(sentence).filter(Boolean).join(' ');
+const lookWords = (film) => [film.look.light, film.look.palette, film.look.texture].map(sentence).filter(Boolean).join(' ');
 const medium = (film) => sentence(film.look.medium ?? 'Photorealistic live-action footage');
 const partOf = (facts) => (facts.key < 0.34 * facts.seconds ? 'the start' : facts.key > 0.66 * facts.seconds ? 'the end' : 'the middle');
 
-export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, style = [], keys = shots }) {
+export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, keys = shots }) {
   const pictures = picturesFor(film, facts, shots, keys);
   const tagsOf = (test) => pictures.map((p, i) => (test(p) ? tags.image(i + 1) : null)).filter(Boolean);
   const names = castOf(facts, shots);
@@ -87,7 +87,7 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
     const { is, shapes } = placeOf(film, name);
     return [sentence(`${subject} ${from.length ? `in the place shown in ${andList(from)}` : 'here'}: ${is}`), form === 'draft' ? sentence(shapes ? `there, ${shapes}` : 'the grey shapes are the place') : ''].filter(Boolean).join(' ');
   }).join(' ');
-  const opening = keyed.length === chosen.length ? '' : lookWords(film, style);
+  const opening = keyed.length === chosen.length ? '' : lookWords(film);
 
   const lines = [];
   if (form === 'draft') {

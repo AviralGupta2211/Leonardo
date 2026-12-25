@@ -1,0 +1,232 @@
+// The draft side: a film becomes a stage, facts, faults, prompts and a plan. Nothing is drawn here.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from 'three';
+import { cam, distance, keyed, ramp } from '../kit/index.js';
+import { Stage } from '../kit/stage.js';
+import { collect, measure } from '../kit/measure.js';
+import { check } from '../lib/check.mjs';
+import { brief, factsOf, study } from '../lib/facts.mjs';
+import { planOf } from '../lib/plan.mjs';
+import { compile, keyPrompt, lint, pieces, sheetPrompt } from '../lib/prompt.mjs';
+import { be, colourName } from '../lib/words.mjs';
+import { small, withShot } from './small.js';
+
+function read(film) {
+  const stage = new Stage(film);
+  const studies = study(stage);
+  const facts = studies.map((s) => { const f = factsOf(stage, s); return { ...f, brief: brief(f) }; });
+  return { stage, film: stage.film, studies, facts };
+}
+const faults = (film) => { const { stage, studies, facts } = read(film); return check(stage, studies, facts).shots.flatMap((s) => s.found.filter((f) => f.level !== 'note').map((f) => `${s.index} ${f.rule}`)); };
+const near = (a, b, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not within ${by} of ${b}`);
+
+// ------------------------------------------------------------------------------------------------
+// Time
+// ------------------------------------------------------------------------------------------------
+test('shots follow each other without a gap, and short ones get a tail', () => {
+  const { film } = read(small());
+  assert.deepEqual(film.shots.map((s) => [s.start, s.end, s.tail]), [[0, 95, 0], [96, 167, 24]]);
+  assert.equal(film.frames, 168);
+  assert.equal(read(withShot(2, { seconds: 4.5 })).film.shots[1].tail, 12);
+});
+
+test('mistakes in a film file are named', () => {
+  const wrong = [
+    [small({ cast: { crate: { label: 'the crate' } } }), /crate needs a colour/],
+    [small({ cast: { lid: { colour: '#ffffff', part: 'box' } } }), /lid is part of "box", which is not in the cast/],
+    [withShot(1, { seconds: 2.03 }), /not a whole number of frames/],
+    [withShot(2, { says: [{ who: 'leo', line: 'Hi', at: 0, to: 1 }] }), /"leo" speaks but is not in the cast/],
+    [withShot(2, { says: [{ who: 'maya', line: 'Hi', at: 2, to: 4 }] }), /inside the shot/],
+    [withShot(1, { camera: undefined }), /needs a camera/],
+    [withShot(1, { id: 'stop' }), /same id/],
+  ];
+  for (const [film, message] of wrong) assert.throws(() => new Stage(film), message);
+});
+
+test('any frame can be asked for in any order and is always the same', () => {
+  const stage = new Stage(small());
+  const state = (n) => { stage.frame(n); return JSON.stringify([stage.camera.matrixWorld.elements, ...stage.things.map((t) => t.node.matrixWorld.elements)]); };
+  const once = [0, 40, 100, 150].map(state);
+  assert.deepEqual([150, 100, 40, 0].map(state).reverse(), once);
+});
+
+test('a tail goes on where its shot stops', () => {
+  const stage = new Stage(small());
+  stage.frame(95);
+  const before = stage.world.maya.position.x;
+  stage.frame(96, 1);
+  near(stage.world.maya.position.x - before, 1.2 / 24, 1e-3);
+});
+
+test('distance is exact while speed changes', () => {
+  near(distance(2, [[0, 0], [4, 8]]), 4); // half of a steady gain to 8 m/s over 4 s
+  near(distance(5, [[0, 2], [1, 0]]), 1); // stopped at 1 m and stays there
+  near(keyed(1.5, [[1, 0], [2, 10]]), 5);
+  assert.deepEqual([ramp(0, 1, 2), ramp(1.5, 1, 2), ramp(9, 1, 2)], [0, 0.5, 1]);
+});
+
+// ------------------------------------------------------------------------------------------------
+// Facts
+// ------------------------------------------------------------------------------------------------
+test('facts are read from the scene', () => {
+  const [one, two] = read(small()).facts;
+  assert.equal(one.camera.moves.length, 0);
+  assert.equal(one.subjects.find((s) => s.main).name, 'maya');
+  assert.ok(one.subjects.find((s) => s.main).travel > 0.2, 'she walks to the right');
+  assert.deepEqual(two.subjects.find((s) => s.main).size, ['medium close-up', 'medium close-up']);
+  near(two.subjects.find((s) => s.main).facing[0], 25, 3);
+});
+
+test('camera moves get their names', () => {
+  const stands = (t, w) => { w.maya.at([0, 0, 0], 90); w.crate.at([2.6, 0, -1.5], 20); };
+  const named = (camera, act = stands) => read(withShot(1, { camera, act })).facts[0].camera.moves.map((m) => m.name);
+  const to = (pos, look) => cam.through([{ at: 0, pos: [0, 1.5, 9], look: [0, 1.5, 0] }, { at: 4, pos, look }]);
+  assert.deepEqual(named(cam.still({ pos: [0, 1.5, 9], look: [0, 1.5, 0] })), []);
+  assert.deepEqual(named(to([0, 1.5, 5], [0, 1.5, 0])), ['push in']);
+  assert.deepEqual(named(to([2, 1.5, 9], [2, 1.5, 0])), ['truck right']);
+  assert.deepEqual(named(to([0, 1.5, 9], [4, 1.5, 0])), ['pan right']);
+  assert.deepEqual(named(cam.still({ pos: [0, 1.5, 9], look: [0, 1.5, 0] }), small().shots[0].act), [], 'she walks and the camera does not');
+  assert.deepEqual(named(to([4.8, 1.5, 9], [4.8, 1.5, 0]), small().shots[0].act), ['track alongside']);
+  assert.deepEqual(named(cam.orbit([0, 1.5, 0], { radius: 6, from: 0, to: 60 })).slice(0, 1), ['orbit to the right']);
+});
+
+// ------------------------------------------------------------------------------------------------
+// Faults
+// ------------------------------------------------------------------------------------------------
+test('a film without a fault has none', () => assert.deepEqual(faults(small()), []));
+
+const planted = [
+  ['1 stands on nothing', withShot(1, { act(t, w) { w.maya.at([0, 1.5, 0], 90); w.crate.at([2.6, 0, -1.5]); } })],
+  ['1 camera in something', withShot(1, { camera: cam.still({ pos: [0, 1.5, -8.7], look: [0, 1.1, 0], lens: 20 }) })],
+  ['1 view blocked', withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 0); w.crate.at([0, 1.1, 1.5]); } })],
+  ['1 too short', withShot(1, { seconds: 0.5 })],
+  ['1 subject not seen', withShot(1, { camera: cam.still({ pos: [0, 1.5, 9], look: [0, 1.1, 20] }) })],
+  ['1 subject too small', withShot(1, { camera: cam.still({ pos: [0, 1.5, 120], look: [0, 1.1, 0], lens: 24 }) })],
+  ['1 too fast to see', withShot(1, { camera: (t) => ({ pos: new THREE.Vector3(0, 1.5, 0.5), look: new THREE.Vector3(30 * Math.sin(0.6 * t), 1.1, 0.5 - 30 * Math.cos(0.6 * t)), lens: 35, roll: 0 }) })],
+  ['2 speech too fast', withShot(2, { says: [{ who: 'maya', line: 'Who is there and what do you want from me', at: 1, to: 2 }] })],
+  ['2 crossed line', withShot(2, { camera: cam.frame('maya', { size: 'medium close-up', lens: 50, looks: 'left', turn: 40 }) })],
+  ['2 twin cut', small({ shots: ([, stop]) => [{ ...stop, id: 'first', says: [] }, { ...stop, camera: cam.frame('maya', { size: 'medium close-up', lens: 50, looks: 'right', turn: 30 }) }] })],
+];
+for (const [fault, film] of planted) test(`the draft checker finds "${fault.slice(2)}"`, () => assert.ok(faults(film).includes(fault), `found only: ${faults(film).join(', ') || 'nothing'}`));
+
+test('a fault can be allowed on purpose', () => {
+  const film = withShot(1, { seconds: 0.5, allow: ['too short'] });
+  assert.ok(!read(film).stage.film.shots[1].allow);
+  const { stage, studies, facts } = read(film);
+  assert.equal(check(stage, studies, facts).shots[0].found.find((f) => f.rule === 'too short').level, 'allowed');
+});
+
+// ------------------------------------------------------------------------------------------------
+// Prompts
+// ------------------------------------------------------------------------------------------------
+test('tags in a prompt follow the order of the pictures', () => {
+  const { film, facts } = read(small());
+  const { text, pictures } = compile(film, facts, { shots: [2] });
+  assert.deepEqual(pictures.map((p) => p.kind + (p.id ?? p.shot)), ['key2', 'sheetmaya']);
+  assert.match(text, /@Image1 is a finished frame/);
+  assert.match(text, /the red figure is Maya from @Image2, a woman of thirty in a red work coat/);
+  assert.match(text, /@Video1 sets the camera/);
+  assert.match(text, /Maya says: "Who is there\?"/);
+});
+
+test('without a key picture the place gets its sheet and the light its words', () => {
+  const { film, facts } = read(small());
+  const { text, pictures } = compile(film, facts, { shots: [2], keys: [], form: 'words' });
+  assert.deepEqual(pictures.map((p) => p.id), ['maya', 'yard']);
+  assert.match(text, /Low evening sun/);
+  assert.match(text, /medium close-up of Maya/i);
+  assert.match(text, /at 1 to 2\.2 s: "Who is there\?"/);
+  assert.doesNotMatch(text, /@Video/);
+});
+
+test('someone the film says nothing about is not described with their own name', () => {
+  const { film, facts } = read(small({ cast: { maya: { label: 'Maya', class: 'person', colour: '#c83030' } }, sheets: [] }));
+  for (const form of ['draft', 'words']) assert.doesNotMatch(compile(film, facts, { shots: [1], form }).text, /Maya is Maya|undefined/i);
+});
+
+test('what stays out of the picture is named only by its light', () => {
+  const lamp = { label: 'the truck', colour: '#ddcc44', glow: 'a hard white light', count: false };
+  const film = withShot(1, { unseen: ['truck'] }, { cast: { truck: lamp },
+    build(k) { small().build(k); k.thing('truck', { tall: 2 }).box({ size: [2, 2, 5], at: [0, 1, 0] }); return {}; },
+    act(t, w) { w.truck.at([30, 0, 0]); } });
+  const { film: done, facts } = read(film);
+  for (const { text } of [compile(done, facts, { shots: [1] }), keyPrompt(done, facts, 1)]) {
+    assert.match(text, /A hard white light shines in from beyond the right edge of the picture/);
+    assert.doesNotMatch(text, /truck/);
+  }
+});
+
+test('a key picture is asked for with the draft frame first and the light last', () => {
+  const { film, facts } = read(small());
+  assert.deepEqual(keyPrompt(film, facts, 1).pictures.map((p) => p.kind + (p.id ?? p.shot)), ['draft1', 'sheetmaya', 'sheetyard']);
+  const { text, pictures } = keyPrompt(film, facts, 2, { like: 1 });
+  assert.deepEqual(pictures.map((p) => p.kind + (p.id ?? p.shot)), ['draft2', 'sheetmaya', 'key1']);
+  assert.match(text, /darkness of the whole picture come from Image 3/);
+});
+
+test('every kind of sheet has a prompt, and an unknown kind is refused', () => {
+  const { film } = read(small());
+  for (const kind of ['person', 'face', 'prop', 'vehicle', 'animal']) assert.match(sheetPrompt(film, { id: 'x', of: 'maya', kind }), /woman of thirty/);
+  assert.match(sheetPrompt(film, { id: 'x', of: 'yard', kind: 'place' }), /walled stone yard/);
+  assert.throws(() => sheetPrompt(film, { id: 'x', of: 'maya', kind: 'poster' }), /kind must be one of/);
+});
+
+test('words that harm a prompt are reported', () => {
+  assert.deepEqual(lint(small()), []);
+  const words = (does) => lint(withShot(1, { action: [{ at: 0, does }] })).map((f) => f.word.toLowerCase());
+  assert.deepEqual(words('The camera pans to Maya'), ['camera']);
+  assert.deepEqual(words('Maya, a beautiful 3D render, walks'), ['3d', 'beautiful']);
+  assert.deepEqual(words('Maya walks to the left'), ['to the left']);
+  const twins = lint(small({ cast: { crate: { label: 'the crate', class: 'person', colour: '#c02828' } } }));
+  assert.match(twins[0].why, /also describes maya/);
+});
+
+test('shots put together stay under the limit and ask for whole seconds', () => {
+  const { film } = read(small({ shots: ([a, b]) => [a, b, { ...a, id: 'again', seconds: 3.5 }] }));
+  assert.deepEqual(pieces(film, { most: 8 }).map((p) => [p.shots, p.ask]), [[[1, 2], 7], [[3], 4]]);
+});
+
+test('colours and labels read as plain English', () => {
+  assert.deepEqual(['#c83030', '#2f6fb0', '#d9a21e', '#2f5747', '#6f2f2a', '#ffffff', '#8a8a8a'].map(colourName), ['red', 'blue', 'yellow', 'dark green', 'dark red', 'white', 'grey']);
+  assert.deepEqual([be({ label: 'the carriages' }), be({ label: 'the bus' }), be({ label: 'the glass' })], ['are', 'is', 'is']);
+});
+
+// ------------------------------------------------------------------------------------------------
+// The plan for other renderers
+// ------------------------------------------------------------------------------------------------
+test('a plan played back puts every shape where the scene had it', () => {
+  const stage = new Stage(small());
+  const plan = JSON.parse(JSON.stringify(planOf(stage)));
+  const at = (track, keys, n) => { // the two keys around frame n, as FORMATS.md says to read them
+    const i = Math.max(0, track.frames.findLastIndex((f) => f <= n));
+    const j = Math.min(i + 1, track.frames.length - 1);
+    const pick = (k) => keys[Math.min(k, keys.length - 1)];
+    return [pick(i), pick(j), j > i ? (n - track.frames[i]) / (track.frames[j] - track.frames[i]) : 0];
+  };
+  let worst = 0;
+  for (const [index, n] of [[1, 0], [1, 37], [1, 95], [2, 11], [2, 71]]) {
+    const shot = stage.film.shots[index - 1];
+    stage.at(shot, n / 24);
+    const real = collect(stage.scene);
+    assert.equal(real.length, plan.objects.length);
+    real.forEach((mesh, k) => {
+      const track = plan.objects[k].tracks.find((t) => t.shot === index) ?? plan.objects[k].tracks[0];
+      const [p, q, u] = at(track, track.pos, n);
+      const [a, b, v] = at(track, track.quat, n);
+      const [s] = at(track, track.scale, n);
+      const played = new THREE.Matrix4().compose(new THREE.Vector3(...p).lerp(new THREE.Vector3(...q), u),
+        new THREE.Quaternion(...a).slerp(new THREE.Quaternion(...b), v), new THREE.Vector3(...s));
+      for (const corner of [[0.2, 0.2, 0.2], [-0.2, 0.4, 0]]) worst = Math.max(worst, new THREE.Vector3(...corner).applyMatrix4(played).distanceTo(new THREE.Vector3(...corner).applyMatrix4(mesh.matrixWorld)));
+    });
+  }
+  assert.ok(worst < 0.004, `a point is ${worst} m off`);
+});
+
+test('measurements agree with a camera worked out by hand', () => {
+  const stage = new Stage(withShot(1, { act(t, w) { w.crate.at([0, 0, 0], 0); w.maya.show(false); }, camera: cam.still({ pos: [0, 0.4, 10], look: [0, 0.4, 0], lens: 36 }) }));
+  const { crate } = measure(stage, stage.frame(0), 0).objects;
+  // The near face is 0.8 m wide at 9.6 m, and a 36 mm lens sees as many metres as it is far away.
+  near(crate.full[2] - crate.full[0], 0.8 / 9.6, 1e-3);
+  near((crate.full[0] + crate.full[2]) / 2, 0.5, 1e-3);
+});

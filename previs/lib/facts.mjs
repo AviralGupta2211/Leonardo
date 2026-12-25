@@ -80,13 +80,17 @@ export function moves(path, subject, fps, aspect) {
     else {
       const turned = s0 ? unwrap(path.map((p, i) => deg(Math.atan2(p.pos.x - subject[i].x, p.pos.z - subject[i].z)))) : [0];
       const swung = turned[turned.length - 1] - turned[0];
+      const yaw = unwrap(path.map((p) => p.yaw));
+      // Going round somebody means covering the ground and turning on the way. A camera that stands
+      // still while they walk past does not, nor does one that slides past them in a straight line.
+      const covered = path.slice(1).reduce((sum, p, i) => sum + gap(p.pos, path[i].pos), 0);
+      const round = covered > 0.5 * d * Math.abs(swung) * (Math.PI / 180) && Math.abs(yaw[yaw.length - 1] - yaw[0]) > 0.5 * Math.abs(swung);
       const steady = s0 && s1 && Math.abs(gap(b.pos, s1) / gap(a.pos, s0) - 1) < 0.25;
-      if (steady && Math.abs(swung) >= 15) add(`${Math.abs(swung) >= 45 ? 'orbit' : 'short arc'} to the ${swung > 0 ? 'right' : 'left'}`, (100 * Math.abs(swung)) / viewAngle(W, mm));
+      if (steady && round && Math.abs(swung) >= 15) add(`${Math.abs(swung) >= 45 ? 'orbit' : 'short arc'} to the ${swung > 0 ? 'right' : 'left'}`, (100 * Math.abs(swung)) / viewAngle(W, mm));
       else {
         if (Math.abs(push) >= 5) add(push > 0 ? 'push in' : 'pull out', push);
         const truck = (100 * right * mm) / (d * W);
         if (Math.abs(truck) >= 5) add(`truck ${truck > 0 ? 'right' : 'left'}`, truck);
-        const yaw = unwrap(path.map((p) => p.yaw));
         const rates = yaw.slice(1).map((v, i) => Math.abs(v - yaw[i]) * fps);
         const pan = (-100 * (yaw[yaw.length - 1] - yaw[0])) / viewAngle(W, mm);
         const whip = high(rates, 0.95) > viewAngle(W, mm);

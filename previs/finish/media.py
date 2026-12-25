@@ -248,9 +248,14 @@ class Weights:
     sha256: str
     licence: str
 
-    def path(self) -> Path:
+    @property
+    def file(self) -> Path:
         root = os.environ.get("PREVIS_CACHE") or Path.home() / ".cache" / "previs"
-        target = Path(root) / self.name
+        return Path(root) / self.name
+
+    def path(self) -> Path:
+        """Where the model is, after fetching it if need be."""
+        target = self.file
         if target.exists() and file_hash(target) == self.sha256:
             return target
         target.parent.mkdir(parents=True, exist_ok=True)

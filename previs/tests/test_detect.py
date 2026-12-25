@@ -3,7 +3,6 @@
 The models are never fetched by a test: without their files in the cache these tests are skipped.
 """
 
-import os
 import sys
 from pathlib import Path
 
@@ -16,14 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "finish"))
 import detect
 import media
 
-
-def cached(weights: media.Weights) -> bool:
-    root = os.environ.get("PREVIS_CACHE") or Path.home() / ".cache" / "previs"
-    return (Path(root) / weights.name).is_file()
-
-
-needs_yunet = pytest.mark.skipif(not cached(media.YUNET), reason="YuNet is not in the cache")
-needs_yolox = pytest.mark.skipif(not cached(detect.YOLOX), reason="YOLOX is not in the cache")
+needs_yunet = pytest.mark.skipif(not media.YUNET.file.exists(), reason="YuNet is not in the cache")
+needs_yolox = pytest.mark.skipif(not detect.YOLOX.file.exists(), reason="YOLOX is not in the cache")
 
 
 def head(size: int = 200, at: tuple[int, int] = (320, 170), frame: tuple[int, int] = (640, 360), *,

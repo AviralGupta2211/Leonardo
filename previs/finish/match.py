@@ -688,7 +688,7 @@ def _path(obeyed: tuple[float, float, float], checks: list[Check], trust: str, l
             check.result, check.off = "not measured", 0.0
             check.say = "Near and far parts of the picture disagree. See camera.path."
     elif not wrong and checks:
-        say += " The move as a whole is right, so its timing is not."
+        say += " Its directions add up right over the shot, but not moment by moment."
     return Check("camera.path", 1.0, every, "share of the points that move as drafted",
                  f"{OBEY} or more", result, trust, look, say, (1 - every) * (result != "pass"))
 

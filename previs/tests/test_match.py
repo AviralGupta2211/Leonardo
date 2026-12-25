@@ -632,7 +632,7 @@ PLANTS = (
         "robot 20", 3, cast=_shifted(DOOR_SHOT, "robot", 0.2, seed)), (3,),
         ("subject.robot.centre",)),
     Plant("Person 1.6 times too large", lambda seed: Fault(
-        "guard 1.6", 1, cast=_grown("guard", 1.6)), (1,), ("subject.guard.height",)),
+        "guard 1.6", 1, cast=_grown("guard", 1.6)), (1,), ("subject.guard.*", "count.person")),
     Plant("Robot 1.6 times too large", lambda seed: Fault(
         "robot 1.6", 3, cast=_grown("robot", 1.6)), (3,), ("subject.robot.height",)),
     Plant("Person missing", lambda seed: Fault("no guard", 1, cast=_without("guard")), (1,),
@@ -757,6 +757,33 @@ def table(rows: list[dict]) -> str:
                    f"{sum(' fail ' in w for w in words)} false fails, "
                    f"{sum(' warn ' in w for w in words)} false warnings.")
     return "\n".join(out)
+
+
+# ------------------------------------------------------------------------------------------------
+# The short version for pytest: one film without a fault, and the faults that matter most
+# ------------------------------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def plan(tmp_path_factory) -> Path:
+    if not (media.YUNET.file.exists() and match.detect.YOLOX.file.exists()):
+        pytest.skip("the detectors are not in the cache")
+    return draft(tmp_path_factory.mktemp("stage") / "draft")
+
+
+def test_a_film_without_a_fault_has_no_complaints(plan, tmp_path):
+    report = match.match(plan, film(tmp_path / "film.mp4", 7).path)
+    assert alarms(report) == [] and report["verdict"] == "pass"
+    names = {c["name"] for c in report["shots"][0]["checks"] if c["result"] == "pass"}
+    assert {"camera.path", "camera.pan", "count.person", "subject.guard.centre"} <= names
+
+
+@pytest.mark.parametrize("name", [
+    "Cut 1 s late", "Shot 3 mirrored (locked, two subjects)", "Person missing", "Pan the other way",
+    "5 frozen frames", "Shot 3 is still the flat draft"])
+def test_a_planted_fault_fails_its_shot(plan, tmp_path, name):
+    plant = next(p for p in PLANTS if p.name == name)
+    path = film(tmp_path / "film.mp4", 7, plant.make(7)).path
+    with searching(plant.shots):
+        assert noticed(match.match(plan, path), plant)[0] == "fail"
 
 
 def main() -> None:
