@@ -11,3 +11,7 @@ output/
 *.blend
 *.blend1
 *.sqlite3
+
+# C++ film kit outputs
+renders/
+films/build/
