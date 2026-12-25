@@ -183,7 +183,7 @@ async function main() {
     const wanted = facts.filter((f) => !values.shots || shotList(values.shots).includes(f.index));
     const drawn = await stills(path, film, { shots: facts }, wanted.map((f) => [f.index, f.key]), { width: film.width });
     wanted.forEach((f, i) => {
-      const file = join(out, 'keys', `shot-${String(f.index).padStart(2, '0')}.draft.png`);
+      const file = join(out, 'keys', `key-${String(f.index).padStart(2, '0')}.draft.png`);
       writeFileSync(file, drawn[i]);
       const { text, pictures } = keyPrompt(film, facts, f.index, { like: f.index === 1 ? null : 1 });
       console.log(`${file}\nshot ${f.index} at ${f.key} s. Attach: ${pictures.map((p) => (p.kind === 'draft' ? 'this frame' : p.kind === 'key' ? `the finished picture of shot ${p.shot}` : `sheet ${p.id}`)).join(', ')}\n\n${text}`);

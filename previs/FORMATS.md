@@ -14,7 +14,7 @@ A draft is one folder, by default `previs/output/<film>/`:
 | `shots/shot-NN.mp4` | One clean file per shot |
 | `shots/tail-NN.mp4` | The moments after the cut, for a shot that does not fill its clip |
 | `pieces/shot-NN.mp4` | What a video model gets for a shot: shot and tail, 4 to 10 whole seconds |
-| `keys/key-NN.png` | The draft frame of a shot that an image model turns into a real picture |
+| `keys/key-NN.draft.png` | The draft frame of a shot that an image model turns into a real picture |
 | `timeline.json` | Shots and cuts. The same fields as the C++ film kit's |
 | `metrics-shot-NN.jsonl` | One line per frame: the camera, and where each named object is |
 | `spec.json`, `spec.md` | What each shot is, measured from the scene, for programs and for people |
@@ -89,16 +89,18 @@ ids = np.frombuffer(raw, np.uint8).reshape(frames, height, width)
               "steadiness": "locked"},
    "subjects": [{"name": "engine", "main": true, "size": ["wide", "wide"],
                  "x": [0.82, 0.55], "y": [0.5, 0.52], "height": [0.03, 0.06],
-                 "facing": [80, 70], "travel": -0.27, "seen": 1.0}],
+                 "facing": [80, 70], "travel": -0.27, "seen": 1.0, "at_key": {"tall": 0.05}}],
    "counts": {"person": 0, "train": 1},
    "speech": [{"who": "keeper", "line": "...", "language": "Hindi", "start": 1.2, "end": 2.0}],
-   "events": [{"at": 2.4, "does": "...", "sound": "...", "contact": true}]}]}
+   "events": [{"at": 2.4, "does": "...", "sound": "...", "contact": true}], "key": 5.9}]}
 ```
 
 Pairs are the value at the start and at the end of the shot. `start` and `end` are seconds of film
 time; times inside `speech` and `events` count from the start of their shot. `travel` is how far the
 subject moves across the picture, as a fraction of its width, positive to the right. `percent` is
-the size of a camera move in percent of the frame over the whole shot. `class` uses the names of
+the size of a camera move in percent of the frame over the whole shot. `key` is the second of the
+shot that its realistic picture shows, and `at_key` how large something is there as a share of the
+frame's height: the whole of it, or its head when the frame cuts the rest off. `class` uses the names of
 the COCO data set where one fits, so a detector can look for it. `part` names the larger thing that
 an object belongs to: a detector sees an engine and its carriages as one train.
 
@@ -145,7 +147,7 @@ Next to each lies a `.json` that says what goes with the text, in the order the 
 ```
 
 `seconds` is the length to ask for. A `key` picture shows its shot at `at` seconds, a `sheet` is the
-reference sheet of one member of the cast or one place, and a `draft` picture is `keys/key-NN.png`.
+reference sheet of one member of the cast or one place, and a `draft` picture is `keys/key-NN.draft.png`.
 
 ## edit.json
 

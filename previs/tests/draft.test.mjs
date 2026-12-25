@@ -9,6 +9,7 @@ import { check } from '../lib/check.mjs';
 import { brief, factsOf, study } from '../lib/facts.mjs';
 import { planOf } from '../lib/plan.mjs';
 import { compile, keyPrompt, lint, pieces, sheetPrompt } from '../lib/prompt.mjs';
+import { shareWords } from '../lib/words.mjs';
 import { be, colourName } from '../lib/words.mjs';
 import { small, withShot } from './small.js';
 
@@ -164,6 +165,13 @@ test('a key picture is asked for with the draft frame first and the light last',
   const { text, pictures } = keyPrompt(film, facts, 2, { like: 1 });
   assert.deepEqual(pictures.map((p) => p.kind + (p.id ?? p.shot)), ['draft2', 'sheetmaya', 'key1']);
   assert.match(text, /darkness of the whole picture come from Image 3/);
+  // Shot 1 shows all of her and shot 2 only her head and shoulders.
+  assert.match(keyPrompt(film, facts, 1).text, /Maya is .+ of the height of the picture from head to feet/);
+  assert.match(text, /the head of Maya is .+ of the height of the picture/);
+});
+
+test('a share of the picture is said in words', () => {
+  assert.deepEqual([0.97, 0.52, 0.17, 0.05].map(shareWords), ['nearly all', 'half', 'a sixth', 'a twentieth']);
 });
 
 test('every kind of sheet has a prompt, and an unknown kind is refused', () => {

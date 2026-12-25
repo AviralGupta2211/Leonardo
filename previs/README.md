@@ -39,7 +39,7 @@ opposite and a few things in between, and measured the result.
 | 3. Look at it | `node cli.mjs still film.js --review` | one frame of each shot |
 | 4. Draw it | `node cli.mjs render film.js`, then `pieces` and `keys` | draft films, clips to send, a board, prompts |
 | 5. Reference sheets | `prompts/sheet-*.txt` into an image model | one sheet for each character, vehicle, place |
-| 6. Key pictures | `prompts/key-NN.txt` with `keys/key-NN.png` and the sheets | one realistic picture per shot |
+| 6. Key pictures | `prompts/key-NN.txt` with `keys/key-NN.draft.png` and the sheets, then `python finish/match.py output/signal key.png --shots 3` | one realistic picture per shot, checked for size and place |
 | 7. Takes | `prompts/shot-NN.draft.txt` with `pieces/shot-NN.mp4`, the key picture and the sheets | two takes or more per shot |
 | 8. Check the takes | `python finish/match.py output/signal --takes a.mp4 b.mp4 --shots 3` | what is wrong, and which take is closest |
 | 9. Join | `python finish/splice.py edit.json --takes takes --draft output/signal --out film` | the film, with sound, label and a report |
@@ -71,7 +71,7 @@ pip install -e '..[film]'                             # numpy and OpenCV, for fi
 ```
 
 It needs Node 22.15 or newer, Python 3.11 or newer and `ffmpeg`. Drawing uses the processor only, so
-every machine draws the same picture: about 15 minutes for the 30 seconds of Signal on two cores. The
+every machine draws the same picture: six minutes for the 30 seconds of Signal on two cores. The
 two detectors (YOLOX-s, Apache 2.0, and YuNet, MIT) are fetched on first use and checked by hash.
 
 Tests: `npm test` and `python -m pytest tests`. Set `PREVIS_CACHE` to say where the detectors live.

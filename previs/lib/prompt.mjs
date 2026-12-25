@@ -8,7 +8,7 @@
 // Each shot can also have a key picture: a draft frame that an image model has made real. It locks
 // the look, so the light and the materials do not depend on words.
 import { CLIP_MOST, clipSeconds } from '../kit/film.js';
-import { andList, be, count, lint, seconds, sentence, shotWords, standIn, unseenWords } from './words.mjs';
+import { andList, be, count, lint, seconds, sentence, shareWords, shotWords, standIn, unseenWords } from './words.mjs';
 
 // How each model spells its references.
 export const TAGS = {
@@ -144,6 +144,9 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
     const from = tagsOf((p) => p.of === name);
     return `${standIn(entry)} ${be(entry)} ${entry.label}${from.length ? ` from ${andList(from)}` : ''}${entry.is ? `, ${entry.is}` : ''}`;
   });
+  const sizes = f.subjects.filter((s) => names.includes(s.name) && s.at_key).map(({ name, at_key: { tall, head } }) => (head
+    ? `the head of ${film.cast[name].label} is ${shareWords(head)} of the height of the picture`
+    : `${film.cast[name].label} ${be(film.cast[name])} ${shareWords(tall)} of the height of the picture${film.cast[name].class === 'person' ? ' from head to feet' : ''}`));
   const place = f.place ? placeOf(film, f.place) : null;
   if (place?.shapes) what.push(place.shapes);
   const moment = f.events.filter((e) => e.at <= f.key + 1e-6).at(-1) ?? f.events[0];
@@ -151,6 +154,7 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
   const lines = [
     `Make a real photograph, a frame from a live-action film, with exactly the framing, camera height, camera angle and lens of ${draft}, and with everything in the same position, at the same size and in the same pose as in ${draft}.`,
     `What the plain shapes in ${draft} are: ${what.join('; ')}.`,
+    sizes.length ? sentence(`everything has to be exactly as large as in ${draft}, not larger: ${andList(sizes)}`) : '',
     place ? sentence(`the place${from.length ? ` is the one in ${andList(from)}` : ''}: ${place.is}`) : '',
     moment ? `The moment: ${sentence(moment.does)} ${unseenWords(f, film.cast)}`.trim() : '',
     like === null ? `${medium(film)} ${lookWords(film)}` : `The light, the colours and the darkness of the whole picture come from ${tags.image(pictures.length)}, which is another frame of the same film. ${medium(film)}`,

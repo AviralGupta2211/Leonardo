@@ -159,6 +159,15 @@ export function keyMoment({ shot, frames, main }) {
   return num(worth.indexOf(Math.max(...worth)) / shot.fps);
 }
 
+// How large something is at the key moment, as a share of the picture's height: the whole of it, or
+// the head when the frame cuts the rest off. An image model has to be told, or it draws people larger.
+function sizeAtKey(o) {
+  if (!o || o.area < 0.0003) return null;
+  const inside = ([, top, , bottom]) => top > -0.02 && bottom < 1.02;
+  const [name, box] = inside(o.full) ? ['tall', o.full] : ['head', o.head];
+  return box && inside(box) && box[3] - box[1] >= 0.05 ? { [name]: num(box[3] - box[1], 3) } : null;
+}
+
 // Where things that matter but stay out of the picture are, seen from the camera: a train that is
 // only heard and whose light falls on somebody. `side` is a side of the frame.
 function unseenOf(stage, { shot, path }) {
@@ -181,6 +190,8 @@ export function factsOf(stage, study) {
   const { shot, frames, path, main } = study;
   const last = frames.length - 1;
   const ends = (pick) => [pick(0), pick(last)];
+  const key = keyMoment(study);
+  const atKey = frames[Math.min(last, Math.round(key * film.fps))];
   const subjects = Object.keys(film.cast).map((name) => {
     const here = frames.map((f) => f.objects[name]);
     const first = here.findIndex((o) => o && o.area > 0.0003);
@@ -192,7 +203,7 @@ export function factsOf(stage, study) {
     const y = (o) => (o.box[1] + o.box[3]) / 2;
     return { name, main: name === main, size: [sizeName(a), sizeName(b)], x: [num(x(a), 3), num(x(b), 3)], y: [num(y(a), 3), num(y(b), 3)],
       height: [num(a.full[3] - a.full[1], 3), num(b.full[3] - b.full[1], 3)], facing: [a.facing, b.facing], depth: [a.depth, b.depth],
-      travel: num(x(b) - x(a), 3), seen: num(here.filter((o) => o && o.area > 0.0003).length / frames.length, 3),
+      at_key: sizeAtKey(atKey.objects[name]), travel: num(x(b) - x(a), 3), seen: num(here.filter((o) => o && o.area > 0.0003).length / frames.length, 3),
       enters: first > 0 ? num(first / film.fps) : null, leaves: final < last ? num((final + 1) / film.fps) : null };
   }).filter(Boolean).sort((a, b) => (b.main - a.main) || (a.depth[0] - b.depth[0]));
   const counts = {};
@@ -208,7 +219,7 @@ export function factsOf(stage, study) {
     subjects, counts,
     speech: shot.says.map((s) => ({ who: s.who, line: s.line, language: s.language ?? 'English', start: s.at, end: s.to, manner: s.manner ?? null })),
     events: shot.action.map((b) => ({ at: b.at, does: b.does, sound: b.sound ?? null, contact: Boolean(b.contact) })),
-    sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null, key: keyMoment(study),
+    sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null, key,
     unseen: unseenOf(stage, study) };
 }
 

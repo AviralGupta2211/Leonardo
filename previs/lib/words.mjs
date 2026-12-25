@@ -11,6 +11,11 @@ export const seconds = (x) => String(Number(x.toFixed(1)));
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const count = (n) => NUMBERS[n] ?? String(n);
 
+// A share of the picture in words. Image models follow "a sixth of the height" and not "17 %".
+const SHARES = [[0.95, 'nearly all'], [3 / 4, 'three quarters'], [2 / 3, 'two thirds'], [1 / 2, 'half'], [2 / 5, 'two fifths'], [1 / 3, 'a third'], [1 / 4, 'a quarter'], [1 / 5, 'a fifth'],
+  [1 / 6, 'a sixth'], [1 / 7, 'a seventh'], [1 / 8, 'an eighth'], [1 / 10, 'a tenth'], [1 / 12, 'a twelfth'], [1 / 15, 'a fifteenth'], [1 / 20, 'a twentieth']];
+export const shareWords = (x) => SHARES.reduce((best, one) => (Math.abs(Math.log(one[0] / x)) < Math.abs(Math.log(best[0] / x)) ? one : best))[1];
+
 // The everyday name of a colour, so a prompt can say which shape is whom.
 export function colourName(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
