@@ -200,7 +200,7 @@ export default {
     line: { is: 'a single-track narrow-gauge mountain railway on a steep forested hillside, with wet wooden sleepers, stone ballast and old wooden telegraph poles',
       shapes: 'the pale bars are wet steel rails on wooden sleepers; the cones are dark pine trees on a steep hillside' },
     bridge: { is: 'an old iron railway bridge over a deep black ravine, its middle span fallen away so that bent rails hang over the drop, a steep forested hillside behind',
-      shapes: 'the pale bars are wet steel rails, bent and hanging where the bridge has broken; the grey posts and beams are the rusted iron railing and girders of the bridge; the dark grey ground far below is the bottom of the ravine' },
+      shapes: 'the pale bars are wet steel rails, bent and hanging where the bridge has broken; the thin grey posts with one bar along the top are the plain rusted iron railing on both sides of the bridge; the thick grey beams and pillars are its girders and stone piers; the dark grey ground far below is the bottom of the ravine' },
   },
   cast: {
     keeper: { label: 'the signalman', class: 'person', colour: '#d9a21e', height: 1.74,
