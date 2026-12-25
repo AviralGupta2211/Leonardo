@@ -424,7 +424,11 @@ int main(int argc, char** argv) {
         lk::strf("totals: %d results, %d fail as designed, none skipped (got %d failed, %d skipped)", (int)rep.results.size(), want_fail, rep.failed(),
                  rep.skipped()));
   std::string table = rep.table();
-  check(table.find("FAIL  2 push") != std::string::npos && table.find("-> the move is 5.46 times too fast") != std::string::npos &&
+  // The factor is measured from recorded camera positions, so allow for their rounding.
+  double too_fast = 0;
+  size_t move_at = table.find("-> the move is ");
+  if (move_at != std::string::npos) too_fast = std::atof(table.c_str() + move_at + 15);
+  check(table.find("FAIL  2 push") != std::string::npos && too_fast > 5.3 && too_fast < 5.6 && table.find("times too fast") != std::string::npos &&
             table.find("28 of " + std::to_string(rep.results.size()) + " expectations failed") != std::string::npos,
         "the table shows the failure, its hint and the totals");
   lk::Json cj;
