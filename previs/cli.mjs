@@ -2,7 +2,7 @@
 // previs: draft a film in 3D, check it, draw it and compile it for a video model.
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -12,12 +12,13 @@ const HELP = `usage: node previs/cli.mjs <command> <film.js> [options]
   check     work through every frame without drawing and list the faults (about a second)
   plan      write timeline, spec, plan and prompts, without drawing
   still     draw single frames into one sheet      --at 1:0.5,2:1 (shot:seconds)  --review
-  render    draw everything: clean and review films, passes, measurements, board  --shots 2,3 --no-review
+  render    draw everything: clean and review films, passes, measurements, board  --no-review
   pieces    make the clip of each shot that a video model gets, at least 4 s long
             --most 10 puts shots together into clips of up to 10 s instead
   sheets    print the prompts for the reference sheets
   keys      draw the draft frame of each shot that an image model makes real, and its prompt
 
+  --shots 2,4-6 only these shots, for render, pieces and keys
   --out DIR     where to write (default previs/output/<film>)
   --pages N     browser pages drawing at once (default 2)
   --form draft|words   which prompts to write (default both)`;
@@ -163,12 +164,14 @@ async function main() {
     const { pieces } = await import('./lib/prompt.mjs');
     const { shotFile, tailFile } = await import('./lib/render.mjs');
     const { join709 } = await import('./lib/video.mjs');
-    const missing = film.shots.filter((s) => !existsSync(shotFile(out, s.index))).map((s) => s.index);
-    if (missing.length) throw new Error(`${missing.length > 1 ? `shots ${missing.join(', ')} are` : `shot ${missing[0]} is`} not drawn yet: run "render" first`);
-    for (const { name, shots, seconds, ask } of clips(film, most, pieces)) {
+    const wanted = shotList(values.shots);
+    const runs = clips(film, most, pieces).filter((c) => !wanted || c.shots.some((i) => wanted.includes(i)))
+      .map((c) => ({ ...c, files: [...c.shots.map((i) => shotFile(out, i)), ...(c.shots.length === 1 && film.shots[c.shots[0] - 1].tail ? [tailFile(out, c.shots[0])] : [])] }));
+    const missing = runs.flatMap((c) => c.files).filter((file) => !existsSync(file));
+    if (missing.length) throw new Error(`${missing.length > 1 ? 'these files are' : 'this file is'} not drawn yet, so run "render" first: ${missing.map((file) => basename(file)).join(', ')}`);
+    for (const { name, shots, seconds, ask, files } of runs) {
       const file = join(out, 'pieces', `${name}.mp4`);
-      const tail = shots.length === 1 && film.shots[shots[0] - 1].tail ? [tailFile(out, shots[0])] : [];
-      await join709([...shots.map((n) => shotFile(out, n)), ...tail], file);
+      await join709(files, file);
       console.log(`${file}: shot${shots.length > 1 ? 's' : ''} ${shots.join(', ')}, ${seconds} s, ask for ${ask} s`);
     }
     return 0;

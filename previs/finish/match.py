@@ -41,7 +41,7 @@ KEPT = 0.6, 1.6  # share of a drafted move that must be there
 GONE = 0.3  # below this share a move has stopped
 DRIFT = 0.5, 2.0  # percent of the width per second in a locked shot
 EXTRA = 5.0, 15.0  # percent of the frame moved along a direction the draft holds still
-NEARBY = 0.6  # share of the near points that must obey the draft for its camera to be believed
+OBEY = 0.6  # share of the points that must move as the draft's camera and depth say
 CENTRE = 8.0, 15.0  # percent of the frame
 HEIGHT = 1.25, 1.5  # times too large or too small
 STALL = 0.12  # seconds a picture may repeat before it is a stall
@@ -591,8 +591,7 @@ UNITS = {"pan": "% of width over shot", "tilt": "% of width over shot",
 def moves(span: Span, grey: np.ndarray, fps: float, masks: dict) -> tuple:
     """The camera's move in the film and in the draft, read from the same places of the picture.
 
-    Also the shares of near and of far points that go where the draft sends them, or None when the
-    draft hardly moves.
+    Also how many of those places go where the draft sends them, see `_obeyed`.
     """
     shot, last = span.shot, len(grey) - 1
     step = max(2, round(fps / 4))
@@ -605,39 +604,46 @@ def moves(span: Span, grey: np.ndarray, fps: float, masks: dict) -> tuple:
             motion.rates(plan, shot.fps, hfov, shot.depth.shape[1:]), _obeyed(film, plan, grey))
 
 
-def _obeyed(film: list, plan: list, grey: np.ndarray) -> tuple[float, float] | None:
-    """The shares of near and of far points whose path in the film is the drafted one."""
-    size, near, far = np.array([1.0, grey.shape[1] / grey.shape[2]]), [], []
+def _obeyed(film: list, plan: list, grey: np.ndarray) -> tuple[float, float, float] | None:
+    """The share of points whose path in the film is the drafted one: of all, of the near, of the far.
+
+    A step takes a quarter of a second. Points that the draft moves by less than half a percent of
+    the frame's width in it are left out. None when too few are left to say anything.
+    """
+    size, right, away = np.array([1.0, grey.shape[1] / grey.shape[2]]), [np.zeros(0)], [np.zeros(0)]
     for have, want in zip(film, plan, strict=True):
-        if len(want.index) < motion.FEWEST:
-            continue
         path = (want.end - want.start) * size
         off = np.hypot(*((have.end - have.start)[want.index] * size - path).T)
         long = np.hypot(*path.T)
-        moving, right = long > 0.005, off < 0.3 * long + 0.001  # shares of the frame's width
-        close = want.away <= np.median(want.away)
-        near.append(right[moving & close])
-        far.append(right[moving & ~close])
-    near, far = (np.concatenate(side) if side else np.zeros(0) for side in (near, far))
-    return (float(near.mean()), float(far.mean())) if min(len(near), len(far)) >= 60 else None
+        right.append((off < 0.3 * long + 0.001)[long > 0.005])
+        away.append(want.away[long > 0.005])
+    right, away = np.concatenate(right), np.concatenate(away)
+    if len(right) < 100:
+        return None
+    near, far = np.quantile(away, [1 / 3, 2 / 3])
+    return tuple(float(part.mean()) for part in (right, right[away <= near], right[away >= far]))
 
 
 def camera(span: Span, grey: np.ndarray, fps: float, masks: dict) -> list[Check]:
     """Whether the drafted move happened, stopped or turned round, and whether a held shot holds.
 
-    A step sideways and a turn look alike to this check, and so do a push and a zoom.
+    The surest sign is that points of the film go where the draft's depth and camera send them. The
+    four directions then say what went wrong. A step sideways and a turn look alike to those.
     """
     if span.shot.depth is None or not span.shot.lines:
         return [blank("camera", "The draft has no passes or metrics to compare with.")]
     film, plan, obeyed = moves(span, grey, fps, masks)
     hfov = span.shot.hfov
     have, want = motion.total(film, hfov), motion.total(plan, hfov)
-    if not np.isfinite([have.pan, want.pan]).all():
+    known = np.isfinite([have.pan, want.pan]).all()
+    if not known and obeyed is None:
         return [blank("camera", "Too few points could be followed.")]
-    kept = float(np.nanmean(film.kept))
-    trust = "high" if kept > 0.6 and have.measured > 0.8 else "medium"
+    sure = known and np.nanmean(film.kept) > 0.6 and have.measured > 0.8
+    trust = "high" if sure else "medium"
     begin, end = span.first / fps, (span.last - 1) / fps
     look = [begin, (begin + end) / 2, end]
+    if not known:
+        return [_path(obeyed, [], trust, look)]
     if max(abs(want.pan), abs(want.tilt), abs(want.scale)) < MOVE and abs(want.roll) < ROLL:
         return [held(film, plan, hfov, trust, look)]
     checks = []
@@ -662,18 +668,29 @@ def camera(span: Span, grey: np.ndarray, fps: float, masks: dict) -> list[Check]
             name, a, b, UNITS[axis], f"{KEPT[0]} to {KEPT[1]} of draft", result, trust, look,
             "" if result == "pass" else f"The camera should {plus if a > 0 else minus} by "
             f"{abs(a):.0f} {unit}. {did}.", abs(np.log(max(ratio, 0.05))) / np.log(1 / GONE)))
-    if obeyed and obeyed[0] >= NEARBY and any(RANK[c.result] for c in checks):
-        # Near things go where they should, so the camera is right and the sense of depth is not.
-        for check in checks:
-            if RANK[check.result]:
-                check.result, check.off = "not measured", 0.0
-                check.say = "Near and far parts of the picture disagree. See camera.depth."
-        checks.append(Check(
-            "camera.depth", [1.0, 1.0], obeyed, "shares of the near and the far points that obey",
-            f"{NEARBY} of each", "warn", trust, look, "What is near moves as drafted. The "
-            f"background does not: {obeyed[1]:.0%} of it goes where a real one would.",
-            1 - obeyed[1]))
-    return checks
+    return checks if obeyed is None else [_path(obeyed, checks, trust, look), *checks]
+
+
+def _path(obeyed: tuple[float, float, float], checks: list[Check], trust: str, look: list) -> Check:
+    """How much of the picture moves as drafted. It overrules what the four directions say."""
+    every, near, far = obeyed
+    wrong = [check for check in checks if RANK[check.result]]
+    result, say = "warn", f"Only {every:.0%} of the picture moves as drafted."
+    if every >= OBEY:
+        result, say = "pass", ""
+        for check in wrong:
+            check.result, check.say, check.off = "pass", "", 0.0
+            check.limit += ", or camera.path passes"
+    elif near >= OBEY:  # the camera is right and the sense of depth is not
+        say = ("What is near moves as drafted. The background does not: "
+               f"{far:.0%} of it goes where a real one would.")
+        for check in wrong:
+            check.result, check.off = "not measured", 0.0
+            check.say = "Near and far parts of the picture disagree. See camera.path."
+    elif not wrong and checks:
+        say += " The move as a whole is right, so its timing is not."
+    return Check("camera.path", 1.0, every, "share of the points that move as drafted",
+                 f"{OBEY} or more", result, trust, look, say, (1 - every) * (result != "pass"))
 
 
 def held(film: motion.Motion, plan: motion.Motion, hfov: float, trust: str, look: list) -> Check:
