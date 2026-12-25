@@ -216,6 +216,7 @@ def run_take(root, job, number, source, requirements, *, blender=None):
     if facts["frames"] != [1, job.frames]:
         return done(error="The saved timeline is wrong")
     report["checks"] = facts["checks"]
+    report["crops"] = facts["crops"]
     report["blender"] = facts["blender"]
     report["stage"] = "probe"
     frames = probes(job.frames)
@@ -415,7 +416,12 @@ def advance(root, author, *, blender=None):
             break
         looks += 1
         answer = root / f"look-{number}.json"
-        ask(author, root / f"look-{number}-request.md", answer, look_request(job, root, number))
+        ask(
+            author,
+            root / f"look-{number}-request.md",
+            answer,
+            look_request(job, root, number, report),
+        )
         verdict = load(answer)
         if verdict.get("verdict") not in ("keep", "revise"):
             raise ValueError("A look must answer keep or revise")
@@ -431,6 +437,7 @@ def advance(root, author, *, blender=None):
         "project": f"take-{best['take']}/scene.blend" if best["stage"] == "complete" else None,
         "failed": [c for c in best["checks"] if not c["passed"]],
         "error": best.get("error"),
+        "crops": best.get("crops", []),
         "for_review": requirements["review"],
         "unquoted_words": uncovered(requirements, job.brief),
         "creative_acceptance": "not reviewed",

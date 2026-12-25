@@ -40,6 +40,7 @@ CHECKS = {
     "lands": {"check": "touches", "a": "Ball", "b": "Table", "when": "some"},
     "starts apart": {"check": "apart", "a": "Ball", "b": "Table", "when": "start"},
     "above": {"check": "relation", "a": "Ball", "b": "Table", "is": "above", "when": "always"},
+    "whole": {"check": "framed", "object": "Ball", "when": "always"},
     "solver": {"check": "simulated", "object": "Ball", "solver": "rigid_body"},
     "bigger": {"check": "larger", "a": "Table", "b": "Ball", "min_ratio": 3},
     "lamp": {"check": "changes", "object": "Lamp", "what": "light"},
@@ -54,6 +55,7 @@ FAULTS = {
     "lands": 'ball.location.x = 3',
     "starts apart": 'ball.location.z = 0.94',
     "above": 'ball.location.x = 3',
+    "whole": 'kit.scene.camera.data.shift_x = 0.6',
     "solver": 'ball.rigid_body.type = "PASSIVE"',
     "bigger": 'ball.scale = (4, 4, 4)',
     "lamp": 'lamp.data.animation_data_clear()',
@@ -96,6 +98,20 @@ def test_a_close_up_counts_as_visible(tmp_path):
     report = take(tmp_path, SCENE.replace("# EDIT", near), [check])
     row = next(c for c in report["checks"] if c["check"] == "visible")
     assert row["passed"] and row["observed"]["value"]["in_frame"] < 0.2
+
+
+def test_a_cropped_part_is_reported_even_when_every_check_passes(tmp_path):
+    part = {"check": "color", "object": "Leg *", "name": "tan"}
+    seen = {"check": "visible", "object": "Table", "when": "always"}
+    low = "kit.camera([(0, (2.2, -3.6, 1.7), (0, 0, 1.2))], lens=50)"
+    report = take(tmp_path, SCENE.replace("# EDIT", low), [part, seen])
+    assert report["passed"]
+    crops = {c["object"]: c for c in report["crops"]}
+    assert set(crops) == {"Leg *", "Table"} and "bottom" in crops["Leg *"]["cut_by"]
+    whole = {**seen, "check": "framed"}
+    (tmp_path / "again").mkdir()
+    ruled = take(tmp_path / "again", SCENE.replace("# EDIT", low), [part, whole])
+    assert not ruled["passed"] and [c["object"] for c in ruled["crops"]] == ["Leg *"]
 
 
 def test_floating_and_bare_parts_are_reported(tmp_path):

@@ -20,6 +20,8 @@ leonardo create output/kettle --brief "A copper kettle comes to the boil on a st
    and, where Linux allows it, no network.
 4. **Measure.** A new process opens the saved project and tests it. Every scene must also
    have attached parts, materials and a sane face count.
+   `visible` accepts a partly cropped object. `framed` requires the whole object in the picture.
+   Any other named part that the frame cuts is listed for the author, even if every check passes.
 5. **Test frames.** Four small frames are rendered and checked for exposure, contrast and motion.
 6. **Repair.** Failures go back to the author with the observed values. When everything passes, the
    author looks at the frames once and may ask for one more take.

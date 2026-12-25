@@ -1,5 +1,6 @@
 import copy
 import json
+from pathlib import Path
 
 import pytest
 
@@ -12,8 +13,8 @@ from leonardo.create.contract import (
     validate_requirements,
 )
 from leonardo.create.guard import GuardError, check_program
-from leonardo.create.loop import HERE
-from leonardo.create.prompt import kit_reference
+from leonardo.create.loop import HERE, Job
+from leonardo.create.prompt import kit_reference, look_request
 
 BRIEF = "A red ball drops onto a wooden table, bounces, and glows softly at dusk."
 GOOD = {
@@ -127,3 +128,11 @@ def test_guard_needs_one_entry_point():
     for source in ("x = 1", "def build(): pass", "def build(kit): pass\ndef build(kit): pass"):
         with pytest.raises(GuardError, match="build"):
             check_program(source)
+
+
+def test_author_is_told_what_the_frame_cuts():
+    job = Job("A red ball")
+    crops = [{"object": "Red lens", "frame": 1, "inside": 0.0, "cut_by": ["top"]}]
+    text = look_request(job, Path("job"), 1, {"crops": crops})
+    assert "- Red lens: 0.0% inside at frame 1, cut by top" in text
+    assert "cut by the frame" not in look_request(job, Path("job"), 1, {"crops": []})

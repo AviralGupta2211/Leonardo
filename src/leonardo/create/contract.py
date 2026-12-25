@@ -50,6 +50,7 @@ CHECKS = {
     "apart": ({"a": str, "b": str, "when": WHEN}, {}),
     "relation": ({"a": str, "b": str, "is": RELATIONS, "when": WHEN}, {}),
     "visible": ({"object": str, "when": WHEN}, {}),
+    "framed": ({"object": str, "when": WHEN}, {}),
     "changes": ({"object": str, "what": CHANGES}, {}),
     "starts_before": ({"first": str, "then": str}, {}),
     "larger": ({"a": str, "b": str}, {"min_ratio": Real}),

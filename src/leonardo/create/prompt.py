@@ -27,7 +27,8 @@ Answer with one JSON object and nothing else:
 - airborne: names of parts allowed to float at the first frame, such as clouds or a falling ball.
 
 Cover every clause of the brief in checks or review. Quote it exactly. Prefer strict checks of
-what the viewer must see happen. A name covers everything parented below it, and * matches any text.
+what the viewer must see happen. visible accepts a partly cropped object. Add framed for anything
+the viewer must see whole, and leave it out for close-ups and backgrounds. A name covers everything parented below it, and * matches any text.
 Colors: {", ".join(PALETTE)}. min_sizes counts multiples of the object's own size.
 
 CHECKS
@@ -87,6 +88,8 @@ KIT (plain bpy is also available)
             text += f"\nIt stopped at the {report['stage']} step: {report['error']}\n"
         if failed:
             text += f"\nFAILED CHECKS, with what was observed\n{json.dumps(failed, indent=2)}\n"
+        if report.get("crops"):
+            text += f"\nCUT BY THE FRAME, check that each is meant\n{crop_lines(report['crops'])}\n"
         if notes:
             text += (
                 "\nDEFECTS SEEN IN ITS TEST FRAMES\n" + "\n".join(f"- {n}" for n in notes) + "\n"
@@ -95,9 +98,19 @@ KIT (plain bpy is also available)
     return text
 
 
-def look_request(job, root, number):
+def crop_lines(crops):
+    return "\n".join(
+        f"- {c['object']}: {c['inside']:.1%} inside at frame {c['frame']}, "
+        f"cut by {', '.join(c['cut_by'])}"
+        for c in crops
+    )
+
+
+def look_request(job, root, number, report=None):
     folder = root / f"take-{number}" / "probes"
     frames = "\n".join(f"- {p}" for p in sorted(folder.glob("*.png")))
+    crops = (report or {}).get("crops")
+    cut = f"\nMeasured as cut by the frame:\n{crop_lines(crops)}\n" if crops else ""
     return f"""# Look at your test frames
 
 BRIEF
@@ -108,7 +121,7 @@ director would. Look for missing parts, wrong shapes, bad framing, parts passing
 other, shading errors, dull light and anything that reads as the wrong thing.
 
 {frames}
-
+{cut}
 Answer with one JSON object: {{"verdict": "keep"}} or
 {{"verdict": "revise", "defects": ["what is wrong and where", ...]}}
 """

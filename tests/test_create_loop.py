@@ -42,6 +42,7 @@ def blender(monkeypatch):
             bad = "BAD" in (argument / "program.py").read_text()
             row = {"check": "color", "object": "Ball", "passed": not bad, "observed": {"seen": 9}}
             facts = {"ok": True, "frames": [1, 96], "blender": "4.5", "checks": [row]}
+            facts["crops"] = []
             (argument / "measure.json").write_text(json.dumps(facts))
         else:
             task = json.loads(argument.read_text())
