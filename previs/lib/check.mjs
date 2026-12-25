@@ -83,6 +83,25 @@ const RULES = {
     }
     return tried && hidden / tried > 0.2 ? [{ level: 'warn', text: `${main}'s ${thing.skull ? 'face' : 'middle'} is hidden for ${pc(hidden / tried)} of the shot, behind ${who}` }] : [];
   },
+  'stands on nothing': ({ shot, stage, frames, fps }) => {
+    const inside = (mesh, thing) => { for (let n = mesh; n; n = n.parent) if (n === thing.node) return true; return false; };
+    const ray = new Raycaster();
+    const found = [];
+    for (const one of stage.things.filter((t) => t.skull)) {
+      for (let i = 0; i < frames.length; i += 6) {
+        if (!frames[i].objects[one.name]) continue;
+        stage.at(shot, i / fps);
+        const feet = one.ground();
+        ray.set(feet.clone().add(new Vector3(0, 0.6, 0)), new Vector3(0, -1, 0));
+        ray.far = 1.1;
+        const hit = ray.intersectObjects(collect(stage.scene).filter((m) => !inside(m, one)), false)[0];
+        if (hit && hit.distance > 0.3) continue;
+        found.push({ level: 'warn', text: hit ? `${one.name}'s feet are ${Math.round(100 * (0.6 - hit.distance))} cm inside ${hit.object.name || 'the ground'}` : `${one.name} stands on nothing`, at: i / fps });
+        break;
+      }
+    }
+    return found;
+  },
   'too fast to see': ({ path, facts, stage, fps }) => {
     if (facts.camera.moves.some((m) => m.pace || /whip/.test(m.name))) return [];
     const wide = viewAngle(stage.sensor.w, path[0].lens);

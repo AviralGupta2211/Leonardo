@@ -337,7 +337,7 @@ export default {
       act(t, w) {
         run(w, -12.5 + distance(t, [[0, 5.75], [4.45, 0]]));
         for (const wheel of w.wheels) wheel.rotation.x = 0.4;
-        const s = 47 + distance(t, [[0, 3.9], [2.6, 3.2], [4.9, 0]]);
+        const s = 47 + distance(t, [[0, 3.5], [2.6, 2.8], [4.9, 0]]);
         const still = ramp(t, 4.3, 5);
         w.keeper.go(back, s, { gait: 'run', lean: 9 + 15 * still * (1 - 0.35 * ramp(t, 5.4, 6.4)) });
         w.keeper.trunk.node.position.y *= 1 - still;
