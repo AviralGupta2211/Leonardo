@@ -179,6 +179,10 @@ def parser():
     loop.add_argument("--blender")
     loop.set_defaults(func=run_improvement)
 
+    from .create import command
+
+    command.register(subparsers)
+
     skill_parser = subparsers.add_parser("skill-record")
     skill_parser.add_argument("--db", default="output/skills.sqlite3")
     skill_parser.add_argument("--name", required=True)
