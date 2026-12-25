@@ -31,6 +31,9 @@ export function colourName(hex) {
   return light < 0.34 ? `dark ${name}` : light > 0.78 ? `pale ${name}` : name;
 }
 
+// Classes of the COCO data set with a face that looks somewhere.
+const LIVING = new Set(['person', 'bird', 'cat', 'dog', 'horse', 'sheep', 'cow', 'elephant', 'bear', 'zebra', 'giraffe']);
+
 // What a thing looks like in the draft: "the yellow figure".
 export const standIn = (entry) => entry.reads ?? `the ${colourName(entry.colour)} ${['person', 'figure'].includes(entry.class) ? 'figure' : 'shape'}`;
 
@@ -87,6 +90,16 @@ export function unseenWords(facts, cast) {
     return sentence(`${cast[u.name].glow} shines ${u.behind ? `from behind the camera on the ${u.side}${onto}` : `in from beyond the ${u.side} edge of the picture${onto}`}${nearer}; what makes it stays out of the picture`);
   }).join(' ');
 }
+
+// Which way somebody looks. A smooth head hardly shows it, and a model that has to guess turns the
+// face to whatever is brightest in the picture.
+const GAZES = [[25, () => 'faces the camera and looks just past it'], [65, (to) => `looks towards the ${to} edge of the picture, three-quarters to the camera`],
+  [115, (to) => `looks towards the ${to} edge of the picture, in profile`], [155, (to) => `looks away from the camera, towards the ${to}`], [181, () => 'is seen from behind']];
+export const gaze = (facing) => {
+  const f = ((((facing + 180) % 360) + 360) % 360) - 180;
+  return GAZES.find(([most]) => Math.abs(f) < most)[1](f > 0 ? 'right' : 'left');
+};
+export const alive = (entry) => LIVING.has(entry.class) && !entry.still;
 
 const far = (depth) => (depth < 3 ? 'close to the camera' : depth < 12 ? '' : depth < 45 ? 'in the middle distance' : 'far away');
 const place = (x) => ({ left: 'on the left of the frame', centre: 'in the centre of the frame', right: 'on the right of the frame' })[side(x)];

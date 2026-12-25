@@ -159,13 +159,14 @@ export function keyMoment({ shot, frames, main }) {
   return num(worth.indexOf(Math.max(...worth)) / shot.fps);
 }
 
-// How large something is at the key moment, as a share of the picture's height: the whole of it, or
-// the head when the frame cuts the rest off. An image model has to be told, or it draws people larger.
+// How large something is at the key moment, as a share of the picture's height (the whole of it, or
+// the head when the frame cuts the rest off), and which way it faces. An image model has to be told
+// both, or it draws people larger and turns them to the light.
 function sizeAtKey(o) {
   if (!o || o.area < 0.0003) return null;
   const inside = ([, top, , bottom]) => top > -0.02 && bottom < 1.02;
   const [name, box] = inside(o.full) ? ['tall', o.full] : ['head', o.head];
-  return box && inside(box) && box[3] - box[1] >= 0.05 ? { [name]: num(box[3] - box[1], 3) } : null;
+  return box && inside(box) && box[3] - box[1] >= 0.05 ? { [name]: num(box[3] - box[1], 3), facing: o.facing } : null;
 }
 
 // Where things that matter but stay out of the picture are, seen from the camera: a train that is

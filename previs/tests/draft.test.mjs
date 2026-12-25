@@ -9,7 +9,7 @@ import { check } from '../lib/check.mjs';
 import { brief, factsOf, study } from '../lib/facts.mjs';
 import { planOf } from '../lib/plan.mjs';
 import { compile, keyPrompt, lint, pieces, sheetPrompt } from '../lib/prompt.mjs';
-import { shareWords } from '../lib/words.mjs';
+import { gaze, shareWords } from '../lib/words.mjs';
 import { be, colourName } from '../lib/words.mjs';
 import { small, withShot } from './small.js';
 
@@ -168,6 +168,16 @@ test('a key picture is asked for with the draft frame first and the light last',
   // Shot 1 shows all of her and shot 2 only her head and shoulders.
   assert.match(keyPrompt(film, facts, 1).text, /Maya is .+ of the height of the picture from head to feet/);
   assert.match(text, /the head of Maya is .+ of the height of the picture/);
+  assert.match(text, /Maya (looks|faces|is seen)/);
+});
+
+test('which way somebody looks is said from the picture\'s point of view', () => {
+  assert.deepEqual([0, -45, 90, 130, 178, -178, 190].map((f) => gaze(f).replace(/ (to|towards) the (left|right) .*/, ' $2')),
+    ['faces the camera and looks just past it', 'looks left', 'looks right', 'looks away from the camera, towards the right', 'is seen from behind', 'is seen from behind', 'is seen from behind']);
+  // Somebody who turns their back between 175 and -175 degrees never faces the camera on the way.
+  const film = withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 177 + 2 * t); w.crate.at([2.6, 0, -1.5], 20); } });
+  const { film: done, facts } = read(film);
+  assert.match(compile(done, facts, { shots: [1] }).text, /Maya is seen from behind\./);
 });
 
 test('a share of the picture is said in words', () => {

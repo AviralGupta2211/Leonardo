@@ -89,7 +89,7 @@ ids = np.frombuffer(raw, np.uint8).reshape(frames, height, width)
               "steadiness": "locked"},
    "subjects": [{"name": "engine", "main": true, "size": ["wide", "wide"],
                  "x": [0.82, 0.55], "y": [0.5, 0.52], "height": [0.03, 0.06],
-                 "facing": [80, 70], "travel": -0.27, "seen": 1.0, "at_key": {"tall": 0.05}}],
+                 "facing": [80, 70], "travel": -0.27, "seen": 1.0, "at_key": {"tall": 0.05, "facing": 75}}],
    "counts": {"person": 0, "train": 1},
    "speech": [{"who": "keeper", "line": "...", "language": "Hindi", "start": 1.2, "end": 2.0}],
    "events": [{"at": 2.4, "does": "...", "sound": "...", "contact": true}], "key": 5.9}]}
@@ -100,7 +100,8 @@ time; times inside `speech` and `events` count from the start of their shot. `tr
 subject moves across the picture, as a fraction of its width, positive to the right. `percent` is
 the size of a camera move in percent of the frame over the whole shot. `key` is the second of the
 shot that its realistic picture shows, and `at_key` how large something is there as a share of the
-frame's height: the whole of it, or its head when the frame cuts the rest off. `class` uses the names of
+frame's height (the whole of it, or its `head` when the frame cuts the rest off) and which way it
+faces: 0 is towards the camera, 90 to the right of the frame. `class` uses the names of
 the COCO data set where one fits, so a detector can look for it. `part` names the larger thing that
 an object belongs to: a detector sees an engine and its carriages as one train.
 

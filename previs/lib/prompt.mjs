@@ -8,7 +8,7 @@
 // Each shot can also have a key picture: a draft frame that an image model has made real. It locks
 // the look, so the light and the materials do not depend on words.
 import { CLIP_MOST, clipSeconds } from '../kit/film.js';
-import { andList, be, count, lint, seconds, sentence, shareWords, shotWords, standIn, unseenWords } from './words.mjs';
+import { alive, andList, be, count, gaze, lint, seconds, sentence, shareWords, shotWords, standIn, unseenWords } from './words.mjs';
 
 // How each model spells its references.
 export const TAGS = {
@@ -67,6 +67,15 @@ const lookWords = (film) => [film.look.light, film.look.palette, film.look.textu
 const medium = (film) => sentence(film.look.medium ?? 'Photorealistic live-action footage');
 const partOf = (facts) => (facts.key < 0.34 * facts.seconds ? 'the start' : facts.key > 0.66 * facts.seconds ? 'the end' : 'the middle');
 
+const EYES = 'the dark band on the head of a figure marks the eyes';
+
+// Which way everyone looks who is large enough for it to be seen, at the start and at the end.
+const gazesOf = (film, f) => f.subjects.filter((s) => alive(film.cast[s.name]) && Math.max(...s.height) >= 0.08).map(({ name, facing: [a, b] }) => {
+  const turned = ((((b - a) % 360) + 540) % 360) - 180;
+  const { label } = film.cast[name];
+  return sentence(Math.abs(turned) > 40 ? `at the start ${label} ${gaze(a)}, and at the end ${gaze(b)}` : `${label} ${gaze(a + turned / 2)}`);
+}).join(' ');
+
 export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, keys = shots }) {
   const pictures = picturesFor(film, facts, shots, keys);
   const tagsOf = (test) => pictures.map((p, i) => (test(p) ? tags.image(i + 1) : null)).filter(Boolean);
@@ -97,11 +106,11 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
       return `${standIn(entry)} ${be(entry)} ${entry.label}${from.length ? ` from ${andList(from)}` : ''}${entry.is ? `, ${entry.is}` : ''}`;
     });
     lines.push(medium(film));
-    lines.push(`${tags.video(1)} sets the camera, the framing${many ? ', every position and movement, and the moment of each cut. Follow it exactly.' : ' and every position and movement. Follow it exactly, in one continuous shot with no cuts.'} Its plain shapes stand for real things: ${key.join('; ')}.`);
+    lines.push(`${tags.video(1)} sets the camera, the framing${many ? ', every position and movement, and the moment of each cut. Follow it exactly.' : ' and every position and movement. Follow it exactly, in one continuous shot with no cuts.'} Its plain shapes stand for real things: ${key.join('; ')}.${names.some((name) => film.cast[name].class === 'person') ? ` ${sentence(EYES)}` : ''}`);
     lines.push(keyText, where, opening);
     chosen.forEach((f, i) => {
       const action = f.events.map((e) => sentence(e.does)).join(' ');
-      lines.push([many ? `Shot ${i + 1}.` : '', action, unseenWords(f, film.cast), sentence(f.light), ...f.speech.map((s) => speechWords(film, s, false))].filter(Boolean).join(' '));
+      lines.push([many ? `Shot ${i + 1}.` : '', action, gazesOf(film, f), unseenWords(f, film.cast), sentence(f.light), ...f.speech.map((s) => speechWords(film, s, false))].filter(Boolean).join(' '));
     });
   } else {
     const start = chosen[0].start;
@@ -147,6 +156,7 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
   const sizes = f.subjects.filter((s) => names.includes(s.name) && s.at_key).map(({ name, at_key: { tall, head } }) => (head
     ? `the head of ${film.cast[name].label} is ${shareWords(head)} of the height of the picture`
     : `${film.cast[name].label} ${be(film.cast[name])} ${shareWords(tall)} of the height of the picture${film.cast[name].class === 'person' ? ' from head to feet' : ''}`));
+  const looking = f.subjects.filter((s) => names.includes(s.name) && s.at_key && alive(film.cast[s.name])).map((s) => sentence(`${film.cast[s.name].label} ${gaze(s.at_key.facing)}`));
   const place = f.place ? placeOf(film, f.place) : null;
   if (place?.shapes) what.push(place.shapes);
   const moment = f.events.filter((e) => e.at <= f.key + 1e-6).at(-1) ?? f.events[0];
@@ -155,7 +165,8 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
     `Make a real photograph, a frame from a live-action film, with exactly the framing, camera height, camera angle and lens of ${draft}, and with everything in the same position, at the same size and in the same pose as in ${draft}.`,
     `What the plain shapes in ${draft} are: ${what.join('; ')}.`,
     sizes.length ? sentence(`everything has to be exactly as large as in ${draft}, not larger: ${andList(sizes)}`) : '',
-    place ? sentence(`the place${from.length ? ` is the one in ${andList(from)}` : ''}: ${place.is}`) : '',
+    looking.length ? `${looking.join(' ')} ${sentence(`in ${draft} ${EYES}`)}` : '',
+    place ? `${sentence(`the place${from.length ? ` is the one in ${andList(from)}` : ''}: ${place.is}`)}${from.length ? ` Take only its materials and its weather from there. What stands where is only in ${draft}.` : ''}` : '',
     moment ? `The moment: ${sentence(moment.does)} ${unseenWords(f, film.cast)}`.trim() : '',
     like === null ? `${medium(film)} ${lookWords(film)}` : `The light, the colours and the darkness of the whole picture come from ${tags.image(pictures.length)}, which is another frame of the same film. ${medium(film)}`,
     `${exactly(film, names)} No text.`,
