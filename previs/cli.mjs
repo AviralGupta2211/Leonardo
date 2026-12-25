@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+// previs: draft a film in 3D, check it, draw it and compile it for a video model.
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const HOME = dirname(fileURLToPath(import.meta.url));
+const HELP = `usage: node previs/cli.mjs <command> <film.js> [options]
+
+  check     work through every frame without drawing and list the faults (about a second)
+  plan      write timeline, spec, plan and prompts, without drawing
+  still     draw single frames into one sheet      --at 1:0.5,2:1 (shot:seconds)  --review
+  render    draw everything: clean and review films, passes, measurements, board  --shots 2,3
+  pieces    cut the clean draft into files a video model accepts                  --most 10
+  sheets    print the prompts for the reference sheets
+
+  --out DIR     where to write (default previs/output/<film>)
+  --pages N     browser pages drawing at once (default 2)
+  --form draft|words   which prompts to write (default both)`;
+
+// A film can live anywhere: "previs" and "three" always mean this toolkit's copies.
+registerHooks({
+  resolve(name, context, next) {
+    if (name === 'previs') return next(pathToFileURL(join(HOME, 'kit/index.js')).href, context);
+    if (name === 'three' || name.startsWith('three/')) return next(name, { ...context, parentURL: pathToFileURL(join(HOME, 'package.json')).href });
+    return next(name, context);
+  },
+});
+
+const shotList = (text) => text?.split(',').flatMap((part) => {
+  const [a, b = a] = part.split('-').map(Number);
+  return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+});
+
+async function load(path) {
+  if (!path || !existsSync(path)) throw new Error(`no such film: ${path ?? '(none given)'}`);
+  const { Stage } = await import('./kit/stage.js');
+  const { study, factsOf, brief } = await import('./lib/facts.mjs');
+  const film = (await import(pathToFileURL(resolve(path)).href)).default;
+  if (!film) throw new Error(`${path} must export the film as its default`);
+  const stage = new Stage(film);
+  const studies = study(stage);
+  const facts = studies.map((s) => { const f = factsOf(stage, s); return { ...f, brief: brief(f) }; });
+  return { stage, film: stage.film, studies, facts };
+}
+
+const json = (path, data, indent = 1) => writeFileSync(path, `${JSON.stringify(data, null, indent)}\n`);
+
+function timeline(film, facts) {
+  return { format: 'previs-timeline/1', name: film.name, fps: film.fps, width: film.width, height: film.height, frames: film.frames, seconds: film.seconds,
+    shots: film.shots.map((s, i) => ({ index: s.index, id: s.id, name: s.name, start: s.start, end: s.end, frames: s.frames, start_seconds: s.startSeconds, seconds: s.seconds,
+      lens_mm: facts[i].lens_mm[0], story_start: Number(s.story.toFixed(6)), speed: s.speed, note: facts[i].brief, main: facts[i].subjects.find((x) => x.main)?.name ?? null })),
+    cuts: film.shots.slice(1).map((s) => s.start) };
+}
+
+function specText(film, facts) {
+  const lines = [`# ${film.title}`, '', film.logline ? `${film.logline}\n` : '', `${film.shots.length} shots, ${film.seconds} s, ${film.width}x${film.height} at ${film.fps} fps. Every number below was measured from the scene.`, ''];
+  for (const f of facts) {
+    lines.push(`## Shot ${f.index}: ${f.name} (${f.start} to ${f.end} s)`, '', f.brief, '');
+    for (const e of f.events) lines.push(`- ${e.at} s: ${e.does}`);
+    for (const s of f.speech) lines.push(`- ${s.start} to ${s.end} s, ${film.cast[s.who]?.label ?? 'voice'} (${s.language}): "${s.line}"`);
+    if (f.sound.length) lines.push(`- Sound: ${f.sound.join(', ')}`);
+    lines.push('', '| Who | Size | Across the frame | Height of frame | Faces | Distance |', '|---|---|---|---|---|---|');
+    for (const s of f.subjects) lines.push(`| ${film.cast[s.name].label} | ${s.size.join(' to ')} | ${s.x.join(' to ')} | ${s.height.join(' to ')} | ${s.facing.map((x) => `${Math.round(x)}°`).join(' to ')} | ${s.depth.map((x) => `${x.toFixed(1)} m`).join(' to ')} |`);
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
+async function writeText({ stage, film, studies, facts }, out, { form, most }) {
+  const { check, checkText } = await import('./lib/check.mjs');
+  const { compile, lint, pieces, sheetPrompt } = await import('./lib/prompt.mjs');
+  const { planOf } = await import('./lib/plan.mjs');
+  mkdirSync(join(out, 'prompts'), { recursive: true });
+  json(join(out, 'timeline.json'), timeline(film, facts));
+  const cast = Object.fromEntries(Object.entries(film.cast).map(([n, c]) => [n, { label: c.label, class: c.class, colour: c.colour }]));
+  json(join(out, 'spec.json'), { format: 'previs-spec/1', film: film.name, fps: film.fps, width: film.width, height: film.height, cast, shots: facts });
+  writeFileSync(join(out, 'spec.md'), specText(film, facts));
+  json(join(out, 'plan.json'), planOf(stage), 0);
+  const report = check(stage, studies, facts);
+  json(join(out, 'check.json'), report);
+  writeFileSync(join(out, 'check.md'), checkText(report));
+  const all = film.shots.map((s) => s.index);
+  const cut = pieces(film, { most });
+  const runs = [['film', all], ...cut.map((p, i) => [`piece-${i + 1}`, p.shots]), ...all.map((i) => [`shot-${String(i).padStart(2, '0')}`, [i]])];
+  for (const [name, shots] of runs) {
+    for (const kind of form ? [form] : ['draft', 'words']) {
+      const { text, sheets } = compile(film, facts, { shots, form: kind });
+      writeFileSync(join(out, 'prompts', `${name}.${kind}.txt`), text);
+      json(join(out, 'prompts', `${name}.${kind}.json`), { shots, form: kind, sheets, video: kind === 'draft' ? `pieces/${name}.mp4` : null });
+    }
+  }
+  for (const sheet of film.sheets ?? []) writeFileSync(join(out, 'prompts', `sheet-${sheet.id}.txt`), `${sheetPrompt(film, sheet)}\n`);
+  return { report, pieces: cut, lint: lint(film) };
+}
+
+function show({ report, lint: words }) {
+  for (const shot of report.shots) for (const f of shot.found) if (f.level !== 'allowed') console.log(`${f.level.padEnd(5)} shot ${shot.index} ${shot.id}${f.at === null ? '' : ` at ${f.at} s`}: ${f.text} [${f.rule}]`);
+  for (const w of words) console.log(`words ${w.where}: "${w.word}" ${w.why}`);
+  console.log(`${report.fails} to fix, ${report.warnings} to look at, ${words.length} notes on wording`);
+}
+
+async function main() {
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string' }, at: { type: 'string' }, shots: { type: 'string' }, pages: { type: 'string', default: '2' },
+    form: { type: 'string' }, most: { type: 'string', default: '10' }, review: { type: 'boolean' }, width: { type: 'string', default: '960' }, help: { type: 'boolean', short: 'h' } } });
+  const [command, path] = positionals;
+  if (values.help || !command) { console.log(HELP); return 0; }
+  const loaded = await load(path);
+  const { film, facts } = loaded;
+  const out = resolve(values.out ?? join(HOME, 'output', film.name));
+  const most = Number(values.most);
+  if (command === 'check') {
+    const { check } = await import('./lib/check.mjs');
+    const { lint } = await import('./lib/prompt.mjs');
+    for (const f of facts) console.log(`${f.index} ${f.name}: ${f.brief}`);
+    const report = check(loaded.stage, loaded.studies, facts);
+    show({ report, lint: lint(film) });
+    return report.fails ? 1 : 0;
+  }
+  if (command === 'plan' || command === 'render') {
+    mkdirSync(out, { recursive: true });
+    const written = await writeText(loaded, out, { form: values.form, most });
+    show(written);
+    if (command === 'render') {
+      const { render } = await import('./lib/render.mjs');
+      const about = { ...film, names: loaded.stage.things.map((t) => t.name) };
+      const { seconds } = await render(path, about, { shots: facts }, out, { shots: shotList(values.shots), pages: Number(values.pages), log: console.log });
+      console.log(`drawn in ${seconds.toFixed(0)} s`);
+    }
+    console.log(out);
+    return 0;
+  }
+  if (command === 'still') {
+    const { stills } = await import('./lib/render.mjs');
+    const at = values.at ? values.at.split(',').map((x) => x.split(':').map(Number)) : film.shots.map((s) => [s.index, s.seconds / 2]);
+    mkdirSync(out, { recursive: true });
+    const { ffmpeg } = await import('./lib/video.mjs');
+    const pictures = await stills(path, film, { shots: facts }, at, { width: Number(values.width), review: values.review });
+    pictures.forEach((p, i) => writeFileSync(join(out, `still-${i + 1}.png`), p));
+    const across = Math.ceil(Math.sqrt(pictures.length));
+    await ffmpeg(['-framerate', '1', '-i', join(out, 'still-%d.png'), '-frames:v', '1', '-vf', `tile=${across}x${Math.ceil(pictures.length / across)}:padding=6:margin=6:color=0x15191d`, join(out, 'stills.png')]).done;
+    console.log(join(out, 'stills.png'));
+    return 0;
+  }
+  if (command === 'pieces') {
+    const { pieces } = await import('./lib/prompt.mjs');
+    const { shotFile } = await import('./lib/render.mjs');
+    const { join709 } = await import('./lib/video.mjs');
+    for (const [i, piece] of pieces(film, { most }).entries()) {
+      const file = join(out, 'pieces', `piece-${i + 1}.mp4`);
+      await join709(piece.shots.map((n) => shotFile(out, n)), file);
+      console.log(`${file}: shots ${piece.shots.join(', ')}, ${piece.seconds} s, ask for ${piece.ask} s`);
+    }
+    return 0;
+  }
+  if (command === 'sheets') {
+    const { sheetPrompt } = await import('./lib/prompt.mjs');
+    for (const sheet of film.sheets ?? []) console.log(`${sheet.id}\n${sheetPrompt(film, sheet)}\n`);
+    return 0;
+  }
+  throw new Error(`no command called "${command}"\n\n${HELP}`);
+}
+
+main().then((code) => { process.exitCode = code; }, (error) => { console.error(`previs: ${error.message}`); process.exitCode = 2; });

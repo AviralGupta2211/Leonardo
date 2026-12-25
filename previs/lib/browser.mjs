@@ -1,0 +1,74 @@
+// Opens the drawing page in a headless browser and serves it from this machine only.
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { cpus } from 'node:os';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const HOME = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
+
+// Software drawing gives the same picture on every machine, with or without a graphics card.
+const FLAGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+  '--force-device-scale-factor=1', '--force-color-profile=srgb', '--disable-background-timer-throttling',
+  '--disable-renderer-backgrounding', '--disable-dev-shm-usage'];
+
+function playwright() {
+  for (const from of [join(HOME, 'package.json'), join(process.cwd(), 'package.json')]) {
+    try { return createRequire(from)('playwright'); } catch { /* try the next place */ }
+  }
+  throw new Error('drawing needs Playwright and its browser: npm install playwright && npx playwright install chromium');
+}
+
+// Serve the toolkit under / and the film's own folder under /film/. `sinks` maps a stream name to
+// a function that takes each posted body and returns a promise, which slows the page to our pace.
+async function serve(filmFolder, sinks) {
+  const server = createServer(async (request, reply) => {
+    const url = new URL(request.url, 'http://localhost');
+    if (request.method === 'POST' && url.pathname === '/sink') {
+      const parts = [];
+      for await (const part of request) parts.push(part);
+      try {
+        await sinks.get(url.searchParams.get('stream'))(Buffer.concat(parts));
+        reply.writeHead(200).end();
+      } catch (error) { reply.writeHead(500).end(String(error)); }
+      return;
+    }
+    const inFilm = url.pathname.startsWith('/film/');
+    const root = inFilm ? filmFolder : HOME;
+    const path = normalize(join(root, decodeURIComponent(url.pathname.slice(inFilm ? 5 : 0))));
+    if (!(path + sep).startsWith(root + sep) || !existsSync(path) || !statSync(path).isFile()) { reply.writeHead(404).end(); return; }
+    reply.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+    createReadStream(path).pipe(reply);
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  return server;
+}
+
+// Open `pages` copies of a film. Each has `call(name, ...arguments)` for the functions in draw.js.
+export async function openFilm(filmPath, { pages = 1 } = {}) {
+  const { chromium } = playwright();
+  const file = resolve(filmPath);
+  const sinks = new Map();
+  const server = await serve(dirname(file), sinks);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch({ args: FLAGS });
+  const close = async () => { await browser.close(); server.close(); };
+  try {
+    const opened = await Promise.all(Array.from({ length: Math.min(pages, cpus().length) }, async () => {
+      const page = await browser.newPage();
+      const trouble = [];
+      page.on('pageerror', (error) => trouble.push(error.message));
+      page.on('console', (message) => { if (message.type() === 'error') trouble.push(message.text()); });
+      await page.goto(`${base}/kit/page.html`);
+      await page.waitForFunction(() => document.title === 'ready', null, { timeout: 20000 }).catch(() => {
+        throw new Error(`the drawing page did not start: ${trouble.join(' | ')}`);
+      });
+      const call = (name, ...rest) => page.evaluate(([n, a]) => window.previs[n](...a), [name, rest]);
+      const info = await call('open', `${base}/film/${encodeURIComponent(file.slice(dirname(file).length + 1))}`);
+      return { call, info, trouble };
+    }));
+    return { pages: opened, sinks, close };
+  } catch (error) { await close(); throw error; }
+}

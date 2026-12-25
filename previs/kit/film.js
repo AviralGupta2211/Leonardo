@@ -1,0 +1,47 @@
+// Checks a film description and works out when everything happens.
+
+const SHOT_WORDS = /^[a-z0-9][a-z0-9-]*$/;
+
+// Fill in defaults, give every shot its frames and its stretch of story time. Mistakes an author
+// can make are reported here, by name, before anything is drawn.
+export function layout(film) {
+  const wrong = (text) => { throw new Error(`film "${film.name ?? '?'}": ${text}`); };
+  if (!SHOT_WORDS.test(film.name ?? '')) wrong('needs a name of small letters, digits and dashes');
+  if (typeof film.build !== 'function') wrong('needs a build(kit) function');
+  if (!film.shots?.length) wrong('needs at least one shot');
+  const [width, height] = film.size ?? [1280, 720];
+  const fps = film.fps ?? 24;
+  if (width % 2 || height % 2) wrong(`its size ${width}x${height} must be even numbers`);
+  const cast = {};
+  for (const [name, entry] of Object.entries(film.cast ?? {})) {
+    if (!/^#[0-9a-f]{6}$/i.test(entry.colour ?? '')) wrong(`${name} needs a colour like #c83030`);
+    cast[name] = { label: name, class: null, ...entry };
+  }
+  let start = 0;
+  let story = 0;
+  const shots = film.shots.map((given, i) => {
+    const id = given.id ?? `shot-${i + 1}`;
+    const at = `shot ${i + 1} (${id})`;
+    if (!SHOT_WORDS.test(id)) wrong(`${at}: an id has small letters, digits and dashes`);
+    if (!(given.seconds > 0)) wrong(`${at} needs seconds`);
+    const frames = given.seconds * fps;
+    if (Math.abs(frames - Math.round(frames)) > 1e-6) wrong(`${at}: ${given.seconds} s is not a whole number of frames`);
+    if (typeof given.camera !== 'function') wrong(`${at} needs a camera, such as cam.frame(...)`);
+    for (const line of given.says ?? []) {
+      if (!cast[line.who] && line.who !== 'voice') wrong(`${at}: "${line.who}" speaks but is not in the cast`);
+      if (!(line.to > line.at) || line.to > given.seconds + 1e-6) wrong(`${at}: a line must end after it starts and inside the shot`);
+    }
+    for (const beat of given.action ?? []) if (beat.at < 0 || beat.at > given.seconds) wrong(`${at}: "${beat.does}" is outside the shot`);
+    if (given.main && !cast[given.main]) wrong(`${at}: main "${given.main}" is not in the cast`);
+    const shot = { speed: 1, action: [], says: [], sound: [], ...given, id, index: i + 1, name: given.name ?? id,
+      frames: Math.round(frames), start, end: start + Math.round(frames) - 1, startSeconds: start / fps,
+      story: given.story ?? story, aspect: width / height, fps };
+    start += shot.frames;
+    story = shot.story + shot.seconds * shot.speed;
+    return shot;
+  });
+  const ids = shots.map((s) => s.id);
+  if (new Set(ids).size !== ids.length) wrong('two shots have the same id');
+  return { title: film.name, seed: 1, look: {}, draft: {}, ...film, cast, shots, width, height, fps,
+    aspect: width / height, frames: start, seconds: start / fps };
+}

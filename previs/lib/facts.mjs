@@ -1,0 +1,190 @@
+// What each shot is, measured from the scene: lens, height, shot size, moves, who stands where.
+// Every number and side in a prompt comes from here, so words and draft cannot disagree. The names
+// and thresholds are those of research/05-shot-language.md.
+import { sensor, viewAngle } from '../kit/camera.js';
+import { deg } from '../kit/ease.js';
+import { measure } from '../kit/measure.js';
+
+const HEAD_SIZES = [[1.0, 'extreme close-up'], [0.52, 'close-up'], [0.36, 'medium close-up'], [0.24, 'medium shot'],
+  [0.14, 'medium wide shot'], [0.08, 'full shot'], [0.033, 'wide shot'], [0, 'extreme wide shot']];
+const BODY_SIZES = [[1.05, 'close shot'], [0.6, 'full shot'], [0.25, 'wide shot'], [0, 'extreme wide shot']];
+const CUT_AT = { 'extreme close-up': 'part of the face', 'close-up': 'face and collar', 'medium close-up': 'mid chest up',
+  'medium shot': 'waist up', 'medium wide shot': 'knees up', 'full shot': 'head to feet', 'wide shot': 'the whole body small in the place',
+  'extreme wide shot': 'tiny in the place' };
+
+export const sizeName = (record) => {
+  const [table, share] = record.head ? [HEAD_SIZES, record.head[3] - record.head[1]] : [BODY_SIZES, record.full[3] - record.full[1]];
+  return table.find(([least]) => share >= least)[1];
+};
+export const cutPoint = (size) => CUT_AT[size];
+export const side = (x) => (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'centre');
+export const facingWords = (f) => {
+  const to = f > 0 ? 'right' : 'left';
+  const a = Math.abs(f);
+  if (a < 25) return 'facing the camera';
+  if (a < 65) return `turned three-quarters to frame ${to}`;
+  if (a <= 115) return `in profile, facing frame ${to}`;
+  if (a <= 155) return `turned away towards frame ${to}`;
+  return 'seen from behind';
+};
+
+const unwrap = (list) => {
+  const out = [list[0]];
+  for (let i = 1; i < list.length; i += 1) out.push(out[i - 1] + ((((list[i] - list[i - 1] + 180) % 360) + 360) % 360) - 180);
+  return out;
+};
+const rms = (list) => Math.sqrt(list.reduce((sum, v) => sum + v * v, 0) / Math.max(1, list.length));
+const high = (list, share) => [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(share * list.length))] ?? 0;
+const size = (p) => (p < 25 ? 'small' : p > 70 ? 'large' : '');
+const speed = (perSecond) => (perSecond < 6 ? 'slow' : perSecond > 14 ? 'fast' : '');
+
+// Name what the camera does. `path` holds one { pos, yaw, pitch, roll, lens } for each frame of
+// the intended path, `subject` one ground position for each frame, or null.
+export function moves(path, subject, fps, aspect) {
+  const a = path[0];
+  const b = path[path.length - 1];
+  const seconds = Math.max(path.length - 1, 1) / fps;
+  const { w: W, h: H } = sensor(aspect);
+  const mm = (a.lens + b.lens) / 2;
+  const flat = (yaw) => [Math.sin((yaw * Math.PI) / 180), Math.cos((yaw * Math.PI) / 180)];
+  const [fx, fz] = flat(a.yaw);
+  const go = [b.pos.x - a.pos.x, b.pos.y - a.pos.y, b.pos.z - a.pos.z];
+  const ahead = go[0] * fx + go[2] * fz;
+  const right = -go[0] * fz + go[2] * fx;
+  const s0 = subject?.[0];
+  const s1 = subject?.[subject.length - 1];
+  const gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+  const d = Math.max(0.3, s0 ? gap(a.pos, s0) : a.reach);
+  const found = [];
+  const add = (name, percent) => {
+    const p = Math.abs(percent);
+    found.push({ name, percent: Number(p.toFixed(1)), amplitude: size(p), speed: speed(p / seconds) });
+  };
+  const zoom = 100 * Math.log(b.lens / a.lens);
+  const push = 100 * Math.log(d / Math.max(0.05, s0 ? gap(b.pos, s0) : d - ahead));
+  const grow = (b.lens / a.lens) * (s0 && s1 ? gap(a.pos, s0) / gap(b.pos, s1) : 1);
+  const travel = s0 && s1 ? [s1.x - s0.x, s1.z - s0.z] : [0, 0];
+  const gone = Math.hypot(...travel);
+  const along = gone ? (go[0] * travel[0] + go[2] * travel[1]) / gone : 0;
+  const goneShare = (100 * gone * mm) / (d * W);
+
+  if (gone > 0.5 && gone > 0.15 * d && along > gone / 2 && grow > 0.7 && grow < 1.4) {
+    const view = [s0.x - a.pos.x, s0.z - a.pos.z];
+    const angle = deg(Math.acos(Math.min(1, Math.max(-1, (view[0] * travel[0] + view[1] * travel[1]) / (Math.hypot(...view) * gone)))));
+    add(angle < 45 ? 'follow from behind' : angle > 135 ? 'lead, moving backward' : 'track alongside', goneShare);
+    // How fast a tracking shot feels is the speed of the subject, not of a frame edge.
+    const pace = gone / seconds;
+    Object.assign(found[0], { amplitude: '', speed: pace < 0.6 ? 'slow' : pace > 7 ? 'fast' : '', pace: Number(pace.toFixed(2)) });
+  } else {
+    if (Math.abs(zoom) > 20 && Math.abs(push) > 20 && Math.abs(zoom + push) < 10) add('dolly zoom', zoom);
+    else {
+      const turned = s0 ? unwrap(path.map((p, i) => deg(Math.atan2(p.pos.x - subject[i].x, p.pos.z - subject[i].z)))) : [0];
+      const swung = turned[turned.length - 1] - turned[0];
+      const steady = s0 && s1 && Math.abs(gap(b.pos, s1) / gap(a.pos, s0) - 1) < 0.25;
+      if (steady && Math.abs(swung) >= 15) add(`${Math.abs(swung) >= 45 ? 'orbit' : 'short arc'} to the ${swung > 0 ? 'right' : 'left'}`, (100 * Math.abs(swung)) / viewAngle(W, mm));
+      else {
+        if (Math.abs(push) >= 5) add(push > 0 ? 'push in' : 'pull out', push);
+        const truck = (100 * right * mm) / (d * W);
+        if (Math.abs(truck) >= 5) add(`truck ${truck > 0 ? 'right' : 'left'}`, truck);
+        const yaw = unwrap(path.map((p) => p.yaw));
+        const rates = yaw.slice(1).map((v, i) => Math.abs(v - yaw[i]) * fps);
+        const pan = (-100 * (yaw[yaw.length - 1] - yaw[0])) / viewAngle(W, mm);
+        const whip = high(rates, 0.95) > viewAngle(W, mm);
+        if (Math.abs(pan) >= 5) add(`${whip ? 'whip pan' : 'pan'} ${pan > 0 ? 'right' : 'left'}`, pan);
+      }
+      if (Math.abs(zoom) >= 5) add(zoom > 0 ? 'zoom in' : 'zoom out', zoom);
+      const rise = (100 * go[1] * mm) / (d * H);
+      if (Math.abs(rise) >= 5) add(`${Math.abs(go[1]) >= 1.2 ? 'crane' : 'pedestal'} ${rise > 0 ? 'up' : 'down'}`, rise);
+      const tilt = (100 * (b.pitch - a.pitch)) / viewAngle(H, mm);
+      if (Math.abs(tilt) >= 5) add(`tilt ${tilt > 0 ? 'up' : 'down'}`, tilt);
+    }
+  }
+  if (Math.abs(b.roll - a.roll) >= 3) add(`roll ${b.roll > a.roll ? 'clockwise' : 'counterclockwise'}`, (100 * (b.roll - a.roll)) / 45);
+  return found.sort((x, y) => y.percent - x.percent).slice(0, 2);
+}
+
+const steadiness = (rolls, fps) => {
+  const rate = rms(rolls.slice(1).map((r, i) => (r - rolls[i]) * fps));
+  return rate < 0.1 ? 'locked' : rate < 1 ? 'subtle handheld' : rate < 6 ? 'handheld, walking' : 'violent shake';
+};
+const num = (x, n = 2) => Number(x.toFixed(n));
+export const paceWords = (v) => (v < 0.6 ? 'slowly' : v < 1.9 ? 'at walking pace' : v < 3.4 ? 'at a jog' : v < 7 ? 'at running speed' : 'at the speed of a vehicle');
+
+// Evaluate every frame of the film without drawing it. Returns facts for each shot and the
+// records the draft checker reads.
+export function study(stage) {
+  const { film } = stage;
+  return film.shots.map((shot) => {
+    const smooth = shot.camera.smooth ?? shot.camera;
+    const frames = [];
+    const path = [];
+    const poses = [];
+    for (let i = 0; i < shot.frames; i += 1) {
+      const now = stage.at(shot, i / film.fps);
+      frames.push(measure(stage, now, shot.start + i));
+      const flat = ({ pos, look, lens, roll = 0 }) => {
+        const dir = look.clone().sub(pos);
+        return { pos: pos.clone(), lens, roll, reach: dir.length(), yaw: deg(Math.atan2(dir.x, dir.z)), pitch: deg(Math.asin(dir.y / dir.length())) };
+      };
+      poses.push(flat(now.pose));
+      path.push(smooth === shot.camera ? poses[i] : flat(smooth(i / film.fps, stage.world, { ...shot, t: i / film.fps, u: i / shot.frames, sensor: stage.sensor })));
+    }
+    const names = Object.keys(film.cast);
+    const seen = names.filter((name) => frames.some((f) => f.objects[name]));
+    const main = shot.main ?? seen.map((name) => [name, frames.reduce((sum, f) => sum + (f.objects[name]?.area ?? 0), 0)]).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const thing = stage.things.find((t) => t.name === main);
+    const subject = thing ? frames.map((f, i) => {
+      const o = f.objects[main];
+      const p = o ? o.pos : null;
+      return p ? { x: p[0], y: p[1] + thing.tall / 2, z: p[2] } : (stage.at(shot, i / film.fps), { x: thing.ground().x, y: thing.middle().y, z: thing.ground().z });
+    }) : null;
+    return { shot, frames, path, poses, main, subject,
+      moves: moves(path, subject, film.fps, film.aspect), steadiness: steadiness(poses.map((p) => p.roll), film.fps) };
+  });
+}
+
+// The facts of one shot in the shape of spec.json.
+export function factsOf(stage, study) {
+  const { film } = stage;
+  const { shot, frames, path, main } = study;
+  const last = frames.length - 1;
+  const ends = (pick) => [pick(0), pick(last)];
+  const subjects = Object.keys(film.cast).map((name) => {
+    const here = frames.map((f) => f.objects[name]);
+    const first = here.findIndex((o) => o && o.area > 0.0003);
+    if (first < 0) return null;
+    let final = last;
+    while (!(here[final] && here[final].area > 0.0003)) final -= 1;
+    const [a, b] = [here[first], here[final]];
+    const x = (o) => (o.box[0] + o.box[2]) / 2;
+    const y = (o) => (o.box[1] + o.box[3]) / 2;
+    return { name, main: name === main, size: [sizeName(a), sizeName(b)], x: [num(x(a), 3), num(x(b), 3)], y: [num(y(a), 3), num(y(b), 3)],
+      height: [num(a.full[3] - a.full[1], 3), num(b.full[3] - b.full[1], 3)], facing: [a.facing, b.facing], depth: [a.depth, b.depth],
+      travel: num(x(b) - x(a), 3), seen: num(here.filter((o) => o && o.area > 0.0003).length / frames.length, 3),
+      enters: first > 0 ? num(first / film.fps) : null, leaves: final < last ? num((final + 1) / film.fps) : null };
+  }).filter(Boolean).sort((a, b) => (b.main - a.main) || (a.depth[0] - b.depth[0]));
+  const counts = {};
+  for (const s of subjects) {
+    const kind = film.cast[s.name].class;
+    if (kind) counts[kind] = (counts[kind] ?? 0) + 1;
+  }
+  const target = subjects.find((s) => s.main);
+  return { index: shot.index, id: shot.id, name: shot.name, start: num(shot.startSeconds, 4), end: num(shot.startSeconds + shot.seconds, 4),
+    seconds: shot.seconds, lens_mm: ends((i) => num(path[i].lens, 1)), hfov: ends((i) => num(viewAngle(stage.sensor.w, path[i].lens), 1)),
+    camera: { height: ends((i) => num(path[i].pos.y)), pitch: ends((i) => num(path[i].pitch, 1)), distance: target ? target.depth : null,
+      moves: study.moves, steadiness: study.steadiness },
+    subjects, counts,
+    speech: shot.says.map((s) => ({ who: s.who, line: s.line, language: s.language ?? 'English', start: s.at, end: s.to, manner: s.manner ?? null })),
+    events: shot.action.map((b) => ({ at: b.at, does: b.does, sound: b.sound ?? null, contact: Boolean(b.contact) })),
+    sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null };
+}
+
+// One line a person can read: lens, height, size, move, steadiness.
+export function brief(facts) {
+  const { camera, subjects } = facts;
+  const main = subjects.find((s) => s.main);
+  const pair = ([a, b], unit) => (Math.abs(a - b) < 0.05 * Math.max(1, Math.abs(a)) ? `${a}${unit}` : `${a} to ${b}${unit}`);
+  const sizes = main ? (main.size[0] === main.size[1] ? main.size[0] : `${main.size[0]} to ${main.size[1]}`) : 'no subject';
+  const move = camera.moves.length ? camera.moves.map((m) => (m.pace ? `${m.name} ${paceWords(m.pace)}` : [m.speed, m.name].filter(Boolean).join(' '))).join(' and ') : 'camera holds still';
+  return `${pair(facts.lens_mm, ' mm')} (${pair(facts.hfov.map(Math.round), '° wide')}), camera ${pair(camera.height, ' m')} up. ${sizes[0].toUpperCase()}${sizes.slice(1)}. ${move[0].toUpperCase()}${move.slice(1)}, ${camera.steadiness}.`;
+}
