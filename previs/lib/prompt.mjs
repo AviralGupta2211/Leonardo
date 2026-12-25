@@ -113,7 +113,8 @@ export function sheetPrompt(film, sheet) {
     prop: `Product photographs of one object on one sheet: front, side, back and top at the same scale, and one close view of its most detailed part. The object: ${what}. Real materials with wear, dust and small scratches. ${STUDIO}`,
     vehicle: `Reference photographs of one vehicle on one sheet: three-quarter front, side, straight front and three-quarter rear, all at the same scale. The vehicle: ${what}. Real metal, paint, rust, oil and dust. Overcast daylight, plain light grey ground and background, no people, no text.`,
     animal: `Reference photographs of one animal on one sheet: side view, front view, three-quarter rear view, and a close view of the head, at the same scale. The animal: ${what}. Real fur or hide, dry and uneven. ${STUDIO}`,
-    place: `Photograph of an empty place with no people, no animals and no vehicles: ${what}. ${sentence(film.look.light)} ${sentence(film.look.palette)} Level horizon, everything in focus, real wear and weather.`,
+    // A place is photographed empty, so its light leaves out lamps and vehicles that belong to the story.
+    place: `Photograph of an empty place with no people, no animals and no vehicles: ${what}. ${sheet.light ? sentence(sheet.light) : `${sentence(film.look.light)} ${sentence(film.look.palette)}`} Level horizon, everything in focus, real wear and weather.`,
   };
   if (!by[sheet.kind]) throw new Error(`sheet "${sheet.id}": kind must be one of ${Object.keys(by).join(', ')}`);
   return `${by[sheet.kind]}${sheet.also ? ` ${sentence(sheet.also)}` : ''}`;

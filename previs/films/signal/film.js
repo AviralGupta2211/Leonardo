@@ -211,8 +211,8 @@ export default {
   sheets: [
     { id: 'keeper', of: 'keeper', kind: 'person' },
     { id: 'engine', of: 'engine', kind: 'vehicle', also: 'Behind the engine in one view stand two old wooden maroon passenger carriages' },
-    { id: 'bridge', of: 'bridge', kind: 'place' },
-    { id: 'line', of: 'line', kind: 'place' },
+    { id: 'bridge', of: 'bridge', kind: 'place', light: 'Night, lit only by dim blue moonlight through breaking storm cloud. Deep blacks, wet iron and stone that catch a little light, mist rising from the ravine' },
+    { id: 'line', of: 'line', kind: 'place', light: 'Night, lit only by dim blue moonlight through breaking storm cloud. Deep blacks, wet rails that catch a little light, fine drizzle and thin mist between the trees' },
   ],
   sound: { bed: 'wind in wet trees and dripping water' },
 
