@@ -597,12 +597,15 @@ class Film {
   }
 
   // Writes timeline.json and shotlist.md next to the renders.
-  void write_timeline(const std::string& dir) const {
+  // `mode` and the render size say which run wrote the folder and what size its measurements refer to.
+  void write_timeline(const std::string& dir, const char* mode = "", int render_w = 0, int render_h = 0) const {
     make_dirs(dir);
     FILE* f = std::fopen((dir + "/timeline.json").c_str(), "w");
     if (f) {
-      std::fprintf(f, "{\n  \"name\": \"%s\",\n  \"fps\": %.6f,\n  \"width\": %d,\n  \"height\": %d,\n  \"frames\": %d,\n  \"seconds\": %.6f,\n  \"shots\": [\n",
-                   json_escape(name).c_str(), fps, width, height, total_frames(), total_frames() / fps);
+      std::fprintf(f, "{\n  \"name\": \"%s\",\n  \"mode\": \"%s\",\n  \"fps\": %.6f,\n  \"width\": %d,\n  \"height\": %d,\n  \"render_width\": %d,\n"
+                      "  \"render_height\": %d,\n  \"frames\": %d,\n  \"seconds\": %.6f,\n  \"shots\": [\n",
+                   json_escape(name).c_str(), mode, fps, width, height, render_w > 0 ? render_w : width, render_h > 0 ? render_h : height,
+                   total_frames(), total_frames() / fps);
       for (size_t i = 0; i < shots.size(); ++i) {
         const Shot& s = shots[i];
         std::fprintf(f, "    {\"index\": %d, \"name\": \"%s\", \"start\": %d, \"end\": %d, \"frames\": %d, \"start_seconds\": %.6f, \"seconds\": %.6f, "
@@ -719,7 +722,8 @@ class Film {
     if (o.mode == Mode::Guide) enc.crf = std::min(enc.crf, 14);
     std::string dir = out_dir(o);
     make_dirs(dir);
-    write_timeline(dir);
+    write_timeline(dir, mode_name(o.mode), std::max(2, 2 * (int)std::lround(width * q.scale * 0.5)),
+                   std::max(2, 2 * (int)std::lround(height * q.scale * 0.5)));
 
     // One still.
     if (o.still >= 0) {
@@ -934,19 +938,31 @@ class Film {
   }
   void write_metrics(FILE* mf, const FrameCtx& f, const Camera& cam, const Frame& frame, const Image& display) const {
     FrameStats st = measure(frame, display);
+    // Nearest surface in the frame, in metres; -1 when the frame shows only sky or has no depth buffer.
+    double depth_min = -1;
+    for (float d : frame.depth.d)
+      if (d > 0 && d < INF && (depth_min < 0 || d < depth_min)) depth_min = d;
     std::fprintf(mf, "{\"frame\": %d, \"shot\": %d, \"local\": %d, \"story\": %.5f, \"render_s\": %.3f, \"luma_mean\": %.4f, \"luma_p01\": %.4f, "
                      "\"luma_p50\": %.4f, \"luma_p99\": %.4f, \"clip_low\": %.5f, \"clip_high\": %.5f, "
-                     "\"cam\": {\"pos\": [%.4f, %.4f, %.4f], \"target\": [%.4f, %.4f, %.4f], \"focal_mm\": %.3f, \"fstop\": %.2f, \"focus\": %.3f}, \"objects\": {",
+                     "\"depth_min\": %.4f, "
+                     "\"cam\": {\"pos\": [%.6f, %.6f, %.6f], \"target\": [%.6f, %.6f, %.6f], \"focal_mm\": %.3f, \"sensor_mm\": %.3f, "
+                     "\"roll\": %.5f, \"fstop\": %.2f, \"focus\": %.3f}, \"objects\": {",
                  f.frame, f.shot + 1, f.local, f.story, frame.seconds, st.luma_mean, st.luma_p01, st.luma_p50, st.luma_p99, st.clip_low, st.clip_high,
-                 cam.pos.x, cam.pos.y, cam.pos.z, cam.target.x, cam.target.y, cam.target.z, cam.focal_mm, cam.fstop, cam.focus_distance());
+                 depth_min, cam.pos.x, cam.pos.y, cam.pos.z, cam.target.x, cam.target.y, cam.target.z, cam.focal_mm, cam.sensor_mm, cam.roll,
+                 cam.fstop, cam.focus_distance());
     bool first = true;
     double fw = frame.id.w > 0 ? frame.id.w : 1, fh = frame.id.h > 0 ? frame.id.h : 1;
     // Objects that share a name are reported together.
     std::map<std::string, ObjectStat> by_name;
+    std::map<std::string, Aabb> world_box;  // of the mesh objects behind each name
     for (const auto& kv : st.objects) {
       std::string nm = kv.first < (int)scene.objects.size() ? scene.objects[(size_t)kv.first].name
                        : (kv.first - (int)scene.objects.size() < (int)scene.implicits.size() ? scene.implicits[(size_t)(kv.first - (int)scene.objects.size())].name : std::string());
       if (nm.empty()) continue;
+      if (kv.first < (int)scene.objects.size()) {
+        const Object& ob = scene.objects[(size_t)kv.first];
+        if (ob.mesh >= 0 && (size_t)ob.mesh < scene.meshes.size()) world_box[nm].grow(xf_aabb(ob.xf, scene.meshes[(size_t)ob.mesh]->bounds()));
+      }
       ObjectStat& o = by_name[nm];
       o.px += kv.second.px;
       o.x0 = std::min(o.x0, kv.second.x0); o.y0 = std::min(o.y0, kv.second.y0);
@@ -954,8 +970,12 @@ class Film {
     }
     for (const auto& kv : by_name) {
       const ObjectStat& o = kv.second;
-      std::fprintf(mf, "%s\"%s\": {\"area\": %.5f, \"box\": [%.4f, %.4f, %.4f, %.4f]}", first ? "" : ", ", json_escape(kv.first).c_str(),
+      std::fprintf(mf, "%s\"%s\": {\"area\": %.5f, \"box\": [%.4f, %.4f, %.4f, %.4f]", first ? "" : ", ", json_escape(kv.first).c_str(),
                    (double)o.px / (fw * fh), o.x0 / fw, o.y0 / fh, (o.x1 + 1) / fw, (o.y1 + 1) / fh);
+      auto wb = world_box.find(kv.first);
+      // Metres from the camera to the centre of the object's bounds.
+      if (wb != world_box.end() && !wb->second.empty()) std::fprintf(mf, ", \"dist\": %.4f", (double)distance(cam.pos, wb->second.centre()));
+      std::fprintf(mf, "}");
       first = false;
     }
     std::fprintf(mf, "}}\n");

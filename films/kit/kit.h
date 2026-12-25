@@ -46,11 +46,23 @@ inline GradeFn grade_with(const Look& look) {
 }
 
 // Runs a film with the kit's renderer, denoiser and look wherever the film did not set its own.
+// With --check on the command line, the expectations stated through lk::check::expect() are
+// judged against the measurements of the frames just rendered, a table is printed, check.md and
+// check.json are written beside timeline.json, and the exit code is 3 if any expectation failed.
 inline int run(Film& film, const Look& look, int argc, char** argv) {
   if (!film.render) film.render = [](const RenderJob& job, Frame& out) { render_frame(job, out); };
   if (!film.denoise) film.denoise = [](const PostCtx& c, Frame& f) { denoise_frame(c, f); };
   if (!film.grade) film.grade = grade_with(look);
-  return film.run(argc, argv);
+  bool checking = check::take_flag(argc, argv);
+  Options o;
+  if (!film.parse(argc, argv, o)) return 2;
+  if (o.help) {
+    film.usage(argv[0]);
+    std::printf("  --check                      after rendering, judge the film's stated expectations (kit/docs/check.md)\n");
+    return 0;
+  }
+  int rc = film.run(o);
+  return rc == 0 && checking ? check::after_run(film, o) : rc;
 }
 
 inline int run(Film& film, int argc, char** argv) { return run(film, Look(), argc, argv); }
