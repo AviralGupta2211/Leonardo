@@ -1,0 +1,352 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "4b5b526c5081e693b5e989001c7e203144de6e72280561987736cde7bbe1dc3b",
+  "passed": false,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": false,
+    "observed": {
+     "floating": [
+      [
+       "Presenter brow -1"
+      ],
+      [
+       "Presenter brow 1"
+      ]
+     ]
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 298659
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Presenter",
+    "when": "always",
+    "quote": "a person giving a presentation",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.568
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Screen",
+    "when": "always",
+    "quote": "a presentation",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.99
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Colleague *",
+    "count": 8,
+    "quote": "a room full of colleagues",
+    "passed": true,
+    "observed": {
+     "count": 8
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Colleague *",
+    "when": "always",
+    "quote": "colleagues",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.697,
+      "unblocked": 0.494
+     }
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Presenter * arm",
+    "min_degrees": 25,
+    "quote": "giving a presentation",
+    "passed": true,
+    "observed": {
+     "degrees": 129.6
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Presenter",
+    "b": "Colleague *",
+    "is": "behind",
+    "when": "always",
+    "quote": "giving a presentation to a room full of colleagues",
+    "passed": true,
+    "observed": {
+     "value": 2.4893
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Presenter",
+    "b": "Floor",
+    "when": "always",
+    "quote": "a person",
+    "passed": true,
+    "observed": {
+     "value": 0.03645
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Back wall",
+    "when": "always",
+    "quote": "room",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.833,
+      "unblocked": 0.167
+     }
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.407,
+      "spread": 0.2556,
+      "black": 0.0007,
+      "white": 0.0007
+     },
+     {
+      "frame": 32,
+      "mean": 0.4052,
+      "spread": 0.2543,
+      "black": 0.0006,
+      "white": 0.0008
+     },
+     {
+      "frame": 64,
+      "mean": 0.3983,
+      "spread": 0.2485,
+      "black": 0.0007,
+      "white": 0.0011
+     },
+     {
+      "frame": 96,
+      "mean": 0.3945,
+      "spread": 0.2441,
+      "black": 0.0003,
+      "white": 0.0012
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.2441
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.07918
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "ff0cfd384fc6ad50f0805b343b2d51a0d6382df6f3f93e612b679ed6ef9aae6b",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 298659
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Presenter",
+    "when": "always",
+    "quote": "a person giving a presentation",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.761
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Screen",
+    "when": "always",
+    "quote": "a presentation",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.99
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Colleague *",
+    "count": 8,
+    "quote": "a room full of colleagues",
+    "passed": true,
+    "observed": {
+     "count": 8
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Colleague *",
+    "when": "always",
+    "quote": "colleagues",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.481,
+      "unblocked": 0.361
+     }
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Presenter * arm",
+    "min_degrees": 25,
+    "quote": "giving a presentation",
+    "passed": true,
+    "observed": {
+     "degrees": 129.6
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Presenter",
+    "b": "Colleague *",
+    "is": "behind",
+    "when": "always",
+    "quote": "giving a presentation to a room full of colleagues",
+    "passed": true,
+    "observed": {
+     "value": 2.3662
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Presenter",
+    "b": "Floor",
+    "when": "always",
+    "quote": "a person",
+    "passed": true,
+    "observed": {
+     "value": 0.03645
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Back wall",
+    "when": "always",
+    "quote": "room",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.833,
+      "unblocked": 0.0,
+      "picture": 0.411
+     }
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.4099,
+      "spread": 0.2552,
+      "black": 0.0007,
+      "white": 0.0012
+     },
+     {
+      "frame": 32,
+      "mean": 0.4048,
+      "spread": 0.252,
+      "black": 0.0005,
+      "white": 0.001
+     },
+     {
+      "frame": 64,
+      "mean": 0.3979,
+      "spread": 0.2436,
+      "black": 0.0002,
+      "white": 0.0003
+     },
+     {
+      "frame": 96,
+      "mean": 0.3972,
+      "spread": 0.24,
+      "black": 0.0003,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.24
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.08633
+    }
+   }
+  ]
+ }
+]

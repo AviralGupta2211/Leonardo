@@ -1,0 +1,60 @@
+{
+  "subject": "Elephant",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Elephant",
+      "when": "always",
+      "quote": "an elephant"
+    },
+    {
+      "check": "exists",
+      "object": "* leg",
+      "count": 4,
+      "quote": "an elephant"
+    },
+    {
+      "check": "visible",
+      "object": "Trunk",
+      "when": "always",
+      "quote": "an elephant"
+    },
+    {
+      "check": "moves",
+      "object": "Elephant",
+      "min_sizes": 0.4,
+      "quote": "taking a peaceful walk",
+      "direction": "sideways"
+    },
+    {
+      "check": "rotates",
+      "object": "* leg",
+      "min_degrees": 30,
+      "quote": "walk"
+    },
+    {
+      "check": "touches",
+      "a": "Elephant",
+      "b": "Ground",
+      "when": "always",
+      "quote": "walk"
+    },
+    {
+      "check": "color",
+      "object": "Elephant",
+      "name": "gray",
+      "quote": "an elephant"
+    }
+  ],
+  "review": [
+    {
+      "quote": "peaceful",
+      "why": "Mood is judged by eye"
+    },
+    {
+      "quote": "an elephant",
+      "why": "Whether it reads as this is judged by eye"
+    }
+  ],
+  "airborne": []
+}

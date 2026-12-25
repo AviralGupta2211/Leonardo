@@ -1,0 +1,83 @@
+{
+  "subject": "Beach",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Beach",
+      "when": "always",
+      "quote": "beach"
+    },
+    {
+      "check": "color",
+      "object": "Beach",
+      "name": "tan",
+      "quote": "sand"
+    },
+    {
+      "check": "visible",
+      "object": "Sea",
+      "when": "always",
+      "quote": "coastal"
+    },
+    {
+      "check": "changes",
+      "object": "Sea",
+      "what": "shape",
+      "quote": "waves lapping on sand"
+    },
+    {
+      "check": "touches",
+      "a": "Sea",
+      "b": "Beach",
+      "when": "always",
+      "quote": "waves lapping on sand"
+    },
+    {
+      "check": "moves",
+      "object": "Foam edge",
+      "min_sizes": 0.02,
+      "quote": "lapping on sand"
+    },
+    {
+      "check": "color",
+      "object": "Sea",
+      "name": "navy",
+      "quote": "by Hokusai"
+    },
+    {
+      "check": "visible",
+      "object": "Great wave",
+      "when": "some",
+      "quote": "by Hokusai"
+    },
+    {
+      "check": "color",
+      "object": "Blossom *",
+      "name": "pink",
+      "quote": "in spring"
+    },
+    {
+      "check": "visible",
+      "object": "Blossom *",
+      "when": "some",
+      "quote": "in spring"
+    },
+    {
+      "check": "visible",
+      "object": "Mount Fuji",
+      "when": "some",
+      "quote": "in the style of Ukiyo"
+    }
+  ],
+  "review": [
+    {
+      "quote": "by Hokusai, in the style of Ukiyo",
+      "why": "Print style is judged by eye"
+    },
+    {
+      "quote": "beautiful",
+      "why": "Judged by eye"
+    }
+  ],
+  "airborne": []
+}

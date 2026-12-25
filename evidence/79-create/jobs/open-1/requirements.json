@@ -1,0 +1,76 @@
+{
+  "subject": "Land",
+  "checks": [
+    {
+      "check": "camera",
+      "motion": "moves",
+      "quote": "video from a drone"
+    },
+    {
+      "check": "relation",
+      "a": "Camera",
+      "b": "Land",
+      "is": "above",
+      "when": "always",
+      "quote": "Aerial"
+    },
+    {
+      "check": "relation",
+      "a": "Camera",
+      "b": "Castle",
+      "is": "above",
+      "when": "always",
+      "quote": "Aerial"
+    },
+    {
+      "check": "visible",
+      "object": "Land",
+      "when": "always",
+      "quote": "fantasy land"
+    },
+    {
+      "check": "visible",
+      "object": "Castle",
+      "when": "end",
+      "quote": "fantasy land"
+    },
+    {
+      "check": "exists",
+      "object": "Floating island *",
+      "count": 4,
+      "quote": "fantasy land"
+    },
+    {
+      "check": "visible",
+      "object": "Floating island *",
+      "when": "some",
+      "quote": "fantasy land"
+    },
+    {
+      "check": "visible",
+      "object": "River",
+      "when": "some",
+      "quote": "fantasy land"
+    },
+    {
+      "check": "larger",
+      "a": "Land",
+      "b": "Castle",
+      "min_ratio": 8,
+      "quote": "panoramic"
+    }
+  ],
+  "review": [
+    {
+      "quote": "panoramic",
+      "why": "Breadth of view is judged by eye"
+    },
+    {
+      "quote": "fantasy land",
+      "why": "Wonder is judged by eye"
+    }
+  ],
+  "airborne": [
+    "Floating island *"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "status": "checked",
+  "take": 3,
+  "takes": 3,
+  "project": "take-3/scene.blend",
+  "failed": [],
+  "error": null,
+  "for_review": [
+    {
+      "quote": "a white cat",
+      "why": "Whether it reads as a living cat is judged by eye"
+    }
+  ],
+  "unquoted_words": [],
+  "creative_acceptance": "not reviewed",
+  "worker_s": 361.074
+}

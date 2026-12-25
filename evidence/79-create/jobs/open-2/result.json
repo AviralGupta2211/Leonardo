@@ -1,0 +1,29 @@
+{
+  "status": "checked",
+  "take": 2,
+  "takes": 2,
+  "project": "take-2/scene.blend",
+  "failed": [],
+  "error": null,
+  "for_review": [
+    {
+      "quote": "Origami",
+      "why": "Folds are judged by eye"
+    },
+    {
+      "quote": "studio shot",
+      "why": "Lighting style is judged by eye"
+    },
+    {
+      "quote": "3D render",
+      "why": "True of every output"
+    },
+    {
+      "quote": "modern dance",
+      "why": "Style of movement is judged by eye"
+    }
+  ],
+  "unquoted_words": [],
+  "creative_acceptance": "not reviewed",
+  "worker_s": 61.844
+}

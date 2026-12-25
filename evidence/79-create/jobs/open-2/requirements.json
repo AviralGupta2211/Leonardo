@@ -1,0 +1,75 @@
+{
+  "subject": "Dancers",
+  "checks": [
+    {
+      "check": "exists",
+      "object": "Dancer *",
+      "count": 3,
+      "quote": "Origami dancers"
+    },
+    {
+      "check": "visible",
+      "object": "Dancers",
+      "when": "always",
+      "quote": "Origami dancers"
+    },
+    {
+      "check": "color",
+      "object": "Dancers",
+      "name": "white",
+      "quote": "in white paper"
+    },
+    {
+      "check": "color",
+      "object": "Backdrop",
+      "name": "white",
+      "quote": "on white background"
+    },
+    {
+      "check": "rotates",
+      "object": "Dancer * arms",
+      "min_degrees": 60,
+      "quote": "dancing modern dance"
+    },
+    {
+      "check": "rotates",
+      "object": "Dancer * leg",
+      "min_degrees": 30,
+      "quote": "dancing modern dance"
+    },
+    {
+      "check": "changes",
+      "object": "Dancers",
+      "what": "size",
+      "quote": "dancing"
+    },
+    {
+      "check": "touches",
+      "a": "Dancers",
+      "b": "Backdrop",
+      "when": "always",
+      "quote": "dancers"
+    }
+  ],
+  "review": [
+    {
+      "quote": "Origami",
+      "why": "Folds are judged by eye"
+    },
+    {
+      "quote": "studio shot",
+      "why": "Lighting style is judged by eye"
+    },
+    {
+      "quote": "3D render",
+      "why": "True of every output"
+    },
+    {
+      "quote": "modern dance",
+      "why": "Style of movement is judged by eye"
+    }
+  ],
+  "airborne": [
+    "Dancer *"
+  ]
+}

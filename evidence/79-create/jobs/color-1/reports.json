@@ -1,0 +1,564 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "461bee6d83eb78c1792ea3381716aa7d2eb7d72723a489568753bee70dbc6810",
+  "passed": false,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": false,
+    "observed": {
+     "floating": [
+      [
+       "Mouth"
+      ]
+     ]
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 54514
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Cat",
+    "when": "always",
+    "quote": "a white cat",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.959,
+      "unblocked": 0.701
+     }
+    }
+   },
+   {
+    "check": "color",
+    "object": "Cat",
+    "name": "white",
+    "quote": "a white cat",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "White coat",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 31.28116
+      },
+      {
+       "material": "Whisker",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 4.07822
+      },
+      {
+       "material": "Blue iris",
+       "nearest": [
+        "teal",
+        "gray"
+       ],
+       "share": 0.40886
+      },
+      {
+       "material": "Pupil",
+       "nearest": [
+        "black",
+        "navy"
+       ],
+       "share": 0.08766
+      }
+     ]
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Cat eye *",
+    "count": 2,
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "count": 2
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Cat ear *",
+    "count": 2,
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "count": 2
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Cat tail",
+    "when": "always",
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.988,
+      "unblocked": 0.42
+     }
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Cat",
+    "b": "Floor",
+    "when": "always",
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "value": 0.0
+    }
+   },
+   {
+    "check": "moves",
+    "object": "Cat tail",
+    "min_sizes": 0.05,
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "sizes": 0.076
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.5365,
+      "spread": 0.1163,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.5394,
+      "spread": 0.1172,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.5469,
+      "spread": 0.1173,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.551,
+      "spread": 0.1168,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1163
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.01761
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "aa2714a95594453c9d7abb8d87e0bfeab4f0be322e8fa8e5f2172a96ddf264ae",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 59122
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Cat",
+    "when": "always",
+    "quote": "a white cat",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.737
+     }
+    }
+   },
+   {
+    "check": "color",
+    "object": "Cat",
+    "name": "white",
+    "quote": "a white cat",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "White coat",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 33.03136
+      },
+      {
+       "material": "Whisker",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 4.02236
+      },
+      {
+       "material": "Blue iris",
+       "nearest": [
+        "teal",
+        "gray"
+       ],
+       "share": 0.40886
+      },
+      {
+       "material": "Pupil",
+       "nearest": [
+        "black",
+        "navy"
+       ],
+       "share": 0.08766
+      }
+     ]
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Cat eye *",
+    "count": 2,
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "count": 2
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Cat ear *",
+    "count": 2,
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "count": 2
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Cat tail",
+    "when": "always",
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.43
+     }
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Cat",
+    "b": "Floor",
+    "when": "always",
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "value": 0.0
+    }
+   },
+   {
+    "check": "moves",
+    "object": "Cat tail",
+    "min_sizes": 0.05,
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "sizes": 0.076
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.5107,
+      "spread": 0.1114,
+      "black": 0.0003,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.5121,
+      "spread": 0.1114,
+      "black": 0.0003,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.5161,
+      "spread": 0.1125,
+      "black": 0.0002,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.5183,
+      "spread": 0.1129,
+      "black": 0.0003,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1114
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.01367
+    }
+   }
+  ]
+ },
+ {
+  "take": 3,
+  "program_sha256": "d0be905405663ebb7794de431a48403cc269918847ef6e58ce1df3c669ccd983",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 59122
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Cat",
+    "when": "always",
+    "quote": "a white cat",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.996,
+      "unblocked": 0.734
+     }
+    }
+   },
+   {
+    "check": "color",
+    "object": "Cat",
+    "name": "white",
+    "quote": "a white cat",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "White coat",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 33.00443
+      },
+      {
+       "material": "Whisker",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 4.02236
+      },
+      {
+       "material": "Blue iris",
+       "nearest": [
+        "teal",
+        "gray"
+       ],
+       "share": 0.40886
+      },
+      {
+       "material": "Pupil",
+       "nearest": [
+        "black",
+        "navy"
+       ],
+       "share": 0.11421
+      }
+     ]
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Cat eye *",
+    "count": 2,
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "count": 2
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Cat ear *",
+    "count": 2,
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "count": 2
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Cat tail",
+    "when": "always",
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.43
+     }
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Cat",
+    "b": "Floor",
+    "when": "always",
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "value": 0.0
+    }
+   },
+   {
+    "check": "moves",
+    "object": "Cat tail",
+    "min_sizes": 0.05,
+    "quote": "cat",
+    "passed": true,
+    "observed": {
+     "sizes": 0.076
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.5184,
+      "spread": 0.1101,
+      "black": 0.0001,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.5199,
+      "spread": 0.1099,
+      "black": 0.0001,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.5257,
+      "spread": 0.1102,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.5284,
+      "spread": 0.1101,
+      "black": 0.0001,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1099
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.01475
+    }
+   }
+  ]
+ }
+]

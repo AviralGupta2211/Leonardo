@@ -1,0 +1,15 @@
+{
+  "contract": 1,
+  "job": {
+    "brief": "a pink bowl",
+    "seconds": 4.0,
+    "fps": 24,
+    "seed": 1,
+    "takes": 3,
+    "looks": 1,
+    "probe_width": 480,
+    "probe_height": 270,
+    "probe_samples": 16,
+    "device": "CPU"
+  }
+}

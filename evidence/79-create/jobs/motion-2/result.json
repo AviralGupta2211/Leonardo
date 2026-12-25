@@ -1,0 +1,21 @@
+{
+  "status": "checked",
+  "take": 3,
+  "takes": 3,
+  "project": "take-3/scene.blend",
+  "failed": [],
+  "error": null,
+  "for_review": [
+    {
+      "quote": "peaceful",
+      "why": "Mood is judged by eye"
+    },
+    {
+      "quote": "an elephant",
+      "why": "Whether it reads as this is judged by eye"
+    }
+  ],
+  "unquoted_words": [],
+  "creative_acceptance": "not reviewed",
+  "worker_s": 136.212
+}

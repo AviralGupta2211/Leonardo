@@ -1,0 +1,543 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "1a5dacf68e159eadd912b28ffc56d9ac64221e30a958037ee9716c6ccfb6cc32",
+  "passed": false,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 434977
+    }
+   },
+   {
+    "check": "camera",
+    "motion": "moves",
+    "quote": "video from a drone",
+    "passed": true,
+    "observed": {
+     "moved_sizes": 0.062,
+     "turned": 9.44,
+     "distance": 0.826,
+     "swing": 10.1
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Camera",
+    "b": "Land",
+    "is": "above",
+    "when": "always",
+    "quote": "Aerial",
+    "passed": false,
+    "observed": {
+     "frame": 52,
+     "value": -0.0264
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Camera",
+    "b": "Castle",
+    "is": "above",
+    "when": "always",
+    "quote": "Aerial",
+    "passed": true,
+    "observed": {
+     "value": 2.0613
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Land",
+    "when": "always",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.39,
+      "unblocked": 0.207
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Castle",
+    "when": "end",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.845
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Floating island *",
+    "count": 4,
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "count": 4
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Floating island *",
+    "when": "some",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "frame": 1,
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.802
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "River",
+    "when": "some",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "frame": 1,
+     "value": {
+      "in_frame": 0.704,
+      "unblocked": 0.242
+     }
+    }
+   },
+   {
+    "check": "larger",
+    "a": "Land",
+    "b": "Castle",
+    "min_ratio": 8,
+    "quote": "panoramic",
+    "passed": true,
+    "observed": {
+     "ratio": 13.436
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.324,
+      "spread": 0.2174,
+      "black": 0.0396,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.3266,
+      "spread": 0.22,
+      "black": 0.0413,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.3272,
+      "spread": 0.2242,
+      "black": 0.041,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.3297,
+      "spread": 0.225,
+      "black": 0.0378,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.2174
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "93ee23862cc8e05666d0d95f5960d6f11df2a01a00d625aaf5225c88a485b845",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 435457
+    }
+   },
+   {
+    "check": "camera",
+    "motion": "moves",
+    "quote": "video from a drone",
+    "passed": true,
+    "observed": {
+     "moved_sizes": 0.062,
+     "turned": 8.64,
+     "distance": 0.824,
+     "swing": 9.5
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Camera",
+    "b": "Land",
+    "is": "above",
+    "when": "always",
+    "quote": "Aerial",
+    "passed": true,
+    "observed": {
+     "value": 11.3518
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Camera",
+    "b": "Castle",
+    "is": "above",
+    "when": "always",
+    "quote": "Aerial",
+    "passed": true,
+    "observed": {
+     "value": 8.5611
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Land",
+    "when": "always",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.39,
+      "unblocked": 0.199
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Castle",
+    "when": "end",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.835
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Floating island *",
+    "count": 4,
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "count": 4
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Floating island *",
+    "when": "some",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "frame": 1,
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.835
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "River",
+    "when": "some",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "frame": 1,
+     "value": {
+      "in_frame": 0.692,
+      "unblocked": 0.212
+     }
+    }
+   },
+   {
+    "check": "larger",
+    "a": "Land",
+    "b": "Castle",
+    "min_ratio": 8,
+    "quote": "panoramic",
+    "passed": true,
+    "observed": {
+     "ratio": 13.361
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.4042,
+      "spread": 0.2172,
+      "black": 0.0072,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.403,
+      "spread": 0.221,
+      "black": 0.0089,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.4033,
+      "spread": 0.229,
+      "black": 0.0117,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.4056,
+      "spread": 0.2311,
+      "black": 0.014,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.2172
+    }
+   }
+  ]
+ },
+ {
+  "take": 3,
+  "program_sha256": "b11b6b88e01417edb7ebf9286e76ad62103f5a06fa478f71aefbeee3ca3f8fed",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 435458
+    }
+   },
+   {
+    "check": "camera",
+    "motion": "moves",
+    "quote": "video from a drone",
+    "passed": true,
+    "observed": {
+     "moved_sizes": 0.062,
+     "turned": 8.64,
+     "distance": 0.824,
+     "swing": 9.5
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Camera",
+    "b": "Land",
+    "is": "above",
+    "when": "always",
+    "quote": "Aerial",
+    "passed": true,
+    "observed": {
+     "value": 11.3518
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Camera",
+    "b": "Castle",
+    "is": "above",
+    "when": "always",
+    "quote": "Aerial",
+    "passed": true,
+    "observed": {
+     "value": 8.5611
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Land",
+    "when": "always",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.39,
+      "unblocked": 0.199
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Castle",
+    "when": "end",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.835
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Floating island *",
+    "count": 4,
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "count": 4
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Floating island *",
+    "when": "some",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "frame": 1,
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.835
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "River",
+    "when": "some",
+    "quote": "fantasy land",
+    "passed": true,
+    "observed": {
+     "frame": 1,
+     "value": {
+      "in_frame": 0.692,
+      "unblocked": 0.212
+     }
+    }
+   },
+   {
+    "check": "larger",
+    "a": "Land",
+    "b": "Castle",
+    "min_ratio": 8,
+    "quote": "panoramic",
+    "passed": true,
+    "observed": {
+     "ratio": 13.361
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.446,
+      "spread": 0.2226,
+      "black": 0.0035,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.4442,
+      "spread": 0.2266,
+      "black": 0.0043,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.4437,
+      "spread": 0.2344,
+      "black": 0.0062,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.4458,
+      "spread": 0.2362,
+      "black": 0.0083,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.2226
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,560 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "890b7c79b33eaedac9eb45a95bea245b4746e59816af1ef2c8923f0e9956e63c",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 12450
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Traffic light",
+    "when": "always",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.612,
+      "unblocked": 0.547
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Fire hydrant",
+    "when": "always",
+    "quote": "a fire hydrant",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.687,
+      "unblocked": 0.523
+     }
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Traffic light",
+    "b": "Fire hydrant",
+    "is": "left_of",
+    "when": "always",
+    "quote": "a traffic light on the left of a fire hydrant",
+    "passed": true,
+    "observed": {
+     "value": -0.4175
+    }
+   },
+   {
+    "check": "apart",
+    "a": "Traffic light",
+    "b": "Fire hydrant",
+    "when": "always",
+    "quote": "on the left of",
+    "passed": true,
+    "observed": {
+     "value": 1.07109
+    }
+   },
+   {
+    "check": "color",
+    "object": "Red lens",
+    "name": "red",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Red lens glass",
+       "nearest": [
+        "red",
+        "orange"
+       ],
+       "share": 0.16803
+      }
+     ]
+    }
+   },
+   {
+    "check": "color",
+    "object": "Amber lens",
+    "name": "yellow",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Amber lens glass",
+       "nearest": [
+        "yellow",
+        "gold"
+       ],
+       "share": 0.16803
+      }
+     ]
+    }
+   },
+   {
+    "check": "color",
+    "object": "Green lens",
+    "name": "green",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Green lens glass",
+       "nearest": [
+        "green",
+        "teal"
+       ],
+       "share": 0.16803
+      }
+     ]
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Red lens",
+    "b": "Amber lens",
+    "is": "above",
+    "when": "always",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "value": 0.3
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Amber lens",
+    "b": "Green lens",
+    "is": "above",
+    "when": "always",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "value": 0.3
+    }
+   },
+   {
+    "check": "changes",
+    "object": "* lens",
+    "what": "light",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "min": 4.24,
+     "max": 7.22
+    }
+   },
+   {
+    "check": "color",
+    "object": "Fire hydrant",
+    "name": "red",
+    "quote": "a fire hydrant",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Hydrant paint",
+       "nearest": [
+        "red",
+        "orange"
+       ],
+       "share": 2.15521
+      },
+      {
+       "material": "Worn steel",
+       "nearest": [
+        "silver",
+        "white"
+       ],
+       "share": 0.28432
+      }
+     ]
+    }
+   },
+   {
+    "check": "relation",
+    "a": "* lens",
+    "b": "Pole",
+    "is": "in_front_of",
+    "when": "always",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "value": -0.1804
+    }
+   },
+   {
+    "check": "camera",
+    "motion": "still",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "moved_sizes": 0.0,
+     "turned": 0.0,
+     "distance": 1.0,
+     "swing": 0.0
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Fire hydrant",
+    "b": "Pavement",
+    "when": "always",
+    "quote": "a fire hydrant",
+    "passed": true,
+    "observed": {
+     "value": 0.0
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.3657,
+      "spread": 0.1221,
+      "black": 0.0018,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.3657,
+      "spread": 0.1221,
+      "black": 0.0018,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.3619,
+      "spread": 0.1197,
+      "black": 0.0025,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.3619,
+      "spread": 0.1197,
+      "black": 0.0025,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1197
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.00427
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "65d989878ceef74cd97c9eff206b03dc451bcad84b6c36b9d467ed895eb6dbfc",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 12450
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Traffic light",
+    "when": "always",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.869
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Fire hydrant",
+    "when": "always",
+    "quote": "a fire hydrant",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.761
+     }
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Traffic light",
+    "b": "Fire hydrant",
+    "is": "left_of",
+    "when": "always",
+    "quote": "a traffic light on the left of a fire hydrant",
+    "passed": true,
+    "observed": {
+     "value": -0.2638
+    }
+   },
+   {
+    "check": "apart",
+    "a": "Traffic light",
+    "b": "Fire hydrant",
+    "when": "always",
+    "quote": "on the left of",
+    "passed": true,
+    "observed": {
+     "value": 1.07109
+    }
+   },
+   {
+    "check": "color",
+    "object": "Red lens",
+    "name": "red",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Red lens glass",
+       "nearest": [
+        "red",
+        "orange"
+       ],
+       "share": 0.16803
+      }
+     ]
+    }
+   },
+   {
+    "check": "color",
+    "object": "Amber lens",
+    "name": "yellow",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Amber lens glass",
+       "nearest": [
+        "yellow",
+        "gold"
+       ],
+       "share": 0.16803
+      }
+     ]
+    }
+   },
+   {
+    "check": "color",
+    "object": "Green lens",
+    "name": "green",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Green lens glass",
+       "nearest": [
+        "green",
+        "teal"
+       ],
+       "share": 0.16803
+      }
+     ]
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Red lens",
+    "b": "Amber lens",
+    "is": "above",
+    "when": "always",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "value": 0.3
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Amber lens",
+    "b": "Green lens",
+    "is": "above",
+    "when": "always",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "value": 0.3
+    }
+   },
+   {
+    "check": "changes",
+    "object": "* lens",
+    "what": "light",
+    "quote": "a traffic light",
+    "passed": true,
+    "observed": {
+     "min": 4.24,
+     "max": 7.22
+    }
+   },
+   {
+    "check": "color",
+    "object": "Fire hydrant",
+    "name": "red",
+    "quote": "a fire hydrant",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Hydrant paint",
+       "nearest": [
+        "red",
+        "orange"
+       ],
+       "share": 2.15521
+      },
+      {
+       "material": "Worn steel",
+       "nearest": [
+        "silver",
+        "white"
+       ],
+       "share": 0.28432
+      }
+     ]
+    }
+   },
+   {
+    "check": "relation",
+    "a": "* lens",
+    "b": "Pole",
+    "is": "in_front_of",
+    "when": "always",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "value": -0.19
+    }
+   },
+   {
+    "check": "camera",
+    "motion": "still",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "moved_sizes": 0.0,
+     "turned": 0.0,
+     "distance": 1.0,
+     "swing": 0.0
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Fire hydrant",
+    "b": "Pavement",
+    "when": "always",
+    "quote": "a fire hydrant",
+    "passed": true,
+    "observed": {
+     "value": 0.0
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.4066,
+      "spread": 0.1078,
+      "black": 0.0008,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.4066,
+      "spread": 0.1078,
+      "black": 0.0008,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.4067,
+      "spread": 0.1075,
+      "black": 0.0006,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.4067,
+      "spread": 0.1075,
+      "black": 0.0006,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1075
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.0038
+    }
+   }
+  ]
+ }
+]

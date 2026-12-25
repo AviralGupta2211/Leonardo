@@ -1,0 +1,53 @@
+{
+  "subject": "Chair",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Chair",
+      "when": "always",
+      "quote": "a green chair"
+    },
+    {
+      "check": "color",
+      "object": "Chair",
+      "name": "green",
+      "quote": "green chair"
+    },
+    {
+      "check": "exists",
+      "object": "Chair leg *",
+      "count": 4,
+      "quote": "chair"
+    },
+    {
+      "check": "relation",
+      "a": "Seat",
+      "b": "Chair leg *",
+      "is": "above",
+      "when": "always",
+      "quote": "chair"
+    },
+    {
+      "check": "relation",
+      "a": "Backrest",
+      "b": "Seat",
+      "is": "above",
+      "when": "always",
+      "quote": "chair"
+    },
+    {
+      "check": "touches",
+      "a": "Chair",
+      "b": "Floor",
+      "when": "always",
+      "quote": "chair"
+    }
+  ],
+  "review": [
+    {
+      "quote": "a green chair",
+      "why": "Design and comfort are judged by eye"
+    }
+  ],
+  "airborne": []
+}

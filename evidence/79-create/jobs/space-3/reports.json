@@ -1,0 +1,330 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "3c673ee36345a899e70c75fd1d45353982af13568005d2f8a78214f00fc459ab",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 15477
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Microwave",
+    "when": "always",
+    "quote": "a microwave",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.884,
+      "unblocked": 0.869
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Oven",
+    "when": "always",
+    "quote": "an oven",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.93,
+      "unblocked": 0.545
+     }
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Microwave",
+    "b": "Oven",
+    "is": "below",
+    "when": "always",
+    "quote": "a microwave on the bottom of an oven",
+    "passed": true,
+    "observed": {
+     "value": -0.52
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Microwave",
+    "b": "Oven",
+    "when": "always",
+    "quote": "on the bottom of an oven",
+    "passed": true,
+    "observed": {
+     "value": 0.0
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Microwave door",
+    "b": "Microwave case",
+    "is": "in_front_of",
+    "when": "always",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "value": -0.3057
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Oven door",
+    "b": "Oven case",
+    "is": "in_front_of",
+    "when": "always",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "value": -0.3146
+    }
+   },
+   {
+    "check": "larger",
+    "a": "Oven",
+    "b": "Microwave",
+    "quote": "an oven",
+    "passed": true,
+    "observed": {
+     "ratio": 1.148
+    }
+   },
+   {
+    "check": "camera",
+    "motion": "still",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "moved_sizes": 0.0,
+     "turned": 0.0,
+     "distance": 1.0,
+     "swing": 0.0
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.4808,
+      "spread": 0.2299,
+      "black": 0.0116,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.4819,
+      "spread": 0.2287,
+      "black": 0.0116,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.4821,
+      "spread": 0.2285,
+      "black": 0.0116,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.4813,
+      "spread": 0.2293,
+      "black": 0.0116,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.2285
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "e3d054eac934dfc9510a375869cf5cabf14c00b218a63566e4c32fef8de66f16",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 15477
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Microwave",
+    "when": "always",
+    "quote": "a microwave",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.964
+     }
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Oven",
+    "when": "always",
+    "quote": "an oven",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.607
+     }
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Microwave",
+    "b": "Oven",
+    "is": "below",
+    "when": "always",
+    "quote": "a microwave on the bottom of an oven",
+    "passed": true,
+    "observed": {
+     "value": -0.52
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Microwave",
+    "b": "Oven",
+    "when": "always",
+    "quote": "on the bottom of an oven",
+    "passed": true,
+    "observed": {
+     "value": 0.0
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Microwave door",
+    "b": "Microwave case",
+    "is": "in_front_of",
+    "when": "always",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "value": -0.3057
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Oven door",
+    "b": "Oven case",
+    "is": "in_front_of",
+    "when": "always",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "value": -0.3148
+    }
+   },
+   {
+    "check": "larger",
+    "a": "Oven",
+    "b": "Microwave",
+    "quote": "an oven",
+    "passed": true,
+    "observed": {
+     "ratio": 1.148
+    }
+   },
+   {
+    "check": "camera",
+    "motion": "still",
+    "quote": "front view",
+    "passed": true,
+    "observed": {
+     "moved_sizes": 0.0,
+     "turned": 0.0,
+     "distance": 1.0,
+     "swing": 0.0
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.5673,
+      "spread": 0.1879,
+      "black": 0.0003,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.5685,
+      "spread": 0.1863,
+      "black": 0.0003,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.5687,
+      "spread": 0.186,
+      "black": 0.0003,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.568,
+      "spread": 0.1869,
+      "black": 0.0003,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.186
+    }
+   }
+  ]
+ }
+]

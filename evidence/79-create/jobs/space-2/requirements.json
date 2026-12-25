@@ -1,0 +1,105 @@
+{
+  "subject": "Traffic light",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Traffic light",
+      "when": "always",
+      "quote": "a traffic light"
+    },
+    {
+      "check": "visible",
+      "object": "Fire hydrant",
+      "when": "always",
+      "quote": "a fire hydrant"
+    },
+    {
+      "check": "relation",
+      "a": "Traffic light",
+      "b": "Fire hydrant",
+      "is": "left_of",
+      "when": "always",
+      "quote": "a traffic light on the left of a fire hydrant"
+    },
+    {
+      "check": "apart",
+      "a": "Traffic light",
+      "b": "Fire hydrant",
+      "when": "always",
+      "quote": "on the left of"
+    },
+    {
+      "check": "color",
+      "object": "Red lens",
+      "name": "red",
+      "quote": "a traffic light"
+    },
+    {
+      "check": "color",
+      "object": "Amber lens",
+      "name": "yellow",
+      "quote": "a traffic light"
+    },
+    {
+      "check": "color",
+      "object": "Green lens",
+      "name": "green",
+      "quote": "a traffic light"
+    },
+    {
+      "check": "relation",
+      "a": "Red lens",
+      "b": "Amber lens",
+      "is": "above",
+      "when": "always",
+      "quote": "a traffic light"
+    },
+    {
+      "check": "relation",
+      "a": "Amber lens",
+      "b": "Green lens",
+      "is": "above",
+      "when": "always",
+      "quote": "a traffic light"
+    },
+    {
+      "check": "changes",
+      "object": "* lens",
+      "what": "light",
+      "quote": "a traffic light"
+    },
+    {
+      "check": "color",
+      "object": "Fire hydrant",
+      "name": "red",
+      "quote": "a fire hydrant"
+    },
+    {
+      "check": "relation",
+      "a": "* lens",
+      "b": "Pole",
+      "is": "in_front_of",
+      "when": "always",
+      "quote": "front view"
+    },
+    {
+      "check": "camera",
+      "motion": "still",
+      "quote": "front view"
+    },
+    {
+      "check": "touches",
+      "a": "Fire hydrant",
+      "b": "Pavement",
+      "when": "always",
+      "quote": "a fire hydrant"
+    }
+  ],
+  "review": [
+    {
+      "quote": "front view",
+      "why": "Whether it reads as this is judged by eye"
+    }
+  ],
+  "airborne": []
+}

@@ -1,0 +1,324 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "e385d42fdddd9be70848e8728327f59abe3ca6a14139a9305e21e6ac97925717",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 168895
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Motorcycle",
+    "when": "always",
+    "quote": "a motorcycle",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.687
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "* wheel",
+    "count": 2,
+    "quote": "a motorcycle",
+    "passed": true,
+    "observed": {
+     "count": 2
+    }
+   },
+   {
+    "check": "moves",
+    "object": "Motorcycle",
+    "min_sizes": 5,
+    "quote": "accelerating to gain speed",
+    "direction": "sideways",
+    "passed": true,
+    "observed": {
+     "sizes": 14.705
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Rear wheel",
+    "min_degrees": 360,
+    "quote": "accelerating",
+    "passed": true,
+    "observed": {
+     "degrees": 11246.5
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Front wheel",
+    "min_degrees": 360,
+    "quote": "accelerating",
+    "passed": true,
+    "observed": {
+     "degrees": 11246.5
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Rear wheel",
+    "b": "Road",
+    "when": "always",
+    "quote": "a motorcycle",
+    "passed": true,
+    "observed": {
+     "value": 0.00029
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Front wheel",
+    "b": "Road",
+    "when": "always",
+    "quote": "a motorcycle",
+    "passed": true,
+    "observed": {
+     "value": 0.00029
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Rider",
+    "quote": "a motorcycle accelerating",
+    "passed": true,
+    "observed": {
+     "parts": 11
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.4817,
+      "spread": 0.2186,
+      "black": 0.0007,
+      "white": 0.0004
+     },
+     {
+      "frame": 32,
+      "mean": 0.4702,
+      "spread": 0.2122,
+      "black": 0.0006,
+      "white": 0.0007
+     },
+     {
+      "frame": 64,
+      "mean": 0.4499,
+      "spread": 0.2017,
+      "black": 0.0003,
+      "white": 0.0002
+     },
+     {
+      "frame": 96,
+      "mean": 0.4327,
+      "spread": 0.1769,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1769
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.12869
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "5d6ce7002f74ca9337caf9292ea3c4b53b51612ef6f9df7ae4034686dd5c7888",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 172085
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Motorcycle",
+    "when": "always",
+    "quote": "a motorcycle",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.68
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "* wheel",
+    "count": 2,
+    "quote": "a motorcycle",
+    "passed": true,
+    "observed": {
+     "count": 2
+    }
+   },
+   {
+    "check": "moves",
+    "object": "Motorcycle",
+    "min_sizes": 5,
+    "quote": "accelerating to gain speed",
+    "direction": "sideways",
+    "passed": true,
+    "observed": {
+     "sizes": 14.691
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Rear wheel",
+    "min_degrees": 360,
+    "quote": "accelerating",
+    "passed": true,
+    "observed": {
+     "degrees": 11246.5
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Front wheel",
+    "min_degrees": 360,
+    "quote": "accelerating",
+    "passed": true,
+    "observed": {
+     "degrees": 11246.5
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Rear wheel",
+    "b": "Road",
+    "when": "always",
+    "quote": "a motorcycle",
+    "passed": true,
+    "observed": {
+     "value": 0.00029
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Front wheel",
+    "b": "Road",
+    "when": "always",
+    "quote": "a motorcycle",
+    "passed": true,
+    "observed": {
+     "value": 0.00029
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Rider",
+    "quote": "a motorcycle accelerating",
+    "passed": true,
+    "observed": {
+     "parts": 13
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.4808,
+      "spread": 0.2197,
+      "black": 0.0014,
+      "white": 0.0005
+     },
+     {
+      "frame": 32,
+      "mean": 0.4704,
+      "spread": 0.2122,
+      "black": 0.0007,
+      "white": 0.0007
+     },
+     {
+      "frame": 64,
+      "mean": 0.4499,
+      "spread": 0.2018,
+      "black": 0.0003,
+      "white": 0.0002
+     },
+     {
+      "frame": 96,
+      "mean": 0.4272,
+      "spread": 0.183,
+      "black": 0.0002,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.183
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.13253
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,66 @@
+{
+  "subject": "Microwave",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Microwave",
+      "when": "always",
+      "quote": "a microwave"
+    },
+    {
+      "check": "visible",
+      "object": "Oven",
+      "when": "always",
+      "quote": "an oven"
+    },
+    {
+      "check": "relation",
+      "a": "Microwave",
+      "b": "Oven",
+      "is": "below",
+      "when": "always",
+      "quote": "a microwave on the bottom of an oven"
+    },
+    {
+      "check": "touches",
+      "a": "Microwave",
+      "b": "Oven",
+      "when": "always",
+      "quote": "on the bottom of an oven"
+    },
+    {
+      "check": "relation",
+      "a": "Microwave door",
+      "b": "Microwave case",
+      "is": "in_front_of",
+      "when": "always",
+      "quote": "front view"
+    },
+    {
+      "check": "relation",
+      "a": "Oven door",
+      "b": "Oven case",
+      "is": "in_front_of",
+      "when": "always",
+      "quote": "front view"
+    },
+    {
+      "check": "larger",
+      "a": "Oven",
+      "b": "Microwave",
+      "quote": "an oven"
+    },
+    {
+      "check": "camera",
+      "motion": "still",
+      "quote": "front view"
+    }
+  ],
+  "review": [
+    {
+      "quote": "on the bottom of",
+      "why": "Could also mean inside the oven's base. Read as the oven stacked on the microwave"
+    }
+  ],
+  "airborne": []
+}

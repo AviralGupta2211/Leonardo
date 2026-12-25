@@ -1,0 +1,342 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "033120daee99821c916a9df5d4355b91f05a409097c0e21625901d082164f4c5",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 16236
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Chair",
+    "when": "always",
+    "quote": "a green chair",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.859
+     }
+    }
+   },
+   {
+    "check": "color",
+    "object": "Chair",
+    "name": "green",
+    "quote": "green chair",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Green velvet",
+       "nearest": [
+        "green",
+        "teal"
+       ],
+       "share": 6.03771
+      },
+      {
+       "material": "Green piping",
+       "nearest": [
+        "green",
+        "teal"
+       ],
+       "share": 4.10575
+      },
+      {
+       "material": "Walnut",
+       "nearest": [
+        "brown",
+        "gray"
+       ],
+       "share": 2.94505
+      },
+      {
+       "material": "Brass",
+       "nearest": [
+        "gold",
+        "tan"
+       ],
+       "share": 0.02291
+      }
+     ]
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Chair leg *",
+    "count": 4,
+    "quote": "chair",
+    "passed": true,
+    "observed": {
+     "count": 4
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Seat",
+    "b": "Chair leg *",
+    "is": "above",
+    "when": "always",
+    "quote": "chair",
+    "passed": true,
+    "observed": {
+     "value": 0.27
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Backrest",
+    "b": "Seat",
+    "is": "above",
+    "when": "always",
+    "quote": "chair",
+    "passed": true,
+    "observed": {
+     "value": 0.1515
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Chair",
+    "b": "Floor",
+    "when": "always",
+    "quote": "chair",
+    "passed": true,
+    "observed": {
+     "value": 0.01559
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.6005,
+      "spread": 0.156,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.5932,
+      "spread": 0.1625,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.5828,
+      "spread": 0.1688,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.5814,
+      "spread": 0.1685,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.156
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "f31124197386915f23163292449ba5c5b6db6f3049ac24e63f3364eac779e918",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 16236
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Chair",
+    "when": "always",
+    "quote": "a green chair",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.818
+     }
+    }
+   },
+   {
+    "check": "color",
+    "object": "Chair",
+    "name": "green",
+    "quote": "green chair",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Green velvet",
+       "nearest": [
+        "green",
+        "teal"
+       ],
+       "share": 6.0024
+      },
+      {
+       "material": "Green piping",
+       "nearest": [
+        "green",
+        "teal"
+       ],
+       "share": 3.82348
+      },
+      {
+       "material": "Walnut",
+       "nearest": [
+        "brown",
+        "gray"
+       ],
+       "share": 2.94505
+      },
+      {
+       "material": "Brass",
+       "nearest": [
+        "gold",
+        "tan"
+       ],
+       "share": 0.02291
+      }
+     ]
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Chair leg *",
+    "count": 4,
+    "quote": "chair",
+    "passed": true,
+    "observed": {
+     "count": 4
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Seat",
+    "b": "Chair leg *",
+    "is": "above",
+    "when": "always",
+    "quote": "chair",
+    "passed": true,
+    "observed": {
+     "value": 0.27
+    }
+   },
+   {
+    "check": "relation",
+    "a": "Backrest",
+    "b": "Seat",
+    "is": "above",
+    "when": "always",
+    "quote": "chair",
+    "passed": true,
+    "observed": {
+     "value": 0.1515
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Chair",
+    "b": "Floor",
+    "when": "always",
+    "quote": "chair",
+    "passed": true,
+    "observed": {
+     "value": 0.01559
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.6185,
+      "spread": 0.1414,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.6135,
+      "spread": 0.1478,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.6059,
+      "spread": 0.1542,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.6048,
+      "spread": 0.1536,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1414
+    }
+   }
+  ]
+ }
+]

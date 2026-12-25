@@ -1,0 +1,43 @@
+{
+  "subject": "Bowl",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Bowl",
+      "when": "always",
+      "quote": "a pink bowl"
+    },
+    {
+      "check": "color",
+      "object": "Bowl",
+      "name": "pink",
+      "quote": "pink bowl"
+    },
+    {
+      "check": "exists",
+      "object": "Bowl",
+      "count": 1,
+      "quote": "a pink bowl"
+    },
+    {
+      "check": "touches",
+      "a": "Bowl",
+      "b": "Table",
+      "when": "always",
+      "quote": "bowl"
+    },
+    {
+      "check": "visible",
+      "object": "Table",
+      "when": "always",
+      "quote": "bowl"
+    }
+  ],
+  "review": [
+    {
+      "quote": "a pink bowl",
+      "why": "Material and beauty are judged by eye"
+    }
+  ],
+  "airborne": []
+}
