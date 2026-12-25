@@ -155,6 +155,22 @@ export function keyMoment({ shot, frames, main }) {
   return num(worth.indexOf(Math.max(...worth)) / shot.fps);
 }
 
+// Where things that matter but stay out of the picture are, seen from the camera: a train that is
+// only heard and whose light falls on somebody. `side` is a side of the frame.
+function unseenOf(stage, { shot, path }) {
+  return (shot.unseen ?? []).map((name) => {
+    const thing = stage.things.find((t) => t.name === name);
+    const at = [0, shot.frames - 1].map((i) => {
+      stage.at(shot, i / stage.film.fps);
+      const to = thing.middle().sub(path[i].pos);
+      const turn = ((deg(Math.atan2(to.x, to.z)) - path[i].yaw + 540) % 360) - 180; // positive is to the left
+      return { turn, away: Math.hypot(to.x, to.z) };
+    });
+    const turn = Math.abs(at[0].turn) > Math.abs(at[1].turn) ? at[1].turn : at[0].turn;
+    return { name, side: turn > 0 ? 'left' : 'right', turn: num(turn, 1), behind: Math.abs(turn) > 110, away: at.map((a) => num(a.away, 1)) };
+  });
+}
+
 // The facts of one shot in the shape of spec.json.
 export function factsOf(stage, study) {
   const { film } = stage;
@@ -188,7 +204,8 @@ export function factsOf(stage, study) {
     subjects, counts,
     speech: shot.says.map((s) => ({ who: s.who, line: s.line, language: s.language ?? 'English', start: s.at, end: s.to, manner: s.manner ?? null })),
     events: shot.action.map((b) => ({ at: b.at, does: b.does, sound: b.sound ?? null, contact: Boolean(b.contact) })),
-    sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null, key: keyMoment(study) };
+    sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null, key: keyMoment(study),
+    unseen: unseenOf(stage, study) };
 }
 
 // One line a person can read: lens, height, size, move, steadiness.

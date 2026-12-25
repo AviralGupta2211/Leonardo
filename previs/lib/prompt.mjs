@@ -7,7 +7,7 @@
 // Both come from the same facts (research/01-muse-video-2.md and 02-video-models-and-control.md).
 // Each shot can also have a key picture: a draft frame that an image model has made real. It locks
 // the look, so the light and the materials do not depend on words.
-import { andList, be, count, lint, seconds, sentence, shotWords, standIn } from './words.mjs';
+import { andList, be, count, lint, seconds, sentence, shotWords, standIn, unseenWords } from './words.mjs';
 
 // How each model spells its references.
 export const TAGS = {
@@ -101,7 +101,7 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
     lines.push(keyText, where, opening);
     chosen.forEach((f, i) => {
       const action = f.events.map((e) => sentence(e.does)).join(' ');
-      lines.push([many ? `Shot ${i + 1}.` : '', action, sentence(f.light), ...f.speech.map((s) => speechWords(film, s, false))].filter(Boolean).join(' '));
+      lines.push([many ? `Shot ${i + 1}.` : '', action, unseenWords(f, film.cast), sentence(f.light), ...f.speech.map((s) => speechWords(film, s, false))].filter(Boolean).join(' '));
     });
   } else {
     const start = chosen[0].start;
@@ -121,7 +121,7 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
         return `${seconds(e.at)} to ${seconds(until)} s: ${sentence(e.does)}`;
       }).join(' ');
       lines.push([`Shot ${i + 1}, ${seconds(f.start - start)} to ${seconds(f.end - start)} s (times below count from this cut).`, shotWords(f, film.cast), beats,
-        f.ends ? `Ends on: ${sentence(f.ends)}` : '', sentence(f.light), ...f.speech.map((s) => speechWords(film, s, true))].filter(Boolean).join(' '));
+        f.ends ? `Ends on: ${sentence(f.ends)}` : '', unseenWords(f, film.cast), sentence(f.light), ...f.speech.map((s) => speechWords(film, s, true))].filter(Boolean).join(' '));
     });
   }
   lines.push(exactly(film, names), soundWords(film, shots, facts));
@@ -151,7 +151,7 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
     `Make a real photograph, a frame from a live-action film, with exactly the framing, camera height, camera angle and lens of ${draft}, and with everything in the same position, at the same size and in the same pose as in ${draft}.`,
     `What the plain shapes in ${draft} are: ${what.join('; ')}.`,
     place ? sentence(`the place${from.length ? ` is the one in ${andList(from)}` : ''}: ${place.is}`) : '',
-    moment ? `The moment: ${sentence(moment.does)}` : '',
+    moment ? `The moment: ${sentence(moment.does)} ${unseenWords(f, film.cast)}`.trim() : '',
     like === null ? `${medium(film)} ${lookWords(film)}` : `The light, the colours and the darkness of the whole picture come from ${tags.image(pictures.length)}, which is another frame of the same film. ${medium(film)}`,
     `${exactly(film, names)} No text.`,
   ];

@@ -72,6 +72,17 @@ export function moveWords(facts, cast) {
   return `The camera ${said.join(' and ')}${grown}${hand}.`;
 }
 
+// Light from something outside the picture. Its name stays out of the sentence, because a video
+// model draws what it reads; the side comes from the scene, so light and story agree.
+export function unseenWords(facts, cast) {
+  const main = facts.subjects.find((s) => s.main);
+  return facts.unseen.filter((u) => cast[u.name].glow).map((u) => {
+    const nearer = u.away[1] < 0.9 * u.away[0] ? ', and grows stronger' : u.away[1] > 1.1 * u.away[0] ? ', and fades' : '';
+    const onto = main ? `, onto ${cast[main.name].label}` : '';
+    return sentence(`${cast[u.name].glow} shines ${u.behind ? `from behind the camera on the ${u.side}${onto}` : `in from beyond the ${u.side} edge of the picture${onto}`}${nearer}; what makes it stays out of the picture`);
+  }).join(' ');
+}
+
 const far = (depth) => (depth < 3 ? 'close to the camera' : depth < 12 ? '' : depth < 45 ? 'in the middle distance' : 'far away');
 const place = (x) => ({ left: 'on the left of the frame', centre: 'in the centre of the frame', right: 'on the right of the frame' })[side(x)];
 

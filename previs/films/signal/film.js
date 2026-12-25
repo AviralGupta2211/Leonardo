@@ -207,7 +207,7 @@ export default {
       is: 'a lean Indian man of about sixty with a grey moustache, short grey stubble and deep lines, wearing a mustard yellow oilskin raincoat to the knee, dark trousers, black rubber boots and a dark blue wool cap',
       one: 'one man' },
     lamp: { label: 'the red lantern', colour: '#e3261b', reads: 'the small bright red shape in his hand', is: 'an old railway hand lantern with a red glass and a wire handle, thirty centimetres tall', still: true, one: 'one red lantern' },
-    engine: { label: 'the steam locomotive', class: 'train', colour: '#2f5747', is: 'a small old narrow-gauge steam engine in dark green and black with a red buffer beam, one big round headlight in front of the chimney, brass rims and heavy soot', one: 'one steam train' },
+    engine: { label: 'the steam locomotive', class: 'train', colour: '#2f5747', is: 'a small old narrow-gauge steam engine in dark green and black with a red buffer beam, one big round headlight in front of the chimney, brass rims and heavy soot', one: 'one steam train', glow: 'a strong white beam of light' },
     carriages: { label: 'the carriages', colour: '#6f2f2a', reads: 'the long dark red boxes', is: 'two old wooden maroon passenger carriages with warm lit windows', count: false, still: true },
   },
   sheets: [
@@ -285,10 +285,11 @@ export default {
       },
       camera: cam.handheld(cam.ride('keeper', { ahead: 1.6, left: 5.3, up: 1.2, lens: 40, x: 0.6, y: 0.21 }), { amount: 0.35, steps: 2.4 }),
       action: [
-        { at: 0, does: 'The signalman runs as hard as he can beside the rails towards the train, coat flying, boots splashing through puddles, the red lantern swinging in his left hand' },
-        { at: 4, does: 'The white beam of the headlight reaches him and grows stronger, throwing his shadow back along the wet stones' },
+        { at: 0, does: 'The signalman runs as hard as he can beside the rails, coat flying, boots splashing through puddles, the red lantern swinging in his left hand' },
+        { at: 4, does: 'White light catches his face and the front of his coat and throws his shadow back along the wet stones' },
       ],
-      sound: ['running boots on wet stones', 'hard breathing', 'the engine getting louder'],
+      unseen: ['engine'],
+      sound: ['running boots on wet stones', 'hard breathing', 'an unseen steam engine getting louder'],
       ends: 'the signalman still running, lit white from the front',
     },
     {
@@ -307,11 +308,12 @@ export default {
         cam.frame('keeper', { size: 'medium wide', lens: 40, looks: 'left', turn: 32, height: 1.35, x: 0.47, y: 0.46 }),
         cam.frame('keeper', { size: 'medium', lens: 40, looks: 'left', turn: 26, height: 1.45, x: 0.44, y: 0.5 })), { amount: 0.25 }),
       action: [
-        { at: 0, does: 'The signalman plants his feet beside the track and swings the red lantern in wide arcs over his head, squinting into the white glare of the headlight, red light sweeping across his wet face' },
-        { at: 1.5, does: 'He shouts with all his strength' },
+        { at: 0, does: 'The signalman stands with his feet planted beside the track and swings the red lantern in wide arcs at the end of his raised left arm, squinting into the glare, red light sweeping across his wet face. Behind him the line runs away empty into the dark' },
+        { at: 1.5, does: 'He shouts with all his strength, his eyes fixed on what is coming' },
       ],
+      unseen: ['engine'],
       says: [{ who: 'keeper', line: 'रुको! रुको!', language: 'Hindi', at: 1.6, to: 2.9, manner: 'shouting hoarsely at the top of his voice' }],
-      sound: ['the roar of the engine coming closer', 'a long steam whistle'],
+      sound: ['the roar of an unseen steam engine coming closer', 'a long steam whistle'],
       ends: 'the lantern at the top of its swing',
       allow: ['headroom', 'subject cut by the frame'], // the empty space is where the lantern swings
     },

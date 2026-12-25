@@ -33,6 +33,7 @@ export function layout(film) {
     }
     for (const beat of given.action ?? []) if (beat.at < 0 || beat.at > given.seconds) wrong(`${at}: "${beat.does}" is outside the shot`);
     if (given.main && !cast[given.main]) wrong(`${at}: main "${given.main}" is not in the cast`);
+    for (const name of given.unseen ?? []) if (!cast[name]) wrong(`${at}: unseen "${name}" is not in the cast`);
     if (given.key !== undefined && !(given.key >= 0 && given.key <= given.seconds)) wrong(`${at}: its key moment must be inside the shot`);
     const shot = { speed: 1, action: [], says: [], sound: [], ...given, id, index: i + 1, name: given.name ?? id,
       frames: Math.round(frames), start, end: start + Math.round(frames) - 1, startSeconds: start / fps,
