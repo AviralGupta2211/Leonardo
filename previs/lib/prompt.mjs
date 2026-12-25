@@ -7,6 +7,7 @@
 // Both come from the same facts (research/01-muse-video-2.md and 02-video-models-and-control.md).
 // Each shot can also have a key picture: a draft frame that an image model has made real. It locks
 // the look, so the light and the materials do not depend on words.
+import { clipSeconds } from '../kit/film.js';
 import { andList, be, count, lint, seconds, sentence, shotWords, standIn, unseenWords } from './words.mjs';
 
 // How each model spells its references.
@@ -15,9 +16,9 @@ export const TAGS = {
   plain: { image: (n) => `Image ${n}`, video: (n) => `Video ${n}`, audio: (n) => `Audio ${n}` },
 };
 
-// Put shots into pieces a model can make in one go. A piece ends on a cut, lasts whole seconds and
-// stays under `most`, because models follow a draft closely for about ten seconds and then drift.
-export function pieces(film, { most = 10, least = 4 } = {}) {
+// Put shots together into pieces of up to `most` seconds. One clip for each shot is the better way:
+// it costs the same and its length is exact, while the cuts inside a piece came up to a second early.
+export function pieces(film, { most = 10 } = {}) {
   const out = [];
   let run = [];
   const long = () => run.reduce((sum, s) => sum + s.seconds, 0);
@@ -28,8 +29,7 @@ export function pieces(film, { most = 10, least = 4 } = {}) {
   out.push(run);
   return out.map((shots) => {
     const wanted = shots.reduce((sum, s) => sum + s.seconds, 0);
-    return { shots: shots.map((s) => s.index), start: shots[0].start, frames: shots.reduce((sum, s) => sum + s.frames, 0), seconds: wanted,
-      ask: Math.max(least, Math.ceil(wanted - 1e-6)) }; // whole seconds to ask the model for; trim the rest
+    return { shots: shots.map((s) => s.index), seconds: wanted, ask: clipSeconds(wanted) }; // trim what comes after
   });
 }
 
@@ -112,8 +112,9 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
     lines.push(names.map((name) => {
       const entry = film.cast[name];
       const from = shown(name);
-      return sentence(`${entry.label} ${be(entry)} ${from.length ? `from ${andList(from)}${entry.is ? `: ${entry.is}` : ''}` : entry.is ?? entry.label}`);
-    }).join(' '));
+      if (!from.length && !entry.is) return ''; // nothing is known beyond the name, which the action uses anyway
+      return sentence(`${entry.label} ${be(entry)} ${from.length ? `from ${andList(from)}${entry.is ? `: ${entry.is}` : ''}` : entry.is}`);
+    }).filter(Boolean).join(' '));
     lines.push(keyText, where, opening);
     chosen.forEach((f, i) => {
       const beats = f.events.map((e, k) => {

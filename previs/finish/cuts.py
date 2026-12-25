@@ -302,7 +302,8 @@ def goes_on(sig: Signal, at: float, takes: float) -> bool:
     frames = np.stack(frames)
     kept = np.array([motion.follow(frames, int(a), int(a) + hop).survived for a in starts])
     usual = min(np.median(kept[before]), np.median(kept[after]))
-    return bool(usual > 0.1 and kept[middle].min() >= STEADY * usual)
+    pairs = np.convolve(kept[middle], [0.5, 0.5], "valid")  # one bad step alone proves nothing
+    return bool(usual > 0.1 and len(pairs) and pairs.min() >= STEADY * usual)
 
 
 # ------------------------------------------------------------------------------------------------

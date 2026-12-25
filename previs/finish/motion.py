@@ -25,6 +25,7 @@ MAX_RETURN = 1.0  # pixels: a point followed back to its first frame must land t
 FEWEST = 12  # points needed for a fit
 SURVIVE = 0.3  # share of points that must last a step; fewer means a cut or a broken picture
 FAR = 1e5  # metres, standing in for sky
+EDGE = 5  # pixels of a depth pass, about 1.5 percent of the frame
 
 
 @dataclass(frozen=True)
@@ -220,18 +221,27 @@ def carry(ids: np.ndarray, depth: np.ndarray, metrics: list[dict], first: int, l
 
     Without `points` it uses an even grid. Sky is left out while a third of the grid sees something
     nearer, because clear sky gives a tracker nothing to follow either.
+
+    Points given from a film are corners, and corners sit on the edges of things. A railing in the
+    film is never on exactly the drafted pixels, so such a point belongs to the nearest thing
+    within `EDGE` pixels and not to the valley behind it.
     """
     height, width = depth.shape[1:]
     aspect = height / width
     even = points is None
     points = grid() if even else np.asarray(points, float)
+    if not even:
+        around = np.ones((EDGE, EDGE), np.uint8)
+        nearest = cv2.erode(np.where(ids[first] == 0, depth[first], np.inf).astype(np.float32),
+                            around, borderValue=np.inf)
+        farthest = cv2.dilate(depth[last].astype(np.float32), around)
 
     def look(stack: np.ndarray, index: int, at: np.ndarray) -> np.ndarray:
         x = np.clip((at[:, 0] * width).astype(int), 0, width - 1)
         return stack[index][np.clip((at[:, 1] * height).astype(int), 0, height - 1), x]
 
     scenery = look(ids, first, points) == 0
-    away = look(depth, first, points)
+    away = look(depth, first, points) if even else look(nearest[None], 0, points)
     if even and np.sum(scenery & np.isfinite(away)) >= len(points) / 3:
         scenery &= np.isfinite(away)
     points, away = points[scenery], np.minimum(away[scenery], FAR)
@@ -245,7 +255,8 @@ def carry(ids: np.ndarray, depth: np.ndarray, metrics: list[dict], first: int, l
     end = np.column_stack([x / z / half, y / z / half / aspect]) / 2 + 0.5
     seen = ahead & np.all((end >= 0) & (end < 1), 1)
     seen &= look(ids, last, end) == 0  # nothing has moved in front of it
-    seen &= look(depth, last, end) > np.minimum(z, FAR) * 0.9
+    behind = look(depth, last, end) if even else look(farthest[None], 0, end)
+    seen &= behind > np.minimum(z, FAR) * 0.9
     return Tracks(first, last, points[seen], end[seen], float(seen.mean()) if len(seen) else 0.0)
 
 

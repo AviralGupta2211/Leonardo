@@ -89,8 +89,9 @@ export class Stage {
     return { shot, t, story, pose };
   }
 
-  frame(n) {
-    const shot = this.film.shots.find((s) => n >= s.start && n <= s.end);
+  // Frame n of the film. The frames of a tail lie past the end of their shot, so they name it.
+  frame(n, index) {
+    const shot = this.film.shots.find((s) => (index ? s.index === index : n >= s.start && n <= s.end));
     if (!shot) throw new Error(`the film has no frame ${n}`);
     return this.at(shot, (n - shot.start) / this.film.fps);
   }

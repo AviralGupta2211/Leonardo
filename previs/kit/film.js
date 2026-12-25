@@ -1,6 +1,10 @@
 // Checks a film description and works out when everything happens.
 
 const SHOT_WORDS = /^[a-z0-9][a-z0-9-]*$/;
+// Video models make clips of whole seconds, four at least. A shot that is shorter gets a tail, the
+// moments after its cut, so that the draft and the take are equally long. The tail is cut away.
+export const CLIP_LEAST = 4;
+export const clipSeconds = (seconds) => Math.max(CLIP_LEAST, Math.ceil(seconds - 1e-6));
 
 // Fill in defaults, give every shot its frames and its stretch of story time. Mistakes an author
 // can make are reported here, by name, before anything is drawn.
@@ -37,7 +41,8 @@ export function layout(film) {
     for (const name of given.unseen ?? []) if (!cast[name]) wrong(`${at}: unseen "${name}" is not in the cast`);
     if (given.key !== undefined && !(given.key >= 0 && given.key <= given.seconds)) wrong(`${at}: its key moment must be inside the shot`);
     const shot = { speed: 1, action: [], says: [], sound: [], ...given, id, index: i + 1, name: given.name ?? id,
-      frames: Math.round(frames), start, end: start + Math.round(frames) - 1, startSeconds: start / fps,
+      frames: Math.round(frames), tail: Math.round((clipSeconds(given.seconds) - given.seconds) * fps),
+      start, end: start + Math.round(frames) - 1, startSeconds: start / fps,
       story: given.story ?? story, aspect: width / height, fps };
     start += shot.frames;
     story = shot.story + shot.seconds * shot.speed;

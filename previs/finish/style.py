@@ -1366,11 +1366,11 @@ def _page(style: dict) -> str:
         return (f" ({one['ci95'][0]:.1f} to {one['ci95'][1]:.1f})" if one and one["ci95"] else "")
 
     clips = style["clips"]
-    lines = [f"# Style: {style['name']}", "",
-             f"From {len(clips)} clip{'s' * (len(clips) != 1)}, {style['shots']} shots, measured "
-             f"{style['measured_on']}. Numbers only. No clip left this machine.",
-             "**Bold** marks what differs from ordinary footage. The rest is not style: leave it "
-             "to taste.", ""]
+    source = (f"From {len(clips)} clip{'s' * (len(clips) != 1)}, {style['shots']} shots, measured "
+              f"{style['measured_on']}. Numbers only. No clip left this machine.")
+    legend = ("**Bold** marks what differs from ordinary footage. The rest is not style: leave it "
+              "to taste.")
+    lines = [f"# Style: {style['name']}", "", source, legend, ""]
 
     def line(text: str, *names: str) -> None:
         odd = any(side(get(name)) or beyond(get(name)) for name in names)
@@ -1467,9 +1467,9 @@ def _page(style: dict) -> str:
     if not all(clip["cuts_checked_by_a_person"] for clip in clips):
         lines.append("- Nobody has checked the cuts yet. Look at the cut sheets, correct cuts.txt "
                      "and run again with --cuts.")
-    lines += ["- Never name the source films, their people or makers in a prompt. Never rebuild one "
-              "of their shots.", ""]
-    return "\n".join(lines)
+    lines.append("- Never name the source films, their people or makers in a prompt. Never rebuild "
+                 "one of their shots.")
+    return "\n".join([*lines, ""])
 
 
 def _font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:

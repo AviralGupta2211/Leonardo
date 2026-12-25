@@ -1,7 +1,8 @@
 // Draws a draft: one clean and one review file for each shot, the passes and the measurements.
-import { createWriteStream, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { once } from 'node:events';
+import { createReadStream, createWriteStream, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pipeline } from 'node:stream/promises';
+import { finished, pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 import { openFilm } from './browser.mjs';
 import { encoder, join709 } from './video.mjs';
@@ -14,7 +15,15 @@ function gzipped(path) {
   return { write: (data) => new Promise((ok) => (gzip.write(data) ? ok() : gzip.once('drain', ok))), close: async () => { gzip.end(); await done; } };
 }
 
+// Add files to the end of an open stream. A pipeline for each would leave its listeners behind.
+async function append(files, target) {
+  for (const file of files) for await (const part of createReadStream(file)) if (!target.write(part)) await once(target, 'drain');
+  target.end();
+  await finished(target);
+}
+
 export const shotFile = (out, index, kind = 'shots') => join(out, kind, `shot-${two(index)}.mp4`);
+export const tailFile = (out, index) => join(out, 'shots', `tail-${two(index)}.mp4`);
 
 // Draw the given shots (all by default) into `out`. Several pages share the shots between them.
 export async function render(filmPath, film, facts, out, { shots, pages = 2, review = true, passes = true, log = () => {} } = {}) {
@@ -37,6 +46,12 @@ export async function render(filmPath, film, facts, out, { shots, pages = 2, rev
         const records = await page.call('run', { from: shot.start, to: shot.end, clean: `clean-${key}`, review: review && `review-${key}`,
           passes: passes && { ...small, id: `id-${key}`, depth: `depth-${key}` }, facts });
         await Promise.all(Object.values(streams).filter(Boolean).map((s) => s.close()));
+        if (shot.tail) {
+          const tail = encoder(tailFile(out, shot.index), { ...film, flip: true });
+          opened.sinks.set(`tail-${key}`, (data) => tail.write(data));
+          await page.call('tail', { index: shot.index, clean: `tail-${key}` });
+          await tail.close();
+        }
         writeFileSync(join(out, `metrics-shot-${key}.jsonl`), records.map((r) => `${JSON.stringify(r)}\n`).join(''));
         log(`shot ${shot.index} of ${film.shots.length}: ${shot.frames} frames, ${((Date.now() - started) / 1000).toFixed(0)} s since the start`);
       }
@@ -55,15 +70,10 @@ export async function render(filmPath, film, facts, out, { shots, pages = 2, rev
 
 // Gzip files can be joined end to end and still read as one, so no pass is unpacked here.
 async function joinPasses(out, film, { width, height }) {
-  const { createReadStream } = await import('node:fs');
   for (const [name, file] of [['id', 'id.u8.gz'], ['depth', 'depth.u16.gz']]) {
-    const target = createWriteStream(join(out, 'passes', file));
-    for (const shot of film.shots) {
-      const part = join(out, 'passes', `${name}-${two(shot.index)}.gz`);
-      await pipeline(createReadStream(part), target, { end: false });
-      rmSync(part);
-    }
-    await new Promise((ok) => target.end(ok));
+    const parts = film.shots.map((shot) => join(out, 'passes', `${name}-${two(shot.index)}.gz`));
+    await append(parts, createWriteStream(join(out, 'passes', file)));
+    for (const part of parts) rmSync(part);
   }
   const names = Object.fromEntries(film.names.map((n, i) => [i + 1, n]));
   writeFileSync(join(out, 'passes/passes.json'), `${JSON.stringify({ width, height, frames: film.frames, fps: film.fps,

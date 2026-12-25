@@ -60,8 +60,8 @@ class Draw {
     }
   }
 
-  frame(n) {
-    const now = this.stage.frame(n);
+  frame(n, index) {
+    const now = this.stage.frame(n, index);
     if (this.sun.castShadow) {
       // Keep the shadow map around whatever the camera looks at.
       const at = now.pose.look;
@@ -166,6 +166,14 @@ window.previs = {
     draw = new Draw((await import(url)).default);
     const { film } = draw.stage;
     return { name: film.name, frames: film.frames, renderer: draw.renderer.getContext().getParameter(draw.renderer.getContext().VERSION) };
+  },
+  // The moments just after a shot's cut, for a clip that has to be longer than the shot.
+  async tail({ index, clean }) {
+    const shot = draw.stage.film.shots[index - 1];
+    for (let n = shot.end + 1; n <= shot.end + shot.tail; n += 1) {
+      draw.frame(n, index);
+      await send(clean, draw.pixels());
+    }
   },
   // Draw a run of frames and post each one: the clean picture, the review picture and the passes.
   async run({ from, to, step = 1, clean, review, passes, facts }) {

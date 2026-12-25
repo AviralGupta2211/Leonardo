@@ -44,7 +44,7 @@ EXTRA = 5.0, 15.0  # percent of the frame moved along a direction the draft hold
 CENTRE = 8.0, 15.0  # percent of the frame
 HEIGHT = 1.25, 1.5  # times too large or too small
 STALL = 0.12  # seconds a picture may repeat before it is a stall
-PUMP = 0.3, 0.8  # percent of swing in the light of the whole frame
+PUMP = 0.6, 1.2  # percent of swing in the light of the whole frame
 
 
 # ------------------------------------------------------------------------------------------------
@@ -706,11 +706,14 @@ def _overlap(a: tuple, b: tuple) -> float:
 
 
 def _in_view(one: dict | None) -> float:
-    """Share of a subject's width that the draft shows, 0 when it is not there."""
+    """Share of a subject's width that the draft shows, 0 when it is not there.
+
+    A train that fills a quarter of the frame is in view, however long the rest of it is.
+    """
     if one is None:
         return 0.0
-    full = one.get("full", one["box"])
-    return min(1.0, (one["box"][2] - one["box"][0]) / max(full[2] - full[0], 1e-6))
+    full, wide = one.get("full", one["box"]), one["box"][2] - one["box"][0]
+    return min(1.0, max(wide / max(full[2] - full[0], 1e-6), wide / 0.25))
 
 
 def _judged(one: dict | None, least: float = SMALLEST) -> bool:
@@ -1167,6 +1170,11 @@ def arrivals(span: Span, take: Take, rgb: np.ndarray, sights: list[Sighting],
         for turn, local in turns:
             name, label = f"subject.{sight.name}.{turn}", _label(shot, sight.name)
             due = local / (shot.count - 1) * last
+            box = shot.view[local][sight.name]["box"]
+            if box[3] - box[1] < PLAIN:  # it grows out of the distance, which is no moment
+                checks.append(blank(name, f"{label} is too small to see when it {turn}.",
+                                    begin + due / fps))
+                continue
             frames = np.unique(np.round(due + np.arange(-6, 7) * fps / 4).astype(int))
             frames = frames[(frames >= 0) & (frames <= last)]
             there = _presence(span, take, rgb, sight, shares, frames, local, turn)
