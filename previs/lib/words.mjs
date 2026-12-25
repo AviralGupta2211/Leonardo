@@ -23,11 +23,14 @@ export function colourName(hex) {
   const full = depth / (1 - Math.abs(2 * light - 1) + 1e-9);
   if (hue >= 14 && hue < 48 && light < 0.42 && full < 0.8) return light < 0.22 ? 'dark brown' : 'brown';
   const name = [[14, 'red'], [42, 'orange'], [68, 'yellow'], [160, 'green'], [195, 'teal'], [255, 'blue'], [290, 'purple'], [340, 'pink'], [361, 'red']].find(([end]) => hue < end)[1];
-  return light < 0.26 ? `dark ${name}` : light > 0.78 ? `pale ${name}` : name;
+  return light < 0.34 ? `dark ${name}` : light > 0.78 ? `pale ${name}` : name;
 }
 
 // What a thing looks like in the draft: "the yellow figure".
 export const standIn = (entry) => entry.reads ?? `the ${colourName(entry.colour)} ${['person', 'figure'].includes(entry.class) ? 'figure' : 'shape'}`;
+
+// "the carriages" are, "the signalman" is. A label that only looks plural can say `many: false`.
+export const be = (entry) => (entry.many ?? /[^su]s$/.test(entry.label) ? 'are' : 'is');
 
 export function viewWords(hfov) {
   if (hfov > 65) return 'a wide view with strong perspective';
@@ -44,7 +47,7 @@ function heightWords(height, main, cast) {
   if (height < 1.8) return 'at the height of a standing person';
   return height < 6 ? 'above head height' : 'high in the air';
 }
-const pitchWords = (p) => (p > 45 ? 'looking steeply up' : p > 8 ? 'looking up' : p < -50 ? 'looking straight down' : p < -8 ? 'looking down' : 'level');
+const pitchWords = (p) => (p > 45 ? 'looking steeply up' : p > 8 ? 'looking up' : p < -50 ? 'looking straight down' : p < -8 ? 'looking down' : 'looking straight ahead');
 
 const MOVES = { 'push in': 'pushes in', 'pull out': 'pulls back', 'truck left': 'slides to the left', 'truck right': 'slides to the right',
   'pan left': 'pans left', 'pan right': 'pans right', 'whip pan left': 'whips to the left', 'whip pan right': 'whips to the right',
@@ -78,7 +81,7 @@ export function placeWords(facts, cast, { most = 4 } = {}) {
     const { label } = cast[s.name];
     const parts = [];
     if (s.enters !== null) parts.push(`comes into view at ${seconds(s.enters)} s ${place(s.x[0])}`);
-    else parts.push(`is ${place(s.x[0])}`);
+    else parts.push(`${be(cast[s.name])} ${place(s.x[0])}`);
     parts.push(far(s.depth[0]), cast[s.name].class && !cast[s.name].still ? facingWords(s.facing[0]) : '');
     if (Math.abs(s.travel) > 0.12 && s.leaves === null) parts.push(`moves ${side(s.x[0]) === side(s.x[1]) ? `towards frame ${s.travel > 0 ? 'right' : 'left'}` : `to ${{ left: 'the left', centre: 'the centre', right: 'the right' }[side(s.x[1])]} of the frame`}`);
     if (s.leaves !== null) parts.push(`leaves the picture at ${seconds(s.leaves)} s`);
@@ -111,7 +114,13 @@ export function lint(film) {
   const found = [];
   const read = (where, text) => { for (const [pattern, why] of TRAPS) { const hit = pattern.exec(text ?? ''); if (hit) found.push({ where, word: hit[0], why }); } };
   for (const [name, entry] of Object.entries(film.look)) read(`look.${name}`, entry);
-  for (const [name, entry] of Object.entries(film.cast)) read(`cast.${name}`, entry.is);
+  const looks = {};
+  for (const [name, entry] of Object.entries(film.cast)) {
+    read(`cast.${name}`, entry.is);
+    const seen = standIn(entry);
+    if (looks[seen]) found.push({ where: `cast.${name}`, word: seen, why: `also describes ${looks[seen]}; give one of them another colour, or say how it \`reads\`` });
+    looks[seen] = name;
+  }
   for (const shot of film.shots) {
     for (const beat of shot.action) read(`shot ${shot.index} action`, beat.does);
     read(`shot ${shot.index} light`, shot.light);

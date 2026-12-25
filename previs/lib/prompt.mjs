@@ -5,7 +5,9 @@
 //   words   no draft is sent. The words carry everything, with exact times.
 //
 // Both come from the same facts (research/01-muse-video-2.md and 02-video-models-and-control.md).
-import { andList, count, lint, seconds, sentence, shotWords, standIn } from './words.mjs';
+// Each shot can also have a key picture: a draft frame that an image model has made real. It locks
+// the look, so the light and the materials do not depend on words.
+import { andList, be, count, lint, seconds, sentence, shotWords, standIn } from './words.mjs';
 
 // How each model spells its references.
 export const TAGS = {
@@ -31,17 +33,23 @@ export function pieces(film, { most = 10, least = 4 } = {}) {
   });
 }
 
-// The sheets a run of shots needs, in the order they are attached.
-export function sheetsFor(film, facts, shots) {
-  const seen = new Set(shots.flatMap((i) => facts[i - 1].subjects.map((s) => s.name)));
-  const places = new Set(shots.map((i) => film.shots[i - 1].place).filter(Boolean));
-  return (film.sheets ?? []).filter((sheet) => (sheet.shots ? sheet.shots.some((i) => shots.includes(i)) : seen.has(sheet.of) || places.has(sheet.of)));
+// A place is a sentence, or { is, shapes } where `shapes` says what its grey shapes stand for.
+const placeOf = (film, name) => { const p = film.places?.[name] ?? name; return typeof p === 'string' ? { is: p } : p; };
+const castOf = (facts, shots) => [...new Set(shots.flatMap((i) => facts[i - 1].subjects.map((s) => s.name)))];
+const placesOf = (film, shots) => [...new Set(shots.map((i) => film.shots[i - 1].place).filter(Boolean))];
+
+// The pictures a run of shots needs, in the order they are attached: key pictures first, then a
+// sheet for everyone in it, then a sheet for each place that no key picture shows.
+export function picturesFor(film, facts, shots, keys) {
+  const seen = new Set(castOf(facts, shots));
+  const bare = new Set(placesOf(film, shots.filter((i) => !keys.includes(i))));
+  return [...shots.filter((i) => keys.includes(i)).map((i) => ({ kind: 'key', shot: i, at: facts[i - 1].key })),
+    ...(film.sheets ?? []).filter((s) => (s.shots ? s.shots.some((i) => shots.includes(i)) : seen.has(s.of) || bare.has(s.of))).map((s) => ({ kind: 'sheet', id: s.id, of: s.of }))];
 }
 
 const speechWords = (film, line, timed) => {
   const who = line.who === 'voice' ? 'An unseen voice' : sentence(film.cast[line.who].label).slice(0, -1);
-  const how = [line.manner, line.language && line.language !== 'English' ? `in ${line.language}` : ''].filter(Boolean).join(' ');
-  return `${who} says${how ? ` ${how}` : ''}${timed ? ` at ${seconds(line.start)} to ${seconds(line.end)} s` : ''}: "${line.line}"`;
+  return `${who} ${['says', line.language && line.language !== 'English' && `in ${line.language}`].filter(Boolean).join(' ')}${line.manner ? `, ${line.manner}` : ''}${timed ? `, at ${seconds(line.start)} to ${seconds(line.end)} s` : ''}: "${line.line}"`;
 };
 
 const soundWords = (film, shots, facts) => {
@@ -51,43 +59,62 @@ const soundWords = (film, shots, facts) => {
   return `Sound: ${heard.length ? `${heard.join(', ')}.` : 'only what the action makes.'} No music, no narration${talk ? ', no other voices' : ', no speech'}, no subtitles.`;
 };
 
-function castWords(film, facts, shots, sheets, tags) {
-  const seen = [...new Set(shots.flatMap((i) => facts[i - 1].subjects.map((s) => s.name)))];
-  return seen.map((name) => {
-    const entry = film.cast[name];
-    const pictures = sheets.map((sheet, i) => (sheet.of === name ? tags.image(i + 1) : null)).filter(Boolean);
-    return { name, entry, pictures };
-  });
-}
+const exactly = (film, names) => {
+  const only = names.map((n) => film.cast[n]).filter((c) => c.count !== false).map((c) => c.one ?? `one ${c.label.replace(/^(the|a|an) /, '')}`);
+  return only.length ? `In the whole scene there is exactly ${andList(only)}.` : '';
+};
+const lookWords = (film, style = []) => [film.look.light, film.look.palette, film.look.texture, ...style].map(sentence).filter(Boolean).join(' ');
+const medium = (film) => sentence(film.look.medium ?? 'Photorealistic live-action footage');
+const partOf = (facts) => (facts.key < 0.34 * facts.seconds ? 'the start' : facts.key > 0.66 * facts.seconds ? 'the end' : 'the middle');
 
-export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, style = [] }) {
-  const sheets = sheetsFor(film, facts, shots);
-  const people = castWords(film, facts, shots, sheets, tags);
+export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, style = [], keys = shots }) {
+  const pictures = picturesFor(film, facts, shots, keys);
+  const tagsOf = (test) => pictures.map((p, i) => (test(p) ? tags.image(i + 1) : null)).filter(Boolean);
+  const names = castOf(facts, shots);
   const chosen = shots.map((i) => facts[i - 1]);
-  const places = [...new Set(shots.map((i) => film.shots[i - 1].place).filter(Boolean))];
-  const placeText = places.map((p) => {
-    const pictures = sheets.map((sheet, i) => (sheet.of === p ? tags.image(i + 1) : null)).filter(Boolean);
-    return sentence(`${pictures.length ? `the whole scene happens in the place shown in ${andList(pictures)}: ` : ''}${film.places?.[p] ?? p}`);
-  });
-  const look = [film.look.medium ?? 'Photorealistic live-action footage', film.look.light, film.look.palette, film.look.texture, ...style].map(sentence).filter(Boolean).join(' ');
-  const only = people.filter((p) => p.entry.count !== false).map((p) => p.entry.one ?? `one ${p.entry.label.replace(/^(the|a|an) /, '')}`);
-  const exactly = only.length ? `In the whole scene there is exactly ${andList(only)}.` : '';
-  const start = chosen[0].start;
+  const shown = (name) => tagsOf((p) => p.kind === 'sheet' && p.of === name);
+  const many = chosen.length > 1;
+  const number = (f) => `shot ${chosen.indexOf(f) + 1}`;
+
+  // Which finished frame belongs to which shot, and where each shot without one happens.
+  const keyed = chosen.filter((f) => keys.includes(f.index));
+  const finished = keyed.map((f) => `${tagsOf((p) => p.kind === 'key' && p.shot === f.index)[0]} is a finished frame from ${partOf(f)} of ${many ? number(f) : 'the shot'}`);
+  const keyText = keyed.length ? `${sentence(andList(finished))} ${keyed.length > 1 ? 'They show' : 'It shows'} how the finished film looks: take the place, the light, the colours and the materials from ${keyed.length > 1 ? 'them' : 'it'}.` : '';
+  const where = placesOf(film, shots).map((name) => {
+    const here = chosen.filter((f) => f.place === name);
+    const from = shown(name);
+    const subject = here.length === chosen.length ? 'the whole scene happens' : `${andList(here.map(number))} ${here.length > 1 ? 'happen' : 'happens'}`;
+    const { is, shapes } = placeOf(film, name);
+    return [sentence(`${subject} ${from.length ? `in the place shown in ${andList(from)}` : 'here'}: ${is}`), form === 'draft' ? sentence(shapes ? `there, ${shapes}` : 'the grey shapes are the place') : ''].filter(Boolean).join(' ');
+  }).join(' ');
+  const opening = keyed.length === chosen.length ? '' : lookWords(film, style);
+
   const lines = [];
   if (form === 'draft') {
-    const key = people.map(({ entry, pictures }) => `${standIn(entry)} is ${entry.label}${pictures.length ? ` from ${andList(pictures)}` : ''}${entry.is ? `, ${entry.is}` : ''}`);
-    lines.push(`${tags.video(1)} sets the camera, the framing, every position and movement, and the moment of each cut. Follow it exactly. It shows simple stand-in shapes: ${key.join('; ')}. The grey shapes are the place.`);
-    lines.push(placeText.join(' '), look);
+    const key = names.map((name) => {
+      const entry = film.cast[name];
+      const from = shown(name);
+      return `${standIn(entry)} ${be(entry)} ${entry.label}${from.length ? ` from ${andList(from)}` : ''}${entry.is ? `, ${entry.is}` : ''}`;
+    });
+    lines.push(medium(film));
+    lines.push(`${tags.video(1)} sets the camera, the framing, every position and movement, and the moment of each cut. Follow it exactly. Its plain shapes stand for real things: ${key.join('; ')}.`);
+    lines.push(keyText, where, opening);
     chosen.forEach((f, i) => {
       const action = f.events.map((e) => sentence(e.does)).join(' ');
-      lines.push([chosen.length > 1 ? `Shot ${i + 1}.` : '', action, sentence(f.light), ...f.speech.map((s) => speechWords(film, s, false))].filter(Boolean).join(' '));
+      lines.push([many ? `Shot ${i + 1}.` : '', action, sentence(f.light), ...f.speech.map((s) => speechWords(film, s, false))].filter(Boolean).join(' '));
     });
   } else {
+    const start = chosen[0].start;
     const cuts = chosen.slice(1).map((f) => seconds(f.start - start));
     const total = seconds(chosen.at(-1).end - start);
-    lines.push(chosen.length > 1 ? `${count(chosen.length)[0].toUpperCase()}${count(chosen.length).slice(1)} shots in ${total} seconds, with hard cuts at ${andList(cuts)} s and nowhere else.` : `One continuous shot of ${total} seconds with no cuts.`);
-    lines.push(people.map(({ entry, pictures }) => sentence(`${entry.label} is ${pictures.length ? `the one in ${andList(pictures)}${entry.is ? `: ${entry.is}` : ''}` : entry.is ?? entry.label}`)).join(' '));
-    lines.push(placeText.join(' '), look);
+    lines.push(medium(film));
+    lines.push(many ? `${sentence(count(chosen.length)).slice(0, -1)} shots in ${total} seconds, with ${cuts.length > 1 ? 'hard cuts' : 'one hard cut'} at ${andList(cuts)} s and nowhere else.` : `One continuous shot of ${total} seconds with no cuts.`);
+    lines.push(names.map((name) => {
+      const entry = film.cast[name];
+      const from = shown(name);
+      return sentence(`${entry.label} ${be(entry)} ${from.length ? `from ${andList(from)}${entry.is ? `: ${entry.is}` : ''}` : entry.is ?? entry.label}`);
+    }).join(' '));
+    lines.push(keyText, where, opening);
     chosen.forEach((f, i) => {
       const beats = f.events.map((e, k) => {
         const until = f.events[k + 1]?.at ?? f.seconds;
@@ -97,8 +124,38 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
         f.ends ? `Ends on: ${sentence(f.ends)}` : '', sentence(f.light), ...f.speech.map((s) => speechWords(film, s, true))].filter(Boolean).join(' '));
     });
   }
-  lines.push(exactly, soundWords(film, shots, facts));
-  return { text: `${lines.filter(Boolean).join('\n\n')}\n`, sheets: sheets.map((s) => ({ id: s.id, file: s.file ?? null })) };
+  lines.push(exactly(film, names), soundWords(film, shots, facts));
+  return { text: `${lines.filter(Boolean).join('\n\n')}\n`, pictures };
+}
+
+// Text for an image model that turns one draft frame into a real picture with the same framing.
+// Attach, in this order: the draft frame, a sheet for everyone in it, then either the first
+// finished key picture (which fixes the light for the whole film) or a sheet of the place.
+export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null } = {}) {
+  const f = facts[index - 1];
+  const names = f.subjects.filter((s) => (s.enters ?? 0) <= f.key && (s.leaves ?? f.seconds + 1) > f.key).map((s) => s.name);
+  const sheets = (film.sheets ?? []).filter((s) => names.includes(s.of) || (like === null && s.of === f.place));
+  const pictures = [{ kind: 'draft', shot: index, at: f.key }, ...sheets.map((s) => ({ kind: 'sheet', id: s.id, of: s.of })), ...(like === null ? [] : [{ kind: 'key', shot: like, at: facts[like - 1].key }])];
+  const tagsOf = (test) => pictures.map((p, i) => (test(p) ? tags.image(i + 1) : null)).filter(Boolean);
+  const draft = tags.image(1);
+  const what = names.map((name) => {
+    const entry = film.cast[name];
+    const from = tagsOf((p) => p.of === name);
+    return `${standIn(entry)} ${be(entry)} ${entry.label}${from.length ? ` from ${andList(from)}` : ''}${entry.is ? `, ${entry.is}` : ''}`;
+  });
+  const place = f.place ? placeOf(film, f.place) : null;
+  if (place?.shapes) what.push(place.shapes);
+  const moment = f.events.filter((e) => e.at <= f.key + 1e-6).at(-1) ?? f.events[0];
+  const from = tagsOf((p) => p.of === f.place);
+  const lines = [
+    `Make a real photograph, a frame from a live-action film, with exactly the framing, camera height, camera angle and lens of ${draft}, and with everything in the same position, at the same size and in the same pose as in ${draft}.`,
+    `What the plain shapes in ${draft} are: ${what.join('; ')}.`,
+    place ? sentence(`the place${from.length ? ` is the one in ${andList(from)}` : ''}: ${place.is}`) : '',
+    moment ? `The moment: ${sentence(moment.does)}` : '',
+    like === null ? `${medium(film)} ${lookWords(film)}` : `The light, the colours and the darkness of the whole picture come from ${tags.image(pictures.length)}, which is another frame of the same film. ${medium(film)}`,
+    `${exactly(film, names)} No text.`,
+  ];
+  return { text: `${lines.filter(Boolean).join('\n\n')}\n`, pictures };
 }
 
 // Text for an image model that makes a reference sheet (research/04-reference-sheets.md).
@@ -106,7 +163,7 @@ const SKIN = 'Matte natural skin with pores, fine hairs and uneven tone. Real fa
 const STUDIO = 'Plain light grey studio wall, soft even light from all sides, no strong shadows, neutral white balance, no text, no labels.';
 export function sheetPrompt(film, sheet) {
   const entry = film.cast[sheet.of];
-  const what = sheet.is ?? entry?.is ?? film.places?.[sheet.of] ?? sheet.of;
+  const what = sheet.is ?? entry?.is ?? placeOf(film, sheet.of).is;
   const by = {
     person: `Casting photographs of one and the same person on one sheet, two rows. Top row, four head-and-shoulders views at the same distance with the eyes level with the lens: front, three-quarter, side profile, back of the head. Bottom row, three full-length standing views from head to boots, arms relaxed, hands empty: front, side, back. The person: ${what}. The same face, hair, clothes and proportions in every view. ${SKIN} ${STUDIO}`,
     face: `One front portrait of one invented adult: ${what}. Head and shoulders, whole head and hair in the picture, eyes level with the lens, mouth closed, calm. ${SKIN} ${STUDIO}`,

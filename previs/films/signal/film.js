@@ -197,16 +197,18 @@ export default {
     texture: 'Soaked wood and rusted iron that shine, fine drizzle visible in the beams, mist in the ravine, real skin with pores and stubble, worn oilskin, coal soot and oil',
   },
   places: {
-    line: 'a single-track narrow-gauge mountain railway on a steep forested hillside, with wet wooden sleepers, stone ballast and old wooden telegraph poles',
-    bridge: 'an old iron railway bridge over a deep black ravine, its middle span fallen away so that bent rails hang over the drop, a steep forested hillside behind',
+    line: { is: 'a single-track narrow-gauge mountain railway on a steep forested hillside, with wet wooden sleepers, stone ballast and old wooden telegraph poles',
+      shapes: 'the pale bars are wet steel rails on wooden sleepers; the cones are dark pine trees on a steep hillside' },
+    bridge: { is: 'an old iron railway bridge over a deep black ravine, its middle span fallen away so that bent rails hang over the drop, a steep forested hillside behind',
+      shapes: 'the pale bars are wet steel rails, bent and hanging where the bridge has broken; the grey posts and beams are the rusted iron railing and girders of the bridge; the dark grey ground far below is the bottom of the ravine' },
   },
   cast: {
     keeper: { label: 'the signalman', class: 'person', colour: '#d9a21e', height: 1.74,
       is: 'a lean Indian man of about sixty with a grey moustache, short grey stubble and deep lines, wearing a mustard yellow oilskin raincoat to the knee, dark trousers, black rubber boots and a dark blue wool cap',
       one: 'one man' },
-    lamp: { label: 'the red lantern', colour: '#e3261b', is: 'an old railway hand lantern with a red glass and a wire handle, thirty centimetres tall', still: true, one: 'one red lantern' },
+    lamp: { label: 'the red lantern', colour: '#e3261b', reads: 'the small bright red shape in his hand', is: 'an old railway hand lantern with a red glass and a wire handle, thirty centimetres tall', still: true, one: 'one red lantern' },
     engine: { label: 'the steam locomotive', class: 'train', colour: '#2f5747', is: 'a small old narrow-gauge steam engine in dark green and black with a red buffer beam, one big round headlight in front of the chimney, brass rims and heavy soot', one: 'one steam train' },
-    carriages: { label: 'the carriages', colour: '#6f2f2a', is: 'two old wooden maroon passenger carriages with warm lit windows', count: false, still: true },
+    carriages: { label: 'the carriages', colour: '#6f2f2a', reads: 'the long dark red boxes', is: 'two old wooden maroon passenger carriages with warm lit windows', count: false, still: true },
   },
   sheets: [
     { id: 'keeper', of: 'keeper', kind: 'person' },
@@ -231,7 +233,7 @@ export default {
 
   shots: [
     {
-      id: 'gap', name: 'The gap', seconds: 6, main: 'keeper', place: 'bridge',
+      id: 'gap', name: 'The gap', seconds: 6, key: 5.9, main: 'keeper', place: 'bridge',
       act(t, w) {
         const s = distance(t, [[0, 1.45], [2.9, 1.45], [3.7, 0]]);
         w.keeper.go(walkway, 40 - 6.35 + s, { lean: keyed(t, [[2.9, 3], [3.5, -5], [4.4, 7], [6, 7]], 'smooth') });
@@ -254,7 +256,7 @@ export default {
       ends: 'the signalman looking back over his shoulder at the edge of the drop',
     },
     {
-      id: 'light', name: 'The light', seconds: 4, main: 'keeper', place: 'line',
+      id: 'light', name: 'The light', seconds: 4, key: 3.6, main: 'keeper', place: 'line',
       act(t, w) {
         w.keeper.at([-3.1, 0.22, 0.62], -90).lean(3);
         w.keeper.reachLocal('left', new (w.keeper.position.constructor)(0.34, 0.86, 0.1));
@@ -271,7 +273,7 @@ export default {
       ends: 'the headlight shining straight at us beyond him',
     },
     {
-      id: 'run', name: 'The run', seconds: 6, main: 'keeper', place: 'line',
+      id: 'run', name: 'The run', seconds: 6, key: 3, main: 'keeper', place: 'line',
       act(t, w) {
         const s = 20 + distance(t, [[0, 4.4], [1, 4.9], [6, 4.9]]);
         w.keeper.go(beside, s, { gait: 'run' });
@@ -290,7 +292,7 @@ export default {
       ends: 'the signalman still running, lit white from the front',
     },
     {
-      id: 'warning', name: 'The warning', seconds: 4, main: 'keeper', place: 'line',
+      id: 'warning', name: 'The warning', seconds: 4, key: 0.45, main: 'keeper', place: 'line',
       act(t, w) {
         w.keeper.at([-52, 0.14, 1.75], -90).lean(-3 + 3 * Math.sin(t * 3.1));
         // Wide arcs on his left, so the lantern never covers his face.
@@ -314,7 +316,7 @@ export default {
       allow: ['headroom', 'subject cut by the frame'], // the empty space is where the lantern swings
     },
     {
-      id: 'brakes', name: 'The brakes', seconds: 3, main: 'engine', place: 'line',
+      id: 'brakes', name: 'The brakes', seconds: 3, key: 0.3, main: 'engine', place: 'line',
       act(t, w) {
         run(w, -30.2 + distance(t, [[0, 6.4], [3, 3]]));
         for (const wheel of w.wheels) wheel.rotation.x = 0.4; // the brakes have locked them
@@ -329,7 +331,7 @@ export default {
       ends: 'the driving wheels sliding past in a shower of sparks',
     },
     {
-      id: 'brink', name: 'The brink', seconds: 7, main: 'engine', place: 'bridge',
+      id: 'brink', name: 'The brink', seconds: 7, key: 6.6, main: 'engine', place: 'bridge',
       act(t, w) {
         run(w, -12.5 + distance(t, [[0, 5.75], [4.45, 0]]));
         for (const wheel of w.wheels) wheel.rotation.x = 0.4;

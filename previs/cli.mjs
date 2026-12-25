@@ -15,6 +15,7 @@ const HELP = `usage: node previs/cli.mjs <command> <film.js> [options]
   render    draw everything: clean and review films, passes, measurements, board  --shots 2,3 --no-review
   pieces    cut the clean draft into files a video model accepts                  --most 10
   sheets    print the prompts for the reference sheets
+  keys      draw the draft frame of each shot that an image model makes real, and its prompt
 
   --out DIR     where to write (default previs/output/<film>)
   --pages N     browser pages drawing at once (default 2)
@@ -71,7 +72,7 @@ function specText(film, facts) {
 
 async function writeText({ stage, film, studies, facts }, out, { form, most }) {
   const { check, checkText } = await import('./lib/check.mjs');
-  const { compile, lint, pieces, sheetPrompt } = await import('./lib/prompt.mjs');
+  const { compile, keyPrompt, lint, pieces, sheetPrompt } = await import('./lib/prompt.mjs');
   const { planOf } = await import('./lib/plan.mjs');
   mkdirSync(join(out, 'prompts'), { recursive: true });
   json(join(out, 'timeline.json'), timeline(film, facts));
@@ -87,10 +88,15 @@ async function writeText({ stage, film, studies, facts }, out, { form, most }) {
   const runs = [['film', all], ...cut.map((p, i) => [`piece-${i + 1}`, p.shots]), ...all.map((i) => [`shot-${String(i).padStart(2, '0')}`, [i]])];
   for (const [name, shots] of runs) {
     for (const kind of form ? [form] : ['draft', 'words']) {
-      const { text, sheets } = compile(film, facts, { shots, form: kind });
+      const { text, pictures } = compile(film, facts, { shots, form: kind });
       writeFileSync(join(out, 'prompts', `${name}.${kind}.txt`), text);
-      json(join(out, 'prompts', `${name}.${kind}.json`), { shots, form: kind, sheets, video: kind === 'draft' ? `pieces/${name}.mp4` : null });
+      json(join(out, 'prompts', `${name}.${kind}.json`), { shots, form: kind, pictures, video: kind === 'draft' ? `pieces/${name}.mp4` : null });
     }
+  }
+  for (const i of all) { // the first key picture sets the light; the others are told to match it
+    const { text, pictures } = keyPrompt(film, facts, i, { like: i === 1 ? null : 1 });
+    writeFileSync(join(out, 'prompts', `key-${String(i).padStart(2, '0')}.txt`), text);
+    json(join(out, 'prompts', `key-${String(i).padStart(2, '0')}.json`), { pictures });
   }
   for (const sheet of film.sheets ?? []) writeFileSync(join(out, 'prompts', `sheet-${sheet.id}.txt`), `${sheetPrompt(film, sheet)}\n`);
   return { report, pieces: cut, lint: lint(film) };
@@ -148,11 +154,27 @@ async function main() {
     const { pieces } = await import('./lib/prompt.mjs');
     const { shotFile } = await import('./lib/render.mjs');
     const { join709 } = await import('./lib/video.mjs');
+    const missing = film.shots.filter((s) => !existsSync(shotFile(out, s.index))).map((s) => s.index);
+    if (missing.length) throw new Error(`${missing.length > 1 ? `shots ${missing.join(', ')} are` : `shot ${missing[0]} is`} not drawn yet: run "render" first`);
     for (const [i, piece] of pieces(film, { most }).entries()) {
       const file = join(out, 'pieces', `piece-${i + 1}.mp4`);
       await join709(piece.shots.map((n) => shotFile(out, n)), file);
       console.log(`${file}: shots ${piece.shots.join(', ')}, ${piece.seconds} s, ask for ${piece.ask} s`);
     }
+    return 0;
+  }
+  if (command === 'keys') {
+    const { stills } = await import('./lib/render.mjs');
+    const { keyPrompt } = await import('./lib/prompt.mjs');
+    mkdirSync(join(out, 'keys'), { recursive: true });
+    const wanted = facts.filter((f) => !values.shots || shotList(values.shots).includes(f.index));
+    const drawn = await stills(path, film, { shots: facts }, wanted.map((f) => [f.index, f.key]), { width: film.width });
+    wanted.forEach((f, i) => {
+      const file = join(out, 'keys', `shot-${String(f.index).padStart(2, '0')}.draft.png`);
+      writeFileSync(file, drawn[i]);
+      const { text, pictures } = keyPrompt(film, facts, f.index, { like: f.index === 1 ? null : 1 });
+      console.log(`${file}\nshot ${f.index} at ${f.key} s. Attach: ${pictures.map((p) => (p.kind === 'draft' ? 'this frame' : p.kind === 'key' ? `the finished picture of shot ${p.shot}` : `sheet ${p.id}`)).join(', ')}\n\n${text}`);
+    });
     return 0;
   }
   if (command === 'sheets') {

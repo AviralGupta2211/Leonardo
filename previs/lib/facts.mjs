@@ -143,6 +143,18 @@ export function study(stage) {
   });
 }
 
+// The moment of a shot that makes the best single picture: most of the cast in view, the main one
+// large and whole, and rather late than early, since a shot usually builds. Seconds from its start.
+export function keyMoment({ shot, frames, main }) {
+  if (shot.key !== undefined) return shot.key;
+  const worth = frames.map((f, i) => {
+    const o = f.objects[main];
+    const cut = o ? Math.max(0, -o.full[0], o.full[2] - 1) : 1;
+    return Object.values(f.objects).filter((x) => x.area > 0.0003).length + (o ? Math.min(1, 4 * o.area) - cut : -1) + (0.3 * i) / frames.length;
+  });
+  return num(worth.indexOf(Math.max(...worth)) / shot.fps);
+}
+
 // The facts of one shot in the shape of spec.json.
 export function factsOf(stage, study) {
   const { film } = stage;
@@ -176,7 +188,7 @@ export function factsOf(stage, study) {
     subjects, counts,
     speech: shot.says.map((s) => ({ who: s.who, line: s.line, language: s.language ?? 'English', start: s.at, end: s.to, manner: s.manner ?? null })),
     events: shot.action.map((b) => ({ at: b.at, does: b.does, sound: b.sound ?? null, contact: Boolean(b.contact) })),
-    sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null };
+    sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null, key: keyMoment(study) };
 }
 
 // One line a person can read: lens, height, size, move, steadiness.
