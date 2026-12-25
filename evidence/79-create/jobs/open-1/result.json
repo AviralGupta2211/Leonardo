@@ -1,0 +1,21 @@
+{
+  "status": "checked",
+  "take": 3,
+  "takes": 3,
+  "project": "take-3/scene.blend",
+  "failed": [],
+  "error": null,
+  "for_review": [
+    {
+      "quote": "panoramic",
+      "why": "Breadth of view is judged by eye"
+    },
+    {
+      "quote": "fantasy land",
+      "why": "Wonder is judged by eye"
+    }
+  ],
+  "unquoted_words": [],
+  "creative_acceptance": "not reviewed",
+  "worker_s": 167.945
+}

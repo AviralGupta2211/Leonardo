@@ -1,0 +1,89 @@
+{
+  "subject": "Zebra",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Zebra",
+      "when": "always",
+      "quote": "a zebra"
+    },
+    {
+      "check": "visible",
+      "object": "Giraffe",
+      "when": "always",
+      "quote": "a giraffe"
+    },
+    {
+      "check": "relation",
+      "a": "Zebra",
+      "b": "Giraffe",
+      "is": "left_of",
+      "when": "always",
+      "quote": "a zebra on the left of a giraffe"
+    },
+    {
+      "check": "apart",
+      "a": "Zebra",
+      "b": "Giraffe",
+      "when": "always",
+      "quote": "on the left of"
+    },
+    {
+      "check": "color",
+      "object": "Zebra",
+      "name": "black",
+      "quote": "a zebra"
+    },
+    {
+      "check": "color",
+      "object": "Zebra",
+      "name": "white",
+      "quote": "a zebra"
+    },
+    {
+      "check": "larger",
+      "a": "Giraffe",
+      "b": "Zebra",
+      "min_ratio": 1.3,
+      "quote": "a giraffe"
+    },
+    {
+      "check": "exists",
+      "object": "Zebra * leg",
+      "count": 4,
+      "quote": "a zebra"
+    },
+    {
+      "check": "exists",
+      "object": "Giraffe * leg",
+      "count": 4,
+      "quote": "a giraffe"
+    },
+    {
+      "check": "camera",
+      "motion": "still",
+      "quote": "front view"
+    },
+    {
+      "check": "touches",
+      "a": "Zebra",
+      "b": "Ground",
+      "when": "always",
+      "quote": "a zebra"
+    },
+    {
+      "check": "touches",
+      "a": "Giraffe",
+      "b": "Ground",
+      "when": "always",
+      "quote": "a giraffe"
+    }
+  ],
+  "review": [
+    {
+      "quote": "front view",
+      "why": "No check measures which way an animal faces"
+    }
+  ],
+  "airborne": []
+}

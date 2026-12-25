@@ -1,0 +1,289 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "a5e5482b0480118497605d5b53211a488295a363129f121b145f441f5f810060",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 14582
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Bowl",
+    "when": "always",
+    "quote": "a pink bowl",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.639
+     }
+    }
+   },
+   {
+    "check": "color",
+    "object": "Bowl",
+    "name": "pink",
+    "quote": "pink bowl",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Pink glaze",
+       "nearest": [
+        "pink",
+        "silver"
+       ],
+       "share": 15.39968
+      },
+      {
+       "material": "Bare clay",
+       "nearest": [
+        "cream",
+        "white"
+       ],
+       "share": 1.39392
+      }
+     ]
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Bowl",
+    "count": 1,
+    "quote": "a pink bowl",
+    "passed": true,
+    "observed": {
+     "count": 1
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Bowl",
+    "b": "Table",
+    "when": "always",
+    "quote": "bowl",
+    "passed": true,
+    "observed": {
+     "value": 0.053
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Table",
+    "when": "always",
+    "quote": "bowl",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.346,
+      "unblocked": 0.077,
+      "picture": 0.268
+     }
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.6573,
+      "spread": 0.1201,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.6484,
+      "spread": 0.1226,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.6372,
+      "spread": 0.1269,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.6354,
+      "spread": 0.1288,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1201
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "79452003b7543412bd8a8cfe1ca56f6558b09d0b8a940bd62f198d4e59f7fbd2",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 14582
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Bowl",
+    "when": "always",
+    "quote": "a pink bowl",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.617
+     }
+    }
+   },
+   {
+    "check": "color",
+    "object": "Bowl",
+    "name": "pink",
+    "quote": "pink bowl",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Pink glaze",
+       "nearest": [
+        "pink",
+        "silver"
+       ],
+       "share": 15.39968
+      },
+      {
+       "material": "Bare clay",
+       "nearest": [
+        "cream",
+        "white"
+       ],
+       "share": 2.33728
+      }
+     ]
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Bowl",
+    "count": 1,
+    "quote": "a pink bowl",
+    "passed": true,
+    "observed": {
+     "count": 1
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Bowl",
+    "b": "Table",
+    "when": "always",
+    "quote": "bowl",
+    "passed": true,
+    "observed": {
+     "value": 0.053
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Table",
+    "when": "always",
+    "quote": "bowl",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 0.5,
+      "unblocked": 0.115
+     }
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.631,
+      "spread": 0.1473,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.6228,
+      "spread": 0.1491,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.6106,
+      "spread": 0.151,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.6075,
+      "spread": 0.1517,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1473
+    }
+   }
+  ]
+ }
+]

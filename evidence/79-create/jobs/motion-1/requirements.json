@@ -1,0 +1,66 @@
+{
+  "subject": "Motorcycle",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Motorcycle",
+      "when": "always",
+      "quote": "a motorcycle"
+    },
+    {
+      "check": "exists",
+      "object": "* wheel",
+      "count": 2,
+      "quote": "a motorcycle"
+    },
+    {
+      "check": "moves",
+      "object": "Motorcycle",
+      "min_sizes": 5,
+      "quote": "accelerating to gain speed",
+      "direction": "sideways"
+    },
+    {
+      "check": "rotates",
+      "object": "Rear wheel",
+      "min_degrees": 360,
+      "quote": "accelerating"
+    },
+    {
+      "check": "rotates",
+      "object": "Front wheel",
+      "min_degrees": 360,
+      "quote": "accelerating"
+    },
+    {
+      "check": "touches",
+      "a": "Rear wheel",
+      "b": "Road",
+      "when": "always",
+      "quote": "a motorcycle"
+    },
+    {
+      "check": "touches",
+      "a": "Front wheel",
+      "b": "Road",
+      "when": "always",
+      "quote": "a motorcycle"
+    },
+    {
+      "check": "exists",
+      "object": "Rider",
+      "quote": "a motorcycle accelerating"
+    }
+  ],
+  "review": [
+    {
+      "quote": "accelerating to gain speed",
+      "why": "No check compares early speed with late speed"
+    },
+    {
+      "quote": "a motorcycle",
+      "why": "Whether it reads as this is judged by eye"
+    }
+  ],
+  "airborne": []
+}

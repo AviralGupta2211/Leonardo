@@ -1,0 +1,55 @@
+{
+  "subject": "Cat",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Cat",
+      "when": "always",
+      "quote": "a white cat"
+    },
+    {
+      "check": "color",
+      "object": "Cat",
+      "name": "white",
+      "quote": "a white cat"
+    },
+    {
+      "check": "exists",
+      "object": "Cat eye *",
+      "count": 2,
+      "quote": "cat"
+    },
+    {
+      "check": "exists",
+      "object": "Cat ear *",
+      "count": 2,
+      "quote": "cat"
+    },
+    {
+      "check": "visible",
+      "object": "Cat tail",
+      "when": "always",
+      "quote": "cat"
+    },
+    {
+      "check": "touches",
+      "a": "Cat",
+      "b": "Floor",
+      "when": "always",
+      "quote": "cat"
+    },
+    {
+      "check": "moves",
+      "object": "Cat tail",
+      "min_sizes": 0.05,
+      "quote": "cat"
+    }
+  ],
+  "review": [
+    {
+      "quote": "a white cat",
+      "why": "Whether it reads as a living cat is judged by eye"
+    }
+  ],
+  "airborne": []
+}

@@ -1,0 +1,592 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "69cf8171583ed000b890520702f40004c934f0bb466c54d58630d9f5baff1965",
+  "passed": false,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": false,
+    "observed": {
+     "floating": [
+      [
+       "Elephant eye -1"
+      ],
+      [
+       "Elephant eye 1"
+      ],
+      [
+       "Hind left nail 2"
+      ],
+      [
+       "Hind left nail 3"
+      ],
+      [
+       "Front left nail 2"
+      ],
+      [
+       "Front left nail 3"
+      ],
+      [
+       "Hind right nail 2"
+      ],
+      [
+       "Hind right nail 3"
+      ]
+     ]
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 234257
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Elephant",
+    "when": "always",
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.658
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "* leg",
+    "count": 4,
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "count": 4
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Trunk",
+    "when": "always",
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.404
+     }
+    }
+   },
+   {
+    "check": "moves",
+    "object": "Elephant",
+    "min_sizes": 0.4,
+    "quote": "taking a peaceful walk",
+    "direction": "sideways",
+    "passed": true,
+    "observed": {
+     "sizes": 0.539
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "* leg",
+    "min_degrees": 30,
+    "quote": "walk",
+    "passed": true,
+    "observed": {
+     "degrees": 197.6
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Elephant",
+    "b": "Ground",
+    "when": "always",
+    "quote": "walk",
+    "passed": true,
+    "observed": {
+     "value": 0.0105
+    }
+   },
+   {
+    "check": "color",
+    "object": "Elephant",
+    "name": "gray",
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Elephant hide",
+       "nearest": [
+        "gray",
+        "silver"
+       ],
+       "share": 118.06466
+      },
+      {
+       "material": "Ivory",
+       "nearest": [
+        "cream",
+        "white"
+       ],
+       "share": 3.10438
+      },
+      {
+       "material": "Toenail",
+       "nearest": [
+        "silver",
+        "gray"
+       ],
+       "share": 1.18527
+      },
+      {
+       "material": "Tail hair",
+       "nearest": [
+        "black",
+        "brown"
+       ],
+       "share": 0.14174
+      }
+     ]
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.5672,
+      "spread": 0.1618,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.5566,
+      "spread": 0.1628,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.5457,
+      "spread": 0.1652,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.5329,
+      "spread": 0.1684,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1618
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.07008
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "324651d25da90fe773b41db9e331726413697b33abe26b6731e67ff8e58bf0c3",
+  "passed": false,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": false,
+    "observed": {
+     "floating": [
+      [
+       "Elephant eye -1"
+      ]
+     ]
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 233457
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Elephant",
+    "when": "always",
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.595
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "* leg",
+    "count": 4,
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "count": 4
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Trunk",
+    "when": "always",
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.402
+     }
+    }
+   },
+   {
+    "check": "moves",
+    "object": "Elephant",
+    "min_sizes": 0.4,
+    "quote": "taking a peaceful walk",
+    "direction": "sideways",
+    "passed": true,
+    "observed": {
+     "sizes": 0.428
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "* leg",
+    "min_degrees": 30,
+    "quote": "walk",
+    "passed": true,
+    "observed": {
+     "degrees": 217.2
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Elephant",
+    "b": "Ground",
+    "when": "always",
+    "quote": "walk",
+    "passed": true,
+    "observed": {
+     "value": 0.0105
+    }
+   },
+   {
+    "check": "color",
+    "object": "Elephant",
+    "name": "gray",
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Elephant hide",
+       "nearest": [
+        "gray",
+        "silver"
+       ],
+       "share": 112.67543
+      },
+      {
+       "material": "Ivory",
+       "nearest": [
+        "cream",
+        "white"
+       ],
+       "share": 3.10438
+      },
+      {
+       "material": "Toenail",
+       "nearest": [
+        "silver",
+        "gray"
+       ],
+       "share": 1.18527
+      },
+      {
+       "material": "Dark eye",
+       "nearest": [
+        "black",
+        "navy"
+       ],
+       "share": 0.1728
+      }
+     ]
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.5839,
+      "spread": 0.148,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.5747,
+      "spread": 0.1511,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.5668,
+      "spread": 0.1525,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.5581,
+      "spread": 0.1528,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.148
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.05671
+    }
+   }
+  ]
+ },
+ {
+  "take": 3,
+  "program_sha256": "36276fe1bfbd3c13dc6c910f57bb9920b5b9652dbed04f83012d5547adfde9c6",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 236049
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Elephant",
+    "when": "always",
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.616
+     }
+    }
+   },
+   {
+    "check": "exists",
+    "object": "* leg",
+    "count": 4,
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "count": 4
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Trunk",
+    "when": "always",
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.402
+     }
+    }
+   },
+   {
+    "check": "moves",
+    "object": "Elephant",
+    "min_sizes": 0.4,
+    "quote": "taking a peaceful walk",
+    "direction": "sideways",
+    "passed": true,
+    "observed": {
+     "sizes": 0.428
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "* leg",
+    "min_degrees": 30,
+    "quote": "walk",
+    "passed": true,
+    "observed": {
+     "degrees": 217.2
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Elephant",
+    "b": "Ground",
+    "when": "always",
+    "quote": "walk",
+    "passed": true,
+    "observed": {
+     "value": 0.0105
+    }
+   },
+   {
+    "check": "color",
+    "object": "Elephant",
+    "name": "gray",
+    "quote": "an elephant",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "Elephant hide",
+       "nearest": [
+        "gray",
+        "silver"
+       ],
+       "share": 112.82321
+      },
+      {
+       "material": "Ivory",
+       "nearest": [
+        "cream",
+        "white"
+       ],
+       "share": 3.10438
+      },
+      {
+       "material": "Toenail",
+       "nearest": [
+        "silver",
+        "gray"
+       ],
+       "share": 1.18527
+      },
+      {
+       "material": "Dark eye",
+       "nearest": [
+        "black",
+        "navy"
+       ],
+       "share": 0.1452
+      }
+     ]
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.5838,
+      "spread": 0.1481,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.5745,
+      "spread": 0.1513,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.5667,
+      "spread": 0.1526,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.558,
+      "spread": 0.153,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.1481
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.0569
+    }
+   }
+  ]
+ }
+]

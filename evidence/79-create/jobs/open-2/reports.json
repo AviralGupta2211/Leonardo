@@ -1,0 +1,374 @@
+[
+ {
+  "take": 1,
+  "program_sha256": "c92dbea1fe5f331677f96d87aa2a1c7d107297f4066d1bbfdc1b6680953f48cc",
+  "passed": false,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 2300
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Dancer *",
+    "count": 3,
+    "quote": "Origami dancers",
+    "passed": true,
+    "observed": {
+     "count": 3
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Dancers",
+    "when": "always",
+    "quote": "Origami dancers",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.747
+     }
+    }
+   },
+   {
+    "check": "color",
+    "object": "Dancers",
+    "name": "white",
+    "quote": "in white paper",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "White paper",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 39.13173
+      },
+      {
+       "material": "White paper inside",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 3.96045
+      }
+     ]
+    }
+   },
+   {
+    "check": "color",
+    "object": "Backdrop",
+    "name": "white",
+    "quote": "on white background",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "White backdrop",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 15155.99945
+      }
+     ]
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Dancer * arms",
+    "min_degrees": 60,
+    "quote": "dancing modern dance",
+    "passed": true,
+    "observed": {
+     "degrees": 1531.4
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Dancer * leg",
+    "min_degrees": 30,
+    "quote": "dancing modern dance",
+    "passed": true,
+    "observed": {
+     "degrees": 753.4
+    }
+   },
+   {
+    "check": "changes",
+    "object": "Dancers",
+    "what": "size",
+    "quote": "dancing",
+    "passed": true,
+    "observed": {
+     "ratio": 1.152
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Dancers",
+    "b": "Backdrop",
+    "when": "always",
+    "quote": "dancers",
+    "passed": true,
+    "observed": {
+     "value": 0.0
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.8616,
+      "spread": 0.0276,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.8646,
+      "spread": 0.0244,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.8636,
+      "spread": 0.0252,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.863,
+      "spread": 0.0274,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": false,
+    "observed": {
+     "lowest": 0.0244
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.01293
+    }
+   }
+  ]
+ },
+ {
+  "take": 2,
+  "program_sha256": "38e948ba2d4a3cfcae64e1b2f4441b68051bbff4d4211635b1203b9931af6d6a",
+  "passed": true,
+  "checks": [
+   {
+    "check": "attached",
+    "passed": true,
+    "observed": {
+     "floating": []
+    }
+   },
+   {
+    "check": "materials",
+    "passed": true,
+    "observed": {
+     "without": []
+    }
+   },
+   {
+    "check": "budget",
+    "passed": true,
+    "observed": {
+     "faces": 2300
+    }
+   },
+   {
+    "check": "exists",
+    "object": "Dancer *",
+    "count": 3,
+    "quote": "Origami dancers",
+    "passed": true,
+    "observed": {
+     "count": 3
+    }
+   },
+   {
+    "check": "visible",
+    "object": "Dancers",
+    "when": "always",
+    "quote": "Origami dancers",
+    "passed": true,
+    "observed": {
+     "value": {
+      "in_frame": 1.0,
+      "unblocked": 0.755
+     }
+    }
+   },
+   {
+    "check": "color",
+    "object": "Dancers",
+    "name": "white",
+    "quote": "in white paper",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "White paper",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 39.13173
+      },
+      {
+       "material": "White paper inside",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 3.96045
+      }
+     ]
+    }
+   },
+   {
+    "check": "color",
+    "object": "Backdrop",
+    "name": "white",
+    "quote": "on white background",
+    "passed": true,
+    "observed": {
+     "materials": [
+      {
+       "material": "White backdrop",
+       "nearest": [
+        "white",
+        "cream"
+       ],
+       "share": 15155.99945
+      }
+     ]
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Dancer * arms",
+    "min_degrees": 60,
+    "quote": "dancing modern dance",
+    "passed": true,
+    "observed": {
+     "degrees": 1531.4
+    }
+   },
+   {
+    "check": "rotates",
+    "object": "Dancer * leg",
+    "min_degrees": 30,
+    "quote": "dancing modern dance",
+    "passed": true,
+    "observed": {
+     "degrees": 753.4
+    }
+   },
+   {
+    "check": "changes",
+    "object": "Dancers",
+    "what": "size",
+    "quote": "dancing",
+    "passed": true,
+    "observed": {
+     "ratio": 1.14
+    }
+   },
+   {
+    "check": "touches",
+    "a": "Dancers",
+    "b": "Backdrop",
+    "when": "always",
+    "quote": "dancers",
+    "passed": true,
+    "observed": {
+     "value": 0.0
+    }
+   },
+   {
+    "check": "exposure",
+    "passed": true,
+    "observed": [
+     {
+      "frame": 1,
+      "mean": 0.8455,
+      "spread": 0.0587,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 32,
+      "mean": 0.851,
+      "spread": 0.0529,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 64,
+      "mean": 0.8509,
+      "spread": 0.0535,
+      "black": 0.0,
+      "white": 0.0
+     },
+     {
+      "frame": 96,
+      "mean": 0.8484,
+      "spread": 0.0615,
+      "black": 0.0,
+      "white": 0.0
+     }
+    ]
+   },
+   {
+    "check": "contrast",
+    "passed": true,
+    "observed": {
+     "lowest": 0.0529
+    }
+   },
+   {
+    "check": "picture_moves",
+    "passed": true,
+    "observed": {
+     "largest_change": 0.02044
+    }
+   }
+  ]
+ }
+]

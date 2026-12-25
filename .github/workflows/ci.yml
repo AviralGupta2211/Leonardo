@@ -20,3 +20,17 @@ jobs:
       - run: python -m pytest
       - run: python -m compileall -q src
       - run: ruff check .
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e '.[dev]' bpy==4.5.18
+      - name: Install Blender's system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libice6 libsm6 \
+            libxfixes3 libxi6 libxkbcommon0 libxrender1 libxxf86vm1
+      - run: LEONARDO_BPY_PYTHON="$(which python)" python -m pytest -rs tests/test_create_blender.py

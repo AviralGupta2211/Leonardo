@@ -1,0 +1,21 @@
+{
+  "status": "checked",
+  "take": 3,
+  "takes": 3,
+  "project": "take-3/scene.blend",
+  "failed": [],
+  "error": null,
+  "for_review": [
+    {
+      "quote": "by Hokusai, in the style of Ukiyo",
+      "why": "Print style is judged by eye"
+    },
+    {
+      "quote": "beautiful",
+      "why": "Judged by eye"
+    }
+  ],
+  "unquoted_words": [],
+  "creative_acceptance": "not reviewed",
+  "worker_s": 220.086
+}

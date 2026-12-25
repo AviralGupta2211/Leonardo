@@ -1,5 +1,7 @@
 # Leonardo
 
+**New: [create a shot from any brief](docs/CREATE.md).** A language model writes the scene as code, and Leonardo builds, measures and repairs it. [Twelve unseen briefs, every take included](evidence/79-create/README.md).
+
 [Leonardo III research plan](docs/LEONARDO_III.md) · [Watch Meridian](evidence/25-meridian/meridian.mp4) · [Dynamic rendering and assembly results](evidence/25-meridian/README.md)
 
 [Watch the brass press](evidence/19-press/mint-preview.mp4) · [See the fitted recovery law, alternative controls and editable project instructions](evidence/19-press/README.md)

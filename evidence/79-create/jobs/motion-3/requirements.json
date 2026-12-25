@@ -1,0 +1,67 @@
+{
+  "subject": "Presenter",
+  "checks": [
+    {
+      "check": "visible",
+      "object": "Presenter",
+      "when": "always",
+      "quote": "a person giving a presentation"
+    },
+    {
+      "check": "visible",
+      "object": "Screen",
+      "when": "always",
+      "quote": "a presentation"
+    },
+    {
+      "check": "exists",
+      "object": "Colleague *",
+      "count": 8,
+      "quote": "a room full of colleagues"
+    },
+    {
+      "check": "visible",
+      "object": "Colleague *",
+      "when": "always",
+      "quote": "colleagues"
+    },
+    {
+      "check": "rotates",
+      "object": "Presenter * arm",
+      "min_degrees": 25,
+      "quote": "giving a presentation"
+    },
+    {
+      "check": "relation",
+      "a": "Presenter",
+      "b": "Colleague *",
+      "is": "behind",
+      "when": "always",
+      "quote": "giving a presentation to a room full of colleagues"
+    },
+    {
+      "check": "touches",
+      "a": "Presenter",
+      "b": "Floor",
+      "when": "always",
+      "quote": "a person"
+    },
+    {
+      "check": "visible",
+      "object": "Back wall",
+      "when": "always",
+      "quote": "room"
+    }
+  ],
+  "review": [
+    {
+      "quote": "a person",
+      "why": "Whether it reads as this is judged by eye"
+    },
+    {
+      "quote": "giving a presentation",
+      "why": "Whether the gesture reads as presenting is judged by eye"
+    }
+  ],
+  "airborne": []
+}

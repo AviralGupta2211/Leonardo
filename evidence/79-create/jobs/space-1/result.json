@@ -1,0 +1,17 @@
+{
+  "status": "checked",
+  "take": 2,
+  "takes": 2,
+  "project": "take-2/scene.blend",
+  "failed": [],
+  "error": null,
+  "for_review": [
+    {
+      "quote": "front view",
+      "why": "No check measures which way an animal faces"
+    }
+  ],
+  "unquoted_words": [],
+  "creative_acceptance": "not reviewed",
+  "worker_s": 134.252
+}
