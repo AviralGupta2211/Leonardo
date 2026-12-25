@@ -2,6 +2,8 @@
 //   g++ -std=c++17 -O2 -Wall -Wextra -pthread -I films films/kit/tests/rigid_test.cpp -o films/build/tests/rigid_test
 #include "kit/rigid.h"
 
+#include <ctime>
+
 using namespace lk;
 
 static int failures = 0;
@@ -159,6 +161,35 @@ int main() {
     Vec3 a = first.at_step(ball, 100).p, b = first.at_step(ball, 101).p, mid = first.position(ball, 100.5 * first.dt);
     check(length(mid - (a + b) * 0.5f) < 1e-5f && length(b - a) > 1e-3f, "pose is interpolated between steps",
           strf("ball moves %.1f mm in the step, midpoint error %.1e m", length(b - a) * 1000, length(mid - (a + b) * 0.5f)));
+    // Between two steps every body moves along the straight line between its two poses, at an even
+    // rate, and its rotation stays a rotation.
+    float worst_line = 0, worst_rot = 0;
+    for (int i = 1; i < first.bodies(); ++i)
+      for (int s = 230; s < 330; s += 7) {
+        Vec3 p0 = first.at_step(i, s).p, p1 = first.at_step(i, s + 1).p;
+        for (float f : {0.25f, 0.5f, 0.75f}) {
+          double t = ((double)s + (double)f) * (double)first.dt;
+          worst_line = std::max(worst_line, length(first.position(i, t) - lerp(p0, p1, f)));
+          Mat4 m = first.pose(i, t);
+          Vec3 cx(m.m[0][0], m.m[1][0], m.m[2][0]), cy(m.m[0][1], m.m[1][1], m.m[2][1]), cz(m.m[0][2], m.m[1][2], m.m[2][2]);
+          worst_rot = std::max(worst_rot, std::fabs(dot(cross(cx, cy), cz) - 1.0f) + std::fabs(dot(cx, cy)) + std::fabs(length(cx) - 1.0f));
+        }
+      }
+    check(worst_line < 2e-5f && worst_rot < 1e-4f, "poses between steps lie on the line and stay rotations",
+          strf("off the line by %.1e m, off a rotation by %.1e, during the blast", worst_line, worst_rot));
+    // The impacts are in time order, each with a positive finite impulse, a speed above the floor, and two bodies.
+    bool events_ok = !first.events.empty();
+    float strongest = 0;
+    for (size_t e = 0; e < first.events.size(); ++e) {
+      const rigid::ContactEvent& ev = first.events[e];
+      events_ok = events_ok && ev.impulse > 0 && std::isfinite(ev.impulse) && ev.speed >= 0.3f && is_finite(ev.point) && ev.a >= 0 &&
+                  ev.b > ev.a && ev.b < first.bodies() && std::fabs(length(ev.normal) - 1.0f) < 1e-3f && ev.time >= 0 && ev.time <= 1.5f + 1e-3f &&
+                  (e == 0 || ev.time >= first.events[e - 1].time);
+      strongest = std::max(strongest, ev.impulse);
+    }
+    // The ball weighs 1,145 kg and flies at 14.2 m/s: no single impact can pass on more than that.
+    check(events_ok && strongest < 1145.0f * 14.2f, "contact events are ordered and sensible",
+          strf("%zu events, strongest %.0f Ns, ball momentum %.0f Ns", first.events.size(), strongest, 1145.0f * 14.2f));
     rigid::World w2;
     build_wall_shot(w2, 8, 6, nullptr);
     uint64_t f1 = w2.fingerprint(1.5);
@@ -255,14 +286,35 @@ int main() {
     int ball = 0;
     rigid::Group wall = build_wall_shot(w, 40, 25, &ball);
     // Before the ball arrives nothing may move by itself.
+    // The time counted is the processor time this thread used: the machine is shared, and the clock
+    // on the wall has shown anything from 7 to 18 s for the same work.
     Timer timer;
+    std::clock_t cpu0 = std::clock();
     float worst_before = 0;
     std::vector<Vec3> start;
     for (int i = wall.first; i < wall.end(); ++i) start.push_back(w[i].pos);
-    for (int s = 0; s < 96; ++s) w.step();  // 0.4 s; the ball reaches the wall at about 0.47 s
+    // Energy can only be lost. The ball's own (per kilogram, leaving out its spin) and everything's
+    // together are watched; a solver that makes momentum out of nothing shows up here at once.
+    auto ball_energy = [&]() { return 0.5f * length2(w[ball].vel) + 9.81f * w[ball].pos.y; };
+    auto total_energy = [&]() {
+      double e = 0;
+      for (int i = 0; i < w.size(); ++i)
+        if (w[i].motion == rigid::Motion::Dynamic) e += (double)rigid::kinetic_energy(w[i]) + (double)w[i].mass * 9.81 * (double)w[i].pos.y;
+      return e;
+    };
+    float ball_e0 = ball_energy(), ball_gain = 0;
+    double e0 = 0, total_gain = 0;
+    for (int s = 0; s < 96; ++s) {  // 0.4 s; the ball reaches the wall at about 0.47 s
+      w.step();
+      if (s == 0) e0 = total_energy();  // the first step fills in the masses
+    }
     for (int i = wall.first; i < wall.end(); ++i) worst_before = std::max(worst_before, length(w[i].pos - start[(size_t)(i - wall.first)]));
-    for (int s = 96; s < 1200; ++s) w.step();
-    double seconds = timer.seconds();
+    for (int s = 96; s < 1200; ++s) {
+      w.step();
+      ball_gain = std::max(ball_gain, ball_energy() / ball_e0 - 1.0f);
+      if (s % 8 == 0) total_gain = std::max(total_gain, total_energy() / e0 - 1.0);
+    }
+    double seconds = (double)(std::clock() - cpu0) / CLOCKS_PER_SEC, by_the_clock = timer.seconds();
     int displaced = 0, sunk = 0, flying = 0;
     for (int i = wall.first; i < wall.end(); ++i) {
       const rigid::Body& b = w[i];
@@ -274,7 +326,34 @@ int main() {
           strf("largest movement in the first 0.4 s: %.3f mm", worst_before * 1000));
     check(displaced > 30 && sunk == 0 && flying == 0, "the ball breaks the wall and nothing sinks or flies off",
           strf("%d bricks displaced, %d in the ground, %d far away, ball at z %.1f", displaced, sunk, flying, w[ball].pos.z));
-    check(seconds < 20.0, "1,012 bricks, 5 s simulated in under 20 s", strf("%.2f s on one thread", seconds));
+    check(seconds < 20.0, "1,012 bricks, 5 s simulated in under 20 s", strf("%.2f s of computing on one thread, %.2f s by the clock", seconds, by_the_clock));
+    check(ball_gain < 1e-3f && total_gain < 1e-3, "the strike adds no energy",
+          strf("largest rise: ball %.2e, everything %.2e of the starting energy; %.0f%% is left at the end", ball_gain, total_gain, 100.0 * total_energy() / e0));
+    int still_moving = 0;
+    for (int i = wall.first; i < wall.end(); ++i)
+      if (!w[i].asleep && length(w[i].vel) > 0.02f) ++still_moving;
+    std::printf("note %d of %d bricks are still moving faster than 2 cm/s after 5 s\n", still_moving, wall.count);
+  }
+
+  // 11. A slender wall (25 rows of 15 cm bricks) woken at the start and never allowed to sleep still stands.
+  {
+    rigid::World w;
+    w.add_ground(0);
+    rigid::WallSpec spec;
+    spec.bricks = 12; spec.rows = 25; spec.brick = Vec3(0.3f, 0.15f, 0.15f);
+    rigid::Group wall = rigid::wall(w, spec);
+    rigid::wake(w, wall);
+    w.cfg.sleeping = false;
+    std::vector<Vec3> start;
+    for (int i = wall.first; i < wall.end(); ++i) start.push_back(w[i].pos);
+    float worst = 0, fastest = 0;
+    for (int s = 0; s < 480; ++s) w.step();
+    for (int i = wall.first; i < wall.end(); ++i) {
+      worst = std::max(worst, length(w[i].pos - start[(size_t)(i - wall.first)]));
+      fastest = std::max(fastest, length(w[i].vel));
+    }
+    check(worst < 0.002f && fastest < 0.005f, "a 25-row wall left awake stands for 2 s",
+          strf("%d bricks, largest movement %.3f mm, fastest %.2f mm/s", wall.count, worst * 1000, fastest * 1000));
   }
 
   std::printf("%s: %d failure%s\n", failures == 0 ? "PASS" : "FAILED", failures, failures == 1 ? "" : "s");

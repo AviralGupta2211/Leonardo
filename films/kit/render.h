@@ -4,7 +4,11 @@
 //   * Triangle meshes with instancing. One tree per mesh (binned surface-area heuristic), cached
 //     by mesh pointer and Mesh::version; one tree over the objects, rebuilt every frame.
 //   * Path tracing with light sampling and BSDF sampling joined by multiple importance sampling.
+//   * Fog, smoke volumes and implicit surfaces; every light and sky kind of scene.h.
+//   * Rare bright samples of twice-bounced light are shared among neighbouring pixels, so frames
+//     at 16 to 48 samples have no bright specks and lose no light (Settings::firefly).
 //   * Guide mode draws key colours exactly as sketch.h defines them.
+//   Reference: docs/render.md. Tests: tests/render_test.cpp.
 //
 //   lk::RenderJob job;  job.scene = &scene;  job.cam = job.cam_end = cam;
 //   job.width = 480;  job.height = 270;  job.mode = lk::Mode::Final;
@@ -33,6 +37,12 @@ struct Settings {
   bool caustics = false;
   float filter_width = 1.5f;      // width of the Blackman-Harris pixel filter, in pixels
   float filter_glossy = 0.25f;    // least roughness of surfaces met after a diffuse bounce; 0 disables
+  // Light that has bounced off a rough surface and then bounced again (a lamp mirrored in a metal
+  // ball onto a wall, say) arrives as rare, very bright samples. One such sample may raise its
+  // pixel by at most this fraction of the pixel's own level; what is left over is shared among
+  // the nearby pixels of the same object, so no light is lost and no pixel is left as a bright
+  // speck. The share shrinks as the sample count grows and is nothing in the limit. 0 turns it off.
+  float firefly = 0.1f;
   size_t cache_triangles = 30000000;  // mesh trees kept between frames, counted in triangles
 };
 inline Settings& settings() { static Settings s; return s; }
@@ -686,6 +696,8 @@ struct Ctx {
   std::vector<std::shared_ptr<MeshAccel>> keep;
   std::vector<LightRec> lights;
   std::vector<int> shapes, suns, inst_light, vols;
+  std::vector<int> local;   // lights with a place in the scene, at most 16, for sampling lit fog
+  float local_lum = 0;
   int sky_light = -1;
   SkyDist skyd;
   Daylight day;
@@ -867,7 +879,7 @@ struct Bsdf {
   Vec3 fa{0, 0, 0}, fb{0, 0, 0};  // specular reflectance is fa + fb * (1 - cos)^5
   float a = 1, a2 = 1;     // GGX alpha of the specular lobe
   float cc = 0, ca = 1, ca2 = 1;
-  float glass = 0, ga = 0, gcomp = 1, ior = 1.5f;
+  float glass = 0, ga = 0, ior = 1.5f;
   Vec3 tint{1, 1, 1};
   bool thin = false, entering = true;
   float p_diff = 0, p_spec = 0, p_cc = 0, p_glass = 0;
@@ -920,12 +932,6 @@ inline void make_bsdf(const SurfPt& s, Vec3 wo, float rough_floor, Bsdf& b) {
     b.thin = s.mat->thin;
     b.entering = !s.back;
     b.tint = b.thin ? sf.base_color : Vec3(std::sqrt(sf.base_color.x), std::sqrt(sf.base_color.y), std::sqrt(sf.base_color.z));
-    b.gcomp = 1;
-    if (b.ga > 1.5e-3f) {
-      float Eg, Bg;
-      T.lookup(mu, sf.roughness, Eg, Bg);
-      b.gcomp = 1.0f / std::max(Eg, 0.25f);
-    }
   }
   float w_d = luminance(b.kd) + b.ks * T.sheen_at(mu), w_s = luminance(b.fa * E + b.fb * B), w_c = e_cc, w_g = b.glass;
   float sum = w_d + w_s + w_c + w_g;
@@ -970,9 +976,12 @@ struct BsdfSample {
 inline bool bsdf_sample(const Bsdf& b, Vec3 wo_world, float ul, Vec2 u, BsdfSample& out) {
   out = BsdfSample();
   if (ul < b.p_glass) {
+    // A facet visible from wo decides the direction, and the sample keeps its whole weight: rough
+    // glass then hands on exactly the light it receives. (Weighting by the shadowing of the
+    // outgoing side and dividing by a table of the mirror's loss, as before, gave light away on
+    // reflection and made 7% too much on the way through.)
     Vec3 m(0, 0, 1);
-    bool rough = b.ga > 1.5e-3f;
-    if (rough) m = ggx_sample(b.wo, b.ga, u);
+    if (b.ga > 1.5e-3f) m = ggx_sample(b.wo, b.ga, u);
     float eta = (b.entering || b.thin) ? b.ior : 1.0f / b.ior;
     float c = dot(b.wo, m);
     float F = fresnel_dielectric(c, eta);
@@ -991,18 +1000,16 @@ inline bool bsdf_sample(const Bsdf& b, Vec3 wo_world, float ul, Vec2 u, BsdfSamp
       bool ok = refract(-b.wo, m, 1.0f / eta, wt) && wt.z < 0;
       if (!ok) ok = refract(-b.wo, Vec3(0, 0, 1), 1.0f / eta, wt) && wt.z < 0;
       if (ok) {
-        float g = rough ? (1 + ggx_lambda(b.wo.z, b.ga * b.ga)) / (1 + ggx_lambda(b.wo.z, b.ga * b.ga) + ggx_lambda(-wt.z, b.ga * b.ga)) * b.gcomp : 1.0f;
         out.transmit = true;
         out.wi = b.f.to_world(wt);
-        out.weight = b.tint * (wgt * g);
+        out.weight = b.tint * wgt;
         return true;
       }
     }
     wi = m * (2 * c) - b.wo;
     if (wi.z <= 0) wi = Vec3(-b.wo.x, -b.wo.y, b.wo.z);
-    float g = rough ? (1 + ggx_lambda(b.wo.z, b.ga * b.ga)) / (1 + ggx_lambda(b.wo.z, b.ga * b.ga) + ggx_lambda(wi.z, b.ga * b.ga)) * b.gcomp : 1.0f;
     out.wi = b.f.to_world(wi);
-    out.weight = Vec3(wgt * g);
+    out.weight = Vec3(wgt);
     return true;
   }
   float x = ul - b.p_glass;
@@ -1274,6 +1281,10 @@ inline float fog_distance(const Fog& f, const Ray& r, float tau) {
   float x = 1.0f - tau * a / d0;
   return x > 0 ? -std::log(x) / a : INF;
 }
+// Extinction of the fog at distance t along a ray.
+inline float fog_sigma(const Fog& f, const Ray& r, float t) {
+  return f.density * std::exp(clampf(-f.height_falloff * (r.o.y + r.d.y * t - f.base_height), -60.0f, 60.0f));
+}
 inline float hg(float cos_t, float g) {
   float d = std::max(1e-6f, 1 + g * g - 2 * g * cos_t);
   return (1 - g * g) / (4 * PI * d * std::sqrt(d));
@@ -1428,18 +1439,28 @@ inline Vec3 direct_light(const Ctx& c, Vec3 p, const SurfPt* sp, float time, Sam
 // ---------------------------------------------------------------------------------------------
 // Radiance arriving along one camera ray. Also reports the base colour and normal of the first
 // surface for the denoiser.
-inline Vec3 trace_path(const Ctx& c, Ray ray, Sampler& sm, uint64_t& rays, Vec3& aov_albedo, Vec3& aov_normal) {
+// Light that reached the path two or more bounces after a diffuse one is returned apart, in
+// `soft`, because the caller may share its rare bright samples among neighbouring pixels.
+inline Vec3 trace_path(const Ctx& c, Ray ray, Sampler& sm, uint64_t& rays, Vec3& aov_albedo, Vec3& aov_normal, Vec3& soft) {
   const Quality& q = c.job->q;
   const Scene& sc = *c.sc;
   Vec3 direct(0), indirect(0), thr(1), sigma(0), prev_p = ray.o;
+  soft = Vec3(0);
   bool camera = true, specular = true, blocked = false, had_diffuse = false, inside = false, aov = false;
   float prev_pdf = 0, rough_floor = 0, path_len = 0;
   int bounce = 0, passes = 0;
+  // Scattering events counted from the first diffuse one. Light found two or more such events
+  // after a diffuse bounce is only ever seen blurred by that bounce, so its rare bright samples
+  // can be shared among neighbouring pixels without smearing anything sharp.
+  int rough_events = 0;
   // `order` is the number of scattering events on the finished light path. Light that has
   // bounced more than once is "indirect" and is the part Quality::clamp_indirect limits.
-  auto add = [&](Vec3 v, int order) {
+  // `sampled` marks light found by a light sample, which adds one event to the path.
+  auto add = [&](Vec3 v, int order, bool sampled = false) {
     if (!is_finite(v)) return;
-    if (order <= 1) direct += v; else indirect += v;
+    if (order <= 1) direct += v;
+    else if (rough_events >= (sampled ? 1 : 2)) soft += v;
+    else indirect += v;
   };
   auto mis = [&](float pl) {
     if (specular || !(prev_pdf > 0)) return 1.0f;
@@ -1479,12 +1500,44 @@ inline Vec3 trace_path(const Ctx& c, Ray ray, Sampler& sm, uint64_t& rays, Vec3&
     if (c.fog) {
       float tf = std::min(t_seg, c.far), tau = fog_tau(sc.fog, ray, tf), T = std::exp(-tau);
       if (bounce < q.max_depth && tau > 1e-6f && !c.lights.empty()) {
-        float ts = fog_distance(sc.fog, ray, -std::log(1.0f - sm.rng.f() * (1.0f - T)));
-        if (ts < tf) {
+        // Where along the ray the fog is lit. Half the samples fall in proportion to what the fog
+        // lets through, which suits the sun and the sky. The other half fall evenly in angle as
+        // seen from a lamp (Kulla and Fajardo 2012), which finds the bright fog close to it and
+        // the inside of a beam. Each sample is weighted by the mixture of both densities.
+        bool lamps = !c.local.empty();
+        float u = sm.rng.f(), ts;
+        auto span = [&](const LightRec& l, float& delta, float& D, float& a0, float& a1) {
+          delta = dot(l.pos - ray.o, ray.d);
+          D = std::max(1e-3f, length(l.pos - ray.at(delta)));
+          a0 = std::atan2(-delta, D); a1 = std::atan2(tf - delta, D);
+        };
+        if (lamps && sm.rng.f() < 0.5f) {
+          float x = sm.rng.f() * c.local_lum;
+          size_t k = 0;
+          while (k + 1 < c.local.size() && x >= c.lights[(size_t)c.local[k]].lum) { x -= c.lights[(size_t)c.local[k]].lum; ++k; }
+          float delta, D, a0, a1;
+          span(c.lights[(size_t)c.local[k]], delta, D, a0, a1);
+          ts = delta + D * std::tan(lerp(a0, a1, u));
+        } else {
+          ts = fog_distance(sc.fog, ray, -std::log(1.0f - u * (1.0f - T)));
+        }
+        if (ts > 0 && ts < tf) {
+          float lit = fog_sigma(sc.fog, ray, ts) * std::exp(-fog_tau(sc.fog, ray, ts));
+          float p = lit / (1.0f - T);
+          if (lamps) {
+            float pe = 0;
+            for (int li : c.local) {
+              const LightRec& l = c.lights[(size_t)li];
+              float delta, D, a0, a1;
+              span(l, delta, D, a0, a1);
+              pe += l.lum * D / (std::max(1e-6f, a1 - a0) * (D * D + sqr(ts - delta)));
+            }
+            p = 0.5f * p + 0.5f * pe / c.local_lum;
+          }
           Vec3 dir = ray.d;
           float g = clampf(sc.fog.anisotropy, -0.99f, 0.99f);
           Vec3 Ls = direct_light(c, ray.at(ts), nullptr, ray.time, sm, rays, [&](Vec3 wi, float& pdf) { pdf = 0; return Vec3(hg(dot(wi, dir), g)); });
-          add(thr * sc.fog.color * Ls * (1.0f - T), bounce + 1);
+          if (p > 0) add(thr * sc.fog.color * Ls * (lit / p), bounce + 1, true);
         }
       }
       thr *= T;
@@ -1497,10 +1550,11 @@ inline Vec3 trace_path(const Ctx& c, Ray ray, Sampler& sm, uint64_t& rays, Vec3&
       Vec3 p = ray.at(t_seg), dir = ray.d;
       float g = clampf(v.anisotropy, -0.99f, 0.99f);
       if (!c.lights.empty())
-        add(thr * direct_light(c, p, nullptr, ray.time, sm, rays, [&](Vec3 wi, float& pdf) { pdf = hg(dot(wi, dir), g); return Vec3(pdf); }), bounce + 1);
+        add(thr * direct_light(c, p, nullptr, ray.time, sm, rays, [&](Vec3 wi, float& pdf) { pdf = hg(dot(wi, dir), g); return Vec3(pdf); }), bounce + 1, true);
       Vec3 wi = sample_hg(dir, g, sm.next2());
       prev_pdf = hg(dot(wi, dir), g); prev_p = p;
       specular = false; camera = false; had_diffuse = true; blocked = false;
+      ++rough_events;
       path_len += t_seg;
       ray.o = p; ray.d = wi; ray.tmin = 0; ray.tmax = INF;
       ++bounce;
@@ -1547,7 +1601,7 @@ inline Vec3 trace_path(const Ctx& c, Ray ray, Sampler& sm, uint64_t& rays, Vec3&
     Vec3 wo = -ray.d;
     make_bsdf(s, wo, rough_floor, b);
     if (b.p_glass < 1 && !c.lights.empty())
-      add(thr * direct_light(c, s.p, &s, ray.time, sm, rays, [&](Vec3 wi, float& pdf) { return bsdf_eval(b, wi, pdf); }), bounce + 1);
+      add(thr * direct_light(c, s.p, &s, ray.time, sm, rays, [&](Vec3 wi, float& pdf) { return bsdf_eval(b, wi, pdf); }), bounce + 1, true);
     Vec2 ub = sm.next2();
     BsdfSample bs;
     if (!bsdf_sample(b, wo, sm.next2().x, ub, bs)) break;
@@ -1573,13 +1627,14 @@ inline Vec3 trace_path(const Ctx& c, Ray ray, Sampler& sm, uint64_t& rays, Vec3&
       specular = false; prev_pdf = bs.pdf; prev_p = s.p; had_diffuse = true; blocked = false;
       if (bs.diffuse) rough_floor = settings().filter_glossy;
     }
+    if (rough_events > 0 || bs.diffuse) ++rough_events;
     camera = false;
     ++bounce;
     ray = spawn(s, bs.wi, ray.time);
     if (!roulette()) break;
   }
-  float m = max_comp(indirect);
-  if (q.clamp_indirect > 0 && m > q.clamp_indirect) indirect *= q.clamp_indirect / m;
+  float m = max_comp(indirect + soft);
+  if (q.clamp_indirect > 0 && m > q.clamp_indirect) { indirect *= q.clamp_indirect / m; soft *= q.clamp_indirect / m; }
   return direct + indirect;
 }
 
@@ -1714,20 +1769,31 @@ inline void prepare(Ctx& c, const RenderJob& job) {
     }
     SkyDist& d = c.skyd;
     bool map = sky.kind == Sky::Map && sky.map && !sky.map->empty() && sky.map->c >= 3;
-    d.w = map ? std::min(sky.map->w, 256) : 64;
-    d.h = map ? std::min(sky.map->h, 128) : 32;
+    d.w = map ? std::min(sky.map->w, 2048) : 64;
+    d.h = map ? std::min(sky.map->h, 1024) : 32;
     d.f.assign((size_t)d.w * d.h, 0.0f);
     if (map) {
+      // Each cell takes its brightest texel, then half of the brightest cell beside it: the map is
+      // read with bilinear blending, so a bright texel (a sun) spills into its neighbours, and a
+      // cell that held only their average would be chosen far too seldom for the light it sends.
       const Image& im = *sky.map;
-      std::vector<float> n((size_t)d.w * d.h, 0.0f);
-      for (int y = 0; y < im.h; ++y)
+      std::vector<float> top((size_t)d.w * d.h, 0.0f);
+      for (int y = 0; y < im.h; ++y) {
+        float* row = &top[(size_t)((int64_t)y * d.h / im.h) * d.w];
         for (int x = 0; x < im.w; ++x) {
-          size_t cell = (size_t)((int64_t)y * d.h / im.h) * d.w + (size_t)((int64_t)x * d.w / im.w);
           float l = luminance(im.rgb(x, y)) * sky.strength;
-          d.f[cell] += std::isfinite(l) && l > 0 ? l : 0.0f;
-          n[cell] += 1;
+          float& cell = row[(size_t)((int64_t)x * d.w / im.w)];
+          if (std::isfinite(l) && l > cell) cell = l;
         }
-      for (size_t i = 0; i < n.size(); ++i) if (n[i] > 0) d.f[i] /= n[i];
+      }
+      for (int y = 0; y < d.h; ++y)
+        for (int x = 0; x < d.w; ++x) {
+          float near = 0;
+          for (int dy = -1; dy <= 1; ++dy)
+            for (int dx = -1; dx <= 1; ++dx)
+              near = std::max(near, top[(size_t)clampi(y + dy, 0, d.h - 1) * d.w + (size_t)((x + dx + d.w) % d.w)]);
+          d.f[(size_t)y * d.w + x] = std::max(top[(size_t)y * d.w + x], 0.5f * near);
+        }
     } else {
       for (int y = 0; y < d.h; ++y)
         for (int x = 0; x < d.w; ++x)
@@ -1797,6 +1863,15 @@ inline void prepare(Ctx& c, const RenderJob& job) {
     if (v.visible && v.density && v.density_max * v.density_scale > 0 && !v.bounds.empty()) c.vols.push_back((int)i);
   }
   c.fog = sc.fog.density > 0;
+  if (c.fog) {
+    for (size_t k = 0; k < c.lights.size(); ++k) {
+      int kind = c.lights[k].kind;
+      if (kind == (int)Light::Sun || kind == KSky) continue;
+      c.local.push_back((int)k);
+      c.local_lum += c.lights[k].lum;
+    }
+    if (c.local.size() > 16 || !(c.local_lum > 0)) { c.local.clear(); c.local_lum = 0; }
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1908,6 +1983,44 @@ inline Vec2 sample_aperture(Vec2 u, int blades) {
   return (Vec2(std::cos(a0), std::sin(a0)) * (1 - a) + Vec2(std::cos(a1), std::sin(a1)) * a) * s;
 }
 
+// Hands each pixel's set-aside light to the pixels around it that show the same object, with a
+// tent-shaped weight. The sum over the picture does not change. Pixels with no object (sky, and
+// smoke in front of it) keep theirs, because sky and smoke cannot be told apart here and a
+// cloud's light must not leak onto the sky. Runs on one thread, in pixel order, so the result
+// does not depend on the thread count.
+inline void share_excess(Frame& out, const Image& over_a, const Image& over_b, const std::vector<int>& count) {
+  int w = out.w, h = out.h;
+  int R = clampi((w + 60) / 120, 4, 12);
+  std::vector<float> tent((size_t)(2 * R + 1));
+  for (int i = -R; i <= R; ++i) tent[(size_t)(i + R)] = (float)(R + 1 - std::abs(i));
+  for (int y = 0; y < h; ++y)
+    for (int x = 0; x < w; ++x) {
+      Vec3 ea = over_a.rgb(x, y), eb = over_b.rgb(x, y);
+      if (!(max_comp(ea + eb) > 0)) continue;
+      int n = std::max(1, count[(size_t)y * w + x]), na = (n + 1) / 2, nb = n / 2;
+      Vec3 ec = (ea + eb) / (float)n;
+      ea = ea / (float)na;
+      eb = nb > 0 ? eb / (float)nb : ea;
+      float id = out.id.at(x, y);
+      if (id == 0.0f) {
+        out.color.add(x, y, ec); out.half_a.add(x, y, ea); out.half_b.add(x, y, eb);
+        continue;
+      }
+      int x0 = std::max(0, x - R), x1 = std::min(w - 1, x + R), y0 = std::max(0, y - R), y1 = std::min(h - 1, y + R);
+      float sum = 0;
+      for (int yy = y0; yy <= y1; ++yy)
+        for (int xx = x0; xx <= x1; ++xx)
+          if (out.id.at(xx, yy) == id) sum += tent[(size_t)(xx - x + R)] * tent[(size_t)(yy - y + R)];
+      float inv = 1.0f / sum;  // the pixel itself always counts, so sum > 0
+      for (int yy = y0; yy <= y1; ++yy)
+        for (int xx = x0; xx <= x1; ++xx) {
+          if (out.id.at(xx, yy) != id) continue;
+          float k = tent[(size_t)(xx - x + R)] * tent[(size_t)(yy - y + R)] * inv;
+          out.color.add(xx, yy, ec * k); out.half_a.add(xx, yy, ea * k); out.half_b.add(xx, yy, eb * k);
+        }
+    }
+}
+
 inline void render_paths(const Ctx& c, Frame& out) {
   const RenderJob& job = *c.job;
   const Quality& q = job.q;
@@ -1918,11 +2031,18 @@ inline void render_paths(const Ctx& c, Frame& out) {
   std::vector<uint8_t> active(np, 1);
   std::vector<int> count(np, 0);
   std::atomic<uint64_t> total{0};
+  // Rare bright samples of twice-bounced light: the part a pixel may not keep collects here, by
+  // half, and is shared among neighbouring pixels once every sample is in.
+  float share = std::max(0.0f, settings().firefly);
+  Image over_a, over_b;
+  if (share > 0) { over_a.resize(w, h, 3); over_b.resize(w, h, 3); }
   // Even samples collect in half_a and odd ones in half_b; they are divided at the end.
   int from = 0, to = q.adaptive ? std::min(spp, std::max(2, q.min_spp + (q.min_spp & 1))) : spp;
   while (from < spp) {
     parallel_for(0, h, [&](int y, int) {
       uint64_t rays = 0;
+      int batch = to - from;
+      std::vector<Vec3> plain((size_t)batch), soft((size_t)batch);
       for (int x = 0; x < w; ++x) {
         size_t pi = (size_t)y * w + x;
         if (from == 0) {
@@ -1932,7 +2052,7 @@ inline void render_paths(const Ctx& c, Frame& out) {
           ++rays;
         }
         if (!active[pi]) continue;
-        Vec3 sa(0), sb(0), alb(0), nrm(0);
+        Vec3 sa(0), sb(0), alb(0), nrm(0), oa(0), ob(0);
         uint32_t pseed = hash4(job.seed, (uint32_t)job.frame, (uint32_t)pi, 0x7f4a7c15u);
         for (int s = from; s < to; ++s) {
           Sampler sm;
@@ -1949,12 +2069,32 @@ inline void render_paths(const Ctx& c, Frame& out) {
           if (cam->fstop > 0) lens = sample_aperture(ul, cam->blades);
           Ray r = cam->ray(fx, fy, c.aspect, lens);
           r.time = time;
-          Vec3 a(0), n(0);
-          Vec3 L = trace_path(c, r, sm, rays, a, n);
-          L = is_finite(L) ? vmax(L, Vec3(0)) : Vec3(0);
-          if (s & 1) sb += L; else sa += L;
+          Vec3 a(0), n(0), sf(0);
+          Vec3 L = trace_path(c, r, sm, rays, a, n, sf);
+          plain[(size_t)(s - from)] = is_finite(L) ? vmax(L, Vec3(0)) : Vec3(0);
+          soft[(size_t)(s - from)] = is_finite(sf) ? vmax(sf, Vec3(0)) : Vec3(0);
           alb += a; nrm += n;
         }
+        // The most one sample of soft light may add: `share` of the pixel's level, measured with
+        // the bright samples already held to the cap, so a few rounds settle it.
+        float cap = INF;
+        if (share > 0)
+          for (int round = 0; round < 5; ++round) {
+            float level = 0;
+            for (int k = 0; k < batch; ++k) {
+              float ms = max_comp(soft[(size_t)k]);
+              level += luminance(plain[(size_t)k]) + luminance(soft[(size_t)k]) * (ms > cap ? cap / ms : 1.0f);
+            }
+            cap = share * (float)to * (level / (float)batch + 0.004f);
+          }
+        for (int k = 0; k < batch; ++k) {
+          Vec3 kept = soft[(size_t)k], over(0);
+          float ms = max_comp(kept);
+          if (ms > cap) { over = kept * (1.0f - cap / ms); kept = kept * (cap / ms); }
+          Vec3 L = plain[(size_t)k] + kept;
+          if ((from + k) & 1) { sb += L; ob += over; } else { sa += L; oa += over; }
+        }
+        if (max_comp(oa + ob) > 0) { over_a.add(x, y, oa); over_b.add(x, y, ob); }
         out.half_a.add(x, y, sa); out.half_b.add(x, y, sb);
         out.albedo.add(x, y, alb); out.normal.add(x, y, nrm);
         count[pi] = to;
@@ -1963,27 +2103,30 @@ inline void render_paths(const Ctx& c, Frame& out) {
     }, 1);
     from = to;
     if (from >= spp) break;
-    // Adaptive sampling: the two half images disagree where the pixel is still noisy. A pixel
-    // goes on when it or one of its eight neighbours is above the target.
-    std::vector<uint8_t> noisy(np, 0);
+    // Adaptive sampling: the two half images disagree where the pixel is still noisy. Half their
+    // difference estimates the error of the pixel; one pixel's estimate is itself noisy, so a
+    // pixel goes on while the average over it and its eight neighbours is above the target, or
+    // while its own estimate is far above it (one stray bright sample among clean neighbours).
+    std::vector<float> err(np, 0.0f);
     for (size_t i = 0; i < np; ++i) {
       int n = count[i], na = (n + 1) / 2, nb = n / 2;
       const float* pa = &out.half_a.d[i * 3];
       const float* pb = &out.half_b.d[i * 3];
       Vec3 A = Vec3(pa[0], pa[1], pa[2]) / (float)na, B = Vec3(pb[0], pb[1], pb[2]) / (float)std::max(1, nb);
       Vec3 dv = vabs(A - B);
-      float err = 0.5f * (dv.x + dv.y + dv.z) / 3.0f / (luminance((A + B) * 0.5f) + 0.05f);
-      noisy[i] = err > q.noise_target;
+      err[i] = 0.5f * (dv.x + dv.y + dv.z) / 3.0f / (luminance((A + B) * 0.5f) + 0.05f);
     }
     bool any = false;
     for (int y = 0; y < h; ++y)
       for (int x = 0; x < w; ++x) {
-        uint8_t on = 0;
-        for (int dy = -1; dy <= 1 && !on; ++dy)
+        float sum = 0;
+        int n = 0;
+        for (int dy = -1; dy <= 1; ++dy)
           for (int dx = -1; dx <= 1; ++dx) {
             int xx = x + dx, yy = y + dy;
-            if (xx >= 0 && yy >= 0 && xx < w && yy < h && noisy[(size_t)yy * w + xx]) { on = 1; break; }
+            if (xx >= 0 && yy >= 0 && xx < w && yy < h) { sum += err[(size_t)yy * w + xx]; ++n; }
           }
+        uint8_t on = sum > q.noise_target * (float)n || err[(size_t)y * w + x] > 2.5f * q.noise_target;
         active[(size_t)y * w + x] = on;
         any = any || on;
       }
@@ -2002,6 +2145,7 @@ inline void render_paths(const Ctx& c, Frame& out) {
       out.normal.set(x, y, out.normal.rgb(x, y) / (float)n);
     }
   }, 16);
+  if (share > 0) share_excess(out, over_a, over_b, count);
   out.rays = total;
 }
 
@@ -2022,8 +2166,4 @@ inline void render_frame(const RenderJob& job, Frame& out) {
   out.seconds = timer.seconds();
 }
 
-namespace rt {
-
-
-}  // namespace rt
 }  // namespace lk

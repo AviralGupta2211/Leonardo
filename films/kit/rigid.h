@@ -19,7 +19,9 @@
 // in place of many iterations (the 1/240 s step is the substep), warm starting from a contact cache,
 // a gentle push-out speed in place of position projection, and a relax pass after the positions
 // move that takes the push-out speed back out so no energy is added. Contacts are rigid by default
-// (no spring sag in a tall stack); set Settings::soft for Box2D's compliant contact.
+// (no spring sag in a tall stack); set Settings::soft for Box2D's compliant contact. Two sweeps a
+// step cannot hold a tall thin wall by themselves, so a shock pass steadies bodies that are at rest
+// (see shock_pass and Settings::shock_speed), and structures from the builders start asleep.
 // Single-threaded, float maths, no hash containers: the same inputs give the same bytes.
 #pragma once
 
@@ -65,6 +67,7 @@ struct Body {
   float sleep_time = 0;
   bool asleep = false;
   bool touched = false;         // has a contact this step
+  bool quiet = false;           // was slower than Settings::shock_speed when this step began
 
   float radius() const { return shape == Shape::Sphere ? half.x : length(half); }
 };
@@ -77,6 +80,9 @@ struct Settings {
   int settle_iterations = 60;    // rehearsals of the very first step, so a wall starts loaded
   bool shock = true;             // a bottom-up pass each step that holds tall stacks up (see shock_pass)
   int shock_iterations = 4;      // sweeps over each body's supports in that pass
+  int shock_relax_iterations = 2;  // the same, in the second pass after the positions move
+  float shock_speed = 0.1f;      // the pass leaves alone any body, or support, that began the step faster than
+                                 // this, m/s: about what gravity adds in two and a half steps
   float contact_hertz = 60;      // push-out stiffness; capped at a quarter of the step rate
   float contact_damping = 10;    // damping ratio of the push-out
   bool soft = false;             // true: compliant contact as in Box2D 3 (a tall stack sags a little)
@@ -310,6 +316,9 @@ struct CPoint {
   float vn0 = 0;               // closing speed before the solve (negative when closing)
   float jn = 0, jt1 = 0, jt2 = 0;   // impulses so far this step
   float jmax = 0;
+  // What the shock pass added on top, on the upper body only. Kept apart from jn and jt and thrown
+  // away at the end of the step, so that it never reaches the warm start of the next one.
+  float sn = 0, st1 = 0, st2 = 0;
   Vec3 jt{0, 0, 0};            // friction impulse as a world vector, carried to the next step
   bool fresh = true;           // had no counterpart in the previous step
 };
@@ -553,7 +562,7 @@ struct World {
     uint64_t h = 1469598103934665603ULL;
     detail::hash_value(h, seconds);
     detail::hash_value(h, cfg.dt); detail::hash_vec(h, cfg.gravity); detail::hash_value(h, cfg.iterations);
-    detail::hash_value(h, cfg.relax_iterations); detail::hash_value(h, cfg.settle_iterations); detail::hash_value(h, (int)cfg.shock); detail::hash_value(h, cfg.shock_iterations);
+    detail::hash_value(h, cfg.relax_iterations); detail::hash_value(h, cfg.settle_iterations); detail::hash_value(h, (int)cfg.shock); detail::hash_value(h, cfg.shock_iterations); detail::hash_value(h, cfg.shock_speed); detail::hash_value(h, cfg.shock_relax_iterations);
     detail::hash_value(h, cfg.contact_hertz); detail::hash_value(h, cfg.contact_damping);
     detail::hash_value(h, (int)cfg.soft); detail::hash_value(h, cfg.slop); detail::hash_value(h, cfg.margin);
     detail::hash_value(h, cfg.max_pushout); detail::hash_value(h, cfg.restitution_speed);
@@ -565,6 +574,7 @@ struct World {
       detail::hash_vec(h, b.half); detail::hash_vec(h, b.pos); detail::hash_value(h, b.rot);
       detail::hash_vec(h, b.vel); detail::hash_vec(h, b.ang);
       detail::hash_value(h, b.density); detail::hash_value(h, b.friction); detail::hash_value(h, b.restitution);
+      detail::hash_value(h, (int)b.asleep);
       if (b.motion == Motion::Kinematic && b.path)
         for (int k = 0; k <= 32; ++k) { Pose p = b.path(seconds * k / 32.0); detail::hash_value(h, p); }
     }
@@ -585,6 +595,7 @@ struct World {
     for (int i = 0; i < n; ++i) {
       Body& b = bodies[(size_t)i];
       setup_mass(b);
+      if (!cfg.sleeping) b.asleep = false;  // with sleeping off, a structure built asleep is simulated from the start
       if (b.motion == Motion::Kinematic && b.path) {
         Pose p0 = b.path(time), p1 = b.path(time + (double)h);
         p0.q = normalize(p0.q); p1.q = normalize(p1.q);
@@ -600,6 +611,7 @@ struct World {
       }
       refresh_axes(b);
       b.touched = false;
+      b.quiet = b.motion != Motion::Dynamic || length2(b.vel) + length2(b.ang) * sqr(b.radius()) < sqr(cfg.shock_speed);
     }
     for (size_t k = 0; k < actions.size(); ++k) {
       detail::Action& a = actions[k];
@@ -730,6 +742,17 @@ struct World {
       if (b.motion == Motion::Dynamic && b.asleep && (flag[(size_t)find(i)] & 1)) { b.asleep = false; b.sleep_time = 0; }
     }
 
+    // A structure that was built asleep takes part in the very first solve all the same, so that its
+    // contacts are already carrying its weight on the day something wakes it. It is put back to
+    // sleep, unmoved, straight after that solve.
+    nap.assign((size_t)n, 0);
+    bool napping = false;
+    if (steps == 0 && cfg.settle_iterations > 0)
+      for (int i = 0; i < n; ++i) {
+        Body& b = bodies[(size_t)i];
+        if (b.motion == Motion::Dynamic && b.asleep) { nap[(size_t)i] = 1; b.asleep = false; napping = true; }
+      }
+
     // Prepare the contacts that will be solved.
     const Vec3 up = length2(g) > 0 ? normalize(-g) : Vec3(0, 1, 0);
     for (detail::Contact& c : contacts) {
@@ -780,6 +803,7 @@ struct World {
         // A body still falling toward the contact arrives faster than it is moving now.
         if (q.sep > 0 && q.vn0 < 0 && gn < 0) q.vn0 = -std::sqrt(q.vn0 * q.vn0 - 2.0f * gn * q.sep);
         q.jmax = 0;
+        q.sn = q.st1 = q.st2 = 0;
       }
     }
 
@@ -826,11 +850,23 @@ struct World {
         saved.resize((size_t)n * 2);
         for (int i = 0; i < n; ++i) { saved[(size_t)i * 2] = bodies[(size_t)i].vel; saved[(size_t)i * 2 + 1] = bodies[(size_t)i].ang; }
       }
+      if (round > 0)
+        for (detail::Contact& c : contacts)
+          for (int k = 0; k < c.count; ++k) c.pt[k].sn = c.pt[k].st1 = c.pt[k].st2 = 0;
       warm_start();
       for (int it = 0; it < cfg.iterations; ++it) sweep(true, (it & 1) != 0);
       if (cfg.shock) shock_pass(true);
       if (round < rounds)
         for (int i = 0; i < n; ++i) { bodies[(size_t)i].vel = saved[(size_t)i * 2]; bodies[(size_t)i].ang = saved[(size_t)i * 2 + 1]; }
+    }
+    if (napping) {
+      for (int i = 0; i < n; ++i)
+        if (nap[(size_t)i]) { Body& b = bodies[(size_t)i]; b.asleep = true; b.vel = Vec3(0); b.ang = Vec3(0); }
+      for (detail::Contact& c : contacts) {
+        const Body& A = bodies[(size_t)c.a];
+        const Body& B = bodies[(size_t)c.b];
+        c.active = c.count > 0 && ((A.motion == Motion::Dynamic && !A.asleep) || (B.motion == Motion::Dynamic && !B.asleep));
+      }
     }
 
     // Move. A body touching nothing follows the exact parabola. Rotation keeps angular momentum:
@@ -887,10 +923,11 @@ struct World {
       for (int k = 0; k < c.count; ++k) {
         detail::CPoint& q = c.pt[k];
         q.jt = c.t1 * q.jt1 + c.t2 * q.jt2;
-        total += q.jn;
+        total += q.jn + q.sn;
         if (q.fresh && q.jmax > 0 && -q.vn0 > closing) { closing = -q.vn0; at = k; }
       }
-      if (at >= 0 && closing >= cfg.event_min_speed) {
+      // A contact that was only expected, and whose impulse the relax pass took back, is no impact.
+      if (at >= 0 && closing >= cfg.event_min_speed && total > 0) {
         ContactEvent e;
         e.time = (float)(time + (double)h); e.point = c.pt[at].p; e.normal = c.n;
         e.a = c.a; e.b = c.b; e.impulse = total; e.speed = closing;
@@ -956,8 +993,8 @@ struct World {
   std::vector<detail::Contact> contacts, scratch;
   std::vector<detail::Action> actions;
   std::vector<uint64_t> pairs;
-  std::vector<int> order, parent, support_first, support_list, support_order;
-  std::vector<uint8_t> flag;
+  std::vector<int> order, parent, support_first, support_list, support_order, shock_use;
+  std::vector<uint8_t> flag, nap;
   std::vector<Vec3> saved;
   std::vector<float> support_height;
   float push_rate = 0, mass_scale = 1, impulse_scale = 0;
@@ -1022,6 +1059,10 @@ struct World {
     Vec3 vA = A.vel, wA = A.ang, vB = B.vel, wB = B.ang;
     const float imA = A.inv_mass * fa, imB = B.inv_mass * fb;
     const bool one_sided = fa == 0 || fb == 0;
+    // A held body counts as standing still, not merely as heavy: otherwise whatever lies on it would
+    // copy its leftover speed at no cost, and a tall wall would be swung about by its lowest bricks.
+    if (fa == 0 && A.motion == Motion::Dynamic) { vA = Vec3(0); wA = Vec3(0); }
+    if (fb == 0 && B.motion == Motion::Dynamic) { vB = Vec3(0); wB = Vec3(0); }
     if (c.count > 1) {
       float vn = dot(vB + cross(wB, c.rBc) - vA - cross(wA, c.rAc), c.n);
       float s = c.sepC;
@@ -1068,7 +1109,8 @@ struct World {
       vA -= P * imA; wA -= q.aN * (dj * fa);
       vB += P * imB; wB += q.bN * (dj * fb);
     }
-    A.vel = vA; A.ang = wA; B.vel = vB; B.ang = wB;
+    if (fa != 0) { A.vel = vA; A.ang = wA; }
+    if (fb != 0) { B.vel = vB; B.ang = wB; }
   }
 
   // Friction at every point of one contact, limited by the friction coefficient times the normal
@@ -1079,6 +1121,10 @@ struct World {
     Vec3 vA = A.vel, wA = A.ang, vB = B.vel, wB = B.ang;
     const float imA = A.inv_mass * fa, imB = B.inv_mass * fb;
     const bool one_sided = fa == 0 || fb == 0;
+    // A held body counts as standing still, not merely as heavy: otherwise whatever lies on it would
+    // copy its leftover speed at no cost, and a tall wall would be swung about by its lowest bricks.
+    if (fa == 0 && A.motion == Motion::Dynamic) { vA = Vec3(0); wA = Vec3(0); }
+    if (fb == 0 && B.motion == Motion::Dynamic) { vB = Vec3(0); wB = Vec3(0); }
     for (int k = 0; k < c.count; ++k) {
       detail::CPoint& q = c.pt[k];
       Vec3 dv = vB + cross(wB, q.rB) - vA - cross(wA, q.rA);
@@ -1089,16 +1135,20 @@ struct World {
         float kk = std::max(k1, k2);
         mass = kk > 0 ? 1.0f / kk : 0.0f;
       }
-      float j1 = q.jt1 - mass * dot(dv, c.t1), j2 = q.jt2 - mass * dot(dv, c.t2);
-      float limit = c.mu * q.jn, len2 = j1 * j1 + j2 * j2;
+      // The limit holds for the friction of the sweeps and of the shock pass together (st1, st2 and
+      // sn are whichever of the two is not being solved now), so a sliding body is never braked twice.
+      float j1 = q.st1 + q.jt1 - mass * dot(dv, c.t1), j2 = q.st2 + q.jt2 - mass * dot(dv, c.t2);
+      float limit = c.mu * (q.jn + q.sn), len2 = j1 * j1 + j2 * j2;
       if (len2 > limit * limit) { float s = limit / std::sqrt(len2); j1 *= s; j2 *= s; }
+      j1 -= q.st1; j2 -= q.st2;
       float d1 = j1 - q.jt1, d2 = j2 - q.jt2;
       q.jt1 = j1; q.jt2 = j2;
       Vec3 P = c.t1 * d1 + c.t2 * d2;
       vA -= P * imA; wA -= (q.aT1 * d1 + q.aT2 * d2) * fa;
       vB += P * imB; wB += (q.bT1 * d1 + q.bT2 * d2) * fb;
     }
-    A.vel = vA; A.ang = wA; B.vel = vB; B.ang = wB;
+    if (fa != 0) { A.vel = vA; A.ang = wA; }
+    if (fb != 0) { B.vel = vB; B.ang = wB; }
   }
 
   // One pass over every contact: friction first, then the normal, which matters more.
@@ -1119,14 +1169,43 @@ struct World {
   // between the bodies; this pass only removes the closing speed they left over.
   void shock_pass(bool push) {
     for (int bi : support_order) {
+      const Body& body = bodies[(size_t)bi];
+      // Only what is nearly at rest is steadied. A body that arrives at speed, or one that lies on
+      // something moving, is left to the sweeps, which share momentum between the two properly;
+      // holding a moving support still would hand its speed to whatever is on it, whatever it weighs.
+      if (body.asleep || !body.quiet) continue;
       int first = support_first[(size_t)bi], last = support_first[(size_t)bi + 1];
-      for (int it = 0; it < cfg.shock_iterations; ++it)
-        for (int k = first; k < last; ++k) {
-          detail::Contact& c = contacts[(size_t)support_list[(size_t)k]];
+      shock_use.clear();
+      for (int k = first; k < last; ++k) {
+        detail::Contact& c = contacts[(size_t)support_list[(size_t)k]];
+        const Body& under = bodies[(size_t)(c.b == bi ? c.a : c.b)];
+        if (c.active && under.quiet) shock_use.push_back(support_list[(size_t)k]);
+      }
+      for (int ci : shock_use) swap_shock(contacts[(size_t)ci]);
+      const float r2 = sqr(body.radius());
+      const int rounds = push ? cfg.shock_iterations : cfg.shock_relax_iterations;
+      for (int it = 0; it < rounds; ++it) {
+        Vec3 v0 = body.vel, w0 = body.ang;
+        for (int ci : shock_use) {
+          detail::Contact& c = contacts[(size_t)ci];
           bool b_rests = c.b == bi;
           solve_friction(c, b_rests ? 0.0f : 1.0f, b_rests ? 1.0f : 0.0f);
           solve_normal(c, push, b_rests ? 0.0f : 1.0f, b_rests ? 1.0f : 0.0f, (it & 1) != 0);
         }
+        // Once a round changes the body's speed by less than 0.02 mm/s it has nothing left to do.
+        if (length2(body.vel - v0) + length2(body.ang - w0) * r2 < sqr(2e-5f)) break;
+      }
+      for (int ci : shock_use) swap_shock(contacts[(size_t)ci]);
+    }
+  }
+  // The shock pass pushes on one body only, so its impulses are not a pair of equal and opposite
+  // ones. They are kept in their own sums (sn, st1, st2), swapped in for the pass and out after it.
+  // Were they added to jn and jt, the next warm start would apply them to both bodies, and that
+  // feedback grows: it is what made a ten-box stack creep and a tall wall fly apart.
+  static void swap_shock(detail::Contact& c) {
+    for (int k = 0; k < c.count; ++k) {
+      detail::CPoint& q = c.pt[k];
+      std::swap(q.jn, q.sn); std::swap(q.jt1, q.st1); std::swap(q.jt2, q.st2);
     }
   }
 };
@@ -1159,6 +1238,16 @@ inline int add_brick(World& w, Vec3 half, Vec3 pos, Quat rot, float density, flo
   w[i].friction = friction; w[i].restitution = restitution;
   return i;
 }
+// The wall, tower, pyramid and domino builders leave their bodies asleep: a structure built at rest
+// stays exactly where it was put, at no cost, until something awake touches it or a push or blast
+// reaches it. wake() starts it at once instead; rest() puts a group to sleep.
+inline void wake(World& w, Group g) {
+  for (int i = g.first; i < g.end(); ++i) { w[i].asleep = false; w[i].sleep_time = 0; }
+}
+inline void rest(World& w, Group g) {
+  for (int i = g.first; i < g.end(); ++i)
+    if (w[i].motion == Motion::Dynamic) { w[i].asleep = true; w[i].vel = Vec3(0); w[i].ang = Vec3(0); }
+}
 
 // A wall in running bond: every row is shifted half a brick from the one below.
 inline Group wall(World& w, const WallSpec& s) {
@@ -1185,6 +1274,7 @@ inline Group wall(World& w, const WallSpec& s) {
     }
   }
   gr.count = w.size() - gr.first;
+  rest(w, gr);
   return gr;
 }
 
@@ -1202,6 +1292,7 @@ inline Group tower(World& w, Vec3 centre, int per_ring, int rings, Vec3 brick = 
       add_brick(w, brick * 0.5f, pos, Quat::axis_angle(Vec3(0, 1, 0), -(a + PI * 0.5f)), density, friction, 0.05f);
     }
   gr.count = w.size() - gr.first;
+  rest(w, gr);
   return gr;
 }
 
@@ -1220,6 +1311,7 @@ inline Group pyramid(World& w, Vec3 centre, int base, Vec3 box = Vec3(0.3f), boo
       }
   }
   gr.count = w.size() - gr.first;
+  rest(w, gr);
   return gr;
 }
 
@@ -1234,6 +1326,7 @@ inline Group dominoes(World& w, Vec3 start, Vec3 dir, int count, Vec3 size = Vec
   for (int i = 0; i < count; ++i)
     add_brick(w, size * 0.5f, start + dir * (spacing * i) + Vec3(0, 0.5f * size.y, 0), rot, density, friction, 0.0f);
   gr.count = w.size() - gr.first;
+  rest(w, gr);
   return gr;
 }
 
