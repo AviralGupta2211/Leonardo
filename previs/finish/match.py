@@ -9,7 +9,7 @@ may have another size or shape than the draft.
 
 What the film cannot show is reported as `not measured`, which never counts as a pass. A check whose
 trust is low can ask for a look but cannot fail a shot. What each check can and cannot see is in
-previs/docs/match.md, with a table of planted faults it caught and missed.
+previs/CHECKING.md, with a table of planted faults it caught and missed.
 """
 
 from __future__ import annotations
@@ -1945,11 +1945,12 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
              "shots": results}
     if root is not None:
         (root / "takes.json").write_text(json.dumps(found, indent=1) + "\n", "utf-8")
-        plan = {"format": "previs-splice/1", "width": timeline["width"],
-                "height": timeline["height"], "fps": timeline["fps"],
-                "shots": [{"id": r["id"], "file": str(Path(r["use"]).resolve()), "in": r["in"],
-                           "frames": r["frames"], "sound": True} for r in results]}
-        (root / "splice-plan.json").write_text(json.dumps(plan, indent=1) + "\n", "utf-8")
+        near = len({Path(take).resolve().parent for take in takes}) == 1
+        edit = {"format": "previs-edit/1", "film": timeline["name"], "shots": [
+            {"shot": r["index"], "take": Path(r["use"]).name if near else str(Path(r["use"]).resolve()),
+             "from_frame": round(r["in"] * timeline["fps"]), "frames": r["frames"]} for r in results],
+            "label": "AI-generated video"}
+        (root / "edit.json").write_text(json.dumps(edit, indent=1) + "\n", "utf-8")
     return found
 
 

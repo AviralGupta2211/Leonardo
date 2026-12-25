@@ -11,13 +11,16 @@ A draft is one folder, by default `previs/output/<film>/`:
 |---|---|
 | `clean.mp4` | The draft as a video model should see it: flat colours, no text |
 | `review.mp4` | The same with labels, a plan view, the shot list and the words |
-| `shots/shot-NN.mp4` | One clean file per shot, so any run of shots can be joined without re-encoding |
+| `shots/shot-NN.mp4` | One clean file per shot |
+| `shots/tail-NN.mp4` | The moments after the cut, for a shot that does not fill its clip |
+| `pieces/shot-NN.mp4` | What a video model gets for a shot: shot and tail, 4 to 10 whole seconds |
+| `keys/key-NN.png` | The draft frame of a shot that an image model turns into a real picture |
 | `timeline.json` | Shots and cuts. The same fields as the C++ film kit's |
 | `metrics-shot-NN.jsonl` | One line per frame: the camera, and where each named object is |
 | `spec.json`, `spec.md` | What each shot is, measured from the scene, for programs and for people |
 | `plan.json` | The scene itself: shapes, colours and movement, for another renderer |
 | `passes/` | Object numbers and depth for every frame |
-| `prompts/` | Text for video and image models |
+| `prompts/` | Text for video and image models, each with a list of what to attach |
 | `board.png` | First, middle and last frame of every shot |
 | `check.json`, `check.md` | Faults the draft checker found |
 
@@ -77,7 +80,8 @@ ids = np.frombuffer(raw, np.uint8).reshape(frames, height, width)
 
 ```json
 {"format": "previs-spec/1", "film": "signal", "fps": 24, "width": 1680, "height": 720,
- "cast": {"keeper": {"label": "the signalman", "class": "person", "colour": "#d8a21b"}},
+ "cast": {"keeper": {"label": "the signalman", "class": "person", "colour": "#d9a21e"},
+          "carriages": {"label": "the carriages", "colour": "#6f2f2a", "part": "engine"}},
  "shots": [{"index": 1, "id": "valley", "start": 0.0, "end": 6.0, "seconds": 6.0,
    "lens_mm": [24, 24], "hfov": [73.7, 73.7],
    "camera": {"height": [12.0, 7.5], "pitch": [-12, -5], "distance": [180, 120],
@@ -95,7 +99,8 @@ Pairs are the value at the start and at the end of the shot. `start` and `end` a
 time; times inside `speech` and `events` count from the start of their shot. `travel` is how far the
 subject moves across the picture, as a fraction of its width, positive to the right. `percent` is
 the size of a camera move in percent of the frame over the whole shot. `class` uses the names of
-the COCO data set where one fits, so a detector can look for it.
+the COCO data set where one fits, so a detector can look for it. `part` names the larger thing that
+an object belongs to: a detector sees an engine and its carriages as one train.
 
 ## plan.json
 
@@ -123,6 +128,49 @@ The whole scene as plain data, for a renderer that does not run JavaScript.
 - `quat` is x, y, z, w. `target` is a point the camera looks at. `roll` is in degrees, as above.
 - `sensor_mm` is the used part of a 36 mm wide sensor. Horizontal view: `2 atan(sensor_mm[0] / (2 f))`.
 
+## prompts/
+
+| File | For |
+|---|---|
+| `shot-NN.draft.txt` | A video model that gets the draft clip, the key picture and the sheets |
+| `shot-NN.words.txt` | The same shot without the clip, for a model that takes none |
+| `key-NN.txt` | An image model that turns the draft frame into a real picture |
+| `sheet-NAME.txt` | An image model that makes a reference sheet |
+
+Next to each lies a `.json` that says what goes with the text, in the order the text counts it:
+
+```json
+{"shots": [3], "form": "draft", "seconds": 6, "aspect": "21:9", "video": "pieces/shot-03.mp4",
+ "pictures": [{"kind": "key", "shot": 3, "at": 3}, {"kind": "sheet", "id": "keeper", "of": "keeper"}]}
+```
+
+`seconds` is the length to ask for. A `key` picture shows its shot at `at` seconds, a `sheet` is the
+reference sheet of one member of the cast or one place, and a `draft` picture is `keys/key-NN.png`.
+
+## edit.json
+
+Which stretch of which take becomes which shot. Whoever cuts the film writes it, and
+`finish/splice.py` reads it.
+
+```json
+{"format": "previs-edit/1", "film": "signal",
+ "shots": [{"shot": 2, "take": "p1-draft-a.mp4", "from_frame": 140, "gain_db": -1, "carry": 0.8}],
+ "sound": [{"make": "wind", "gain_db": -12, "fade": [1.0, 2.0]}],
+ "fade_out": 1.0, "label": "AI-generated video"}
+```
+
+- `frames` is taken from the draft unless the line gives it, and so are the size and the rate.
+- `carry` lets a shot's sound run on for that many seconds after its cut, fading under the next one.
+- Each line of `sound` lies under the whole film. It is a `file` or `"make": "wind"`, with `at`,
+  `seconds`, `gain_db` and `fade`.
+- `label` is text, or `{"text", "at", "size", "font"}`, or `{"picture": "label.png"}` for a script
+  that needs shaping, such as Hindi.
+- `loudness` is `{"lufs": -14, "peak_db": -1}` unless given.
+
+`film.json`, written next to the finished film, holds what was used: every take with its hash and
+frames, whether each shot is the same as last time, the loudness, the step in level at each cut, and
+notes on anything that looks wrong.
+
 ## match.json
 
 Written by the film checker for one take against its draft.
@@ -138,11 +186,14 @@ Written by the film checker for one take against its draft.
                "look_at_s": [0.1, 3.0, 5.9]}]}]}
 ```
 
-`result` is `pass`, `warn`, `fail` or `not measured`, which never counts as a pass. `action` is
-`keep`, `trim`, `redo`, `respec` or `look`.
+`result` is `pass`, `warn`, `fail` or `not measured`, which never counts as a pass. A check that was
+not measured but has a value in `film` rests on colour alone: a person has to look. `action` is
+`keep`, `trim`, `redo`, `respec` or `look`. [CHECKING.md](CHECKING.md) lists the checks and what they
+miss.
 
 ## style.json
 
 Every field is `{"value", "unit", "n", "ci95", "usual", "confidence", "goes_to"}`. `n` counts shots.
 `goes_to` lists who can use the number: `draft`, `still`, `words`, `edit`. See
-[research/06-measuring-style.md](research/06-measuring-style.md) for the fields.
+[research/06-measuring-style.md](research/06-measuring-style.md) for the fields. `style.md` next to it
+says the same on one page, and its "Prompt words" are ready to go into the `look` of a film file.

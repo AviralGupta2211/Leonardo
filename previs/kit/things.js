@@ -10,6 +10,7 @@ import { clamp, deg, lerp, rad } from './ease.js';
 
 const { Vector3, Quaternion } = THREE;
 const grey = (tone) => new THREE.Color().setRGB(tone, tone, tone, THREE.SRGBColorSpace);
+const vector = (point) => (Array.isArray(point) ? new Vector3(...point) : point.clone());
 const euler = (turn) => {
   const [x, y, z] = Array.isArray(turn) ? turn : [0, turn ?? 0, 0];
   return new THREE.Euler(rad(x), rad(y), rad(z), 'YXZ');
@@ -217,7 +218,7 @@ export class Person extends Thing {
   // Turn the head towards a point, as far as a neck goes.
   lookAt(point, { most = 75 } = {}) {
     this.trunk.node.updateWorldMatrix(true, false);
-    const p = (point.focus ? point.focus() : Array.isArray(point) ? new Vector3(...point) : point.clone());
+    const p = point.focus ? point.focus() : vector(point);
     const local = this.trunk.node.worldToLocal(p).sub(new Vector3(0, 0.935 * this.h, 0));
     const left = clamp(deg(Math.atan2(local.x, local.z)), -most, most);
     const down = clamp(-deg(Math.atan2(local.y, Math.hypot(local.x, local.z))), -45, 45);
@@ -264,8 +265,7 @@ export class Person extends Thing {
   // Put a hand on a point in the world. The elbow hangs down and out.
   reach(side, point) {
     this.trunk.node.updateWorldMatrix(true, false);
-    const p = Array.isArray(point) ? new Vector3(...point) : point.clone();
-    return this.reachLocal(side, this.trunk.node.worldToLocal(p));
+    return this.reachLocal(side, this.trunk.node.worldToLocal(vector(point)));
   }
 
   // The same with the point in the body's own space: x to their left, y up, z ahead.
@@ -274,7 +274,7 @@ export class Person extends Thing {
     if (!limb) throw new Error(`${this.name} has no ${side} arm: make them with arms: '${side}'`);
     const out = side === 'left' ? 1 : -1;
     const shoulder = new Vector3(out * 0.112 * this.h, 0.795 * this.h, 0);
-    limb.hand = this.bend(limb, shoulder, point.clone(), new Vector3(out * 0.5, -1, -0.4));
+    limb.hand = this.bend(limb, shoulder, vector(point), new Vector3(out * 0.5, -1, -0.4));
     return this;
   }
 

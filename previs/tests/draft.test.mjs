@@ -101,6 +101,7 @@ const planted = [
   ['1 camera in something', withShot(1, { camera: cam.still({ pos: [0, 1.5, -8.7], look: [0, 1.1, 0], lens: 20 }) })],
   ['1 view blocked', withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 0); w.crate.at([0, 1.1, 1.5]); } })],
   ['1 too short', withShot(1, { seconds: 0.5 })],
+  ['1 too long', withShot(1, { seconds: 11 })],
   ['1 subject not seen', withShot(1, { camera: cam.still({ pos: [0, 1.5, 9], look: [0, 1.1, 20] }) })],
   ['1 subject too small', withShot(1, { camera: cam.still({ pos: [0, 1.5, 120], look: [0, 1.1, 0], lens: 24 }) })],
   ['1 too fast to see', withShot(1, { camera: (t) => ({ pos: new THREE.Vector3(0, 1.5, 0.5), look: new THREE.Vector3(30 * Math.sin(0.6 * t), 1.1, 0.5 - 30 * Math.cos(0.6 * t)), lens: 35, roll: 0 }) })],

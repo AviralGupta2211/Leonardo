@@ -4,6 +4,7 @@
 // fault on purpose with `allow: ['name of the rule']` on the shot.
 import * as THREE from 'three';
 import { viewAngle } from '../kit/camera.js';
+import { CLIP_MOST } from '../kit/film.js';
 import { collect } from '../kit/measure.js';
 
 const { Raycaster, Vector3 } = THREE;
@@ -15,9 +16,9 @@ const RULES = {
   'too short': ({ shot, facts }) => {
     const wide = /wide/.test(facts.subjects.find((s) => s.main)?.size[0] ?? '');
     if (shot.seconds < 1) return [{ level: 'fail', text: `lasts ${shot.seconds} s, too short to read` }];
-    if (wide && shot.seconds < 2) return [{ level: 'warn', text: `a wide shot of ${shot.seconds} s: a wide needs 2 s or more` }];
-    return shot.seconds < 3 ? [{ level: 'warn', text: `lasts ${shot.seconds} s: video models often skip shots under 3 s when they follow a draft` }] : [];
+    return wide && shot.seconds < 2 ? [{ level: 'warn', text: `a wide shot of ${shot.seconds} s: a wide needs 2 s or more` }] : [];
   },
+  'too long': ({ shot }) => (shot.seconds > CLIP_MOST ? [{ level: 'warn', text: `lasts ${shot.seconds} s, and the model we know best makes ${CLIP_MOST} s at most: cut it in two` }] : []),
   'subject not seen': ({ frames, main, fps }) => {
     if (!main) return [{ level: 'fail', text: 'nobody from the cast is in the picture' }];
     const gone = frames.map((f, i) => [i, f.objects[main]]).filter(([, o]) => !o || o.area < 0.0004);

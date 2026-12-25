@@ -239,7 +239,7 @@ export default {
         w.keeper.go(walkway, 40 - 6.35 + s, { lean: keyed(t, [[2.9, 3], [3.5, -5], [4.4, 7], [6, 7]], 'smooth') });
         if (t > 3.7) w.keeper.trunk.node.position.y = 0;
         w.keeper.look(125 * ramp(t, 5.05, 5.5), 24 * ramp(t, 3.5, 4.2) - 24 * ramp(t, 5, 5.4));
-        w.keeper.reachLocal('left', new (w.keeper.position.constructor)(0.36, 0.86 + 0.3 * ramp(t, 3.6, 4.4), 0.12 + 0.3 * ramp(t, 3.6, 4.4)));
+        w.keeper.reachLocal('left', [0.36, 0.86 + 0.3 * ramp(t, 3.6, 4.4), 0.12 + 0.3 * ramp(t, 3.6, 4.4)]);
         carry(w);
       },
       camera: cam.through([
@@ -259,7 +259,7 @@ export default {
       id: 'light', name: 'The light', seconds: 4, key: 3.6, main: 'keeper', place: 'line',
       act(t, w) {
         w.keeper.at([-3.1, 0.22, 0.62], -90).lean(3);
-        w.keeper.reachLocal('left', new (w.keeper.position.constructor)(0.34, 0.86, 0.1));
+        w.keeper.reachLocal('left', [0.34, 0.86, 0.1]);
         w.keeper.trunk.node.position.y = 0.006 * Math.sin(t * 5.2);
         carry(w);
         run(w, -196 + distance(t, [[0, 17], [4, 17]]));
@@ -278,7 +278,7 @@ export default {
         const s = 20 + distance(t, [[0, 4.4], [1, 4.9], [6, 4.9]]);
         w.keeper.go(beside, s, { gait: 'run' });
         const beat = Math.sin((2 * Math.PI * s) / 2.26);
-        w.keeper.reachLocal('left', new (w.keeper.position.constructor)(0.38, 0.93 + 0.06 * beat, 0.2 + 0.26 * beat));
+        w.keeper.reachLocal('left', [0.38, 0.93 + 0.06 * beat, 0.2 + 0.26 * beat]);
         carry(w);
         w.lamp.node.rotateX(-0.5 * beat);
         run(w, -170 + distance(t, [[0, 12], [6, 12]]));
@@ -299,8 +299,8 @@ export default {
         // Wide arcs on his left, so the lantern never covers his face.
         const angle = 33 + 41 * Math.sin(2 * Math.PI * 0.62 * t + 0.4);
         const a = (angle * Math.PI) / 180;
-        w.keeper.reachLocal('left', new (w.keeper.position.constructor)(0.36 + 0.44 * Math.sin(a), 1.6 + 0.44 * Math.cos(a), 0.16));
-        w.keeper.reachLocal('right', new (w.keeper.position.constructor)(-0.42, 1.12, 0.26));
+        w.keeper.reachLocal('left', [0.36 + 0.44 * Math.sin(a), 1.6 + 0.44 * Math.cos(a), 0.16]);
+        w.keeper.reachLocal('right', [-0.42, 1.12, 0.26]);
         carry(w, 0.7 * angle);
         run(w, -118 + distance(t, [[0, 13], [4, 12]]));
       },
@@ -342,7 +342,7 @@ export default {
         w.keeper.go(back, s, { gait: 'run', lean: 9 + 15 * still * (1 - 0.35 * ramp(t, 5.4, 6.4)) });
         w.keeper.trunk.node.position.y *= 1 - still;
         const lift = ramp(t, 4.4, 5) * (1 - ramp(t, 5.6, 6.6));
-        w.keeper.reachLocal('left', new (w.keeper.position.constructor)(0.36, 0.9 + 0.62 * lift, 0.16 + 0.34 * lift));
+        w.keeper.reachLocal('left', [0.36, 0.9 + 0.62 * lift, 0.16 + 0.34 * lift]);
         carry(w);
       },
       camera: cam.through([

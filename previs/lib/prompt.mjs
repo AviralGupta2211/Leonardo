@@ -7,7 +7,7 @@
 // Both come from the same facts (research/01-muse-video-2.md and 02-video-models-and-control.md).
 // Each shot can also have a key picture: a draft frame that an image model has made real. It locks
 // the look, so the light and the materials do not depend on words.
-import { clipSeconds } from '../kit/film.js';
+import { CLIP_MOST, clipSeconds } from '../kit/film.js';
 import { andList, be, count, lint, seconds, sentence, shotWords, standIn, unseenWords } from './words.mjs';
 
 // How each model spells its references.
@@ -18,7 +18,7 @@ export const TAGS = {
 
 // Put shots together into pieces of up to `most` seconds. One clip for each shot is the better way:
 // it costs the same and its length is exact, while the cuts inside a piece came up to a second early.
-export function pieces(film, { most = 10 } = {}) {
+export function pieces(film, { most = CLIP_MOST } = {}) {
   const out = [];
   let run = [];
   const long = () => run.reduce((sum, s) => sum + s.seconds, 0);

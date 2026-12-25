@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "finish"))
 
 import match
 import media
+import splice
 
 FPS = 24
 SIZE = (640, 272)
@@ -784,6 +785,18 @@ def test_a_planted_fault_fails_its_shot(plan, tmp_path, name):
     path = film(tmp_path / "film.mp4", 7, plant.make(7)).path
     with searching(plant.shots):
         assert noticed(match.match(plan, path), plant)[0] == "fail"
+
+
+def test_the_better_take_wins_and_the_edit_can_be_joined(plan, tmp_path):
+    missing = next(p for p in PLANTS if p.name == "Person missing")
+    film(tmp_path / "bad.mp4", 7, missing.make(7))
+    film(tmp_path / "good.mp4", 7)
+    with searching((1,)):
+        found = match.compare_takes(plan, [tmp_path / "bad.mp4", tmp_path / "good.mp4"],
+                                    out=tmp_path / "out")
+    assert Path(found["shots"][0]["use"]).name == "good.mp4"
+    _, shots = splice.read_edit(tmp_path / "out/edit.json", tmp_path, media.Draft.open(plan))
+    assert [s.index for s in shots] == [1, 2, 3] and shots[0].take == tmp_path / "good.mp4"
 
 
 def main() -> None:

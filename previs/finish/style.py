@@ -815,7 +815,7 @@ def _inside(shots: list[Shot], k: int, fps: float) -> list[int]:
 def _why_not_colour(clip: media.Clip, shots: list[Shot]) -> str:
     """Colour in an HDR or ungraded file means something else than it does on screen."""
     if clip.colour.get("color_transfer") in ("smpte2084", "arib-std-b67"):
-        return "the file is HDR; convert it first, docs/style.md says how"
+        return "the file is HDR, so convert it to BT.709 first"
     rows = [shot.numbers for shot in shots if "black" in shot.numbers]
     if rows:
         black, white, chroma = (float(np.median([row[key] for row in rows]))
