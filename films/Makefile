@@ -1,0 +1,31 @@
+# Film kit: build and run the module tests, and build a film.
+#
+#   make test                      build and run every test in kit/tests
+#   make film NAME=event-horizon   build films/event-horizon/film.cpp into build/event-horizon
+#
+# Films are built with -ffp-contract=off so that g++ and clang, with or without wider
+# instruction sets, produce the same frames (see research/11-performance-and-gpu-paths.md).
+
+CXX ?= g++
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pthread
+FILMFLAGS ?= -std=c++17 -O3 -march=native -ffp-contract=off -pthread
+TESTS := $(patsubst kit/tests/%.cpp,build/tests/%,$(wildcard kit/tests/*_test.cpp))
+
+.PHONY: test film clean
+
+test: $(TESTS)
+	@fail=0; for t in $(TESTS); do \
+	  if (cd .. && films/$$t > films/$$t.log 2>&1); then echo "ok    $$t"; \
+	  else echo "FAIL  $$t (see films/$$t.log)"; fail=1; fi; done; exit $$fail
+
+build/tests/%: kit/tests/%.cpp $(wildcard kit/*.h)
+	@mkdir -p build/tests
+	$(CXX) $(CXXFLAGS) -I. $< -o $@
+
+film:
+	@test -n "$(NAME)" || { echo "usage: make film NAME=<folder>"; exit 2; }
+	@mkdir -p build
+	$(CXX) $(FILMFLAGS) -I. $(NAME)/film.cpp -o build/$(NAME)
+
+clean:
+	rm -rf build
