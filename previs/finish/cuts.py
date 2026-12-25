@@ -9,7 +9,8 @@ the test is a ratio, not a fixed line: a fast pan changes the picture a lot, but
 things look like a cut and are not, and each has its own test on small copies of the frames: a flash
 (the old picture comes back), a move (the old picture is there, shifted), a light change (the old
 picture is there, brighter) and a caption (only one box changes). A soft cut is a stretch whose
-middle frames are a mix of two different pictures, which is true of a dissolve and not of a move.
+middle frames are a mix of two different pictures, which is true of a dissolve and not of a move. A
+fast tracking shot can still pass for one, so points are then followed through it at a larger size.
 
 No neural network is used. Jump cuts inside one framing are often missed; `near` finds more of them.
 """
@@ -21,6 +22,7 @@ from pathlib import Path
 
 import cv2
 import media
+import motion
 import numpy as np
 
 READ = 160  # frames are measured this many pixels along the longer side
@@ -31,6 +33,7 @@ FLASH = 0.125  # seconds: odd frames that go away sooner than this are a flash
 FLOOR = 0.4  # a neighbour average below this is noise, so it never makes a ratio large
 RATIO, SCORE, BOTH = 3.0, 3.0, 25.0  # least ratio, score and their product for a hard cut
 WEAK_BOTH, JUMP = 8.0, 8.0  # the second look: least product, and ratio of a jump inside a framing
+STEADY = 0.8  # a dissolve keeps fewer of its points than this share of what the shot usually keeps
 HALVES = (0.08, 0.125, 0.25, 0.4, 0.6, 0.85)  # half lengths of the soft cuts looked for, seconds
 
 
@@ -45,6 +48,7 @@ class Signal:
     black: np.ndarray  # True where the frame is black
     fps: float
     small: np.ndarray | None = field(default=None, repr=False)  # tiny RGB copies, [n, h, w, 3]
+    path: Path | None = None  # the clip itself, for a closer look at soft cuts
 
 
 @dataclass(frozen=True)
@@ -88,7 +92,7 @@ def signal(path: str | Path) -> Signal:
         raise media.ToolError(f"{path} has no frames that can be read")
     score, still = np.array(score), np.array(still)
     return Signal(np.arange(len(score)) / clip.fps, score, _ratio(score, still, clip.fps), still,
-                  np.array(black), clip.fps, np.array(small))
+                  np.array(black), clip.fps, np.array(small), Path(path))
 
 
 def _runs(flags: np.ndarray) -> list[tuple[int, int]]:
@@ -276,6 +280,31 @@ def _mixes(sig: Signal, broken: np.ndarray) -> list[tuple[float, int, int, int]]
     return kept
 
 
+def goes_on(sig: Signal, at: float, takes: float) -> bool:
+    """Whether what looks like a dissolve of `takes` seconds around `at` is one fast shot.
+
+    Points are followed over an eighth of a second, again and again. A fast shot loses them at a
+    steady rate, as they leave the frame. A dissolve loses them in its middle and not around it.
+    """
+    if sig.path is None:
+        return False
+    within = max(0.25, takes / 2)
+    hop, reach = max(1, round(sig.fps / 8)), round((within + 0.4) * sig.fps)
+    first = max(0, round(at * sig.fps) - reach)
+    frames = [motion.even(frame) for frame in media.read_frames(
+        sig.path, width=640, grey=True, fps=sig.fps, start=max(0.0, (first - 0.25) / sig.fps),
+        seconds=(2 * reach + 1) / sig.fps)]
+    starts = np.arange(0, len(frames) - hop, hop)
+    away = (first + starts + hop / 2) / sig.fps - at
+    before, middle, after = away < -within, np.abs(away) <= within, away > within
+    if not (before.any() and middle.any() and after.any()):
+        return False
+    frames = np.stack(frames)
+    kept = np.array([motion.follow(frames, int(a), int(a) + hop).survived for a in starts])
+    usual = min(np.median(kept[before]), np.median(kept[after]))
+    return bool(usual > 0.1 and kept[middle].min() >= STEADY * usual)
+
+
 # ------------------------------------------------------------------------------------------------
 # The answer
 # ------------------------------------------------------------------------------------------------
@@ -293,7 +322,8 @@ def _candidates(sig: Signal) -> list[tuple[float, Cut]]:
             broken[i] = True
     if sig.small is not None:
         for quality, i, _, takes in _mixes(sig, broken):
-            ranked.append((quality, cut(i, "soft" if takes > 3 else "hard")))
+            if takes <= 3 or not goes_on(sig, float(sig.times[i]), takes / sig.fps):
+                ranked.append((quality, cut(i, "soft" if takes > 3 else "hard")))
     return sorted(ranked, key=lambda one: -one[0])
 
 
@@ -318,7 +348,7 @@ def near(signal: Signal, at: float, within: float = 0.5) -> Cut | None:
     first, last = np.searchsorted(signal.times, [at - within - 1.5, at + within + 1.5])
     part = Signal(*(row[first:last] for row in (signal.times, signal.score, signal.ratio,
                                                 signal.still, signal.black)), signal.fps,
-                  None if signal.small is None else signal.small[first:last])
+                  None if signal.small is None else signal.small[first:last], signal.path)
     here = [cut for _, cut in _candidates(part) if abs(cut.at - at) <= within + 1e-9]
     if here:
         return here[0]

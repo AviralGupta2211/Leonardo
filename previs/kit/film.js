@@ -15,6 +15,7 @@ export function layout(film) {
   const cast = {};
   for (const [name, entry] of Object.entries(film.cast ?? {})) {
     if (!/^#[0-9a-f]{6}$/i.test(entry.colour ?? '')) wrong(`${name} needs a colour like #c83030`);
+    if (entry.part && !film.cast[entry.part]) wrong(`${name} is part of "${entry.part}", which is not in the cast`);
     cast[name] = { label: name, class: null, ...entry };
   }
   let start = 0;

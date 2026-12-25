@@ -76,7 +76,7 @@ async function writeText({ stage, film, studies, facts }, out, { form, most }) {
   const { planOf } = await import('./lib/plan.mjs');
   mkdirSync(join(out, 'prompts'), { recursive: true });
   json(join(out, 'timeline.json'), timeline(film, facts));
-  const cast = Object.fromEntries(Object.entries(film.cast).map(([n, c]) => [n, { label: c.label, class: c.class, colour: c.colour }]));
+  const cast = Object.fromEntries(Object.entries(film.cast).map(([n, c]) => [n, { label: c.label, class: c.class, colour: c.colour, part: c.part }]));
   json(join(out, 'spec.json'), { format: 'previs-spec/1', film: film.name, fps: film.fps, width: film.width, height: film.height, cast, shots: facts });
   writeFileSync(join(out, 'spec.md'), specText(film, facts));
   json(join(out, 'plan.json'), planOf(stage), 0);

@@ -74,6 +74,14 @@ def steps(count: int, step: int) -> list[tuple[int, int]]:
     return [(int(a), int(b)) for a, b in pairwise(edges) if b > a]
 
 
+def even(grey: np.ndarray) -> np.ndarray:
+    """Keep local detail and drop local brightness, so a change of light is not a change of scene."""
+    picture = grey.astype(np.float32)
+    mean = cv2.GaussianBlur(picture, (0, 0), 12)
+    spread = np.sqrt(cv2.GaussianBlur((picture - mean) ** 2, (0, 0), 12)) + 4
+    return np.clip(128 + 40 * (picture - mean) / spread, 0, 255).astype(np.uint8)
+
+
 def corners(grey: np.ndarray, mask: np.ndarray | None = None) -> np.ndarray:
     """The strongest few corners in each cell of a grid, as pixel positions [n, 2]."""
     height, width = grey.shape

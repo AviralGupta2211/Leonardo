@@ -208,7 +208,7 @@ export default {
       one: 'one man' },
     lamp: { label: 'the red lantern', colour: '#e3261b', reads: 'the small bright red shape in his hand', is: 'an old railway hand lantern with a red glass and a wire handle, thirty centimetres tall', still: true, one: 'one red lantern' },
     engine: { label: 'the steam locomotive', class: 'train', colour: '#2f5747', is: 'a small old narrow-gauge steam engine in dark green and black with a red buffer beam, one big round headlight in front of the chimney, brass rims and heavy soot', one: 'one steam train', glow: 'a strong white beam of light' },
-    carriages: { label: 'the carriages', colour: '#6f2f2a', reads: 'the long dark red boxes', is: 'two old wooden maroon passenger carriages with warm lit windows', count: false, still: true },
+    carriages: { label: 'the carriages', part: 'engine', colour: '#6f2f2a', reads: 'the long dark red boxes', is: 'two old wooden maroon passenger carriages with warm lit windows', count: false, still: true },
   },
   sheets: [
     { id: 'keeper', of: 'keeper', kind: 'person' },

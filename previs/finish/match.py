@@ -29,6 +29,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 WIDTH = 640  # film frames are measured at most this wide
+STILL = 1920  # and single ones, in which a small figure has to be found, at most this wide
 RANK = {"not measured": 0, "pass": 0, "warn": 1, "fail": 2}
 
 # Each pair is the largest value that passes and the largest that only warns.
@@ -108,12 +109,25 @@ class Drafted:
         facts = [s for s in draft.spec.get("shots", []) if s["index"] == self.index]
         self.facts = facts[0] if facts else {}
         self.cast = draft.spec.get("cast", {})
+        self.view = [self._whole(line["objects"]) for line in self.lines]
         self.ids = self.depth = None
         if passes is not None:
             ids, depth, names = passes
             span = slice(shot["start"], shot["start"] + shot["frames"])
             loose = [number for number, name in names.items() if self._moves(name)]
             self.ids, self.depth = np.where(np.isin(ids[span], loose), ids[span], 0), depth[span]
+
+    def _whole(self, objects: dict) -> dict:
+        """What one frame shows, with every part joined to its whole: carriages belong to a train."""
+        found = dict(objects)
+        for name, info in self.cast.items():
+            whole, piece = info.get("part"), objects.get(name)
+            if not whole or piece is None:
+                continue
+            one = found.get(whole, piece)
+            found[whole] = {**one, **{key: _hull(one[key], piece[key]) for key in ("box", "full")
+                                      if key in one and key in piece}}
+        return found
 
     def _moves(self, name: str) -> bool:
         """Whether an object moves by itself. A parked train is as good as scenery to follow."""
@@ -140,8 +154,7 @@ class Drafted:
         return np.stack(frames[:self.count]) if frames else None
 
     def seen(self, name: str, share: float) -> dict | None:
-        line = self.lines[self.frame(share)] if self.lines else {"objects": {}}
-        return line["objects"].get(name)
+        return self.view[self.frame(share)].get(name) if self.view else None
 
     def stir(self) -> tuple[np.ndarray, np.ndarray]:
         """How fast the draft's picture moves in each frame, in percent of its width per second.
@@ -161,6 +174,11 @@ class Drafted:
             step = np.nan_to_num(np.abs(np.diff(boxes, axis=0)).max(1)) * 100 * self.fps
             anything[1:len(step) + 1] = np.maximum(anything[1:len(step) + 1], step)
         return np.maximum(anything, turning), turning
+
+
+def _hull(a: list, b: list) -> list:
+    """The smallest box around two boxes."""
+    return [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
 
 
 class Take:
@@ -189,6 +207,12 @@ class Take:
         if not found:
             raise media.ToolError(f"{self.path} has no frames from {first} to {last}")
         return np.stack(found[:last - first])
+
+    def stills(self, numbers: list[int]) -> list[np.ndarray]:
+        """Single frames, larger than `read` gives them, in the order asked for."""
+        found = dict(media.pick_frames(self.path, numbers, width=min(STILL, self.clip.width)))
+        nearest = [min(found, key=lambda n: abs(n - number)) for number in numbers]
+        return [self._crop(found[n]) for n in nearest]
 
     def _crop(self, frame: np.ndarray) -> np.ndarray:
         h, w = frame.shape[:2]
@@ -294,14 +318,6 @@ def clock(draft: list[float], film: list[float], ends: tuple[float, float]) -> t
     return stretch, offset
 
 
-def _even(grey: np.ndarray) -> np.ndarray:
-    """Keep local detail and drop local brightness, so a change of light is not a change of scene."""
-    picture = grey.astype(np.float32)
-    mean = cv2.GaussianBlur(picture, (0, 0), 12)
-    spread = np.sqrt(cv2.GaussianBlur((picture - mean) ** 2, (0, 0), 12)) + 4
-    return np.clip(128 + 40 * (picture - mean) / spread, 0, 255).astype(np.uint8)
-
-
 def survival(take: Take, at: float, kind: str) -> float:
     """Share of corners that can be followed across a moment. A cut kills them, a flash does not."""
     reach = 1 if kind == "hard" else round(0.6 * take.fps)  # a dissolve takes a while
@@ -311,7 +327,7 @@ def survival(take: Take, at: float, kind: str) -> float:
     pictures = take.read(first, last)
     if len(pictures) < 2:
         return 1.0
-    grey = np.stack([_even(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)) for f in pictures])
+    grey = np.stack([motion.even(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)) for f in pictures])
     return motion.follow(grey, 0, len(grey) - 1).survived
 
 
@@ -646,6 +662,11 @@ def held(film: motion.Motion, plan: motion.Motion, hfov: float, trust: str, look
 # Subjects
 # ------------------------------------------------------------------------------------------------
 SMALLEST = 0.05  # share of the frame's height below which a subject is not judged
+PLAIN = 0.1  # the same for one of no everyday class, which only its colour can give away
+CLOSE = 64  # pixels: what is lower than this in the detector's own picture gets a closer look
+NEAR = 0.15  # share of the frame: this far from its drafted place a subject still counts as there
+FAINT = 0.25  # the score that will do in a closer look, as the draft says that something is there
+SLACK = 0.04  # share of the frame's height that a subject may be off, however small it is
 FACE = 0.78  # height of a found face over the height of the head it is on, both ending at the chin
 # A detector may call a pickup a truck. One of the same family is accepted, and said.
 FAMILIES = ({"car", "truck", "bus", "train"}, {"motorcycle", "bicycle"},
@@ -692,9 +713,9 @@ def _in_view(one: dict | None) -> float:
     return min(1.0, (one["box"][2] - one["box"][0]) / max(full[2] - full[0], 1e-6))
 
 
-def _judged(one: dict | None) -> bool:
+def _judged(one: dict | None, least: float = SMALLEST) -> bool:
     """Whether the draft shows enough of a subject for anyone to find it."""
-    return _in_view(one) >= 0.4 and one["box"][3] - one["box"][1] >= SMALLEST
+    return _in_view(one) >= 0.4 and one["box"][3] - one["box"][1] >= least
 
 
 def _colour(text: str | None) -> np.ndarray | None:
@@ -838,7 +859,7 @@ def stand_out(shot: Drafted, pictures: np.ndarray, shares: list[float], names: l
     found, taken = [], []
     for name in names:
         seen = [shot.seen(name, share) for share in shares]
-        plan = [tuple(one["box"]) if _judged(one) else None for one in seen]
+        plan = [tuple(one["box"]) if _judged(one, PLAIN) else None for one in seen]
         film: list = [None] * len(shares)
         colour = _colour(shot.cast.get(name, {}).get("colour"))
         options, where = [], []
@@ -865,6 +886,50 @@ def stand_out(shot: Drafted, pictures: np.ndarray, shares: list[float], names: l
 
 def _family(kind: str) -> set[str]:
     return next((family for family in FAMILIES if kind in family), {kind})
+
+
+def _around(picture: np.ndarray, box: tuple) -> tuple[np.ndarray, tuple]:
+    """A square cut out around a box, lit up if it is dark, and where it lies in the picture."""
+    high, wide = picture.shape[:2]
+    x, y = _middle(box) * [wide, high]
+    side = max(4 * (box[3] - box[1]) * high, 1.3 * (box[2] - box[0]) * wide, 0.2 * wide) / 2
+    x0, x1 = int(max(0, x - side)), int(min(wide, x + side))
+    y0, y1 = int(max(0, y - side)), int(min(high, y + side))
+    part = picture[y0:y1, x0:x1].copy()
+    level = max(part.mean() / 255, 0.001)
+    if level < 0.25:
+        curve = (np.arange(256) / 255) ** max(0.4, np.log(0.35) / np.log(level))
+        part = (255 * curve).astype(np.uint8)[part]
+    return part, (x0 / wide, y0 / high, x1 / wide, y1 / high)
+
+
+def spot(picture: np.ndarray, seats: list, names: set[str]) -> list[detect.Found]:
+    """Everyday things in a picture, looking again wherever a subject is small or missing.
+
+    `seats` holds the (box, class) of what the draft shows. The detector shrinks a picture to 640
+    pixels, in which a man far away in the dark is a smudge. Cut out and lit up, he is found.
+    """
+    things = detect.objects(picture, names=names)
+    tall = picture.shape[0] * detect.OBJECT_SIDE / max(picture.shape[:2])
+    for box, kind in seats:
+        there = [t for t in things if t.name in _family(kind)
+                 and np.hypot(*(_middle(t.box) - _middle(box))) < NEAR]
+        if there and (box[3] - box[1]) * tall >= CLOSE:
+            continue
+        part, (x0, y0, x1, y1) = _around(picture, box)
+        size = np.array([x1 - x0, y1 - y0] * 2)
+        found = [detect.Found(t.name, tuple(map(float, t.box * size + [x0, y0, x0, y0])), t.score)
+                 for t in detect.objects(part, score=FAINT, names=_family(kind))]
+        found = [t for t in found if np.hypot(*(_middle(t.box) - _middle(box))) < NEAR]
+        if not found:
+            continue
+        best = min(found, key=lambda t: np.hypot(*(_middle(t.box) - _middle(box))) - 0.1 * t.score)
+        if there and any(inner and abs(edge - side) < 0.01 for edge, side, inner in zip(
+                best.box, (x0, y0, x1, y1), (x0 > 0, y0 > 0, x1 < 1, y1 < 1), strict=True)):
+            continue  # the cut-out shows only a part of it, and the whole was found before
+        things = [t for t in things if t.name not in _family(kind)
+                  or _overlap(t.box, best.box) < 0.4] + [best]
+    return things
 
 
 def _assign(wanted: list, seen: list) -> list:
@@ -899,7 +964,7 @@ def _assign(wanted: list, seen: list) -> list:
     return [None if j is None else seen[j] for j in best[1]]
 
 
-def detected(shot: Drafted, pictures: np.ndarray, shares: list[float], names: list[str]
+def detected(shot: Drafted, pictures: list[np.ndarray], shares: list[float], names: list[str]
              ) -> tuple[list[Sighting], list[list]]:
     """Find subjects of an everyday class. Also returns everything of those classes, to count.
 
@@ -908,7 +973,7 @@ def detected(shot: Drafted, pictures: np.ndarray, shares: list[float], names: li
     """
     kinds = {name: shot.cast[name]["class"] for name in names}
     wanted = set().union(*(_family(kind) for kind in kinds.values()))
-    things = [detect.objects(picture, names=wanted) for picture in pictures]
+    things = []
     draft = {name: [None] * len(shares) for name in names}
     film = {name: [None] * len(shares) for name in names}
     scores: dict[str, list] = {name: [] for name in names}
@@ -916,10 +981,10 @@ def detected(shot: Drafted, pictures: np.ndarray, shares: list[float], names: li
     close: dict[str, set] = {name: set() for name in names}
     for k, share in enumerate(shares):
         here = [(name, one) for name in names if _judged(one := shot.seen(name, share))]
+        seats = [(one["box"], kinds[name]) for name, one in here]
+        things.append(spot(pictures[k], seats, wanted))
         faces = None
-        for (name, one), thing in zip(
-                here, _assign([(one["box"], kinds[name]) for name, one in here], things[k]),
-                strict=True):
+        for (name, one), thing in zip(here, _assign(seats, things[k]), strict=True):
             draft[name][k] = tuple(one["box"])
             if thing is None:
                 continue
@@ -1007,14 +1072,15 @@ def placed(shot: Drafted, sight: Sighting, shares: list[float], times: list[floa
     part, k, _, ratio, headless = max(parts, key=lambda p: (p[4], abs(np.log(p[3]))))
     size = max(ratio, 1 / ratio)
     high = sight.draft[k][3] - sight.draft[k][1]
-    result = grade(size, HEIGHT)
+    result = "pass" if abs(high * ratio - high) < SLACK else grade(size, HEIGHT)
     say = f"{label} is {size:.1f} times too {'large' if ratio > 1 else 'small'} at the {part}."
     if headless:  # what can be seen is only part of the height, so the real one is larger
         result = "fail" if ratio > HEIGHT[0] else "warn"
         say = f"The top of the frame cuts {_low(label)} off at the {part}. In the draft it does not."
     checks.append(Check(
         f"{name}.height", high, high * ratio, "fraction of the frame's height",
-        f"{1 / HEIGHT[0]:.2f} to {HEIGHT[0]} of draft, {1 / HEIGHT[1]:.2f} to {HEIGHT[1]} at most",
+        f"{1 / HEIGHT[0]:.2f} to {HEIGHT[0]} of draft, {1 / HEIGHT[1]:.2f} to {HEIGHT[1]} at most, "
+        f"or {SLACK:.0%} of the frame",
         result, sight.trust, [times[k]], "" if result == "pass" else say,
         float(np.log(size) / np.log(HEIGHT[1])) + headless))
     return checks
@@ -1064,7 +1130,7 @@ def counted(shot: Drafted, things: list[list], shares: list[float], times: list[
         want, have = [], []
         for k, share in enumerate(shares):
             ones = [shot.seen(name, share) for name, info in shot.cast.items()
-                    if info.get("class") == kind]
+                    if info.get("class") == kind and not info.get("part")]
             if any(one and not _judged(one) for one in ones):
                 continue  # somebody is half in view, so either count would be right
             want.append(sum(one is not None for one in ones))
@@ -1084,12 +1150,13 @@ def counted(shot: Drafted, things: list[list], shares: list[float], times: list[
     return checks
 
 
-def arrivals(shot: Drafted, rgb: np.ndarray, fps: float, begin: float, sights: list[Sighting],
+def arrivals(span: Span, take: Take, rgb: np.ndarray, sights: list[Sighting],
              shares: list[float]) -> list[Check]:
     """When subjects come into view and leave it, looked for around the drafted moment."""
     checks, last = [], len(rgb) - 1
+    shot, fps, begin = span.shot, take.fps, span.first / take.fps
     for sight in sights:
-        view = np.array([_in_view(line["objects"].get(sight.name)) for line in shot.lines])
+        view = np.array([_in_view(objects.get(sight.name)) for objects in shot.view])
         if not len(view) or view.max() < 0.6:
             continue
         turns = []
@@ -1102,7 +1169,7 @@ def arrivals(shot: Drafted, rgb: np.ndarray, fps: float, begin: float, sights: l
             due = local / (shot.count - 1) * last
             frames = np.unique(np.round(due + np.arange(-6, 7) * fps / 4).astype(int))
             frames = frames[(frames >= 0) & (frames <= last)]
-            there = _presence(shot, rgb, sight, shares, frames, local, turn)
+            there = _presence(span, take, rgb, sight, shares, frames, local, turn)
             if there is None:
                 checks.append(blank(name, f"{label} was not found, so when it {turn} is not known.",
                                     begin + due / fps))
@@ -1132,22 +1199,24 @@ def arrivals(shot: Drafted, rgb: np.ndarray, fps: float, begin: float, sights: l
     return checks
 
 
-def _presence(shot: Drafted, rgb: np.ndarray, sight: Sighting, shares: list[float],
+def _presence(span: Span, take: Take, rgb: np.ndarray, sight: Sighting, shares: list[float],
               frames: np.ndarray, local: int, turn: str) -> np.ndarray | None:
     """Whether a subject is in view in each of these film frames, or None if it was never found."""
+    shot = span.shot
     known = [k for k, box in enumerate(sight.film) if box and sight.draft[k]]
     if not known or sight.other:
         return None
     last = len(rgb) - 1
     if sight.how == "detector":
         kind, there = shot.cast[sight.name]["class"], []
-        for frame in frames:
+        stills = take.stills([span.first + int(frame) for frame in frames])
+        for frame, still in zip(frames, stills, strict=True):
             now = shot.frame(frame / last)
             seat = max(now, local) if turn == "enters" else min(now, local)
-            rest = [one["box"] for name, one in shot.lines[now]["objects"].items()
+            rest = [one["box"] for name, one in shot.view[now].items()
                     if name != sight.name and shot.cast.get(name, {}).get("class") == kind]
-            mine = shot.lines[seat]["objects"][sight.name]["box"]
-            things = detect.objects(rgb[frame], names=_family(kind))
+            mine = shot.view[seat][sight.name]["box"]
+            things = spot(still, [(mine, kind)], _family(kind))
             got = _assign([(mine, kind), *((box, kind) for box in rest)], things)[0]
             there.append(got is not None and np.hypot(*(_middle(got.box) - _middle(mine))) < 0.35)
         return np.array(there)
@@ -1335,10 +1404,12 @@ def _masks(shot: Drafted, sights: list[Sighting], shares: list[float], count: in
     return masks
 
 
-def subjects(shot: Drafted, rgb: np.ndarray, fps: float, begin: float
+def subjects(span: Span, take: Take, rgb: np.ndarray
              ) -> tuple[list[Check], list[Sighting], list[float]]:
     """Every check about who is where, and the sightings behind them."""
-    names = [one["name"] for one in shot.facts.get("subjects", [])]
+    shot, fps, begin = span.shot, take.fps, span.first / take.fps
+    names = list(dict.fromkeys(shot.cast.get(one["name"], {}).get("part") or one["name"]
+                               for one in shot.facts.get("subjects", [])))
     if not names or not shot.lines:
         return [], [], [0.0]
     last = len(rgb) - 1
@@ -1350,7 +1421,8 @@ def subjects(shot: Drafted, rgb: np.ndarray, fps: float, begin: float
     checks, sights, things = [], [], []
     if known:
         try:
-            sights, things = detected(shot, rgb[at], shares, known)
+            stills = take.stills([span.first + int(i) for i in at])
+            sights, things = detected(shot, stills, shares, known)
         except media.ToolError as problem:
             checks.append(blank("subjects.detector", f"The detector could not be used, so colour "
                                 f"had to do: {problem}"))
@@ -1365,7 +1437,7 @@ def subjects(shot: Drafted, rgb: np.ndarray, fps: float, begin: float
             if guess and any(guess.film) and _astray(guess) < 0.12:
                 guess.note = (f"Something is where {_low(_label(shot, sight.name))} should be, "
                               f"but it does not look like a {shot.cast[sight.name]['class']}.")
-                guess.other = True
+                guess.other, guess.trust = True, "medium"
                 sights[sights.index(sight)] = guess
         sights += guesses.values()
     sights.sort(key=lambda s: names.index(s.name))
@@ -1374,7 +1446,11 @@ def subjects(shot: Drafted, rgb: np.ndarray, fps: float, begin: float
     checks += ordered(shot, sights, shares, times)
     if things:
         checks += counted(shot, things, shares, times)
-    checks += arrivals(shot, rgb, fps, begin, sights, shares)
+    checks += arrivals(span, take, rgb, sights, shares)
+    for check in checks:  # colour can confirm that a subject is in its place, but accuse nobody
+        if check.trust == "low" and RANK[check.result]:
+            check.result, check.off = "not measured", 0.0
+            check.say = f"Only its colour could be looked for. Judge by eye: {check.say}"
     return checks, sights, shares
 
 
@@ -1403,7 +1479,7 @@ def check_shot(span: Span, take: Take, rows: list[dict], clocks: tuple, sound: S
     checks += [repeats(grey, stir, turning, fps, begin),
                *odd_frames(small, small_plan, fps, begin, ends),
                pumping(small, small_plan, fps, begin)]
-    found, sights, shares = subjects(shot, rgb, fps, begin)
+    found, sights, shares = subjects(span, take, rgb)
     checks += found
     checks += camera(span, grey, fps, _masks(shot, sights, shares, count, fps, grey.shape[1:]))
     checks += heard(shot, sound, begin, span.last / fps)
