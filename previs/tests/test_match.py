@@ -787,6 +787,16 @@ def test_a_planted_fault_fails_its_shot(plan, tmp_path, name):
         assert noticed(match.match(plan, path), plant)[0] == "fail"
 
 
+@pytest.mark.parametrize(("name", "verdict"), [("", "pass"), ("Person 20 % off", "fail")])
+def test_a_key_picture_is_checked_before_any_film(plan, tmp_path, name, verdict):
+    faults = [p.make(7) for p in PLANTS if p.name == name]
+    path = film(tmp_path / "film.mp4", 7, *faults).path
+    middle = list(media.read_frames(path))[36]
+    cv2.imwrite(str(tmp_path / "key.png"), middle[..., ::-1])
+    report = match.match_key(plan, tmp_path / "key.png", 1)
+    assert report["verdict"] == verdict, report["why"]
+
+
 def test_the_better_take_wins_and_the_edit_can_be_joined(plan, tmp_path):
     missing = next(p for p in PLANTS if p.name == "Person missing")
     film(tmp_path / "bad.mp4", 7, missing.make(7))

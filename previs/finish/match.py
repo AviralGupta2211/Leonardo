@@ -2,6 +2,7 @@
 
     python previs/finish/match.py DRAFT_DIR take.mp4 [--shots 2-4] [--out DIR] [--json]
     python previs/finish/match.py DRAFT_DIR --takes a.mp4 b.mp4 ...
+    python previs/finish/match.py DRAFT_DIR key.png --shots 3      # a key picture, before any film
 
 Cuts are matched first, in seconds, and every other check runs inside matched shots. Otherwise one
 late cut would fail everything after it. Places and sizes are fractions of each frame, so the film
@@ -31,6 +32,7 @@ from PIL import Image, ImageDraw, ImageFont
 WIDTH = 640  # film frames are measured at most this wide
 STILL = 1920  # and single ones, in which a small figure has to be found, at most this wide
 RANK = {"not measured": 0, "pass": 0, "warn": 1, "fail": 2}
+PICTURES = {".png", ".jpg", ".jpeg", ".webp"}
 
 # Each pair is the largest value that passes and the largest that only warns.
 CUT = 0.2, 0.5  # seconds off
@@ -728,6 +730,7 @@ FAMILIES = ({"car", "truck", "bus", "train"}, {"motorcycle", "bicycle"},
 SEARCH = 160  # pixels across the small pictures the colour finder works on
 COLOURS = 24  # groups the shot's colours are sorted into
 PARTS = (("start", 0.0, 0.2), ("middle", 0.35, 0.65), ("end", 0.8, 1.0))  # shares of the shot
+WHOLE = (("", 0.0, 1.0),)  # the same for a single picture
 ARRIVAL = 0.5, 1.0  # seconds a subject may come or go early or late
 
 
@@ -1075,13 +1078,17 @@ def _label(shot: Drafted, name: str) -> str:
     return text[0].upper() + text[1:]
 
 
+def _when(part: str) -> str:
+    return f" at the {part}" if part else ""
+
+
 def _low(label: str) -> str:
     """A label for the middle of a sentence. Names keep their capital, "The guard" loses it."""
     return label[0].lower() + label[1:] if label.lower().startswith(("the ", "a ", "an ")) else label
 
 
-def placed(shot: Drafted, sight: Sighting, shares: list[float], times: list[float]
-           ) -> list[Check]:
+def placed(shot: Drafted, sight: Sighting, shares: list[float], times: list[float],
+           parts: tuple = PARTS) -> list[Check]:
     """Whether a subject is there, and its place and height at the start, middle and end."""
     name, label = f"subject.{sight.name}", _label(shot, sight.name)
     due = [k for k, box in enumerate(sight.draft) if box]
@@ -1103,18 +1110,18 @@ def placed(shot: Drafted, sight: Sighting, shares: list[float], times: list[floa
     if sight.other:
         return checks + [blank(f"{name}.{what}", f"{label} was not recognised, so this is not known.")
                          for what in ("centre", "height")]
-    parts = []
-    for part, low, high in PARTS:
+    found = []
+    for part, low, high in parts:
         here = [k for k in both if low <= shares[k] <= high]
         if here:
             shift = np.median([_middle(sight.film[k]) - _middle(sight.draft[k]) for k in here], 0)
             tall = np.median([np.log((sight.film[k][3] - sight.film[k][1])
                                      / (sight.draft[k][3] - sight.draft[k][1])) for k in here])
             headless = np.mean([sight.film[k][1] < 0.012 and sight.draft[k][1] > 0.04 for k in here])
-            parts.append((part, here[len(here) // 2], shift, float(np.exp(tall)), headless > 0.5))
-    if not parts:
+            found.append((part, here[len(here) // 2], shift, float(np.exp(tall)), headless > 0.5))
+    if not found:
         return checks
-    part, k, shift, *_ = max(parts, key=lambda p: np.hypot(*p[2]))
+    part, k, shift, *_ = max(found, key=lambda p: np.hypot(*p[2]))
     away, where = 100 * float(np.hypot(*shift)), _middle(sight.draft[k])
     result = grade(away, CENTRE)
     way = (("too far right" if shift[0] > 0 else "too far left") if abs(shift[0]) >= abs(shift[1])
@@ -1123,15 +1130,15 @@ def placed(shot: Drafted, sight: Sighting, shares: list[float], times: list[floa
         f"{name}.centre", where, where + shift, "fraction of the frame, x and y",
         f"within {CENTRE[0]:g} % of the frame, {CENTRE[1]:g} at most", result, sight.trust,
         [times[k]], "" if result == "pass" else
-        f"{label} is {away:.0f} percent of the frame {way} at the {part}.", away / CENTRE[1]))
-    part, k, _, ratio, headless = max(parts, key=lambda p: (p[4], abs(np.log(p[3]))))
+        f"{label} is {away:.0f} percent of the frame {way}{_when(part)}.", away / CENTRE[1]))
+    part, k, _, ratio, headless = max(found, key=lambda p: (p[4], abs(np.log(p[3]))))
     size = max(ratio, 1 / ratio)
     high = sight.draft[k][3] - sight.draft[k][1]
     result = "pass" if abs(high * ratio - high) < SLACK else grade(size, HEIGHT)
-    say = f"{label} is {size:.1f} times too {'large' if ratio > 1 else 'small'} at the {part}."
+    say = f"{label} is {size:.1f} times too {'large' if ratio > 1 else 'small'}{_when(part)}."
     if headless:  # what can be seen is only part of the height, so the real one is larger
         result = "fail" if ratio > HEIGHT[0] else "warn"
-        say = f"The top of the frame cuts {_low(label)} off at the {part}. In the draft it does not."
+        say = f"The top of the frame cuts {_low(label)} off{_when(part)}. In the draft it does not."
     checks.append(Check(
         f"{name}.height", high, high * ratio, "fraction of the frame's height",
         f"{1 / HEIGHT[0]:.2f} to {HEIGHT[0]} of draft, {1 / HEIGHT[1]:.2f} to {HEIGHT[1]} at most, "
@@ -1201,13 +1208,13 @@ def looking(shot: Drafted, stills: list[np.ndarray], sights: list[Sighting], sha
     return checks
 
 
-def ordered(shot: Drafted, sights: list[Sighting], shares: list[float], times: list[float]
-            ) -> list[Check]:
+def ordered(shot: Drafted, sights: list[Sighting], shares: list[float], times: list[float],
+            parts: tuple = PARTS) -> list[Check]:
     """Left to right order, wherever the draft keeps two subjects clearly apart."""
     pairs, wrong, sights = 0, [], [s for s in sights if not s.other]
     for i, one in enumerate(sights):
         for two in sights[i + 1:]:
-            for part, low, high in PARTS:
+            for part, low, high in parts:
                 here = [k for k, s in enumerate(shares) if low <= s <= high and one.draft[k]
                         and two.draft[k] and one.film[k] and two.film[k]]
                 if not here:
@@ -1233,7 +1240,7 @@ def ordered(shot: Drafted, sights: list[Sighting], shares: list[float], times: l
     return [Check("subjects.order", [first.name, last.name], [last.name, first.name],
                   "left to right", "the same", "fail", trust, [at],
                   f"{_label(shot, first.name)} should be left of {_low(_label(shot, last.name))}. "
-                  f"At the {part} they are the other way round.", 3.0)]
+                  f"They are the other way round{_when(part)}.", 3.0)]
 
 
 def counted(shot: Drafted, things: list[list], shares: list[float], times: list[float]
@@ -1526,22 +1533,28 @@ def _masks(shot: Drafted, sights: list[Sighting], shares: list[float], count: in
 
 def subjects(span: Span, take: Take, rgb: np.ndarray
              ) -> tuple[list[Check], list[Sighting], list[float]]:
-    """Every check about who is where, and the sightings behind them."""
-    shot, fps, begin = span.shot, take.fps, span.first / take.fps
-    names = list(dict.fromkeys(shot.cast.get(one["name"], {}).get("part") or one["name"]
-                               for one in shot.facts.get("subjects", [])))
-    if not names or not shot.lines:
+    """Every check about who is where in a shot, and the sightings behind them."""
+    if not span.shot.facts.get("subjects") or not span.shot.lines:
         return [], [], [0.0]
     last = len(rgb) - 1
     # Nine looks at a shot, or one every half second in a long one.
-    looks = max(9, min(17, 2 * round(shot.seconds) + 1))
+    looks = max(9, min(17, 2 * round(span.shot.seconds) + 1))
     at = np.unique(np.linspace(min(1, last), max(0, last - 1), looks).round().astype(int))
-    shares, times = [i / last for i in at], [begin + i / fps for i in at]
+    shares, times = [i / last for i in at], [(span.first + i) / take.fps for i in at]
+    checks, sights = seen_in(span.shot, take.stills([span.first + int(i) for i in at]), rgb[at],
+                             shares, times)
+    return checks + _doubted(arrivals(span, take, rgb, sights, shares)), sights, shares
+
+
+def seen_in(shot: Drafted, stills: list[np.ndarray], small: np.ndarray, shares: list[float],
+            times: list[float], parts: tuple = PARTS) -> tuple[list[Check], list[Sighting]]:
+    """Who is where in some pictures of a shot. `small` holds the same pictures in one array."""
+    names = list(dict.fromkeys(shot.cast.get(one["name"], {}).get("part") or one["name"]
+                               for one in shot.facts["subjects"]))
     known = [n for n in names if shot.cast.get(n, {}).get("class") in detect.NAMES]
     checks, sights, things = [], [], []
     if known:
         try:
-            stills = take.stills([span.first + int(i) for i in at])
             sights, things = detected(shot, stills, shares, known)
         except media.ToolError as problem:
             checks.append(blank("subjects.detector", f"The detector could not be used, so colour "
@@ -1551,7 +1564,7 @@ def subjects(span: Span, take: Take, rgb: np.ndarray
             and sum(b is not None for b in s.film) < 0.3 * sum(b is not None for b in s.draft)]
     others = [name for name in names if name not in known]
     if others or lost:
-        guesses = {s.name: s for s in stand_out(shot, rgb[at], shares, others + lost)}
+        guesses = {s.name: s for s in stand_out(shot, small, shares, others + lost)}
         for sight in list(sights):
             guess = guesses.pop(sight.name, None)
             if guess and any(guess.film) and _astray(guess) < 0.12:
@@ -1562,18 +1575,22 @@ def subjects(span: Span, take: Take, rgb: np.ndarray
         sights += guesses.values()
     sights.sort(key=lambda s: names.index(s.name))
     for sight in sights:
-        checks += placed(shot, sight, shares, times)
-    checks += ordered(shot, sights, shares, times)
+        checks += placed(shot, sight, shares, times, parts)
+    checks += ordered(shot, sights, shares, times, parts)
     if known:
         checks += looking(shot, stills, sights, shares, times)
     if things:
         checks += counted(shot, things, shares, times)
-    checks += arrivals(span, take, rgb, sights, shares)
-    for check in checks:  # colour can confirm that a subject is in its place, but accuse nobody
+    return _doubted(checks), sights
+
+
+def _doubted(checks: list[Check]) -> list[Check]:
+    """Colour can confirm that a subject is in its place, but it accuses nobody."""
+    for check in checks:
         if check.trust == "low" and RANK[check.result]:
             check.result, check.off = "not measured", 0.0
             check.say = f"Only its colour could be looked for. Judge by eye: {check.say}"
-    return checks, sights, shares
+    return checks
 
 
 def _astray(sight: Sighting) -> float:
@@ -1903,6 +1920,40 @@ def write(report: dict, pages: list, draft: media.Draft, take: Take, out: Path) 
 
 
 # ------------------------------------------------------------------------------------------------
+# Key pictures
+# ------------------------------------------------------------------------------------------------
+def match_key(folder: str | Path, picture: str | Path, index: int) -> dict:
+    """Check a realistic picture against the draft frame it was made from.
+
+    Whoever is too large or in the wrong place here will be so in every take made from it, and a
+    picture costs a small part of what a take does.
+    """
+    draft = media.Draft.open(folder)
+    shot = Drafted(draft, _pick(draft, (index, index))[0], None)
+    if not shot.facts.get("subjects") or not shot.lines:
+        raise media.ToolError(f"the draft has no measurements of shot {index}")
+    try:
+        rgb = np.asarray(Image.open(picture).convert("RGB"))
+    except OSError as problem:
+        raise media.ToolError(f"could not read {picture}: {problem}") from problem
+    high, wide = rgb.shape[:2]
+    key = shot.facts.get("key", shot.seconds / 2)
+    small = cv2.resize(rgb, (WIDTH, round(WIDTH * high / wide)), interpolation=cv2.INTER_AREA)
+    # Counting and faces want to see a thing three times before they believe it.
+    checks, _ = seen_in(shot, [rgb] * 3, np.stack([small] * 3),
+                        [key * shot.fps / max(1, shot.count - 1)] * 3, [key] * 3, WHOLE)
+    want, have = draft.timeline["width"] / draft.timeline["height"], wide / high
+    checks.append(Check("shape", want, have, "width over height", "within 3 %",
+                        "pass" if abs(have / want - 1) <= 0.03 else "warn", "high", [],
+                        "" if abs(have / want - 1) <= 0.03 else
+                        f"It is {have:.2f} times as wide as high, and the film {want:.2f} times."))
+    verdict, _, why = judge(checks)
+    return {"format": "previs-key/1", "picture": str(picture), "draft": str(folder),
+            "index": shot.index, "id": shot.id, "at": key, "verdict": verdict, "why": why,
+            "checks": [c.record() for c in checks], "off": round(sum(c.off for c in checks), 3)}
+
+
+# ------------------------------------------------------------------------------------------------
 # Several takes
 # ------------------------------------------------------------------------------------------------
 def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | None = None,
@@ -1988,16 +2039,27 @@ def _span(text: str) -> tuple[int, int]:
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a generated film against its draft.")
     parser.add_argument("draft", type=Path, help="the draft's folder")
-    parser.add_argument("take", type=Path, nargs="?", help="the generated film")
-    parser.add_argument("--takes", type=Path, nargs="+", help="several films, to rank by shot")
+    parser.add_argument("take", type=Path, nargs="?", help="the generated film, or a key picture")
+    parser.add_argument("--takes", type=Path, nargs="+", help="several of them, to rank")
     parser.add_argument("--shots", type=_span, help="the shots the film covers, like 3 or 2-4")
     parser.add_argument("--out", type=Path, help="where to write (default: in the draft's folder)")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     options = parser.parse_args(arguments)
     if bool(options.take) == bool(options.takes):
         parser.error("give one take, or several after --takes")
+    given = options.takes or [options.take]
+    pictures = [path.suffix.lower() in PICTURES for path in given]
+    if any(pictures) and (not all(pictures) or not options.shots
+                          or options.shots[0] != options.shots[1]):
+        parser.error("say which shot the key pictures show, like --shots 3, and give no films")
     try:
-        if options.takes:
+        if any(pictures):
+            found = sorted((match_key(options.draft, path, options.shots[0]) for path in given),
+                           key=lambda one: (RANK[one["verdict"]], one["off"]))
+            print(json.dumps(found, indent=1) if options.json else "\n".join(
+                f"{Path(one['picture']).name}: {one['verdict']}. {one['why']}" for one in found))
+            bad = found[0]["verdict"] == "fail"
+        elif options.takes:
             out = options.out or options.draft / "match" / "takes"
             found = compare_takes(options.draft, options.takes, shots=options.shots, out=out)
             print(json.dumps(found, indent=1) if options.json else "\n".join(advice(found)))
