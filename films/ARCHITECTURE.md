@@ -24,7 +24,9 @@ films/
     proc.h             noise, signed distance shapes, terrain, clouds, procedural materials
     gfx2d.h            2D drawing, type, titles, overlays
     rig.h              skeletons, inverse kinematics, mannequins
+    cine.h             camera moves, framing solvers, lighting rigs, exposure
     json.h             JSON reader and writer
+    sketch.h           a small, slow reference renderer for tests and quick looks
     io.h               models, images, environment maps, EXR
     check.h            expectations a shot must meet, evaluated on measured frames
     kit.h              includes everything and provides lk::run
@@ -42,6 +44,8 @@ films/
 - Colour is scene-linear with Rec.709 primaries until the look is applied. `srgb()` and `hex()`
   convert colours picked by eye.
 - Images are row-major with the origin at the top-left and pixel centres at +0.5.
+- Exposure: scene values are relative. A white diffuse surface facing the key light should come
+  out near 1.0 before the look is applied, which a sun of irradiance about 3 does. Mid grey is 0.18.
 - Triangles are counter-clockwise seen from outside.
 - **A frame depends only on its inputs.** Randomness comes from `rng_for(seed, frame, pixel,
   sample)` or `hash4`, never from the clock or thread order. A shot rendered alone is identical to
@@ -104,6 +108,7 @@ collide. Only the entry points listed here sit directly in `lk`.
 |---|---|---|
 | `core.h`, `scene.h`, `anim.h`, `film.h` | `lk`, `lk::shape`, `lk::ease` | the foundation |
 | `json.h` | | `lk::Json` |
+| `sketch.h` | `lk::sketch` | |
 | `render.h` | `lk::rt` | `lk::render_frame` |
 | `post.h` | `lk::post` | `lk::denoise_frame`, `lk::Look`, `lk::grade_frame` |
 | `audio.h` | `lk::audio` | |
@@ -113,6 +118,7 @@ collide. Only the entry points listed here sit directly in `lk`.
 | `proc.h` | `lk::noise`, `lk::sdf`, `lk::proc` | |
 | `gfx2d.h` | `lk::g2d` | |
 | `rig.h` | `lk::rig` | |
+| `cine.h` | `lk::cine` | |
 | `io.h` | `lk::io` | |
 | `check.h` | `lk::check` | |
 | `plan.h` | `lk::plan` | |
@@ -121,7 +127,7 @@ collide. Only the entry points listed here sit directly in `lk`.
 ## Rules for module authors
 
 - One header per module in `kit/`, everything `inline`, in the namespace the table above gives
-  it. Include only `core.h`, `scene.h`, `anim.h`, `json.h` and the standard library, plus `film.h`
+  it. Include only `core.h`, `scene.h`, `anim.h`, `json.h`, `sketch.h` and the standard library, plus `film.h`
   where the module needs `PostCtx` or `FrameCtx`. Modules do not include each other; `kit.h` and
   the film join them.
 - Never define a name the foundation headers already define, and never edit a file you do not own.
