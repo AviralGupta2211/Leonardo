@@ -250,7 +250,7 @@ export default {
       action: [
         { at: 0, does: 'The signalman walks out along the wet sleepers of the iron bridge with his red lantern held low' },
         { at: 3.2, does: 'He stops dead and lifts the lantern: one step ahead the bridge has fallen away, and its bent rails hang over a black ravine' },
-        { at: 5, does: 'A steam whistle sounds far behind him and his head snaps round', sound: 'a distant steam whistle' },
+        { at: 5, does: 'His head snaps round and he listens', sound: 'a distant steam whistle' },
       ],
       sound: ['boots on wet wood', 'a creak of iron', 'a distant steam whistle'],
       ends: 'the signalman looking back over his shoulder at the edge of the drop',
