@@ -24,7 +24,8 @@ films/
     proc.h             noise, signed distance shapes, terrain, clouds, procedural materials
     gfx2d.h            2D drawing, type, titles, overlays
     rig.h              skeletons, inverse kinematics, mannequins
-    io.h, json.h       models, images, environment maps, EXR, JSON
+    json.h             JSON reader and writer
+    io.h               models, images, environment maps, EXR
     check.h            expectations a shot must meet, evaluated on measured frames
     kit.h              includes everything and provides lk::run
     tests/             one test program per module
@@ -69,15 +70,20 @@ Three modes share the same scene code:
 
 | Mode | Purpose | Output |
 |---|---|---|
-| `guide` | Motion guide for a video model, or a blocking pass | Full size, flat colour per object from `Object::guide_color`, no text, no grain, no blur, silent |
+| `guide` | Motion guide for a video model, or a blocking pass | Full size, one key colour per object from `Object::guide_color`, no text, no grain, no blur, silent |
 | `preview` | Judge light, staging and timing quickly | Quarter size, few samples, full look, sound |
 | `final` | The finished film | Full size, full samples, cached linear frames, sound |
 
 ## Contracts between modules
 
 - `render.h` provides `void lk::render_frame(const RenderJob&, Frame&)` and must fill every buffer
-  in `Frame`. In guide mode `Frame::color` holds the flat colours in linear form, so that the sRGB
-  encoding returns exactly the colours in the key.
+  in `Frame`.
+- Guide mode draws each object in its key colour with no textures, reflections or transparency.
+  Two styles: `Shaded` (the default) multiplies the key colour by a gentle form-shading factor from
+  one fixed world-space light and its shadow, so shapes and ground contact read; `Flat` writes the
+  key colour alone, so the sRGB encoding returns exactly the colours in the key. Either way
+  `Frame::id` identifies every object exactly. The sky is a plain backdrop with a visible horizon,
+  because the horizon is what makes a pan or tilt readable.
 - `post.h` provides `void lk::denoise_frame(const PostCtx&, Frame&)`, a `struct Look`, and
   `void lk::grade_frame(const Look&, const PostCtx&, const Frame&, Image& display)`. A grade must
   work when only `Frame::color` is filled, because re-grading reads frames back from the cache.
@@ -89,17 +95,44 @@ Three modes share the same scene code:
   renderer.
 - A film may replace any stage: `film.render`, `film.denoise`, `film.grade`.
 
+## Names
+
+Every module keeps its names in its own namespace, so that modules written separately cannot
+collide. Only the entry points listed here sit directly in `lk`.
+
+| Header | Namespace | Names directly in `lk` |
+|---|---|---|
+| `core.h`, `scene.h`, `anim.h`, `film.h` | `lk`, `lk::shape`, `lk::ease` | the foundation |
+| `json.h` | | `lk::Json` |
+| `render.h` | `lk::rt` | `lk::render_frame` |
+| `post.h` | `lk::post` | `lk::denoise_frame`, `lk::Look`, `lk::grade_frame` |
+| `audio.h` | `lk::audio` | |
+| `rigid.h` | `lk::rigid` | |
+| `fluid.h` | `lk::fluid` | |
+| `blackhole.h` | `lk::bh` | |
+| `proc.h` | `lk::noise`, `lk::sdf`, `lk::proc` | |
+| `gfx2d.h` | `lk::g2d` | |
+| `rig.h` | `lk::rig` | |
+| `io.h` | `lk::io` | |
+| `check.h` | `lk::check` | |
+| `plan.h` | `lk::plan` | |
+| `kit.h` | | `lk::run` |
+
 ## Rules for module authors
 
-- One header per module in `kit/`, everything `inline`, everything in `namespace lk` (private
-  helpers in a nested namespace named after the module). Include only `core.h`, `scene.h`, `anim.h`
-  and the standard library unless the table above says otherwise.
+- One header per module in `kit/`, everything `inline`, in the namespace the table above gives
+  it. Include only `core.h`, `scene.h`, `anim.h`, `json.h` and the standard library, plus `film.h`
+  where the module needs `PostCtx` or `FrameCtx`. Modules do not include each other; `kit.h` and
+  the film join them.
+- Never define a name the foundation headers already define, and never edit a file you do not own.
 - A test program `kit/tests/<module>_test.cpp` that checks numbers, not only that the code runs.
   It prints one line per check and returns non-zero if any fails. Keep it under ten seconds.
 - A reference page `kit/docs/<module>.md`: what it is for, the interface with one example per main
   use, recipes, measured speed, and limits stated plainly.
 - Look at what you make. Render a small image and view it before claiming it works.
-- Compile clean with `g++ -std=c++17 -O2 -Wall -Wextra -pthread -I films`.
+- Compile clean with `g++ -std=c++17 -O2 -Wall -Wextra -pthread -I films`, and with `clang++`.
+- Test programs build into `films/build/tests/`. Scratch renders go under `renders/`. Neither
+  folder is committed.
 
 ## Build
 
