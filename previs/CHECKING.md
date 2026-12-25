@@ -80,9 +80,16 @@ which slides past about 1.6 times too far. A single number for the camera would 
 Faults were planted one at a time in made-up films whose truth is known, three films for each fault:
 textures, other colours, grain, coding noise and small harmless errors on top.
 
-<!-- faults -->
+| In all three films | Faults |
+|---|---|
+| The shot fails | A cut 1 s late, a missing shot, an extra cut, a mirrored shot (moving or locked), a person 20 % of the frame off, 1.6 times too large, missing, one too many or 1.2 s late, a pan the other way, a still camera instead of a push, a drift of 3 % a second, 5 frozen frames, light that swells by 2 %, a black frame, a stray frame, a shot that is still the flat draft |
+| It warns | A cut 0.4 s late, a person 10 % of the frame off, a whole film that runs 3 % slow |
+| It asks for a look | A figure that no detector knows, 10 or 20 % off or 1.6 times too large. If that figure is missing it asked in two films and missed it in one |
+| Missed in two films of three | Light that swells by 1 % |
 
-Run it again with `python previs/tests/test_match.py --seeds 1 2 3` and `--clean 6`.
+Twelve films without a fault went through 660 checks with no false alarm.
+
+Run it again with `python previs/tests/test_match.py --seeds 1 2 3` and `--clean 12`.
 
 ### On real takes
 

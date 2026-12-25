@@ -50,6 +50,7 @@ Meta's filter reportedly blocks top celebrities, national politicians and major 
 ## Marks and provenance
 
 - Meta's Content Seal is an invisible watermark that Meta says survives cropping, compression and screenshots. It does not work with SynthID or C2PA. Meta's checker covered images in July 2026, with video planned [S]. Whether files from Higgsfield carry it is not confirmed.
+- **Looked at on 25 December 2026:** none of 13 Muse Video 2 takes downloaded from Higgsfield carried C2PA data; they had been rewrapped with FFmpeg's library. Pictures differ by model: GPT Image 2.6 and Seedream 5.5 files carry a C2PA block that names them as AI-made, Nano Banana 3 and Muse Image 2 files carry none. So the visible label is the only mark a film can rely on.
 - Google made its visible mark optional in August 2026. SynthID and C2PA data stay [H]. This concerns Nano Banana and Gemini Omni.
 - YouTube reads C2PA data and can add a label the uploader cannot remove [P].
 - An FFmpeg re-encode can drop C2PA data by accident [G], so archive the original and log the edit.
@@ -199,7 +200,7 @@ Build rule [I]: text at least 4 percent of frame height, on a dark plate, clear 
 
 | Question | Cheapest test |
 |---|---|
-| Do files from Higgsfield carry Content Seal or C2PA data, and does our edit keep them? | Dump the metadata of one existing take before and after an edit, and run the clip, or a still, through meta.ai/identification. |
+| Do Muse Video files from Higgsfield carry Meta's invisible Content Seal? They carry no C2PA data (see Marks and provenance). | Run a clip, or a still, through meta.ai/identification. |
 | Does Higgsfield's commercial grant cover Kling and Seedance, and does Meta's IP cover reach us? | One written question to Higgsfield support. File the answer. |
 | Has the full-duration label become law? | Check MeitY's notices monthly. Our label already meets it. |
 | Is our human part enough for copyright? | Register one finished film in India with the company as producer. |
