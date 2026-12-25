@@ -1,8 +1,8 @@
 """The sound of a joined film: each take's own sound, a bed underneath, and one loudness.
 
-Every take brings its own room tone, so a plain cut is heard as a step. Two things hide the step: a
-short crossfade, where both takes have sound to spare around the cut, and a bed of wind or room that
-runs on underneath. Loudness is set once for the whole film, never shot by shot.
+Every take brings its own room tone, so a plain cut is heard as a step. Three things hide the step:
+a short crossfade on every cut, a shot whose sound is carried on under the next one, and a bed of
+wind or room that runs underneath them all. Loudness is set once for the whole film, not by shot.
 
 Sound is a NumPy array of shape [samples, 2], float32, 48 kHz, full scale at 1.
 """
@@ -12,7 +12,6 @@ from __future__ import annotations
 import re
 import subprocess
 from dataclasses import dataclass
-from itertools import pairwise
 from pathlib import Path
 
 import cv2
@@ -20,22 +19,18 @@ import media
 import numpy as np
 
 RATE = 48000
-CROSS = 0.25  # seconds: the longest crossfade between two takes
-CLICK = 0.010  # seconds: the fade used where a take has no sound to spare
+CROSS = 0.25  # seconds: the crossfade between two takes
 QUIET = 0.2  # seconds: levels either side of a cut are read over this long
 
 
 @dataclass
 class Piece:
-    """One shot's sound with whatever its take has on either side of it."""
+    """One shot's sound with a little more on either side of it."""
 
     sound: np.ndarray
     head: int  # samples before the shot begins
     body: int  # samples of the shot itself
-
-    @property
-    def tail(self) -> int:
-        return len(self.sound) - self.head - self.body
+    carry: int  # samples it runs on under the next shot, fading out
 
 
 def load(path: str | Path) -> np.ndarray:
@@ -72,29 +67,38 @@ def load_bed(path: str | Path, samples: int) -> np.ndarray:
     return out
 
 
-def piece(sound: np.ndarray, start: int, body: int) -> Piece:
-    """The shot that begins at sample `start` of a take. Missing sound is filled with silence."""
-    spare = round(CROSS / 2 * RATE)
-    head = min(start, spare)
-    part = sound[start - head:start + body + spare]
-    short = head + body - len(part)
-    return Piece(np.pad(part, ((0, max(0, short)), (0, 0))), head, body)
+def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0) -> Piece:
+    """The shot that begins at sample `start` of a take, with the sound just before and after it.
+
+    A take often begins and ends with the shot. Then its own sound is mirrored at the end, which
+    for wind, rain and engines nobody can hear.
+    """
+    head, tail = round(CROSS / 2 * RATE), round(max(CROSS / 2, carry) * RATE)
+    first, last = max(0, start - head), min(len(sound), start + body + tail)
+    part = sound[first:last]
+    before, after = head - (start - first), start + body + tail - last
+    if max(before, after) >= len(part):
+        raise media.ToolError("a take's sound is too short to be carried on that long")
+    return Piece(np.pad(part, ((before, after), (0, 0)), mode="reflect"), head, body,
+                 round(carry * RATE))
 
 
 def lay(pieces: list[Piece]) -> np.ndarray:
     """The shots one after another. Cuts keep their place: a crossfade is centred on its cut."""
     out = np.zeros((sum(p.body for p in pieces), 2), np.float32)
-    ends = np.cumsum([p.body for p in pieces])
-    half = [min(a.tail, b.head) for a, b in pairwise(pieces)]
+    at = 0
     for k, p in enumerate(pieces):
-        start = int(ends[k]) - p.body
-        before, after = half[k - 1] if k else 0, half[k] if k < len(half) else 0
-        part = p.sound[p.head - before:p.head + p.body + after].copy()
-        click = round(CLICK * RATE)
-        rise, fall = (max(click, 2 * n) for n in (before, after))
-        part[:rise] *= np.sin(np.linspace(0, np.pi / 2, rise, dtype=np.float32))[:, None]
-        part[-fall:] *= np.cos(np.linspace(0, np.pi / 2, fall, dtype=np.float32))[:, None]
-        out[start - before:start - before + len(part)] += part
+        head = p.head if k else 0
+        tail = len(p.sound) - p.head - p.body if k + 1 < len(pieces) else 0
+        part = p.sound[p.head - head:p.head + p.body + tail].copy()
+        if head:
+            part[:2 * head] *= np.sin(np.linspace(0, np.pi / 2, 2 * head, dtype=np.float32))[:, None]
+        if tail:
+            fall = tail if p.carry else 2 * tail
+            part[-fall:] *= np.cos(np.linspace(0, np.pi / 2, fall, dtype=np.float32))[:, None]
+        start, end = at - head, min(len(out), at + p.body + tail)
+        out[start:end] += part[:end - start]
+        at += p.body
     return out
 
 

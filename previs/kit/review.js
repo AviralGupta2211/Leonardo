@@ -260,7 +260,7 @@ export class Review {
       g.font = `21px ${FONT}`;
       let at = wrap(g, this.facts?.shots?.[i]?.brief ?? '', x, y + 34, w, 27, 4) + 4;
       g.fillStyle = INK;
-      const text = shot.action.map((b) => b.does).join(' ');
+      const text = shot.action.map((b) => b.does.replace(/[^.!?]$/, '$&.')).join(' ');
       if (text) at = wrap(g, text, x, at, w, 27, Math.max(1, Math.floor((y + row - 8 - at) / 27)));
     });
     return sheet.toDataURL('image/png');

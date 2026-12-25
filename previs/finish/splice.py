@@ -48,6 +48,7 @@ class Shot:
     first: int  # frame of the take where the shot begins
     frames: int
     gain_db: float = 0.0
+    carry: float = 0.0  # seconds its sound runs on under the next shot
 
 
 # ------------------------------------------------------------------------------------------------
@@ -79,7 +80,8 @@ def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict,
         if abs(clip.width / clip.height / (edit["width"] / edit["height"]) - 1) > 0.01:
             raise media.ToolError(f"{take.name} is {clip.width}x{clip.height}, another shape than "
                                   f"the film's {edit['width']}x{edit['height']}")
-        shots.append(Shot(number, take, first, frames, line.get("gain_db", 0.0)))
+        shots.append(Shot(number, take, first, frames, line.get("gain_db", 0.0),
+                          line.get("carry", 0.0)))
     if drawn and [s.index for s in shots] != sorted(drawn):
         missing = sorted(set(drawn) - {s.index for s in shots})
         if missing:
@@ -188,7 +190,7 @@ def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, d
             takes[shot.take] = sound.load(shot.take)
         one = sound.piece(takes[shot.take], round(shot.first * per_frame),
                           round((shot.first + shot.frames) * per_frame)
-                          - round(shot.first * per_frame))
+                          - round(shot.first * per_frame), shot.carry)
         one.sound *= 10 ** (shot.gain_db / 20)
         pieces.append(one)
         quiet.append(round(sound.rms_db(one.sound[one.head:one.head + one.body]), 1))
@@ -268,6 +270,7 @@ def splice(edit_path: Path, takes: Path, out: Path, draft: media.Draft | None = 
         pictures = hashlib.md5("".join(own).encode()).hexdigest()
         lines.append({"shot": shot.index, "start": at, "frames": shot.frames,
                       "take": shot.take.name, "from_frame": shot.first, "gain_db": shot.gain_db,
+                      "carry": shot.carry,
                       "take_sha256": media.file_hash(shot.take), "pictures": pictures,
                       "same_as_before": before.get(shot.index) == pictures if before else None})
         at += shot.frames
@@ -289,7 +292,8 @@ def splice(edit_path: Path, takes: Path, out: Path, draft: media.Draft | None = 
     for shot, step in zip(shots[1:], heard["steps_db"]["with_beds"], strict=True):
         if abs(step) > STEP:
             notes.append(f"the sound {'jumps up' if step > 0 else 'drops'} by {abs(step):.0f} dB "
-                         f"at the cut into shot {shot.index}")
+                         f"at the cut into shot {shot.index}: change a gain_db, or "
+                         "carry the shot before it on")
     if abs(heard["lufs"] - {**LOUDNESS, **edit.get("loudness", {})}["lufs"]) > 0.5:
         notes.append(f"the film is {heard['lufs']} LUFS loud: its peaks leave no room for more")
     if not label:
