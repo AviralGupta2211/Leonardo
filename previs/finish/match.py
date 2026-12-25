@@ -41,6 +41,7 @@ KEPT = 0.6, 1.6  # share of a drafted move that must be there
 GONE = 0.3  # below this share a move has stopped
 DRIFT = 0.5, 2.0  # percent of the width per second in a locked shot
 EXTRA = 5.0, 15.0  # percent of the frame moved along a direction the draft holds still
+NEARBY = 0.6  # share of the near points that must obey the draft for its camera to be believed
 CENTRE = 8.0, 15.0  # percent of the frame
 HEIGHT = 1.25, 1.5  # times too large or too small
 STALL = 0.12  # seconds a picture may repeat before it is a stall
@@ -588,7 +589,11 @@ UNITS = {"pan": "% of width over shot", "tilt": "% of width over shot",
 
 
 def moves(span: Span, grey: np.ndarray, fps: float, masks: dict) -> tuple:
-    """The camera's move in the film and in the draft, read from the same places of the picture."""
+    """The camera's move in the film and in the draft, read from the same places of the picture.
+
+    Also the shares of near and of far points that go where the draft sends them, or None when the
+    draft hardly moves.
+    """
     shot, last = span.shot, len(grey) - 1
     step = max(2, round(fps / 4))
     film = motion.track(grey, masks=masks, step=step)
@@ -597,7 +602,24 @@ def moves(span: Span, grey: np.ndarray, fps: float, masks: dict) -> tuple:
                          part.start) for part in film]
     hfov = shot.hfov
     return (motion.rates(film, fps, hfov, grey.shape[1:]),
-            motion.rates(plan, shot.fps, hfov, shot.depth.shape[1:]))
+            motion.rates(plan, shot.fps, hfov, shot.depth.shape[1:]), _obeyed(film, plan, grey))
+
+
+def _obeyed(film: list, plan: list, grey: np.ndarray) -> tuple[float, float] | None:
+    """The shares of near and of far points whose path in the film is the drafted one."""
+    size, near, far = np.array([1.0, grey.shape[1] / grey.shape[2]]), [], []
+    for have, want in zip(film, plan, strict=True):
+        if len(want.index) < motion.FEWEST:
+            continue
+        path = (want.end - want.start) * size
+        off = np.hypot(*((have.end - have.start)[want.index] * size - path).T)
+        long = np.hypot(*path.T)
+        moving, right = long > 0.005, off < 0.3 * long + 0.001  # shares of the frame's width
+        close = want.away <= np.median(want.away)
+        near.append(right[moving & close])
+        far.append(right[moving & ~close])
+    near, far = (np.concatenate(side) if side else np.zeros(0) for side in (near, far))
+    return (float(near.mean()), float(far.mean())) if min(len(near), len(far)) >= 60 else None
 
 
 def camera(span: Span, grey: np.ndarray, fps: float, masks: dict) -> list[Check]:
@@ -607,7 +629,7 @@ def camera(span: Span, grey: np.ndarray, fps: float, masks: dict) -> list[Check]
     """
     if span.shot.depth is None or not span.shot.lines:
         return [blank("camera", "The draft has no passes or metrics to compare with.")]
-    film, plan = moves(span, grey, fps, masks)
+    film, plan, obeyed = moves(span, grey, fps, masks)
     hfov = span.shot.hfov
     have, want = motion.total(film, hfov), motion.total(plan, hfov)
     if not np.isfinite([have.pan, want.pan]).all():
@@ -640,6 +662,17 @@ def camera(span: Span, grey: np.ndarray, fps: float, masks: dict) -> list[Check]
             name, a, b, UNITS[axis], f"{KEPT[0]} to {KEPT[1]} of draft", result, trust, look,
             "" if result == "pass" else f"The camera should {plus if a > 0 else minus} by "
             f"{abs(a):.0f} {unit}. {did}.", abs(np.log(max(ratio, 0.05))) / np.log(1 / GONE)))
+    if obeyed and obeyed[0] >= NEARBY and any(RANK[c.result] for c in checks):
+        # Near things go where they should, so the camera is right and the sense of depth is not.
+        for check in checks:
+            if RANK[check.result]:
+                check.result, check.off = "not measured", 0.0
+                check.say = "Near and far parts of the picture disagree. See camera.depth."
+        checks.append(Check(
+            "camera.depth", [1.0, 1.0], obeyed, "shares of the near and the far points that obey",
+            f"{NEARBY} of each", "warn", trust, look, "What is near moves as drafted. The "
+            f"background does not: {obeyed[1]:.0%} of it goes where a real one would.",
+            1 - obeyed[1]))
     return checks
 
 
@@ -666,6 +699,8 @@ PLAIN = 0.1  # the same for one of no everyday class, which only its colour can 
 CLOSE = 64  # pixels: what is lower than this in the detector's own picture gets a closer look
 NEAR = 0.15  # share of the frame: this far from its drafted place a subject still counts as there
 HINT = 0.25  # the score that will do in a closer look, as the draft says that something is there
+FACED = 0.12  # share of the frame's height that a head needs before its face is judged
+TURNED = 0.3  # how far a nose is off the middle of the eyes, in gaps between them, to show a side
 SLACK = 0.04  # share of the frame's height that a subject may be off, however small it is
 FACE = 0.78  # height of a found face over the height of the head it is on, both ending at the chin
 # A detector may call a pickup a truck. One of the same family is accepted, and said.
@@ -1089,6 +1124,66 @@ def placed(shot: Drafted, sight: Sighting, shares: list[float], times: list[floa
     return checks
 
 
+def looking(shot: Drafted, stills: list[np.ndarray], sights: list[Sighting], shares: list[float],
+            times: list[float]) -> list[Check]:
+    """Whether a face can be seen where the draft shows one, and is turned to the drafted side.
+
+    The nose moves off the middle of the eyes to the side that a head turns to. A profile may or may
+    not pass for a face, so a head turned by more than 60 degrees is not judged.
+    """
+    checks = []
+    for sight in sights:
+        if shot.cast.get(sight.name, {}).get("class") != "person" or sight.other:
+            continue
+        name, label = f"subject.{sight.name}.face", _label(shot, sight.name)
+        front, back, lost, wrong, shown = [], [], [], [], []
+        for k, share in enumerate(shares):
+            one = shot.seen(sight.name, share)
+            head = one.get("head") if one else None
+            if not head or head[3] - head[1] < FACED or _in_view(one) < 0.4:
+                continue
+            turn, body = one["facing"], sight.film[k] or one["box"]
+            if 60 < abs(turn) < 130:
+                continue
+            (front if abs(turn) <= 60 else back).append(k)
+            high, wide = stills[k].shape[:2]
+            here = [f for f in detect.faces(stills[k])
+                    if body[0] - 0.05 <= _middle(f.box)[0] <= body[2] + 0.05
+                    and body[1] - 0.05 <= _middle(f.box)[1] <= body[3]]
+            if abs(turn) >= 130:
+                shown += [k] if here else []
+                continue
+            if not here:
+                lost.append(k)
+                continue
+            right, left, nose = (np.array(p) * [wide, high] for p in max(
+                here, key=lambda f: f.box[3] - f.box[1]).points[:3])
+            aside = (nose - (right + left) / 2)[0] / max(np.hypot(*(right - left)), 1e-6)
+            if abs(turn) > 15 and aside * np.sign(turn) < -TURNED:
+                wrong.append(k)
+        if len(front) >= 3:
+            side = np.median([shot.seen(sight.name, shares[k])["facing"] for k in front])
+            drafted, other = ("right", "left") if side > 0 else ("left", "right")
+            bad, result, say = [], "pass", ""
+            if len(wrong) >= 0.3 * len(front):
+                bad, result = wrong, "fail"
+                say = f"{label} looks to the {other} of the frame, and should look to the {drafted}."
+            elif len(lost) >= 0.4 * len(front):
+                bad, result = lost, "warn"
+                say = f"The face of {_low(label)} cannot be seen for part of the shot, and should be."
+            checks.append(Check(name, len(front), len(front) - len(wrong) - len(lost),
+                                "frames with the face turned as drafted", "7 in 10", result,
+                                "medium", [times[k] for k in bad[:3]], say,
+                                3 * len(wrong) / len(front) + len(lost) / len(front)))
+        elif len(back) >= 3:
+            result = "warn" if len(shown) >= 0.4 * len(back) else "pass"
+            checks.append(Check(name, 0, len(shown), "frames that show the face", "4 in 10", result,
+                                "medium", [times[k] for k in shown[:3]], "" if result == "pass" else
+                                f"The face of {_low(label)} can be seen. The draft shows the back.",
+                                len(shown) / len(back)))
+    return checks
+
+
 def ordered(shot: Drafted, sights: list[Sighting], shares: list[float], times: list[float]
             ) -> list[Check]:
     """Left to right order, wherever the draft keeps two subjects clearly apart."""
@@ -1452,6 +1547,8 @@ def subjects(span: Span, take: Take, rgb: np.ndarray
     for sight in sights:
         checks += placed(shot, sight, shares, times)
     checks += ordered(shot, sights, shares, times)
+    if known:
+        checks += looking(shot, stills, sights, shares, times)
     if things:
         checks += counted(shot, things, shares, times)
     checks += arrivals(span, take, rgb, sights, shares)

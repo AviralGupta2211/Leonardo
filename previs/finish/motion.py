@@ -62,6 +62,8 @@ class Tracks:
     start: np.ndarray  # [n, 2] where they were
     end: np.ndarray  # [n, 2] where they went
     survived: float  # share of the chosen corners that could be followed
+    index: np.ndarray | None = None  # [n] which of the points given to `carry` these are
+    away: np.ndarray | None = None  # [n] metres from the camera, when a draft knows them
 
 
 # ------------------------------------------------------------------------------------------------
@@ -257,7 +259,8 @@ def carry(ids: np.ndarray, depth: np.ndarray, metrics: list[dict], first: int, l
     seen &= look(ids, last, end) == 0  # nothing has moved in front of it
     behind = look(depth, last, end) if even else look(farthest[None], 0, end)
     seen &= behind > np.minimum(z, FAR) * 0.9
-    return Tracks(first, last, points[seen], end[seen], float(seen.mean()) if len(seen) else 0.0)
+    return Tracks(first, last, points[seen], end[seen], float(seen.mean()) if len(seen) else 0.0,
+                  np.flatnonzero(scenery)[seen], away[seen])
 
 
 def expected(ids: np.ndarray, depth: np.ndarray, metrics: list[dict], fps: float, step: int = 6, *,

@@ -671,15 +671,19 @@ PLANTS = (
 
 
 def noticed(report: dict, plant: Plant) -> tuple[str, str]:
-    """How a report took a planted fault: fail, warn or missed, and what it said about it."""
+    """How a report took a planted fault: fail, warn, look or missed, and what it said about it.
+
+    "look" is a check that was not measured but shows numbers, so a person has to judge them.
+    """
     if plant.checks == ("clock",):
         right = abs(report["clock"]["stretch"] - 1.03) < 0.01 and report["clock"]["offset_s"] == 0
         return ("warn", report["notes"][0]) if right else ("missed", str(report["clock"]))
-    hits = [c for s in report["shots"] if s["index"] in plant.shots for c in s["checks"]
-            if any(fnmatch(c["name"], name) for name in plant.checks)
-            and c["result"] in ("fail", "warn")]
+    mine = [c for s in report["shots"] if s["index"] in plant.shots for c in s["checks"]
+            if any(fnmatch(c["name"], name) for name in plant.checks)]
+    hits = [c for c in mine if c["result"] in ("fail", "warn")]
     if not hits:
-        return "missed", ""
+        asked = [c["say"] for c in mine if c["result"] == "not measured" and c["film"] is not None]
+        return ("look", asked[0]) if asked else ("missed", "")
     best = min(hits, key=lambda c: c["result"])  # "fail" sorts before "warn"
     return best["result"], best["say"]
 
@@ -696,7 +700,7 @@ def alarms(report: dict) -> list[str]:
 def searching(shots: tuple) -> Iterator[None]:
     """Look for subjects in these shots only. Shots are judged apart, and this saves minutes."""
     whole = match.subjects
-    match.subjects = lambda shot, *rest: (whole(shot, *rest) if shot.index in shots else
+    match.subjects = lambda span, *rest: (whole(span, *rest) if span.shot.index in shots else
                                           ([], [], [0.0]))
     try:
         yield
@@ -740,11 +744,12 @@ def unharmed(seeds: list[int], folder: Path, done: set) -> Iterator[dict]:
 
 def table(rows: list[dict]) -> str:
     """What was caught, as a table for the docs page."""
-    out = ["| Planted fault | Films | Failed the shot | Warned | Missed |", "|---|---|---|---|---|"]
+    out = ["| Planted fault | Films | Failed the shot | Warned | Asked for a look | Missed |",
+           "|---|---|---|---|---|---|"]
     for name in dict.fromkeys(r["fault"] for r in rows if r["fault"] != "clean"):
         mine = [r["result"] for r in rows if r["fault"] == name]
         out.append(f"| {name} | {len(mine)} | " + " | ".join(
-            str(mine.count(kind)) for kind in ("fail", "warn", "missed")) + " |")
+            str(mine.count(kind)) for kind in ("fail", "warn", "look", "missed")) + " |")
     clean = [r for r in rows if r["fault"] == "clean"]
     if clean:
         words = [w for r in clean for w in r["said"]]
