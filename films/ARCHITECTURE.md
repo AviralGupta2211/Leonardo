@@ -75,7 +75,7 @@ Three modes share the same scene code:
 | Mode | Purpose | Output |
 |---|---|---|
 | `guide` | Motion guide for a video model, or a blocking pass | Full size, one key colour per object from `Object::guide_color`, no text, no grain, no blur, silent |
-| `preview` | Judge light, staging and timing quickly | Quarter size, few samples, full look, sound |
+| `preview` | Judge light, staging and timing quickly | Rendered at quarter size and enlarged to full size, few samples, full look, sound |
 | `final` | The finished film | Full size, full samples, cached linear frames, sound |
 
 ## Contracts between modules
@@ -121,7 +121,7 @@ collide. Only the entry points listed here sit directly in `lk`.
 | `cine.h` | `lk::cine` | |
 | `io.h` | `lk::io` | |
 | `check.h` | `lk::check` | |
-| `plan.h` | `lk::plan` | |
+| `plan.h` (planned, not written yet) | `lk::plan` | |
 | `kit.h` | | `lk::run` |
 
 ## Rules for module authors

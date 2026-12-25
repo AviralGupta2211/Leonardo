@@ -1,0 +1,213 @@
+---
+name: cpp-film
+description: Make a film, shot, title sequence, simulation or motion guide by writing C++ with the film kit under films/. Use when asked to render video from code, direct a code-written film, build a grey-box motion guide for a video model, or review and fix a film made this way.
+---
+
+# Films written in C++
+
+`films/` holds a film kit: a header-only C++17 library (`films/kit`, namespace `lk`) with a path
+tracer, a denoiser, a lens and grade, rigid bodies, water, a black hole, procedural worlds,
+mannequins, camera craft, 2D type and synthesized sound. A film is one program,
+`films/<name>/film.cpp`. It needs a C++ compiler and the `ffmpeg` command, nothing else. There is
+no GPU in the loop: everything runs on the CPU, so budget is the constraint that shapes every
+choice below.
+
+If `films/kit/kit.h` is not in the working tree, this skill does not apply. Say so and stop.
+
+Read `films/ARCHITECTURE.md` once (units, exposure, what a frame is). Then start from
+`films/template/film.cpp`, which is the whole method in 150 lines.
+
+## Two jobs, one program
+
+| Job | Mode | What comes out |
+|---|---|---|
+| Code is the film | `--mode final` | Finished frames with lens, grade, grain and sound. |
+| Code is the storyboard | `--mode guide` | Flat key colours, no text, no fades, silent: a motion guide a video model follows for timing, framing and camera, while a reference image and a prompt supply the look. |
+
+Use the first for what code draws well: hard surfaces, glass, metal, stone, water seen from above,
+space, light, type, anything whose motion is physics or geometry. Use the second whenever the
+picture needs people, faces, cloth, hair, animals or plants up close. Code-drawn people are the
+weak point of every film made this way; keep them small, backlit or out of the frame, or hand the
+shot to a video model with a guide.
+
+## The loop
+
+The order matters. Each step is cheap compared with the one after it, so faults are caught where
+they cost least.
+
+1. **Write the shot list before any code.** One row per shot: length in seconds, shot size, lens,
+   camera move, light, what the viewer should feel, sound. 24 frames a second. Shots of 2 to 6
+   seconds. One idea per shot. Decide the story times that picture and sound share (the hit, the
+   stop, the cut) and give them names.
+2. **Copy the template.** `cp -r films/template films/<name>`, rename the film in `Film film(...)`.
+   Put shot lengths and shared times at the top as constants. Never type a time twice.
+3. **Build the world in metres**, +Y up. Name every object a check or a guide should know about and
+   give it a guide colour from a fixed key (red hero, blue second subject, yellow prop, grey
+   ground, and keep that key for the whole film).
+4. **Make motion a function of story time.** `film.animate` and each shot's camera function get the
+   time and must return the same answer whenever they are asked. Run simulations once in
+   `film.build` and store them, so any frame can be rendered on its own and a changed shot does not
+   disturb the others.
+5. **State expectations before rendering** with `lk::check::expect()`: how big the subject is, where
+   it sits, which way it moves, how fast the camera travels, that no frame is black or clipped.
+   `films/kit/docs/check.md` lists them all.
+6. **Build and read the shot list.**
+   `make -C films film NAME=<name>` then `./films/build/<name> --list`.
+7. **Guide pass.** `--mode guide --check`. Look at a contact sheet. Fix timing, framing and screen
+   direction here, where a frame costs a fraction of a second.
+8. **Stills for the look.** `--stills 2` renders two full-quality frames per shot. Judge light,
+   material, exposure and focus on these, at full size. Change one thing at a time.
+9. **Preview with sound.** `--mode preview --check` (quarter-size render, full-size file, sound on).
+   Then `python3 films/tools/review.py renders/<name> --mode preview`.
+10. **Final.** `--mode final --resume --keep-cache`, in the background, logged to a file. Redo one
+    shot with `--shot N`; change only the look with `--regrade` (no rendering).
+11. **Review the final as a stranger would.** Contact sheet, cut sheet (`--cuts 3`), native-size
+    crops, the sound report. Then give stills to a reviewer that has not seen the code or the shot
+    list and ask for a list of defects, not a score. Fix the worst first. Stop when a round finds
+    nothing a viewer would notice in motion, or when two rounds in a row change nothing measurable.
+12. **Hand over** the video, the contact sheet, and a README beside the film with the shot list,
+    the look and why, the costs, and a plain list of what is still wrong.
+
+## Rules that keep quality up
+
+- **Measure the frame; do not trust an impression of it.** Every run writes
+  `metrics-shot-NN.jsonl` with exposure, camera and the screen box of every named object. Gate on
+  those numbers. A model looking at a small sheet misses more than half of planted defects.
+- **Look at native-size crops.** A contact sheet shows composition and continuity. Noise,
+  stair-stepped edges, speckles and banding only show at one screen pixel per image pixel:
+  `contact_sheet.py --at N --crop X,Y,W,H`.
+- **Exposure convention.** A white diffuse surface facing the key renders as about 1.0; mid grey is
+  0.18. `cine::sun_sky`, `cine::three_point` and `cine::set_irradiance` set lights to that level.
+  Ride exposure per shot with `Look::exposure`, in stops, as an operator would.
+- **One look for the whole film**, in one `lk::Look`, changed per shot only by exposure and fades.
+- **Camera moves like a heavy object.** Solve a start position once, derive every frame from it
+  with `cine::push_in`, `truck`, `arc`, `crane`, `rack_focus`. Constant speed or eased, never a
+  jump. Leave room in front of a moving subject. Keep the subject on the same side of the line
+  across a cut. Vary shot size across cuts (wide, full, close), not just angle.
+- **Never fade fully to black at either end** if the film may be cut into a reel.
+- **Titles go in the grade step**, after `lk::grade_frame`, so guide mode never shows them and the
+  type stays sharp on a quarter-size preview. See `films/kit/docs/gfx2d.md`.
+- **Sound is part of the film.** Synthesize it from the same story times, in `film.score`. Exactly
+  as long as the picture. A bed, the events, one or two tones; send some of each to the shared
+  reverb; let the mixer normalise to -14 LUFS.
+- **Same bytes for the same inputs.** Random numbers come from `lk::rng_for(seed, frame, ...)`, never from the clock.
+  Build with `-ffp-contract=off` (the Makefile does) so compilers agree.
+- **Do not edit other people's renderers.** Work only under `films/`. Scratch files go under
+  `renders/`, which git ignores.
+
+## Budget on four CPU cores
+
+Measured on a 4-core cloud machine at 1920x804:
+
+| Kind of frame | Setting | Seconds a frame |
+|---|---|---|
+| Guide | full size, flat colour | 0.5 to 1.5 |
+| Preview | quarter size, 8 samples | 0.3 to 1 |
+| Black hole, no denoiser | 9 samples | 2.2 to 3 |
+| Ocean at dawn | 16 samples, denoised | 5 to 6.5 |
+| Glass and brass close-up | two-thirds size, 16 samples, denoised | 6.5 |
+
+So a 10-second film is 240 frames and 15 to 30 minutes. Before a final, render `--stills 1` and
+multiply the seconds per frame by the frame count. Ways to buy time, best first: render at
+two-thirds size and let the grade enlarge it; 16 samples with the denoiser instead of 64 without;
+keep shots short; raise samples only on the frames that need them (wrap `film.render` and change
+`job.q.spp`); `--resume` after any stop. Subagents on the same machine share the same cores:
+rendering two films at once takes as long as one after the other.
+
+## Module map
+
+Each module has a reference page in `films/kit/docs/` with a quick start, the interface, measured
+numbers and a list of limits. Read the page before using the module.
+
+| Need | Header | Namespace | Page |
+|---|---|---|---|
+| Film, shots, modes, cache, encode | `film.h` | `lk` | `films/ARCHITECTURE.md` |
+| Meshes, materials, lights, camera | `scene.h` | `lk`, `lk::shape` | `films/ARCHITECTURE.md` |
+| Easing, tracks, splines | `anim.h` | `lk`, `lk::ease` | header comments |
+| Path tracing, sky, fog, volumes | `render.h` | `lk::rt` | `render.md` |
+| Denoise, lens, grade, grain | `post.h` | `lk::post`, `lk::Look` | `post.md` |
+| Framing, lenses, moves, light rigs | `cine.h` | `lk::cine` | `cine.md` |
+| Expectations on measured frames | `check.h` | `lk::check` | `check.md` |
+| Synthesized sound and mixing | `audio.h` | `lk::audio` | `audio.md` |
+| Rigid bodies, stacking, breaking | `rigid.h` | `lk::rigid` | `rigid.md` |
+| Ocean, particles, smoke | `fluid.h` | `lk::fluid` | `fluid.md` |
+| Black hole with bent light | `blackhole.h` | `lk::bh` | `blackhole.md` |
+| Noise, terrain, scatter, clouds, stars | `proc.h` | `lk::noise`, `lk::sdf`, `lk::proc` | `proc.md` |
+| Mannequins, walk cycles, vehicles | `rig.h` | `lk::rig` | `rig.md` |
+| Type, shapes, title cards | `gfx2d.h` | `lk::g2d` | `gfx2d.md` |
+| PNG, EXR, OBJ, PLY, glTF, WAV | `io.h` | `lk::io` | `io.md` |
+
+`#include "kit/kit.h"` brings all of it, and `lk::run(film, look, argc, argv)` wires the path
+tracer, the denoiser, the look and `--check` into the film.
+
+## Commands
+
+```text
+make -C films film NAME=<name>      build films/<name>/film.cpp into films/build/<name>
+make -C films test                  build and run every kit test
+
+./films/build/<name> --list                      the shot list
+                     --mode guide|preview|final
+                     --check                     judge the film's expectations after the run
+                     --shot 2 | 2,4-5 | name     only these shots (numbered from 1)
+                     --frame N --png out.png     one film frame
+                     --stills K                  K full-quality stills per shot
+                     --resume                    keep what is already on disk
+                     --regrade                   new look from cached frames, no rendering
+                     --res WxH --scale S --spp N --threads N --out DIR --no-audio
+
+python3 films/tools/review.py renders/<name> --mode preview    probe, cuts, flicker, sound, one report
+python3 films/tools/contact_sheet.py FILM.mp4 --per-shot 3 | --cuts 3 | --at N --crop X,Y,W,H
+python3 films/tools/probe.py FILM.mp4 --audio required
+python3 films/tools/sound.py FILM.mp4 --target-lufs -14
+python3 films/tools/flicker.py FILM.mp4
+python3 films/tools/compare.py A B                    what changed between two renders
+```
+
+Output lands in `renders/<name>/<mode>/`: the joined film, one file per shot, `timeline.json`,
+`shotlist.md`, the per-frame metrics, `check.md` and the soundtrack.
+
+## Rules for a motion guide
+
+A guide is read by a video model, not by a person.
+
+- Flat key colours on simple shapes; the same colour means the same thing in every shot.
+- No text, no titles, no fades, no grain, no sound. Guide mode already skips the grade.
+- 1080 lines, 24 frames a second, one clip per shot or per beat, each within the model's length
+  limit (about 15 seconds for current reference-to-video models; check before rendering).
+- The guide carries timing, framing, camera path and staging. The look comes from a reference
+  image and the prompt. Do not light or texture a guide.
+- Tell the model what the colours stand for, in the prompt, in the same words every time.
+
+## Faults you will meet
+
+| What you see | Cause | What to do |
+|---|---|---|
+| Single bright pixels that change every frame | A small bright light found only by reflection | Leave `rt::settings().firefly` on, set `final_q.clamp_indirect`, enlarge the light, or raise samples on those frames |
+| Stair-stepped or smeared edges on fast objects | The denoiser cannot tell blur from noise | Keep moving pixels from the raw render and give those frames three times the samples |
+| Waxy, flattened out-of-focus areas | Denoiser on shallow depth of field | Stop down a little, or raise samples and call `post::denoise` with fewer `iterations` or a smaller `sigma_l` |
+| Stars or fine sparkle dimmed | Denoiser on a render that had no noise | Set `film.denoise` to a function that does nothing |
+| Flicker report fails on a preview | Eight-sample grain reads as shimmer | Judge flicker on the final or on stills, not on previews |
+| A particle fluid renders as a white blob | Splashing particles without a meshed surface | Use the ocean surface for open water; keep particle water for spray |
+| A check fails with "no clear motion" | The camera tracks the object, so it is still on screen | Check `still()` in that shot and direction in the shots around it |
+| The first or last frame is dead in a reel | A fade that reaches black | Fade from and to a dim picture, not to black |
+| The mix is far louder than intended | Normalising lifts a quiet mix to -14 LUFS | Add a bed under sparse cues, or set `mix.master.target_lufs` lower |
+| A title looks pasted on | It was drawn over the grain | Turn the look's grain off, draw the title, then add grain |
+
+Every reference page ends with "Limits and traps". Read that section before blaming your scene.
+
+## Research library
+
+`films/research/` holds fourteen sourced notes behind these rules: what the source films did
+(`00`), CPU path tracing (`01`), denoising (`02`), colour and delivery (`03`), lenses and film
+look (`04`), simulation (`05`), procedural sound (`06`), black holes and space (`07`), procedural
+modelling and volumes (`08`), characters in code (`09`), checking rendered video (`10`),
+performance and GPU paths (`11`), other code-film kits (`12`), cinematography and editing (`13`).
+Each ends with what it means for the kit. Open the one that matches the problem in front of you.
+
+## Worked films
+
+`films/event-horizon` (a black hole, four shots, a title), `films/endgame` (a chess endgame in
+glass and brass, rack focus, a falling king), `films/flood` (an ocean at dawn). Each README gives
+the shot list, the look and why, the review rounds, the costs and what is still wrong. Read one
+before directing your own.
