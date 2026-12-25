@@ -295,6 +295,11 @@ struct FrameCtx {
   double story = 0;     // story time in seconds: where the world's clock stands
   double film_time = 0; // seconds since the film began
   Mode mode = Mode::Preview;
+  // The driver evaluates the scene twice per frame when motion blur is on: first at the instant
+  // the shutter closes, to learn where everything ends up, then at the instant it opens. This is
+  // true during the first of those. Transforms and the camera must be set in both passes; work the
+  // renderer only sees from the second pass, such as rebuilding a large mesh, can be skipped here.
+  bool shutter_close = false;
   bool guide() const { return mode == Mode::Guide; }
 };
 
@@ -331,7 +336,8 @@ struct PostCtx {
 };
 // Cleans the noise out of frame.color in place, using the other buffers as guides.
 using DenoiseFn = std::function<void(const PostCtx&, Frame&)>;
-// The look: scene-linear frame.color in, display-encoded RGB in [0, 1] out, same size as the frame.
+// The look: scene-linear frame.color in, display-encoded RGB in [0, 1] out, sized out_w by out_h
+// (the frame may be smaller when the mode renders at a reduced scale, and the grade enlarges it).
 // When a shot is re-graded from the cache only frame.color is filled, so a grade must cope with the
 // other buffers being empty.
 using GradeFn = std::function<void(const PostCtx&, const Frame&, Image& display)>;
@@ -477,9 +483,10 @@ class Film {
       story = s.story_start + (double)s.frames / fps * s.speed;
     }
   }
+  // Counted from each shot's length, so it is right before layout() has run.
   int total_frames() const {
     int n = 0;
-    for (const Shot& s : shots) n += s.frames;
+    for (const Shot& s : shots) n += std::max(1, (int)std::llround(s.seconds * fps));
     return n;
   }
   // Film frame numbers at which a new shot begins (the cuts).
@@ -504,6 +511,7 @@ class Film {
     c.story = s.story_start + c.t * s.speed;
     c.film_time = ((double)c.frame + sub_frame) / fps;
     c.mode = mode;
+    c.shutter_close = sub_frame > 0;
     return c;
   }
 
@@ -542,8 +550,9 @@ class Film {
       job.cam_end = job.cam;
     }
     job.scene = &scene;
-    job.width = std::max(2, (int)std::lround(out_w * q.scale));
-    job.height = std::max(2, (int)std::lround(out_h * q.scale));
+    // Even sizes only: 4:2:0 video needs them, and a scale such as 0.667 would otherwise give 1281.
+    job.width = std::max(2, 2 * (int)std::lround(out_w * q.scale * 0.5));
+    job.height = std::max(2, 2 * (int)std::lround(out_h * q.scale * 0.5));
     job.mode = mode;
     job.q = q;
     job.seed = seed;
@@ -626,7 +635,7 @@ class Film {
         "  --mode guide|preview|final   guide: clean flat colours for a motion guide. preview: small and quick. final: finished frames\n"
         "  --list                       print the shot list and stop\n"
         "  --shot 3 | 2,5-7 | name      render only these shots (numbered from 1 as in the shot list)\n"
-        "  --frames A:B                 render only film frames A up to but not including B\n"
+        "  --frames A-B                 render only film frames A to B, both included (A:B leaves B out)\n"
         "  --frame N [--png FILE]       render one film frame to a PNG\n"
         "  --stills K                   render K evenly spaced stills per shot in place of video\n"
         "  --aov NAME                   with --frame: also write albedo, normal, depth, id or motion\n"
@@ -655,7 +664,13 @@ class Film {
         if (!parse_shots(next(), o.shots)) return false;
       } else if (a == "--frames") {
         std::string v = next();
-        if (std::sscanf(v.c_str(), "%d:%d", &o.frame_lo, &o.frame_hi) != 2) { std::fprintf(stderr, "lk: --frames wants A:B\n"); return false; }
+        int a0 = 0, b0 = 0;
+        char tail = 0;
+        if (std::sscanf(v.c_str(), "%d:%d%c", &a0, &b0, &tail) == 2) { o.frame_lo = a0; o.frame_hi = b0; }
+        else if (std::sscanf(v.c_str(), "%d-%d%c", &a0, &b0, &tail) == 2) { o.frame_lo = a0; o.frame_hi = b0 + 1; }
+        else if (std::sscanf(v.c_str(), "%d%c", &a0, &tail) == 1) { o.frame_lo = a0; o.frame_hi = a0 + 1; }
+        else { std::fprintf(stderr, "lk: --frames wants A-B (both included), A:B (B left out) or one number\n"); return false; }
+        if (o.frame_hi <= o.frame_lo) { std::fprintf(stderr, "lk: --frames %s selects no frames\n", v.c_str()); return false; }
       } else if (a == "--frame") o.still = std::atoi(next().c_str());
       else if (a == "--png") o.still_path = next();
       else if (a == "--stills") o.stills = std::atoi(next().c_str());
@@ -808,14 +823,19 @@ class Film {
       std::string out = film_file(o);
       if (!concat_videos(parts, silent)) { std::fprintf(stderr, "lk: joining the shots failed\n"); return 1; }
       bool with_audio = false;
+      bool sound_failed = false;
       if (score && o.mode != Mode::Guide && !o.no_audio) {
         std::string wav = dir + "/" + safe(name) + ".wav";
         if (score(wav) && file_exists(wav)) with_audio = mux_audio(silent, wav, out);
-        if (!with_audio) std::fprintf(stderr, "lk: the soundtrack could not be added, leaving the film silent\n");
+        if (!with_audio) {
+          std::fprintf(stderr, "lk: the soundtrack could not be made or added; the film is silent\n");
+          sound_failed = true;
+        }
       }
       if (with_audio) std::remove(silent.c_str());
       else { std::remove(out.c_str()); std::rename(silent.c_str(), out.c_str()); }
       if (!o.quiet) std::printf("[%s] film: %s  (%d frames, %.2f s, made in %s)\n", mode_name(o.mode), out.c_str(), total_frames(), total_frames() / fps, eta(total.seconds()).c_str());
+      if (sound_failed) return 3;
     } else if (!o.quiet) {
       std::printf("[%s] %s; the film is joined once every shot has been rendered whole\n", mode_name(o.mode), ranged ? "frame range rendered" : "some shots are still missing");
     }
@@ -881,8 +901,9 @@ class Film {
     if (!write_png_rgb8(path, bytes.data(), display.w, display.h)) { std::fprintf(stderr, "lk: could not write %s\n", path.c_str()); return false; }
     FrameStats st = measure(frame, display);
     if (!o.quiet)
-      std::printf("[%s] still: shot %02d frame %d (film %d) %dx%d in %.2fs  luma mean %.3f p99 %.3f  -> %s\n", mode_name(o.mode), si + 1, local,
-                  shots[(size_t)si].start + local, display.w, display.h, frame.seconds, st.luma_mean, st.luma_p99, path.c_str());
+      std::printf("[%s] still: shot %02d frame %d (film %d) %dx%d (rendered %dx%d) in %.2fs  %.1f M rays  luma mean %.3f p99 %.3f  -> %s\n",
+                  mode_name(o.mode), si + 1, local, shots[(size_t)si].start + local, display.w, display.h, frame.w, frame.h, frame.seconds,
+                  (double)frame.rays / 1e6, st.luma_mean, st.luma_p99, path.c_str());
     if (!o.aov.empty()) write_aov(raw, o.aov, path);
     return true;
   }

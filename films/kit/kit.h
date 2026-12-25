@@ -12,7 +12,7 @@
 //
 // lk::run fills in whatever the film left unset: the path tracer as the renderer, the denoiser,
 // and a default look. Set film.render, film.denoise or film.grade before calling it to replace
-// any of them, or set film.look to keep the standard grade with your own settings.
+// any of them, or pass a lk::Look to lk::run to keep the standard grade with your own settings.
 #pragma once
 
 #include "anim.h"
