@@ -12,7 +12,7 @@ const HELP = `usage: node previs/cli.mjs <command> <film.js> [options]
   check     work through every frame without drawing and list the faults (about a second)
   plan      write timeline, spec, plan and prompts, without drawing
   still     draw single frames into one sheet      --at 1:0.5,2:1 (shot:seconds)  --review
-  render    draw everything: clean and review films, passes, measurements, board  --shots 2,3
+  render    draw everything: clean and review films, passes, measurements, board  --shots 2,3 --no-review
   pieces    cut the clean draft into files a video model accepts                  --most 10
   sheets    print the prompts for the reference sheets
 
@@ -103,8 +103,8 @@ function show({ report, lint: words }) {
 }
 
 async function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string' }, at: { type: 'string' }, shots: { type: 'string' }, pages: { type: 'string', default: '2' },
-    form: { type: 'string' }, most: { type: 'string', default: '10' }, review: { type: 'boolean' }, width: { type: 'string', default: '960' }, help: { type: 'boolean', short: 'h' } } });
+  const { values, positionals } = parseArgs({ allowPositionals: true, allowNegative: true, options: { out: { type: 'string' }, at: { type: 'string' }, shots: { type: 'string' }, pages: { type: 'string', default: '2' },
+    form: { type: 'string' }, most: { type: 'string', default: '10' }, review: { type: 'boolean' }, passes: { type: 'boolean', default: true }, width: { type: 'string', default: '960' }, help: { type: 'boolean', short: 'h' } } });
   const [command, path] = positionals;
   if (values.help || !command) { console.log(HELP); return 0; }
   const loaded = await load(path);
@@ -126,7 +126,7 @@ async function main() {
     if (command === 'render') {
       const { render } = await import('./lib/render.mjs');
       const about = { ...film, names: loaded.stage.things.map((t) => t.name) };
-      const { seconds } = await render(path, about, { shots: facts }, out, { shots: shotList(values.shots), pages: Number(values.pages), log: console.log });
+      const { seconds } = await render(path, about, { shots: facts }, out, { shots: shotList(values.shots), pages: Number(values.pages), review: values.review ?? true, passes: values.passes, log: console.log });
       console.log(`drawn in ${seconds.toFixed(0)} s`);
     }
     console.log(out);
