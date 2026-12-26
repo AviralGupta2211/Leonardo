@@ -1,0 +1,180 @@
+[
+  {
+    "scene": "hero",
+    "name": "original",
+    "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+    "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+    "build": "c6b121aaca51b0cd32ceba7a6816d429442c07299bb172fe6a7c76e460af6ee2",
+    "frames": [
+      1,
+      48,
+      96
+    ],
+    "size": [
+      640,
+      360
+    ],
+    "samples": 4,
+    "mode": 2,
+    "seed": 37,
+    "profile": 2,
+    "coin_seed": 3719924109,
+    "control_pixel_exact": true,
+    "rows": [
+      {
+        "frame": 1,
+        "changed_values": [
+          132000,
+          132000,
+          132000,
+          132000
+        ],
+        "channels": 691200,
+        "max_abs": 9.238719940185547e-07,
+        "mean_abs": 3.467092260614582e-10,
+        "max_scaled": 1.934050813778707e-07,
+        "signed_detail_identical": true
+      },
+      {
+        "frame": 48,
+        "changed_values": [
+          148077,
+          148077,
+          148076,
+          148077
+        ],
+        "channels": 691200,
+        "max_abs": 4.76837158203125e-07,
+        "mean_abs": 4.595360927380817e-10,
+        "max_scaled": 1.452887311583888e-07,
+        "signed_detail_identical": true
+      },
+      {
+        "frame": 96,
+        "changed_values": [
+          155379,
+          155379,
+          155379,
+          155379
+        ],
+        "channels": 691200,
+        "max_abs": 7.152557373046875e-07,
+        "mean_abs": 4.124290342885948e-10,
+        "max_scaled": 1.2480080344803856e-07,
+        "signed_detail_identical": true
+      }
+    ],
+    "receipt_sha256": {
+      "full": "c4ee02d8c659bef51612827af87a845fbb848486bb3c3edae1e3e7b16bd38a83",
+      "one": "33fa3e154593ff2c4bb6087de41759228a2a85056053648370aae0075e6934d3",
+      "q0": "f963b77fec6881d8a7cabf066a00c9e31a9add4d432f17d7e6aef47e030163cd",
+      "q1": "2a054b2b84c57f0f3191e0c0efb758d7edba1b12044a3b7e62d431c7ed84dfc5",
+      "q2": "afce3010411381ce9afac900cd57e9b72d1c976803ad99ff6d22d6ab1d36ab41",
+      "q3": "ca05f9d00907fa4719365a38cd9657bae30fd44fa6028f388c130cdc0ffea28a"
+    }
+  },
+  {
+    "scene": "fill",
+    "name": "edit",
+    "project": "94a1e9ea47b0c6df329bfb914ab71f652666b2343843a9308b7dad728c4f1a2a",
+    "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+    "build": "c6b121aaca51b0cd32ceba7a6816d429442c07299bb172fe6a7c76e460af6ee2",
+    "frames": [
+      1,
+      48,
+      58,
+      69,
+      96
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "samples": 4,
+    "mode": 2,
+    "seed": 37,
+    "profile": 2,
+    "coin_seed": 3719924109,
+    "control_pixel_exact": true,
+    "rows": [
+      {
+        "frame": 1,
+        "changed_values": [
+          1294521,
+          1294521,
+          1294521,
+          1294521
+        ],
+        "channels": 6220800,
+        "max_abs": 7.152557373046875e-07,
+        "mean_abs": 3.4757415490902344e-10,
+        "max_scaled": 1.598921304862867e-07,
+        "signed_detail_identical": true
+      },
+      {
+        "frame": 48,
+        "changed_values": [
+          1408428,
+          1408428,
+          1408427,
+          1408427
+        ],
+        "channels": 6220800,
+        "max_abs": 7.152557373046875e-07,
+        "mean_abs": 4.269129520374582e-10,
+        "max_scaled": 1.581042777114989e-07,
+        "signed_detail_identical": true
+      },
+      {
+        "frame": 58,
+        "changed_values": [
+          1437493,
+          1437494,
+          1437497,
+          1437497
+        ],
+        "channels": 6220800,
+        "max_abs": 9.5367431640625e-07,
+        "mean_abs": 4.4184555566700937e-10,
+        "max_scaled": 1.583222013133994e-07,
+        "signed_detail_identical": true
+      },
+      {
+        "frame": 69,
+        "changed_values": [
+          1443637,
+          1443637,
+          1443637,
+          1443637
+        ],
+        "channels": 6220800,
+        "max_abs": 9.5367431640625e-07,
+        "mean_abs": 4.2880089876492276e-10,
+        "max_scaled": 1.524961035475716e-07,
+        "signed_detail_identical": true
+      },
+      {
+        "frame": 96,
+        "changed_values": [
+          1437770,
+          1437770,
+          1437770,
+          1437770
+        ],
+        "channels": 6220800,
+        "max_abs": 4.76837158203125e-07,
+        "mean_abs": 3.519805766871217e-10,
+        "max_scaled": 1.4389135640182017e-07,
+        "signed_detail_identical": true
+      }
+    ],
+    "receipt_sha256": {
+      "full": "fd117c92c9b3059a476f50291c4f1556805df1121e7d442a10756026f70fe9c3",
+      "one": "05e384694c1d4091d98b3806294b671ac2f5554891ba2b309742b885fece4dd1",
+      "q0": "7b0bc61ed8320a2bdc05aaf451c6598f07b6fbeff80e39521920a2707a62e508",
+      "q1": "2f9c7abcf85ef99518e6ef7a5062b78d1b6445b2956e40df59b93c9cc9162995",
+      "q2": "18744228d246c1e5b1120062f4e4122d652f623b65136f27c350c344a30f7788",
+      "q3": "ba2b5254503c441cf3755581ee9b2173695ed694c12f616db9cf2cb14e097164"
+    }
+  }
+]

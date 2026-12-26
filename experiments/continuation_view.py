@@ -1,0 +1,262 @@
+"""Build a local, read-only still comparison with python -m experiments.continuation_view."""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+from urllib.parse import quote
+
+from PIL import Image
+
+from . import continuation_bench as bench
+from . import continuation_ladder as ladder
+from . import continuation_quality as quality
+from . import continuation_score as scoring
+from .continuation_run import DEPTHS
+from .lathe_schema import require
+
+SIZE = (1920, 1080)
+BLOCK = 16
+COUNT = 8160
+ZOOMS = (1, 5, 15)
+CONTROLS = (101, 211)
+SCREEN = ("full", "shallow", "extra", "uniform", "adaptive", "tiered")
+LADDER = ("full4", "full8", "full16", "deep4", "deep8", "deep16")
+STAGES = ("trace_s", "reconstruction_span_s", "display_s")
+
+
+def _number(value):
+    require(type(value) in (int, float) and math.isfinite(value), "Invalid measurement")
+    return value
+
+
+def _count(value):
+    require(type(value) is int and 0 <= value <= COUNT, "Invalid block count")
+    return value
+
+
+def _index(rows, fields, expected):
+    """Reject duplicates as well as missing cells, regardless of report ordering."""
+    result = {}
+    for row in rows:
+        key = tuple(row[k] for k in fields)
+        require(all(type(v) in (int, str) for v in key), f"Invalid keys for {fields}")
+        require(key in expected and key not in result, f"Unexpected or duplicate {fields}")
+        result[key] = row
+    require(result.keys() == expected, f"Incomplete grid for {fields}")
+    return result
+
+
+def _windows(box):
+    """Map half-open raster edges directly. The last block row is only eight pixels tall."""
+    if box is None:
+        return [[0, 0, *SIZE]]
+    x, y, right, bottom = box
+    width, height = SIZE
+    require(
+        all(type(n) is int for n in box)
+        and 0 <= x < width
+        and 0 <= y < height
+        and x % BLOCK == y % BLOCK == 0
+        and right == min(x + BLOCK, width)
+        and bottom == min(y + BLOCK, height),
+        "Invalid recurrent block",
+    )
+    windows = []
+    for zoom in ZOOMS:
+        w, h = width // zoom, height // zoom
+        left = max(0, min((x + right - w) // 2, width - w))
+        top = max(0, min((y + bottom - h) // 2, height - h))
+        windows.append([left, top, w, h])
+    return windows
+
+
+def _asset(parent, root, path, frame, pin):
+    """Only emit URL-encoded relative paths to verified files inside the intended tree."""
+    name = f"frame_{frame:04d}.png"
+    require(
+        path.name == name
+        and path.is_relative_to(root)
+        and path.resolve() == path
+        and path.is_file(),
+        f"Missing or unsafe asset {name}",
+    )
+    with path.open("rb") as stream:
+        require(hashlib.file_digest(stream, "sha256").hexdigest() == pin, f"SHA mismatch in {name}")
+        stream.seek(0)
+        with Image.open(stream, formats=["PNG"]) as image:
+            require(image.size == SIZE, f"Expected 1920 × 1080 in {name}")
+    return quote(Path(os.path.relpath(path, parent)).as_posix(), safe="/")
+
+
+def _metrics(row):
+    values = {key: row[field] for key, field in scoring.FIELDS.items()}
+    for key, value in values.items():
+        if key != "max_temporal_mae":
+            _number(value)
+    gates = scoring._gates(values)
+    require(all(row["gates"][k] is v for k, v in gates.items()), "Incorrect spatial gates")
+    return {**values, "gates": gates, "peak_rgb8": _number(row["peak_rgb8"])}
+
+
+def _sample(parent, row, runs, specs, run_id, frame):
+    # Run names come from the study plans, never from an arbitrary path in a report.
+    require(row["run_id"] == run_id, f"Wrong run for {run_id}")
+    receipt = runs[run_id,]["receipt"]
+    spec = specs[run_id]
+    bench.settings_valid(receipt, spec)
+    require(
+        type(receipt["mode"]) is int and receipt["mode"] == DEPTHS[spec["policy"]],
+        "Wrong continuation depth",
+    )
+    writes = _index(receipt["writes"], ("frame",), {(f,) for f in receipt["frames"]})
+    write = writes[frame,]
+    require(write["sha256"] == row["sha256"], "Quality and timing disagree on frame SHA")
+    path = parent / run_id / f"frame_{frame:04d}.png"
+    src = _asset(parent, parent, path, frame, row["sha256"])
+    box, worst = row["worst_recurrent_xyxy"], row["worst_recurrent_ssim"]
+    count = _count(row["recurrent"])
+    require(
+        (count == 0 and box is None and worst is None)
+        or (count > 0 and box is not None and _number(worst) < scoring.LIMITS["min_block_ssim"]),
+        "Inconsistent worst recurrent block",
+    )
+    settings = ("policy", "samples", "mode", "probability", "coin_seed", "stratum", "capture")
+    return {
+        "src": src,
+        "box": box,
+        "windows": _windows(box),
+        "worst": worst,
+        "count": count,
+        "a": _metrics(row["a"]),
+        "b": _metrics(row["b"]),
+        "settings": {key: receipt[key] for key in settings},
+        "stages": [_number(write["worker"][k]) for k in STAGES],
+        "signed": _number(row["signed_mse"]),
+        "wins": _count(row["vs_full"]["wins"]),
+        "losses": _count(row["vs_full"]["losses"]),
+    }
+
+
+def _read(parent, name):
+    path = parent / f"{name}.json"
+    require(not path.is_symlink(), f"Unexpected link for {name}.json")
+    doc = json.loads(path.read_bytes())
+    require(
+        doc["schema"] == f"continuation-{name}/1"
+        and doc["speed_credit"] is False
+        and doc["includes_final_delivery"] is False,
+        f"Unexpected {name} report or delivery status",
+    )
+    if name != "timing":
+        cfg = doc["settings"]
+        require(
+            doc["protocol_passed"] is None
+            and cfg["thresholds"] == scoring.LIMITS
+            and cfg["size"] == list(SIZE)
+            and cfg["blocks_per_frame"] == COUNT
+            and cfg["seeds"] == list(ladder.SEEDS)
+            and cfg.get("reference_frames", cfg["frames"]) == list(ladder.FRAMES)
+            and cfg.get("block_side", BLOCK) == BLOCK
+            and cfg["reference_seeds"] == list(CONTROLS),
+            f"Unexpected {name} protocol",
+        )
+    return doc
+
+
+def manifest(parent: Path, output: Path) -> dict:
+    parent, output = parent.resolve(), output.resolve()
+    main, timing, depth = (_read(parent, key) for key in ("quality", "timing", "ladder"))
+    poses = {(shot, frame) for shot in ladder.SHOTS for frame in ladder.FRAMES}
+    seeds = {(seed,) for seed in ladder.SEEDS}
+    controls = _index(main["controls"], ("shot", "frame"), poses)
+    require(controls == _index(depth["controls"], ("shot", "frame"), poses), "Controls differ")
+    cases = {}
+    for (shot, frame), control in controls.items():
+        refs = quality.references(output, shot, frame)
+        require(not refs[0].samefile(refs[1]), "Expected two independent controls")
+        links = [
+            _asset(parent, output, path, frame, pin)
+            for path, pin in zip(refs, control["sha256"], strict=True)
+        ]
+        qualified = control["references_qualified"]
+        ab = _metrics(control["ab"])
+        require(qualified is (False not in ab["gates"].values()), "Wrong control qualification")
+        for seed in ladder.SEEDS:
+            cases[f"{shot}-{frame}-{seed}"] = {
+                "refs": links,
+                "ab": ab,
+                "qualified": qualified,
+                "disputed": _count(control["disagreement"]),
+                "arms": {},
+            }
+
+    screen = dict(bench.plan())
+    specs = {**screen, **dict(ladder.plan())}
+    full = {name for name in screen if name.endswith("-full")}
+    for report, records, arms, expected in (
+        (main, timing, SCREEN, screen.keys()),
+        (depth, depth, LADDER, (specs.keys() - screen.keys()) | full),
+    ):
+        runs = _index(records["runs"], ("run_id",), {(key,) for key in expected})
+        require(set(report["results"]) == set(arms), "Unexpected arm grid")
+        for arm in arms:
+            rows = _index(report["results"][arm], ("shot", "frame"), poses)
+            for (shot, frame), pose in rows.items():
+                samples = _index(pose["seeds"], ("seed",), seeds)
+                for (seed,), row in samples.items():
+                    cell = cases[f"{shot}-{frame}-{seed}"]["arms"]
+                    key = "full4" if arm == "full" else arm
+                    prefix = f"{seed}-{shot}"
+                    run_id = f"{prefix}-{arm}" if arm in SCREEN else f"ladder-{prefix}-{arm}"
+                    if arm == "full4":
+                        run_id = f"{prefix}-full"
+                    detail = _sample(parent, row, runs, specs, run_id, frame)
+                    require(key not in cell or cell[key] == detail, "Mismatched full4 baseline")
+                    cell[key] = detail
+    for case in cases.values():
+        baseline = case["arms"]["full4"]["count"]
+        for arm in case["arms"].values():
+            retained = baseline - arm["wins"]
+            require(
+                0 <= retained == arm["count"] - arm["losses"]
+                and baseline + arm["losses"] + case["disputed"] <= COUNT,
+                "Invalid paired block counts",
+            )
+    return {"cases": cases, "limits": scoring.LIMITS, "blocks": COUNT}
+
+
+def render(parent: Path, output: Path) -> str:
+    data = json.dumps(manifest(parent, output), allow_nan=False, separators=(",", ":"))
+    # JSON in a script element is still parsed by the HTML tokenizer, even for application/json.
+    data = data.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
+    page = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    return page.replace("__STUDY_DATA__", data)
+
+
+def build(parent: Path, output: Path) -> Path:
+    target = parent / "view.html"
+    if target.exists() or target.is_symlink():
+        raise FileExistsError("view.html already exists. Choose a fresh study directory.")
+    page = render(parent, output)
+    with target.open("x", encoding="utf-8") as out:
+        out.write(page)
+    return target
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("parent", type=Path, help="Directory of the three study reports")
+    parser.add_argument("output", type=Path, help="Root containing the Witness controls")
+    args = parser.parse_args(argv)
+    try:
+        build(args.parent, args.output)
+    except (OSError, ValueError, TypeError, KeyError, IndexError, OverflowError) as exc:
+        parser.error(f"Cannot build view.html: {exc}")
+    print("Built view.html")
+
+
+if __name__ == "__main__":
+    main()
