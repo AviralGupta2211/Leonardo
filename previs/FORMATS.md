@@ -295,6 +295,15 @@ The tool checks for conflicts with the plan's inputs before writing. Each output
 keeps its own `pieces/` cache. The key includes the settings and picture source. A checksum
 lets the tool redraw changed or damaged pieces.
 
+**`--reuse` keeps single pictures and sound layers too**, in `kept/` in the output directory. Use it while
+you move cuts: a piece whose length or start changed is put together from the pictures that are still
+right, and only the others are made. `reuse.json` lists every picture and sound, whether it was made
+or kept, and what had changed. Titles are always made. A push-in (`view` with several places) runs over
+the length of its piece, and `hand` is drawn anew for the frame where a piece starts, so a cut that
+moves changes the camera in all of such a piece, and it is all made again. A kept picture takes as much
+disk as it does uncompressed. Nothing is ever removed: delete `kept/` when you like. `--wav` also writes
+the finished sound before it is coded. [How it was tested](../evidence/217-selective-edit/README.md).
+
 ## match.json
 
 Written by the film checker for one take against its draft.

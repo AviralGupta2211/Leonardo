@@ -66,6 +66,8 @@ jobs:
       - run: npm test
         working-directory: previs
       - run: python -m pytest -rs previs/tests
+      - name: An edit makes only what it changes
+        run: python -m pytest -rs tests/test_selective_edit.py
   films:
     runs-on: ubuntu-latest
     steps:
