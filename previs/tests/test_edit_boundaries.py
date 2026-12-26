@@ -4,6 +4,7 @@ import json
 import sys
 from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -136,6 +137,52 @@ def test_fractional_writer_and_exact_half_frame_file_limit(tmp_path):
     assert clip.rate == Fraction(60000, 1001)
     assert clip.frames_at(rate) == sum(1 for _ in media.read_frames(film, fps=rate)) == 126
     assert clip.edit_range(249, 251, rate) == (125, 126)
+
+
+@pytest.mark.parametrize(("saved_fps", "first", "frames"), [
+    (29.97, 60, 59),  # literal 29.97 leaves only 119 frames
+    (30000 / 1001, 60, 60),  # exact NTSC has 120
+    (24, 48, 48),  # the cut itself moves at a different edit rate
+])
+def test_reranking_uses_saved_edit_rate(tmp_path, monkeypatch, saved_fps, first, frames):
+    draft = two_shots(tmp_path, 30000 / 1001, (60, 60))
+    film = draft / "take.mp4"
+    rate = Fraction(60000, 1001)
+    clip = media.Clip(film, 160, 90, float(rate), 239, float(239 / rate), False, 0, "h264", {},
+                      stream_rate=rate)
+    take = SimpleNamespace(path=film, clip=clip, fps=clip.fps, count=clip.frames,
+                           seconds=clip.seconds, bars=(0, 0, 1, 1), shape=(160, 90),
+                           signal=[match.cuts.Cut(float(120 / rate), 1, "hard")])
+
+    def timing_only(span, take, rows, clocks, sound, video, ends):
+        return match.timing(span, rows, clocks, take, ends[0]), [], []
+
+    monkeypatch.setattr(media, "probe", lambda path: clip)
+    monkeypatch.setattr(media, "audio_samples", lambda *args, **kwargs: [])
+    monkeypatch.setattr(match, "Take", lambda path: take)
+    monkeypatch.setattr(match.cuts, "find", lambda signal: signal)
+    monkeypatch.setattr(match, "check_shot", timing_only)
+    monkeypatch.setattr(match, "write", lambda *args: None)
+
+    path = draft / "edit.json"
+    path.write_text(json.dumps({
+        "format": "previs-edit/1", "film": "two", "fps": saved_fps, "label": "hand edit",
+        "shots": [{"shot": 1, "take": film.name, "from_frame": 0, "frames": first},
+                  {"shot": 2, "take": film.name, "from_frame": first, "frames": frames}],
+    }))
+    plan = media.Draft.open(draft)
+    splice.read_edit(path, draft, plan)  # The input edit is valid before re-ranking.
+    ranked = match.compare_takes(draft, [film], out=draft)
+    edit, shots = splice.read_edit(path, draft, plan)
+    assert edit["fps"] == saved_fps and edit["label"] == "hand edit"
+    assert [(s.first, s.frames) for s in shots] == [(0, first), (first, frames)]
+    assert [s["frames"] for s in ranked["shots"]] == [first, frames]
+
+    # Re-ranking just shot one must keep the other shot in both files.
+    take.signal = []
+    match.compare_takes(draft, [film], shots=(1, 1), out=draft)
+    assert json.loads(path.read_text())["shots"][1:] == edit["shots"][1:]
+    assert json.loads((draft / "takes.json").read_text())["shots"][1:] == ranked["shots"][1:]
 
 
 @pytest.mark.parametrize(("total", "green"), [(239, 60), (238, 59)])

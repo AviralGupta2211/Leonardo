@@ -1698,7 +1698,8 @@ def match(folder: str | Path, film: str | Path, *, shots: tuple[int, int] | None
 
 
 def _match_with_bounds(folder: str | Path, film: str | Path, shots: tuple[int, int] | None,
-                       out: str | Path | None) -> tuple[dict, dict[int, tuple[int, int]]]:
+                       out: str | Path | None,
+                       edit_fps: float | None = None) -> tuple[dict, dict[int, tuple[int, int]]]:
     """Keep integer edit boundaries alongside the report, which gives times in seconds."""
     draft, take = media.Draft.open(folder), Take(film)
     try:
@@ -1737,7 +1738,8 @@ def _match_with_bounds(folder: str | Path, film: str | Path, shots: tuple[int, i
     if out is not None:
         write(report, pages, draft, take, Path(out))
     # The last checked span may end inside the take. Only the clip determines file length.
-    bounds = {span.shot.index: take.clip.edit_range(span.first, span.last, draft.fps)
+    rate = draft.fps if edit_fps is None else edit_fps
+    bounds = {span.shot.index: take.clip.edit_range(span.first, span.last, rate)
               for span in spans}
     return report, bounds
 
@@ -2026,13 +2028,23 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
     here adds 1 to the distance.
     """
     root = None if out is None else Path(out)
+    plan = media.Draft.open(draft)
+    timeline, edit_fps = plan.timeline, plan.fps
+    if root is not None:
+        # Merge first so boundary conversion and splice.read_edit use the same rate.
+        shot_numbers = {s["index"] for s in plan.shots}
+        edit = {"format": "previs-edit/1", "film": timeline["name"],
+                "shots": [{"shot": s["index"]} for s in _pick(plan, shots)],
+                "label": "AI-generated video"}
+        edit = _together(root / "edit.json", edit, "shot", shot_numbers)
+        edit_fps = edit.get("fps", plan.fps)
+        edits = {line["shot"]: line for line in edit["shots"]}
     reports, bounds = [], {}
     for k, take in enumerate(takes, 1):
         dest = None if root is None else root / f"take-{k}-{Path(take).stem}"
-        report, bounds[str(take)] = _match_with_bounds(draft, take, shots, dest)
+        report, bounds[str(take)] = _match_with_bounds(draft, take, shots, dest, edit_fps)
         reports.append(report)
-    timeline = media.Draft.open(draft).timeline
-    results, edits = [], []
+    results = []
     for entries in zip(*(r["shots"] for r in reports), strict=True):
         measured = {c["name"] for e in entries for c in e["checks"]
                     if c["result"] != "not measured"}
@@ -2059,15 +2071,12 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
                         "redo" if best["fails"] else "look" if best["warnings"] else "keep",
                         "every_take_fails": sorted(every), "ranking": ranking})
         if root is not None:
-            edits.append({"shot": shot["index"], "take": str(Path(best["film"]).resolve()),
-                          "from_frame": first, "frames": frames})
+            edits[shot["index"]].update(take=str(Path(best["film"]).resolve()),
+                                        from_frame=first, frames=frames)
     found = {"format": "previs-takes/1", "draft": str(draft), "shots": results}
     if root is not None:
-        edit = {"format": "previs-edit/1", "film": timeline["name"], "shots": edits,
-                "label": "AI-generated video"}
-        every = {shot["index"] for shot in timeline["shots"]}
-        for name, new, key in (("takes.json", found, "index"), ("edit.json", edit, "shot")):
-            whole = _together(root / name, new, key, every)
+        ranked = _together(root / "takes.json", found, "index", shot_numbers)
+        for name, whole in (("takes.json", ranked), ("edit.json", edit)):
             (root / name).write_text(json.dumps(whole, indent=1) + "\n", "utf-8")
     return found
 
