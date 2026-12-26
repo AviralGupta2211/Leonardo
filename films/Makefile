@@ -3,11 +3,12 @@
 #   make test                      build and run every test in kit/tests
 #   make film NAME=event-horizon   build films/event-horizon/film.cpp into build/event-horizon
 #
-# Films are built with -ffp-contract=off so that g++ and clang, with or without wider
-# instruction sets, produce the same frames (see research/11-performance-and-gpu-paths.md).
+# Films and tests are built with -ffp-contract=off so that g++ and clang, with or without wider
+# instruction sets, produce the same numbers (see research/11-performance-and-gpu-paths.md). Two
+# tests compare for equality, and fail without it where the compiler may use fused multiply-add.
 
 CXX ?= g++
-CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pthread
+CXXFLAGS ?= -std=c++17 -O2 -ffp-contract=off -Wall -Wextra -pthread
 FILMFLAGS ?= -std=c++17 -O3 -march=native -ffp-contract=off -pthread
 TESTS := $(patsubst kit/tests/%.cpp,build/tests/%,$(wildcard kit/tests/*_test.cpp))
 
