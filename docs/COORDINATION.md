@@ -83,7 +83,11 @@ python -m leonardo.coordination.availability record claude --observed-at "$OBSER
   fields unknown. Never send a model request just to obtain a reading.
 - The optional command stores one reduced record per provider in `~/.leonardo-availability`,
   outside the repository. Directory permissions are 0700 and files are 0600. Only the
-  provider label, observation time and numeric usage/reset pairs are retained. Additional
+  provider label, observation time, window policy, count and numeric usage/reset pairs are
+  retained. A rejected refresh leaves an unknown marker with its timestamp, blocking older
+  readings. Conflicting readings require a newer observation. The command remembers required
+  short and extra window reset times and the latest active cap expiry across rejected updates.
+  A partial refresh cannot clear those holds early. Additional
   Claude windows use ordinal labels. These permissions limit access by other local
   users. Programs running as the same user can read the files. Remove both files to forget the readings.
 - **Reported** means an observation exists. **Hold** indicates at least one window has

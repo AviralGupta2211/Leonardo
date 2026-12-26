@@ -14,6 +14,7 @@ import secrets
 import stat
 import sys
 import time
+from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -38,11 +39,11 @@ def _private_dir():
         os.close(fd)
 
 
-def _read(fd: int, provider: str) -> Snapshot | None:
+def _read(fd: int, provider: str) -> tuple[int, Snapshot | None, list[int], int]:
     try:
         source = os.open(provider, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
     except FileNotFoundError:
-        return None
+        return -1, None, [], 0
     with os.fdopen(source, "rb") as f:
         info = os.fstat(f.fileno())
         require(
@@ -53,36 +54,63 @@ def _read(fd: int, provider: str) -> Snapshot | None:
             "unsafe file",
         )
         data = decode(f.read(MAX_SIZE + 1).decode("utf-8"), MAX_SIZE)
-    require(isinstance(data, list) and len(data) == 3 and data[0] == provider, "wrong record")
-    _, observed, pairs = data
-    require(isinstance(pairs, list) and len(pairs) > 0, "invalid windows")
-    # The first pair is always weekly. A weekly-only record is Codex-specific.
-    names = ["weekly", "five_hour"] + [f"additional_{i}" for i in range(1, len(pairs) - 1)]
-    windows = {}
-    for name, pair in zip(names, pairs):
-        require(isinstance(pair, list) and len(pair) == 2, "invalid pair")
-        windows[name] = Window(*pair)
-    return Snapshot(
-        provider, observed, windows, weekly_only=provider == "codex" and len(pairs) == 1
+    require(isinstance(data, list) and len(data) == 7 and data[0] == provider, "wrong record")
+    _, observed, policy, count, coverage, hold_until, pairs = data
+    require(
+        isinstance(coverage, list) and all(type(r) is int and r > 0 for r in coverage),
+        "bad coverage",
     )
+    require(type(hold_until) is int and hold_until >= 0, "bad hold")
+    require(type(observed) is int and observed >= 0 and type(count) is int, "invalid record")
+    require(isinstance(pairs, list) and len(pairs) == count, "invalid window count")
+    if policy == "unknown":
+        require(count == 0, "invalid marker")
+        return observed, None, coverage, hold_until
+    if policy == "weekly_only":
+        require(provider == "codex" and count == 1, "invalid weekly policy")
+    else:
+        require(policy == "standard" and count >= 2, "invalid standard policy")
+        require(provider == "claude" or count == 2, "invalid Codex count")
+    windows = {}
+    for i, pair in enumerate(pairs):
+        require(isinstance(pair, list) and len(pair) == 2, "invalid pair")
+        name = ("weekly", "five_hour")[i] if i < 2 else f"additional_{i - 1}"
+        windows[name] = Window(*pair)
+    snapshot = Snapshot(provider, observed, windows, weekly_only=policy == "weekly_only")
+    require(_constraints(pairs) == (coverage, hold_until), "inconsistent coverage")
+    return observed, snapshot, coverage, hold_until
 
 
-def _write(fd: int, snapshot: Snapshot) -> None:
-    # Retain only numbers and a fixed provider label, never arbitrary status-line fields.
+def _pairs(snapshot: Snapshot):
     windows = snapshot.windows
     names = ["weekly"]
     if "five_hour" in windows:
         names.append("five_hour")
-    names.extend(sorted(set(windows) - set(names)))
-    pairs = [[windows[name].used_percent, windows[name].resets_at] for name in names]
-    body = json.dumps([snapshot.provider, snapshot.observed_at, pairs]).encode()
+    extras = sorted(set(windows) - set(names))
+    # Extra window names are private. Order the numeric pairs for stable replay.
+    return [[windows[k].used_percent, windows[k].resets_at] for k in names] + sorted(
+        [windows[k].used_percent, windows[k].resets_at] for k in extras
+    )
+
+
+def _constraints(pairs):
+    # A confirmed weekly-only Codex reading may not silently drop a short window.
+    coverage = sorted(reset for _, reset in pairs[1:])
+    hold_until = max((reset for percent, reset in pairs if percent >= 80), default=0)
+    return coverage, hold_until
+
+
+def _write(fd, provider, observed, policy, pairs, coverage, hold_until):
+    body = json.dumps(
+        [provider, observed, policy, len(pairs), coverage, hold_until, pairs]
+    ).encode()
     require(len(body) <= MAX_SIZE, "oversized")
     temp = "." + secrets.token_hex(16)
     target = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=fd)
     try:
         with os.fdopen(target, "wb") as f:
             f.write(body)
-        os.replace(temp, snapshot.provider, src_dir_fd=fd, dst_dir_fd=fd)
+        os.replace(temp, provider, src_dir_fd=fd, dst_dir_fd=fd)
     finally:
         try:
             os.unlink(temp, dir_fd=fd)
@@ -123,8 +151,9 @@ def main(argv=None) -> int:
         with _private_dir() as fd:
             now = int(time.time())
             if args.mode == "record":
-                old = _read(fd, args.provider)
-                require(old is None or args.observed_at >= old.observed_at, "older record")
+                previous, old, coverage, hold_until = _read(fd, args.provider)
+                observed = args.observed_at
+                require(0 <= observed <= now and observed >= previous, "invalid order")
                 try:
                     value = decode(raw.decode("utf-8"), MAX_SIZE)
                     if args.provider == "codex":
@@ -133,15 +162,25 @@ def main(argv=None) -> int:
                         require(not args.weekly_only, "unsupported policy")
                         snap = parse_claude(value, args.observed_at)
                     require(_status(snap, now, False)["status"] != "unknown", "expired")
-                    _write(fd, snap)
+                    pairs = _pairs(snap)
+                    active = Counter(reset for reset in coverage if reset > observed)
+                    current, cap = _constraints(pairs)
+                    hold_until = max(cap, hold_until if hold_until > observed else 0)
+                    require(cap == hold_until, "missing active cap")
+                    require(not (active - Counter(current)), "missing active window")
+                    coverage = current
+                    if observed == previous:
+                        require(old is not None and _pairs(old) == pairs, "conflicting reading")
+                    policy = "weekly_only" if args.weekly_only and len(pairs) == 1 else "standard"
+                    _write(fd, args.provider, observed, policy, pairs, coverage, hold_until)
                 except (OSError, ValueError):
-                    if old is not None:
-                        os.unlink(args.provider, dir_fd=fd)
+                    # An unusable refresh must not allow replay of an older green signal.
+                    _write(fd, args.provider, observed, "unknown", [], coverage, hold_until)
                     raise
             result = {"authorized": False}
             for provider in AGENTS:
                 result[provider] = _status(
-                    _read(fd, provider), now, getattr(args, "private", False)
+                    _read(fd, provider)[1], now, getattr(args, "private", False)
                 )
     except (OSError, ValueError):
         print("Reading unavailable. Hold work and check the private meter.", file=sys.stderr)

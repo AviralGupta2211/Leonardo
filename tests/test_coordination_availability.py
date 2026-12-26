@@ -85,7 +85,9 @@ def test_expired_or_reset_readings_have_no_numbers(exchange, monkeypatch):
 def test_require_real_windows_and_drop_unusable_refresh(exchange):
     _, run = exchange
     run(*C[:-1], value=CODEX, fail=True)
+    (exchange[0] / "codex").unlink()
     run(*A, "--weekly-only", value=CLAUDE, fail=True)
+    (exchange[0] / "claude").unlink()
     run(*A[:-1], str(NOW + 1), value=CLAUDE, fail=True)
     run(*A[:-1], str(NOW - 301), value=CLAUDE, fail=True)
     run(*C, value=CODEX)
@@ -126,3 +128,76 @@ def test_do_not_follow_links(exchange):
     (root / "codex").symlink_to(sentinel)
     run(*C, value=CODEX, fail=True)
     assert sentinel.read_text() == "untouched"
+
+
+def test_conflicting_equal_time_and_replay_after_refusal(exchange, monkeypatch):
+    _, run = exchange
+    capped = json.loads(json.dumps(CODEX))
+    meter = capped["rateLimitsByLimitId"]["codex"]
+    meter["primary"]["usedPercent"] = 80
+    meter["primary"]["resetsAt"] = NOW + 1
+    for _ in range(2):
+        assert run(*C, value=capped)["codex"]["status"] == "hold"
+    run(*C, value=CODEX, fail=True)
+    assert run("show")["codex"] == {"status": "unknown"}
+    run(*C, value=CODEX, fail=True)
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 3)
+    assert run(*C[:3], str(NOW + 1), C[-1], value=CODEX)["codex"]["status"] == "reported"
+    meter["spendControlReached"] = True
+    run(*C[:3], str(NOW + 2), C[-1], value=capped, fail=True)
+    run(*C[:3], str(NOW + 1), C[-1], value=CODEX, fail=True)
+    assert run("show")["codex"] == {"status": "unknown"}
+    assert run(*C[:3], str(NOW + 3), C[-1], value=CODEX)["codex"]["status"] == "reported"
+
+
+def test_explicit_codex_policy_survives_storage(exchange):
+    root, run = exchange
+    full = json.loads(json.dumps(CODEX))
+    full["rateLimitsByLimitId"]["codex"]["secondary"] = {
+        "windowDurationMins": 300,
+        "usedPercent": 93,
+        "resetsAt": NOW + 80,
+    }
+    assert run(*C[:-1], value=full)["codex"]["status"] == "hold"
+    path = root / "codex"
+    record = json.loads(path.read_text())
+    assert record[2:4] == ["standard", 2]
+    record[-1].pop()
+    path.write_text(json.dumps(record))
+    run("show", fail=True)
+    record[3] = 1
+    path.write_text(json.dumps(record))
+    run("show", fail=True)
+
+
+@pytest.mark.parametrize("extra_percent", [10, 80])
+def test_unexpired_window_remains_required_after_unknown_refresh(
+    exchange, monkeypatch, extra_percent
+):
+    _, run = exchange
+    full = json.loads(json.dumps(CLAUDE))
+    full["rate_limits"]["private_model"]["used_percentage"] = extra_percent
+    run(*A, value=full)
+    partial = json.loads(json.dumps(full))
+    del partial["rate_limits"]["private_model"]
+    for delta in (1, 2):
+        monkeypatch.setattr(app.time, "time", lambda d=delta: NOW + d)
+        run(*A[:-1], str(NOW + delta), value=partial, fail=True)
+        assert run("show", "--private")["claude"] == {"status": "unknown"}
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 3)
+    status = run(*A[:-1], str(NOW + 3), value=full)["claude"]["status"]
+    assert status == ("hold" if extra_percent >= 80 else "reported")
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 90)
+    partial["rate_limits"]["five_hour"]["resets_at"] = NOW + 200
+    assert run(*A[:-1], str(NOW + 90), value=partial)["claude"]["status"] == "reported"
+
+
+def test_conflicting_later_arrival_cannot_erase_a_cap(exchange, monkeypatch):
+    _, run = exchange
+    low = json.loads(json.dumps(CLAUDE))
+    low["rate_limits"]["private_model"]["used_percentage"] = 10
+    run(*A, value=low)
+    run(*A, value=CLAUDE, fail=True)
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 1)
+    run(*A[:-1], str(NOW + 1), value=low, fail=True)
+    assert run("show")["claude"] == {"status": "unknown"}

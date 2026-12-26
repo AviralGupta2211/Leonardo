@@ -84,6 +84,9 @@ Run the native tests and build [Event Horizon](films/event-horizon/README.md) wi
 and a C++17 compiler. Try the [Python review tools](films/tools/README.md) on the included
 four-second Meridian clip with FFmpeg and FFprobe on your path.
 
+Until [#204](https://github.com/AviralGupta2211/Leonardo/issues/204) lands, use an isolated
+environment for the native tests. The rigid-body test can overwrite shared temporary files.
+
 ```sh
 make -C films test
 make -C films film NAME=event-horizon
