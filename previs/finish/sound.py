@@ -31,6 +31,7 @@ class Piece:
     head: int  # samples before the shot begins
     body: int  # samples of the shot itself
     carry: int  # samples it runs on under the next shot, fading out
+    missing: int = 0  # body samples replaced by silence beyond frame rounding
 
 
 def load(path: str | Path) -> np.ndarray:
@@ -38,17 +39,15 @@ def load(path: str | Path) -> np.ndarray:
     clip = media.probe(path)
     if not clip.has_audio:
         return np.zeros((round(clip.seconds * RATE), 2), np.float32)
-    raw = media.run([*media.FFMPEG[:-1], "-i", str(path), "-vn", "-af",
-                     "aresample=async=1:first_pts=0", "-ac", "2", "-ar", str(RATE),
-                     "-f", "f32le", "-"]).stdout
-    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    return read(path).copy()
 
 
 def read(path: str | Path) -> np.ndarray:
-    """A sound file, or the sound of a film, as it is and as long as it is."""
+    """Decode from the file's time zero, including any silence before a take's first sample."""
     if not Path(path).is_file():
         raise media.ToolError(f"no such file: {path}")
-    raw = media.run([*media.FFMPEG[:-1], "-i", str(path), "-vn", "-ac", "2", "-ar", str(RATE),
+    raw = media.run([*media.FFMPEG[:-1], "-i", str(path), "-map", "0:a:0", "-af",
+                     "aresample=async=1:first_pts=0", "-ac", "2", "-ar", str(RATE),
                      "-f", "f32le", "-"]).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2)
 
@@ -75,14 +74,22 @@ def load_bed(path: str | Path, samples: int) -> np.ndarray:
 
 
 def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
-          mirror: bool = True) -> Piece:
+          mirror: bool = True, *, rounding: int = 0) -> Piece:
     """The shot that begins at sample `start` of a take, with the sound just before and after it.
 
     A take often begins and ends with the shot. Then its own sound is mirrored at the end, which
     for wind, rain and engines nobody can hear. A voice that runs backwards everybody hears. Without
-    `mirror` the sound runs on only for as long as the take really does.
+    `mirror` the sound runs on only for as long as the take really does. `rounding` is the
+    most the last picture can overrun the recorded sound when converting frame rates.
     """
     head, run = round(CROSS / 2 * RATE), round(carry * RATE)
+    selected = sound[start:start + body]
+    gap = body - len(selected)
+    if not len(selected) or gap > rounding:
+        # A fade handle can be all that remains of the recording. Keep every selected
+        # sample, silence the gap and leave nothing to carry across it.
+        padded = np.pad(selected, ((head, gap + head), (0, 0)))
+        return Piece(padded, head, body, 0, missing=gap)
     if not mirror:
         run = min(run, max(0, len(sound) - start - body))
     run = run if run > head else 0
@@ -90,9 +97,32 @@ def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
     first, last = max(0, start - head), min(len(sound), start + body + tail)
     part = sound[first:last]
     before, after = head - (start - first), start + body + tail - last
-    if max(before, after) >= len(part):
+    # Rounding video up can leave even a body longer than a half-fade short of samples.
+    # For a short shot or insufficient handles, allow padding out to the standard fade
+    # before checking the extra carry. Otherwise keep the original one-reflection limit.
+    fade_gap = max(0, start + body + head - last)
+    required, available = after, len(part)
+    if body <= head or max(before, fade_gap) >= available:
+        required -= fade_gap
+        available += before + fade_gap
+    if required >= available:
         raise media.ToolError("a take's sound is too short to be carried on that long")
-    return Piece(np.pad(part, ((before, after), (0, 0)), mode="reflect"), head, body, run)
+    if gap:
+        # Even a legitimate rounding pad can reflect past the in-point of a short
+        # trim. Only its selected samples may supply either fade or a requested carry.
+        part, before = selected, head
+    # Never reflect a fade handle into the opposite side of a short shot.
+    # Preserve real handles and mirror at most the samples needed to fill a gap.
+    out = np.zeros((head + body + tail, 2), dtype=part.dtype)
+    stop = before + len(part)
+    out[before:stop] = part
+    if mirror and before:
+        left = part[:min(head - before + len(selected), before + 1)]
+        out[:before] = np.pad(left, ((before, 0), (0, 0)), mode="reflect")[:before]
+    if mirror and after:
+        right = part[max(head - before, len(part) - after - 1):]
+        out[stop:] = np.pad(right, ((0, after), (0, 0)), mode="reflect")[-after:]
+    return Piece(out, head, body, run)
 
 
 def lay(pieces: list[Piece]) -> np.ndarray:
@@ -100,8 +130,12 @@ def lay(pieces: list[Piece]) -> np.ndarray:
     out = np.zeros((sum(p.body for p in pieces), 2), np.float32)
     at = 0
     for k, p in enumerate(pieces):
-        head = p.head if k else 0
+        # Fit the two halves of each fade to the shorter adjacent shot. An authored
+        # carry can run beyond that fade. Keep the pieces intact for any later mix.
+        head = min(p.head, p.body, pieces[k - 1].body) if k else 0
         tail = len(p.sound) - p.head - p.body if k + 1 < len(pieces) else 0
+        if tail and not p.carry:
+            tail = min(tail, p.body, pieces[k + 1].body)
         part = p.sound[p.head - head:p.head + p.body + tail].copy()
         if head:
             part[:2 * head] *= np.sin(np.linspace(0, np.pi / 2, 2 * head, dtype=np.float32))[:, None]

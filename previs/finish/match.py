@@ -382,11 +382,12 @@ def match_cuts(drafted: list[Drafted], take: Take) -> tuple[list[dict], list[Spa
     due_end = stretch * length + offset
     # A take that runs on past its last drafted moment has a tail, which is not part of the shot.
     edges.append((take.seconds if take.seconds < due_end + CUT[0] else due_end, True))
-    marks = np.maximum.accumulate([round(t * take.fps) for t, _ in edges])
+    # Keep the actual half-open cut interval even if it has just one picture or none.
+    # Borrowing a neighbour for motion analysis can turn an empty edit into a usable one.
+    marks = np.maximum.accumulate([min(take.count, round(t * take.fps)) for t, _ in edges])
     spans = []
     for k, shot in enumerate(drafted):
-        first, last = int(min(marks[k], take.count - 2)), int(min(marks[k + 1], take.count))
-        spans.append(Span(shot, first, max(first + 2, last), (edges[k][1], edges[k + 1][1])))
+        spans.append(Span(shot, int(marks[k]), int(marks[k + 1]), (edges[k][1], edges[k + 1][1])))
     rows.sort(key=lambda row: row["film_s"] if row["film_s"] is not None else row["draft_s"])
     return rows, spans, (stretch, offset)
 
@@ -450,6 +451,8 @@ def repeats(grey: np.ndarray, stir: np.ndarray, turning: np.ndarray, fps: float,
     the draft's camera has to be moving instead.
     """
     name, limit = "picture.repeats", f"none, or under {STALL} s"
+    if len(grey) < 2:
+        return blank(name, "Only one frame to check.")
     change, block = np.zeros(len(grey)), np.zeros(len(grey))
     for i in range(1, len(grey)):
         step = cv2.absdiff(grey[i], grey[i - 1])
@@ -632,6 +635,8 @@ def camera(span: Span, grey: np.ndarray, fps: float, masks: dict) -> list[Check]
     The surest sign is that points of the film go where the draft's depth and camera send them. The
     four directions then say what went wrong. A step sideways and a turn look alike to those.
     """
+    if len(grey) < 2 or span.shot.count < 2:
+        return [blank("camera", "A single frame cannot show a camera move.")]
     if span.shot.depth is None or not span.shot.lines:
         return [blank("camera", "The draft has no passes or metrics to compare with.")]
     film, plan, obeyed = moves(span, grey, fps, masks)
@@ -1476,7 +1481,8 @@ def heard(shot: Drafted, sound: Sound | None, begin: float, end: float) -> list[
                                     f"No voice is heard at {start:.1f} s, where a line is due.", 1.0))
             continue
         window = (at >= start - SPOKEN[1] - 0.2) & (at <= stop)
-        smooth = np.convolve(sound.voice, np.ones(16) / 16, "same")[window]
+        width = min(16, len(sound.voice))
+        smooth = np.convolve(sound.voice, np.ones(width) / width, "same")[window]
         first = float(at[window][np.argmax(smooth > (loud + max(quiet, -80)) / 2)])
         off = first - start
         result = grade(abs(off), SPOKEN)
@@ -1576,10 +1582,12 @@ def subjects(span: Span, take: Take, rgb: np.ndarray
     # Nine looks at a shot, or one every half second in a long one.
     looks = max(9, min(17, 2 * round(span.shot.seconds) + 1))
     at = np.unique(np.linspace(min(1, last), max(0, last - 1), looks).round().astype(int))
-    shares, times = [i / last for i in at], [(span.first + i) / take.fps for i in at]
+    shares, times = [i / max(1, last) for i in at], [(span.first + i) / take.fps for i in at]
     checks, sights = seen_in(span.shot, take.stills([span.first + int(i) for i in at]), rgb[at],
                              shares, times)
-    return checks + _doubted(arrivals(span, take, rgb, sights, shares)), sights, shares
+    if last and span.shot.count > 1:
+        checks += _doubted(arrivals(span, take, rgb, sights, shares))
+    return checks, sights, shares
 
 
 def seen_in(shot: Drafted, stills: list[np.ndarray], small: np.ndarray, shares: list[float],
@@ -1640,6 +1648,8 @@ def check_shot(span: Span, take: Take, rows: list[dict], clocks: tuple, sound: S
     """Everything that is measured about one shot."""
     shot, fps, begin = span.shot, take.fps, span.first / take.fps
     checks = timing(span, rows, clocks, take, ends[0])
+    if span.first == span.last:
+        return checks, [], []
     rgb = take.read(span.first, span.last)
     count = len(rgb)
     grey = np.stack([cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY) for frame in rgb])
@@ -1664,7 +1674,6 @@ def check_shot(span: Span, take: Take, rows: list[dict], clocks: tuple, sound: S
 
 def judge(checks: list[Check]) -> tuple[str, str, str]:
     """The shot's verdict, what to do about it, and why in one or two sentences."""
-    timed = {"cut.in", "length"}
     wrong = sorted((c for c in checks if RANK[c.result] > 0), key=lambda c: -RANK[c.result])
     unknown = [c.name for c in checks if c.result == "not measured"]
     if not wrong:
@@ -1673,7 +1682,7 @@ def judge(checks: list[Check]) -> tuple[str, str, str]:
         rest = f" Not measured: {', '.join(unknown)}." if unknown else ""
         return "pass", "keep", "Does what the draft asks." + rest
     verdict, short = wrong[0].result, any(c.name == "length" and "short" in c.say for c in wrong)
-    if all(c.name in timed for c in wrong):
+    if all(c.name == "length" or (c.name == "cut.in" and c.film is not None) for c in wrong):
         action = "redo" if short and verdict == "fail" else "trim"
     else:
         action = "redo" if verdict == "fail" else "look"
@@ -1695,25 +1704,40 @@ def _pick(draft: media.Draft, shots: tuple[int, int] | None) -> list[dict]:
 def match(folder: str | Path, film: str | Path, *, shots: tuple[int, int] | None = None,
           out: str | Path | None = None) -> dict:
     """Check one take against its draft. With `out`, also write the report and the sheets."""
+    return _match_with_bounds(folder, film, shots, out)[0]
+
+
+def _match_with_bounds(folder: str | Path, film: str | Path, shots: tuple[int, int] | None,
+                       out: str | Path | None,
+                       edit_fps: float | None = None) -> tuple[dict, dict[int, tuple[int, int]]]:
+    """Keep integer edit boundaries alongside the report, which gives times in seconds."""
     draft, take = media.Draft.open(folder), Take(film)
     try:
         passes = draft.passes()
     except (FileNotFoundError, KeyError):
         passes = None
     drafted = [Drafted(draft, shot, passes) for shot in _pick(draft, shots)]
-    if take.count < 2 * len(drafted):
+    if take.count < len(drafted):
         raise media.ToolError(f"{film} has only {take.count} frames")
     rows, spans, clocks = match_cuts(drafted, take)
     samples = media.audio_samples(take.path, rate=RATE)
     sound = Sound(samples) if len(samples) else None
+    rate = draft.fps if edit_fps is None else edit_fps
+    bounds = {}
     entries, pages = [], []
     for k, span in enumerate(spans):
         ends = k == 0, k == len(spans) - 1
         checks, sights, shares = check_shot(span, take, rows, clocks, sound, draft.video, ends)
-        verdict, action, why = judge(checks)
         shot = span.shot
+        first, end = take.clip.edit_range(span.first, span.last, rate)
+        end = min(end, first + media.rescale_frames(shot.count, draft.fps, rate))
+        bounds[shot.index] = first, end
+        if end <= first:
+            checks.append(Check("edit.frames", 1, 0, "frames", "at least one", "fail",
+                                say=f"This cut has no frames at {rate:g} fps."))
+        verdict, action, why = judge(checks)
         entries.append({"index": shot.index, "id": shot.id,
-                        "film_s": [round(span.first / take.fps, 3), round(span.last / take.fps, 3)],
+                        "film_s": [span.first / take.fps, span.last / take.fps],
                         "verdict": verdict, "action": action, "why": why,
                         "sheet": f"shot-{shot.index:02d}.jpg",
                         "checks": [c.record() for c in checks],
@@ -1731,7 +1755,7 @@ def match(folder: str | Path, film: str | Path, *, shots: tuple[int, int] | None
               "verdict": verdict, "notes": notes, "cuts": rows, "shots": entries}
     if out is not None:
         write(report, pages, draft, take, Path(out))
-    return report
+    return report, bounds
 
 
 def _notes(draft: media.Draft, take: Take, clocks: tuple, spans: list[Span]) -> list[str]:
@@ -1882,16 +1906,19 @@ def sheet(entry: dict, span: Span, sights: list[Sighting], shares: list[float],
     top, low, titles = [], [], []
     for part, k in zip(("start", "middle", "end"), picks, strict=True):
         share = shares[k] if len(shares) > 2 else {"start": 0.02, "middle": 0.5, "end": 0.98}[part]
-        place, at = shot.frame(share), round(share * (count - 1))
+        place, at = shot.frame(share), round(share * max(0, count - 1))
         named = {s.name: f"{s.name}, face" if k in s.faces else s.name for s in sights}
         plans = [(s.draft[k], named[s.name], tone[s.name]) for s in sights if s.draft[k]]
         finds = [(s.film[k], f"{s.name}?" if s.other else named[s.name], tone[s.name], False)
                  for s in sights if s.film[k]]
         top.append(_boxed(drafted(shot.first + place, big), big, [(*p, False) for p in plans]))
-        low.append(_boxed(take.read(span.first + at, span.first + at + 1, SHEET)[0], big,
-                          [(*p, True) for p in plans] + finds))
-        titles.append(f"{part}: draft {shot.start + place / shot.fps:.2f} s, "
-                      f"film {(span.first + at) / fps:.2f} s")
+        if count:
+            low.append(_boxed(take.read(span.first + at, span.first + at + 1, SHEET)[0], big,
+                              [(*p, True) for p in plans] + finds))
+        else:
+            low.append(Image.new("RGB", top[-1].size, PAPER))
+        when = f"{(span.first + at) / fps:.2f} s" if count else "no frames"
+        titles.append(f"{part}: draft {shot.start + place / shot.fps:.2f} s, film {when}")
     # Four frames at each end of the shot, the cut in the middle of them.
     tiny = (SHEET - 9 * gap) // 8
     strips = []
@@ -1901,8 +1928,9 @@ def sheet(entry: dict, span: Span, sights: list[Sighting], shares: list[float],
         if not inside:
             continue
         plan = [_boxed(drafted(plan_cut + d, tiny), tiny, []) for d in (-2, -1, 0, 1)]
-        film = [_boxed(take.read(max(0, film_cut + d), film_cut + d + 1)[0], tiny, [])
-                for d in (-2, -1, 0, 1) if film_cut + d < take.count]
+        # Clamp the frame number before computing its exclusive end, as for the draft.
+        numbers = [max(0, min(take.count - 1, film_cut + d)) for d in (-2, -1, 0, 1)]
+        film = [_boxed(take.read(n, n + 1)[0], tiny, []) for n in numbers]
         firm = span.firm[0 if ends == "into" else 1]
         title = (f"cut {ends} this shot: draft {plan_cut / shot.fps:.2f} s, film "
                  f"{film_cut / fps:.2f} s{'' if firm else ' (an estimate, no cut found)'}")
@@ -1995,8 +2023,8 @@ def match_key(folder: str | Path, picture: str | Path, index: int) -> dict:
 def _together(path: Path, new: dict, key: str, shots: set[int]) -> dict:
     """The new lines, with those that an earlier run wrote about the film's other shots.
 
-    Takes come in and are ranked one shot at a time, and the edit grows with them. What somebody
-    added to it by hand stays, except for the shots that were ranked again.
+    Replace ranking results in full. On edit lines preserve authored settings such as mirror,
+    carry and gain when a new take supplies the source and its boundaries.
     """
     try:
         old = json.loads(path.read_text("utf-8"))
@@ -2004,29 +2032,57 @@ def _together(path: Path, new: dict, key: str, shots: set[int]) -> dict:
         return new
     if any(old.get(name) != new.get(name) for name in ("format", "film", "draft")):
         return new
-    done = {line[key] for line in new["shots"]}
+    lines = new["shots"]
+    if key == "shot":
+        previous = {line.get(key): line for line in old.get("shots", [])}
+        lines = [{**previous.get(line[key], {}), **line} for line in lines]
+    done = {line[key] for line in lines}
     kept = [line for line in old.get("shots", []) if line.get(key) in shots - done]
-    return {**new, **old, "shots": sorted([*kept, *new["shots"]], key=lambda line: line[key])}
+    return {**new, **old, "shots": sorted([*kept, *lines], key=lambda line: line[key])}
 
 
 def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | None = None,
                   out: str | Path | None = None) -> dict:
     """Rank takes shot by shot: fewest fails, then fewest warnings, then smallest distance.
 
-    The shots are meant to be joined with splice.py, which puts each one at its right time. So a
-    shot that merely starts late is not marked down here, while one that is too short is. A check
-    one take could not measure and another could counts as a distance of 1, never as a pass.
+    Splicing can correct a cut's timing only when the cut was found. A missing cut and a shot
+    that is too short still count against the take. A check measured in another take but missing
+    here adds 1 to the distance.
     """
     root = None if out is None else Path(out)
-    reports = [match(draft, take, shots=shots,
-                     out=None if root is None else root / f"take-{k}-{Path(take).stem}")
-               for k, take in enumerate(takes, 1)]
-    timeline, results = media.Draft.open(draft).timeline, []
+    plan = media.Draft.open(draft)
+    timeline, edit_fps = plan.timeline, plan.fps
+    if root is not None:
+        # Merge first so boundary conversion and splice.read_edit use the same rate.
+        shot_numbers = {s["index"] for s in plan.shots}
+        edit = {"format": "previs-edit/1", "film": timeline["name"],
+                "shots": [{"shot": s["index"]} for s in _pick(plan, shots)],
+                "label": "AI-generated video"}
+        edit = _together(root / "edit.json", edit, "shot", shot_numbers)
+        edit_fps = edit.get("fps", plan.fps)
+        edits = {line["shot"]: line for line in edit["shots"]}
+    reports, bounds = [], {}
+    for k, take in enumerate(takes, 1):
+        dest = None if root is None else root / f"take-{k}-{Path(take).stem}"
+        report, bounds[str(take)] = _match_with_bounds(draft, take, shots, dest, edit_fps)
+        reports.append(report)
+    results = []
     for entries in zip(*(r["shots"] for r in reports), strict=True):
-        measured = {c["name"] for e in entries for c in e["checks"] if c["result"] != "not measured"}
-        ranking = []
+        shot = timeline["shots"][entries[0]["index"] - 1]
+        # A cut can disappear at the edit rate. It cannot win or penalise the other takes.
+        usable = []
         for take, entry in zip(takes, entries, strict=True):
-            count = [c for c in entry["checks"] if c["name"] != "cut.in"
+            first, end = bounds[str(take)][shot["index"]]
+            if end > first:
+                usable.append((take, entry))
+        if not usable:
+            raise media.ToolError(f"shot {shot['index']} has no frames at {edit_fps:g} fps")
+        measured = {c["name"] for _, e in usable for c in e["checks"]
+                    if c["result"] != "not measured"}
+        ranking = []
+        for take, entry in usable:
+            count = [c for c in entry["checks"]
+                     if not (c["name"] == "cut.in" and c["film"] is not None)
                      and not (c["name"] == "length" and "long" in c["say"])]
             unknown = sum(c["result"] == "not measured" and c["name"] in measured for c in count)
             fails = [c["name"] for c in count if c["result"] == "fail"]
@@ -2035,25 +2091,22 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
                             "distance": round(entry["off"] + unknown, 3),
                             "film_s": entry["film_s"], "why": entry["why"]})
         ranking.sort(key=lambda r: (len(r["fails"]), len(r["warnings"]), r["distance"]))
-        shot = timeline["shots"][entries[0]["index"] - 1]
         every = set.intersection(*(set(r["fails"]) for r in ranking))
         best = ranking[0]
-        frames = min(shot["frames"], int((best["film_s"][1] - best["film_s"][0]) * timeline["fps"]
-                                         + 0.5))
+        first, end = bounds[best["film"]][shot["index"]]
+        frames = end - first
         results.append({"index": shot["index"], "id": shot["id"], "use": best["film"],
                         "in": best["film_s"][0], "frames": frames,
-                        "action": "respec" if every and len(takes) > 1 else
+                        "action": "respec" if every and len(ranking) > 1 else
                         "redo" if best["fails"] else "look" if best["warnings"] else "keep",
                         "every_take_fails": sorted(every), "ranking": ranking})
+        if root is not None:
+            edits[shot["index"]].update(take=str(Path(best["film"]).resolve()),
+                                        from_frame=first, frames=frames)
     found = {"format": "previs-takes/1", "draft": str(draft), "shots": results}
     if root is not None:
-        edit = {"format": "previs-edit/1", "film": timeline["name"], "shots": [
-            {"shot": r["index"], "take": str(Path(r["use"]).resolve()),
-             "from_frame": round(r["in"] * timeline["fps"]), "frames": r["frames"]} for r in results],
-            "label": "AI-generated video"}
-        every = {shot["index"] for shot in timeline["shots"]}
-        for name, new, key in (("takes.json", found, "index"), ("edit.json", edit, "shot")):
-            whole = _together(root / name, new, key, every)
+        ranked = _together(root / "takes.json", found, "index", shot_numbers)
+        for name, whole in (("takes.json", ranked), ("edit.json", edit)):
             (root / name).write_text(json.dumps(whole, indent=1) + "\n", "utf-8")
     return found
 

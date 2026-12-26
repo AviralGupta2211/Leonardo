@@ -24,7 +24,10 @@ import json
 import re
 import sys
 from dataclasses import dataclass
+from fractions import Fraction
+from math import ceil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import cuts
 import media
@@ -32,8 +35,10 @@ import numpy as np
 import sound
 from PIL import Image, ImageDraw, ImageFont, features
 
+# A one-picture shot has no reorder delay. With B frames its neighbours can have two
+# frames of delay, leaving holes or overlapping decode times at a stream-copy join.
 CODEC = ["-c:v", "libx264", "-preset", "slow", "-crf", "14", "-g", "48", "-sc_threshold", "0",
-         "-x264-params", "open-gop=0", "-video_track_timescale", "24000"]
+         "-bf", "0", "-x264-params", "open-gop=0"]
 LOUDNESS = {"lufs": -14.0, "peak_db": -1.0}
 LEAST_TEXT = 0.04  # of the frame's height: the size a label can be read at on a phone
 STEP = 3.0  # dB: a bigger jump in level at a cut is worth a listen
@@ -120,10 +125,11 @@ def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict,
     if not isinstance(edit, dict) or edit.get("format") != "previs-edit/1":
         raise media.ToolError(f"{path} is not a previs-edit/1 file")
     look_through(edit, path.parent)
-    drawn = {s["index"]: s["frames"] for s in draft.shots} if draft else {}
+    fps = edit.setdefault("fps", draft.fps if draft else 24)
+    drawn = {s["index"]: media.rescale_frames(s["frames"], draft.fps, fps)
+             for s in draft.shots} if draft else {}
     # Nobody hears wind that runs backwards, and everybody a voice.
     silent = {s["index"]: not s.get("speech") for s in draft.spec.get("shots", [])} if draft else {}
-    fps = edit.setdefault("fps", draft.fps if draft else 24)
     edit.setdefault("width", draft.timeline["width"] if draft else 1680)
     edit.setdefault("height", draft.timeline["height"] if draft else 720)
     shape = edit["width"] / edit["height"]
@@ -135,10 +141,10 @@ def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict,
     for line in edit["shots"]:
         number, take = line["shot"], takes / line["take"]
         frames, first = line.get("frames", drawn.get(number)), line.get("from_frame", 0)
-        if not frames:
+        if frames is None or frames <= 0:
             raise media.ToolError(f"shot {number} has no length: give its frames, or the draft")
         clip = media.probe(take)
-        have = round(clip.seconds * fps)
+        have = clip.frames_at(fps)
         if first < 0 or first + frames > have:
             raise media.ToolError(f"shot {number} needs frames {first} to {first + frames - 1} of "
                                   f"{take.name}, which has {have}")
@@ -207,6 +213,11 @@ def find_label(edit: dict, base: Path, out: Path) -> Path | None:
 # ------------------------------------------------------------------------------------------------
 # The picture
 # ------------------------------------------------------------------------------------------------
+def _timescale(rate: Fraction) -> int:
+    """MP4 ticks per second, with an integral frame period even at 30000/1001."""
+    return 24000 if 24000 % rate.numerator == 0 else rate.numerator
+
+
 def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
     """The shot's own file: exact frames, BT.709, the film's size, the label burned in.
 
@@ -216,41 +227,139 @@ def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
     old = "bt601" if clip.colour["color_space"] in OLD_MATRIX or (
         clip.colour["color_space"] == "unknown" and clip.height < 720) else "bt709"
     size = f"{edit['width']}:{edit['height']}"
-    picture = (f"fps={edit['fps']:g},trim=start_frame={shot.first}:"
-               f"end_frame={shot.first + shot.frames},setpts=PTS-STARTPTS,"
+    rate = media.frame_rate(edit["fps"])
+    codec = [*CODEC, "-fps_mode", "passthrough", "-enc_time_base", str(1 / rate),
+             "-video_track_timescale", str(_timescale(rate))]
+    picture = (f"fps={rate},trim=start_frame={shot.first}:"
+               f"end_frame={shot.first + shot.frames},settb={1 / rate},setpts=N,"
                f"scale={size}:flags=lanczos+accurate_rnd:in_color_matrix={old}:"
                "out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p")
-    recipe = json.dumps([media.file_hash(shot.take), picture, CODEC,
+    recipe = json.dumps([media.file_hash(shot.take), picture, codec,
                          media.file_hash(label) if label else None])
     path = folder / f"shot-{shot.index:02d}-{hashlib.sha256(recipe.encode()).hexdigest()[:10]}.mp4"
     if path.exists():
         return path
-    part = path.with_suffix(".part.mp4")
     inputs = ["-i", str(shot.take)] + (["-i", str(label)] if label else [])
-    chain = f"[0:v]{picture}[v]" + (";[v][1:v]overlay=format=yuv420[out]" if label else "")
-    media.run([*media.FFMPEG, *inputs, "-filter_complex", chain, "-map",
-               "[out]" if label else "[v]", "-an", *CODEC, *media.BT709, str(part)])
-    got = media.probe(part).frames
-    if got != shot.frames:
-        part.unlink()
-        raise media.ToolError(f"shot {shot.index} came out {got} frames long, not {shot.frames}")
-    part.rename(path)
+    chain = f"[0:v:0]{picture}[v]" + (";[v][1:v:0]overlay=format=yuv420[out]" if label else "")
+    # Never open an existing scratch file for writing. It could also be a take.
+    with TemporaryDirectory(dir=folder) as stage:
+        part = Path(stage) / "shot.mp4"
+        media.run([*media.FFMPEG, *inputs, "-filter_complex", chain, "-map",
+                   "[out]" if label else "[v]", "-an", *codec, *media.BT709, str(part)])
+        got = media.probe(part)
+        if got.frames != shot.frames:
+            raise media.ToolError(f"shot {shot.index} came out {got.frames} frames long, "
+                                  f"not {shot.frames}")
+        if got.rate != rate:
+            raise media.ToolError(f"shot {shot.index} came out at {got.rate} fps, not {rate}")
+        part.rename(path)
     return path
 
 
+@dataclass(frozen=True)
+class _JoinFormat:
+    ticks: int
+    step: int
+    width: int
+    height: int
+    pixels: str
+
+
+def _check_legacy_clock(path: Path, rate: Fraction) -> None:
+    # A one-frame NTSC piece on the old 24 kHz clock looks perfectly regular at
+    # 8000/267 fps. The progressive H.264 header retains the original two ticks per frame.
+    trace = media.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "info",
+                       "-i", str(path), "-map", "0:v:0", "-c:v", "copy", "-frames:v", "1",
+                       "-bsf:v", "trace_headers", "-f", "null", "-"]).stderr
+    fields = dict(re.findall(rb"\b(num_units_in_tick|time_scale)\s+[01]+\s*=\s*(\d+)", trace))
+    units = int(fields.get(b"num_units_in_tick", 0))
+    if not units or int(fields.get(b"time_scale", 0)) != 2 * units * rate:
+        raise media.ToolError(f"{path.name}: cannot verify H.264 clock, render into a fresh folder")
+
+
+def _join_part(path: Path) -> tuple[_JoinFormat, int, int]:
+    """Only a single, independently decodable H.264 picture track on an exact clock."""
+    data = json.loads(media.run([
+        "ffprobe", "-v", "error", "-of", "json", "-show_entries",
+        ("stream=codec_name,width,height,pix_fmt,time_base,duration_ts,has_b_frames:"
+         "packet=pts,flags"), str(path),
+    ]).stdout)
+    streams, packets = data.get("streams", []), data.get("packets", [])
+    if (len(streams) != 1 or streams[0].get("codec_name") != "h264" or not packets
+            or "K" not in packets[0].get("flags", "")):
+        raise media.ToolError(f"{path.name}: need a single H.264 track starting at a keyframe")
+    stream = streams[0]
+    if not stream.get("pix_fmt") or not stream.get("width") or not stream.get("height"):
+        raise media.ToolError(f"{path.name}: incomplete H.264 picture description")
+    base = Fraction(stream["time_base"])
+    count = len(packets)
+    step, remainder = divmod(stream.get("duration_ts", 0), count)
+    if (base.numerator != 1 or step <= 0 or remainder
+            or sorted(p.get("pts", -1) for p in packets) != list(range(0, count * step, step))):
+        raise media.ToolError(f"{path.name}: inexact picture clock, render into a fresh folder")
+    if stream["has_b_frames"] and base.denominator == 24000:
+        _check_legacy_clock(path, Fraction(base.denominator, step))
+    layout = _JoinFormat(base.denominator, step, stream["width"], stream["height"],
+                         stream["pix_fmt"])
+    return layout, count, stream["has_b_frames"]
+
+
+def _check_join(path: Path, layout: _JoinFormat, count: int) -> None:
+    # A decoder can conceal a damaged slice and still emit every expected timestamp.
+    media.run([*media.FFMPEG[:-1], "-xerror", "-err_detect", "explode", "-i", str(path),
+               "-map", "0:v:0", "-fps_mode", "passthrough", "-f", "null", "-"])
+    data = json.loads(media.run([
+        "ffprobe", "-v", "error", "-of", "json", "-show_entries",
+        "stream=time_base,duration_ts:frame=pts", str(path),
+    ]).stdout)
+    streams = data.get("streams", [])
+    duration = count * layout.step
+    times = [p.get("pts") for p in data.get("frames", [])]
+    if (len(streams) != 1 or streams[0].get("time_base") != f"1/{layout.ticks}"
+            or streams[0].get("duration_ts") != duration
+            or times != list(range(0, duration, layout.step))):
+        raise media.ToolError("joined picture timestamps do not match the edit clock")
+
+
 def join(files: list[Path], path: Path) -> None:
-    """Lay the shots end to end without opening them."""
-    listing = path.with_suffix(".txt")
-    quoted = [str(f.resolve()).replace("'", "'\\''") for f in files]
-    listing.write_text("".join(f"file '{f}'\n" for f in quoted), "utf-8")
-    media.run([*media.FFMPEG, "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy",
-               "-movflags", "+faststart", str(path)])
-    listing.unlink()
+    """Stream-copy conformed shots or polished pieces without changing presentation order."""
+    if not files:
+        raise media.ToolError("no picture files to join")
+    parts = {f: _join_part(f) for f in dict.fromkeys(files)}
+    layout = parts[files[0]][0]
+    ticks, step = layout.ticks, layout.step
+    lines = []
+    count = delay = start = 0
+    for file in files:
+        fmt, frames, reorder = parts[file]
+        if fmt != layout:
+            raise media.ToolError(f"{file.name}: incompatible picture format or frame clock")
+        if path.exists() and file.samefile(path):
+            raise media.ToolError(f"{file.name}: cannot join onto an input piece")
+        count += frames
+        delay = max(delay, reorder)
+        # ffconcat uses microseconds. Round cumulative boundaries, never each duration.
+        end = round(Fraction(count * step * 1_000_000, ticks))
+        quoted = str(file.resolve()).replace("'", "'\\''")
+        lines.append(f"file '{quoted}'\nduration {end - start}us\n")
+        start = end
+
+    # Snap presentation times back to the frame grid. Packet number counts decode order
+    # only, with enough lead for the most reordered piece, even across one-frame cuts.
+    stamps = f"setts=pts=round(PTS/{step})*{step}:dts=(N-{delay})*{step}:duration={step}"
+    with TemporaryDirectory(dir=path.parent) as folder:
+        listing, movie = Path(folder) / "parts.txt", Path(folder) / "picture.mp4"
+        listing.write_text("".join(lines), "utf-8")
+        media.run([*media.FFMPEG, "-f", "concat", "-safe", "0", "-i", str(listing),
+                   "-map", "0:v:0", "-c", "copy", "-bsf:v", stamps,
+                   "-video_track_timescale", str(ticks), "-movflags", "+faststart", str(movie)])
+        _check_join(movie, layout, count)
+        movie.replace(path)
 
 
 def frame_hashes(path: Path) -> list[str]:
     """One hash for each decoded picture."""
-    text = media.run([*media.FFMPEG[:-1], "-i", str(path), "-map", "0:v", "-f", "framehash",
+    text = media.run([*media.FFMPEG[:-1], "-i", str(path), "-map", "0:v:0", "-f", "framehash",
                       "-hash", "md5", "-"]).stdout.decode()
     return [line.rpartition(",")[2].strip() for line in text.splitlines() if line[:1].isdigit()]
 
@@ -260,16 +369,24 @@ def frame_hashes(path: Path) -> list[str]:
 # ------------------------------------------------------------------------------------------------
 def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, dict, list[str]]:
     """The sound of all shots and beds together, what was measured in it, and notes."""
-    per_frame = sound.RATE / edit["fps"]
+    per_frame = sound.RATE / media.frame_rate(edit["fps"])
+    # A rounded frame count can extend the last picture by up to half an edit frame.
+    rounding = ceil(per_frame / 2)
     takes: dict[Path, np.ndarray] = {}
     pieces, quiet, notes = [], [], []
     for shot in shots:
         if shot.take not in takes:
             takes[shot.take] = sound.load(shot.take)
         start, end = (round(n * per_frame) for n in (shot.first, shot.first + shot.frames))
-        one = sound.piece(takes[shot.take], start, end - start, shot.carry, shot.mirror is not False)
+        samples, body, mirror = takes[shot.take], end - start, shot.mirror is not False
+        one = sound.piece(samples, start, body, shot.carry, mirror, rounding=rounding)
         real = max(0.0, (len(takes[shot.take]) - end) / sound.RATE)
-        if shot is not shots[-1] and shot.carry > max(real, sound.CROSS / 2) + 0.05:
+        if one.missing:
+            note = f"shot {shot.index} is missing {one.missing} audio samples. The gap is silent."
+            if shot is not shots[-1] and shot.carry:
+                note += " No sound was carried forward from this shot."
+            notes.append(note)
+        elif shot is not shots[-1] and shot.carry > max(real, sound.CROSS / 2) + 0.05:
             short = shot.carry - real
             if shot.mirror is False:
                 notes.append(f"shot {shot.index} runs on for {one.carry / sound.RATE:.1f} s, not "
@@ -347,10 +464,38 @@ def beside(draft: Path, film: Path, out: Path, width: int, height: int) -> None:
                "-c:a", "copy", *media.BT709, str(out)])
 
 
+def _check_paths(edit_path: Path, edit: dict, shots: list[Shot], out: Path,
+                 draft: media.Draft | None) -> None:
+    """Reject aliases before writing even the first label, shot or soundtrack."""
+    base = edit_path.parent
+    inputs = [edit_path, *(shot.take for shot in shots)]
+    inputs.extend(base / bed["file"] for bed in edit.get("sound", []) if bed.get("file"))
+    outputs = [out / name for name in ("picture.mp4", "sound.wav", "film.json",
+                                       f"{edit['film']}.mp4")]
+    label = edit.get("label")
+    if isinstance(label, dict) and label.get("picture"):
+        inputs.append(base / label["picture"])
+    elif label:
+        outputs.append(out / "label.png")
+        if isinstance(label, dict) and label.get("font"):
+            inputs.append(Path(label["font"]))
+    if draft:
+        inputs.extend([draft.video, draft.folder / "timeline.json", draft.folder / "spec.json",
+                       draft.folder / "shots/drawn.json"])
+        outputs.append(out / f"{edit['film']}-beside-draft.mp4")
+    for target in outputs:
+        for source in inputs:
+            if target.resolve() == source.resolve() or (
+                    target.exists() and source.exists() and target.samefile(source)):
+                raise media.ToolError(f"{target.name} would overwrite an input or another output")
+        inputs.append(target)
+
+
 def splice(edit_path: Path, takes: Path, out: Path, draft: media.Draft | None = None,
            say=print) -> dict:
     """Make the film and its report. Everything is written into `out`."""
     edit, shots = read_edit(edit_path, takes, draft)
+    _check_paths(edit_path, edit, shots, out, draft)
     folder = out / "shots"
     folder.mkdir(parents=True, exist_ok=True)
     label = find_label(edit, edit_path.parent, out)
