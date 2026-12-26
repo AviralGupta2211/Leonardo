@@ -942,7 +942,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--takes", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--jobs", type=int, default=4)
-    parser.add_argument("--only", help="piece numbers, such as 3,4: a silent film of just these")
+    parser.add_argument("--only", help="silent preview of pieces such as 3,4. Use a separate "
+                        "--out directory to avoid replacing film.mp4 and report.json")
     parser.add_argument("--still", help="seconds, such as 2.5,13.6: only these frames, as one picture")
     parser.add_argument("--columns", type=int, default=1, help="how many stills stand side by side")
     args = parser.parse_args(argv)
