@@ -1,0 +1,124 @@
+{
+  "schema": "lobe-control/1",
+  "identity_pixel_exact": true,
+  "build": "c6b121aaca51b0cd32ceba7a6816d429442c07299bb172fe6a7c76e460af6ee2",
+  "results": [
+    {
+      "scene": "hero",
+      "shot": "original",
+      "height": 360,
+      "rows": [
+        {
+          "frame": 1,
+          "max_abs": 1.7881393432617188e-06,
+          "max_scaled": 2.4547998226883903e-07,
+          "mean_abs": 1.4536366573102336e-09,
+          "changed_channels": 130895,
+          "detail_identical": true,
+          "channels": 691200
+        },
+        {
+          "frame": 48,
+          "max_abs": 9.5367431640625e-07,
+          "max_scaled": 2.0141627803293813e-07,
+          "mean_abs": 1.959770599377438e-09,
+          "changed_channels": 146551,
+          "detail_identical": true,
+          "channels": 691200
+        },
+        {
+          "frame": 96,
+          "max_abs": 9.98377799987793e-07,
+          "max_scaled": 1.6348923109245516e-07,
+          "mean_abs": 1.8076526884913351e-09,
+          "changed_channels": 153441,
+          "detail_identical": true,
+          "channels": 691200
+        }
+      ],
+      "project": "a836b93fd9f90d09a33bfde99170492ef343b240fd974ef74960809061c3de98",
+      "triangles": "e9f16564401c90046b52dd672feda23bba7de34473cf3ad59a162fcf60144e69",
+      "checksums": {
+        "lobe-raw-hero-deep": "68a2618676dd926beb4f8448cdbc9fb5a71ab19086b71a80808b1c34d1587644",
+        "lobe-raw-hero-identity": "87f355acbfed1ceaf5bf4e2500d5f94d0978629aa3c5ced6ff3769e709bb63af",
+        "lobe-raw-hero-budget": "81f718eedaf642d0a879ca88cff4c612da94a27c39222d0dc83ba98c6b1b8964",
+        "lobe-raw-hero-word0": "9907e679bb4804b912ae72d8c072d238a5e10c9ac74b790d98d089ec2df8aee3",
+        "lobe-raw-hero-word1": "746f6e64ad4934879bc9231db4eb4fb74ec4d30c0c35c2ca53d786c0d93b34f8",
+        "lobe-raw-hero-word2": "cc1db160967bb5562e135aa7555da972c0bcfaa87ada66ce7954b5ad3987d4e6",
+        "lobe-raw-hero-word3": "7367b5a101cb85ec8c0b2a9290a8cdba221eee103fcb1e5aa9ca29fb88876052",
+        "lobe-raw-hero-word4": "45252744b09cedd9f865feb3de307055621ce110fff88e14f2afd8a5ab6c1ae6",
+        "lobe-raw-hero-word5": "63175250124f785a03314aa97bc7497b454056d7cde8c99a23f699a2c61ce746",
+        "lobe-raw-hero-word6": "2f51e248ec9049e145dd2d8b5c674560f4d37e7ff9699c74ad4f2c9d8e0500a7",
+        "lobe-raw-hero-word7": "e891648c2b3fabd69fff01924e225dc2890d54f8bb68c5df7fbc19fb4b49b255"
+      }
+    },
+    {
+      "scene": "fill",
+      "shot": "edit",
+      "height": 1080,
+      "rows": [
+        {
+          "frame": 1,
+          "max_abs": 1.4230608940124512e-06,
+          "max_scaled": 2.212775975458335e-07,
+          "mean_abs": 1.4762202249467949e-09,
+          "changed_channels": 1209100,
+          "detail_identical": true,
+          "channels": 6220800
+        },
+        {
+          "frame": 48,
+          "max_abs": 1.2218952178955078e-06,
+          "max_scaled": 2.335912060857459e-07,
+          "mean_abs": 1.958785411367004e-09,
+          "changed_channels": 1313392,
+          "detail_identical": true,
+          "channels": 6220800
+        },
+        {
+          "frame": 58,
+          "max_abs": 1.430511474609375e-06,
+          "max_scaled": 2.351009518966272e-07,
+          "mean_abs": 1.928717621143094e-09,
+          "changed_channels": 1331079,
+          "detail_identical": true,
+          "channels": 6220800
+        },
+        {
+          "frame": 69,
+          "max_abs": 1.341104507446289e-06,
+          "max_scaled": 2.4913435362266347e-07,
+          "mean_abs": 2.0198183895730204e-09,
+          "changed_channels": 1338866,
+          "detail_identical": true,
+          "channels": 6220800
+        },
+        {
+          "frame": 96,
+          "max_abs": 1.037493348121643e-06,
+          "max_scaled": 2.396200204072562e-07,
+          "mean_abs": 1.5307320608666053e-09,
+          "changed_channels": 1332937,
+          "detail_identical": true,
+          "channels": 6220800
+        }
+      ],
+      "project": "94a1e9ea47b0c6df329bfb914ab71f652666b2343843a9308b7dad728c4f1a2a",
+      "triangles": "ce2ce9bbf04e648d0df720eeb6ff5c3ad1c1f019bb5e9812b48ce37e17ccbfcd",
+      "checksums": {
+        "lobe-raw-fill-deep": "ed1691b3f24f3cfb3a0a8288e3dc4e0ade254d28675fb8cce9707cbde56744aa",
+        "lobe-raw-fill-identity": "e8928e51d5d0ff6440f5b458fe2797dbeb3279cf339308ac555fcec1adcfc9cd",
+        "lobe-raw-fill-budget": "2e8e56e8c7a7cb396e61327d0e584bd325246f6943040e399207f5aa2f3637ac",
+        "lobe-raw-fill-word0": "88d74789af0776ec3e93750118e8047269297a2e0f62d9a2c945ec7e8bad3ef6",
+        "lobe-raw-fill-word1": "9aceb0479588bd68efccceec498e14a3c8680f76c70d53822d9ed292452e44e8",
+        "lobe-raw-fill-word2": "2e75550119d94a590c77888bc835f98c9103b27bb42b82db5acfc0bb54b53a2c",
+        "lobe-raw-fill-word3": "e7a2a846ec2dd703cac7750b859b3285848a9c8f84002e4193192be201609641",
+        "lobe-raw-fill-word4": "76b3d6d9b4b0542f574a28b2aeb69602d68f5047179923c9702ccdb1bbad34b2",
+        "lobe-raw-fill-word5": "4e790957ef8981382280b523069f68975e0e01ee23abb0bf8c41d7a65c41645b",
+        "lobe-raw-fill-word6": "11a3708a2742bd88883f963fad5922a6996a50f4b47abe9b7a3698a6fbbb8d21",
+        "lobe-raw-fill-word7": "c6ed256e4715edffb8d684a6ec21253704c7e52505f9ba31c5d0a83c2bfb568f"
+      }
+    }
+  ],
+  "speed_credit": false
+}
