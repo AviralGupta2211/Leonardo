@@ -20,7 +20,10 @@ let trouble = false;
 before(async () => {
   folder = mkdtempSync(join(tmpdir(), 'previs-cli-'));
   writeFileSync(join(folder, 'small.js'), readFileSync(new URL('small.js', import.meta.url), 'utf8').replace('../kit/index.js', 'previs'));
-  try { await (await openFilm(TINY)).close(); } catch (error) { trouble = error.message; }
+  try { await (await openFilm(TINY)).close(); } catch (error) {
+    if (process.env.PREVIS_REQUIRE_BROWSER) throw error; // a test that did not run is no pass
+    trouble = error.message;
+  }
 });
 after(() => rmSync(folder, { recursive: true }));
 
