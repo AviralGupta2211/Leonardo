@@ -72,6 +72,10 @@ def _stdin():
 
 
 def _run(args):
+    if args.operation == "brief":
+        from .brief import run
+
+        return run(args)
     if args.operation == "inbox":
         result = inbox(_stdin(), args.issue, args.worker)
     elif args.operation == "head":
@@ -123,8 +127,15 @@ def _run(args):
 def register(subparsers):
     from .packet import sha
 
-    parser = subparsers.add_parser("coordinate", help="Inspect or replay an offline handoff")
+    parser = subparsers.add_parser("coordinate", help="Inspect a branch or replay a handoff")
     modes = parser.add_subparsers(dest="operation", required=True)
+    brief = modes.add_parser("brief", help="Read live GitHub branch status and local file overlap")
+    brief.add_argument("pr", type=int)
+    brief.add_argument("--issue", type=int, help="Task whose handoff should match this PR")
+    brief.add_argument("--root", type=Path, default=Path("."))
+    brief.add_argument("--reviewed", help="Previously reviewed full head SHA")
+    brief.add_argument("--review-base", help="Full target SHA paired with --reviewed")
+    brief.add_argument("--seen", help="Suppress an unchanged snapshot using its full digest")
     for name in ("inspect", "replay"):
         sub = modes.add_parser(name, help=f"{name.capitalize()} a HANDOFF v1 JSON file")
         sub.add_argument("packet", type=Path)
