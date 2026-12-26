@@ -94,6 +94,19 @@ test('camera moves get their names', () => {
   assert.deepEqual(named(cam.orbit([0, 1.5, 0], { radius: 6, from: 0, to: 60 })).slice(0, 1), ['orbit to the right']);
 });
 
+test('a road follows its way, as wide as asked and facing up', () => {
+  const way = path([[0, 0, 0], [0, 1, 20], [10, 1, 30]]);
+  const film = small({ build(k) { small().build(k); k.set('road', { tone: 0.2 }).ribbon({ way, width: 4 }); } });
+  const { position, normal } = new Stage(film).sets.find((s) => s.node.name === 'road').node.children[0].geometry.attributes;
+  for (let i = 0; i < position.count; i += 2) {
+    const [left, right] = [0, 1].map((j) => new THREE.Vector3().fromBufferAttribute(position, i + j));
+    near(left.distanceTo(right), 4, 1e-4);
+    near(left.lerp(right, 0.5).distanceTo(way.at((way.length * i) / (position.count - 2)).pos), 0.04, 1e-3);
+    assert.ok(normal.getY(i) > 0.9);
+  }
+  assert.ok(position.getX(0) > 0, 'the first of each pair is on the left of somebody who walks it');
+});
+
 test('somebody who sits keeps hips on the seat and feet on the rest, however they lean', () => {
   const sitter = (pose) => small({
     build(k) { small().build(k); k.thing('bike', { tall: 1 }).box({ size: [0.3, 0.1, 1], at: [0, 0.75, 0] }); k.person('leo', { legs: true }); },

@@ -3,7 +3,8 @@
 A film is one JavaScript file that exports a description: who is in it, what the place looks like,
 and for each shot where everything stands and where the camera is at any second. Start from
 [films/template/film.js](films/template/film.js), which is short and uses most of what is here.
-[films/signal/film.js](films/signal/film.js) is a full one.
+Two full ones are [films/signal/film.js](films/signal/film.js), a man and a train at night, and
+[films/high-pass/film.js](films/high-pass/film.js), a motorbike in open mountains by day.
 
 The draft has two readers. A video model sees plain shapes in flat colours and takes framing,
 movement and timing from them. The prompt compiler reads the words and writes the prompts. So
@@ -17,18 +18,19 @@ anything that matters has to be said twice: once as a shape, once as a sentence.
 | `title`, `logline` | For people |
 | `size`, `fps` | `[1680, 720]` and `24` for Muse Video 2 at 21:9. Any even size works |
 | `look` | `medium`, `light`, `palette`, `texture`: one sentence each |
-| `places` | A name for each place, with `is` (what it is) and `shapes` (what its grey shapes stand for) |
+| `places` | A name for each place, with `is` (what it is) and `shapes` (what its grey shapes stand for). A cast member may not have the same name |
 | `cast` | Everyone and everything that matters, see below |
 | `sheets` | Reference sheets to make: `{ id, of, kind }`, with `kind` one of `person`, `face`, `prop`, `vehicle`, `animal`, `place`, and `also` or `light` to add a sentence |
 | `sound` | `{ bed }`: the sound under the whole film |
-| `draft` | `{ sky, key, strength, fog }`: light for the grey world, only if the default hides something |
+| `draft` | `{ sky, key, strength, fog }`: light for the grey world, only if the default hides something. `shadow: true` draws shadows. Leave them off: a model takes a hard shadow for a thing |
 | `build(k)` | Makes the world, once |
 | `act(T, w)` | Moves it by story time, for things that go on across shots, such as a train |
 | `shots` | The shots, in order |
 
 ## The cast
 
-Every entry needs a `colour` that nothing else in the film has. Strong, plain colours work best.
+Every entry needs a `colour` that nothing else in the film has. Strong, plain colours work best, and
+the main colour of the real thing is a good choice: blue for the man in the blue jacket.
 
 | Field | What it is |
 |---|---|
@@ -54,7 +56,7 @@ Every entry needs a `colour` that nothing else in the film has. Strong, plain co
 | `action` | `[{ at, does, sound }]`: what happens, in present tense, one or two sentences each |
 | `says` | `[{ who, line, language, at, to, manner }]`. Up to 3 words a second |
 | `sound` | What is heard, as a list |
-| `key` | The second whose frame becomes the realistic picture. Pick one with everybody in it |
+| `key` | The second whose frame becomes the realistic picture. Pick one with everybody in it. The request also says the last `action` that began by then |
 | `ends` | What the last frame shows |
 | `unseen` | Names of things that are heard or felt but not in the picture |
 | `light` | Only if the light differs from the film's |
@@ -81,23 +83,53 @@ build(k) {
 }
 ```
 
-Shapes are `box`, `sphere`, `ellipsoid`, `capsule`, `cylinder`, `cone`, `bar`, `lathe`, `terrain` and
-`mesh`. `cart.part({ at })` gives a group that can move on its own, such as a wheel.
+| Shape | Its own options, in metres |
+|---|---|
+| `box` | `size: [across, up, deep]` |
+| `sphere`, `ellipsoid` | `radius`, or `radii: [x, y, z]`. `fine: 9` for a rough one with few faces |
+| `capsule`, `cylinder`, `cone` | `radius`, `height`. They stand upright |
+| `bar` | `from`, `to`, `width`, `depth`: a rail, a beam, a rope, a pole |
+| `lathe` | `profile: [[radius, height], ...]` from the bottom up, `flatten`: jars, kettles, coats |
+| `many(shape, sizes, places, options)` | Hundreds of copies as one mesh. `places` is `[{ at, turn, scale }]` |
+| `terrain` | `width`, `depth`, `height(x, z)`, `cells`: land. `field(x, z, 'name')` gives smooth chance for hills |
+| `ribbon` | `way`, `width`, `from`, `to`, `lift`: a road, a river or a footpath along a `path([...])` |
+| `mesh` | `geometry`: anything else that `k.THREE` can make |
+| `part({ at, turn })` | A group that moves on its own, such as a wheel or a door |
+
+All of them also take `at`, `turn` (degrees about Y, or `[x, y, z]`), a `name`, and `tone` or `colour`.
+
+What `build` returns is what `act` gets as `w`, together with every person, animal and thing by name.
+Return the parts you want to move: `return { wheel, lamp }`.
 
 | Figures | |
 |---|---|
 | `w.asha.at([x, y, z], yaw)` | Stand there, facing that way |
 | `w.asha.go(way, metres, { gait: 'run' })` | Walk or run along `path([...])`. Steps follow the distance, so feet never slide |
 | `.look(left, down)`, `.lookAt(point)`, `.lean(forward)` | Head and body, in degrees |
-| `.reach('left', point)`, `.reachLocal('left', [side, up, ahead])` | A hand to a point. Needs `arms: true` |
+| `.reach('left', point)`, `.reachLocal('left', [side, up, ahead])` | A hand to a point. Needs `arms: true`. An arm is 0.375 of their height long, and `check` says when it stops short. `{ elbow: [1, 0, 0] }` as a last argument turns the elbow outwards |
+| `.hand('left')` | Where that hand is now. Put what it holds there |
 | `.sit(0.45, { ahead, apart, rest })` | On something 45 cm high, feet `ahead` of the hips. `rest` lifts them onto pegs or a step. Needs `legs: true` |
+| `.crouch(0.7)`, `.crouch(0).lean(60)` | Down on both feet, 0 straight to 1 squatting, and bent over from the hips. Needs `legs: true` |
+| `.foot('right', point)` | A foot to a point, such as the ground beside a motorbike |
 | `.show(false)` | Not in this shot |
 
-Leave arms and legs off unless a hand does something or somebody sits: a video model walks a plain
-figure naturally and copies stiff limbs. Put somebody on a bench, a cart or a motorbike by giving them
-the same `at` as the thing they sit on, then `sit`, then `lean` and `reach`. `distance(t, [[0, 5], [3, 0]])` gives metres covered while the speed goes from 5 to
-0 in 3 seconds. `ramp(t, from, to)` runs from 0 to 1. `k.rng('name')` gives chance that is the same in
-every run. `Math.random` would make every page draw another film.
+Call `at` or `go` first, then `sit` or `crouch`, then `lean`, and `reach` last, because a hand starts
+from where the shoulder is. Leave arms and legs off unless a hand does something or somebody sits or
+bends: a video model walks a plain figure naturally and copies stiff limbs. Put somebody on a bench, a
+cart or a motorbike by giving them the same `at` as the thing they sit on.
+
+`distance(t, [[0, 5], [3, 0]])` gives metres covered while the speed goes from 5 to 0 in 3 seconds.
+`ramp(t, from, to)` runs from 0 to 1. `k.rng('name')` gives chance that is the same in every run.
+`Math.random` would make every page draw another film.
+
+### Open country
+
+- **Build mountains small and near**: a tenth of the size at a tenth of the distance looks the same.
+- **Make the land in rings**: fine `terrain` where the feet are, coarse behind it, the far range as one
+  mesh. A land of 100,000 triangles still checks in seconds.
+- **Give each distance its own tone**, dark in the middle and white for snow, or the shapes run into
+  each other. `draft: { fog: 0.0004 }` helps with the rest.
+- Put a road on the land with `ribbon`, and let the land under it take the height of the road.
 
 ## The camera
 
@@ -128,6 +160,12 @@ looked right before a cut looks left after it.
 - **Say what the grey shapes are**, or the model invents something for them. Say it exactly: "the thin
   posts with one bar along the top are a plain iron railing" keeps the railing the same in every shot,
   "the railing" gives another one each time.
+- **Say only the shapes that are in the picture.** Give `shapes` as a list by the name of the scenery,
+  `shapes: { road: 'the dark band is the road', bench: 'the low pale block is a bench' }`, and each
+  request gets the ones that its shot can see. A hidden one still counts as seen: give such a shot a
+  place of its own.
+- **Draw a thing the way its words and its sheet show it.** A motorbike whose draft had a round roll
+  behind the seat and whose sheet had a square bag got the bag in one shot and the roll in the next.
 - **Describe a place by its materials and weather.** What stands where is the draft's business.
 - **Leave out** Blender, render, 3D, mannequin and placeholder. `check` lists words like these with the
   reason.

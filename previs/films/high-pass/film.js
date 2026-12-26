@@ -437,7 +437,7 @@ export default {
     woman: { label: 'the old woman', class: 'person', colour: '#c0272d', height: 1.52, one: 'one old woman',
       is: 'a small sturdy Himalayan Indian woman of about seventy-five with a deeply lined, sun-browned face, bright narrow eyes and two thin grey plaits, in a dark red wool headscarf and a long dark red wool robe tied with a sash' },
     bike: { label: 'the motorbike', class: 'motorcycle', colour: '#1f7a45', one: 'one motorbike',
-      is: 'an old single-cylinder motorbike in chipped dark green, with a round headlight, a plain teardrop tank, spoked wheels, one long dull silver exhaust and a brown canvas bag strapped behind the seat, grey with road dust' },
+      is: 'an old single-cylinder motorbike in chipped dark green, with a round headlight, a plain teardrop tank, spoked wheels, one long dull silver exhaust and one fat round roll of brown canvas strapped crosswise behind the seat, grey with road dust' },
     stall: { label: 'the tea stall', colour: '#8a5a33', still: true, one: 'one tea stall',
       is: 'a small open roadside tea stall of stacked flat stones and sun-bleached wood, with a rusty corrugated tin roof held down by stones, a plank counter, a small blackened stove and a shelf of old glass jars' },
     kettle: { label: 'the kettle', colour: '#e8c81e', still: true, one: 'one kettle', reads: 'the yellow shape in her hand',
@@ -484,7 +484,7 @@ export default {
       },
       camera: cam.handheld(cam.ride('man', { ahead: (t) => 5.7 - 0.2 * t, left: -3.5, up: 1.05, lens: 35, x: 0.58, y: 0.325 }), { amount: 0.1 }),
       action: [
-        { at: 0, does: 'The man rides his loaded old motorbike up the empty mountain road, sitting easily, the bag behind him shaking with every crack in the tarmac' },
+        { at: 0, does: 'The man rides his loaded old motorbike up the empty mountain road, sitting easily, the canvas roll behind him shaking with every crack in the tarmac' },
         { at: 2.2, does: 'He lifts his chin and narrows his eyes at the road ahead' },
       ],
       sound: ['the slow heavy thump of an old single-cylinder engine', 'tyres on gritty tarmac'],

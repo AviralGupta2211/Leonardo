@@ -50,8 +50,8 @@ export class Assembly {
 
   shape(type, sizes, options) { return this.put(GEOMETRY[type](sizes), { type, ...sizes }, options); }
   box({ size, ...rest }) { return this.shape('box', { size }, rest); }
-  sphere({ radius, ...rest }) { return this.shape('sphere', { radius }, rest); }
-  ellipsoid({ radii, ...rest }) { return this.shape('ellipsoid', { radii }, rest); }
+  sphere({ radius, fine, ...rest }) { return this.shape('sphere', { radius, fine }, rest); }
+  ellipsoid({ radii, fine, ...rest }) { return this.shape('ellipsoid', { radii, fine }, rest); }
   capsule({ radius, height, ...rest }) { return this.shape('capsule', { radius, height }, rest); }
   cylinder({ radius, height, ...rest }) { return this.shape('cylinder', { radius, height }, rest); }
   cone({ radius, height, ...rest }) { return this.shape('cone', { radius, height }, rest); }
@@ -95,6 +95,22 @@ export class Assembly {
     for (let i = 0; i < p.count; i += 1) p.setY(i, height(p.getX(i) + at[0], p.getZ(i) + at[2]));
     geometry.computeVertexNormals();
     return this.mesh({ geometry, at, ...rest });
+  }
+
+  // A road, a river or a footpath: a flat band along a `way` made with path(), `lift` metres above it.
+  ribbon({ way, width = 3, from = 0, to = way.length, step = 1, lift = 0.04, ...rest }) {
+    const points = [];
+    const faces = [];
+    const count = Math.max(1, Math.ceil((to - from) / step));
+    for (let i = 0; i <= count; i += 1) {
+      const { pos, yaw } = way.at(from + ((to - from) * i) / count);
+      const [x, z] = [(width / 2) * Math.cos(rad(yaw)), (-width / 2) * Math.sin(rad(yaw))]; // to the left of somebody who walks it
+      points.push(pos.x + x, pos.y + lift, pos.z + z, pos.x - x, pos.y + lift, pos.z - z);
+      if (i > 0) { const n = 2 * i; faces.push(n - 2, n - 1, n, n - 1, n + 1, n); }
+    }
+    const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(points, 3)).setIndex(faces);
+    geometry.computeVertexNormals();
+    return this.mesh({ geometry, ...rest });
   }
 
   // A part that moves on its own, such as a door or a lamp: a group inside this one.
