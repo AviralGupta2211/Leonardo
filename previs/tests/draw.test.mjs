@@ -21,7 +21,10 @@ let folder;
 let trouble = false;
 before(async () => {
   folder = mkdtempSync(join(tmpdir(), 'previs-'));
-  try { await (await openFilm(FILM)).close(); } catch (error) { trouble = error.message; }
+  try { await (await openFilm(FILM)).close(); } catch (error) {
+    if (process.env.PREVIS_REQUIRE_BROWSER) throw error; // a test that did not run is no pass
+    trouble = error.message;
+  }
 });
 after(() => rmSync(folder, { recursive: true }));
 
