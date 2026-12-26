@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import cuts as cuts_tool
 import lktools as lt
 
 
@@ -80,9 +81,7 @@ def frame_lines(frame: int, timeline: lt.Timeline | None, fps: float, tag: str =
 
 
 def detect_cuts(video: Path) -> list[int]:
-    import cuts
-
-    return cuts.detect(cuts.scan(video))["cuts"]
+    return cuts_tool.detect(cuts_tool.scan(video))["cuts"]
 
 
 def make_sheet(video, out, *, timeline=None, count=None, per_shot=None, at=None, cut_radius=None,

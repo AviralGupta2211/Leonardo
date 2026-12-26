@@ -38,6 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PREVIS_CACHE: ${{ github.workspace }}/.previs-cache
+      PREVIS_REQUIRE_BROWSER: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -65,3 +66,16 @@ jobs:
       - run: npm test
         working-directory: previs
       - run: python -m pytest -rs previs/tests
+  films:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: make -C films -j4 test
+      - name: Nothing failed and nothing was left out
+        if: always()
+        run: |
+          ! grep -HE '^(FAIL|SKIP|skip)|was skipped$' films/build/tests/*.log

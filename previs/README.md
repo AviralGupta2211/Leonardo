@@ -120,7 +120,8 @@ two detectors (YOLOX-s, Apache 2.0, and YuNet, MIT) and the listener (YAMNet, Ap
 on first use and checked by hash.
 
 Tests: `npm test` and `python -m pytest tests`. Set `PREVIS_CACHE` to say where the detectors live.
-Without them the tests that need them are skipped.
+Without them the tests that need them are skipped, and so are the five that draw when no browser starts.
+With `PREVIS_REQUIRE_BROWSER=1` a missing browser is a failure instead, as on GitHub.
 
 ## What is where
 

@@ -21,6 +21,7 @@ import argparse
 import itertools
 from pathlib import Path
 
+import cuts as cuts_tool
 import lktools as lt
 
 
@@ -75,9 +76,7 @@ def analyse(video, *, timeline: lt.Timeline | None = None, plot: Path | None = N
         spans = [(s.index, s.name, s.start, min(s.end, count - 1)) for s in timeline.shots
                  if s.start < count]
     else:
-        import cuts as cut_tool
-
-        cuts = cut_tool.detect({"change": data["change"], "skip": [1.0] * count})["cuts"]
+        cuts = cuts_tool.detect({"change": data["change"], "skip": [1.0] * count})["cuts"]
         edges = [0, *cuts, count]
         spans = [(i + 1, f"shot {i + 1}", a, b - 1)
                  for i, (a, b) in enumerate(itertools.pairwise(edges))]
