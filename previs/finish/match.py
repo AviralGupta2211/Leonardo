@@ -1664,7 +1664,6 @@ def check_shot(span: Span, take: Take, rows: list[dict], clocks: tuple, sound: S
 
 def judge(checks: list[Check]) -> tuple[str, str, str]:
     """The shot's verdict, what to do about it, and why in one or two sentences."""
-    timed = {"cut.in", "length"}
     wrong = sorted((c for c in checks if RANK[c.result] > 0), key=lambda c: -RANK[c.result])
     unknown = [c.name for c in checks if c.result == "not measured"]
     if not wrong:
@@ -1673,7 +1672,7 @@ def judge(checks: list[Check]) -> tuple[str, str, str]:
         rest = f" Not measured: {', '.join(unknown)}." if unknown else ""
         return "pass", "keep", "Does what the draft asks." + rest
     verdict, short = wrong[0].result, any(c.name == "length" and "short" in c.say for c in wrong)
-    if all(c.name in timed for c in wrong):
+    if all(c.name == "length" or (c.name == "cut.in" and c.film is not None) for c in wrong):
         action = "redo" if short and verdict == "fail" else "trim"
     else:
         action = "redo" if verdict == "fail" else "look"
@@ -1712,8 +1711,9 @@ def match(folder: str | Path, film: str | Path, *, shots: tuple[int, int] | None
         checks, sights, shares = check_shot(span, take, rows, clocks, sound, draft.video, ends)
         verdict, action, why = judge(checks)
         shot = span.shot
+        # These endpoints feed the edit. Rounding to milliseconds can move a half-frame tie.
         entries.append({"index": shot.index, "id": shot.id,
-                        "film_s": [round(span.first / take.fps, 3), round(span.last / take.fps, 3)],
+                        "film_s": [span.first / take.fps, span.last / take.fps],
                         "verdict": verdict, "action": action, "why": why,
                         "sheet": f"shot-{shot.index:02d}.jpg",
                         "checks": [c.record() for c in checks],
@@ -2013,20 +2013,27 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
                   out: str | Path | None = None) -> dict:
     """Rank takes shot by shot: fewest fails, then fewest warnings, then smallest distance.
 
-    The shots are meant to be joined with splice.py, which puts each one at its right time. So a
-    shot that merely starts late is not marked down here, while one that is too short is. A check
-    one take could not measure and another could counts as a distance of 1, never as a pass.
+    Splicing can correct a cut's timing only when the cut was found. A missing cut and a shot
+    that is too short still count against the take. A check measured in another take but missing
+    here adds 1 to the distance.
     """
     root = None if out is None else Path(out)
     reports = [match(draft, take, shots=shots,
                      out=None if root is None else root / f"take-{k}-{Path(take).stem}")
                for k, take in enumerate(takes, 1)]
-    timeline, results = media.Draft.open(draft).timeline, []
+    timeline = media.Draft.open(draft).timeline
+    fps, results, edits = timeline["fps"], [], []
+    # splice.read_edit uses round() for the available length. The last checked span may
+    # also end before the file does, when the take has an unused tail.
+    available = {str(take): round(report["shots"][-1]["film_s"][1] * fps)
+                 for take, report in zip(takes, reports, strict=True)}
     for entries in zip(*(r["shots"] for r in reports), strict=True):
-        measured = {c["name"] for e in entries for c in e["checks"] if c["result"] != "not measured"}
+        measured = {c["name"] for e in entries for c in e["checks"]
+                    if c["result"] != "not measured"}
         ranking = []
         for take, entry in zip(takes, entries, strict=True):
-            count = [c for c in entry["checks"] if c["name"] != "cut.in"
+            count = [c for c in entry["checks"]
+                     if not (c["name"] == "cut.in" and c["film"] is not None)
                      and not (c["name"] == "length" and "long" in c["say"])]
             unknown = sum(c["result"] == "not measured" and c["name"] in measured for c in count)
             fails = [c["name"] for c in count if c["result"] == "fail"]
@@ -2038,19 +2045,23 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
         shot = timeline["shots"][entries[0]["index"] - 1]
         every = set.intersection(*(set(r["fails"]) for r in ranking))
         best = ranking[0]
-        frames = min(shot["frames"], int((best["film_s"][1] - best["film_s"][0]) * timeline["fps"]
-                                         + 0.5))
+        # The fps filter in splice.conform rounds half-frame cuts up. Converting via seconds
+        # can land one float below a tie (123 / 60 * 30), so advance by one representable step.
+        first, end = (int(np.nextafter(t * fps, np.inf) + 0.5) for t in best["film_s"])
+        end = min(end, available[best["film"]])
+        frames = min(shot["frames"], end - first)
         results.append({"index": shot["index"], "id": shot["id"], "use": best["film"],
                         "in": best["film_s"][0], "frames": frames,
                         "action": "respec" if every and len(takes) > 1 else
                         "redo" if best["fails"] else "look" if best["warnings"] else "keep",
                         "every_take_fails": sorted(every), "ranking": ranking})
+        if root is not None:
+            edits.append({"shot": shot["index"], "take": str(Path(best["film"]).resolve()),
+                          "from_frame": first, "frames": frames})
     found = {"format": "previs-takes/1", "draft": str(draft), "shots": results}
     if root is not None:
-        edit = {"format": "previs-edit/1", "film": timeline["name"], "shots": [
-            {"shot": r["index"], "take": str(Path(r["use"]).resolve()),
-             "from_frame": round(r["in"] * timeline["fps"]), "frames": r["frames"]} for r in results],
-            "label": "AI-generated video"}
+        edit = {"format": "previs-edit/1", "film": timeline["name"], "shots": edits,
+                "label": "AI-generated video"}
         every = {shot["index"] for shot in timeline["shots"]}
         for name, new, key in (("takes.json", found, "index"), ("edit.json", edit, "shot")):
             whole = _together(root / name, new, key, every)

@@ -85,7 +85,9 @@ def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
     before, after = head - (start - first), start + body + tail - last
     if max(before, after) >= len(part):
         raise media.ToolError("a take's sound is too short to be carried on that long")
-    return Piece(np.pad(part, ((before, after), (0, 0)), mode="reflect"), head, body, run)
+    # Even without carry the crossfade needs both ends. Missing samples must be silent for speech.
+    mode = "reflect" if mirror else "constant"
+    return Piece(np.pad(part, ((before, after), (0, 0)), mode=mode), head, body, run)
 
 
 def lay(pieces: list[Piece]) -> np.ndarray:
