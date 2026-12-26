@@ -4,7 +4,13 @@
     "source": "890b7c79b33eaedac9eb45a95bea245b4746e59816af1ef2c8923f0e9956e63c",
     "blender": "4.5.18 LTS",
     "timeline_frames": 96,
-    "measure_s": 3.283,
+    "measure_s": 13.877,
+    "probe_rgb_sha256": {
+      "1": "cf491bc38f5c47a540321d56a9b5fc89897ad56bd594c73e90ca80f29c0e5609",
+      "32": "cf491bc38f5c47a540321d56a9b5fc89897ad56bd594c73e90ca80f29c0e5609",
+      "64": "cf71bc3ccd00847f03cabf7b6341858f6569c4ae5c826544a05197ba2e1c399f",
+      "96": "cf71bc3ccd00847f03cabf7b6341858f6569c4ae5c826544a05197ba2e1c399f"
+    },
     "visible": true,
     "lens": {
       "check": "framed",
@@ -22,20 +28,20 @@
       }
     },
     "all_checks": false,
-    "other_failures": [],
-    "probe_rgb_sha256": {
-      "1": "cf491bc38f5c47a540321d56a9b5fc89897ad56bd594c73e90ca80f29c0e5609",
-      "32": "cf491bc38f5c47a540321d56a9b5fc89897ad56bd594c73e90ca80f29c0e5609",
-      "64": "cf71bc3ccd00847f03cabf7b6341858f6569c4ae5c826544a05197ba2e1c399f",
-      "96": "cf71bc3ccd00847f03cabf7b6341858f6569c4ae5c826544a05197ba2e1c399f"
-    }
+    "other_failures": []
   },
   {
     "take": 2,
     "source": "65d989878ceef74cd97c9eff206b03dc451bcad84b6c36b9d467ed895eb6dbfc",
     "blender": "4.5.18 LTS",
     "timeline_frames": 96,
-    "measure_s": 2.859,
+    "measure_s": 17.908,
+    "probe_rgb_sha256": {
+      "1": "6880c123e96df74cdac44dd123203203585eb05fc2aafd375b5651ca07ab2c65",
+      "32": "6880c123e96df74cdac44dd123203203585eb05fc2aafd375b5651ca07ab2c65",
+      "64": "e77018e12278d612665e261925c400807d65139582debfa7e1f2f13da3e1b465",
+      "96": "e77018e12278d612665e261925c400807d65139582debfa7e1f2f13da3e1b465"
+    },
     "visible": true,
     "lens": {
       "check": "framed",
@@ -50,12 +56,6 @@
       }
     },
     "all_checks": true,
-    "other_failures": [],
-    "probe_rgb_sha256": {
-      "1": "6880c123e96df74cdac44dd123203203585eb05fc2aafd375b5651ca07ab2c65",
-      "32": "6880c123e96df74cdac44dd123203203585eb05fc2aafd375b5651ca07ab2c65",
-      "64": "e77018e12278d612665e261925c400807d65139582debfa7e1f2f13da3e1b465",
-      "96": "e77018e12278d612665e261925c400807d65139582debfa7e1f2f13da3e1b465"
-    }
+    "other_failures": []
   }
 ]

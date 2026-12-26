@@ -344,17 +344,22 @@ class Scene:
 
         return self.hold(c["when"], test)
 
-    def clear(self, obj):
-        for slot in obj.material_slots:
-            m = slot.material
-            if not m or not m.node_tree:
-                continue
-            node = m.node_tree.nodes.get("Principled BSDF")
-            if m.get("leonardo_glass", 0) > 0.5:
-                return True
-            if node and node.inputs["Transmission Weight"].default_value > 0.5:
-                return True
-        return False
+    def clear(self, obj, face):
+        """Transmission belongs to a particular hit polygon, never the whole object."""
+        shown = obj.evaluated_get(self.graph)
+        if shown.type != "MESH" or not 0 <= face < len(shown.data.polygons):
+            return False
+        slot = shown.data.polygons[face].material_index
+        if not 0 <= slot < len(shown.material_slots):
+            return False
+        material = shown.material_slots[slot].material
+        if not material or not material.node_tree:
+            return False
+        if material.get("leonardo_glass", 0) > 0.5:
+            return True
+        node = material.node_tree.nodes.get("Principled BSDF")
+        transmission = node.inputs.get("Transmission Weight") if node else None
+        return bool(transmission and not transmission.is_linked and transmission.default_value > 0.5)
 
     @contextmanager
     def meshes(self, objects):
@@ -392,16 +397,20 @@ class Scene:
         for _ in range(12):
             if distance <= 0:
                 return None, None
-            hit, at, _n, _i, obj, _m = self.scene.ray_cast(
+            hit, at, normal, face, obj, _m = self.scene.ray_cast(
                 self.graph, start, way, distance=distance
             )
             if not hit:
                 return None, None
-            if obj.name in names or not self.clear(obj):
+            if obj.name in names or not self.clear(obj, face):
                 return obj, at
-            # Step just past the glass at float32 precision. A fraction of the whole
-            # ray length can jump over a second, opaque surface right behind it.
-            bias = max(1.0, *map(abs, at)) * 2**-22
+            # Advance one float32 spacing on the axis crossing this surface most
+            # strongly. A translation along the pane must not increase the gap we skip.
+            axis = max(range(3), key=lambda i: abs(way[i] * normal[i]))
+            if abs(way[axis]) < 1e-8:
+                return obj, at
+            spacing = math.ldexp(1.0, math.frexp(abs(at[axis]))[1] - 24)
+            bias = max(2**-24, spacing) / abs(way[axis])
             distance -= (at - start).length + bias
             start = at + way * bias
         return obj, at  # Treat unresolved layers as blocked.

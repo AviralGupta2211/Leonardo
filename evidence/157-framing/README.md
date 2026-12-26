@@ -26,6 +26,7 @@ inside on frame 1. This percentage describes vertices, not visible screen area.
 | Start-only framing and a later advisory warning | 1 / 1 | 0 / 1 |
 | Near and far clipping, off-axis depth | 5 / 5 | 0 / 5 |
 | Orthographic origins and closely spaced surfaces | 2 / 2 | 0 / 2 |
+| Mixed face materials, then a translated pane and a thin blocker | 2 / 2 | 0 / 2 |
 | Intentional close-up, moving dense panel and inconclusive bounds | 0 / 2 | 0 / 2 |
 
 The candidate checks every required integer frame until a counterexample or witness settles the
@@ -33,18 +34,23 @@ answer. Whole-frame inclusion can be proved by the eight corners of a valid eval
 a convex frustum. An outside corner alone cannot reject an object. Ambiguous cases fall back to
 the evaluated vertices. Ray tests start at the near plane and use parallel origins for orthographic
 cameras. The current visibility test still samples faces and screen rays, with an approximate
-glass rule. Advisory warnings sample three frames. This is a development check for perspective
+glass rule. A glass face can transmit a ray. A glass material assigned elsewhere on the same
+mesh cannot make an opaque face transparent. After a glass hit the ray advances by a small
+step based on the crossing axis. Moving the scene sideways no longer enlarges that gap for
+an axis-aligned pane. Linked shaders, refraction and very thin layers near the limits of
+float precision remain approximate. Advisory warnings sample three frames. This is a check for perspective
 and orthographic cameras. It does not validate subframes, hair, panoramas or creative quality.
 
 ## Cost and preserved pixels
 
 | Local measure process including Blender startup | [Base](base.json) | [Candidate](fixed.json) |
 |---|---:|---:|
-| Take 1 | 1.957 s | 3.283 s |
-| Take 2 | 2.114 s | 2.859 s |
+| Take 1 | 1.957 s | 13.877 s |
+| Take 2 | 2.114 s | 17.908 s |
 
-One observation per take on a shared machine, with other tests running. These are diagnostic
-costs. Both timelines have 96 frames. All eight decoded RGB probe hashes at frames 1, 32, 64
+One observation per take on a shared machine. The candidate ran under substantial additional
+load from other tests. These observations cannot separate the cost of checking every frame
+from changes in machine load. Both timelines have 96 frames. All eight decoded RGB probe hashes at frames 1, 32, 64
 and 96 matched between revisions. PNG metadata is excluded. The two published frames omit
 machine-specific metadata and have the same decoded RGB as the saved probes.
 
@@ -63,9 +69,10 @@ PYTHONPATH=src python -m pytest -q tests/test_create_*.py
 ```
 
 On the Mac, the replay used `--blender /path/to/Blender` and tests used the equivalent native
-Blender command with factory startup and automatic script execution disabled. The complete
-candidate creation suite passed 91 cases. To run only the 16 added tests against the base,
-use the following from the candidate checkout. Expect 14 failures and two passes.
+Blender command with factory startup and automatic script execution disabled. To run only the
+18 added tests against the base, use the following from the candidate checkout. Expect 16
+failures and two passes. The two mixed-material tests also failed on the first repair at
+`7265ff9`, where independent review found the defect.
 
 ```sh
 cases="$(mktemp -d)"

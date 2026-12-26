@@ -430,3 +430,43 @@ def test_repeated_dense_panel_and_inconclusive_bounds(tmp_path):
     rows, _ = measure(tmp_path, source, [framed, visible, diamond, empty])
     assert rows[framed]["passed"] and rows[visible]["passed"]
     assert rows[diamond]["passed"] and not rows[empty]["passed"]
+
+
+@pytest.mark.parametrize("projection", ["PERSP", "ORTHO"])
+def test_glass_uses_face_materials_and_is_invariant_under_translation(tmp_path, projection):
+    source = f"""
+    camera = kit.scene.camera
+    camera.data.type = "{projection}"
+    camera.data.ortho_scale = 3.6
+    rig = kit.group("Stage")
+    glass = kit.material("Window glass", "white", glass=1.0)
+    wall = kit.material("Wall", "blue")
+
+    def rectangle(l, r, y, h=0.5):
+        return [(l,y,-h), (r,y,-h), (r,y,h), (l,y,h)]
+    def quad(name, l, r, y, material):
+        return kit.mesh(name, rectangle(l,r,y), [(0,1,2,3)], material, parent=rig)
+    # A large banner triggers the coverage fallback. An unrelated glass face is off screen.
+    quad("Banner", -5, -0.4, 0, paint)
+    panels = rectangle(-6, -0.3, -0.1, 1) + rectangle(-7, -6.5, -0.1)
+    mixed = kit.mesh("Mixed", panels, [(0,1,2,3),(4,5,6,7)], wall, parent=rig)
+    mixed.data.materials.append(glass)
+    mixed.data.polygons[1].material_index = 1
+
+    quad("Hidden card", 0.15, 0.55, 0, paint)
+    quad("Open card", 0.85, 1.25, 0, paint)
+    quad("Glass", 0.05, 1.5, -0.03, glass)
+    quad("Thin blocker", 0.1, 0.65, -0.02985, wall)
+    for t,x in ((0,0),(59/kit.fps,1024)):
+        kit.key(camera, t, at=(x,-5,0))
+        kit.key(rig, t, at=(x,0,0))
+"""
+    checks = [
+        ("visible", name, when)
+        for name in ("Banner", "Hidden card", "Open card")
+        for when in ("start", "end")
+    ]
+    rows, _ = measure(tmp_path, source, checks)
+    for name, passed in (("Open card", True), ("Hidden card", False), ("Banner", False)):
+        for when in ("start", "end"):
+            assert rows["visible", name, when]["passed"] is passed, (name, when, rows)
