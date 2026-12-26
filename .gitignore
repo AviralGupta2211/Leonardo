@@ -11,3 +11,4 @@ output/
 *.blend
 *.blend1
 *.sqlite3
+node_modules/
