@@ -30,7 +30,6 @@ import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, fields
-from itertools import islice
 from pathlib import Path
 
 import cv2
@@ -74,6 +73,7 @@ class Piece:
     frames: int
     take: str = ""
     first: int = 0  # the frame of the take where the piece begins
+    speed: float = 1.0  # 2 shows every second frame, for a take that moves too slowly
     view: list = field(default_factory=lambda: [[1.04, 0.5, 0.5]])  # zoom and centre, moving to the next
     hand: float = 0.0  # 1 is a camera on the shoulder, 0 a tripod
     rumble: float = 0.0  # 1 is a camera bolted to a running engine
@@ -377,14 +377,16 @@ def title_light(piece: Piece, size: tuple[int, int], n: int, fps: float, cache: 
 def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: float, only: set | None = None):
     """The finished frames of a piece, as (number in the piece, picture)."""
     grain, cache = Grain(size), {}
-    frames = None
+    wanted = [piece.first + round(n * piece.speed) for n in range(piece.frames)]
+    frames, frame, at = None, None, -1
     if piece.take:
         clip = media.probe(takes / piece.take)
-        if piece.first + piece.frames > clip.frames:
-            raise media.ToolError(f"{piece.take} has {clip.frames} frames, not {piece.first + piece.frames}")
-        frames = islice(media.read_frames(takes / piece.take), piece.first, piece.first + piece.frames)
+        if wanted[-1] >= clip.frames:
+            raise media.ToolError(f"{piece.take} has {clip.frames} frames and the piece needs {wanted[-1] + 1}")
+        frames = media.read_frames(takes / piece.take)
     for n in range(piece.frames):
-        frame = next(frames) if frames else None
+        while frames and at < wanted[n]:
+            frame, at = next(frames), at + 1
         if only is not None and n not in only:
             continue
         light = look_through(frame, piece, jolts, n, fps, size) if piece.take else \
@@ -527,9 +529,10 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
     return report
 
 
-def stills(path: Path, takes: Path, out: Path, seconds: list[float], width: int = 1176) -> Path:
-    """Single finished frames under each other: how to try a look without making the film."""
+def stills(path: Path, takes: Path, out: Path, seconds: list[float], columns: int = 1) -> Path:
+    """Single finished frames on one sheet: how to try a look without making the film."""
     plan, pieces = read_plan(path)
+    width = 1920 // columns
     size, fps = tuple(plan.get("size", [1920, 822])), float(plan.get("fps", 24))
     found = []
     for second in seconds:
@@ -538,7 +541,8 @@ def stills(path: Path, takes: Path, out: Path, seconds: list[float], width: int 
         for _, picture in pictures(piece, near(piece, plan.get("jolts", []), fps), takes, size, fps, {n - piece.start}):
             found.append(cv2.resize(picture, (width, round(width * size[1] / size[0])), interpolation=cv2.INTER_AREA))
     out.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(np.vstack(found)).save(out / "stills.jpg", quality=90)
+    rows = [np.hstack(found[k:k + columns]) for k in range(0, len(found) - len(found) % columns, columns)]
+    Image.fromarray(np.vstack(rows)).save(out / "stills.jpg", quality=90)
     return out / "stills.jpg"
 
 
@@ -550,10 +554,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--only", help="piece numbers, such as 3,4: a silent film of just these")
     parser.add_argument("--still", help="seconds, such as 2.5,13.6: only these frames, as one picture")
+    parser.add_argument("--columns", type=int, default=1, help="how many stills stand side by side")
     args = parser.parse_args(argv)
     try:
         if args.still:
-            print(stills(args.plan, args.takes, args.out, [float(s) for s in args.still.split(",")]))
+            moments = [float(s) for s in args.still.split(",")]
+            print(stills(args.plan, args.takes, args.out, moments, args.columns))
         else:
             only = {int(n) for n in args.only.split(",")} if args.only else None
             print(json.dumps(polish(args.plan, args.takes, args.out, jobs=args.jobs, only=only), indent=1))
