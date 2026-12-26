@@ -120,10 +120,11 @@ def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict,
     if not isinstance(edit, dict) or edit.get("format") != "previs-edit/1":
         raise media.ToolError(f"{path} is not a previs-edit/1 file")
     look_through(edit, path.parent)
-    drawn = {s["index"]: s["frames"] for s in draft.shots} if draft else {}
+    fps = edit.setdefault("fps", draft.fps if draft else 24)
+    drawn = {s["index"]: media.rescale_frames(s["frames"], draft.fps, fps)
+             for s in draft.shots} if draft else {}
     # Nobody hears wind that runs backwards, and everybody a voice.
     silent = {s["index"]: not s.get("speech") for s in draft.spec.get("shots", [])} if draft else {}
-    fps = edit.setdefault("fps", draft.fps if draft else 24)
     edit.setdefault("width", draft.timeline["width"] if draft else 1680)
     edit.setdefault("height", draft.timeline["height"] if draft else 720)
     shape = edit["width"] / edit["height"]
@@ -135,7 +136,7 @@ def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict,
     for line in edit["shots"]:
         number, take = line["shot"], takes / line["take"]
         frames, first = line.get("frames", drawn.get(number)), line.get("from_frame", 0)
-        if not frames:
+        if frames is None or frames <= 0:
             raise media.ToolError(f"shot {number} has no length: give its frames, or the draft")
         clip = media.probe(take)
         have = clip.frames_at(fps)
@@ -269,13 +270,33 @@ def frame_hashes(path: Path) -> list[str]:
 def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, dict, list[str]]:
     """The sound of all shots and beds together, what was measured in it, and notes."""
     per_frame = sound.RATE / edit["fps"]
+    half = round(sound.CROSS / 2 * sound.RATE)
     takes: dict[Path, np.ndarray] = {}
     pieces, quiet, notes = [], [], []
     for shot in shots:
         if shot.take not in takes:
             takes[shot.take] = sound.load(shot.take)
         start, end = (round(n * per_frame) for n in (shot.first, shot.first + shot.frames))
-        one = sound.piece(takes[shot.take], start, end - start, shot.carry, shot.mirror is not False)
+        samples, body, mirror = takes[shot.take], end - start, shot.mirror is not False
+        if body <= half:
+            # A short cut may have less audio than the standard crossfade needs at either end.
+            lo = max(0, start - half)
+            window = samples[lo:end + max(half, round(shot.carry * sound.RATE))]
+            if not len(window):
+                raise media.ToolError(f"shot {shot.index} has no audio at the cut")
+            pad = (half - (start - lo), max(0, end + half - len(samples)))
+            samples = np.pad(window, (pad, (0, 0)), mode="reflect" if mirror else "constant")
+            start = half
+        one = sound.piece(samples, start, body, shot.carry, mirror)
+        if pieces:
+            # Fit both sides of the fade to the shorter shot. An authored carry can run on.
+            previous = pieces[-1]
+            overlap = min(previous.body, one.body, one.head)
+            if overlap < one.head:
+                one.sound = one.sound[one.head - overlap:]
+                one.head = overlap
+                if not previous.carry:
+                    previous.sound = previous.sound[:previous.head + previous.body + overlap]
         real = max(0.0, (len(takes[shot.take]) - end) / sound.RATE)
         if shot is not shots[-1] and shot.carry > max(real, sound.CROSS / 2) + 0.05:
             short = shot.carry - real

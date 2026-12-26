@@ -81,7 +81,7 @@ def test_every_take_missing_the_cut_calls_for_a_new_request(draft):
     (24, 30, 59, 117, 47, 94),  # rounding duration separately would lose frame 93
     (24, 48, 93, 190, 47, 95),  # the fps filter still shows the previous shot at frame 46
     (24, 48, 97, 192, 49, 96),  # the first shot is capped even with a late half-frame cut
-    (24, 48, 100, 193, 50, 96),  # splice.read_edit caps the file at round(96.5)
+    (24, 48, 100, 193, 50, 97),  # FFmpeg emits frame 96 at an exact 96.5-frame end
     (30, 60, 123, 240, 62, 120),  # 123 / 60 * 30 falls just below the exact 61.5
     (24, 24, 48, 96, 48, 96),
 ])
@@ -127,6 +127,118 @@ def joined_colours(shots: list[splice.Shot], edit: dict, out: Path, rate: Fracti
     splice.join(parts, joined)
     assert media.probe(joined).rate == rate
     return colours(joined)
+
+
+def test_half_frame_end_preserves_the_only_frame_after_the_cut(tmp_path, capsys):
+    draft = two_shots(tmp_path, 24, (24, 1))
+    film = colour_take(draft / "half.mp4", "48", (47, 2))
+    expected = "r" * 24 + "g"
+    assert colours(film, Fraction(24)) == expected
+    assert media.probe(film).frames_at(24) == len(expected)
+
+    out = draft / "ranked"
+    code = match.main([str(draft), "--takes", str(film), "--out", str(out), "--json"])
+    assert code == media.EXIT_OK
+    assert json.loads(capsys.readouterr().out)["shots"][1]["frames"] == 1
+    edit, shots = splice.read_edit(out / "edit.json", draft, media.Draft.open(draft))
+    assert [(s.first, s.frames) for s in shots] == [(0, 24), (24, 1)]
+    assert joined_colours(shots, edit, out, Fraction(24)) == expected
+    assert splice.soundtrack(edit, shots, draft)[0].shape == (50_000, 2)
+
+
+def test_one_frame_shots_fit_the_crossfade_without_reflecting_speech(tmp_path, monkeypatch):
+    n = sound.RATE // 24
+    left, right = np.zeros((2, n, 2), np.float32)
+    left[n // 2, 0] = right[n // 2, 1] = 1
+    shots = [splice.Shot(1, tmp_path / "a.mp4", 0, 1, mirror=False),
+             splice.Shot(2, tmp_path / "b.mp4", 0, 1, mirror=False)]
+    monkeypatch.setattr(sound, "load", lambda path: left if path == shots[0].take else right)
+    audio = splice.soundtrack({"fps": 24, "fade_out": 0}, shots, tmp_path)[0]
+    assert audio.shape == (2 * n, 2)
+    assert audio[n // 2, 0] > 0 and audio[n + n // 2, 1] > 0
+    assert not audio[n:, 0].any() and not audio[:n, 1].any()
+
+
+def test_empty_cut_cannot_win_or_overwrite_a_readable_edit(tmp_path, capsys):
+    draft = two_shots(tmp_path, 24, (24, 1))
+    empty = colour_take(draft / "empty.mp4", "120", (120, 2))
+    usable = colour_take(draft / "usable.mp4", "120", (119, 6))
+    assert colours(empty, Fraction(24)) == "r" * 24
+    assert colours(usable, Fraction(24)) == "r" * 24 + "g"
+    out = draft / "ranked"
+    # The empty cut has perfect timing. The usable one is a source frame early.
+    first, second = match.compare_takes(draft, [empty, usable], out=out)["shots"]
+    assert first["use"] == str(empty)
+    assert second["use"] == str(usable) and second["frames"] == 1
+    assert [row["film"] for row in second["ranking"]] == [str(usable)]
+    rejected = json.loads((out / "take-1-empty/match.json").read_text())["shots"][1]
+    assert rejected["action"] == "redo" and "no frames" in rejected["why"]
+    _, shots = splice.read_edit(out / "edit.json", draft, media.Draft.open(draft))
+    assert [(s.first, s.frames) for s in shots] == [(0, 24), (24, 1)]
+    files = [out / name for name in ("edit.json", "takes.json")]
+    saved = [f.read_bytes() for f in files]
+    code = match.main([str(draft), "--takes", str(empty), "--out", str(out), "--json"])
+    assert code == media.EXIT_ERROR
+    error = capsys.readouterr().err
+    assert "shot 2" in error and "no frames" in error and "24 fps" in error
+    assert [f.read_bytes() for f in files] == saved
+
+
+def test_higher_edit_rate_uses_drafted_seconds_and_honours_explicit_lengths(tmp_path):
+    draft = two_shots(tmp_path, 24, (24, 24))
+    plan = media.Draft.open(draft)
+    film = colour_take(draft / "fast.mp4", "60", (60, 60))
+    path = draft / "edit.json"
+    saved = {"format": "previs-edit/1", "film": "two", "fps": 30,
+             "shots": [{"shot": 1, "take": film.name, "frames": 30},
+                       {"shot": 2, "take": film.name, "from_frame": 30, "frames": 30}]}
+    path.write_text(json.dumps(saved))
+    expected = [(0, 30), (30, 30)]
+    assert [(s.first, s.frames) for s in splice.read_edit(path, draft, plan)[1]] == expected
+    ranked = match.compare_takes(draft, [film], out=draft)
+    assert [s["frames"] for s in ranked["shots"]] == [30, 30]
+    edit, shots = splice.read_edit(path, draft, plan)
+    assert [(s.first, s.frames) for s in shots] == expected
+    assert joined_colours(shots, edit, draft, Fraction(30)) == "r" * 30 + "g" * 30
+
+    saved["shots"][0]["frames"] = 28
+    del saved["shots"][1]["frames"]
+    path.write_text(json.dumps(saved))
+    assert [s.frames for s in splice.read_edit(path, draft, plan)[1]] == [28, 30]
+    for invalid in (0, -1):
+        saved["shots"][0]["frames"] = invalid
+        path.write_text(json.dumps(saved))
+        with pytest.raises(media.ToolError, match="shot 1 has no length"):
+            splice.read_edit(path, draft, plan)
+
+
+def test_reranking_replaces_only_source_fields_and_keeps_audio_protection(tmp_path, monkeypatch):
+    draft = two_shots(tmp_path, 24, (24, 24))
+    first = take(draft / "first.mp4", None, 24)
+    second = take(draft / "second.mp4", None, 24)
+    settings = {"gain_db": -3, "carry": 0.2, "mirror": False, "note": "spoken ending"}
+    saved = {"format": "previs-edit/1", "film": "two", "label": "custom", "fade_out": 0.1,
+             "shots": [{"shot": 1, "take": first.name, "frames": 24, **settings},
+                       {"shot": 2, "take": second.name, "frames": 24, "mirror": True}]}
+    path = draft / "edit.json"
+    path.write_text(json.dumps(saved))
+    n = sound.RATE
+    left, right = np.zeros((2, n, 2), np.float32)
+    left[-1 - n // 20, 0] = 1
+    monkeypatch.setattr(sound, "load", lambda file: left if file == first else right)
+    plan = media.Draft.open(draft)
+    edit, shots = splice.read_edit(path, draft, plan)
+    before = splice.soundtrack(edit, shots, draft)[0]
+    assert before[:n].max() > 0 and not before[n:].any()
+    shots[0].mirror = True
+    assert splice.soundtrack(edit, shots, draft)[0][n:].max() > 0
+
+    match.compare_takes(draft, [first], shots=(1, 1), out=draft)
+    updated = json.loads(path.read_text())
+    saved["shots"][0].update(take=str(first.resolve()), from_frame=0)
+    assert updated == saved
+    edit, shots = splice.read_edit(path, draft, plan)
+    np.testing.assert_array_equal(splice.soundtrack(edit, shots, draft)[0], before)
 
 
 def test_fractional_writer_and_exact_half_frame_file_limit(tmp_path):

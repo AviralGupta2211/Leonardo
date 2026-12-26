@@ -1712,12 +1712,20 @@ def _match_with_bounds(folder: str | Path, film: str | Path, shots: tuple[int, i
     rows, spans, clocks = match_cuts(drafted, take)
     samples = media.audio_samples(take.path, rate=RATE)
     sound = Sound(samples) if len(samples) else None
+    rate = draft.fps if edit_fps is None else edit_fps
+    bounds = {}
     entries, pages = [], []
     for k, span in enumerate(spans):
         ends = k == 0, k == len(spans) - 1
         checks, sights, shares = check_shot(span, take, rows, clocks, sound, draft.video, ends)
-        verdict, action, why = judge(checks)
         shot = span.shot
+        first, end = take.clip.edit_range(span.first, span.last, rate)
+        end = min(end, first + media.rescale_frames(shot.count, draft.fps, rate))
+        bounds[shot.index] = first, end
+        if end <= first:
+            checks.append(Check("edit.frames", 1, 0, "frames", "at least one", "fail",
+                                say=f"This cut has no frames at {rate:g} fps."))
+        verdict, action, why = judge(checks)
         entries.append({"index": shot.index, "id": shot.id,
                         "film_s": [span.first / take.fps, span.last / take.fps],
                         "verdict": verdict, "action": action, "why": why,
@@ -1737,10 +1745,6 @@ def _match_with_bounds(folder: str | Path, film: str | Path, shots: tuple[int, i
               "verdict": verdict, "notes": notes, "cuts": rows, "shots": entries}
     if out is not None:
         write(report, pages, draft, take, Path(out))
-    # The last checked span may end inside the take. Only the clip determines file length.
-    rate = draft.fps if edit_fps is None else edit_fps
-    bounds = {span.shot.index: take.clip.edit_range(span.first, span.last, rate)
-              for span in spans}
     return report, bounds
 
 
@@ -2005,8 +2009,8 @@ def match_key(folder: str | Path, picture: str | Path, index: int) -> dict:
 def _together(path: Path, new: dict, key: str, shots: set[int]) -> dict:
     """The new lines, with those that an earlier run wrote about the film's other shots.
 
-    Takes come in and are ranked one shot at a time, and the edit grows with them. What somebody
-    added to it by hand stays, except for the shots that were ranked again.
+    Replace ranking results in full. On edit lines preserve authored settings such as mirror,
+    carry and gain when a new take supplies the source and its boundaries.
     """
     try:
         old = json.loads(path.read_text("utf-8"))
@@ -2014,9 +2018,13 @@ def _together(path: Path, new: dict, key: str, shots: set[int]) -> dict:
         return new
     if any(old.get(name) != new.get(name) for name in ("format", "film", "draft")):
         return new
-    done = {line[key] for line in new["shots"]}
+    lines = new["shots"]
+    if key == "shot":
+        previous = {line.get(key): line for line in old.get("shots", [])}
+        lines = [{**previous.get(line[key], {}), **line} for line in lines]
+    done = {line[key] for line in lines}
     kept = [line for line in old.get("shots", []) if line.get(key) in shots - done]
-    return {**new, **old, "shots": sorted([*kept, *new["shots"]], key=lambda line: line[key])}
+    return {**new, **old, "shots": sorted([*kept, *lines], key=lambda line: line[key])}
 
 
 def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | None = None,
@@ -2046,10 +2054,19 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
         reports.append(report)
     results = []
     for entries in zip(*(r["shots"] for r in reports), strict=True):
-        measured = {c["name"] for e in entries for c in e["checks"]
+        shot = timeline["shots"][entries[0]["index"] - 1]
+        # A cut can disappear at the edit rate. It cannot win or penalise the other takes.
+        usable = []
+        for take, entry in zip(takes, entries, strict=True):
+            first, end = bounds[str(take)][shot["index"]]
+            if end > first:
+                usable.append((take, entry))
+        if not usable:
+            raise media.ToolError(f"shot {shot['index']} has no frames at {edit_fps:g} fps")
+        measured = {c["name"] for _, e in usable for c in e["checks"]
                     if c["result"] != "not measured"}
         ranking = []
-        for take, entry in zip(takes, entries, strict=True):
+        for take, entry in usable:
             count = [c for c in entry["checks"]
                      if not (c["name"] == "cut.in" and c["film"] is not None)
                      and not (c["name"] == "length" and "long" in c["say"])]
@@ -2060,14 +2077,13 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
                             "distance": round(entry["off"] + unknown, 3),
                             "film_s": entry["film_s"], "why": entry["why"]})
         ranking.sort(key=lambda r: (len(r["fails"]), len(r["warnings"]), r["distance"]))
-        shot = timeline["shots"][entries[0]["index"] - 1]
         every = set.intersection(*(set(r["fails"]) for r in ranking))
         best = ranking[0]
         first, end = bounds[best["film"]][shot["index"]]
-        frames = min(shot["frames"], end - first)
+        frames = end - first
         results.append({"index": shot["index"], "id": shot["id"], "use": best["film"],
                         "in": best["film_s"][0], "frames": frames,
-                        "action": "respec" if every and len(takes) > 1 else
+                        "action": "respec" if every and len(ranking) > 1 else
                         "redo" if best["fails"] else "look" if best["warnings"] else "keep",
                         "every_take_fails": sorted(every), "ranking": ranking})
         if root is not None:

@@ -53,6 +53,11 @@ def frame_rate(fps: float | Fraction) -> Fraction:
     return Fraction(fps).limit_denominator(1_000_000)
 
 
+def rescale_frames(frames: int, source: float | Fraction, target: float | Fraction) -> int:
+    """Convert a nonnegative frame boundary as FFmpeg's fps filter does, rounding ties up."""
+    return int(frames * frame_rate(target) / frame_rate(source) + Fraction(1, 2))
+
+
 @dataclass(frozen=True)
 class Clip:
     """What ffprobe says about a video file."""
@@ -75,14 +80,13 @@ class Clip:
         return self.stream_rate if self.stream_rate is not None else frame_rate(self.fps)
 
     def frames_at(self, fps: float) -> int:
-        """The edit's file limit, rounding the full video duration to nearest, ties to even."""
-        return round(self.frames * frame_rate(fps) / self.rate)
+        """The exclusive end of the whole take at the edit rate."""
+        return rescale_frames(self.frames, self.rate, fps)
 
     def edit_range(self, first: int, last: int, fps: float) -> tuple[int, int]:
-        """Convert both source boundaries as FFmpeg fps does, then enforce the file limit."""
-        scale = frame_rate(fps) / self.rate
-        half = Fraction(1, 2)
-        return int(first * scale + half), min(int(last * scale + half), self.frames_at(fps))
+        """Limit the end to the file, then convert both boundaries independently."""
+        return (rescale_frames(first, self.rate, fps),
+                rescale_frames(min(last, self.frames), self.rate, fps))
 
 
 def probe(path: str | Path) -> Clip:
@@ -99,6 +103,13 @@ def probe(path: str | Path) -> Clip:
     audio = next((s for s in info["streams"] if s["codec_type"] == "audio"), None)
     rate = Fraction(video.get("avg_frame_rate") or "0/1") or Fraction(video["r_frame_rate"])
     frames = int(video.get("nb_read_packets") or video.get("nb_frames") or 0)
+    # A one-frame final shot can change the decode delay at a join. Trust the nominal
+    # rate over the reported average only when the presentation ticks confirm it exactly.
+    ticks = video.get("duration_ts")
+    nominal = video.get("r_frame_rate")
+    if (frames and ticks and video.get("time_base") and nominal and nominal != "0/0"
+            and Fraction(nominal) * ticks * Fraction(video["time_base"]) == frames):
+        rate = Fraction(nominal)
     seconds = float(frames / rate) if rate else float(info["format"].get("duration", 0))
     turned = any(abs(int(d.get("rotation", 0))) % 180 == 90 for d in video.get("side_data_list", []))
     size = (video["height"], video["width"]) if turned else (video["width"], video["height"])
