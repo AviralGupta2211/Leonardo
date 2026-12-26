@@ -771,15 +771,32 @@ def plan(tmp_path_factory) -> Path:
     return draft(tmp_path_factory.mktemp("stage") / "draft")
 
 
+def face(turn: float, tilt: float = 0) -> match.detect.Found:
+    """A face in the middle of a 21:9 frame: eyes one apart, the nose in front of them and below."""
+    side, lean = np.radians([turn, tilt])
+    seen = np.array([[-np.cos(side) / 2, 0], [np.cos(side) / 2, 0], [match.NOSE * np.sin(side), 0.5]])
+    seen = seen @ [[np.cos(lean), np.sin(lean)], [-np.sin(lean), np.cos(lean)]] * 0.1 + 0.5
+    return match.detect.Found("face", (0.4, 0.4, 0.6, 0.6), 0.9, tuple(map(tuple, seen / [21 / 9, 1])))
+
+
 @pytest.mark.parametrize("tilt", [-20, 0, 20])
 @pytest.mark.parametrize("turn", [-50, -20, 0, 35])
 def test_the_turn_of_a_head_is_read_from_its_nose(turn, tilt):
-    side, lean = np.radians([turn, tilt])
-    # Eyes one apart, the nose in front of them and below, seen from afar and then tilted.
-    seen = np.array([[-np.cos(side) / 2, 0], [np.cos(side) / 2, 0], [match.NOSE * np.sin(side), 0.5]])
-    seen = seen @ [[np.cos(lean), np.sin(lean)], [-np.sin(lean), np.cos(lean)]] * 0.1 + 0.5
-    face = match.detect.Found("face", (0.4, 0.4, 0.6, 0.6), 0.9, tuple(map(tuple, seen / [21 / 9, 1])))
-    assert match.head_turn(face, 21 / 9) == pytest.approx(turn, abs=0.1)
+    assert match.head_turn(face(turn, tilt), 21 / 9) == pytest.approx(turn, abs=0.1)
+
+
+@pytest.mark.parametrize(("turns", "said"), [
+    ([40, 25, 38, 22, 60, None], []),  # a profile reads as less of a turn than it is, or as no face
+    ([40, 25, 38, 2, -14, None], ["The rider turns to the camera. The draft shows a profile."])])
+def test_somebody_drafted_in_profile_does_not_look_at_the_camera(monkeypatch, turns, said):
+    one = {"box": (0.3, 0.2, 0.7, 1), "head": (0.4, 0.4, 0.6, 0.6), "facing": 79}
+    shot = SimpleNamespace(cast={"rider": {"label": "the rider", "class": "person"}}, seen=lambda *_: one)
+    sight = match.Sighting("rider", [one["box"]] * 6, [one["box"]] * 6, "high", "detector")
+    stills = [np.full((9, 21, 3), k, np.uint8) for k in range(6)]
+    monkeypatch.setattr(match.detect, "faces", lambda still: [
+        face(turn) for turn in [turns[still[0, 0, 0]]] if turn is not None])
+    checks = match.looking(shot, stills, [sight], [k / 5 for k in range(6)], list(range(6)))
+    assert [c.say for c in checks if c.result != "pass"] == said
 
 
 def test_somebody_is_measured_once_all_of_them_is_in_the_frame():

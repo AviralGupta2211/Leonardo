@@ -721,6 +721,8 @@ HINT = 0.25  # the score that will do in a closer look, as the draft says that s
 FACED = 0.12  # share of the frame's height that a head needs before its face is judged
 NOSE = 0.58  # how far a nose stands out in front of the eyes, in gaps between them
 ASTRAY = 45  # degrees between the drafted turn of a head and the one that is seen
+PROFILE = 60, 130  # degrees of turn between which a head is seen from the side
+TO_US = 12  # degrees: a face turned less than this looks at the camera. Real profiles measured 19 up
 SLACK = 0.04  # share of the frame's height that a subject may be off, however small it is
 FACE = 0.78  # height of a found face over the height of the head it is on, both ending at the chin
 # A detector may call a pickup a truck. One of the same family is accepted, and said.
@@ -1178,35 +1180,39 @@ def looking(shot: Drafted, stills: list[np.ndarray], sights: list[Sighting], sha
             times: list[float]) -> list[Check]:
     """Whether a face can be seen where the draft shows one, and is turned to the drafted side.
 
-    A profile may or may not pass for a face, so a head turned by more than 60 degrees is not judged.
+    A profile may or may not pass for a face, so nobody is missed there. But a face that looks at the
+    camera where the draft shows a profile is somebody who turned away from what they should look at.
     """
     checks = []
     for sight in sights:
         if shot.cast.get(sight.name, {}).get("class") != "person" or sight.other:
             continue
         name, label = f"subject.{sight.name}.face", _label(shot, sight.name)
-        front, back, lost, wrong, shown = [], [], [], [], []
+        front, back, lost, wrong, shown, beside, turned = [], [], [], [], [], [], []
         for k, share in enumerate(shares):
             one = shot.seen(sight.name, share)
             head = one.get("head") if one else None
             if not head or head[3] - head[1] < FACED or _in_view(one) < 0.4:
                 continue
             turn, body = one["facing"], sight.film[k] or one["box"]
-            if 60 < abs(turn) < 130:
-                continue
-            (front if abs(turn) <= 60 else back).append(k)
             here = [f for f in detect.faces(stills[k])
                     if body[0] - 0.05 <= _middle(f.box)[0] <= body[2] + 0.05
                     and body[1] - 0.05 <= _middle(f.box)[1] <= body[3]]
-            if abs(turn) >= 130:
+            if abs(turn) >= PROFILE[1]:
+                back.append(k)
                 shown += [k] if here else []
                 continue
+            if abs(turn) <= PROFILE[0]:
+                front.append(k)
+                lost += [] if here else [k]
             if not here:
-                lost.append(k)
                 continue
             high, wide = stills[k].shape[:2]
             seen = head_turn(max(here, key=lambda f: f.box[3] - f.box[1]), wide / high)
-            if abs(turn) > 15 and seen * turn < 0 and abs(seen - turn) > ASTRAY:
+            if abs(turn) > PROFILE[0]:
+                beside.append(k)
+                turned += [k] if seen * np.sign(turn) < TO_US else []
+            elif abs(turn) > 15 and seen * turn < 0 and abs(seen - turn) > ASTRAY:
                 wrong.append(k)
         if len(front) >= 3:
             side = np.median([shot.seen(sight.name, shares[k])["facing"] for k in front])
@@ -1228,6 +1234,13 @@ def looking(shot: Drafted, stills: list[np.ndarray], sights: list[Sighting], sha
                                 "medium", [times[k] for k in shown[:3]], "" if result == "pass" else
                                 f"The face of {_low(label)} can be seen. The draft shows the back.",
                                 len(shown) / len(back)))
+        if len(beside) >= 3:
+            result = "warn" if len(turned) >= max(2, 0.25 * len(beside)) else "pass"
+            checks.append(Check(f"subject.{sight.name}.profile", 0, len(turned),
+                                "frames with the face to the camera", "1 in 4", result, "medium",
+                                [times[k] for k in turned[:3]], "" if result == "pass" else
+                                f"{label} turns to the camera. The draft shows a profile.",
+                                len(turned) / len(beside)))
     return checks
 
 
