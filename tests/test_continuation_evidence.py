@@ -116,6 +116,16 @@ def test_offline_ladder_digest_covers_the_sorted_embedded_receipt():
         view._timed_runs(read(PUBLIC / "timing.json"), depth)
 
 
+@pytest.mark.parametrize("part", ["pose", "seed"])
+def test_offline_timing_rejects_repeated_pose_or_seed_before_averaging(part):
+    depth = read(PUBLIC / "ladder.json")
+    poses = depth["results"]["deep8"]
+    grid = poses if part == "pose" else poses[0]["seeds"]
+    grid[0] = grid[1]
+    with pytest.raises(ValueError, match="duplicate"):
+        view._timed_runs(read(PUBLIC / "timing.json"), depth)
+
+
 @pytest.mark.parametrize(("filename", "control"), [("quality", "full"), ("ladder", "full4")])
 def test_intersections_and_both_reference_thresholds_remain_visible(filename, control):
     data = read(PUBLIC / (filename + ".json"))

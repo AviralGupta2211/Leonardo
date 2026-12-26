@@ -152,11 +152,14 @@ def _check_ladder(depth, runs):
         return {k: worker[k] for k in STAGES}
 
     require(set(depth["summary"]) == set(LADDER), "Unexpected ladder timing summary")
+    require(set(depth["results"]) == set(LADDER), "Unexpected ladder results")
+    expected_poses = {(shot, frame) for shot in ladder.SHOTS for frame in ladder.FRAMES}
+    seeds = {(seed,) for seed in ladder.SEEDS}
     for arm in LADDER:
         rows = []
-        for pose in depth["results"][arm]:
-            shot, frame = pose["shot"], pose["frame"]
-            for row in pose["seeds"]:
+        poses = _index(depth["results"][arm], ("shot", "frame"), expected_poses)
+        for (shot, frame), pose in poses.items():
+            for row in _index(pose["seeds"], ("seed",), seeds).values():
                 tag = _run_id(arm, shot, row["seed"])
                 base = _run_id("full4", shot, row["seed"])
                 require(row["run_id"] == tag, f"Wrong run for {tag}")
