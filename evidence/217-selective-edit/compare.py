@@ -16,6 +16,9 @@ from pathlib import Path
 
 import numpy as np
 
+# The fixture runs at 48 kHz and 24 fps. AAC may spread the leading edge of a click.
+AAC_TOLERANCE = 48_000 // 24 // 10
+
 
 def decode(path: Path, *options: str) -> bytes:
     return subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", str(path), *options, "-"],
@@ -42,7 +45,7 @@ def onset(sound: np.ndarray) -> int | None:
 
 
 def compare(first: Path, second: Path, click: int | None = None) -> dict:
-    """What differs. With `click`, both must also have the click at that sample: two silent films are equal."""
+    """Compare decoded content and optionally verify the cue in both WAVs and both movies."""
     a, b = picture_hashes(first / "film.mp4"), picture_hashes(second / "film.mp4")
     result = {"pictures": [len(a), len(b)], "different_pictures": differing(a, b)}
     for key, name in (("sound", "sound.wav"), ("coded_sound", "film.mp4")):
@@ -50,10 +53,13 @@ def compare(first: Path, second: Path, click: int | None = None) -> dict:
         same = x.shape == y.shape
         result[key] = {"samples": [len(x), len(y)],
                        "different_samples": int((x != y).any(1).sum()) if same else max(len(x), len(y))}
-        if key == "sound":
+        if key == "sound" or click is not None:
             result[key]["click"] = [onset(x), onset(y)]
     if click is not None:
-        result["click_in_place"] = result["sound"]["click"] == [click, click]
+        result["click_in_place"] = result["sound"]["click"] == [click, click] and all(
+            at is not None and abs(at - click) <= AAC_TOLERANCE
+            for at in result["coded_sound"]["click"]
+        )
     result["same"] = not (result["different_pictures"] or not a or len(a) != len(b)
                           or result["sound"]["different_samples"] or result["coded_sound"]["different_samples"]
                           or not result.get("click_in_place", True))

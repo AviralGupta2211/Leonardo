@@ -95,10 +95,15 @@ python evidence/217-selective-edit/run.py output/217
 
 It makes the takes and sounds, the edits and the clean rebuilds, and stops with an error if any film
 differs. `--quick` takes about a minute, `--crf 0` writes lossless video. [compare.py](compare.py) does the
-comparison with ffmpeg alone and imports nothing from the finishing tools. Given the
-sample where the click belongs, it also refuses two equal films without a click there. Three broken
-results check it: an unedited film handed over as the edited one, and in the tests a store that forgets
-the source picture and a pair of films without the click. It refuses all three.
+comparison with ffmpeg alone and imports nothing from the finishing tools. It compares the two
+WAVs sample for sample and does the same for the two decoded movie tracks. Given the expected cue,
+it also checks the click in each of the four tracks. The WAVs must hit the exact sample. For the
+decoded AAC tracks the leading edge can spread, so the limit is 200 samples (one tenth of a frame
+at 48 kHz and 24 fps). This onset check assumes the test shot's single click over a smooth bed.
+
+The controls include an unedited film passed off as an edit, a store that forgets the source
+picture, a missing click, and two matching movies whose audio is muted or delayed by a frame
+while their separate WAVs are correct. Without an expected cue the checker tests equality alone.
 
 To go back, leave out `--reuse`. The ordinary path writes no `kept/` and works as before.
 
