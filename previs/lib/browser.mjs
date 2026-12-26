@@ -27,12 +27,16 @@ async function serve(filmFolder, sinks) {
   const server = createServer(async (request, reply) => {
     const url = new URL(request.url, 'http://localhost');
     if (request.method === 'POST' && url.pathname === '/sink') {
-      const parts = [];
-      for await (const part of request) parts.push(part);
       try {
+        const parts = [];
+        for await (const part of request) parts.push(part);
+        if (reply.destroyed) return;
         await sinks.get(url.searchParams.get('stream'))(Buffer.concat(parts));
-        reply.writeHead(200).end();
-      } catch (error) { reply.writeHead(500).end(String(error)); }
+        if (!reply.destroyed) reply.writeHead(200).end();
+      } catch (error) {
+        // The browser can close with a partially uploaded frame still in flight.
+        if (!reply.destroyed && !request.aborted) reply.writeHead(500).end(String(error));
+      }
       return;
     }
     const inFilm = url.pathname.startsWith('/film/');
