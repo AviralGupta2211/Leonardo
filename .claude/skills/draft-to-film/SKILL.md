@@ -237,7 +237,8 @@ node previs/cli.mjs check   film.js                    faults, in seconds
 python previs/finish/match.py DRAFT take.mp4 --shots 3            one take or picture
 python previs/finish/match.py DRAFT --takes a.mp4 b.mp4 --shots 3 rank several, and write or extend an edit
 python previs/finish/splice.py edit.json --takes DIR --draft DRAFT --out DIR
-python previs/finish/polish.py polish.json --takes DIR --out DIR [--only 3,4]        cut, finish and sound
+python previs/finish/polish.py polish.json --takes DIR --out MASTER                  cut, finish and sound
+python previs/finish/polish.py polish.json --takes DIR --out PREVIEW --only 3,4     silent, replaces the film and report in PREVIEW
 python previs/finish/polish.py polish.json --takes DIR --out DIR --still 2.5,13.6    a few finished frames
 python previs/finish/hear.py film.mp4 [--from 22 --to 28] [--every 0.5]              what a program hears in it
 python previs/finish/style.py clip.mp4 --name "Night market" --out DIR

@@ -20,8 +20,10 @@ its finish. This is the same story with an answer to each of the three.
 | Finish | plain joins | light matched, a camera that is held and shakes, lens, rain near the lens, grain |
 | Sound | the takes and a bed of wind | 51 layers: takes, effects, two pieces of music |
 
-`film.js` is the draft. `polish.json` is the whole cut, the finish and the sound, and draws the film
-again from its takes in three and a half minutes on four cores:
+`film.js` is the draft. `polish.json` is the cut, finish and sound. The original four-core
+run was reported at three and a half minutes. The [later run with additional checks](https://github.com/AviralGupta2211/Leonardo/pull/206)
+was reported at five and a half minutes. Both timings start from existing takes and assets.
+Use a separate output directory for [silent previews](../../FORMATS.md#polishjson).
 
     python previs/finish/polish.py previs/films/signal-2/polish.json --takes takes --out film
 

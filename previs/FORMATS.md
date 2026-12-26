@@ -277,10 +277,23 @@ piece that moves needs a `view` of 1.03 or more.
 `note` can stand on every layer of sound. Any other setting is refused by name, and so is a file that is
 not there, before anything is drawn.
 
-It writes `film.mp4` and `report.json`, which says how loud every layer is, and replaces the last ones
-only when the whole film has been drawn and checked. It never writes over a take, a sound or a font of
-the plan: it stops and asks for another output folder. Every piece is kept in `pieces/` under a name made
-from its settings and its take, with a checksum, so only what changed or was damaged is drawn again.
+Each run checks the requested pictures, then replaces `film.mp4` and `report.json` in the output
+directory in that order. An interruption between the two replacements can leave a stale report.
+The full cut includes the planned sound and reports the level of each layer. A run with `--only`
+produces a silent preview of the selected pieces, even if you select every piece.
+
+**Use a separate output directory for previews.** Reusing the full cut's directory replaces
+both the movie and its report with the preview. For a two-piece plan, run from the repo root
+with your own plan and source directory.
+
+```sh
+python previs/finish/polish.py polish.json --takes takes --out output/master
+python previs/finish/polish.py polish.json --takes takes --out output/preview --only 2
+```
+
+The tool checks for conflicts with the plan's inputs before writing. Each output directory
+keeps its own `pieces/` cache. The key includes the settings and picture source. A checksum
+lets the tool redraw changed or damaged pieces.
 
 ## match.json
 

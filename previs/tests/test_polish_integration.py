@@ -137,6 +137,34 @@ def test_damaged_slice_cannot_replace_a_good_join(tmp_path, bframes):
     assert film.read_bytes() == before
 
 
+@pytest.mark.parametrize("message", [b"", b"  \n", b"[h264] error while decoding MB 2 1\n"])
+def test_join_checks_diagnostics_even_when_decoder_succeeds(tmp_path, monkeypatch, message):
+    """Some decoders report damage yet return zero with every expected timestamp."""
+    source = piece(tmp_path / "part.mp4", 24, 12)
+    target = piece(tmp_path / "master.mp4", 24, 8)
+    before = target.read_bytes()
+    original_run = media.run
+    inspected = []
+
+    def run(command, **kwargs):
+        result = original_run(command, **kwargs)
+        if command[0] == "ffmpeg" and "-xerror" in command and "-err_detect" in command:
+            assert result.returncode == 0 and not result.stderr.strip()
+            inspected.append(command)
+            result.stderr = message
+        return result
+
+    monkeypatch.setattr(media, "run", run)
+    if message.strip():
+        with pytest.raises(media.ToolError, match="damaged"):
+            splice.join([source], target)
+        assert target.read_bytes() == before
+    else:
+        splice.join([source], target)
+        assert splice.frame_hashes(target) == splice.frame_hashes(source)
+    assert len(inspected) == 1
+
+
 @pytest.mark.parametrize("target", ["picture.mp4", "final.mp4", "sound.wav"])
 def test_splice_protects_original_take_and_aliases(tmp_path, target):
     name = "picture.mp4" if target == "picture.mp4" else "source.mp4"
