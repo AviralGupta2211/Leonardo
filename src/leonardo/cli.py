@@ -179,8 +179,10 @@ def parser():
     loop.add_argument("--blender")
     loop.set_defaults(func=run_improvement)
 
+    from .coordination import command as coordinate
     from .create import command
 
+    coordinate.register(subparsers)
     command.register(subparsers)
 
     skill_parser = subparsers.add_parser("skill-record")

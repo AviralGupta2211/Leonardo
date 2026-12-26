@@ -18,6 +18,8 @@
 
 - Claim comment:
 - Handoff or review notes:
+- Starting revision and rollback:
+- Acceptance suite, reviewed revision and independent reviewer:
 - Known limitations:
 
 ## Checklist
@@ -27,3 +29,4 @@
 - [ ] No credentials or private data are included.
 - [ ] Render claims include actual artifact evidence.
 - [ ] Reusable discoveries are documented or recorded in the skill ledger.
+- [ ] Before release, verify the current commit, independent review, required checks and rollback.

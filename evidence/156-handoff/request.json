@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "repository": "AviralGupta2211/Leonardo",
+  "issue": 157,
+  "sequence": 1,
+  "sender": "codex",
+  "worker": "claude",
+  "action": "review",
+  "revision": "5b885675650f2a64b894f4dec60558b4a1c29943",
+  "suite": "framing-v1",
+  "files": [
+    "src/leonardo/create/measure.py",
+    "tests/test_create_blender.py"
+  ],
+  "evidence": [
+    "evidence/79-create/jobs/space-2",
+    "docs/CREATE.md"
+  ],
+  "goal": "Review a whole-frame requirement for the red lens on the two saved traffic-light takes and one previously unseen moving object.",
+  "control": "Keep an intentional close-up valid under visible. Require the red lens inside the frame for framed always. Report blocked and cropped separately.",
+  "next_step": "Return the first failing frame and a minimal control. Read only. Use an isolated copy of the public material."
+}
