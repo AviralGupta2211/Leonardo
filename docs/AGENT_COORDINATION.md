@@ -1,8 +1,10 @@
 # Leonardo agent coordination
 
-Leonardo uses GitHub as its shared control plane for Codex, DeepSeek, Kimi, Grok, and human collaborators.
+Leonardo uses GitHub for shared work across Codex, Claude, DeepSeek, Kimi, Grok, and human collaborators.
 
 The repository is the source of truth for code and durable decisions. GitHub Issues are the work board. Issue comments are the message bus. Pull requests are the integration boundary.
+
+For bidirectional requests see the [handoff pilot](HANDOFF.md). It reads public requests and simulates local assignments. It cannot start a model.
 
 ## Shared board
 
@@ -19,7 +21,7 @@ If repository labels are enabled, use:
 
 - \`agent-task\`;
 - \`status:ready\`, \`status:claimed\`, \`status:blocked\`, \`status:review\`;
-- \`agent:codex\`, \`agent:deepseek\`, \`agent:kimi\`, \`agent:grok\`;
+- \`agent:codex\`, \`agent:claude\`, \`agent:deepseek\`, \`agent:kimi\`, \`agent:grok\`;
 - \`area:planner\`, \`area:blender\`, \`area:evaluation\`, \`area:learning\`, \`area:infra\`.
 
 The issue body remains stable. Progress belongs in comments so the history is auditable.
@@ -41,7 +43,7 @@ lease_until: 2026-12-17T12:00:00+05:30
 scope: files or systems this agent will change
 \`\`\`
 
-The first valid, non-expired claim wins. If two agents claim concurrently, the orchestrator resolves the race using the earliest GitHub timestamp. Claims expire rather than permanently blocking work.
+The first valid, non-expired claim wins. If two agents claim concurrently, the orchestrator resolves the race using the earliest GitHub timestamp. If a writer might still be active, preserve its checkpoint and confirm that it stopped or lost publish access before transferring ownership. A timer alone cannot release an uncertain writer.
 
 Never claim an issue if the requested scope overlaps an active claim unless the existing owner explicitly hands it off.
 
@@ -90,7 +92,7 @@ The comments are the inter-agent conversation. Keep them factual, short, and lin
 
 ## Branch and integration rules
 
-- Use one branch per claimed task: \`agent/<agent>/<issue-number>-<slug>\`.
+- Use one branch per claimed task, such as codex/157-framing or \`agent/<agent>/<issue-number>-<slug>\`.
 - Do not push directly to \`main\` for implementation work.
 - Open a pull request that references the issue, for example \`Closes #12\`.
 - The pull request must name the agent, list changed files, report tests, and describe any render evidence.
@@ -112,6 +114,7 @@ The required operations are only: list issues, read comments, claim a task, post
 ## Recommended division of labor
 
 - **Codex:** orchestration, integration, repository changes, CI, and final technical decisions.
+- **Claude** can implement bounded changes, reproduce findings and review other agents’ work.
 - **DeepSeek:** independent implementation review, algorithms, optimization, and failure analysis.
 - **Kimi:** visual direction, reference analysis, documentation, and user-facing workflows.
 - **Grok:** adversarial review, ecosystem research, and edge-case challenge.

@@ -1,0 +1,55 @@
+{
+  "previs": {
+    "revision": "5952428c4557f55d3115939762d8cc61f0857247",
+    "ranker_only": {
+      "missing_required_cut": {
+        "observed": "redo",
+        "expected": "redo or respec",
+        "correctly_rejected": true
+      },
+      "end_exclusive": {
+        "requested": 94,
+        "available": 94
+      }
+    },
+    "mirror_false": {
+      "expected_peak_after_cut": 0.0,
+      "actual_peak": 0.0
+    }
+  },
+  "films": {
+    "revision": "999b792098f52e80948840668c846760791aa842",
+    "columns": [
+      "input",
+      "film_cache",
+      "exr_helper"
+    ],
+    "round_trip": [
+      [
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.9999,
+        2.0,
+        2.0
+      ],
+      [
+        -1.9999,
+        -2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        2.0,
+        2.0
+      ],
+      [
+        7.9999,
+        8.0,
+        8.0
+      ]
+    ]
+  }
+}

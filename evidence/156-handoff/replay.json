@@ -1,0 +1,18 @@
+{
+  "checkpoint_retained": true,
+  "duplicate_applied": false,
+  "expiry": "uncertain",
+  "holds": [
+    "missing matching allowance"
+  ],
+  "issue": 157,
+  "late_applied": false,
+  "mode": "offline simulation",
+  "model_launches": 0,
+  "outcomes": [
+    "stopped",
+    "submitted"
+  ],
+  "revision": "5b885675650f2a64b894f4dec60558b4a1c29943",
+  "substitute": "codex"
+}
