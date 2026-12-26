@@ -6,7 +6,7 @@
 // signalman always runs against it.
 import { cam, clamp, distance, field, keyed, path, ramp } from 'previs';
 
-const RAIL = 0.35; // height of the rail tops
+export const RAIL = 0.35; // height of the rail tops
 const EDGE = 0; // where the bridge ends
 const FAR = 14; // where it begins again
 
@@ -21,14 +21,14 @@ const ground = (x, z) => {
   return Math.min(hill, hill * 0.6 + ravine + Math.max(0, -ravine - 26)) + rough;
 };
 
-const line = path(Array.from({ length: 60 }, (_, i) => { const x = -300 + i * 5.3; return [x, RAIL, lineZ(x)]; }));
+export const line = path(Array.from({ length: 60 }, (_, i) => { const x = -300 + i * 5.3; return [x, RAIL, lineZ(x)]; }));
 const along = (x) => { // metres of line behind the point at x
   let [low, high] = [0, line.length + 60];
   for (let i = 0; i < 40; i += 1) { const mid = (low + high) / 2; if (line.at(mid).pos.x < x) low = mid; else high = mid; }
   return low;
 };
 
-function railway(k) {
+export function railway(k) {
   const land = k.set('land', { tone: 0.3 });
   land.terrain({ width: 110, depth: 120, height: ground, cells: 88, at: [15, 0, 0], tone: 0.27 });
   land.terrain({ width: 280, depth: 200, height: ground, cells: 90, at: [-180, 0, -20] });
@@ -113,7 +113,7 @@ function railway(k) {
 // A metre-gauge tank engine about nine metres long. It faces its own +Z; its origin is on the
 // rails, under its middle, and its buffers are 4.7 m ahead of that.
 export const NOSE = 4.7;
-function engineOf(k) {
+export function engineOf(k) {
   const e = k.thing('engine', { tall: 3.5, focus: [0, 2, 2.5] });
   const dark = '#1e2624';
   e.box({ size: [1.9, 0.3, 8.8], at: [0, 0.95, 0], colour: dark });
@@ -144,7 +144,7 @@ function engineOf(k) {
   return { engine: e, wheels };
 }
 
-function carriagesOf(k) {
+export function carriagesOf(k) {
   const c = k.thing('carriages', { tall: 3.3, focus: [0, 2, 0] });
   const cars = [0, 1].map(() => {
     const car = c.part();
@@ -159,7 +159,7 @@ function carriagesOf(k) {
 }
 
 // Put the whole train on the line with its buffers at x.
-function run(w, x) {
+export function run(w, x) {
   const nose = along(x);
   w.engine.along(line, nose - NOSE);
   for (const wheel of w.wheels) wheel.rotation.x = nose / 0.55;
@@ -177,8 +177,8 @@ function carry(w, tip = 0) {
   w.lamp.node.rotateZ((tip * Math.PI) / 180);
 }
 
-const walkway = path([[-40, 0.22, 0.1], [2, 0.22, 0.1]]); // between the rails, towards the gap
-const beside = path([[2, 0.14, 1.75], [-90, 0.14, 1.75]]); // the near side of the line, towards the train
+export const walkway = path([[-40, 0.22, 0.1], [2, 0.22, 0.1]]); // between the rails, towards the gap
+export const beside = path([[2, 0.14, 1.75], [-90, 0.14, 1.75]]); // the near side of the line, towards the train
 const back = path([[-60, 0.3, 1.95], [2, 0.3, 1.95]]); // the same way back, along the bridge
 
 export default {

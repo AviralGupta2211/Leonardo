@@ -3,7 +3,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { cpus } from 'node:os';
-import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { basename, dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const HOME = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,7 +21,7 @@ function playwright() {
   throw new Error('drawing needs Playwright and its browser: npm install playwright && npx playwright install chromium');
 }
 
-// Serve the toolkit under / and the film's own folder under /film/. `sinks` maps a stream name to
+// Serve the toolkit under / and the folder of a film from elsewhere under /film/. `sinks` maps a stream name to
 // a function that takes each posted body and returns a promise, which slows the page to our pace.
 async function serve(filmFolder, sinks) {
   const server = createServer(async (request, reply) => {
@@ -53,6 +53,9 @@ export async function openFilm(filmPath, { pages = 1 } = {}) {
   const sinks = new Map();
   const server = await serve(dirname(file), sinks);
   const base = `http://127.0.0.1:${server.address().port}`;
+  // A film of the toolkit keeps its own address, so that it can import from the film next door.
+  const inside = file.startsWith(HOME + sep);
+  const address = (inside ? file.slice(HOME.length) : `/film/${basename(file)}`).split(sep).map(encodeURIComponent).join('/');
   const browser = await chromium.launch({ args: FLAGS });
   const close = async () => { await browser.close(); server.close(); };
   try {
@@ -66,7 +69,7 @@ export async function openFilm(filmPath, { pages = 1 } = {}) {
         throw new Error(`the drawing page did not start: ${trouble.join(' | ')}`);
       });
       const call = (name, ...rest) => page.evaluate(([n, a]) => window.previs[n](...a), [name, rest]);
-      const info = await call('open', `${base}/film/${encodeURIComponent(file.slice(dirname(file).length + 1))}`);
+      const info = await call('open', base + address);
       return { call, info, trouble };
     }));
     return { pages: opened, sinks, close };

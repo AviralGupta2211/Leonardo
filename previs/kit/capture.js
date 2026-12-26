@@ -57,3 +57,30 @@ export function loops(moves, heights, seed = 0) {
   while (gone < 0) { n -= 1; gone += long(n); }
   return n + gone / long(n);
 }
+
+// One movement made of pieces of others: splice([[wait, 0, 1.2], [haul, 0.5, 2]]) stands for 1.2
+// seconds and then pulls. Each piece passes into the next within `over` seconds, on the same spot.
+export function splice(pieces, over = 0.3) {
+  const rate = 60; // frames a second of every move, see FORMATS.md
+  const wide = Math.round(over * rate);
+  const cut = pieces.map(([move, from = 0, to = move.seconds]) => {
+    if (move.loop) throw new Error(`splice joins movements that do not repeat, and "${move.name}" does`);
+    const some = move.frames.slice(Math.round(from * rate), Math.round(to * rate) + 1);
+    if (some.length < 2 * wide) throw new Error(`the piece of "${move.name}" from ${from} to ${to} s is too short to pass into another in ${over} s`);
+    return some;
+  });
+  const frames = cut.reduce((done, next) => {
+    const [a, b] = [done.at(-1 - Math.floor(wide / 2)), next[Math.floor(wide / 2)]];
+    const here = next.map((f) => [f[0] + a[0] - b[0], f[1], f[2] + a[2] - b[2], ...f.slice(3)]);
+    const last = done.length - wide;
+    const join = Array.from({ length: wide }, (_, i) => {
+      const x = (i + 1) / (wide + 1);
+      const u = x * x * (3 - 2 * x);
+      return done[last + i].map((n, k) => n + (here[i][k] - n) * u);
+    });
+    return [...done.slice(0, last), ...join, ...here.slice(wide)];
+  });
+  const moves = pieces.map(([move]) => move);
+  return { ...moves[0], name: moves.map((m) => m.name).join('+'), credit: [...new Set(moves.map((m) => m.credit))].join('; '),
+    seconds: (frames.length - 1) / rate, frames };
+}
