@@ -8,7 +8,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Vector3 } from 'three';
 import { path } from '../kit/index.js';
-import { loops, medley, poseOf } from '../kit/capture.js';
+import { loops, medley, poseOf, splice } from '../kit/capture.js';
 import { Stage } from '../kit/stage.js';
 import { BONES, move, parse } from '../lib/bvh.mjs';
 import runs from '../moves/run.js';
@@ -153,4 +153,17 @@ test('the move command writes a file that a film can load', async () => {
     assert.match(said, message);
     assert.equal(status, 2);
   }
+});
+
+test('two recordings joined are one movement, without a jump where they meet', () => {
+  const walk = (tiring) => move(walker({ seconds: 4, tiring }), { name: `walk ${tiring}`, credit: `walker ${tiring}` });
+  const [one, two] = [walk(0), walk(4)];
+  const both = splice([[one, 0, 1.5], [two, 2, 3.5]], 0.3);
+  near(both.seconds, 2.7, 0.04); // each piece is 1.5 s, and they share 0.3 s
+  assert.equal(both.credit, 'walker 0; walker 4');
+  const step = (m, i) => Math.hypot(m.frames[i + 1][0] - m.frames[i][0], m.frames[i + 1][2] - m.frames[i][2]);
+  const steps = both.frames.slice(1).map((_, i) => step(both, i));
+  assert.ok(Math.max(...steps) < 2 * Math.max(...one.frames.slice(1).map((_, i) => step(one, i))), 'nobody jumps');
+  assert.throws(() => splice([[move(walker(), { loop: true })], [two, 0, 1]]), /does not repeat|do not repeat/);
+  assert.throws(() => splice([[one, 0, 0.2], [two, 0, 1]], 0.3), /too short/);
 });
