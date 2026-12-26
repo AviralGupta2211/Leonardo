@@ -161,14 +161,16 @@ def main(argv=None) -> int:
                     else:
                         require(not args.weekly_only, "unsupported policy")
                         snap = parse_claude(value, args.observed_at)
-                    require(_status(snap, now, False)["status"] != "unknown", "expired")
                     pairs = _pairs(snap)
                     active = Counter(reset for reset in coverage if reset > observed)
                     current, cap = _constraints(pairs)
+                    # A short window may reset in transit. Keep the other constraints even
+                    # when this reading cannot be displayed. Retain coincident resets too.
+                    coverage = sorted((active | Counter(current)).elements())
                     hold_until = max(cap, hold_until if hold_until > observed else 0)
+                    require(_status(snap, now, False)["status"] != "unknown", "expired")
                     require(cap == hold_until, "missing active cap")
                     require(not (active - Counter(current)), "missing active window")
-                    coverage = current
                     if observed == previous:
                         require(old is not None and _pairs(old) == pairs, "conflicting reading")
                     policy = "weekly_only" if args.weekly_only and len(pairs) == 1 else "standard"

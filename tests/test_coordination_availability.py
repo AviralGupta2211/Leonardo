@@ -201,3 +201,41 @@ def test_conflicting_later_arrival_cannot_erase_a_cap(exchange, monkeypatch):
     monkeypatch.setattr(app.time, "time", lambda: NOW + 1)
     run(*A[:-1], str(NOW + 1), value=low, fail=True)
     assert run("show")["claude"] == {"status": "unknown"}
+
+
+def test_in_transit_reset_does_not_erase_longer_cap(exchange, monkeypatch):
+    _, run = exchange
+    expired = json.loads(json.dumps(CLAUDE))
+    expired["rate_limits"]["private_model"] = {"used_percentage": 95, "resets_at": NOW + 600}
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 60)
+    run(*A, value=expired, fail=True)
+    fresh = json.loads(json.dumps(expired))
+    fresh["rate_limits"]["five_hour"]["resets_at"] = NOW + 800
+    extra = fresh["rate_limits"].pop("private_model")
+    run(*A[:-1], str(NOW + 60), value=fresh, fail=True)
+    assert run("show")["claude"] == {"status": "unknown"}
+    fresh["rate_limits"]["private_model"] = extra
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 61)
+    assert run(*A[:-1], str(NOW + 61), value=fresh)["claude"]["status"] == "hold"
+    fresh["rate_limits"].pop("private_model")
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 599)
+    run(*A[:-1], str(NOW + 599), value=fresh, fail=True)
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 600)
+    assert run(*A[:-1], str(NOW + 600), value=fresh)["claude"]["status"] == "reported"
+
+
+def test_alternating_incomplete_observations_keep_both_constraints(exchange, monkeypatch):
+    _, run = exchange
+    first = json.loads(json.dumps(CLAUDE))
+    first["rate_limits"]["private_model"]["used_percentage"] = 15
+    second = json.loads(json.dumps(first))
+    second["rate_limits"].pop("private_model")
+    second["rate_limits"]["other_model"] = {"used_percentage": 20, "resets_at": NOW + 290}
+    run(*A, value=first)
+    for delta, sample in enumerate([second, first, second], 1):
+        monkeypatch.setattr(app.time, "time", lambda d=delta: NOW + d)
+        run(*A[:-1], str(NOW + delta), value=sample, fail=True)
+        assert run("show")["claude"] == {"status": "unknown"}
+    first["rate_limits"].update(second["rate_limits"])
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 4)
+    assert run(*A[:-1], str(NOW + 4), value=first)["claude"]["status"] == "reported"
