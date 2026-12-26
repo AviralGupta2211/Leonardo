@@ -2,11 +2,13 @@
 
 import itertools
 import json
+import os
 import shutil
 import subprocess
 import sys
 import zlib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -161,6 +163,36 @@ def test_find_output_does_not_take_a_preview_from_the_final_folder(tmp_path):
     write_timeline(folder)
     (folder / "demo-preview.mp4").touch()
     assert lktools.find_output(tmp_path, "final").film is None
+    assert lktools.find_output(tmp_path).film is None
+
+
+@pytest.mark.parametrize(("mode", "other"), itertools.permutations(lktools.MODES, 2))
+def test_find_output_rejects_wrong_movie_suffix_even_when_inferring(tmp_path, mode, other):
+    folder = tmp_path / mode
+    folder.mkdir()
+    path = write_timeline(folder)
+    (folder / f"demo-{other}.mp4").touch()
+    path.write_text(json.dumps({**json.loads(path.read_text()), "mode": mode}))
+    for source in (folder, tmp_path):
+        assert lktools.find_output(source, mode).film is None
+        assert lktools.find_output(source).film is None
+    # A legacy export without a mode suffix remains usable alongside the conflicting movie.
+    legacy = folder / "festival-cut.mp4"
+    legacy.touch()
+    assert lktools.find_output(tmp_path).film == legacy
+    assert lktools.find_output(folder, mode).film is None
+
+
+def test_legacy_export_in_flat_folder_respects_declared_mode(tmp_path):
+    path = write_timeline(tmp_path)
+    movie = tmp_path / "custom-preview.mp4"
+    movie.touch()
+    assert lktools.find_output(tmp_path).film == movie
+    data = json.loads(path.read_text())
+    path.write_text(json.dumps({**data, "mode": "final"}))
+    assert lktools.find_output(tmp_path).film is None
+    movie.rename(tmp_path / "custom-final.mp4")
+    assert lktools.find_output(tmp_path).film == tmp_path / "custom-final.mp4"
 
 
 def test_renaming_preview_to_final_cannot_change_its_timeline_mode(tmp_path, capsys):
@@ -207,6 +239,127 @@ def test_unjoined_render_never_resurrects_a_previous_master(tmp_path, capsys):
         path.write_text(json.dumps({**data, "delivery": malformed}))
         with pytest.raises(lktools.ToolError, match="delivery record"):
             lktools.find_output(tmp_path)
+
+
+def publish_generation(folder, generation, *, complete=True):
+    """Publish tiny, fingerprinted stand-ins using the driver's sibling renames."""
+    def put(name, text):
+        staged = folder / f".{name}.part"
+        raw = text.encode()
+        staged.write_bytes(raw)
+        staged.replace(folder / name)
+        return f"{len(raw)}-{zlib.crc32(raw):08x}"
+
+    clip = put("shot-01-red.mp4", "shot-" + generation)
+    row = {"frame": 0, "render_s": 1 if generation == "A" else 2}
+    metrics = put("metrics-shot-01.jsonl", json.dumps(row) + "\n")
+    delivery = {"complete": complete}
+    if complete:
+        delivery.update(video=put("demo-final.mp4", "movie-" + generation), audio=True,
+                        wav=put("demo.wav", "sound-" + generation),
+                        shots=[{"video": clip, "metrics": metrics}])
+    shot = {"index": 1, "start": 0, "frames": 1, "name": "red", "note": generation}
+    put("timeline.json", json.dumps({"name": "demo", "mode": "final", "fps": 24,
+                                    "shots": [shot], "delivery": delivery}))
+
+
+def test_scored_delivery_checks_wav_and_accepts_older_records(tmp_path):
+    folder = tmp_path / "final"
+    folder.mkdir()
+    publish_generation(folder, "A")
+    wav = folder / "demo.wav"
+    assert lktools.find_output(folder).wav == wav
+    wav.write_bytes(b"sound-B")
+    with pytest.raises(lktools.ToolError, match="demo.wav has changed"):
+        lktools.find_output(folder)
+    wav.unlink()
+    with pytest.raises(lktools.ToolError, match=r"demo\.wav"):
+        lktools.find_output(folder)
+    path = folder / "timeline.json"
+    data = json.loads(path.read_text())
+    del data["delivery"]["wav"]  # The first delivery records only had an audio flag.
+    path.write_text(json.dumps(data))
+    with pytest.raises(lktools.ToolError, match=r"demo\.wav"):
+        lktools.find_output(folder)
+    wav.write_bytes(b"sound-A")
+    assert lktools.find_output(folder).wav == wav
+    data["delivery"]["audio"] = False
+    path.write_text(json.dumps(data))
+    assert lktools.find_output(folder).wav is None
+
+
+def try_publish(folder, complete=True):
+    """Try the driver's exclusive directory lock without waiting for the reader."""
+    fcntl = pytest.importorskip("fcntl")
+    fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+        publish_generation(folder, "B", complete=complete)
+        return True
+    finally:
+        os.close(fd)
+
+
+@pytest.mark.parametrize("complete", [True, False], ids=["replace", "withdraw"])
+def test_review_holds_publication_lock_through_report(tmp_path, monkeypatch, complete):
+    folder = tmp_path / "final"
+    folder.mkdir()
+    publish_generation(folder, "A")
+    seen, attempts = [], []
+
+    def check(path, **kwargs):
+        seen.append(path.read_text())
+        attempts.append(try_publish(folder, complete))
+        return {"ok": True}
+
+    def info(path):
+        seen.append(path.read_text())
+        return SimpleNamespace(frames=1)
+
+    def markdown(*args):
+        attempts.append(try_publish(folder, complete))
+        return "review"
+
+    monkeypatch.setattr(probe, "check", check)
+    monkeypatch.setattr(cuts, "analyse", check)
+    monkeypatch.setattr(flicker, "measure", lambda path: None)
+    monkeypatch.setattr(flicker, "analyse", lambda *a, **kw: {"shots": []})
+    monkeypatch.setattr(sound, "analyse", lambda *a, **kw: {})
+    monkeypatch.setattr(contact_sheet, "make_sheet", lambda *a, **kw: {"problems": []})
+    monkeypatch.setattr(lktools, "video_info", info)
+    monkeypatch.setattr(review, "markdown", markdown)
+    result = review.review(tmp_path, mode="final")
+    assert attempts == [False, False, False]
+    assert result["ok"] and seen == ["movie-A", "movie-A", "shot-A"]
+    assert result["shots"][0]["note"] == "A"
+    assert result["shots"][0]["metrics"]["render_seconds"] == 1
+    assert json.loads((folder / "review/review.json").read_text()) == result
+    assert try_publish(folder, complete), "the writer must be able to publish after review"
+    updated = lktools.find_output(folder)
+    assert updated.timeline.shots[0].note == "B"
+    assert (updated.film is not None) == complete
+
+
+def test_review_releases_both_locks_on_failure(tmp_path, monkeypatch):
+    current, previous = tmp_path / "final", tmp_path / "previous/final"
+    for folder in (current, previous):
+        folder.mkdir(parents=True)
+        publish_generation(folder, "A")
+
+    def fail(*args, **kwargs):
+        for folder in (current, previous):
+            # compare.py discovers its inputs again while the review holds them.
+            assert lktools.find_output(folder).film is not None
+            assert not try_publish(folder)
+        raise lktools.ToolError("failed to decode")
+
+    monkeypatch.setattr(probe, "check", fail)
+    with pytest.raises(lktools.ToolError, match="failed to decode"):
+        review.review(current, against=previous.parent)
+    assert try_publish(current) and try_publish(previous)
 
 
 def test_utf8_delivery_matches_cpp_and_checks_each_joined_file(run_folder, tmp_path, capsys):

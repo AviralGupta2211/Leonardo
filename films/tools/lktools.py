@@ -18,6 +18,8 @@ import subprocess
 import sys
 import tempfile
 import zlib
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
@@ -262,7 +264,21 @@ class Output:
 
 
 def find_output(folder: Path | str, mode: str | None = None) -> Output:
-    """Find a render by mode. Infer the folder and joined movie only without an explicit mode."""
+    """Discover a render. Use open_output when consuming files during publication."""
+    with open_output(folder, mode) as output:
+        return output
+
+
+@contextmanager
+def open_output(folder: Path | str, mode: str | None = None) -> Iterator[Output]:
+    """Keep the verified render stable until the caller has finished reading it."""
+    with locked_folder(folder, mode) as directory:
+        yield _read_output(directory, mode)
+
+
+@contextmanager
+def locked_folder(folder: Path | str, mode: str | None = None) -> Iterator[Path]:
+    """Resolve the mode directory and share the film driver's publication lock."""
     folder = Path(folder)
     if not folder.is_dir():
         raise ToolError(f"{folder} is not a folder")
@@ -279,20 +295,17 @@ def find_output(folder: Path | str, mode: str | None = None) -> Output:
             what = f"holds {', '.join(found)}; pick one with --mode" if found else "has none"
             raise ToolError(f"expected timeline.json in {folder}, which {what}")
         folder = folder / found[0]
-    if sys.platform == "darwin" or sys.platform.startswith("linux"):
-        import fcntl
+    with ExitStack() as resources:
+        if sys.platform == "darwin" or sys.platform.startswith("linux"):
+            import fcntl
 
-        # Use the driver's directory lock so discovery cannot observe half a commit.
-        try:
-            fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
             try:
+                fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
+                resources.callback(os.close, fd)
                 fcntl.flock(fd, fcntl.LOCK_SH)
-                return _read_output(folder, mode)
-            finally:
-                os.close(fd)
-        except OSError as exc:
-            raise ToolError(f"cannot read render in {folder}: {exc.strerror}") from exc
-    return _read_output(folder, mode)
+            except OSError as exc:
+                raise ToolError(f"cannot lock render in {folder}: {exc.strerror}") from exc
+        yield folder
 
 
 def _verify_file(path: Path, expected: str) -> None:
@@ -354,13 +367,23 @@ def _read_output(folder: Path, mode: str | None) -> Output:
                 _verify_file(metrics[i], record.get("metrics"))
             if not delivery["audio"]:
                 wav = None  # An earlier scored render may have left a WAV here.
+            elif "wav" in delivery:
+                _verify_file(wav, delivery["wav"])
+            elif not wav.is_file():
+                # The first stamped deliveries recorded only whether they had a score.
+                raise ToolError(f"missing soundtrack {wav.name} for scored delivery")
     elif film is None and mode is None:
-        others = [
+        # Legacy exports can have custom names, but a mode suffix still identifies
+        # which render the movie belongs to.
+        excluded = ("-silent.mp4", ".part.mp4")
+        if render_mode:
+            excluded += tuple(f"-{m}.mp4" for m in MODES if m != render_mode)
+        joined = [
             p
             for p in sorted(folder.glob("*.mp4"))
-            if p not in shots.values() and not re.match(r"shot-\d+-", p.name)
+            if p.is_file() and not re.match(r"shot-\d+-", p.name)
+            and not p.name.lower().endswith(excluded)
         ]
-        joined = [p for p in others if not p.name.endswith(("-silent.mp4", ".part.mp4"))]
         film = joined[0] if len(joined) == 1 else None
     return Output(
         folder, render_mode, timeline, film, shots, metrics, wav if wav and wav.is_file() else None

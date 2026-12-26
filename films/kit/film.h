@@ -1263,11 +1263,13 @@ class Film {
       }
       if (with_audio) {
         const auto& wav = batch.stage(dir + "/" + safe(name) + ".wav", ".part.wav");
-        if (wav.empty() || !score(wav) || file_size(wav) <= 0 ||
-            !mux_audio(silent.tmp, wav, movie)) {
+        std::string soundtrack;
+        if (!wav.empty() && score(wav)) soundtrack = film_detail::fingerprint(wav);
+        if (soundtrack.empty() || !mux_audio(silent.tmp, wav, movie)) {
           std::fprintf(stderr, "lk: soundtrack failed, no new film published\n");
           return 3;
         }
+        delivery.set("wav", soundtrack);
       }
       const auto video = film_detail::fingerprint(movie);
       if (video.empty()) return 1;

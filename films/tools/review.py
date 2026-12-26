@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from contextlib import ExitStack
 from pathlib import Path
 
 import compare as compare_tool
@@ -105,7 +106,18 @@ def review(folder, *, mode: str | None = None, out_dir: Path | None = None, per_
            cut_radius: int = 3, crops=(), allow=(), tolerance: int = 0,
            target_lufs: float | None = None, against: Path | None = None, changed=()) -> dict:
     """Run every check on one output folder, write the review folder, and return the report."""
-    output = lt.find_output(folder, mode)
+    # Keep both inputs stable from discovery through the final report write.
+    with ExitStack() as inputs:
+        output = inputs.enter_context(lt.open_output(folder, mode))
+        if against is not None:
+            against = inputs.enter_context(lt.locked_folder(against))
+        return _review(output, out_dir=out_dir, per_shot=per_shot, cut_radius=cut_radius,
+                       crops=crops, allow=allow, tolerance=tolerance, target_lufs=target_lufs,
+                       against=against, changed=changed)
+
+
+def _review(output: lt.Output, *, out_dir, per_shot, cut_radius, crops, allow, tolerance,
+            target_lufs, against, changed) -> dict:
     timeline = output.timeline
     if output.film is None:
         raise lt.ToolError(f"{output.folder} holds no joined film yet: render every shot whole "

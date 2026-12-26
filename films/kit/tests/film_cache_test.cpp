@@ -341,6 +341,8 @@ void late_failures(const std::string& root) {
     return lk::audio::write_wav(path, lk::audio::Buffer(8000));
   };
   expect(d.run(o) == 0 && delivery(dir)["audio"].boolean(), "publish a scored film");
+  expect(delivery(dir)["wav"].string() == lk::film_detail::fingerprint(wav),
+         "bind the delivery to the published WAV");
   expect(lk::run_cmd("ffmpeg -v error -nostdin -i " + lk::sh(master) +
                      " -map 0:a:0 -f null -") == 0, "the master contains decodable audio");
   for (const auto& path : {d.film.shot_file(o, 0) + ".json", d.film.shot_file(o, 1) + ".json",
@@ -415,6 +417,7 @@ void late_failures(const std::string& root) {
   fs::rename(root + "/previous.json", timeline);
   expect(d.run(o) == 0 && !delivery(dir)["audio"].boolean() && read(wav) == before.at(wav) &&
              read(master) != before.at(master), "explicit silent output keeps the old WAV");
+  expect(delivery(dir)["wav"].is_null(), "the old WAV does not belong to the silent delivery");
   std::puts("ok  late failures, stills, audio, privacy and publication preflight");
 }
 
