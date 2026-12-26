@@ -33,8 +33,16 @@ export function pieces(film, { most = CLIP_MOST } = {}) {
   });
 }
 
-// A place is a sentence, or { is, shapes } where `shapes` says what its grey shapes stand for.
-const placeOf = (film, name) => { const p = film.places?.[name] ?? name; return typeof p === 'string' ? { is: p } : p; };
+// A place is a sentence, or { is, shapes } where `shapes` says what its grey shapes stand for: one
+// text, or one for each piece of scenery by its name, of which only those in the picture are said.
+// Whatever a prompt names, a model draws.
+const placeOf = (film, name, facts = []) => {
+  const p = film.places?.[name] ?? name;
+  if (typeof p === 'string') return { is: p };
+  if (typeof (p.shapes ?? '') === 'string') return p;
+  const seen = new Set(facts.flatMap((f) => f.scenery));
+  return { ...p, shapes: Object.entries(p.shapes).filter(([set]) => seen.has(set)).map(([, says]) => says).join('; ') };
+};
 const castOf = (facts, shots) => [...new Set(shots.flatMap((i) => facts[i - 1].subjects.map((s) => s.name)))];
 const placesOf = (film, shots) => [...new Set(shots.map((i) => film.shots[i - 1].place).filter(Boolean))];
 
@@ -93,7 +101,7 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
     const here = chosen.filter((f) => f.place === name);
     const from = shown(name);
     const subject = here.length === chosen.length ? 'the whole scene happens' : `${andList(here.map(number))} ${here.length > 1 ? 'happen' : 'happens'}`;
-    const { is, shapes } = placeOf(film, name);
+    const { is, shapes } = placeOf(film, name, here);
     return [sentence(`${subject} ${from.length ? `in the place shown in ${andList(from)}` : 'here'}: ${is}`), form === 'draft' ? sentence(shapes ? `there, ${shapes}` : 'the grey shapes are the place') : ''].filter(Boolean).join(' ');
   }).join(' ');
   const opening = keyed.length === chosen.length ? '' : lookWords(film);
@@ -139,12 +147,13 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
 }
 
 // Text for an image model that turns one draft frame into a real picture with the same framing.
-// Attach, in this order: the draft frame, a sheet for everyone in it, then either the first
-// finished key picture (which fixes the light for the whole film) or a sheet of the place.
+// Attach, in this order: the draft frame, a sheet for everyone in it, a sheet of the place unless
+// `like`, the first finished picture, was taken there, and that picture, which fixes the light.
 export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null } = {}) {
   const f = facts[index - 1];
   const names = f.subjects.filter((s) => (s.enters ?? 0) <= f.key && (s.leaves ?? f.seconds + 1) > f.key).map((s) => s.name);
-  const sheets = (film.sheets ?? []).filter((s) => names.includes(s.of) || (like === null && s.of === f.place));
+  const elsewhere = like === null || facts[like - 1].place !== f.place;
+  const sheets = (film.sheets ?? []).filter((s) => names.includes(s.of) || (elsewhere && s.of === f.place));
   const pictures = [{ kind: 'draft', shot: index, at: f.key }, ...sheets.map((s) => ({ kind: 'sheet', id: s.id, of: s.of })), ...(like === null ? [] : [{ kind: 'key', shot: like, at: facts[like - 1].key }])];
   const tagsOf = (test) => pictures.map((p, i) => (test(p) ? tags.image(i + 1) : null)).filter(Boolean);
   const draft = tags.image(1);
@@ -157,7 +166,7 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
     ? `the head of ${film.cast[name].label} is ${shareWords(head)} of the height of the picture`
     : `${film.cast[name].label} ${be(film.cast[name])} ${shareWords(tall)} of the height of the picture${film.cast[name].class === 'person' ? ' from head to feet' : ''}`));
   const looking = f.subjects.filter((s) => names.includes(s.name) && s.at_key && alive(film.cast[s.name])).map((s) => sentence(`${film.cast[s.name].label} ${gaze(s.at_key.facing)}`));
-  const place = f.place ? placeOf(film, f.place) : null;
+  const place = f.place ? placeOf(film, f.place, [f]) : null;
   if (place?.shapes) what.push(place.shapes);
   const moment = f.events.filter((e) => e.at <= f.key + 1e-6).at(-1) ?? f.events[0];
   const from = tagsOf((p) => p.of === f.place);
@@ -187,7 +196,7 @@ export function sheetPrompt(film, sheet) {
     vehicle: `Reference photographs of one vehicle on one sheet: three-quarter front, side, straight front and three-quarter rear, all at the same scale. The vehicle: ${what}. Real metal, paint, rust, oil and dust. Overcast daylight, plain light grey ground and background, no people, no text.`,
     animal: `Reference photographs of one animal on one sheet: side view, front view, three-quarter rear view, and a close view of the head, at the same scale. The animal: ${what}. Real fur or hide, dry and uneven. ${STUDIO}`,
     // A place is photographed empty, so its light leaves out lamps and vehicles that belong to the story.
-    place: `Photograph of an empty place with no people, no animals and no vehicles: ${what}. ${sheet.light ? sentence(sheet.light) : `${sentence(film.look.light)} ${sentence(film.look.palette)}`} Level horizon, everything in focus, real wear and weather.`,
+    place: `Photograph of an empty place with no people, no animals and no vehicles, and with no signs and no writing anywhere: ${what}. ${sheet.light ? sentence(sheet.light) : `${sentence(film.look.light)} ${sentence(film.look.palette)}`} Level horizon, everything in focus, real wear and weather.`,
   };
   if (!by[sheet.kind]) throw new Error(`sheet "${sheet.id}": kind must be one of ${Object.keys(by).join(', ')}`);
   return `${by[sheet.kind]}${sheet.also ? ` ${sentence(sheet.also)}` : ''}`;

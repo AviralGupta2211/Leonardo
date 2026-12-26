@@ -17,6 +17,10 @@ export class Stage {
     this.paints = new Map();
     this.world = this.film.build(this.kit()) ?? {};
     for (const thing of this.things) this.world[thing.name] ??= thing;
+    for (const [name, { shapes }] of Object.entries(this.film.places ?? {})) {
+      const missing = typeof shapes === 'object' && Object.keys(shapes).find((set) => !this.sets.some((s) => s.node.name === set));
+      if (missing) throw new Error(`the place "${name}" says what "${missing}" is, but there is no k.set('${missing}')`);
+    }
     this.scene.updateMatrixWorld(true);
     this.rest = [];
     this.scene.traverse((node) => this.rest.push({ node, position: node.position.clone(),

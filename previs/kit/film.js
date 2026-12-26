@@ -22,6 +22,7 @@ export function layout(film) {
   for (const [name, entry] of Object.entries(film.cast ?? {})) {
     if (!/^#[0-9a-f]{6}$/i.test(entry.colour ?? '')) wrong(`${name} needs a colour like #c83030`);
     if (entry.part && !film.cast[entry.part]) wrong(`${name} is part of "${entry.part}", which is not in the cast`);
+    if (film.places?.[name]) wrong(`"${name}" is a place and also in the cast: give one of them another name, or their sheets get mixed up`);
     cast[name] = { label: name, class: null, ...entry };
   }
   let start = 0;

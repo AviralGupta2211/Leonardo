@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { cam, distance, keyed, ramp } from '../kit/index.js';
+import { cam, distance, keyed, path, ramp } from '../kit/index.js';
 import { Stage } from '../kit/stage.js';
 import { collect, measure } from '../kit/measure.js';
 import { check } from '../lib/check.mjs';
@@ -41,6 +41,8 @@ test('mistakes in a film file are named', () => {
     [withShot(2, { says: [{ who: 'maya', line: 'Hi', at: 2, to: 4 }] }), /inside the shot/],
     [withShot(1, { camera: undefined }), /needs a camera/],
     [withShot(1, { id: 'stop' }), /same id/],
+    [small({ places: { crate: { is: 'a crate' } } }), /"crate" is a place and also in the cast/],
+    [small({ places: { yard: { is: 'a yard', shapes: { roof: 'tiles' } } } }), /there is no k.set\('roof'\)/],
   ];
   for (const [film, message] of wrong) assert.throws(() => new Stage(film), message);
 });
@@ -115,6 +117,13 @@ test('somebody who sits keeps hips on the seat and feet on the rest, however the
     assert.ok(!faults(film).some((f) => /nothing/.test(f)), `leaning ${lean}: ${faults(film)}`);
   }
   assert.ok(faults(sitter((leo) => leo.sit(1.6, pegs))).includes('1 stands on nothing'), 'a seat with nothing under it is found');
+  // Crouching is on the feet, so it needs no seat.
+  const low = sitter((leo) => leo.at([2, 0, 1], 90).crouch(1).lean(30));
+  const stage = new Stage(low);
+  stage.frame(0);
+  near(stage.world.leo.middle().y, 0.2 * 1.7, 0.01);
+  near(stage.world.leo.legs[0].b.localToWorld(new THREE.Vector3(0, (0.255 * 1.7) / 2, 0)).y, 0.03 * 1.7, 0.02);
+  assert.ok(!faults(low).some((f) => /nothing/.test(f)), `${faults(low)}`);
   assert.throws(() => new Stage(small({ build(k) { small().build(k); k.person('leo').sit(0.5); }, cast: { leo: { label: 'Leo', class: 'person', colour: '#8040c0' } } })), /legs: true/);
 });
 
@@ -132,6 +141,8 @@ const planted = [
   ['1 subject not seen', withShot(1, { camera: cam.still({ pos: [0, 1.5, 9], look: [0, 1.1, 20] }) })],
   ['1 subject too small', withShot(1, { camera: cam.still({ pos: [0, 1.5, 120], look: [0, 1.1, 0], lens: 24 }) })],
   ['1 too fast to see', withShot(1, { camera: (t) => ({ pos: new THREE.Vector3(0, 1.5, 0.5), look: new THREE.Vector3(30 * Math.sin(0.6 * t), 1.1, 0.5 - 30 * Math.cos(0.6 * t)), lens: 35, roll: 0 }) })],
+  ['1 hand falls short', withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 90).reach('left', [2, 1, 0]); w.crate.at([2.6, 0, -1.5]); } }, { build(k) { const { person } = k; small().build({ ...k, person: (name) => person(name, { arms: true }) }); } })],
+  ['1 named but not seen', withShot(1, { act(t, w) { w.maya.go(path([[-3, 0], [3, 0]]), 1.2 + 1.2 * t); w.crate.show(false); } })],
   ['2 speech too fast', withShot(2, { says: [{ who: 'maya', line: 'Who is there and what do you want from me', at: 1, to: 2 }] })],
   ['2 crossed line', withShot(2, { camera: cam.frame('maya', { size: 'medium close-up', lens: 50, looks: 'left', turn: 40 }) })],
   ['2 twin cut', small({ shots: ([, stop]) => [{ ...stop, id: 'first', says: [] }, { ...stop, camera: cam.frame('maya', { size: 'medium close-up', lens: 50, looks: 'right', turn: 30 }) }] })],
@@ -204,6 +215,33 @@ test('which way somebody looks is said from the picture\'s point of view', () =>
   const film = withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 177 + 2 * t); w.crate.at([2.6, 0, -1.5], 20); } });
   const { film: done, facts } = read(film);
   assert.match(compile(done, facts, { shots: [1] }).text, /Maya is seen from behind\./);
+});
+
+test('only scenery that is in the picture is named', () => {
+  const build = (k) => { small().build(k); k.set('tower').box({ size: [2, 9, 2], at: [0, 4.5, 12] }); };
+  const places = { yard: { is: 'a walled stone yard', shapes: { yard: 'the grey walls are old stone', tower: 'the tall box is a water tower' } } };
+  const { film, facts } = read(small({ build, places }));
+  assert.deepEqual(facts.map((f) => f.scenery), [['yard'], ['yard']], 'the tower stands behind the camera');
+  for (const text of [keyPrompt(film, facts, 1).text, compile(film, facts, { shots: [1] }).text]) {
+    assert.match(text, /old stone/);
+    assert.doesNotMatch(text, /tower/);
+  }
+});
+
+test('a shot in another place than the first gets that place\'s sheet', () => {
+  const places = { yard: { is: 'a yard' }, lane: { is: 'a lane' } };
+  const film = small({ places, sheets: [{ id: 'yard', of: 'yard', kind: 'place' }, { id: 'lane', of: 'lane', kind: 'place' }], shots: (shots) => [shots[0], { ...shots[1], place: 'lane' }, { ...shots[1], id: 'back' }] });
+  const { film: f, facts } = read(film);
+  const kinds = (i) => keyPrompt(f, facts, i, { like: 1 }).pictures.map((p) => p.id ?? p.kind);
+  assert.deepEqual([kinds(2), kinds(3)], [['draft', 'lane', 'key'], ['draft', 'key']]);
+});
+
+test('the camera is as high as it is above the ground that its subject stands on', () => {
+  const up = (lift) => small({
+    build(k) { small().build(k); k.set('hill').box({ size: [12, 0.2, 6], at: [0, lift - 0.1, 0] }); },
+    shots: ([walk]) => [{ ...walk, act(t, w) { w.maya.at([0, lift, 0], 90); w.crate.at([2.6, lift, -1.5]); }, camera: cam.still({ pos: [0, lift + 1.5, 9], look: [0, lift + 1.1, 0], lens: 35 }) }],
+  });
+  for (const lift of [0, -3, 40]) assert.deepEqual(read(up(lift)).facts[0].camera.height, [1.5, 1.5]);
 });
 
 test('a share of the picture is said in words', () => {

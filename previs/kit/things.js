@@ -19,8 +19,8 @@ const euler = (turn) => {
 // The shapes a draft can hold. Each is centred on its own origin, as in FORMATS.md.
 const GEOMETRY = {
   box: ({ size }) => new THREE.BoxGeometry(...size),
-  sphere: ({ radius }) => new THREE.SphereGeometry(radius, 20, 14),
-  ellipsoid: ({ radii }) => new THREE.SphereGeometry(1, 20, 14).scale(...radii),
+  sphere: ({ radius, fine = 20 }) => new THREE.SphereGeometry(radius, fine, Math.round(0.7 * fine)),
+  ellipsoid: ({ radii, fine = 20 }) => new THREE.SphereGeometry(1, fine, Math.round(0.7 * fine)).scale(...radii),
   capsule: ({ radius, height }) => new THREE.CapsuleGeometry(radius, height, 6, 16),
   cylinder: ({ radius, height }) => new THREE.CylinderGeometry(radius, radius, height, 20),
   cone: ({ radius, height }) => new THREE.ConeGeometry(radius, height, 16),
@@ -72,7 +72,7 @@ export class Assembly {
   // Many copies of one shape as a single mesh: sleepers, trees, windows. `places` is a list of
   // { at, turn, scale }.
   many(type, sizes, places, options) {
-    const one = GEOMETRY[type](sizes);
+    const one = GEOMETRY[type]({ fine: 9, ...sizes }); // hundreds of smooth spheres would slow every check
     const copies = places.map(({ at, turn, scale = 1 }) => {
       const s = Array.isArray(scale) ? scale : [scale, scale, scale];
       return one.clone().applyMatrix4(new THREE.Matrix4().compose(new Vector3(...at),
@@ -223,15 +223,21 @@ export class Person extends Thing {
   // Sit on something `seat` metres above the ground they were put on. The feet are `ahead` metres in
   // front of the hips, `apart` from each other, on the ground or on a rest that high above it.
   sit(seat = 0.45, { ahead = 0.42, apart = 0.22, rest = 0 } = {}) {
-    if (!this.legged) throw new Error(`${this.name} has no legs to sit with: make them with legs: true`);
-    this.seated = { seat, hips: seat + 0.045 * this.h, ahead, apart, rest };
-    return this.settle();
+    return this.settle({ seat, hips: seat + 0.045 * this.h, ahead, apart, rest });
   }
 
-  // Keep the hips on the seat and the feet on the rest, whichever way the body leans.
-  settle() {
+  // Go down on both feet: 0 is straight legs and 1 is squatting. `lean` then bends them at the hips,
+  // so `crouch(0).lean(60)` bends over and `crouch(0.8)` hides behind a wall.
+  crouch(low = 0.5, { ahead = (0.03 + 0.07 * low) * this.h, apart = 0.2 } = {}) {
+    return this.settle({ seat: null, hips: lerp(0.5, 0.2, low) * this.h, ahead, apart, rest: 0 });
+  }
+
+  // Keep the hips and the feet where they are, whichever way the body leans.
+  settle(pose = this.seated) {
+    if (!this.legged) throw new Error(`${this.name} has no legs for this: make them with legs: true`);
+    this.seated = pose;
     const trunk = this.trunk.node;
-    const { hips, ahead, apart, rest } = this.seated;
+    const { hips, ahead, apart, rest } = pose;
     trunk.position.copy(new Vector3(0, -0.5 * this.h, 0).applyEuler(trunk.rotation)).add(new Vector3(0, hips, 0));
     this.legs.forEach((leg, i) => {
       const side = i === 0 ? 1 : -1;
@@ -291,22 +297,35 @@ export class Person extends Thing {
     this.bend(leg, hip, foot, new Vector3(0, 0, 1));
   }
 
-  // Put a hand on a point in the world. The elbow hangs down and out.
-  reach(side, point) {
+  // Put a hand on a point in the world, as far as the arm goes: 0.375 of their height from the
+  // shoulder. The elbow hangs down and a little out. `elbow` points it elsewhere: [out, up, ahead].
+  reach(side, point, options) {
     this.trunk.node.updateWorldMatrix(true, false);
-    return this.reachLocal(side, this.trunk.node.worldToLocal(vector(point)));
+    return this.reachLocal(side, this.trunk.node.worldToLocal(vector(point)), options);
   }
 
   // The same with the point in the body's own space: x to their left, y up, z ahead.
-  reachLocal(side, point) {
+  reachLocal(side, point, { elbow = [0.5, -1, -0.4] } = {}) {
     const limb = this.limbs[side];
     if (!limb) throw new Error(`${this.name} has no ${side} arm: make them with arms: '${side}'`);
     const out = side === 'left' ? 1 : -1;
     const shoulder = new Vector3(out * 0.112 * this.h, 0.795 * this.h, 0);
-    limb.hand = this.bend(limb, shoulder, vector(point), new Vector3(out * 0.5, -1, -0.4));
+    limb.short = shoulder.distanceTo(vector(point)) - limb.upper - limb.lower; // metres it falls short, if positive
+    limb.hand = this.bend(limb, shoulder, vector(point), new Vector3(out * elbow[0], elbow[1], elbow[2]));
     return this;
   }
 
+  // Put a foot on a point in the world, such as the ground beside a motorbike. Needs legs.
+  foot(side, point) {
+    if (!this.legged) throw new Error(`${this.name} has no legs: make them with legs: true`);
+    const out = side === 'left' ? 1 : -1;
+    this.trunk.node.updateWorldMatrix(true, false);
+    const goal = this.trunk.node.worldToLocal(vector(point).add(new Vector3(0, 0.03 * this.h, 0)));
+    this.bend(this.legs[side === 'left' ? 0 : 1], new Vector3(out * 0.05 * this.h, 0.5 * this.h, 0), goal, new Vector3(out * 0.4, 0.4, 1));
+    return this;
+  }
+
+  // Where that hand is now, in the world: for what it holds.
   hand(side) { this.trunk.node.updateWorldMatrix(true, false); return this.limbs[side].hand.clone().applyMatrix4(this.trunk.node.matrixWorld); }
 
   // Two bones from `root` to `goal`, bending towards `hint`. Returns where the end lands.

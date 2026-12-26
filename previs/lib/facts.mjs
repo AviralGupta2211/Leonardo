@@ -1,9 +1,10 @@
 // What each shot is, measured from the scene: lens, height, shot size, moves, who stands where.
 // Every number and side in a prompt comes from here, so words and draft cannot disagree. The names
 // and thresholds are those of research/05-shot-language.md.
+import * as THREE from 'three';
 import { sensor, viewAngle } from '../kit/camera.js';
 import { deg } from '../kit/ease.js';
-import { measure } from '../kit/measure.js';
+import { collect, measure, sceneryIn } from '../kit/measure.js';
 
 const HEAD_SIZES = [[1.0, 'extreme close-up'], [0.52, 'close-up'], [0.36, 'medium close-up'], [0.24, 'medium shot'],
   [0.14, 'medium wide shot'], [0.08, 'full shot'], [0.033, 'wide shot'], [0, 'extreme wide shot']];
@@ -185,6 +186,27 @@ function unseenOf(stage, { shot, path }) {
   });
 }
 
+// How high the camera is above the ground that the main subject is on, at the start and at the end.
+// Somebody on a hillside or a bridge is filmed from their own ground, not from zero.
+function heightOf(stage, { shot, path, main }) {
+  const thing = stage.things.find((t) => t.name === main);
+  const ray = new THREE.Raycaster();
+  return [0, shot.frames - 1].map((i) => {
+    stage.at(shot, i / stage.film.fps);
+    const from = thing ? thing.ground() : path[i].pos.clone();
+    ray.set(from.clone().add(new THREE.Vector3(0, 0.5, 0)), new THREE.Vector3(0, -1, 0));
+    const hit = ray.intersectObjects(stage.sets.flatMap((set) => collect(set.node)), false)[0];
+    return num(path[i].pos.y - (hit ? hit.point.y : thing ? from.y : 0));
+  });
+}
+
+// The names of the scenery that can be seen at any time of a shot.
+function sceneryOf(stage, { shot }) {
+  const seen = new Set();
+  for (const u of [0, 0.25, 0.5, 0.75, 1]) { stage.frame(shot.start + Math.round(u * (shot.frames - 1)), shot.index); for (const name of sceneryIn(stage)) seen.add(name); }
+  return [...seen];
+}
+
 // The facts of one shot in the shape of spec.json.
 export function factsOf(stage, study) {
   const { film } = stage;
@@ -215,9 +237,9 @@ export function factsOf(stage, study) {
   const target = subjects.find((s) => s.main);
   return { index: shot.index, id: shot.id, name: shot.name, start: num(shot.startSeconds, 4), end: num(shot.startSeconds + shot.seconds, 4),
     seconds: shot.seconds, lens_mm: ends((i) => num(path[i].lens, 1)), hfov: ends((i) => num(viewAngle(stage.sensor.w, path[i].lens), 1)),
-    camera: { height: ends((i) => num(path[i].pos.y)), pitch: ends((i) => num(path[i].pitch, 1)), distance: target ? target.depth : null,
+    camera: { height: heightOf(stage, study), pitch: ends((i) => num(path[i].pitch, 1)), distance: target ? target.depth : null,
       moves: study.moves, steadiness: study.steadiness },
-    subjects, counts,
+    subjects, counts, scenery: sceneryOf(stage, study),
     speech: shot.says.map((s) => ({ who: s.who, line: s.line, language: s.language ?? 'English', start: s.at, end: s.to, manner: s.manner ?? null })),
     events: shot.action.map((b) => ({ at: b.at, does: b.does, sound: b.sound ?? null, contact: Boolean(b.contact) })),
     sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null, key,

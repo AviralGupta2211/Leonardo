@@ -56,7 +56,7 @@ export default {
       houses.box({ size: [4.9, high, 4], at: [x, high / 2, -4.6], tone: 0.46 + 0.16 * random() });
       for (const y of [1.6, 4.2]) houses.box({ size: [1.1, 1.3, 0.12], at: [x + 0.8, y, -2.56], tone: 0.3 });
     }
-    k.person('asha', { arms: true });
+    k.person('asha', { arms: true, legs: true });
     k.animal('moti', { height: 0.52 });
   },
 
@@ -95,7 +95,8 @@ export default {
       id: 'home', name: 'Home', seconds: 5, main: 'moti', place: 'street', key: 3,
       act(t, w) {
         w.moti.go(home, distance(t, [[0, 5.1], [2.1, 5.1], [3.4, 0]]));
-        w.asha.at([2, 0, 0.6], 90).lean(15 * ramp(t, 2.4, 4)).look(0, 30 * ramp(t, 1.5, 3.2));
+        const down = ramp(t, 2.4, 3.6);
+        w.asha.at([2, 0, 0.6], 90).crouch(0.7 * down).lean(35 * down).look(0, 25 * ramp(t, 1.2, 2.4) - 20 * down);
         w.asha.reach('left', w.asha.hand('left').lerp(w.moti.focus(), ramp(t, 2.6, 3.8)));
       },
       camera: cam.between(
@@ -103,7 +104,7 @@ export default {
         cam.still({ pos: [2.2, 0.8, 4.4], look: [2.7, 0.75, 0.5], lens: 34 })),
       action: [
         { at: 0, does: 'The dog races down the wet street towards her, ears flat' },
-        { at: 3, does: 'He reaches her, wagging his whole body, and she bends down to him laughing' },
+        { at: 3, does: 'He reaches her, wagging his whole body, and she crouches down to him laughing' },
       ],
       sound: ['claws on stone', 'a happy whine', 'the woman laughing'],
     },

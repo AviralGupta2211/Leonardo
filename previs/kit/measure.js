@@ -51,6 +51,27 @@ function boxOf(meshes, camera) {
   return seen ? { box: box.map((v) => round(v)), depth: depth / seen } : null;
 }
 
+// The names of the scenery with something in the frame, whether or not something else hides it.
+export function sceneryIn(stage) {
+  const { camera } = stage;
+  const { planes } = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const here = (mesh) => {
+    if (!visible(mesh)) return false;
+    const back = mesh.matrixWorld.clone().invert();
+    const sides = planes.map((plane) => plane.clone().applyMatrix4(back));
+    const { index, attributes: { position } } = mesh.geometry;
+    const p = position.array;
+    // A triangle is out of the picture when all of it lies beyond one side of the view.
+    const beyond = ({ normal: { x, y, z }, constant }, corners) => corners.every((v) => p[3 * v] * x + p[3 * v + 1] * y + p[3 * v + 2] * z + constant < 0);
+    for (let i = 0; i < (index?.count ?? position.count); i += 3) {
+      const corners = index ? [index.array[i], index.array[i + 1], index.array[i + 2]] : [i, i + 1, i + 2];
+      if (!sides.some((side) => beyond(side, corners))) return true;
+    }
+    return false;
+  };
+  return [...new Set(stage.sets.filter((set) => (set.meshes ??= collect(set.node)).some(here)).map((set) => set.node.name))];
+}
+
 const inside = (b) => b && b[0] < 1 && b[2] > 0 && b[1] < 1 && b[3] > 0;
 
 // One record for each named thing that is at least partly in the frame, plus the camera.

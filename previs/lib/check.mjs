@@ -32,7 +32,7 @@ const RULES = {
   },
   'subject cut by the frame': ({ frames, main, facts }) => {
     const subject = facts.subjects.find((s) => s.main);
-    if (!subject || !/wide|full/.test(subject.size[0])) return [];
+    if (!subject || !/wide|full/.test(subject.size[0]) || /^medium/.test(subject.size[0])) return [];
     const o = frames[Math.floor(frames.length / 2)].objects[main];
     if (!o) return [];
     const out = [o.full[0] < -0.01 && 'left', o.full[2] > 1.01 && 'right', o.full[1] < -0.01 && 'top', o.full[3] > 1.01 && 'bottom'].filter(Boolean);
@@ -93,7 +93,8 @@ const RULES = {
         if (!frames[i].objects[one.name]) continue;
         stage.at(shot, i / fps);
         // What bears them: the ground under their feet, or the seat under somebody who sits.
-        const [part, does, low, above, deep] = one.seated ? ['hips', 'sits', one.seated.seat, 0.3, 0.45] : ['feet', 'stands', 0, 0.6, 1.1];
+        const seat = one.seated?.seat ?? null;
+        const [part, does, low, above, deep] = seat === null ? ['feet', 'stands', 0, 0.6, 1.1] : ['hips', 'sits', seat, 0.3, 0.45];
         ray.set(one.point([0, low + above, 0]), new Vector3(0, -1, 0));
         ray.far = deep;
         const hit = ray.intersectObjects(collect(stage.scene).filter((m) => !inside(m, one)), false)[0];
@@ -103,6 +104,23 @@ const RULES = {
       }
     }
     return found;
+  },
+  'hand falls short': ({ shot, stage, frames, fps }) => stage.things.filter((t) => t.limbs).flatMap((one) => {
+    let worst = null;
+    for (let i = 0; i < frames.length; i += 4) {
+      if (!frames[i].objects[one.name]) continue;
+      stage.at(shot, i / fps);
+      for (const [side, { short }] of Object.entries(one.limbs)) if (short > (worst?.short ?? 0.1)) worst = { side, short, at: i / fps };
+    }
+    return worst ? [{ level: 'warn', text: `${one.name}'s ${worst.side} hand stops ${Math.round(100 * worst.short)} cm short of what it reaches for`, at: worst.at }] : [];
+  }),
+  'named but not seen': ({ shot, stage, facts }) => {
+    const seen = new Set(facts.subjects.map((s) => s.name));
+    return Object.entries(stage.film.cast).filter(([name]) => !seen.has(name)).flatMap(([name, entry]) => {
+      const noun = entry.label.split(/ (?:of|with|in|from) /)[0].split(' ').at(-1);
+      const beat = shot.action.find((b) => new RegExp(`\\b${noun}\\b`, 'i').test(b.does));
+      return beat ? [{ level: 'warn', text: `the action names ${entry.label}, which cannot be seen in this shot: a video model will put it into the picture`, at: beat.at }] : [];
+    });
   },
   'too fast to see': ({ path, facts, stage, fps }) => {
     if (facts.camera.moves.some((m) => m.pace || /whip/.test(m.name))) return [];
@@ -137,7 +155,7 @@ const RULES = {
 };
 
 // Rules about a cut look at the shots on both sides of it.
-function joins(before, after) {
+function joins(before, after, cast) {
   const found = [];
   const a = before.frames.at(-1);
   const b = after.frames[0];
@@ -153,7 +171,8 @@ function joins(before, after) {
     const facing = (o) => (Math.abs(o.facing) > 20 && Math.abs(o.facing) < 160 ? Math.sign(o.facing) : 0);
     if (facing(p) * facing(q) < 0) found.push({ rule: 'crossed line', level: 'warn', text: `${before.main} faces ${p.facing > 0 ? 'right' : 'left'} before the cut and ${q.facing > 0 ? 'right' : 'left'} after it` });
   }
-  const both = Object.keys(a.objects).filter((name) => b.objects[name]);
+  // Only what moves about can swap sides. A house that somebody stood in before the cut has not.
+  const both = Object.keys(a.objects).filter((name) => b.objects[name] && cast[name].class);
   for (let i = 0; i < both.length; i += 1) {
     for (let j = i + 1; j < both.length; j += 1) {
       const middle = (f, n) => (f.objects[n].box[0] + f.objects[n].box[2]) / 2;
@@ -170,7 +189,7 @@ export function check(stage, studies, facts) {
     const allowed = new Set(study.shot.allow ?? []);
     const context = { ...study, stage, facts: facts[i], fps };
     const found = Object.entries(RULES).flatMap(([rule, test]) => test(context).map((f) => ({ rule, ...f })));
-    if (i > 0) found.push(...joins(studies[i - 1], study));
+    if (i > 0) found.push(...joins(studies[i - 1], study, stage.film.cast));
     return { index: study.shot.index, id: study.shot.id, found: found.map((f) => ({ ...f, at: f.at === undefined ? null : Number(f.at.toFixed(2)),
       level: allowed.has(f.rule) ? 'allowed' : f.level })) };
   });

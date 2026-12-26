@@ -9,9 +9,10 @@ import { parseArgs } from 'node:util';
 const HOME = dirname(fileURLToPath(import.meta.url));
 const HELP = `usage: node previs/cli.mjs <command> <film.js> [options]
 
-  check     work through every frame without drawing and list the faults (about a second)
+  check     work through every frame without drawing and list the faults (seconds)
   plan      write timeline, spec, plan and prompts, without drawing
-  still     draw single frames into one sheet      --at 1:0.5,2:1 (shot:seconds)  --review
+  still     draw single frames into one sheet
+            --at 1:0.5,2:1 (shot:seconds)  --width 960  --review adds the measuring lines
   render    draw everything: clean and review films, passes, measurements, board  --no-review
   pieces    make the clip of each shot that a video model gets, at least 4 s long
             --most 10 puts shots together into clips of up to 10 s instead
