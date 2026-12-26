@@ -92,6 +92,32 @@ test('camera moves get their names', () => {
   assert.deepEqual(named(cam.orbit([0, 1.5, 0], { radius: 6, from: 0, to: 60 })).slice(0, 1), ['orbit to the right']);
 });
 
+test('somebody who sits keeps hips on the seat and feet on the rest, however they lean', () => {
+  const sitter = (pose) => small({
+    build(k) { small().build(k); k.thing('bike', { tall: 1 }).box({ size: [0.3, 0.1, 1], at: [0, 0.75, 0] }); k.person('leo', { legs: true }); },
+    cast: { bike: { label: 'the bike', colour: '#30a050' }, leo: { label: 'Leo', class: 'person', colour: '#8040c0' } },
+    shots: (shots) => shots.map((s) => ({ ...s, act(t, w) { s.act(t, w); w.bike.at([-1, 0, 1], 90); pose(w.leo.at([-1, 0, 1], 90)); } })),
+  });
+  const pegs = { ahead: 0.1, rest: 0.3, apart: 0.4 };
+  for (const lean of [0, 25]) {
+    const film = sitter((leo) => leo.sit(0.8, pegs).lean(lean));
+    const stage = new Stage(film);
+    stage.frame(0);
+    const { leo } = stage.world;
+    const ends = (mesh, y) => mesh.localToWorld(new THREE.Vector3(0, y, 0));
+    leo.node.updateWorldMatrix(true, true);
+    const [thigh, shin] = [leo.legs[0].a, leo.legs[0].b];
+    const hip = ends(thigh, -(0.24 * 1.7) / 2);
+    const foot = ends(shin, (0.255 * 1.7) / 2);
+    near(hip.y, 0.8 + 0.045 * 1.7, 0.02);
+    near(foot.y, 0.3 + 0.03 * 1.7, 0.02);
+    near(foot.x, -1 + 0.1, 0.02);
+    assert.ok(!faults(film).some((f) => /nothing/.test(f)), `leaning ${lean}: ${faults(film)}`);
+  }
+  assert.ok(faults(sitter((leo) => leo.sit(1.6, pegs))).includes('1 stands on nothing'), 'a seat with nothing under it is found');
+  assert.throws(() => new Stage(small({ build(k) { small().build(k); k.person('leo').sit(0.5); }, cast: { leo: { label: 'Leo', class: 'person', colour: '#8040c0' } } })), /legs: true/);
+});
+
 // ------------------------------------------------------------------------------------------------
 // Faults
 // ------------------------------------------------------------------------------------------------

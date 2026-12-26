@@ -92,12 +92,13 @@ const RULES = {
       for (let i = 0; i < frames.length; i += 6) {
         if (!frames[i].objects[one.name]) continue;
         stage.at(shot, i / fps);
-        const feet = one.ground();
-        ray.set(feet.clone().add(new Vector3(0, 0.6, 0)), new Vector3(0, -1, 0));
-        ray.far = 1.1;
+        // What bears them: the ground under their feet, or the seat under somebody who sits.
+        const [part, does, low, above, deep] = one.seated ? ['hips', 'sits', one.seated.seat, 0.3, 0.45] : ['feet', 'stands', 0, 0.6, 1.1];
+        ray.set(one.point([0, low + above, 0]), new Vector3(0, -1, 0));
+        ray.far = deep;
         const hit = ray.intersectObjects(collect(stage.scene).filter((m) => !inside(m, one)), false)[0];
-        if (hit && hit.distance > 0.3) continue;
-        found.push({ level: 'warn', text: hit ? `${one.name}'s feet are ${Math.round(100 * (0.6 - hit.distance))} cm inside ${hit.object.name || 'the ground'}` : `${one.name} stands on nothing`, at: i / fps });
+        if (hit && hit.distance > above / 2) continue;
+        found.push({ level: 'warn', text: hit ? `${one.name}'s ${part} are ${Math.round(100 * (above - hit.distance))} cm inside ${hit.object.name || 'the ground'}` : `${one.name} ${does} on nothing`, at: i / fps });
         break;
       }
     }

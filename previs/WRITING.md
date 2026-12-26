@@ -89,11 +89,13 @@ Shapes are `box`, `sphere`, `ellipsoid`, `capsule`, `cylinder`, `cone`, `bar`, `
 | `w.asha.at([x, y, z], yaw)` | Stand there, facing that way |
 | `w.asha.go(way, metres, { gait: 'run' })` | Walk or run along `path([...])`. Steps follow the distance, so feet never slide |
 | `.look(left, down)`, `.lookAt(point)`, `.lean(forward)` | Head and body, in degrees |
-| `.reach('left', point)`, `.reachLocal('left', [side, up, ahead])` | A hand to a point |
+| `.reach('left', point)`, `.reachLocal('left', [side, up, ahead])` | A hand to a point. Needs `arms: true` |
+| `.sit(0.45, { ahead, apart, rest })` | On something 45 cm high, feet `ahead` of the hips. `rest` lifts them onto pegs or a step. Needs `legs: true` |
 | `.show(false)` | Not in this shot |
 
-Leave arms and legs off unless a hand does something: a video model walks a plain figure naturally and
-copies stiff limbs. `distance(t, [[0, 5], [3, 0]])` gives metres covered while the speed goes from 5 to
+Leave arms and legs off unless a hand does something or somebody sits: a video model walks a plain
+figure naturally and copies stiff limbs. Put somebody on a bench, a cart or a motorbike by giving them
+the same `at` as the thing they sit on, then `sit`, then `lean` and `reach`. `distance(t, [[0, 5], [3, 0]])` gives metres covered while the speed goes from 5 to
 0 in 3 seconds. `ramp(t, from, to)` runs from 0 to 1. `k.rng('name')` gives chance that is the same in
 every run. `Math.random` would make every page draw another film.
 
@@ -121,7 +123,12 @@ looked right before a cut looks left after it.
 - **Do not name what is out of the picture.** A model that reads "the train is coming" draws a train.
   Put the name in `unseen` and give it a `glow`: the prompt then says where its light comes from and
   that nothing else of it can be seen.
-- **Say what the grey shapes are**, or the model invents something for them.
+- **Keep noises out of `does`.** They belong in `sound`. "A whistle sounds and his head snaps round" put a
+  train into three pictures of four. "His head snaps round and he listens" did not.
+- **Say what the grey shapes are**, or the model invents something for them. Say it exactly: "the thin
+  posts with one bar along the top are a plain iron railing" keeps the railing the same in every shot,
+  "the railing" gives another one each time.
+- **Describe a place by its materials and weather.** What stands where is the draft's business.
 - **Leave out** Blender, render, 3D, mannequin and placeholder. `check` lists words like these with the
   reason.
 - **Speech**: one short line per shot, in the language it is spoken in. The model may say it earlier

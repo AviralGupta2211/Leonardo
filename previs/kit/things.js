@@ -157,8 +157,8 @@ export class Thing extends Assembly {
   reset() {}
 }
 
-// A standing person about `height` metres tall. Without options: a coat-like body, a head and a
-// dark visor that shows where they look.
+// A person about `height` metres tall. Without options: a coat-like body, a head and a dark visor
+// that shows where they look. `arms` and `legs` add limbs: sitting needs legs.
 export class Person extends Thing {
   constructor(stage, name, colour, { height = 1.7, build = 1, arms = false, legs = false,
     head, visor = '#20242a', hat } = {}) {
@@ -196,6 +196,7 @@ export class Person extends Thing {
   }
 
   get headHeight() { return 0.134 * this.h; }
+  middle() { return this.point([0, this.seated ? this.seated.hips : this.tall / 2, 0]); }
   focus() { this.neck.node.updateWorldMatrix(true, false); return new Vector3(0, 0.07 * this.h, 0).applyMatrix4(this.neck.node.matrixWorld); }
   // The way they look, which is the body's heading plus the turn of the head.
   heading() {
@@ -204,6 +205,7 @@ export class Person extends Thing {
   }
 
   reset() {
+    this.seated = null;
     this.trunk.node.position.set(0, 0, 0);
     this.trunk.node.rotation.set(0, 0, 0);
     this.neck.node.rotation.set(0, 0, 0);
@@ -211,7 +213,34 @@ export class Person extends Thing {
     if (this.legged) this.legs.forEach((leg, i) => this.stand(leg, i, 0, 0));
   }
 
-  lean(forward, side = 0) { this.trunk.node.rotation.set(rad(forward), 0, rad(-side)); return this; }
+  lean(forward, side = 0) {
+    const trunk = this.trunk.node;
+    trunk.rotation.set(rad(forward), 0, rad(-side));
+    if (this.seated) this.settle();
+    return this;
+  }
+
+  // Sit on something `seat` metres above the ground they were put on. The feet are `ahead` metres in
+  // front of the hips, `apart` from each other, on the ground or on a rest that high above it.
+  sit(seat = 0.45, { ahead = 0.42, apart = 0.22, rest = 0 } = {}) {
+    if (!this.legged) throw new Error(`${this.name} has no legs to sit with: make them with legs: true`);
+    this.seated = { seat, hips: seat + 0.045 * this.h, ahead, apart, rest };
+    return this.settle();
+  }
+
+  // Keep the hips on the seat and the feet on the rest, whichever way the body leans.
+  settle() {
+    const trunk = this.trunk.node;
+    const { hips, ahead, apart, rest } = this.seated;
+    trunk.position.copy(new Vector3(0, -0.5 * this.h, 0).applyEuler(trunk.rotation)).add(new Vector3(0, hips, 0));
+    this.legs.forEach((leg, i) => {
+      const side = i === 0 ? 1 : -1;
+      const foot = trunk.worldToLocal(this.node.localToWorld(new Vector3((side * apart) / 2, rest + 0.03 * this.h, ahead)));
+      this.bend(leg, new Vector3(side * 0.05 * this.h, 0.5 * this.h, 0), foot, new Vector3(side * apart, 1, 2));
+    });
+    return this;
+  }
+
   // Turn the head: degrees to their own left, and down.
   look(left = 0, down = 0) { this.neck.node.rotation.set(rad(down), rad(left), 0, 'YXZ'); return this; }
 
