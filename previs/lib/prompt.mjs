@@ -8,7 +8,7 @@
 // Each shot can also have a key picture: a draft frame that an image model has made real. It locks
 // the look, so the light and the materials do not depend on words.
 import { CLIP_MOST, clipSeconds } from '../kit/film.js';
-import { alive, andList, be, count, gaze, lint, seconds, sentence, shareWords, shotWords, standIn, unseenWords } from './words.mjs';
+import { alive, andList, be, count, gaze, lint, living, seconds, sentence, shareWords, shotWords, standIn, unseenWords } from './words.mjs';
 
 // How each model spells its references.
 export const TAGS = {
@@ -85,6 +85,23 @@ const gazesOf = (film, f) => f.subjects.filter((s) => alive(film.cast[s.name]) &
   return sentence(Math.abs(turned) > 40 ? `at the start ${label} ${gaze(a)}, and at the end ${gaze(b)}` : `${label} ${gaze(there?.facing ?? a + turned / 2)}`);
 }).join(' ');
 
+// What to take from the clip. A model told to follow it exactly also copies a stiff figure, stride by
+// stride. Told that the figure only stands in for a body, it gave the same shot breath and weight and kept
+// to the camera as well (README.md). Recorded movement is real, and that is said too.
+function followWords(film, chosen, clip, names) {
+  const many = chosen.length > 1;
+  const once = many ? '' : ', in one continuous take with no cuts';
+  const bodies = names.filter((name) => living(film.cast[name]));
+  if (!bodies.length) return `${clip} sets the camera, the framing${many ? ', every position and movement, and the moment of each cut' : ' and every position and movement'}. Follow it exactly${once}.`;
+  const real = bodies.filter((name) => chosen.some((f) => f.subjects.some((s) => s.name === name && s.recorded)));
+  const stiff = bodies.filter((name) => !real.includes(name));
+  const who = (some) => andList(some.map((name) => standIn(film.cast[name])));
+  return [`${clip} is a rough draft of ${many ? 'these shots' : 'this shot'}${once}. Take from it the camera, the framing${many ? ', the moment of each cut' : ''} and where everything is at every moment.`,
+    real.length && `The movement of ${who(real)} was recorded from ${real.length > 1 ? 'real people' : 'a real person'}: copy every step, the swing of the arms, the lean of the body and its rise and fall.`,
+    stiff.length && `Do not copy how ${who(stiff)} ${stiff.length > 1 ? 'move' : 'moves'}: ${stiff.length > 1 ? 'they are stiff stand-ins for living bodies, which breathe, shift their weight and are' : 'it is a stiff stand-in for a living body, which breathes, shifts its weight and is'} never quite still.`,
+  ].filter(Boolean).join(' ');
+}
+
 // A clip of a camera that stands still shows a video model nothing about the camera, so it is said.
 const STILL = 'the camera stands on a tripod: it does not move, tilt or zoom at any time';
 const isStill = (f) => !f.camera.moves.length && f.camera.steadiness === 'locked';
@@ -119,7 +136,8 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
       return `${standIn(entry)} ${be(entry)} ${entry.label}${from.length ? ` from ${andList(from)}` : ''}${entry.is ? `, ${entry.is}` : ''}`;
     });
     lines.push(medium(film));
-    lines.push(`${tags.video(1)} sets the camera, the framing${many ? ', every position and movement, and the moment of each cut. Follow it exactly.' : ' and every position and movement. Follow it exactly, in one continuous shot with no cuts.'}${!many && isStill(chosen[0]) ? ` ${sentence(STILL)}` : ''} Its plain shapes stand for real things: ${key.join('; ')}.${names.some((name) => film.cast[name].class === 'person') ? ` ${sentence(EYES)}` : ''}`);
+    lines.push([followWords(film, chosen, tags.video(1), names), !many && isStill(chosen[0]) ? sentence(STILL) : '',
+      `Its plain shapes stand for real things: ${key.join('; ')}.`, names.some((name) => film.cast[name].class === 'person') ? sentence(EYES) : ''].filter(Boolean).join(' '));
     lines.push(keyText, where, opening);
     chosen.forEach((f, i) => {
       const action = f.events.map((e) => sentence(e.does)).join(' ');

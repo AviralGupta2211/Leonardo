@@ -65,6 +65,7 @@ export function parse(text) {
     } else if (!joint) {
       throw new Error('unexpected data outside a BVH joint');
     } else if (words[i] === 'End') {
+      if (words[i + 1] !== 'Site') throw new Error('expected BVH End Site');
       // Different joints share the literal "End Site" label. Qualify it by parent first.
       begin(`${joint.name} end`);
       i += 1;
@@ -100,12 +101,20 @@ export function parse(text) {
     }
   }
   if (open.length) throw new Error('unclosed BVH joint before MOTION');
-  const count = Number(words[i + 2]);
-  const step = Number(words[i + 5]);
+  if (offsets.size !== joints.length) throw new Error('every BVH joint needs an OFFSET');
+  const labels = (key) => {
+    const value = words[++i];
+    if (value === key && words[i + 1] === ':') i += 1;
+    else if (value !== key + ':') throw new Error('invalid BVH motion header');
+    return Number(words[++i]);
+  };
+  const count = labels('Frames');
+  if (words[++i] !== 'Frame') throw new Error('invalid BVH motion header');
+  const step = labels('Time');
   const wide = joints.reduce((n, j) => n + j.channels.length, 0);
   if (!Number.isFinite(step) || step <= 0) throw new Error('invalid BVH frame time');
   if (!wide) throw new Error('this BVH file has no motion channels');
-  const numbers = words.slice(i + 6).map(Number);
+  const numbers = words.slice(i + 1).map(Number);
   if (!Number.isSafeInteger(count) || count <= 0 || numbers.length !== count * wide) {
     throw new Error(`this capture promises ${count} frames of ${wide} numbers, found ${numbers.length} numbers`);
   }

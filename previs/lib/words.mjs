@@ -99,7 +99,8 @@ export const gaze = (facing) => {
   const f = ((((facing + 180) % 360) + 360) % 360) - 180;
   return GAZES.find(([most]) => Math.abs(f) < most)[1](f > 0 ? 'right' : 'left');
 };
-export const alive = (entry) => LIVING.has(entry.class) && !entry.still;
+export const living = (entry) => LIVING.has(entry.class);
+export const alive = (entry) => living(entry) && !entry.still;
 
 const far = (depth) => (depth < 3 ? 'close to the camera' : depth < 12 ? '' : depth < 45 ? 'in the middle distance' : 'far away');
 const place = (x) => ({ left: 'on the left of the frame', centre: 'in the centre of the frame', right: 'on the right of the frame' })[side(x)];

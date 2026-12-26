@@ -205,11 +205,15 @@ function heightOf(stage, { shot, path, main }) {
   });
 }
 
-// The names of the scenery that can be seen at any time of a shot.
-function sceneryOf(stage, { shot }) {
-  const seen = new Set();
-  for (const u of [0, 0.25, 0.5, 0.75, 1]) { stage.frame(shot.start + Math.round(u * (shot.frames - 1)), shot.index); for (const name of sceneryIn(stage)) seen.add(name); }
-  return [...seen];
+// At any time of a shot: the names of the scenery that can be seen, and of everybody who moves as recorded.
+function glimpses(stage, { shot }) {
+  const [scenery, recorded] = [new Set(), new Set()];
+  for (const u of [0, 0.25, 0.5, 0.75, 1]) {
+    stage.frame(shot.start + Math.round(u * (shot.frames - 1)), shot.index);
+    for (const name of sceneryIn(stage)) scenery.add(name);
+    for (const thing of stage.things) if (thing.playing) recorded.add(thing.name);
+  }
+  return { scenery: [...scenery], recorded };
 }
 
 // The facts of one shot in the shape of spec.json.
@@ -220,6 +224,7 @@ export function factsOf(stage, study) {
   const ends = (pick) => [pick(0), pick(last)];
   const key = keyMoment(study);
   const atKey = frames[Math.min(last, Math.round(key * film.fps))];
+  const { scenery, recorded } = glimpses(stage, study);
   const subjects = Object.keys(film.cast).map((name) => {
     const here = frames.map((f) => f.objects[name]);
     const first = here.findIndex((o) => o && o.area > 0.0003);
@@ -232,7 +237,7 @@ export function factsOf(stage, study) {
     return { name, main: name === main, size: [sizeName(a), sizeName(b)], x: [num(x(a), 3), num(x(b), 3)], y: [num(y(a), 3), num(y(b), 3)],
       height: [num(a.full[3] - a.full[1], 3), num(b.full[3] - b.full[1], 3)], facing: [a.facing, b.facing], depth: [a.depth, b.depth],
       at_key: sizeAtKey(atKey.objects[name]), travel: num(x(b) - x(a), 3), seen: num(here.filter((o) => o && o.area > 0.0003).length / frames.length, 3),
-      enters: first > 0 ? num(first / film.fps) : null, leaves: final < last ? num((final + 1) / film.fps) : null };
+      enters: first > 0 ? num(first / film.fps) : null, leaves: final < last ? num((final + 1) / film.fps) : null, ...(recorded.has(name) && { recorded: true }) };
   }).filter(Boolean).sort((a, b) => (b.main - a.main) || (a.depth[0] - b.depth[0]));
   const counts = {};
   for (const s of subjects) {
@@ -244,7 +249,7 @@ export function factsOf(stage, study) {
     seconds: shot.seconds, lens_mm: ends((i) => num(path[i].lens, 1)), hfov: ends((i) => num(viewAngle(stage.sensor.w, path[i].lens), 1)),
     camera: { height: heightOf(stage, study), pitch: ends((i) => num(path[i].pitch, 1)), distance: target ? target.depth : null,
       moves: study.moves, steadiness: study.steadiness },
-    subjects, counts, scenery: sceneryOf(stage, study),
+    subjects, counts, scenery,
     speech: shot.says.map((s) => ({ who: s.who, line: s.line, language: s.language ?? 'English', start: s.at, end: s.to, manner: s.manner ?? null })),
     events: shot.action.map((b) => ({ at: b.at, does: b.does, sound: b.sound ?? null, contact: Boolean(b.contact) })),
     sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null, key,

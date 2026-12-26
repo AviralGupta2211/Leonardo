@@ -2,7 +2,7 @@
 // previs: draft a film in 3D, check it, draw it and compile it for a video model.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { lstatSync, mkdtempSync, renameSync, statSync } from 'node:fs';
+import { accessSync, constants, lstatSync, mkdtempSync, renameSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -147,7 +147,7 @@ const aspectOf = (film) => [[21, 9], [16, 9], [4, 3], [1, 1], [3, 4], [9, 16]].m
 function show({ report, lint: words }) {
   for (const shot of report.shots) for (const f of shot.found) if (f.level !== 'allowed') console.log(`${f.level.padEnd(5)} shot ${shot.index} ${shot.id}${f.at === null ? '' : ` at ${f.at} s`}: ${f.text} [${f.rule}]`);
   for (const w of words) console.log(`words ${w.where}: "${w.word}" ${w.why}`);
-  console.log(`${report.fails} to fix, ${report.warnings} to look at, ${words.length} notes on wording`);
+  console.log(`${report.fails} to fix, ${report.warnings} to look at, ${words.length} notes on wording. ${report.shots.length} shots, ${report.seconds_a_shot} s each on average`);
 }
 
 async function main() {
@@ -252,6 +252,11 @@ async function record(files, { out, credit, loop, from, to }) {
   const [begin, end] = [number('from', from, 0, 0), number('to', to, Infinity, 0)];
   const target = lstatSync(out, { bigint: true, throwIfNoEntry: false });
   if (target && !target.isFile()) throw new Error('move needs a regular output file');
+  if (target) {
+    // A directory rename alone does not check the existing file's write permissions.
+    if ((target.mode & 0o222n) === 0n) throw new Error('the output file is read-only');
+    accessSync(out, constants.W_OK);
+  }
   const moves = files.map((file) => {
     if (!file || !existsSync(file)) throw new Error(`no such recording: ${file ?? '(none given)'}`);
     const source = statSync(file, { bigint: true });

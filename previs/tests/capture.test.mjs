@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { linkSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, linkSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -456,8 +456,37 @@ test('the move importer preserves its sources and the last good file', (t) => {
   }
   assert.equal(command(out).status, 0);
   const saved = readFileSync(out);
+  chmodSync(out, 0o444);
+  const blocked = command(out, '--credit', 'changed');
+  assert.equal(blocked.status, 2);
+  assert.deepEqual(readFileSync(out), saved);
+  chmodSync(out, 0o644);
   assert.equal(command(out, broken).status, 2);
   assert.deepEqual(readFileSync(out), saved);
   assert.equal(command(out, '--credit', 'test').status, 0);
   assert.match(readFileSync(out, 'utf8'), /"credit":"test"/);
+});
+
+test('roundoff either side of zero preserves the first pose of a loop', () => {
+  const epsilon = 0.3 - 0.2 - 0.1;
+  assert.ok(epsilon < 0);
+  const p = person();
+  const feet = (move, s) => {
+    p.follow(road, s, move);
+    return p.feet.map((foot) => foot.getWorldPosition(new Vector3()));
+  };
+  for (const move of [...run, run]) {
+    const origin = feet(move, 0);
+    for (const x of [epsilon, -epsilon, Number.MIN_VALUE, -Number.MIN_VALUE, -1e-12, 1e-12]) {
+      feet(move, x).forEach((foot, i) => close(foot, origin[i]));
+    }
+  }
+});
+
+test('a missing rest offset or malformed motion label cannot silently change the move', () => {
+  const text = capture();
+  assert.throws(() => move(text.replace(/OFFSET [^C]+CHANNELS 6/, 'CHANNELS 6')), /OFFSET/);
+  assert.throws(() => move(text.replace('Frames:', 'Duration:')), /header/i);
+  assert.throws(() => move(text.replace('Frame Time:', 'Other Unit:')), /header/i);
+  assert.throws(() => move(text.replace('End Site', 'End Joint')), /End Site/);
 });

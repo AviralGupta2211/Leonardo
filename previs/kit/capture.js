@@ -52,7 +52,9 @@ function sample(move, turns) {
     ? (turns - Math.floor(turns)) * count
     : clamp(turns / move.seconds) * (count - 1);
   const i = Math.floor(x);
-  const a = read(move, Math.min(i, count - 1));
+  // At tiny negative times the phase may round to exactly 1. Both samples
+  // must wrap across the seam, including the sample with unit weight.
+  const a = read(move, move.loop ? i % count : Math.min(i, count - 1));
   const b = read(move, move.loop ? (i + 1) % count : Math.min(i + 1, count - 1));
   const u = x - i;
   const vector = (k) => new Vector3(...[0, 1, 2].map((n) =>
