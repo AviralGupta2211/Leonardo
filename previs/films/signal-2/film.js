@@ -90,9 +90,11 @@ function crumble(stones, t, from, many) {
 
 // What hangs from a moving hand lags behind it and swings on. Worked out once for each shot, from a
 // second before it begins: `pose(t)` puts the person where they are and says where the hand is.
-function hang(w, shot, t, pose) {
+// `most` is how far it may swing out, in degrees: a quick turn would throw it over the hand.
+function hang(w, shot, t, pose, most = 180) {
   const RATE = 96;
   const LONG = 0.3;
+  const limit = (most * Math.PI) / 180;
   const bob = shot.once('lantern', () => {
     let last = null;
     let now = null;
@@ -101,8 +103,10 @@ function hang(w, shot, t, pose) {
       const rest = hand.clone().add(new Vector3(0, -LONG, 0));
       if (!now) [last, now] = [rest.clone(), rest];
       const next = now.clone().addScaledVector(now.clone().sub(last), 0.982).add(new Vector3(0, -9.8 / RATE ** 2, 0));
-      next.copy(hand.clone().add(next.sub(hand).setLength(LONG)));
-      [last, now] = [now, next];
+      const wire = next.sub(hand).setLength(LONG);
+      const down = new Vector3(0, -LONG, 0);
+      if (down.angleTo(wire) > limit) wire.copy(down.applyAxisAngle(down.clone().cross(wire).normalize(), limit));
+      [last, now] = [now, wire.clone().add(hand)];
       return now.clone();
     });
   });
@@ -253,7 +257,7 @@ export default {
           w.keeper.at([-0.42, 0.18, 0.15], 90 - 24 * ramp(u, 0.5, 1.5)).perform(startle, at);
           guide(w.keeper, 'right', [-0.52, 1.56, 0.3 - 0.12 * ramp(u, 0.5, 1.5)], 0.96);
           return w.keeper.hand('right');
-        });
+        }, 24);
       },
       camera: cam.handheld(cam.between(
         cam.still({ pos: [-2.7, 1.74, 1.36], look: [0.1, 1.69, 0.2], lens: 52 }),
