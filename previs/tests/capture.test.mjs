@@ -84,6 +84,30 @@ test('BVH channels belong to exactly one declaration per joint', () => {
   assert.ok(parse(text).joints.filter((joint) => joint.channels.length === 3).length > 1);
 });
 
+test('duplicate BVH joints cannot overwrite a toe or the root', () => {
+  const text = capture();
+  const flipped = text.replace(/JOINT LeftToeBase \{[^}]*\}/,
+    '$& JOINT LeftToeBase { OFFSET -10 0 -10 CHANNELS 0 }');
+  assert.throws(() => move(flipped), /duplicate BVH joint.*LeftToeBase/i);
+  assert.throws(() => parse(text.replace('JOINT LeftToeBase', 'JOINT Hips')),
+    /duplicate BVH joint.*Hips/i);
+});
+
+test('BVH offsets are declared once, including on parent-qualified End Sites', () => {
+  const text = capture();
+  const toes = text.replace(/(JOINT (?:Left|Right)ToeBase \{[^}]*)\}/g,
+    '$1 End Site { OFFSET 0 0 1 } }');
+  const ends = parse(toes).joints.filter((j) => j.name.endsWith(' end'));
+  assert.deepEqual(ends.map((j) => j.name), ['Head end', 'LeftToeBase end', 'RightToeBase end']);
+  assert.deepEqual(move(toes).frames, move(text).frames);
+  const root = text.replace('OFFSET 0 0 0', 'OFFSET 0 0 0 OFFSET 0 100 0');
+  const toe = text.replace('OFFSET 10 0 10', 'OFFSET 10 0 10 OFFSET -10 0 -10');
+  const end = toes.replace('OFFSET 0 0 1 }', 'OFFSET 0 0 1 OFFSET 0 0 1 }');
+  assert.throws(() => parse(root), /repeated OFFSET.*Hips/i);
+  assert.throws(() => parse(toe), /repeated OFFSET.*LeftToeBase/i);
+  assert.throws(() => parse(end), /repeated OFFSET.*LeftToeBase end/i);
+});
+
 test('bad numbers and a collapsed leg cannot become nulls in a saved move', () => {
   const text = capture();
   assert.throws(() => parse(text.replace('OFFSET 0', 'OFFSET NaN')), /offset/i);
@@ -132,6 +156,32 @@ test('invalid distances and strides fail before walking any part of the path', (
   }
   rejects(() => p.follow(road, 0, { ...run[0], loop: false }), /loop/i);
   rejects(() => p.follow(road, 1, { ...run[0], heights: Number.MIN_VALUE }), /stride/i);
+});
+
+test('smooth paths reject invalid steps and excessive interpolation before sampling', () => {
+  const points = [[0, 0], [0, 3], [4, 3]];
+  for (const step of [0, -1, NaN, Infinity]) {
+    rejects(() => path(points, { step }), /positive finite step/i);
+  }
+  for (const step of [1e-8, Number.MIN_VALUE]) {
+    rejects(() => path(points, { step }), /segments.*step/i);
+  }
+  rejects(() => path([[0, 0], [0, Infinity], [4, 3]]), /finite length/i);
+});
+
+test('path sampling preserves curved travel, straight extrapolation and unused steps', () => {
+  const points = [[0, 0], [0, 3], [4, 3]];
+  const curve = path(points, { step: 0.2 });
+  close(curve.at(0).pos, new Vector3(0, 0, 0));
+  close(curve.at(curve.length).pos, new Vector3(4, 0, 3));
+  close(curve.at(2).pos, new Vector3(-0.2298323474721698, 0, 1.9853140913991592));
+  assert.ok(Math.abs(curve.at(2).yaw + 4.165773939669993) < 1e-8);
+  const line = path(points, { smooth: false, step: 0 });
+  assert.equal(line.length, 7);
+  close(line.at(-1).pos, new Vector3(0, 0, -1));
+  close(line.at(8).pos, new Vector3(5, 0, 3));
+  assert.equal(line.at(3).yaw, 90);
+  assert.equal(path(points.slice(0, 2), { step: 0 }).length, 3);
 });
 
 test('follow samples and validates the path once before changing the figure', () => {

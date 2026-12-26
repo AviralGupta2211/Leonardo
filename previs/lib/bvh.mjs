@@ -43,9 +43,13 @@ export function parse(text) {
   const words = text.trim().split(/\s+/);
   const joints = [];
   const open = [];
-  const declared = new Set();
+  const names = new Set();
+  const offsets = new Set();
+  const channelLists = new Set();
   let i = 0;
   const begin = (name) => {
+    if (names.has(name)) throw new Error(`duplicate BVH joint name "${name}"`);
+    names.add(name);
     joints.push({ name, parent: open.at(-1) ?? -1, offset: [0, 0, 0], channels: [] });
     open.push(joints.length - 1);
   };
@@ -58,9 +62,12 @@ export function parse(text) {
     } else if (!joint) {
       throw new Error('unexpected data outside a BVH joint');
     } else if (words[i] === 'End') {
+      // Different joints share the literal "End Site" label. Qualify it by parent first.
       begin(`${joint.name} end`);
       i += 1;
     } else if (words[i] === 'OFFSET') {
+      if (offsets.has(joint)) throw new Error(`repeated OFFSET declaration for ${joint.name}`);
+      offsets.add(joint);
       const offset = words.slice(i + 1, i + 4).map(Number);
       if (offset.length !== 3 || !offset.every(Number.isFinite)) {
         throw new Error(`the OFFSET of ${joint.name} needs three finite numbers`);
@@ -68,8 +75,10 @@ export function parse(text) {
       joint.offset = offset;
       i += 3;
     } else if (words[i] === 'CHANNELS') {
-      if (declared.has(joint)) throw new Error(`repeated CHANNELS declaration for ${joint.name}`);
-      declared.add(joint);
+      if (channelLists.has(joint)) {
+        throw new Error(`repeated CHANNELS declaration for ${joint.name}`);
+      }
+      channelLists.add(joint);
       const n = Number(words[i + 1]);
       if (!Number.isInteger(n) || n < 0 || n > 6) {
         throw new Error(`invalid CHANNELS count for ${joint.name}`);

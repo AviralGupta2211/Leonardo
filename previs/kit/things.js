@@ -574,11 +574,21 @@ export class Animal extends Thing {
 // A path through points [[x, z] or [x, y, z], ...]. path.at(s) gives the place `s` metres along
 // it and the heading there. Before the start and past the end it runs on straight.
 export function path(points, { smooth = true, step = 0.05 } = {}) {
-  const given = points.map((p) => (p.length === 2 ? new Vector3(p[0], 0, p[1]) : new Vector3(...p)));
+  const given = points.map((p) =>
+    (p.length === 2 ? new Vector3(p[0], 0, p[1]) : new Vector3(...p)));
   const line = [given[0]];
   if (smooth && given.length > 2) {
+    if (!Number.isFinite(step) || step <= 0) {
+      throw new RangeError('a smooth path needs a positive finite step in metres');
+    }
     const curve = new THREE.CatmullRomCurve3(given, false, 'centripetal');
-    const count = Math.max(20, Math.ceil(curve.getLength() / step));
+    const curveLength = curve.getLength();
+    if (!Number.isFinite(curveLength)) throw new RangeError('a smooth path needs a finite length');
+    // Bound both the sampling loop and its two arrays, even if curveLength / step overflows.
+    const count = Math.max(20, Math.ceil(curveLength / step));
+    if (count > 1_000_000) {
+      throw new RangeError('smooth path exceeds 1,000,000 segments. Increase the path step');
+    }
     for (let i = 1; i <= count; i += 1) line.push(curve.getPoint(i / count));
   } else line.push(...given.slice(1));
   const sums = [0];
@@ -587,7 +597,11 @@ export function path(points, { smooth = true, step = 0.05 } = {}) {
   const at = (s) => {
     let low = 0;
     let high = line.length - 2;
-    while (low < high) { const mid = (low + high + 1) >> 1; if (sums[mid] <= s) low = mid; else high = mid - 1; }
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if (sums[mid] <= s) low = mid;
+      else high = mid - 1;
+    }
     const a = line[low];
     const b = line[low + 1];
     const span = sums[low + 1] - sums[low];
