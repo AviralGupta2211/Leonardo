@@ -53,6 +53,7 @@ The second ranks several takes shot by shot and writes an `edit.json` that `spli
 | `subject.X.there`, `.centre`, `.height` | Each subject's box at the start, middle and end | 8 % of the frame; 1.25 times the size | 15 %; 1.5 times |
 | `subject.X.enters`, `.leaves` | When a subject comes in or goes out | | |
 | `subject.X.face` | A face can be seen where the draft shows one, turned to the drafted side | | |
+| `subject.X.profile` | Somebody drafted in profile does not turn to the camera | 1 frame in 4 | always |
 | `subjects.order`, `count.person` | Who stands left of whom, and how many there are | | |
 | `speech.N`, `impact.N` | A voice, or a sharp sound, at the drafted moment | | |
 | `picture.black`, `.flash`, `.repeats`, `.pumping` | Black frames, stray frames, frozen stretches, light that swells | 0.6 % swing | 1.2 % |
@@ -62,20 +63,47 @@ People, animals, vehicles and other everyday things are found by a detector (YOL
 YuNet. Anything without an everyday name is looked for by its colour alone. That is a weak clue, so
 such a finding is reported as "not measured. Judge by eye", with its numbers, and never fails a shot.
 
+Somebody who is half inside the frame, as a rider who comes in from the side, is measured once all of
+them is in. Before that the box around a hand and a helmet says nothing about their size.
+
 ### `camera.path`
 
 This is the number that says most about a model that was given a draft clip. For every point that
 can be followed in the film, the draft knows how far away the scenery there is and how its camera
-moves, so it knows where the point should go. The share of points that go there, in Signal:
+moves, so it knows where the point should go. This is the share of points that go there:
 
-| Shot 1 | Points that move as drafted |
+| Takes | Points that move as drafted |
 |---|---|
-| Two takes with the draft clip | 87 % and 94 % |
-| One take with words only, from the same picture and sheets | 12 % |
+| Signal, 13 of the 15 takes of a single shot with its clip | 74 % to 100 % |
+| The other two, both of shot 6 | 29 % and 13 % |
+| High pass, the first take of shots 1 and 4, whose cameras move | 77 % and 99 % |
+| Signal, shot 1 with words only, from the same picture and sheets | 12 % |
 
 Near and far points are counted apart, because a model can get the depth wrong while following the
-camera. In shot 6 nearly all points on the bridge obey and hardly any on the hillside behind it,
-which slides past about 1.6 times too far. A single number for the camera would have blamed the move.
+camera. In the take of shot 6 with 29 %, nearly all points on the bridge obeyed and hardly any on the
+hillside behind it, which slid past about 1.6 times too far. A single number for the camera would
+have blamed the move. A take from a better key picture reached 85 %.
+
+### Key pictures
+
+The same program checks a key picture before any take is paid for. It is worth it: every take in
+which the man was too large came from a picture in which he already was.
+
+In shots 1, 4 and 6 of Signal, where the man is far away or has to shout to the left:
+
+| Model and request | Pictures | His size, 1 is as drafted | Pass every check |
+|---|---|---|---|
+| GPT Image 2.6, no sizes in the words | 9 | 1.0 to 2.0 | 0 |
+| GPT Image 2.6, sizes in the words | 13 | 0.9 to 1.4 | 3 |
+| Nano Banana 3, sizes in the words | 16 | 1.0 to 1.25 | 16 |
+
+In shot 4 he looked the wrong way in 6 of 8 pictures by GPT Image and in none of 4 by Nano Banana.
+All 8 that Nano Banana made for High pass pass as well.
+
+It does not see what was added or changed. A second broken bridge came from the sheet of the place, a
+train from the word "whistle", and a square bag stood where the draft has a round roll. Look at every
+picture. One thing can be put right by an edit that says "keep the image exactly as it is, change
+only the bag": four edits of four changed nothing else.
 
 ### What it catches
 
@@ -95,24 +123,44 @@ Run it again with `python previs/tests/test_match.py --seeds 1 2 3` and `--clean
 
 ### On real takes
 
-Eleven takes were made for Signal and judged by eye first.
+All 26 takes of the two films, judged by eye first.
 
-| Take | By eye | Checker |
+| Signal | By eye | Checker |
 |---|---|---|
-| s1-draft-a, shot 1 | Used. The man grows too large at the end | fail: 1.5 times too large at the end |
-| p1-draft-a, shots 1 and 2 | Used for shot 2 | warn: the man too large, the light swells by 0.6 % |
+| s1-draft-a, shot 1 | Used at first. The man grows too large at the end | fail: 1.5 times too large at the end |
+| s1-draft-b | **Used** | pass |
+| s1-draft-c | Rejected: starts too close, a broken railing | fail: his head is cut off at the start |
+| p1-draft-a, shots 1 and 2 | **Used for shot 2** | warn: the man too large, the light swells by 0.6 % |
 | p1-words-a, shots 1 and 2, no clip | For comparison only | fail: place, size, camera and cut |
 | p2-draft-a, shots 3 and 4 | Rejected: the cut comes a second early | fail: 1.00 s early |
 | s3-draft-a, shot 3 | Rejected: a headlight shines behind a wall | warn, for something else |
-| s3-draft-b, shot 3 | Used | pass |
+| s3-draft-b | **Used** | pass |
 | s4-draft-a, shot 4 | Rejected: the man turns away | warn: a face is missing |
-| s4-draft-b, shot 4 | Used | warn: 11 % too far left, 1.5 times too large |
-| s4-draft-c, shot 4 | Rejected: turns the wrong way | fail: wrong side, too large, face turned wrong |
-| p3-draft-a, shots 5 and 6 | Used for shot 5. In shot 6 the man stands past the deck | shot 5 pass, shot 6 fail: the engine too large |
-| s6-draft-a, shot 6 | Used | warn: sizes, background depth |
+| s4-draft-b | Used at first | warn: 11 % too far left, 1.5 times too large |
+| s4-draft-c | Rejected: turns the wrong way | fail: wrong side, too large, face turned wrong |
+| s4-draft-d | Rejected: shouts a word that means nothing | pass |
+| s4-draft-e | Good, with odd red lights on the track | pass |
+| s4-draft-f | Rejected: a light burns at his head | warn: the line comes 0.4 s early |
+| s4-draft-g | **Used** | pass |
+| p3-draft-a, shots 5 and 6 | **Used for shot 5** | shot 5 pass, shot 6 fail: the engine too large |
+| s6-draft-a, shot 6 | Used at first | warn: sizes, background depth |
+| s6-draft-b | **Used** | warn: the man 1.3 times too large at the start |
+| s6-draft-c | Rejected: starts far too close | fail: sizes, background depth |
 
-It never passed a take that was rejected. It also never says "this is the good one" by itself: a used
-take can carry warnings, and a take can be wrong in a way that no check looks for.
+| High pass | By eye | Checker |
+|---|---|---|
+| s1-a, shot 1 | **Used** | pass |
+| s2-a, shot 2 | Rejected: the glass is full before she pours | pass |
+| s2-b | **Used** | pass |
+| s3-a, shot 3 | Rejected: the man looks at the camera while she speaks to him | warn: turns to the camera |
+| s3-b | Rejected: the camera tilts up for two seconds | warn: it should hold still |
+| s3-c | **Used** | pass |
+| s4-a, shot 4 | **Used** | pass |
+
+Two rejected takes passed: a word that means nothing, and a glass that is full too soon. Two rules
+exist because of these takes: `subject.X.profile` after s3-a, and leaving out somebody who is half
+inside the frame after s3-c, which the checker first refused. The checker never says "this is the good
+one" by itself. A take can be wrong in a way that no rule looks for.
 
 ### What it cannot see
 

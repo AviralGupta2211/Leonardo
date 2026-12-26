@@ -5,10 +5,11 @@ change costs nothing. Then a video model turns each shot into realistic footage 
 draft. The tools here write, check and draw the draft, compile it into prompts, compare what comes
 back with what was asked, and join the chosen takes into a finished film with sound.
 
-![Six shots of Signal: the draft on the left, the film on the right](films/signal/draft-and-film.jpg)
+![Four shots of High pass: the draft on the left, the film on the right](films/high-pass/draft-and-film.jpg)
 
-The film above is [Signal](films/signal/README.md): 30 seconds, six shots, 91 Higgsfield credits with
-every rejected take counted.
+Two films were made with it. [High pass](films/high-pass/README.md), above, is 17 seconds long and cost
+40 Higgsfield credits with every rejected take and picture counted. [Signal](films/signal/README.md),
+30 seconds of night, rain and steam, is the one on which the method was worked out.
 
 The idea comes from a tutorial, [How to use Claude for realistic AI films](https://www.youtube.com/watch?v=8DVWyRjdcXA),
 in which Claude writes a draft in Three.js and Muse Video 2 makes the film. We tried its method, its
@@ -17,29 +18,39 @@ opposite and a few things in between, and measured the result.
 ## What we found
 
 - **Send the draft clip.** The tutorial says never to upload it. With the clip, a finished picture
-  and the reference sheets, 87 and 94 of 100 points in the film moved exactly as the draft's camera
-  and depth say they should. With the same pictures and the draft described in words, 12 did.
+  and the reference sheets, 74 to 100 of 100 points in the picture moved as the draft's camera and
+  depth say they should, in 13 of 15 takes. With the same pictures and the draft described in words,
+  12 did.
 - **Make one realistic picture per shot first.** Give an image model the draft frame, the character
-  sheets and one finished picture for the light. It keeps the draft's framing. This picture decides
-  the look, and the clip decides the movement.
+  sheets and one finished picture for the light. This picture decides look, size and place, and the
+  clip decides the movement. Every take in which a man was too large came from a picture in which he
+  already was.
+- **Write the sizes into the picture's request.** Without them people far away came out up to twice too
+  large. `keys` writes them. Nano Banana 3 then kept them in 24 pictures of 24, GPT Image 2.6 in fewer.
+- **Mend a picture by an edit** when one thing in it is wrong. It costs half a credit and changed
+  nothing else in four edits of four.
 - **Generate each shot on its own.** It costs the same per second and its length is exact. When two
   shots shared a clip, the cut between them came up to a second early.
+- **Words, picture and clip have to agree.** The model follows the words when they do not: a man said to
+  look "three-quarters to the camera" turned there, away from the woman he was talking to. And a clip
+  of a camera that stands still does not say that it should: one take tilted up. Both are now written
+  by the toolkit.
 - **Do not name what cannot be seen.** "The train is coming" puts a train in the picture, on the
   wrong side. Say only where its light comes from.
 - **Check the draft harder than the film.** Faults in the draft arrive in the film in perfect detail.
-- **Plan for two takes a shot.** Of ten takes with the draft clip six were used. The others looked just
-  as real and had one thing wrong: a man turned away, a light behind a wall, a cut a second early.
+- **Plan for two takes a shot.** Of 26 takes ten were used. The others looked just as real and had one
+  thing wrong: a man turned away, a light behind a wall, a cut a second early, a word that meant nothing.
 
 ## From an idea to a film
 
 | Step | Command | Result |
 |---|---|---|
 | 1. Write the film file | copy [films/template/film.js](films/template/film.js), read [WRITING.md](WRITING.md) | shots, cast, places, action |
-| 2. Check it | `node cli.mjs check film.js` | faults, in a second |
+| 2. Check it | `node cli.mjs check film.js` | faults, in seconds |
 | 3. Look at it | `node cli.mjs still film.js --review` | one frame of each shot |
 | 4. Draw it | `node cli.mjs render film.js`, then `pieces` and `keys` | draft films, clips to send, a board, prompts |
 | 5. Reference sheets | `prompts/sheet-*.txt` into an image model | one sheet for each character, vehicle, place |
-| 6. Key pictures | `prompts/key-NN.txt` with `keys/key-NN.draft.png` and the sheets, then `python finish/match.py output/signal key.png --shots 3` | one realistic picture per shot, checked for size and place |
+| 6. Key pictures | `prompts/key-NN.txt` with `keys/key-NN.draft.png` and the sheets, then `python finish/match.py output/signal key.png --shots 3` | one realistic picture per shot, checked for size, place and eyes |
 | 7. Takes | `prompts/shot-NN.draft.txt` with `pieces/shot-NN.mp4`, the key picture and the sheets | two takes or more per shot |
 | 8. Check the takes | `python finish/match.py output/signal --takes a.mp4 b.mp4 --shots 3` | what is wrong, and which take is closest |
 | 9. Join | `python finish/splice.py edit.json --takes takes --draft output/signal --out film` | the film, with sound, label and a report |
@@ -70,6 +81,9 @@ npm install --no-save playwright && npx playwright install chromium
 pip install -e '..[film]'                             # numpy and OpenCV, for finish/
 ```
 
+If Playwright is already installed for the whole machine, leave out the second line and set
+`NODE_PATH=$(npm root -g)`.
+
 It needs Node 22.15 or newer, Python 3.11 or newer and `ffmpeg`. Drawing uses the processor only, so
 every machine draws the same picture: six minutes for the 30 seconds of Signal on two cores. The
 two detectors (YOLOX-s, Apache 2.0, and YuNet, MIT) are fetched on first use and checked by hash.
@@ -89,11 +103,12 @@ Without them the tests that need them are skipped.
 
 ## Limits
 
-- Tried on one finished film and one video model. The numbers above come from one shot with three takes.
-- Backgrounds far behind a close subject still slide wrongly: in Signal's last shot about 1.6 times too
-  far.
-- People can come out up to 1.5 times too large.
+- Tried on two finished films and one video model.
+- The model guesses how far away the background is. In Signal's last shot it took three takes and a
+  better picture to get it to move as drafted.
 - Hands, faces and lip movement come from the video model. The draft does not steer them.
 - The checker misses what nobody asked it about. [CHECKING.md](CHECKING.md) says what, with numbers.
+- Nobody has listened to the two films. Their sound was measured, and their speech was recognised by a
+  program.
 - Rules on labels and rights are in [research/09-rights-and-release.md](research/09-rights-and-release.md).
   It is research, not legal advice.
