@@ -83,9 +83,19 @@ def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
     first, last = max(0, start - head), min(len(sound), start + body + tail)
     part = sound[first:last]
     before, after = head - (start - first), start + body + tail - last
-    if max(before, after) >= len(part):
+    if not len(part):
+        raise media.ToolError("the take has no audio at the cut")
+    # Rounding video up can leave even a body longer than a half-fade short of samples.
+    # For a short shot or insufficient handles, allow padding out to the standard fade
+    # before checking the extra carry. Otherwise keep the original one-reflection limit.
+    missing = max(0, start + body + head - last)
+    required, available = after, len(part)
+    if body <= head or max(before, missing) >= available:
+        required -= missing
+        available += before + missing
+    if required >= available:
         raise media.ToolError("a take's sound is too short to be carried on that long")
-    # Even without carry the crossfade needs both ends. Missing samples must be silent for speech.
+    # Pad once so a permitted reflection continues from the real end, even across the fade.
     mode = "reflect" if mirror else "constant"
     return Piece(np.pad(part, ((before, after), (0, 0)), mode=mode), head, body, run)
 
@@ -95,8 +105,12 @@ def lay(pieces: list[Piece]) -> np.ndarray:
     out = np.zeros((sum(p.body for p in pieces), 2), np.float32)
     at = 0
     for k, p in enumerate(pieces):
-        head = p.head if k else 0
+        # Fit the two halves of each fade to the shorter adjacent shot. An authored
+        # carry can run beyond that fade. Keep the pieces intact for any later mix.
+        head = min(p.head, p.body, pieces[k - 1].body) if k else 0
         tail = len(p.sound) - p.head - p.body if k + 1 < len(pieces) else 0
+        if tail and not p.carry:
+            tail = min(tail, p.body, pieces[k + 1].body)
         part = p.sound[p.head - head:p.head + p.body + tail].copy()
         if head:
             part[:2 * head] *= np.sin(np.linspace(0, np.pi / 2, 2 * head, dtype=np.float32))[:, None]

@@ -382,11 +382,12 @@ def match_cuts(drafted: list[Drafted], take: Take) -> tuple[list[dict], list[Spa
     due_end = stretch * length + offset
     # A take that runs on past its last drafted moment has a tail, which is not part of the shot.
     edges.append((take.seconds if take.seconds < due_end + CUT[0] else due_end, True))
-    marks = np.maximum.accumulate([round(t * take.fps) for t, _ in edges])
+    # Keep the actual half-open cut interval even if it has just one picture or none.
+    # Borrowing a neighbour for motion analysis can turn an empty edit into a usable one.
+    marks = np.maximum.accumulate([min(take.count, round(t * take.fps)) for t, _ in edges])
     spans = []
     for k, shot in enumerate(drafted):
-        first, last = int(min(marks[k], take.count - 2)), int(min(marks[k + 1], take.count))
-        spans.append(Span(shot, first, max(first + 2, last), (edges[k][1], edges[k + 1][1])))
+        spans.append(Span(shot, int(marks[k]), int(marks[k + 1]), (edges[k][1], edges[k + 1][1])))
     rows.sort(key=lambda row: row["film_s"] if row["film_s"] is not None else row["draft_s"])
     return rows, spans, (stretch, offset)
 
@@ -450,6 +451,8 @@ def repeats(grey: np.ndarray, stir: np.ndarray, turning: np.ndarray, fps: float,
     the draft's camera has to be moving instead.
     """
     name, limit = "picture.repeats", f"none, or under {STALL} s"
+    if len(grey) < 2:
+        return blank(name, "Only one frame to check.")
     change, block = np.zeros(len(grey)), np.zeros(len(grey))
     for i in range(1, len(grey)):
         step = cv2.absdiff(grey[i], grey[i - 1])
@@ -632,6 +635,8 @@ def camera(span: Span, grey: np.ndarray, fps: float, masks: dict) -> list[Check]
     The surest sign is that points of the film go where the draft's depth and camera send them. The
     four directions then say what went wrong. A step sideways and a turn look alike to those.
     """
+    if len(grey) < 2 or span.shot.count < 2:
+        return [blank("camera", "A single frame cannot show a camera move.")]
     if span.shot.depth is None or not span.shot.lines:
         return [blank("camera", "The draft has no passes or metrics to compare with.")]
     film, plan, obeyed = moves(span, grey, fps, masks)
@@ -1576,10 +1581,12 @@ def subjects(span: Span, take: Take, rgb: np.ndarray
     # Nine looks at a shot, or one every half second in a long one.
     looks = max(9, min(17, 2 * round(span.shot.seconds) + 1))
     at = np.unique(np.linspace(min(1, last), max(0, last - 1), looks).round().astype(int))
-    shares, times = [i / last for i in at], [(span.first + i) / take.fps for i in at]
+    shares, times = [i / max(1, last) for i in at], [(span.first + i) / take.fps for i in at]
     checks, sights = seen_in(span.shot, take.stills([span.first + int(i) for i in at]), rgb[at],
                              shares, times)
-    return checks + _doubted(arrivals(span, take, rgb, sights, shares)), sights, shares
+    if last and span.shot.count > 1:
+        checks += _doubted(arrivals(span, take, rgb, sights, shares))
+    return checks, sights, shares
 
 
 def seen_in(shot: Drafted, stills: list[np.ndarray], small: np.ndarray, shares: list[float],
@@ -1640,6 +1647,8 @@ def check_shot(span: Span, take: Take, rows: list[dict], clocks: tuple, sound: S
     """Everything that is measured about one shot."""
     shot, fps, begin = span.shot, take.fps, span.first / take.fps
     checks = timing(span, rows, clocks, take, ends[0])
+    if span.first == span.last:
+        return checks, [], []
     rgb = take.read(span.first, span.last)
     count = len(rgb)
     grey = np.stack([cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY) for frame in rgb])
@@ -1707,7 +1716,7 @@ def _match_with_bounds(folder: str | Path, film: str | Path, shots: tuple[int, i
     except (FileNotFoundError, KeyError):
         passes = None
     drafted = [Drafted(draft, shot, passes) for shot in _pick(draft, shots)]
-    if take.count < 2 * len(drafted):
+    if take.count < len(drafted):
         raise media.ToolError(f"{film} has only {take.count} frames")
     rows, spans, clocks = match_cuts(drafted, take)
     samples = media.audio_samples(take.path, rate=RATE)
@@ -1896,16 +1905,19 @@ def sheet(entry: dict, span: Span, sights: list[Sighting], shares: list[float],
     top, low, titles = [], [], []
     for part, k in zip(("start", "middle", "end"), picks, strict=True):
         share = shares[k] if len(shares) > 2 else {"start": 0.02, "middle": 0.5, "end": 0.98}[part]
-        place, at = shot.frame(share), round(share * (count - 1))
+        place, at = shot.frame(share), round(share * max(0, count - 1))
         named = {s.name: f"{s.name}, face" if k in s.faces else s.name for s in sights}
         plans = [(s.draft[k], named[s.name], tone[s.name]) for s in sights if s.draft[k]]
         finds = [(s.film[k], f"{s.name}?" if s.other else named[s.name], tone[s.name], False)
                  for s in sights if s.film[k]]
         top.append(_boxed(drafted(shot.first + place, big), big, [(*p, False) for p in plans]))
-        low.append(_boxed(take.read(span.first + at, span.first + at + 1, SHEET)[0], big,
-                          [(*p, True) for p in plans] + finds))
-        titles.append(f"{part}: draft {shot.start + place / shot.fps:.2f} s, "
-                      f"film {(span.first + at) / fps:.2f} s")
+        if count:
+            low.append(_boxed(take.read(span.first + at, span.first + at + 1, SHEET)[0], big,
+                              [(*p, True) for p in plans] + finds))
+        else:
+            low.append(Image.new("RGB", top[-1].size, PAPER))
+        when = f"{(span.first + at) / fps:.2f} s" if count else "no frames"
+        titles.append(f"{part}: draft {shot.start + place / shot.fps:.2f} s, film {when}")
     # Four frames at each end of the shot, the cut in the middle of them.
     tiny = (SHEET - 9 * gap) // 8
     strips = []
@@ -1915,8 +1927,9 @@ def sheet(entry: dict, span: Span, sights: list[Sighting], shares: list[float],
         if not inside:
             continue
         plan = [_boxed(drafted(plan_cut + d, tiny), tiny, []) for d in (-2, -1, 0, 1)]
-        film = [_boxed(take.read(max(0, film_cut + d), film_cut + d + 1)[0], tiny, [])
-                for d in (-2, -1, 0, 1) if film_cut + d < take.count]
+        # Clamp the frame number before computing its exclusive end, as for the draft.
+        numbers = [max(0, min(take.count - 1, film_cut + d)) for d in (-2, -1, 0, 1)]
+        film = [_boxed(take.read(n, n + 1)[0], tiny, []) for n in numbers]
         firm = span.firm[0 if ends == "into" else 1]
         title = (f"cut {ends} this shot: draft {plan_cut / shot.fps:.2f} s, film "
                  f"{film_cut / fps:.2f} s{'' if firm else ' (an estimate, no cut found)'}")

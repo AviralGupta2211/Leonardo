@@ -89,6 +89,19 @@ class Clip:
                 rescale_frames(min(last, self.frames), self.rate, fps))
 
 
+def _regular_pts(path: Path, frames: int, ticks_per_frame: Fraction) -> bool:
+    """Check an ambiguous stream in presentation order, independent of its decode delay."""
+    if ticks_per_frame.denominator != 1:
+        return False
+    text = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                "packet=pts", "-of", "json", str(path)]).stdout
+    pts = [p.get("pts") for p in json.loads(text).get("packets", [])]
+    if len(pts) != frames or None in pts:
+        return False
+    pts.sort()
+    return all(t - pts[0] == i * ticks_per_frame.numerator for i, t in enumerate(pts))
+
+
 def probe(path: str | Path) -> Clip:
     """Read a video's size, rate and length. Frames are counted from packets, not from the header."""
     path = Path(path)
@@ -101,15 +114,23 @@ def probe(path: str | Path) -> Clip:
     if video is None:
         raise ToolError(f"{path} has no picture")
     audio = next((s for s in info["streams"] if s["codec_type"] == "audio"), None)
-    rate = Fraction(video.get("avg_frame_rate") or "0/1") or Fraction(video["r_frame_rate"])
+    average = video.get("avg_frame_rate")
+    rate = Fraction(average) if average and average != "0/0" else Fraction(0)
+    rate = rate or Fraction(video["r_frame_rate"])
     frames = int(video.get("nb_read_packets") or video.get("nb_frames") or 0)
-    # A one-frame final shot can change the decode delay at a join. Trust the nominal
-    # rate over the reported average only when the presentation ticks confirm it exactly.
+    # Older joins can have a one-frame shot with less decode delay than its neighbours.
+    # At the end this distorts the average. At the start even the duration can be short.
+    # Only scan packet times for that narrow case, never guess a rate for uneven frames.
     ticks = video.get("duration_ts")
     nominal = video.get("r_frame_rate")
-    if (frames and ticks and video.get("time_base") and nominal and nominal != "0/0"
-            and Fraction(nominal) * ticks * Fraction(video["time_base"]) == frames):
-        rate = Fraction(nominal)
+    if frames and ticks and video.get("time_base") and nominal and nominal != "0/0":
+        declared = Fraction(nominal)
+        if declared and declared != rate:
+            period = 1 / (declared * Fraction(video["time_base"]))
+            missing = frames - ticks / period
+            if missing == 0 or (0 < missing <= video.get("has_b_frames", 0)
+                                and _regular_pts(path, frames, period)):
+                rate = declared
     seconds = float(frames / rate) if rate else float(info["format"].get("duration", 0))
     turned = any(abs(int(d.get("rotation", 0))) % 180 == 90 for d in video.get("side_data_list", []))
     size = (video["height"], video["width"]) if turned else (video["width"], video["height"])

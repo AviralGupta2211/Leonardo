@@ -24,6 +24,7 @@ import json
 import re
 import sys
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 import cuts
@@ -32,8 +33,10 @@ import numpy as np
 import sound
 from PIL import Image, ImageDraw, ImageFont, features
 
+# A one-picture shot has no reorder delay. With B frames its neighbours can have two
+# frames of delay, leaving holes or overlapping decode times at a stream-copy join.
 CODEC = ["-c:v", "libx264", "-preset", "slow", "-crf", "14", "-g", "48", "-sc_threshold", "0",
-         "-x264-params", "open-gop=0"]
+         "-bf", "0", "-x264-params", "open-gop=0"]
 LOUDNESS = {"lufs": -14.0, "peak_db": -1.0}
 LEAST_TEXT = 0.04  # of the frame's height: the size a label can be read at on a phone
 STEP = 3.0  # dB: a bigger jump in level at a cut is worth a listen
@@ -208,6 +211,11 @@ def find_label(edit: dict, base: Path, out: Path) -> Path | None:
 # ------------------------------------------------------------------------------------------------
 # The picture
 # ------------------------------------------------------------------------------------------------
+def _timescale(rate: Fraction) -> int:
+    """MP4 ticks per second, with an integral frame period even at 30000/1001."""
+    return 24000 if 24000 % rate.numerator == 0 else rate.numerator
+
+
 def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
     """The shot's own file: exact frames, BT.709, the film's size, the label burned in.
 
@@ -218,11 +226,10 @@ def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
         clip.colour["color_space"] == "unknown" and clip.height < 720) else "bt709"
     size = f"{edit['width']}:{edit['height']}"
     rate = media.frame_rate(edit["fps"])
-    # Each frame needs an integral number of MP4 ticks, including at 30000/1001.
-    ticks = 24000 if 24000 % rate.numerator == 0 else rate.numerator
-    codec = [*CODEC, "-video_track_timescale", str(ticks)]
+    codec = [*CODEC, "-fps_mode", "passthrough", "-enc_time_base", str(1 / rate),
+             "-video_track_timescale", str(_timescale(rate))]
     picture = (f"fps={rate},trim=start_frame={shot.first}:"
-               f"end_frame={shot.first + shot.frames},setpts=PTS-STARTPTS,"
+               f"end_frame={shot.first + shot.frames},settb={1 / rate},setpts=N,"
                f"scale={size}:flags=lanczos+accurate_rnd:in_color_matrix={old}:"
                "out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p")
     recipe = json.dumps([media.file_hash(shot.take), picture, codec,
@@ -248,13 +255,22 @@ def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
 
 
 def join(files: list[Path], path: Path) -> None:
-    """Lay the shots end to end without opening them."""
+    """Stream-copy conformed shots, giving every picture one exact edit-rate interval."""
+    rate = media.probe(files[0]).rate
+    ticks = _timescale(rate)
+    step = ticks * rate.denominator // rate.numerator
+    # The concat demuxer offsets each file by its container duration, rounded in time.
+    # Conform emits packets in display order, so both timestamps can use the packet index.
+    stamps = f"setts=ts=N*{step}:duration={step}:time_base=1/{ticks}"
     listing = path.with_suffix(".txt")
     quoted = [str(f.resolve()).replace("'", "'\\''") for f in files]
     listing.write_text("".join(f"file '{f}'\n" for f in quoted), "utf-8")
-    media.run([*media.FFMPEG, "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy",
-               "-movflags", "+faststart", str(path)])
-    listing.unlink()
+    try:
+        media.run([*media.FFMPEG, "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy",
+                   "-bsf:v", stamps, "-video_track_timescale", str(ticks),
+                   "-movflags", "+faststart", str(path)])
+    finally:
+        listing.unlink()
 
 
 def frame_hashes(path: Path) -> list[str]:
@@ -269,8 +285,7 @@ def frame_hashes(path: Path) -> list[str]:
 # ------------------------------------------------------------------------------------------------
 def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, dict, list[str]]:
     """The sound of all shots and beds together, what was measured in it, and notes."""
-    per_frame = sound.RATE / edit["fps"]
-    half = round(sound.CROSS / 2 * sound.RATE)
+    per_frame = sound.RATE / media.frame_rate(edit["fps"])
     takes: dict[Path, np.ndarray] = {}
     pieces, quiet, notes = [], [], []
     for shot in shots:
@@ -278,25 +293,7 @@ def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, d
             takes[shot.take] = sound.load(shot.take)
         start, end = (round(n * per_frame) for n in (shot.first, shot.first + shot.frames))
         samples, body, mirror = takes[shot.take], end - start, shot.mirror is not False
-        if body <= half:
-            # A short cut may have less audio than the standard crossfade needs at either end.
-            lo = max(0, start - half)
-            window = samples[lo:end + max(half, round(shot.carry * sound.RATE))]
-            if not len(window):
-                raise media.ToolError(f"shot {shot.index} has no audio at the cut")
-            pad = (half - (start - lo), max(0, end + half - len(samples)))
-            samples = np.pad(window, (pad, (0, 0)), mode="reflect" if mirror else "constant")
-            start = half
         one = sound.piece(samples, start, body, shot.carry, mirror)
-        if pieces:
-            # Fit both sides of the fade to the shorter shot. An authored carry can run on.
-            previous = pieces[-1]
-            overlap = min(previous.body, one.body, one.head)
-            if overlap < one.head:
-                one.sound = one.sound[one.head - overlap:]
-                one.head = overlap
-                if not previous.carry:
-                    previous.sound = previous.sound[:previous.head + previous.body + overlap]
         real = max(0.0, (len(takes[shot.take]) - end) / sound.RATE)
         if shot is not shots[-1] and shot.carry > max(real, sound.CROSS / 2) + 0.05:
             short = shot.carry - real

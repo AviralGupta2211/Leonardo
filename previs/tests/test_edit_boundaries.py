@@ -126,7 +126,22 @@ def joined_colours(shots: list[splice.Shot], edit: dict, out: Path, rate: Fracti
     joined = out / "joined.mp4"
     splice.join(parts, joined)
     assert media.probe(joined).rate == rate
+    assert_timestamps(joined, rate, sum(s.frames for s in shots))
     return colours(joined)
+
+
+def assert_timestamps(path: Path, rate: Fraction, frames: int) -> None:
+    """A decoder must see an unbroken cadence even across single-picture shots."""
+    data = json.loads(media.run([
+        "ffprobe", "-v", "error", "-select_streams", "v:0", "-of", "json", "-show_entries",
+        "stream=time_base,duration_ts,avg_frame_rate:packet=pts,dts", str(path),
+    ]).stdout)
+    stream, packets = data["streams"][0], data["packets"]
+    tick = Fraction(stream["time_base"]) * rate
+    assert sorted(p["pts"] * tick for p in packets) == list(range(frames))
+    assert [(p["dts"] - packets[0]["dts"]) * tick for p in packets] == list(range(frames))
+    assert stream["duration_ts"] * tick == frames
+    assert Fraction(stream["avg_frame_rate"]) == rate
 
 
 def test_half_frame_end_preserves_the_only_frame_after_the_cut(tmp_path, capsys):
@@ -146,6 +161,62 @@ def test_half_frame_end_preserves_the_only_frame_after_the_cut(tmp_path, capsys)
     assert splice.soundtrack(edit, shots, draft)[0].shape == (50_000, 2)
 
 
+@pytest.mark.parametrize("lengths", [(1, 24), (1, 1)])
+def test_single_frame_opening_survives_ranking_sheets_and_join(tmp_path, lengths):
+    draft = two_shots(tmp_path, 24, lengths)
+    film = colour_take(tmp_path / "opening.mp4", "24", lengths)
+    out = draft / "ranked"
+    first, second = match.compare_takes(draft, [film], out=out)["shots"]
+    assert [first["frames"], second["frames"]] == list(lengths)
+    assert first["ranking"][0]["film_s"] == [0, 1 / 24]
+    assert second["in"] == 1 / 24
+    for i in (1, 2):
+        assert (out / f"take-1-opening/shot-{i:02d}.jpg").is_file()
+    edit, shots = splice.read_edit(out / "edit.json", draft, media.Draft.open(draft))
+    expected = "r" + "g" * lengths[1]
+    assert joined_colours(shots, edit, out, Fraction(24)) == expected
+    joined = out / "joined.mp4"
+    assert media.probe(joined).frames_at(24) == len(expected)
+    assert colours(joined, Fraction(24)) == expected
+
+
+def test_legacy_opening_needs_a_regular_presentation_grid(tmp_path, monkeypatch):
+    # A B-frame join with one opening picture can lose the next shot's two frames of
+    # decode delay from the reported duration, even with every presentation time intact.
+    path = tmp_path / "old.mp4"
+    path.touch()
+    stream = {"codec_type": "video", "width": 160, "height": 90, "codec_name": "h264",
+              "time_base": "1/24000", "duration_ts": 23000, "avg_frame_rate": "600/23",
+              "r_frame_rate": "24/1", "nb_read_packets": "25", "has_b_frames": 2}
+    pts = [0, 1000, 5000, 3000, 2000, 4000, *range(6000, 25000, 1000)]
+
+    def probe(command):
+        result = ({"packets": [{"pts": t} for t in pts]} if "packet=pts" in command
+                  else {"streams": [stream]})
+        return SimpleNamespace(stdout=json.dumps(result))
+
+    monkeypatch.setattr(media, "run", probe)
+    clip = media.probe(path)
+    assert clip.rate == 24 and clip.frames_at(24) == 25 and clip.frames_at(30) == 31
+    pts[10] += 100
+    assert media.probe(path).rate == Fraction(600, 23)
+
+
+@pytest.mark.parametrize("rate", [Fraction(24), Fraction(30000, 1001), Fraction("29.97")])
+def test_single_frame_between_long_shots_keeps_exact_ticks_and_pictures(tmp_path, rate):
+    film = colour_take(tmp_path / "three.mp4", str(rate), (24, 1, 24))
+    edit = {"width": 160, "height": 90, "fps": float(rate), "label": "Test"}
+    label = splice.find_label(edit, tmp_path, tmp_path)
+    shots = [splice.Shot(i, film, start, length)
+             for i, (start, length) in enumerate(((0, 24), (24, 1), (25, 24)), 1)]
+    parts = [splice.conform(s, edit, label, tmp_path) for s in shots]
+    joined = tmp_path / "joined.mp4"
+    splice.join(parts, joined)
+    assert_timestamps(joined, rate, 49)
+    assert colours(joined) == colours(joined, rate) == "r" * 24 + "g" + "b" * 24
+    assert splice.frame_hashes(joined) == [h for p in parts for h in splice.frame_hashes(p)]
+
+
 def test_one_frame_shots_fit_the_crossfade_without_reflecting_speech(tmp_path, monkeypatch):
     n = sound.RATE // 24
     left, right = np.zeros((2, n, 2), np.float32)
@@ -159,22 +230,101 @@ def test_one_frame_shots_fit_the_crossfade_without_reflecting_speech(tmp_path, m
     assert not audio[n:, 0].any() and not audio[:n, 1].any()
 
 
-def test_empty_cut_cannot_win_or_overwrite_a_readable_edit(tmp_path, capsys):
+@pytest.mark.parametrize(("mirror", "message"), [
+    (False, "runs on for 0.0 s, not 0.2 s"), (None, "played backwards"), (True, None),
+])
+def test_short_audio_notes_use_real_handles_before_padding(tmp_path, monkeypatch, mirror, message):
+    # The take ends inside the last frame. With mirror off, even the end of the body is silent.
+    source = np.zeros((6006, 2), np.float32)
+    source[-101, 0] = source[-801, 1] = 1
+    shots = [splice.Shot(1, tmp_path / "a.mp4", 0, 4, carry=0.2, mirror=mirror),
+             splice.Shot(2, tmp_path / "b.mp4", 0, 8, mirror=False)]
+    silence = np.zeros((12800, 2), np.float32)
+    monkeypatch.setattr(sound, "load", lambda path: source if path == shots[0].take else silence)
+    audio, _, notes = splice.soundtrack({"fps": 30, "fade_out": 0}, shots, tmp_path)
+    assert audio.shape == (19200, 2)
+    assert audio[5905, 0] > 0 and audio[5205, 1] > 0
+    if mirror is False:
+        assert not audio[6006:].any()
+    else:
+        assert audio[6105, 0] > 0 and audio[6805, 1] > 0
+    if message:
+        assert len(notes) == 1 and message in notes[0]
+    else:
+        assert not notes
+
+
+def test_short_pieces_fit_both_sides_of_successive_fades():
+    samples = np.zeros((400, 2), np.float32)
+    samples[200] = 1
+    one = sound.piece(samples, 0, 400, mirror=False)
+    mixed = sound.lay([one, one, one])
+    assert mixed.shape == (1200, 2)
+    assert np.flatnonzero(mixed[:, 0]).tolist() == [200, 600, 1000]
+
+
+@pytest.mark.parametrize(("body", "carry"), [(400, 10), (sound.RATE, 1)])
+def test_overlong_authored_carry_still_fails(body, carry):
+    samples = np.zeros((body, 2), np.float32)
+    with pytest.raises(media.ToolError, match="too short to be carried"):
+        sound.piece(samples, 0, body, carry=carry, mirror=True)
+
+
+@pytest.mark.parametrize(("source", "length", "fps", "frames"), [
+    ("24000/1001", 3, 30, 4),  # 6006 samples available, 6400 needed before the fade.
+    ("48", 7, 24, 4),  # 7000 samples available, 8000 needed.
+    ("120", 1, 120, 1),  # A whole take shorter than either crossfade handle.
+])
+def test_short_silent_rerank_keeps_audio_settings_and_fills_the_body(
+        tmp_path, source, length, fps, frames):
+    film = colour_take(tmp_path / "silent.mp4", source, (length,))
+    timeline = {"name": "solo", "fps": 24 if length > 1 else fps,
+                "width": 160, "height": 90, "frames": min(length, 4),
+                "shots": [{"index": 1, "id": "a", "start": 0, "frames": min(length, 4)}]}
+    (tmp_path / "timeline.json").write_text(json.dumps(timeline))
+    plan = media.Draft.open(tmp_path)
+    path = tmp_path / "edit.json"
+    line = {"shot": 1, "take": film.name, "frames": max(1, frames - 1),
+            "mirror": False, "carry": 0, "gain_db": -3, "note": "Keep the spoken ending"}
+    saved = {"format": "previs-edit/1", "film": "solo", "fps": fps, "shots": [line],
+             "note": "Authored edit", "fade_out": 0, "label": "Original label"}
+    path.write_text(json.dumps(saved))
+    before, old = splice.read_edit(path, tmp_path, plan)
+    assert not splice.soundtrack(before, old, tmp_path)[0].any()
+    chosen = match.compare_takes(tmp_path, [film], out=tmp_path)["shots"][0]
+    assert chosen["frames"] == frames and chosen["action"] == "keep"
+    line.update(take=str(film.resolve()), from_frame=0, frames=frames)
+    assert json.loads(path.read_text()) == saved
+    edit, shots = splice.read_edit(path, tmp_path, plan)
+    assert colours(splice.conform(shots[0], edit, None, tmp_path)) == "r" * frames
+    for mirror in (False, True):
+        shots[0].mirror = mirror
+        audio, _, notes = splice.soundtrack(edit, shots, tmp_path)
+        assert audio.shape == (round(sound.RATE * frames / fps), 2)
+        assert not audio.any() and not notes
+
+
+@pytest.mark.parametrize(("fps", "bad", "good"), [
+    ("120", (120, 2), (119, 6)),  # The empty cut has better timing.
+    ("48", (47, 1), (47, 2)),  # Same cut, but the first take loses its only green frame.
+])
+def test_empty_cut_cannot_win_or_overwrite_a_readable_edit(tmp_path, capsys, fps, bad, good):
     draft = two_shots(tmp_path, 24, (24, 1))
-    empty = colour_take(draft / "empty.mp4", "120", (120, 2))
-    usable = colour_take(draft / "usable.mp4", "120", (119, 6))
+    empty = colour_take(draft / "empty.mp4", fps, bad)
+    usable = colour_take(draft / "usable.mp4", fps, good)
     assert colours(empty, Fraction(24)) == "r" * 24
     assert colours(usable, Fraction(24)) == "r" * 24 + "g"
     out = draft / "ranked"
-    # The empty cut has perfect timing. The usable one is a source frame early.
     first, second = match.compare_takes(draft, [empty, usable], out=out)["shots"]
     assert first["use"] == str(empty)
     assert second["use"] == str(usable) and second["frames"] == 1
     assert [row["film"] for row in second["ranking"]] == [str(usable)]
     rejected = json.loads((out / "take-1-empty/match.json").read_text())["shots"][1]
+    assert rejected["film_s"] == [bad[0] / int(fps), sum(bad) / int(fps)]
     assert rejected["action"] == "redo" and "no frames" in rejected["why"]
-    _, shots = splice.read_edit(out / "edit.json", draft, media.Draft.open(draft))
+    edit, shots = splice.read_edit(out / "edit.json", draft, media.Draft.open(draft))
     assert [(s.first, s.frames) for s in shots] == [(0, 24), (24, 1)]
+    assert joined_colours(shots, edit, out, Fraction(24)) == "r" * 24 + "g"
     files = [out / name for name in ("edit.json", "takes.json")]
     saved = [f.read_bytes() for f in files]
     code = match.main([str(draft), "--takes", str(empty), "--out", str(out), "--json"])
@@ -212,12 +362,27 @@ def test_higher_edit_rate_uses_drafted_seconds_and_honours_explicit_lengths(tmp_
             splice.read_edit(path, draft, plan)
 
 
+def test_no_source_frames_left_at_missing_cut(tmp_path):
+    draft = two_shots(tmp_path, 24, (24, 1))
+    film = colour_take(tmp_path / "short.mp4", "24", (24,))
+    out = tmp_path / "ranked"
+    with pytest.raises(media.ToolError, match="shot 2 has no frames"):
+        match.compare_takes(draft, [film], out=out)
+    report = json.loads((out / "take-1-short/match.json").read_text())
+    second = report["shots"][1]
+    assert second["film_s"] == [1, 1] and second["action"] == "redo"
+    assert {c["name"] for c in second["checks"] if c["result"] == "fail"} == {
+        "cut.in", "edit.frames"}
+    assert not (out / "edit.json").exists()
+
+
 def test_reranking_replaces_only_source_fields_and_keeps_audio_protection(tmp_path, monkeypatch):
     draft = two_shots(tmp_path, 24, (24, 24))
     first = take(draft / "first.mp4", None, 24)
     second = take(draft / "second.mp4", None, 24)
     settings = {"gain_db": -3, "carry": 0.2, "mirror": False, "note": "spoken ending"}
     saved = {"format": "previs-edit/1", "film": "two", "label": "custom", "fade_out": 0.1,
+             "sound": [{"make": "wind", "note": "Brief room tone", "seconds": 0.1}],
              "shots": [{"shot": 1, "take": first.name, "frames": 24, **settings},
                        {"shot": 2, "take": second.name, "frames": 24, "mirror": True}]}
     path = draft / "edit.json"
@@ -230,6 +395,7 @@ def test_reranking_replaces_only_source_fields_and_keeps_audio_protection(tmp_pa
     edit, shots = splice.read_edit(path, draft, plan)
     before = splice.soundtrack(edit, shots, draft)[0]
     assert before[:n].max() > 0 and not before[n:].any()
+    assert before[n - 1 - n // 20, 0] > 0  # The voice itself, well after the brief bed.
     shots[0].mirror = True
     assert splice.soundtrack(edit, shots, draft)[0][n:].max() > 0
 
