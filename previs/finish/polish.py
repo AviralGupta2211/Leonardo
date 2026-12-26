@@ -519,17 +519,32 @@ def _stamp(path: Path) -> bytes:
     return f"{media.file_hash(path)}  {path.name}\n".encode("ascii")
 
 
-def _check_video(path: Path, frames: int, size: tuple, fps: float) -> None:
+def _check_video(path: Path, frames: int, size: tuple, fps: float, *, audio=False) -> list[bytes]:
     clip = media.probe(path)
     if (
         clip.frames != frames or (clip.width, clip.height) != size or clip.fps != fps
-        or clip.codec != "h264" or clip.has_audio
+        or clip.codec != "h264" or clip.has_audio != audio
     ):
-        raise media.ToolError(f"{path} must be {frames} silent frames at {size} and {fps} fps")
+        raise media.ToolError(f"{path} must be {frames} frames at {size} and {fps} fps, {audio=}")
+    # Packet counts include damaged pictures. Decode strictly without rate conversion,
+    # so neither error concealment nor a duplicated frame can fill a hole in the cut.
+    result = media.run([
+        *media.FFMPEG[:-1], "-xerror", "-err_detect", "explode", "-i", str(path),
+        "-map", "0:v", "-fps_mode", "passthrough", "-f", "framehash", "-",
+    ])
+    hashes = [line.rpartition(b",")[2].strip() for line in result.stdout.splitlines()
+              if line[:1].isdigit()]
+    if result.stderr.strip() or len(hashes) != frames:
+        raise media.ToolError(f"could not decode {frames} clean pictures from {path}")
+    return hashes
 
 
 def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tuple,
                fps: float, crf: int, source_hash: str | None = None) -> Path:
+    return _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, takes)[0]
+
+
+def _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, base):
     cv2.setNumThreads(1)
     rate = _rate(fps)
     source = _picture_source(piece, takes)
@@ -537,12 +552,15 @@ def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tu
         source_hash = media.file_hash(source) if source else ""
     target = _target(piece, jolts, out, size, fps, crf, source_hash)
     stamp = target.with_suffix(".sha256")
-    _protect([source] if source else [], [target, stamp])
+    inputs = [source] if source else []
+    if isinstance(piece.own, dict):
+        inputs.extend(_audio_sources(piece.own, base, takes))
+    _protect(inputs, [target, stamp])
     if target.is_file() and stamp.is_file():
         try:
-            if stamp.read_bytes() == _stamp(target):
-                _check_video(target, piece.frames, size, float(rate))
-                return target
+            pin = stamp.read_bytes()
+            if pin == _stamp(target):
+                return target, pin, _check_video(target, piece.frames, size, float(rate))
         except (OSError, media.ToolError, ValueError, ZeroDivisionError):
             pass  # A damaged internal cache entry can be rebuilt from its source.
 
@@ -557,16 +575,17 @@ def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tu
         with media.Writer(part, *size, float(rate), crf=crf, extra=codec) as film:
             for _, picture in pictures(piece, near(piece, jolts, fps), takes, size, fps):
                 film.write(picture)
-        _check_video(part, piece.frames, size, float(rate))
+        hashes = _check_video(part, piece.frames, size, float(rate))
         if source and media.file_hash(source) != source_hash:
             raise media.ToolError(f"picture source changed while polishing: {source}")
         seal = Path(folder) / stamp.name
-        seal.write_bytes(_stamp(part))
+        pin = _stamp(part)
+        seal.write_bytes(pin)
         # Publish only completed files. An interruption between replaces leaves a
         # missing or mismatched checksum, which is a cache miss on the next run.
         part.replace(target)
         seal.replace(stamp)
-    return target
+    return target, pin, hashes
 
 
 # ------------------------------------------------------------------------------------------------
@@ -620,6 +639,24 @@ def _check_layer_source(given: dict) -> None:
         raise media.ToolError('sound "from" must be a finite nonnegative time')
 
 
+def _take_audio(path: Path) -> np.ndarray:
+    # load() observes the video clock but supplies silence for missing streams.
+    # A requested layer must actually exist. Keep audio-only takes usable as well.
+    info = json.loads(media.run([
+        "ffprobe", "-v", "error", "-show_entries", "stream=codec_type,start_time",
+        "-of", "json", str(path),
+    ]).stdout)
+    streams = info["streams"]
+    if not any(s["codec_type"] == "audio" for s in streams):
+        raise media.ToolError(f"no audio stream in {path}")
+    video = next((s for s in streams if s["codec_type"] == "video"), None)
+    if video is None:
+        return sound.read(path)
+    if any(float(s.get("start_time", 0)) < float(video.get("start_time", 0)) for s in streams):
+        raise media.ToolError(f"conform {path} so the picture starts first")
+    return sound.load(path)
+
+
 def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
     """One sound of the film in its place, as long as the film: a file, or the sound of a take."""
     name = given.get("file") or given.get("take")
@@ -627,7 +664,8 @@ def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
         raise media.ToolError(f"sound {name}: no such setting: {', '.join(sorted(set(given) - LAYER)) or 'no file'}")
     _check_layer_source(given)
     rate = sound.RATE
-    raw = sound.read(base / name if given.get("file") else takes / name)
+    # Take offsets follow the picture clock, including silence before the audio starts.
+    raw = sound.read(base / name) if given.get("file") else _take_audio(takes / name)
     at, skip = round(given.get("at", 0) * rate), given.get("from", 0) * rate
     end = round(given["until"] * rate) if "until" in given else samples
     count = max(0, min(end, samples) - at)
@@ -702,6 +740,14 @@ def mix(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> tuple[np.nd
 # ------------------------------------------------------------------------------------------------
 # The film
 # ------------------------------------------------------------------------------------------------
+def _audio_sources(layer, base, takes):
+    for key, folder in (("file", base), ("take", takes)):
+        if layer.get(key):
+            if not isinstance(layer[key], str):
+                raise media.ToolError(f"sound {key} must be a filename")
+            yield folder / layer[key]
+
+
 def _sources(path, plan, pieces, takes):
     """Protect even the takes and sound layers left out of a preview."""
     sources = [path, *(takes / p.take for p in pieces if p.take)]
@@ -713,11 +759,7 @@ def _sources(path, plan, pieces, takes):
         if not isinstance(layer, dict):
             raise media.ToolError("expected a sound layer")
         _check_layer_source(layer)
-        for key, base in (("file", path.parent), ("take", takes)):
-            if layer.get(key):
-                if not isinstance(layer[key], str):
-                    raise media.ToolError(f"sound {key} must be a filename")
-                sources.append(base / layer[key])
+        sources.extend(_audio_sources(layer, path.parent, takes))
     return sources
 
 
@@ -780,11 +822,11 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
                 _check_span(piece, counts[source])
         target = _target(piece, jolts, out, size, fps, crf, pin)
         targets.extend((target, target.with_suffix(".sha256")))
-        work.append((piece, jolts, takes, out, size, fps, crf, pin))
+        work.append((piece, jolts, takes, out, size, fps, crf, pin, path.parent))
     _protect(sources, targets)
     (out / "pieces").mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(jobs) as pool:
-        files = [f.result() for f in [pool.submit(make_piece, *w) for w in work]]
+        ready = [f.result() for f in [pool.submit(_prepare_piece, *w) for w in work]]
     # A cache hit can also race replacement of a take after the parent checked its key.
     for source, pin in checked.items():
         if media.file_hash(source) != pin:
@@ -795,6 +837,14 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
     with TemporaryDirectory(dir=out, prefix=".polish-") as directory:
         scratch = Path(directory)
         silent, film = scratch / "silent.mp4", scratch / "film.mp4"
+        files, expected = [], []
+        for target, pin, hashes in ready:
+            stamp = target.with_suffix(".sha256")
+            if (target.is_symlink() or stamp.is_symlink() or not stamp.is_file()
+                    or not target.is_file() or stamp.read_bytes() != pin or _stamp(target) != pin):
+                raise media.ToolError(f"cached piece changed before joining: {target}")
+            files.append(target)
+            expected.extend(hashes)
         splice.join(files, silent)
         has_own = any(p.take and p.own is not None for p in pieces)
         if only is None and (plan.get("sound") or has_own):
@@ -805,6 +855,10 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
             )
         else:
             film = silent
+        # A cache file may change even during stream copy. Check the final mux against
+        # the workers' decoded pictures in edit order before replacing either output.
+        if _check_video(film, len(expected), size, fps, audio=film != silent) != expected:
+            raise media.ToolError("finished pictures differ from the selected pieces")
         record = scratch / "report.json"
         record.write_text(json.dumps(report, indent=1), encoding="utf-8")
         film.replace(out / "film.mp4")

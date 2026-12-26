@@ -225,12 +225,18 @@ def test_valid_cache_hit_preserves_video_and_fractional_rate(tmp_path, monkeypat
     assert (path.stat().st_ino, path.stat().st_mtime_ns) == (initial.st_ino, initial.st_mtime_ns)
 
 
-@pytest.mark.parametrize("damage", ["truncated", "same_shape", "short", "size", "rate"])
+@pytest.mark.parametrize("damage", ["truncated", "same_shape", "short", "size", "rate", "packet"])
 def test_corrupt_cache_is_rebuilt_from_the_original_take(tmp_path, take, damage):
     original = media.file_hash(take)
     path = make(take, tmp_path)
     if damage == "truncated":
         path.write_bytes(path.read_bytes()[:64])
+    elif damage == "packet":
+        data = bytearray(path.read_bytes())
+        start = data.index(b"mdat") + 4
+        data[start:start + 4] = b"\xff" * 4
+        path.write_bytes(data)
+        assert media.probe(path).frames == 4
     else:
         video(
             path,
@@ -238,7 +244,7 @@ def test_corrupt_cache_is_rebuilt_from_the_original_take(tmp_path, take, damage)
             fps=12 if damage == "rate" else FPS,
             size=(32, 32) if damage == "size" else SIZE,
         )
-    if damage in ("short", "size", "rate"):
+    if damage in ("short", "size", "rate", "packet"):
         # A matching checksum alone cannot establish the expected conform.
         path.with_suffix(".sha256").write_text(f"{media.file_hash(path)}  {path.name}\n")
     damaged = media.file_hash(path)
@@ -495,17 +501,20 @@ def test_join_and_audio_have_private_scratch_files(tmp_path, take):
     assert_steps(frames[:, 16, 32, 0], [1, 3, 5, 7, 0, 0, 1, 2])
 
 
-def test_own_only_zero_db_writes_a_real_soundtrack(tmp_path, take):
+@pytest.mark.parametrize("delay", [0, 0.25])
+def test_own_only_zero_db_writes_a_real_soundtrack(tmp_path, take, delay):
     movie = tmp_path / "with-sound.mov"
     media.run(
         [
             *media.FFMPEG,
             "-i",
             str(take),
+            "-itsoffset",
+            str(delay),
             "-f",
             "lavfi",
             "-i",
-            "sine=f=440:r=48000:d=1",
+            f"sine=f=440:r=48000:d={1 - delay}",
             "-map",
             "0:v",
             "-map",
@@ -521,7 +530,11 @@ def test_own_only_zero_db_writes_a_real_soundtrack(tmp_path, take):
     out = tmp_path / "out"
     report = polish.polish(path, tmp_path, out, jobs=1)
     assert [note["sound"] for note in report["layers"]] == [movie.name]
-    assert np.max(np.abs(media.audio_samples(out / "film.mp4"))) > 0.01
+    audio = np.abs(polish.sound.read(out / "film.mp4"))
+    assert np.max(audio[-7200:]) > 0.01
+    if delay:
+        assert np.max(audio[:9600]) < 0.001
+        assert np.max(audio[12500:15000]) > 0.01
     assert_steps([f[16, 32, 0] for f in media.read_frames(out / "film.mp4")], range(8))
     preview = polish.polish(path, tmp_path, out, jobs=1, only={1})
     assert "sound" not in preview and not media.probe(out / "film.mp4").has_audio
@@ -534,7 +547,7 @@ def test_own_sound_uses_trimmed_source_clock_with_lead_and_carry(tmp_path, monke
     # Source starts half a second in. Mark its in-point and one output frame later.
     raw[rate // 2] = 1
     raw[rate // 2 + round(speed * rate / FPS)] = 0.5
-    monkeypatch.setattr(polish.sound, "read", lambda path: raw)
+    monkeypatch.setattr(polish, "_take_audio", lambda path: raw)
     settings = {"lead": 0.125, "carry": 0.125, "fade": [0, 0]}
     piece = polish.Piece(4, "a.mov", first=4, start=2, speed=speed, own=settings)
     (layer,) = polish.own_sounds([piece], FPS)
@@ -605,3 +618,54 @@ def test_title_cache_tracks_replaced_font_bytes(tmp_path, monkeypatch):
     second = polish.make_piece(piece, [], tmp_path, tmp_path, SIZE, FPS, 12)
     assert first != second and media.file_hash(first) != media.file_hash(second)
     assert calls == ["Title", "Note"] * 2
+
+
+@pytest.mark.parametrize("key", ["take", "file"])
+def test_standalone_piece_protects_own_input(tmp_path, take, key):
+    source = tmp_path / take.name
+    source.write_bytes(take.read_bytes())
+    target = make(source, tmp_path)
+    target.write_bytes(b"protected audio")
+    own = {key: str(target.relative_to(tmp_path))}
+    piece = polish.Piece(4, source.name, first=1, speed=2, own=own, look=polish.Look(grain=0))
+    with pytest.raises(media.ToolError, match="unsafe output"):
+        polish.make_piece(piece, [], tmp_path, tmp_path, SIZE, FPS, 12)
+    assert target.read_bytes() == b"protected audio"
+
+
+@pytest.mark.parametrize("damage", ["before", "short", "substitute"])
+def test_late_cache_damage_preserves_previous_outputs(tmp_path, take, monkeypatch, damage):
+    path = plan(tmp_path)
+    film, report = tmp_path / "film.mp4", tmp_path / "report.json"
+    film.write_bytes(take.read_bytes())
+    report.write_bytes(b"prior report")
+    original_hash, join = media.file_hash, polish.splice.join
+    checks = 0
+
+    def after_worker(source):
+        nonlocal checks
+        if source == take:
+            checks += 1
+            if checks == 2 and damage == "before":
+                next((tmp_path / "pieces").glob("*.mp4")).write_bytes(b"truncated")
+        return original_hash(source)
+
+    def during_join(files, silent):
+        assert damage != "before"
+        video(files[0], [80] * (4 if damage == "short" else 8))
+        join(files, silent)
+
+    monkeypatch.setattr(media, "file_hash", after_worker)
+    monkeypatch.setattr(polish.splice, "join", during_join)
+    with pytest.raises(media.ToolError, match="cached piece|must be 8|finished pictures"):
+        polish.polish(path, take.parent, tmp_path, jobs=1)
+    assert film.read_bytes() == take.read_bytes()
+    assert report.read_bytes() == b"prior report"
+
+
+def test_requested_take_requires_audio_but_allows_a_wave_file(tmp_path, take):
+    with pytest.raises(media.ToolError, match="no audio stream"):
+        polish._take_audio(take)
+    wav = tmp_path / "tone.wav"
+    media.run([*media.FFMPEG, "-f", "lavfi", "-i", "sine=r=48000:d=0.125", str(wav)])
+    assert np.max(np.abs(polish._take_audio(wav))) > 0.01
