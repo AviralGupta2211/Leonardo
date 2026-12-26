@@ -1,5 +1,6 @@
 """The film review tools, checked against tiny films built from ffmpeg's own test sources."""
 
+import importlib
 import itertools
 import json
 import os
@@ -8,21 +9,32 @@ import subprocess
 import sys
 import zlib
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
 TOOLS = Path(__file__).resolve().parents[1] / "films" / "tools"
-sys.path.insert(0, str(TOOLS))
+NAMES = ("compare", "contact_sheet", "cuts", "flicker", "lktools", "probe", "review", "sound")
 
-import compare
-import contact_sheet
-import cuts
-import flicker
-import lktools
-import probe
-import review
-import sound
+
+def load_tools():
+    """Import the tools from their own folder, then leave sys.path and sys.modules as they were.
+
+    previs/finish has a cuts.py and a sound.py too. When both suites ran in one process, the one
+    that came second got the modules of the first.
+    """
+    others = {name: sys.modules.pop(name) for name in NAMES if name in sys.modules}
+    sys.path.insert(0, str(TOOLS))
+    try:
+        return [importlib.import_module(name) for name in NAMES]
+    finally:
+        sys.path.remove(str(TOOLS))
+        for name in NAMES:
+            sys.modules.pop(name, None)
+        sys.modules.update(others)
+
+
+compare, contact_sheet, cuts, flicker, lktools, probe, review, sound = load_tools()
 
 SIZE = (160, 90)
 X264 = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p",
@@ -455,6 +467,32 @@ def test_every_tool_is_a_script_with_help(tool):
                           capture_output=True, text=True, check=False)
     assert done.returncode == 0
     assert done.stdout.startswith("usage:") and "Exit code" in done.stdout
+
+
+def test_tools_keep_to_their_own_folder_beside_modules_of_the_same_name(monkeypatch):
+    for name in ("cuts", "sound"):  # what previs/finish leaves behind when its tests ran first
+        monkeypatch.setitem(sys.modules, name, ModuleType(name))
+    path, before = list(sys.path), {name: sys.modules.get(name) for name in NAMES}
+    tools = dict(zip(NAMES, load_tools(), strict=True))
+    assert [Path(tool.__file__) for tool in tools.values()] == [TOOLS / f"{n}.py" for n in NAMES]
+    assert all(tools[user].cuts_tool is tools["cuts"]
+               for user in ("contact_sheet", "flicker", "review"))
+    assert tools["review"].sound_tool is tools["sound"]
+    assert sys.path == path and {name: sys.modules.get(name) for name in NAMES} == before
+
+
+@pytest.mark.parametrize(("tool", "arguments", "key", "found"), [
+    ("flicker", [], "cuts", [24, 48]),
+    ("contact_sheet", ["--cuts", "1"], "frames", [23, 24, 47, 48]),
+])
+def test_a_script_asks_its_own_cuts_tool_without_a_timeline(
+        film, tmp_path, tool, arguments, key, found):
+    shutil.copy(film, tmp_path / "bare.mp4")
+    (tmp_path / "cuts.py").write_text("raise ImportError('not the cuts tool')\n")
+    done = subprocess.run([sys.executable, str(TOOLS / f"{tool}.py"), "bare.mp4", "--json", "-",
+                           *arguments], cwd=tmp_path, capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)[key] == found
 
 
 def test_a_missing_file_is_exit_code_2(tools_ready, tmp_path, capsys):
