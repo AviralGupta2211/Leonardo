@@ -1,0 +1,17 @@
+{
+  "schema": "reconstruction-build/1",
+  "sha256": {
+    "relay": "389f3ec4ff894aa9a68fe51e82292064ac57b695e1543c813ff89796c8ff870f",
+    "recon_iv.mm": "9953352856e5d88129bd72c563fdd7ff9135e9cde6c946d6f19a5974373a7a84",
+    "recon_iv_oidn.h": "a2e7af27c810034a7f2b3dde2bfd696cad2c827bdab533978f3adb6da2617f51",
+    "fusion.metal": "ea6d2dce7c16fb9c70dba08176609d778a9a6258f35a77ed351efcf758a6a812",
+    "reconstruct.metal": "09fb202a96d14e23a683e77b89db4c5243dc437b89def1042d83db6b38f85f94",
+    "alloy_accel.h": "7ad8baded06471ba3d554889ad1177049f18b736923474257ebf30b2f9f73a12",
+    "libOpenImageDenoise.dylib": "5aa5c63763b2bceafd368418c12261daa02188c6d7c83915a9c37035db75f1c6",
+    "libOpenImageDenoise_core.dylib": "7766275859dc4f5c2e22c532bbe1b41c330b82efd702f2b616ba07f036c98b5e",
+    "libOpenImageDenoise_device_cpu.dylib": "e06428887215eea373d5a20c828e28bba144ef7391adf7a78809a6532fcfe438",
+    "libOpenImageDenoise_device_metal.dylib": "cc9e4821dbcfb6a5f84ec08a5d47d7fe107dcb7a63fa5bc9d97479c2ed0e8d5c"
+  },
+  "transfer": "shared",
+  "profile": 2
+}
