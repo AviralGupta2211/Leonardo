@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { linkSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { MeshBasicMaterial, Vector3 } from 'three';
@@ -24,7 +29,7 @@ function state(p) {
     nodes.push([node.visible, node.matrix.toArray(), node.matrixWorld.toArray()]);
   });
   const hands = Object.values(p.limbs).map(({ hand, short }) => [hand.toArray(), short]);
-  return { nodes, hands, seated: structuredClone(p.seated), capture: structuredClone(p.capture) };
+  return { nodes, hands, playing: p.playing, seated: structuredClone(p.seated), capture: structuredClone(p.capture) };
 }
 
 function rejectsUnchanged(p, attempt, message) {
@@ -222,7 +227,7 @@ test('a rejected bone layout leaves both seated and captured figures unchanged',
     rejectsUnchanged(p, () => p.follow(road, 1, bad), /bone/i);
   }
   const edited = { ...run[0], bones: run[0].bones.slice() };
-  p.perform(edited, 0.5).lean(5);
+  p.perform(edited, 0.5).look(5);
   edited.bones[0] = 'crown';
   rejectsUnchanged(p, () => p.perform(edited, 0), /bone/i);
   rejectsUnchanged(p, () => p.perform([run[0], edited], 0.5), /bone/i);
@@ -327,7 +332,7 @@ test('seeking between captured and resting shots leaves no visible feet or pose 
     },
     shots: ([walk, stop]) => [{
       ...walk,
-      act(t, w) { w.maya.follow(road, 3 * t, run, { seed: 7 }).lean(10); },
+      act(t, w) { w.maya.follow(road, 3 * t, run, { seed: 7 }).look(10); },
     }, stop],
   });
   const scene = new Stage(film);
@@ -344,25 +349,35 @@ test('seeking between captured and resting shots leaves no visible feet or pose 
   assert.ok(maya.feet.every((foot) => foot.visible));
   snapshot(45);
   assert.deepEqual(snapshot(stop), rest);
-  assert.ok(maya.feet.every((foot) => !foot.visible));
+  assert.ok(maya.feet.every((foot) => foot.visible));
+  assert.equal(maya.playing, false);
   assert.deepEqual(snapshot(23), running);
 });
 
-test('leaving a captured pose clears its feet and a new capture restores them', () => {
+test('a new frame restores shoes on both ankles in a manual pose', () => {
   const p = person();
-  assert.ok(p.feet.every((foot) => !foot.visible));
-  for (const reset of [() => p.reset(), () => p.step(1), () => p.sit(), () => p.crouch()]) {
+  for (const pose of [() => {}, () => p.step(1), () => p.sit(), () => p.crouch()]) {
     p.perform(run[0], 0.25);
-    assert.ok(p.feet.every((foot) => foot.visible));
-    reset();
-    assert.ok(p.feet.every((foot) => !foot.visible));
+    assert.ok(p.playing);
+    p.reset();
+    pose();
+    assert.equal(p.playing, false);
+    assert.equal(p.capture, null);
+    p.feet.forEach((foot, i) => {
+      assert.ok(foot.visible);
+      const leg = p.legs[i];
+      close(leg.b.localToWorld(new Vector3(0, leg.lower / 2, 0)),
+        foot.localToWorld(new Vector3(0, 0, -0.035 * p.h)));
+    });
   }
   p.perform(run[0], 0.25);
   assert.equal(p.seated, null);
 });
 
 test('placing a foot after capture keeps the ankle connected and hip fixed', () => {
-  const p = person().perform(run[0], 0.25).lean(10);
+  const p = person().perform(run[0], 0.25);
+  rejectsUnchanged(p, () => p.foot('left', [0.1, 0.2, 0.1]), /moves as recorded/);
+  p.reset();
   const leg = p.legs[0];
   const hip = () => leg.a.localToWorld(new Vector3(0, -leg.upper / 2, 0));
   const before = hip();
@@ -374,12 +389,11 @@ test('placing a foot after capture keeps the ankle connected and hip fixed', () 
 });
 
 test('parallel and nearly parallel knee hints preserve both leg lengths and endpoints', () => {
-  const still = move(capture(), { loop: true });
   const p = person({ height: 2 });
   const { a, b, upper, lower } = p.legs[0];
   const end = (mesh, y) => mesh.localToWorld(new Vector3(0, y, 0));
   for (const z of [0.5, 0.500001, 0.5 - 1e-13, 0.5 + 1e-13, -0.5]) {
-    p.perform(still, 0);
+    p.reset();
     const root = end(a, -upper / 2);
     const target = new Vector3(z > 0 ? 0.3 : -0.1, z > 0 ? 1.378 : 0.978, z);
     p.foot('left', target);
@@ -391,27 +405,59 @@ test('parallel and nearly parallel knee hints preserve both leg lengths and endp
 });
 
 test('lean refuses angles that overflow during conversion without moving the figure', () => {
-  const p = person().perform(run[0], 0.25).lean(5, 7);
+  const p = person().lean(5, 7);
   rejectsUnchanged(p, () => p.lean(1e308), /finite angles/i);
   rejectsUnchanged(p, () => p.lean(0, -1e308), /finite angles/i);
 });
 
-test('lean adds to the capture about its hips without moving either leg or foot', () => {
+test('a captured spine rejects incompatible manual changes without losing the pose', () => {
   const p = person().at([1, 2, 3], 37).perform(run[0], 0.25);
-  const lower = [...p.legs.flatMap(({ a, b }) => [a, b]), ...p.feet];
-  const before = lower.map((mesh) => mesh.getWorldPosition(new Vector3()));
-  const directions = p.feet.map((foot) => foot.getWorldDirection(new Vector3()));
   const pivot = hips(p);
+  for (const refused of [() => p.lean(10, 5), () => p.sit(), () => p.crouch(),
+    () => p.step(1), () => p.go(road, 2)]) {
+    rejectsUnchanged(p, refused, /moves as recorded/);
+    assert.ok(p.playing);
+    close(p.middle(), pivot);
+  }
   const initial = p.focus();
-  p.lean(10, 5);
-  assert.ok(p.focus().distanceTo(initial) > 0.05);
-  const bent = p.focus();
-  p.lean(10, 5);
-  close(p.focus(), bent);
-  close(hips(p), pivot);
+  p.look(10, 5);
+  assert.ok(p.focus().distanceTo(initial) > 0);
   close(p.middle(), pivot);
-  lower.forEach((mesh, i) => close(mesh.getWorldPosition(new Vector3()), before[i]));
-  p.feet.forEach((foot, i) => close(foot.getWorldDirection(new Vector3()), directions[i]));
-  p.lean(0);
-  close(p.focus(), initial);
+});
+
+test('prefix removal keeps normalized BVH joint names unique', () => {
+  const text = capture();
+  const prefix = text.replace(/(ROOT|JOINT) (\w+)/g, '$1 a:b:$2');
+  assert.deepEqual(move(prefix), move(text));
+  const collision = prefix.replace('JOINT a:b:LeftToeBase', 'JOINT x:RightToeBase');
+  assert.throws(() => move(collision), /duplicate BVH joint/i);
+});
+
+test('the move importer preserves its sources and the last good file', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'previs-capture-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const src = join(dir, 'test.bvh');
+  const hard = join(dir, 'hard.js');
+  const sym = join(dir, 'sym.js');
+  const out = join(dir, 'moves.js');
+  const broken = join(dir, 'bad.bvh');
+  writeFileSync(src, capture());
+  writeFileSync(broken, 'bad data');
+  linkSync(src, hard);
+  symlinkSync(src, sym);
+  const command = (dest, ...more) => spawnSync(process.execPath,
+    [fileURLToPath(new URL('../cli.mjs', import.meta.url)), 'move', src, ...more, '--out', dest],
+    { encoding: 'utf8', timeout: 10000 });
+  for (const dest of [src, hard, sym]) {
+    const failed = command(dest);
+    assert.equal(failed.status, 2);
+    assert.match(failed.stderr, /source recording|regular output file/);
+    assert.equal(readFileSync(src, 'utf8'), capture());
+  }
+  assert.equal(command(out).status, 0);
+  const saved = readFileSync(out);
+  assert.equal(command(out, broken).status, 2);
+  assert.deepEqual(readFileSync(out), saved);
+  assert.equal(command(out, '--credit', 'test').status, 0);
+  assert.match(readFileSync(out, 'utf8'), /"credit":"test"/);
 });

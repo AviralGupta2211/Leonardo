@@ -47,13 +47,16 @@ export function parse(text) {
   const offsets = new Set();
   const channelLists = new Set();
   let i = 0;
-  const begin = (name) => {
+  const begin = (full) => {
+    const name = full?.replace(/^.*:/, '');
+    if (!name) throw new Error('missing BVH joint name');
     if (names.has(name)) throw new Error(`duplicate BVH joint name "${name}"`);
     names.add(name);
     joints.push({ name, parent: open.at(-1) ?? -1, offset: [0, 0, 0], channels: [] });
     open.push(joints.length - 1);
   };
-  if (words[0] !== 'HIERARCHY') throw new Error('a BVH file must begin with HIERARCHY');
+  if (words[0] !== 'HIERARCHY') throw new Error('this is not a BVH file: it does not begin with HIERARCHY');
+  if (!words.includes('MOTION')) throw new Error('this BVH file has no MOTION part');
   for (i = 1; words[i] !== 'MOTION'; i += 1) {
     if (i >= words.length) throw new Error('this BVH file has no MOTION part');
     const joint = joints[open.at(-1)];
@@ -104,7 +107,7 @@ export function parse(text) {
   if (!wide) throw new Error('this BVH file has no motion channels');
   const numbers = words.slice(i + 6).map(Number);
   if (!Number.isSafeInteger(count) || count <= 0 || numbers.length !== count * wide) {
-    throw new Error(`expected ${count} frames of ${wide} numbers, found ${numbers.length} numbers`);
+    throw new Error(`this capture promises ${count} frames of ${wide} numbers, found ${numbers.length} numbers`);
   }
   if (!numbers.every(Number.isFinite)) throw new Error('BVH motion samples must be finite');
   const frames = Array.from({ length: count }, (_, n) => numbers.slice(n * wide, (n + 1) * wide));
@@ -140,9 +143,10 @@ export function move(text, {
   name = 'move', credit = '', from = 0, to = Infinity, loop = false, still = 1,
 } = {}) {
   if (!Number.isFinite(from) || from < 0 || !(to === Infinity || Number.isFinite(to)) ||
-      to <= from || !Number.isSafeInteger(still) || still < 0) {
+      !Number.isSafeInteger(still) || still < 0) {
     throw new Error('invalid BVH time range or number of still frames');
   }
+  if (to <= from) throw new Error('nothing is left of this capture in that time range');
   const { joints, step, frames } = parse(text);
   const names = new Set(joints.map((j) => j.name));
   const missing = Object.values(BONES).flat().find((n) => !names.has(n));
@@ -169,11 +173,13 @@ export function move(text, {
   if (loop) {
     const gap = (a, b) => a.bones.reduce((sum, bone, i) =>
       sum + length(sub(bone, b.bones[i])), 0) + 4 * Math.abs(a.hips[1] - b.hips[1]);
+    // Compare again one tenth of a second later to distinguish opposite directions.
+    const later = Math.max(1, Math.round(0.1 / step));
     let best = { cost: Infinity };
-    const longest = Math.min(Math.round(1.5 / step), all.length - 2);
+    const longest = Math.min(Math.round(1.5 / step), all.length - later - 1);
     for (let p = Math.max(1, Math.round(0.45 / step)); p <= longest; p += 1) {
-      for (let a = 0; a + p + 1 < all.length; a += 1) {
-        const cost = gap(all[a], all[a + p]) + gap(all[a + 1], all[a + p + 1]);
+      for (let a = 0; a + p + later < all.length; a += 1) {
+        const cost = gap(all[a], all[a + p]) + gap(all[a + later], all[a + p + later]);
         if (cost < best.cost) best = { cost, a, p };
       }
     }

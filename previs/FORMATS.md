@@ -139,6 +139,27 @@ The whole scene as plain data, for a renderer that does not run JavaScript.
 - `quat` is x, y, z, w. `target` is a point the camera looks at. `roll` is in degrees, as above.
 - `sensor_mm` is the used part of a 36 mm wide sensor. Horizontal view: `2 atan(sensor_mm[0] / (2 f))`.
 
+## moves/*.js
+
+Recorded movement of one body, made by `cli.mjs move` and played by `follow` and `perform`. The file
+exports a list, so that several strides can be mixed.
+
+```json
+{"format": "previs-move/1", "name": "16_46", "credit": "CMU Graphics Lab Motion Capture Database, subject 16, trial 46",
+ "loop": true, "seconds": 0.675, "heights": 1.6506,
+ "bones": ["spine", "shoulders", "hipline", "leftUpper", "leftLower", "...", "crown", "gaze"],
+ "frames": [[1, 530, 6, -53, 997, 54]]}
+```
+
+- 60 frames a second, in thousandths. The first three numbers of a frame are the middle of the hips in
+  heights of the person, then come three for each of `bones`: the direction it points in. Directions
+  fit a body of any size.
+- The person heads along +Z, +Y is up and +X is to their left. `spine` points from the hips to the neck,
+  `shoulders` and `hipline` from right to left, `crown` from the neck to the top of the head, `gaze`
+  the way the head looks, and every limb away from the body.
+- In a `loop` the last frame leads back to the first, which has the left leg furthest ahead. The way
+  covered is left out of the frames and stands in `heights`, for one loop.
+
 ## prompts/
 
 | File | For |
