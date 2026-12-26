@@ -126,7 +126,7 @@ For the two faults that both films share, the reference is made from nothing aga
 | The seals of the store | damaged entries |
 
 One bit was flipped in 140 entries in each scene, and every one was noticed. One run makes the film right and brings back the 46
-entries that it needs. The others stay damaged until something asks for them, and are made again then.
+entries that it needs. That number depends on the machine and the size: it was 50 of 142 in the replay on a Mac. The others stay damaged until something asks for them, and are made again then.
 
 ## Do it again
 
@@ -166,6 +166,6 @@ python evidence/219-moving-edit/show.py output/show          # the pictures abov
 - The hand is a layer of its own here. In a filmed or generated take somebody has to cut it out first. This work does not.
 - **The coded film is not the one that polish.py makes without `--parts`.** The pictures before coding are the same.
 - An edit that changes light everywhere makes everything it lights again. There is no gain for that part.
-- The judge and the tool have one author, and a review found a hole in both. The camera count was replayed on another machine, the
-  rest was not, so it is not in the skill ledger.
+- The judge and the tool have one author, and a review found a hole in both. The camera count and, at 320 × 136, all 17 faults
+  were replayed on a Mac by the reviewer. The times and the larger films were not, so it is not in the skill ledger.
 - The store is meant for one machine. OpenCV may round differently on another processor.

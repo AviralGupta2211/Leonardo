@@ -294,11 +294,6 @@ def faults(folder: Path, base: dict, size: tuple) -> dict:
         parts.make(one.folder / "shot/plan.json", one.folder / "shot", one.folder / "film", jobs=JOBS, wav=True)
         look(name, good, one.film, again(one, base))
 
-    def replay(name: str, reference, one: Desk, given: dict, spoil) -> None:
-        """Spoil the finished film of a folder, look at it, and run the tool again in that same folder."""
-        spoil(one)
-        look(name, reference, one.film, again(one, given))
-
     # A picture in the store is another one, under its old seal. Without the seal it would get into the film.
     one = desk("altered-picture")
     shutil.rmtree(one.folder / "film/parts")
@@ -375,14 +370,15 @@ def faults(folder: Path, base: dict, size: tuple) -> dict:
             "a gap of one sample in the sound": slip,
     }.items():
         one = desk(name.replace(" ", "-"))
-        replay(name, good, one, base, spoil)
-        # The last check of the tool should not let such a file out either.
         spoil(one)
+        # The last check of the tool should not let such a file out either. The folder ends with the repaired film.
         try:
             parts.check(one.film[0], frames, size, Fraction(build.FPS), frames * 48_000 // build.FPS)
-            out[name]["tool_refuses_too"] = False
+            stopped = False
         except media.ToolError:
-            out[name]["tool_refuses_too"] = True
+            stopped = True
+        look(name, good, one.film, again(one, base))
+        out[name]["tool_refuses_too"] = stopped
 
     # The same fault in both films. The reference is then made from nothing again as well.
     for name, spoil in (("the same silent film twice", mute), ("the same late sound twice", gap)):
