@@ -1248,7 +1248,6 @@ class Film {
         return 1;
       }
     }
-    if (ranged && work.empty() && file_exists(dir + "/timeline.json")) return 0;
     for (size_t i = 0; i < pending.size(); ++i) {
       if (!pending[i]) continue;
       if (!pending[i]->partial_rows.empty() && !pending[i]->merge(metrics_path((int)i))) {
@@ -1275,6 +1274,11 @@ class Film {
         clips.push(verified[i]);
       }
     }
+
+    // A skip does not own an incompatible, unselected shot. In particular a
+    // stale worker cannot replace a newer complete timeline with a partial one
+    // when it did no work. Matching full sets may still rebuild the master.
+    if (work.empty() && !all && file_exists(dir + "/timeline.json")) return 0;
 
     // A partial publication leaves any old movie on disk for recovery but
     // withdraws it from review. A complete one identifies exactly what was joined.

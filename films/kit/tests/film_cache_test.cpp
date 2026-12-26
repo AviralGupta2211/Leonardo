@@ -562,6 +562,20 @@ void resume_handoff(const std::string& root, const std::string& program) {
   expect(d.run(o) == 0 && d.grades == 2 && d.renders == 1 && lk::read_lkf(pass, repaired) &&
              repaired.d.front() == 0.5f && delivery(newer)["complete"].boolean(),
          "a valid mixed resume publishes the repaired frame and joined film");
+  // Only the first shot changes. A stale request that skips shot two must
+  // leave the new timeline, including the lens, intact even if it starts later.
+  d.film.shots[0].lens(50);
+  expect(d.run(o) == 0 && d.renders == 2 && delivery(newer)["complete"].boolean(),
+         "publish one new lens with the second shot unchanged");
+  const auto revised = snapshot(newer);
+  Demo stale;
+  expect(command(stale.film, {"demo", "--out", o.out, "--mode", "final", "--quiet",
+                              "--resume", "--seed", "2", "--shot", "2"}) == 0 &&
+             !stale.renders && !stale.grades && snapshot(newer) == revised,
+         "an unchanged skip cannot withdraw a complete generation");
+  expect(fs::remove(d.film.film_file(o)) && d.run(o) == 0 && !d.renders && !d.grades &&
+             fs::exists(d.film.film_file(o)) && delivery(newer)["complete"].boolean(),
+         "compatible no-work resume can still rebuild a missing master");
   std::puts("ok  stale shot and frame-range resumes cannot withdraw a newer delivery");
 }
 
