@@ -27,11 +27,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
+from bisect import bisect_right
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, fields, replace
+from fractions import Fraction
 from multiprocessing import get_context
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import cv2
 import media
@@ -40,8 +44,8 @@ import sound
 import splice
 from PIL import Image, ImageDraw, ImageFont
 
-VERSION = 2  # part of every piece's name: count it up when the picture comes out different
-CODEC = ["-g", "48", "-sc_threshold", "0", "-x264-params", "open-gop=0", "-video_track_timescale", "24000"]
+VERSION = 3  # Near-black correction and exact presentation order invalidate prior cache keys.
+CODEC = ["-g", "48", "-bf", "0", "-sc_threshold", "0", "-x264-params", "open-gop=0"]
 SPARE = 0.85  # how much light a white in the file is taken to have lost to the camera's limit
 LUMA = np.float32([0.2126, 0.7152, 0.0722])
 OCTAVES = ((0.35, 1.0), (0.8, 0.55), (1.7, 0.22), (3.6, 0.08))  # a calm hand: slow, with a little tremor
@@ -80,36 +84,83 @@ class Piece:
     rumble: float = 0.0  # 1 is a camera bolted to a running engine
     fade: list = field(default_factory=lambda: [0, 0])  # frames from black and to black
     look: Look = field(default_factory=Look)
-    own: float | dict | None = None  # the take's own sound: its gain in dB, or all settings of a layer
+    own: float | dict | None = None  # the take's sound, as a gain in dB or layer settings
     title: str = ""
     note: str = ""  # a small line under the title
     font: str = ""  # a font file for both, or whatever light sans serif is installed
     weight: int = 0  # for a font file that holds several weights
     start: int = 0  # the frame of the film where it begins: worked out, never given
 
+    def __post_init__(self):
+        if type(self.frames) is not int or self.frames < 1:
+            raise media.ToolError("a piece needs a positive whole number of frames")
+        if type(self.first) is not int or self.first < 0:
+            raise media.ToolError('"from" must be a nonnegative frame number')
+        _check_speed(self.speed)
+
+    def source_frame(self, n: int) -> int:
+        """Speed steps through frames of a take already at the film's rate."""
+        try:
+            return self.first + round(n * self.speed)
+        except OverflowError as error:
+            raise media.ToolError("speed takes the piece past the end of the take") from error
+
 
 # ------------------------------------------------------------------------------------------------
 # The plan
 # ------------------------------------------------------------------------------------------------
+def _check_speed(speed) -> None:
+    if type(speed) not in (int, float) or not 0 < speed < math.inf:
+        raise media.ToolError("speed must be a finite positive number")
+
+
+def _rate(fps) -> Fraction:
+    try:
+        rate = Fraction(str(fps)).limit_denominator(1_000_000)
+    except (ValueError, ZeroDivisionError) as error:
+        raise media.ToolError("fps must be a finite positive rate") from error
+    if rate <= 0 or rate.numerator > 2**31 - 1:
+        raise media.ToolError("fps must be a finite positive rate")
+    return rate
+
+
 def read_plan(path: Path) -> tuple[dict, list[Piece]]:
     """The plan and its pieces. A mistyped setting is an error, or it would look as if it worked."""
-    plan = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        plan = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise media.ToolError(f"could not read the plan {path}: {error}") from error
     known = {"format", "film", "size", "fps", "look", "pieces", "jolts", "sound", "loudness", "crf", "note"}
-    if plan.get("format") != "previs-polish/1":
+    if not isinstance(plan, dict) or plan.get("format") != "previs-polish/1":
         raise media.ToolError(f'{path} does not say "format": "previs-polish/1"')
     if set(plan) - known:
         raise media.ToolError(f"{path}: no such setting: {', '.join(sorted(set(plan) - known))}")
+    if not isinstance(plan.get("pieces"), list) or not plan["pieces"]:
+        raise media.ToolError("the plan needs at least one piece")
+    _rate(plan.get("fps", 24))
+    size = plan.get("size", [1920, 822])
+    if not isinstance(size, list) or len(size) != 2 or any(
+        type(n) is not int or n < 16 for n in size
+    ):
+        raise media.ToolError("size needs a width and height of at least 16 for the lens")
     looks = {f.name for f in fields(Look)}
+    if not isinstance(plan.get("look", {}), dict) or set(plan.get("look", {})) - looks:
+        raise media.ToolError("invalid look settings")
     own = {f.name for f in fields(Piece)} - {"look", "start", "first"} | {"from"} | looks
     pieces, at = [], 0
     for n, given in enumerate(plan["pieces"], 1):
+        if not isinstance(given, dict) or "frames" not in given:
+            raise media.ToolError(f"piece {n} needs a frame count")
         if set(given) - own:
             raise media.ToolError(f"piece {n}: no such setting: {', '.join(sorted(set(given) - own))}")
-        if bool(given.get("take")) == bool(given.get("title")):
+        if (not all(isinstance(given.get(k, ""), str) for k in ("take", "title"))
+                or bool(given.get("take")) == bool(given.get("title"))):
             raise media.ToolError(f"piece {n} needs either a take or a title")
         base = {**plan.get("look", {}), **{k: given[k] for k in given if k in looks}}
         rest = {k: v for k, v in given.items() if k not in looks and k != "from"}
         if given.get("font"):
+            if not isinstance(given["font"], str):
+                raise media.ToolError(f"piece {n} needs a font filename")
             rest["font"] = str(path.parent / given["font"])
         pieces.append(Piece(first=given.get("from", 0), look=Look(**base), start=at, **rest))
         at += given["frames"]
@@ -364,7 +415,8 @@ def _font(piece: Piece, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default(size)
 
 
-def _written(piece: Piece, text: str, size: tuple, tall: float, apart: float, y: float) -> np.ndarray:
+def _written(piece: Piece, text: str, size: tuple, tall: float, apart: float,
+             y: float) -> np.ndarray:
     """Letters set apart from each other, centred, as a mask from 0 to 1."""
     w, h = size
     sheet = Image.new("L", (w * 2, h * 2))
@@ -396,21 +448,68 @@ def title_light(piece: Piece, size: tuple[int, int], n: int, fps: float, cache: 
 # ------------------------------------------------------------------------------------------------
 # The pieces
 # ------------------------------------------------------------------------------------------------
+def _source_frames(path: Path, fps: float, *, exact=False) -> int:
+    """One picture stream on the film's clock. A speed cue is not a rate conversion."""
+    if not path.is_file():
+        raise media.ToolError(f"no such take: {path}")
+    info = json.loads(media.run([
+        "ffprobe", "-v", "error", "-select_streams", "v",
+        "-show_entries", "stream=avg_frame_rate,time_base:packet=pts,dts,duration", "-of", "json", str(path),
+    ]).stdout)
+    if len(info["streams"]) != 1:
+        raise media.ToolError(f"{path} needs exactly one video stream")
+    stream = info["streams"][0]
+    rate = _rate(fps)
+    try:
+        actual = Fraction(stream["avg_frame_rate"])
+        ticks = 1 / (rate * Fraction(stream["time_base"]))
+        pts = [int(p["pts"]) for p in info["packets"]]
+        if exact:
+            # Our internal writer disables B frames. Validate decode order as recorded.
+            if any(int(p["dts"]) != pts[i] or int(p["duration"]) != ticks
+                   for i, p in enumerate(info["packets"])):
+                raise media.ToolError(f"uneven frame times in {path}: invalid decode clock")
+        else:
+            pts.sort()
+    except (KeyError, ValueError, ZeroDivisionError) as error:
+        raise media.ToolError(f"could not read the frame times of {path}") from error
+    # A container may round a timestamp to either adjacent tick. Sorting presentation
+    # times here allows ordinary B frames in the source without accepting gaps or repeats.
+    if actual != rate or not pts:
+        raise media.ToolError(f"conform {path} to a constant {rate} fps before polishing")
+    for i, t in enumerate(pts):
+        error = abs((t - pts[0]) * ticks.denominator - i * ticks.numerator)
+        # An internal piece and its mux have an exact zero-based presentation grid.
+        if exact and t * ticks.denominator != i * ticks.numerator:
+            raise media.ToolError(f"uneven frame times in {path} at frame {i}")
+        if (i and t == pts[i - 1]) or error >= ticks.denominator:
+            raise media.ToolError(f"uneven frame times in {path}: conform to {rate} fps")
+    return len(pts)
+
+
+def _check_span(piece: Piece, count: int) -> None:
+    last = piece.source_frame(piece.frames - 1)
+    if last >= count:
+        raise media.ToolError(f"{piece.take} has {count} frames and the piece needs {last + 1}")
+
+
 def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: float, only: set | None = None):
     """The finished frames of a piece, as (number in the piece, picture)."""
-    grain, cache = Grain(size), {}
-    wanted = [piece.first + round(n * piece.speed) for n in range(piece.frames)]
+    if only is not None and (not only or any(
+        type(n) is not int or not 0 <= n < piece.frames for n in only
+    )):
+        raise media.ToolError("choose frames inside the piece")
     frames, frame, at = None, None, -1
     if piece.take:
-        clip = media.probe(takes / piece.take)
-        if wanted[-1] >= clip.frames:
-            raise media.ToolError(f"{piece.take} has {clip.frames} frames and the piece needs {wanted[-1] + 1}")
+        _check_span(piece, _source_frames(takes / piece.take, fps))
         frames = media.read_frames(takes / piece.take)
-    for n in range(piece.frames):
-        while frames and at < wanted[n]:
-            frame, at = next(frames), at + 1
-        if only is not None and n not in only:
-            continue
+    grain, cache = Grain(size), {}
+    for n in range(piece.frames) if only is None else sorted(only):
+        wanted = piece.source_frame(n)
+        while frames is not None and at < wanted:
+            frame, at = next(frames, None), at + 1
+            if frame is None:
+                raise media.ToolError(f"{piece.take} ended before source frame {wanted}")
         light = look_through(frame, piece, jolts, n, fps, size) if piece.take else \
             title_light(piece, size, n, fps, cache)
         rise, fall = piece.fade
@@ -424,19 +523,94 @@ def near(piece: Piece, jolts: list[dict], fps: float) -> list[dict]:
     return [j for j in jolts if first - 1.2 < j["at"] < last]
 
 
-def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tuple, fps: float, crf: int) -> Path:
+def _picture_source(piece: Piece, takes: Path) -> Path | None:
+    if piece.take:
+        return takes / piece.take
+    return Path(piece.font) if piece.font else None
+
+
+def _target(piece, jolts, out, size, fps, crf, source_hash):
+    picture = replace(piece, own=None)
+    recipe = [VERSION, repr(picture), near(piece, jolts, fps), size, fps, crf, source_hash]
+    key = hashlib.sha256(json.dumps(recipe).encode()).hexdigest()
+    return out / "pieces" / f"{key}.mp4"
+
+
+def _stamp(path: Path) -> bytes:
+    # Bind the encoded bytes to the full source-and-recipe key, even if a different
+    # piece of the same length and size is copied here together with its checksum.
+    return f"{media.file_hash(path)}  {path.name}\n".encode("ascii")
+
+
+def _check_video(path: Path, frames: int, size: tuple, fps: float, *, audio=False) -> list[bytes]:
+    clip = media.probe(path)
+    if (
+        clip.frames != frames or (clip.width, clip.height) != size or clip.fps != fps
+        or clip.codec != "h264" or clip.has_audio != audio
+    ):
+        raise media.ToolError(f"{path} must be {frames} frames at {size} and {fps} fps, {audio=}")
+    if _source_frames(path, fps, exact=True) != frames:
+        raise media.ToolError(f"wrong presentation count in {path}")
+    # Packet counts include damaged pictures. Decode strictly without rate conversion,
+    # so neither error concealment nor a duplicated frame can fill a hole in the cut.
+    result = media.run([
+        *media.FFMPEG[:-1], "-xerror", "-err_detect", "explode", "-i", str(path),
+        "-map", "0:v", "-fps_mode", "passthrough", "-f", "framehash", "-",
+    ])
+    hashes = [line.rpartition(b",")[2].strip() for line in result.stdout.splitlines()
+              if line[:1].isdigit()]
+    if result.stderr.strip() or len(hashes) != frames:
+        raise media.ToolError(f"could not decode {frames} clean pictures from {path}")
+    return hashes
+
+
+def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tuple,
+               fps: float, crf: int, source_hash: str | None = None) -> Path:
+    return _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, takes)[0]
+
+
+def _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, base):
     cv2.setNumThreads(1)
-    recipe = [VERSION, repr(replace(piece, own=None)), near(piece, jolts, fps), size, fps, crf,
-              media.file_hash(takes / piece.take) if piece.take else ""]
-    name = hashlib.sha256(json.dumps(recipe).encode()).hexdigest()[:12]
-    target = out / "pieces" / f"{name}.mp4"
-    if not target.is_file():
-        part = target.with_suffix(".part.mp4")
-        with media.Writer(part, *size, fps, crf=crf, extra=CODEC) as film:
+    rate = _rate(fps)
+    source = _picture_source(piece, takes)
+    if source_hash is None:
+        source_hash = media.file_hash(source) if source else ""
+    target = _target(piece, jolts, out, size, fps, crf, source_hash)
+    stamp = target.with_suffix(".sha256")
+    inputs = [source] if source else []
+    if isinstance(piece.own, dict):
+        inputs.extend(_audio_sources(piece.own, base, takes))
+    _protect(inputs, [target, stamp])
+    if target.is_file() and stamp.is_file():
+        try:
+            pin = stamp.read_bytes()
+            if pin == _stamp(target):
+                return target, pin, _check_video(target, piece.frames, size, float(rate))
+        except (OSError, media.ToolError, ValueError, ZeroDivisionError):
+            pass  # A damaged internal cache entry can be rebuilt from its source.
+
+    # Keep exact fractional rates through the encoder and the MP4 track clock.
+    scale = rate.numerator
+    if rate.denominator == 1 and scale <= (2**31 - 1) // 1000:
+        scale *= 1000
+    codec = [*CODEC, "-r", str(rate), "-video_track_timescale", str(scale)]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent, prefix=".piece-") as folder:
+        part = Path(folder) / target.name
+        with media.Writer(part, *size, float(rate), crf=crf, extra=codec) as film:
             for _, picture in pictures(piece, near(piece, jolts, fps), takes, size, fps):
                 film.write(picture)
-        part.rename(target)
-    return target
+        hashes = _check_video(part, piece.frames, size, float(rate))
+        if source and media.file_hash(source) != source_hash:
+            raise media.ToolError(f"picture source changed while polishing: {source}")
+        seal = Path(folder) / stamp.name
+        pin = _stamp(part)
+        seal.write_bytes(pin)
+        # Publish only completed files. An interruption between replaces leaves a
+        # missing or mismatched checksum, which is a cache miss on the next run.
+        part.replace(target)
+        seal.replace(stamp)
+    return target, pin, hashes
 
 
 # ------------------------------------------------------------------------------------------------
@@ -483,19 +657,54 @@ LAYER = {"file", "take", "at", "from", "until", "gain", "fade", "low", "high", "
          "speed", "note"}
 
 
+def _check_layer_source(given: dict) -> None:
+    _check_speed(given.get("speed", 1))
+    offset = given.get("from", 0)
+    if type(offset) not in (int, float) or not 0 <= offset < math.inf:
+        raise media.ToolError('sound "from" must be a finite nonnegative time')
+
+
+def _take_audio(path: Path) -> np.ndarray:
+    # load() observes the video clock but supplies silence for missing streams.
+    # A requested layer must actually exist. Keep audio-only takes usable as well.
+    info = json.loads(media.run([
+        "ffprobe", "-v", "error", "-show_entries", "stream=codec_type,start_time",
+        "-of", "json", str(path),
+    ]).stdout)
+    streams = info["streams"]
+    if not any(s["codec_type"] == "audio" for s in streams):
+        raise media.ToolError(f"no audio stream in {path}")
+    video = next((s for s in streams if s["codec_type"] == "video"), None)
+    if video is None:
+        return sound.read(path)
+    if any(float(s.get("start_time", 0)) < float(video.get("start_time", 0)) for s in streams):
+        raise media.ToolError(f"conform {path} so the picture starts first")
+    return sound.load(path)
+
+
 def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
     """One sound of the film in its place, as long as the film: a file, or the sound of a take."""
     name = given.get("file") or given.get("take")
     if not name or set(given) - LAYER:
         raise media.ToolError(f"sound {name}: no such setting: {', '.join(sorted(set(given) - LAYER)) or 'no file'}")
+    _check_layer_source(given)
     rate = sound.RATE
-    raw = sound.read(base / name if given.get("file") else takes / name)
-    if given.get("speed", 1) != 1:  # like a tape: slower is also deeper
-        steps = np.arange(0, len(raw) - 1, given["speed"])
-        raw = np.stack([np.interp(steps, np.arange(len(raw)), raw[:, c]) for c in (0, 1)], 1).astype(np.float32)
-    at, skip = round(given.get("at", 0) * rate), round(given.get("from", 0) * rate)
+    # Take offsets follow the picture clock, including silence before the audio starts.
+    raw = sound.read(base / name) if given.get("file") else _take_audio(takes / name)
+    at, skip = round(given.get("at", 0) * rate), given.get("from", 0) * rate
     end = round(given["until"] * rate) if "until" in given else samples
-    part = raw[skip:skip + max(0, min(end, samples) - at)].copy()
+    count = max(0, min(end, samples) - at)
+    speed = given.get("speed", 1)
+    if speed == 1:
+        first = round(skip)
+        part = raw[first:first + count].copy()
+    else:
+        # Keep the fractional in-point until interpolation. Rounding on the sped-up
+        # clock first can miss the source sample that starts the picture.
+        steps = (skip + np.arange(count, dtype=np.float64)) * speed
+        steps = steps[steps <= len(raw) - 1]
+        positions = np.arange(len(raw))
+        part = np.stack([np.interp(steps, positions, c) for c in raw.T], 1).astype(np.float32)
     if not len(part):
         raise media.ToolError(f"sound {name} at {given.get('at', 0)} s: nothing of it is in the film")
     part = shaped(part, given.get("low", 0), given.get("high", 0))
@@ -515,7 +724,7 @@ def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
 def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
     """The sound that came with each take, in time with its picture.
 
-    `lead` lets it begin before the picture and `carry` lets it run on under the next one, in seconds.
+    `lead` starts it before the picture and `carry` extends it under the next one, in seconds.
     Sound that crosses a cut is what makes two shots one place.
     """
     layers = []
@@ -523,11 +732,16 @@ def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
         if piece.own is None or not piece.take:
             continue
         given = dict(piece.own) if isinstance(piece.own, dict) else {"gain": piece.own}
-        lead = min(given.pop("lead", 0), piece.start / fps, piece.first / fps)
+        # The layer's offset is in playback seconds. Convert the take's in-point to
+        # that clock, then subtract the same lead from both the film and layer times.
+        speed = given.setdefault("speed", piece.speed)
+        _check_speed(speed)
+        in_point = piece.first / fps / speed
+        lead = min(given.pop("lead", 0), piece.start / fps, in_point)
         carry = given.pop("carry", 0)
-        begin, end = piece.start / fps - max(lead, 0.02), (piece.start + piece.frames) / fps + max(carry, 0.02)
-        skip = piece.first / fps - max(lead, 0.02)
-        begin, skip = (begin, skip) if min(begin, skip) >= 0 else (begin + 0.02, skip + 0.02)
+        pre = max(lead, 0.02) if min(piece.start / fps, in_point) >= 0.02 else 0.0
+        begin, skip = piece.start / fps - pre, in_point - pre
+        end = (piece.start + piece.frames) / fps + max(carry, 0.02)
         layers.append({"take": piece.take, "at": begin, "from": skip, "until": end,
                        "fade": [max(lead, 0.04), max(carry, 0.04)], **given})
     return layers
@@ -535,7 +749,7 @@ def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
 
 def mix(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> tuple[np.ndarray, list[dict]]:
     """All layers together, and how loud each of them is where it can be heard."""
-    fps = float(plan.get("fps", 24))
+    fps = float(_rate(plan.get("fps", 24)))
     samples = round(sum(p.frames for p in pieces) / fps * sound.RATE)
     out, notes = np.zeros((samples, 2), np.float32), []
     for given in [*own_sounds(pieces, fps), *plan.get("sound", [])]:
@@ -551,47 +765,175 @@ def mix(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> tuple[np.nd
 # ------------------------------------------------------------------------------------------------
 # The film
 # ------------------------------------------------------------------------------------------------
+def _audio_sources(layer, base, takes):
+    for key, folder in (("file", base), ("take", takes)):
+        if layer.get(key):
+            if not isinstance(layer[key], str):
+                raise media.ToolError(f"sound {key} must be a filename")
+            yield folder / layer[key]
+
+
+def _sources(path, plan, pieces, takes):
+    """Protect even the takes and sound layers left out of a preview."""
+    sources = [path, *(takes / p.take for p in pieces if p.take)]
+    sources.extend(Path(p.font) for p in pieces if p.font)
+    if not isinstance(plan.get("sound", []), list):
+        raise media.ToolError("sound must be a list of layers")
+    own = own_sounds(pieces, float(_rate(plan.get("fps", 24))))
+    for layer in [*own, *plan.get("sound", [])]:
+        if not isinstance(layer, dict):
+            raise media.ToolError("expected a sound layer")
+        _check_layer_source(layer)
+        sources.extend(_audio_sources(layer, path.parent, takes))
+    return sources
+
+
+def _protect(sources: list[Path], targets: list[Path]) -> None:
+    """Check names, symlinked parents and existing hard links before opening outputs."""
+    names, files = set(), set()
+    for writing, paths in ((False, sources), (True, targets)):
+        for path in paths:
+            try:
+                name = path.resolve()
+                info = path.stat() if path.exists() else None
+            except (OSError, RuntimeError) as error:
+                raise media.ToolError(f"cannot check {path}: {error}") from error
+            inode = (info.st_dev, info.st_ino) if info else None
+            if writing and (
+                path.is_symlink() or name in names or inode in files
+                or (info and not path.is_file())
+            ):
+                raise media.ToolError(f"unsafe output {path}: choose a separate output folder")
+            names.add(name)
+            if inode:
+                files.add(inode)
+
+
 def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] | None = None) -> dict:
     plan, pieces = read_plan(path)
-    size, fps, crf = tuple(plan.get("size", [1920, 822])), float(plan.get("fps", 24)), int(plan.get("crf", 16))
-    find_all(plan, pieces, path.parent, takes)
+    if only is not None and (not only or any(
+        type(n) is not int or not 1 <= n <= len(pieces) for n in only
+    )):
+        raise media.ToolError(f"choose one or more piece numbers from 1 to {len(pieces)}")
+    if type(jobs) is not int or jobs < 1:
+        raise media.ToolError("jobs must be a positive integer")
+    size, fps = tuple(plan.get("size", [1920, 822])), float(_rate(plan.get("fps", 24)))
+    if any(n % 2 for n in size):
+        raise media.ToolError("the film needs an even width and height for 4:2:0 video")
+    try:
+        crf = int(plan.get("crf", 16))
+    except (TypeError, ValueError, OverflowError) as error:
+        raise media.ToolError("invalid crf") from error
+
+    chosen = [p for n, p in enumerate(pieces, 1) if only is None or n in only]
+    sources = _sources(path, plan, pieces, takes)
+    if only is None:
+        find_all(plan, pieces, path.parent, takes)
+    targets = [out / name for name in ("film.mp4", "report.json")]
+    if (out / "pieces").is_symlink():
+        raise media.ToolError("pieces must be a real output directory")
+    jolts = plan.get("jolts", [])
+    work, checked, counts = [], {}, {}
+    for piece in chosen:
+        pin = ""
+        source = _picture_source(piece, takes)
+        if source:
+            if not source.is_file():
+                raise media.ToolError(f"no such picture source: {source}")
+            if source not in checked:
+                checked[source] = media.file_hash(source)
+            pin = checked[source]
+            if piece.take:
+                if source not in counts:
+                    counts[source] = _source_frames(source, fps)
+                _check_span(piece, counts[source])
+        target = _target(piece, jolts, out, size, fps, crf, pin)
+        targets.extend((target, target.with_suffix(".sha256")))
+        work.append((piece, jolts, takes, out, size, fps, crf, pin, path.parent))
+    _protect(sources, targets)
     (out / "pieces").mkdir(parents=True, exist_ok=True)
-    chosen = [p for n, p in enumerate(pieces, 1) if not only or n in only]
-    work = [(p, plan.get("jolts", []), takes, out, size, fps, crf) for p in chosen]
-    # fresh processes: a copy of one in which OpenCV has already used its threads can hang for ever
+    # Forking a process after OpenCV has started worker threads can deadlock.
     with ProcessPoolExecutor(jobs, mp_context=get_context("spawn")) as pool:
-        files = [f.result() for f in [pool.submit(make_piece, *w) for w in work]]
-    silent = out / "silent.mp4"
-    splice.join(files, silent)
+        ready = [f.result() for f in [pool.submit(_prepare_piece, *w) for w in work]]
+    # A cache hit can also race replacement of a take after the parent checked its key.
+    for source, pin in checked.items():
+        if media.file_hash(source) != pin:
+            raise media.ToolError(f"picture source changed while polishing: {source}")
     report = {"seconds": sum(p.frames for p in chosen) / fps, "pieces": len(chosen), "size": size}
-    film = out / "film.mp4"
-    if plan.get("sound") and not only:
-        track, notes = mix(plan, pieces, path.parent, takes)
-        report["layers"] = notes
-        level = {**LOUDNESS, **plan.get("loudness", {})}
-        report["sound"] = splice.give_sound(track, silent, film, level, "AI-generated video")
-    else:
-        silent.replace(film)
-    (out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    # join and give_sound also write silent.txt and sound.wav beside their arguments.
+    # Keep all of those scratch names private, including on failure or concurrent runs.
+    with TemporaryDirectory(dir=out, prefix=".polish-") as directory:
+        scratch = Path(directory)
+        silent, film = scratch / "silent.mp4", scratch / "film.mp4"
+        files, expected = [], []
+        for target, pin, hashes in ready:
+            stamp = target.with_suffix(".sha256")
+            if (target.is_symlink() or stamp.is_symlink() or not stamp.is_file()
+                    or not target.is_file() or stamp.read_bytes() != pin or _stamp(target) != pin):
+                raise media.ToolError(f"cached piece changed before joining: {target}")
+            files.append(target)
+            expected.extend(hashes)
+        splice.join(files, silent)
+        has_own = any(p.take and p.own is not None for p in pieces)
+        if only is None and (plan.get("sound") or has_own):
+            track, notes = mix(plan, pieces, path.parent, takes)
+            report["layers"] = notes
+            level = {**LOUDNESS, **plan.get("loudness", {})}
+            report["sound"] = splice.give_sound(track, silent, film, level, "AI-generated video")
+        else:
+            film = silent
+        # A cache file may change even during stream copy. Check the final mux against
+        # the workers' decoded pictures in edit order before replacing either output.
+        if _check_video(film, len(expected), size, fps, audio=film != silent) != expected:
+            raise media.ToolError("finished pictures differ from the selected pieces")
+        record = scratch / "report.json"
+        record.write_text(json.dumps(report, indent=1), encoding="utf-8")
+        film.replace(out / "film.mp4")
+        record.replace(out / "report.json")
     return report
 
 
 def stills(path: Path, takes: Path, out: Path, seconds: list[float], columns: int = 1) -> Path:
     """Single finished frames on one sheet: how to try a look without making the film."""
     plan, pieces = read_plan(path)
+    if type(columns) is not int or not 1 <= columns <= 1920:
+        raise media.ToolError("columns must be a whole number from 1 to 1920")
+    if not seconds:
+        raise media.ToolError("choose at least one still")
+    target = out / "stills.jpg"
+    _protect(_sources(path, plan, pieces, takes), [target])
+    size, fps = tuple(plan.get("size", [1920, 822])), float(_rate(plan.get("fps", 24)))
+    total = sum(piece.frames for piece in pieces)
+    slots = {}
+    for slot, second in enumerate(seconds):
+        if type(second) not in (int, float) or not 0 <= second < total / fps:
+            raise media.ToolError(f"choose a still from 0 to before {total / fps:g} seconds")
+        # Compare against the frame start times themselves, including at exact cuts.
+        n = bisect_right(range(total), second, key=lambda i: i / fps) - 1
+        slots.setdefault(n, []).append(slot)
+
     find_all(plan, pieces, path.parent, takes)
     width = 1920 // columns
-    size, fps = tuple(plan.get("size", [1920, 822])), float(plan.get("fps", 24))
-    found = []
-    for second in seconds:
-        n = int(second * fps + 1e-6)
-        piece = next(p for p in pieces if p.start <= n < p.start + p.frames)
-        for _, picture in pictures(piece, near(piece, plan.get("jolts", []), fps), takes, size, fps, {n - piece.start}):
-            found.append(cv2.resize(picture, (width, round(width * size[1] / size[0])), interpolation=cv2.INTER_AREA))
+    height = max(1, round(width * size[1] / size[0]))
+    rows = (len(seconds) + columns - 1) // columns
+    sheet = Image.new("RGB", (columns * width, rows * height))
+    for piece in pieces:
+        want = {n - piece.start for n in slots if piece.start <= n < piece.start + piece.frames}
+        if not want:
+            continue
+        jolts = near(piece, plan.get("jolts", []), fps)
+        for n, picture in pictures(piece, jolts, takes, size, fps, want):
+            small = cv2.resize(picture, (width, height), interpolation=cv2.INTER_AREA)
+            tile = Image.fromarray(small)
+            for slot in slots[piece.start + n]:
+                row, column = divmod(slot, columns)
+                sheet.paste(tile, (column * width, row * height))
     out.mkdir(parents=True, exist_ok=True)
-    rows = [np.hstack(found[k:k + columns]) for k in range(0, len(found) - len(found) % columns, columns)]
-    Image.fromarray(np.vstack(rows)).save(out / "stills.jpg", quality=90)
-    return out / "stills.jpg"
+    with TemporaryDirectory(dir=out, prefix=".stills-") as directory:
+        part = Path(directory) / target.name
+        sheet.save(part, quality=90)
+        part.replace(target)
+    return target
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -605,13 +947,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--columns", type=int, default=1, help="how many stills stand side by side")
     args = parser.parse_args(argv)
     try:
-        if args.still:
-            moments = [float(s) for s in args.still.split(",")]
+        if args.still is not None:
+            try:
+                moments = [float(s) for s in args.still.split(",")]
+            except ValueError as error:
+                raise media.ToolError("--still needs comma-separated seconds") from error
             print(stills(args.plan, args.takes, args.out, moments, args.columns))
         else:
-            only = {int(n) for n in args.only.split(",")} if args.only else None
-            print(json.dumps(polish(args.plan, args.takes, args.out, jobs=args.jobs, only=only), indent=1))
-    except media.ToolError as error:
+            try:
+                only = {int(n) for n in args.only.split(",")} if args.only is not None else None
+            except ValueError as error:
+                raise media.ToolError("--only needs comma-separated piece numbers") from error
+            result = polish(args.plan, args.takes, args.out, jobs=args.jobs, only=only)
+            print(json.dumps(result, indent=1))
+    except (media.ToolError, OSError) as error:
         print(f"polish: {error}", file=sys.stderr)
         return media.EXIT_ERROR
     return 0
