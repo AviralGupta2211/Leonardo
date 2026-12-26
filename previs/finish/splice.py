@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from math import ceil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import cuts
 import media
@@ -240,7 +241,7 @@ def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
         return path
     part = path.with_suffix(".part.mp4")
     inputs = ["-i", str(shot.take)] + (["-i", str(label)] if label else [])
-    chain = f"[0:v]{picture}[v]" + (";[v][1:v]overlay=format=yuv420[out]" if label else "")
+    chain = f"[0:v:0]{picture}[v]" + (";[v][1:v:0]overlay=format=yuv420[out]" if label else "")
     media.run([*media.FFMPEG, *inputs, "-filter_complex", chain, "-map",
                "[out]" if label else "[v]", "-an", *codec, *media.BT709, str(part)])
     got = media.probe(part)
@@ -255,28 +256,109 @@ def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
     return path
 
 
+@dataclass(frozen=True)
+class _JoinFormat:
+    ticks: int
+    step: int
+    width: int
+    height: int
+    pixels: str
+
+
+def _check_legacy_clock(path: Path, rate: Fraction) -> None:
+    # A one-frame NTSC piece on the old 24 kHz clock looks perfectly regular at
+    # 8000/267 fps. The progressive H.264 header retains the original two ticks per frame.
+    trace = media.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "info",
+                       "-i", str(path), "-map", "0:v:0", "-c:v", "copy", "-frames:v", "1",
+                       "-bsf:v", "trace_headers", "-f", "null", "-"]).stderr
+    fields = dict(re.findall(rb"\b(num_units_in_tick|time_scale)\s+[01]+\s*=\s*(\d+)", trace))
+    units = int(fields.get(b"num_units_in_tick", 0))
+    if not units or int(fields.get(b"time_scale", 0)) != 2 * units * rate:
+        raise media.ToolError(f"{path.name}: cannot verify H.264 clock, render into a fresh folder")
+
+
+def _join_part(path: Path) -> tuple[_JoinFormat, int, int]:
+    """Only a single, independently decodable H.264 picture track on an exact clock."""
+    data = json.loads(media.run([
+        "ffprobe", "-v", "error", "-of", "json", "-show_entries",
+        ("stream=codec_name,width,height,pix_fmt,time_base,duration_ts,has_b_frames:"
+         "packet=pts,flags"), str(path),
+    ]).stdout)
+    streams, packets = data.get("streams", []), data.get("packets", [])
+    if (len(streams) != 1 or streams[0].get("codec_name") != "h264" or not packets
+            or "K" not in packets[0].get("flags", "")):
+        raise media.ToolError(f"{path.name}: need a single H.264 track starting at a keyframe")
+    stream = streams[0]
+    if not stream.get("pix_fmt") or not stream.get("width") or not stream.get("height"):
+        raise media.ToolError(f"{path.name}: incomplete H.264 picture description")
+    base = Fraction(stream["time_base"])
+    count = len(packets)
+    step, remainder = divmod(stream.get("duration_ts", 0), count)
+    if (base.numerator != 1 or step <= 0 or remainder
+            or sorted(p.get("pts", -1) for p in packets) != list(range(0, count * step, step))):
+        raise media.ToolError(f"{path.name}: inexact picture clock, render into a fresh folder")
+    if stream["has_b_frames"] and base.denominator == 24000:
+        _check_legacy_clock(path, Fraction(base.denominator, step))
+    layout = _JoinFormat(base.denominator, step, stream["width"], stream["height"],
+                         stream["pix_fmt"])
+    return layout, count, stream["has_b_frames"]
+
+
+def _check_join(path: Path, layout: _JoinFormat, count: int, delay: int) -> None:
+    # With B frames even perfectly spaced packet timestamps can decode out of order.
+    unit = "frame" if delay else "packet"
+    data = json.loads(media.run([
+        "ffprobe", "-v", "error", "-of", "json", "-show_entries",
+        f"stream=time_base,duration_ts:{unit}=pts", str(path),
+    ]).stdout)
+    streams = data.get("streams", [])
+    duration = count * layout.step
+    times = [p.get("pts") for p in data.get(unit + "s", [])]
+    if (len(streams) != 1 or streams[0].get("time_base") != f"1/{layout.ticks}"
+            or streams[0].get("duration_ts") != duration
+            or times != list(range(0, duration, layout.step))):
+        raise media.ToolError("joined picture timestamps do not match the edit clock")
+
+
 def join(files: list[Path], path: Path) -> None:
-    """Stream-copy conformed shots, giving every picture one exact edit-rate interval."""
-    rate = media.probe(files[0]).rate
-    ticks = _timescale(rate)
-    step = ticks * rate.denominator // rate.numerator
-    # The concat demuxer offsets each file by its container duration, rounded in time.
-    # Conform emits packets in display order, so both timestamps can use the packet index.
-    stamps = f"setts=ts=N*{step}:duration={step}:time_base=1/{ticks}"
-    listing = path.with_suffix(".txt")
-    quoted = [str(f.resolve()).replace("'", "'\\''") for f in files]
-    listing.write_text("".join(f"file '{f}'\n" for f in quoted), "utf-8")
-    try:
-        media.run([*media.FFMPEG, "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy",
-                   "-bsf:v", stamps, "-video_track_timescale", str(ticks),
-                   "-movflags", "+faststart", str(path)])
-    finally:
-        listing.unlink()
+    """Stream-copy conformed shots or polished pieces without changing presentation order."""
+    if not files:
+        raise media.ToolError("no picture files to join")
+    parts = {f: _join_part(f) for f in dict.fromkeys(files)}
+    layout = parts[files[0]][0]
+    ticks, step = layout.ticks, layout.step
+    lines = []
+    count = delay = start = 0
+    for file in files:
+        fmt, frames, reorder = parts[file]
+        if fmt != layout:
+            raise media.ToolError(f"{file.name}: incompatible picture format or frame clock")
+        if path.exists() and file.samefile(path):
+            raise media.ToolError(f"{file.name}: cannot join onto an input piece")
+        count += frames
+        delay = max(delay, reorder)
+        # ffconcat uses microseconds. Round cumulative boundaries, never each duration.
+        end = round(Fraction(count * step * 1_000_000, ticks))
+        quoted = str(file.resolve()).replace("'", "'\\''")
+        lines.append(f"file '{quoted}'\nduration {end - start}us\n")
+        start = end
+
+    # Snap presentation times back to the frame grid. Packet number counts decode order
+    # only, with enough lead for the most reordered piece, even across one-frame cuts.
+    stamps = f"setts=pts=round(PTS/{step})*{step}:dts=(N-{delay})*{step}:duration={step}"
+    with TemporaryDirectory(dir=path.parent) as folder:
+        listing, movie = Path(folder) / "parts.txt", Path(folder) / "picture.mp4"
+        listing.write_text("".join(lines), "utf-8")
+        media.run([*media.FFMPEG, "-f", "concat", "-safe", "0", "-i", str(listing),
+                   "-map", "0:v:0", "-c", "copy", "-bsf:v", stamps,
+                   "-video_track_timescale", str(ticks), "-movflags", "+faststart", str(movie)])
+        _check_join(movie, layout, count, delay)
+        movie.replace(path)
 
 
 def frame_hashes(path: Path) -> list[str]:
     """One hash for each decoded picture."""
-    text = media.run([*media.FFMPEG[:-1], "-i", str(path), "-map", "0:v", "-f", "framehash",
+    text = media.run([*media.FFMPEG[:-1], "-i", str(path), "-map", "0:v:0", "-f", "framehash",
                       "-hash", "md5", "-"]).stdout.decode()
     return [line.rpartition(",")[2].strip() for line in text.splitlines() if line[:1].isdigit()]
 

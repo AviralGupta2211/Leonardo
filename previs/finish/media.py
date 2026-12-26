@@ -161,7 +161,9 @@ def read_frames(path: str | Path, *, width: int | None = None, height: int | Non
         command += ["-t", f"{seconds:.6f}"]
     if filters:
         command += ["-vf", ",".join(filters)]
-    command += ["-an", "-f", "rawvideo", "-pix_fmt", "gray" if grey else "rgb24", "-"]
+    # probe() sizes the buffer for v:0. Automatic selection can pick a larger default track.
+    command += ["-map", "0:v:0", "-an", "-f", "rawvideo",
+                "-pix_fmt", "gray" if grey else "rgb24", "-"]
     if shutil.which("ffmpeg") is None:
         raise ToolError("ffmpeg is not installed or not on PATH")
     shape = (height, width) if grey else (height, width, 3)
@@ -200,13 +202,21 @@ class Writer:
                  audio: str | Path | None = None, extra: list[str] | None = None) -> None:
         self.path, self.shape = Path(path), (height, width, 3)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        rate = frame_rate(fps)
+        options = list(extra or ())
+        # A fixed MP4 clock (e.g. polish's 24000) cannot express every edit rate.
+        # Keep a requested clock only if each frame occupies a whole number of ticks.
+        if "-video_track_timescale" in options:
+            i = options.index("-video_track_timescale") + 1
+            if int(options[i]) % rate.numerator:
+                options[i] = str(rate.numerator)
         command = [*FFMPEG, "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
-                   "-r", str(frame_rate(fps)), "-i", "-"]
+                   "-r", str(rate), "-i", "-"]
         if audio:
             command += ["-i", str(audio), "-map", "0:v", "-map", "1:a?", "-c:a", "aac",
                         "-b:a", "256k", "-shortest"]
         command += ["-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264",
-                    "-crf", str(crf), "-preset", "medium", *BT709, *(extra or []), str(self.path)]
+                    "-crf", str(crf), "-preset", "medium", *BT709, *options, str(self.path)]
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
     def write(self, frame: np.ndarray) -> None:
@@ -237,7 +247,7 @@ def audio_samples(path: str | Path, *, rate: int = 48000) -> np.ndarray:
     """The soundtrack as mono float32 in -1 to 1. Empty when the file has no sound."""
     if not probe(path).has_audio:
         return np.zeros(0, np.float32)
-    raw = run([*FFMPEG[:-1], "-i", str(path), "-vn", "-ac", "1", "-ar", str(rate),
+    raw = run([*FFMPEG[:-1], "-i", str(path), "-map", "0:a:0", "-ac", "1", "-ar", str(rate),
                "-f", "f32le", "-"]).stdout
     return np.frombuffer(raw, np.float32)
 
@@ -378,8 +388,9 @@ def pick_frames(path: str | Path, numbers: list[int], *, width: int | None = Non
     width, height = width or clip.width, height or clip.height
     chosen = "+".join(f"eq(n,{n})" for n in wanted)
     filters = f"fps={clip.rate},select='{chosen}',scale={width}:{height}:flags=area"
-    command = [*FFMPEG[:-1], "-i", str(path), "-vf", filters, "-fps_mode", "passthrough",
-               "-frames:v", str(len(wanted)), "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    command = [*FFMPEG[:-1], "-i", str(path), "-map", "0:v:0", "-vf", filters,
+               "-fps_mode", "passthrough", "-frames:v", str(len(wanted)), "-an",
+               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     size = width * height * 3
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                           bufsize=size) as proc:

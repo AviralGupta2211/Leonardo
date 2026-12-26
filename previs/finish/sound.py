@@ -39,17 +39,15 @@ def load(path: str | Path) -> np.ndarray:
     clip = media.probe(path)
     if not clip.has_audio:
         return np.zeros((round(clip.seconds * RATE), 2), np.float32)
-    raw = media.run([*media.FFMPEG[:-1], "-i", str(path), "-vn", "-af",
-                     "aresample=async=1:first_pts=0", "-ac", "2", "-ar", str(RATE),
-                     "-f", "f32le", "-"]).stdout
-    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    return read(path).copy()
 
 
 def read(path: str | Path) -> np.ndarray:
-    """A sound file, or the sound of a film, as it is and as long as it is."""
+    """Decode from the file's time zero, including any silence before a take's first sample."""
     if not Path(path).is_file():
         raise media.ToolError(f"no such file: {path}")
-    raw = media.run([*media.FFMPEG[:-1], "-i", str(path), "-vn", "-ac", "2", "-ar", str(RATE),
+    raw = media.run([*media.FFMPEG[:-1], "-i", str(path), "-map", "0:a:0", "-af",
+                     "aresample=async=1:first_pts=0", "-ac", "2", "-ar", str(RATE),
                      "-f", "f32le", "-"]).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2)
 
