@@ -211,6 +211,76 @@ whoever cuts the film goes on with it, and `finish/splice.py` reads it.
 frames, whether each shot is the same as last time, the loudness, the step in level at each cut, and
 notes on anything that looks wrong.
 
+## polish.json
+
+The whole cut, finish and sound of a film, in the order of the film. Read by `finish/polish.py`.
+[films/signal-2/polish.json](films/signal-2/polish.json) is a full one.
+
+```json
+{"format": "previs-polish/1", "film": "signal-2", "size": [2352, 1008], "fps": 24,
+ "look": {"bloom": 0.05, "halation": 0.08, "vignette": 0.14, "grain": 0.016},
+ "pieces": [
+   {"take": "m02a.mp4", "from": 10, "frames": 60, "view": [[1.04, 0.5, 0.5], [1.08, 0.48, 0.5]],
+    "hand": 0.4, "ev": 0.15, "rain": 0.3, "own": {"gain": -10, "carry": 0.5}},
+   {"title": "SIGNAL", "note": "AI-generated video", "frames": 60, "font": "fonts/title.ttf"}],
+ "jolts": [{"at": 13.5, "size": 7}],
+ "sound": [{"file": "music/a.wav", "until": 32, "gain": [[0, 10], [23, 4], [23.2, -3]]}]}
+```
+
+**A piece** is a stretch of one take, or a title. The same take can stand in several pieces.
+
+| Setting | Meaning | Usual |
+|---|---|---|
+| `from`, `frames` | first frame of the take, and how many | |
+| `speed` | 2 shows every second frame | 1 |
+| `view` | how the camera looks at the take: `[zoom, x, y]`, one or several, moving evenly from each to the next | `[[1.04, 0.5, 0.5]]` |
+| `hand` | a camera that somebody holds, 1 is the shoulder | 0 |
+| `rumble` | a camera bolted to a running engine | 0 |
+| `fade` | frames from black and to black | `[0, 0]` |
+| `own` | the take's own sound: its level in dB, or the settings of a layer, with `lead` and `carry` | none |
+| `title`, `note`, `font`, `weight` | the words, a small line under them, a font file, its weight | |
+
+It never shows anything beyond the edge of a take, whatever the zoom and the shaking ask for, so a
+piece that moves needs a `view` of 1.03 or more.
+
+**The look** holds for all pieces, and a piece can change any part of it for itself.
+
+| Setting | Meaning | Usual |
+|---|---|---|
+| `ev` | exposure in stops | 0 |
+| `warm` | to amber above 0, to blue below, about -1 to 1 | 0 |
+| `contrast`, `saturation` | | 1 |
+| `black` | light taken off everywhere, so that a grey night gets its black back: 0.0005 to 0.003 | 0 |
+| `bloom` | share of the light that the lens spreads | 0.05 |
+| `halation` | the red edge that strong light burns into film | 0.1 |
+| `vignette` | stops lost towards the corners, about | 0.12 |
+| `soft`, `fringe` | corners that lose sharpness and get colour edges | 0.35, 0.5 |
+| `grain` | of full scale, strongest in the middle tones | 0.016 |
+| `rain`, `wind` | streaks near the lens, lit by what is behind them, and how many degrees they lean | 0, 8 |
+
+**A jolt** shakes the camera at a second of the film: `size` in thousandths of the width, `hz` how fast
+(9), `fade` how many seconds until a third of it is left (0.14).
+
+**A layer of sound** is a `file`, looked for beside the plan, or a `take`.
+
+| Setting | Meaning |
+|---|---|
+| `at`, `from`, `until` | where it begins in the film, where in the file, and where it ends in the film, in seconds |
+| `gain`, `pan` | dB, and -1 left to 1 right. A number, or `[[second, value], ...]` with straight lines between |
+| `fade` | seconds in and out. `until` with a short one stops a sound dead |
+| `low`, `high` | takes away what is higher than `low` and deeper than `high`, in hertz |
+| `echo`, `echo_seconds` | a wide dark valley, and how long it rings |
+| `speed` | as with a tape: slower is deeper |
+| `lead`, `carry` | only in `own`: how long the sound of a take is heard before its picture and after it |
+
+`loudness` is `{"lufs": -14, "peak_db": -1}` unless given. `crf` is the quality of the picture, 16. A
+`note` can stand on every layer of sound. Any other setting is refused by name, and so is a file that is
+not there, before anything is drawn.
+
+It writes `film.mp4`, `silent.mp4`, `sound.wav` and `report.json`, which says how loud every layer is.
+Every piece is kept in `pieces/` under a name made from its settings, so only what changed is drawn
+again.
+
 ## match.json
 
 Written by the film checker for one take against its draft.

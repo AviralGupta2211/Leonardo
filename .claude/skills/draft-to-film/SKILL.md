@@ -6,15 +6,16 @@ description: Make a realistic short film by staging it first as a rough 3D draft
 # From a 3D draft to a realistic film
 
 `previs/` stages a film as grey shapes in 3D (Three.js), checks it, writes the prompts, measures
-whether the generated footage did what the draft asked, and joins the takes with sound. The draft
-decides framing, camera, positions and timing. The image and video models supply only the look.
+whether the generated footage did what the draft asked, and cuts, finishes and scores the film. The
+draft decides framing, camera, positions and timing. The image and video models supply only the look.
 
 If `previs/cli.mjs` is not in the working tree, this skill does not apply. Say so and stop.
 
 Read `previs/README.md` once. Before writing a film file read `previs/WRITING.md` and start from
-`previs/films/template/film.js`. `previs/films/high-pass/` and `previs/films/signal/` are finished
-films with their takes, costs and faults. `previs/CHECKING.md` says what the two checkers see and what
-they miss.
+`previs/films/template/film.js`. `previs/films/signal-2/` is the best film made this way: its draft, its
+cut, its finish and its sound are all there, with takes, costs and faults. `previs/films/signal/` is the
+same story before it was judged stiff, slow and unfinished. `previs/CHECKING.md` says what the two
+checkers see and what they miss.
 
 ## Which job is it?
 
@@ -55,9 +56,10 @@ steps 4, 7, 8, 9 and 10. The programs find what is measurably wrong, not what is
    `keys` (the draft frame of each shot that becomes a picture). After a change to shot 3 run
    `render --shots 3`, `pieces` and `keys` again: a shot that changed since it was drawn is refused.
 6. **Say what it will cost and ask once.** Plan 2.5 credits for each second of film when all shots go to
-   Muse Video 2 and last 4 seconds or more, and 6 to 8 with short shots and with people in motion on
-   Kling 4.0: every take is paid from its first 4 or 3 seconds, however little of it is used. If the
-   person already named a limit, that is the answer. Keep a list of every request and its price.
+   Muse Video 2 and last 4 seconds or more, and 4 to 6 with short shots and with people in motion on
+   Kling 4.0: every take is paid from its first 4 or 3 seconds, however little of it is used. The new
+   Signal came to 4.5, with music and enlarging. If the person already named a limit, that is the
+   answer. Keep a list of every request and its price.
 7. **Reference sheets.** Each `prompts/sheet-*.txt` into an image model. Make two of every person and
    keep the more natural one. Then hold every sheet against the draft: a bag that is square in the
    sheet and round in the draft comes out one way in one shot and the other way in the next. Change the
@@ -71,29 +73,40 @@ steps 4, 7, 8, 9 and 10. The programs find what is measurably wrong, not what is
 9. **Takes.** Read each request against its picture once more, because the model follows the words when
    they differ. It tells the model to copy a recorded figure step by step and not to copy a stiff one.
    Send people in motion to Kling 4.0 and every other shot to Muse Video 2. One generation per shot, one
-   or two at first. Look at a strip of frames from each beside the draft, and listen, or run a speech
-   recogniser over any line that is spoken.
+   or two at first. For acting on the spot, a pull, a shock, a tender look, leave the draft clip out:
+   give Kling a key picture that already shows the pose and a text timed in seconds ("0 to 1 s: …"). With
+   the clip and three sheets it staged shots of its own there. Look at a strip of frames from each take
+   beside the draft, and listen, or run a speech recogniser over any line that is spoken.
 10. **Check the takes.** `python previs/finish/match.py previs/output/<name> --takes a.mp4 b.mp4 --shots 3`
     says what is wrong and which is closest. Use the table of faults below, change one thing, and try
     again.
-11. **Join.** Write `previs/films/<name>/edit.json`: the take of each shot, `gain_db` where the level
-    jumps, `carry` where a sound should run on under the next shot, a bed of wind or a file, the label.
-    `previs/FORMATS.md` has every setting. Then
+11. **A first look at the whole.** Write `previs/films/<name>/edit.json`, the take of each shot
+    (`previs/FORMATS.md` has every setting), and
     `python previs/finish/splice.py previs/films/<name>/edit.json --takes takes --draft previs/output/<name> --out film`.
-    Read its notes. Check the finished film once more as a whole.
-12. **Finish.** A film of plain joins looks like takes in a row. `splice.py` does not do this step, so
-    it is worked by hand, in this order: enlarge the chosen shots, match neighbours in brightness and
-    colour, let lamps and metal that are in the picture flare on the beat, add what a movement throws up,
-    then the lens (a red glow at bright edges, strong lights that spread, a little softness, a hand that
-    breathes), then gentle colour and grain over everything, and last the sound in layers: the air of the
-    place, one sound for every visible action, music, voice. Look at each effect on a still, and take out
-    whatever nothing in the picture causes.
+    Watch it once for the story. A film of plain joins looks like takes in a row, so it is not the end.
+12. **Cut and finish.** Enlarge the chosen takes, then write `previs/films/<name>/polish.json`, starting
+    from the one of `signal-2`:
+    `python previs/finish/polish.py polish.json --takes takes --out film`. In this order:
+    - *The cut.* A take has one or two good seconds. Find them frame by frame, use only those, and use a
+      good take twice. 1.5 to 2.5 seconds a picture. Every cut on a beat: at 120 beats a minute that is
+      every 12 frames. Cut while something moves. See both sides of every cut as pictures.
+    - *Light.* `--still 2.5,13.6,20 --columns 3` puts finished frames side by side in seconds. Match
+      neighbours with `ev`, `warm` and `black`, then leave the look alone.
+    - *The camera.* `hand` where somebody could hold it, `rumble` on a machine, a `jolt` at the frame in
+      which something heavy hits. A slow `view` instead of a dead one.
+    - *The lens.* `bloom`, `halation`, `rain` and `grain` are small on purpose. An effect that nothing in
+      the picture causes looks pasted on: leave it out.
+    - *Sound, in layers.* The takes bring their own, in time to the frame: keep it (`own`), and let it run
+      over a cut with `lead` and `carry`. Then one sound for every visible action, the air of the place,
+      and music, about 4 dB lower where something else must be heard. Silence after the loudest moment.
+      You cannot listen, so ask `python previs/finish/hear.py` about each effect alone and about the
+      finished mix. It took a far whistle for a siren, and an audience would have too.
 13. **Hand over** the film, the draft above the film, what it cost down to the credit, and what is still
     wrong with it. Write a README beside the film file.
 
 ## What makes the difference
 
-Measured on two films, 47 seconds, 26 takes and 57 key pictures, and on two shots made four ways each:
+Measured on three films, 88 seconds, 46 takes and 82 key pictures, and on two shots made four ways each:
 
 - **Send the draft clip to the video model.** With it, 74 to 100 of 100 points in the picture moved the
   way the draft's camera and depth say, in 13 of 15 takes of one shot. With the draft described in
@@ -127,6 +140,10 @@ Measured on two films, 47 seconds, 26 takes and 57 key pictures, and on two shot
 | Somebody moves like a mannequin, every stride like the last | The draft moves them so | A recording in the draft, words about weight and breath, Kling 4.0 |
 | Somebody only stands there | Nothing in the draft or the words moves them | Shift their weight, turn the head, say what the hands do. Or cut sooner |
 | An effect looks pasted on | Nothing in the picture causes it | Leave it out, or let the model paint it from plain dots |
+| A reaction is too much | The model overacts what the text asks | Cut to the other person before it peaks, and come back after it |
+| A run looks like slow motion in the strip | You look at every sixth frame, and a step comes every seventh | Look at every frame or every second one before you change its speed |
+| A lamp or a bag stands up or floats | It does so in the draft | Let it hang from the hand in the draft |
+| There is a cut inside a take | The model staged one. `finish/cuts.py` finds it | Use it if it is good, or use each side as a piece |
 | A person or thing is too large from the first frame | The key picture | New key pictures. Check them before paying for a take |
 | The person looks or turns the wrong way | The key picture, or no eye line in the draft | Turn the figure in the draft, draw that shot and its `keys` again |
 | Somebody turns to the camera in the middle of a talk | The words name no one to look at | Say in `does` whom they do not take their eyes off |
@@ -156,7 +173,10 @@ again before a large batch.
 | Key pictures, and edits of them | `nano_banana_3`: kept drafted sizes in 24 pictures of 24 | 0.5 |
 | Key pictures, second choice | `gpt_image_2_6` at `1k`, `medium`: richer light, enlarges people | 1.0 |
 | Takes | `muse_video_2_0`: 4 to 30 whole seconds, up to 10 follow a draft well, 1680x720 at 21:9, with sound and speech | 1 a second |
-| Takes of people in motion | `kling4_0` at `720p`: 3 to 30 whole seconds, comes as 1460x624 at 21:9, with sound | 3 a second |
+| Takes of people in motion | `kling4_0` at `720p`: 3 to 30 whole seconds, comes as 1460x624 at 21:9, with sound | 3 a second with the draft clip, 2.5 without |
+| Enlarging a take to 1080 lines | `upscale_video`, ByteDance, `aigc` | 0.2 a second |
+| Music | `elevenlabs_music_v2_5`: keeps a tempo exactly. Ask for the climax and the stop by the second | 0.15 a second |
+| Sound effects | `search_sound_effects`, then `download_sound_effect` | 0, one download for one track in one film |
 
 Upload what the models must see: `media_upload`, the `curl` PUT that it returns, `media_confirm`. A
 finished picture can be passed on by its job id. The order of `medias` is the order in which the text
@@ -187,7 +207,8 @@ network, work in the hosted sandbox (`sandbox_exec`) instead: put `previs/` ther
 and draw, upload, check and join there. Its files last a day after their last use. It has one core:
 drawing 30 seconds takes about 15 minutes, checking a take about half a minute. A call is cut off after
 60 seconds, together with everything it started, so give longer work `background: true` and read its
-log. `image_paths` shows you pictures, 512 KB at a time.
+log. `size: "xl"` has four cores and is right for `polish.py`: 40 seconds of film take three and a half
+minutes there. `image_paths` shows you pictures, 512 KB at a time.
 
 ## Money, rights, honesty
 
@@ -216,6 +237,9 @@ node previs/cli.mjs check   film.js                    faults, in seconds
 python previs/finish/match.py DRAFT take.mp4 --shots 3            one take or picture
 python previs/finish/match.py DRAFT --takes a.mp4 b.mp4 --shots 3 rank several, and write or extend an edit
 python previs/finish/splice.py edit.json --takes DIR --draft DRAFT --out DIR
+python previs/finish/polish.py polish.json --takes DIR --out DIR [--only 3,4]        cut, finish and sound
+python previs/finish/polish.py polish.json --takes DIR --out DIR --still 2.5,13.6    a few finished frames
+python previs/finish/hear.py film.mp4 [--from 22 --to 28] [--every 0.5]              what a program hears in it
 python previs/finish/style.py clip.mp4 --name "Night market" --out DIR
 ```
 

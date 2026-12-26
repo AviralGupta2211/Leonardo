@@ -3,13 +3,14 @@
 A film is staged first as grey shapes in 3D, where every position, lens and cut is a number and a
 change costs nothing. Then a video model turns each shot into realistic footage while following the
 draft. The tools here write, check and draw the draft, compile it into prompts, compare what comes
-back with what was asked, and join the chosen takes into a finished film with sound.
+back with what was asked, and cut, finish and score the film.
 
-![Four shots of High pass: the draft on the left, the film on the right](films/high-pass/draft-and-film.jpg)
+![Four shots of Signal: the draft on the left, the film on the right](films/signal-2/draft-and-film.jpg)
 
-Two films were made with it. [High pass](films/high-pass/README.md), above, is 17 seconds long and cost
-40 Higgsfield credits with every rejected take and picture counted. [Signal](films/signal/README.md),
-30 seconds of night, rain and steam, is the one on which the method was worked out.
+Three films were made with it. [Signal](films/signal-2/README.md), above, is 40 seconds long, has a new
+picture every 1.7 seconds and cost 181 Higgsfield credits with every rejected take and picture counted.
+[Its first version](films/signal/README.md) and [High pass](films/high-pass/README.md) are the ones on
+which the method was worked out. They were judged stiff, slow and unfinished, and show what was missing.
 
 The idea comes from a tutorial, [How to use Claude for realistic AI films](https://www.youtube.com/watch?v=8DVWyRjdcXA),
 in which Claude writes a draft in Three.js and Muse Video 2 makes the film. We tried its method, its
@@ -44,14 +45,24 @@ opposite and a few things in between, and measured the result.
 - **Give people in motion to Kling 4.0.** With the same recorded draft and the same picture it kept
   every step, and added what Muse Video 2 left out: legs that blur, a coat that moves as one cloth,
   water that jumps under each boot. It costs three times as much, so it gets only those shots.
-- **Cut sooner.** At 5.0 and 4.3 seconds a shot, both films were called slow. Feature films have been
-  under 4 on average since 2000. The next film cut every 2.2 seconds.
+- **Cut sooner, and on the beat.** At 5.0 and 4.3 seconds a shot, the first films were called slow.
+  Feature films have been under 4 on average since 2000. The new Signal changes the picture every 1.7
+  seconds. A take of four seconds has one good second in it, sometimes two: use those.
+- **For acting on the spot, a picture in the pose and a text timed in seconds beat the draft clip.** With
+  the clip and three sheets Kling staged a lever scene of its own. With the picture and the words alone it
+  gave the pull, the strain and the fall.
+- **The finish is a step of its own.** Light matched from shot to shot, a camera that somebody holds, a jolt
+  where something heavy hits, light that spills, grain, and sound in layers. `polish.py` does it from one
+  file. Effects that nothing in the picture causes were taken out again, all of them.
+- **Let a program listen when no person can.** `hear.py` took the far whistle for a siren, a groan of iron
+  for a drum, and showed that the music hid the train.
 - **A clip that looks finished is copied, faults and all. A clip that looks like a diagram is
   interpreted.** Sparks drawn by code and sent as a guide came back as the same dots of light. Plain dots
   on flat grey shapes, with two pictures for the look, came back as fire, within 0.2 seconds of the
   times asked for.
-- **Plan for two takes a shot.** Of 26 takes ten were used. The others looked just as real and had one
-  thing wrong: a man turned away, a light behind a wall, a cut a second early, a word that meant nothing.
+- **Plan for two takes a shot at first.** In the first two films ten of 26 takes were used. The others
+  looked just as real and had one thing wrong: a man turned away, a light behind a wall, a cut a second
+  early, a word that meant nothing. In the third film it was 17 of 20.
 
 ## From an idea to a film
 
@@ -67,9 +78,10 @@ Run these inside `previs/`.
 | 6. Key pictures | `prompts/key-NN.txt` with `keys/key-NN.draft.png` and the sheets, then `python finish/match.py output/signal key.png --shots 3` | one realistic picture per shot, checked for size, place and eyes |
 | 7. Takes | `prompts/shot-NN.draft.txt` with `pieces/shot-NN.mp4`, the key picture and the sheets | two takes or more per shot |
 | 8. Check the takes | `python finish/match.py output/signal --takes a.mp4 b.mp4 --shots 3` | what is wrong, and which take is closest |
-| 9. Join | `python finish/splice.py edit.json --takes takes --draft output/signal --out film` | the film, with sound, label and a report |
+| 9. Join | `python finish/splice.py edit.json --takes takes --draft output/signal --out film` | a first look at the whole, shot after shot |
+| 10. Cut and finish | `python finish/polish.py polish.json --takes takes --out film` | the film: pieces of takes, matched light, camera, lens, grain, sound in layers |
 
-Look at the pictures after steps 3, 6 and 8. The programs find what is measurably wrong, and a wrong
+Look at the pictures after steps 3, 6, 8 and 10. The programs find what is measurably wrong, and a wrong
 story or a dead performance is not.
 
 After a change draw only that shot again: `render film.js --shots 3`, then `pieces` and `keys`. Every
@@ -96,6 +108,7 @@ cd previs
 npm ci                                                # three.js
 npm install --no-save playwright && npx playwright install chromium
 pip install -e '..[film]'                             # numpy and OpenCV, for finish/
+pip install ai-edge-litert                            # only for hear.py
 ```
 
 If Playwright is already installed for the whole machine, leave out the second line and set
@@ -103,7 +116,8 @@ If Playwright is already installed for the whole machine, leave out the second l
 
 It needs Node 22.15 or newer, Python 3.11 or newer and `ffmpeg`. Drawing uses the processor only, so
 every machine draws the same picture: six minutes for the 30 seconds of Signal on two cores. The
-two detectors (YOLOX-s, Apache 2.0, and YuNet, MIT) are fetched on first use and checked by hash.
+two detectors (YOLOX-s, Apache 2.0, and YuNet, MIT) and the listener (YAMNet, Apache 2.0) are fetched
+on first use and checked by hash.
 
 Tests: `npm test` and `python -m pytest tests`. Set `PREVIS_CACHE` to say where the detectors live.
 Without them the tests that need them are skipped.
@@ -114,24 +128,23 @@ Without them the tests that need them are skipped.
 |---|---|
 | `kit/` | What a film file is made of: shapes, figures, cameras, and the page that draws |
 | `lib/` | Facts, draft rules, prompts, plan, rendering |
-| `finish/` | Python: cuts, detectors, camera reading, the film checker, style reader, sound, joining |
+| `finish/` | Python: cuts, detectors, camera reading, the film checker, style reader, sound, joining, the finishing pass, the listener |
 | `films/` | One folder per film |
 | `moves/` | Recorded movement of real people, and whose it is |
 | `research/` | Ten reports with sources, on which the rules and limits rest |
 
 ## Limits
 
-- Tried on two finished films with one video model, and on single shots with a second one.
-- Both films were judged stiff in their movement, slow in their cutting and bare in their finish. The
-  first two have an answer here. Colour, lens, grain and layered sound do not yet: `splice.py` cuts,
-  carries sound over a cut and lays a bed under it, and that is all.
+- Tried on three finished films with two video models.
+- The newest film answers what was wrong with the first two. Whether the answer is good enough is for
+  people to judge, and at the time of writing nobody had.
 - The model guesses how far away the background is. In Signal's last shot it took three takes and a
   better picture to get it to move as drafted.
 - Hands, faces and lip movement come from the video model. The draft does not steer them.
-- Recorded movement covers a run. A walk or a gesture needs a recording first, see
-  [WRITING.md](WRITING.md).
+- Recorded movement covers a run, a walk, a stop, a haul on a lever, a look round, a wave with both arms and
+  getting up. Anything else needs a recording first, see [WRITING.md](WRITING.md).
 - The checker misses what nobody asked it about. [CHECKING.md](CHECKING.md) says what, with numbers.
-- Nobody has listened to the two films. Their sound was measured, and their speech was recognised by a
-  program.
+- Nobody has listened to the films. Their sound was measured, and programs recognised the speech and the
+  noises.
 - Rules on labels and rights are in [research/09-rights-and-release.md](research/09-rights-and-release.md).
   It is research, not legal advice.
