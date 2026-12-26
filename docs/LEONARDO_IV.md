@@ -10,7 +10,9 @@ Leonardo IV will pursue 10× faster rendering, editable CGI production and finis
 
 - Combine native image reconstruction, light transport reuse and defect-aware sampling. Use Astra 6.3 for engineering, C++ for the native worker and Metal for GPU work. Retain Blender as the editable source.
 
-- Cap the post-reset run at **80% total weekly Codex usage** across the account. Other chats and agents count toward the ceiling. Reserve room within it for checking results, saving evidence and reporting.
+- The [current restart plan](LOCAL_RECONSTRUCTION.md) supersedes the earlier 80% proposal.
+  Follow the owner's current ceiling across the account and reserve room for verification
+  and reporting. See the [shared project brief](LEONARDO.md) for the wider product goals.
 
 - Compare rendering with matched Cycles and complete CGI production with the fastest qualifying conventional workflow. Establish cinematic quality and an editing baseline before pursuing the third 10× result.
 
