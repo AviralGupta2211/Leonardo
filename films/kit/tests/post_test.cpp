@@ -17,6 +17,13 @@ static void check(bool ok, const std::string& what) {
   if (!ok) ++failures;
 }
 
+// Given constants, a compiler works srgb_encode out by itself, and the last bit can differ from what
+// the kit computes while the test runs. So a colour that has to match bit for bit is loaded first.
+static Vec3 encoded_at_run_time(Vec3 linear) {
+  volatile float r = linear.x, g = linear.y, b = linear.z;
+  return srgb_encode(Vec3(r, g, b));
+}
+
 // Roughly normal, mean 0, deviation 1, from a hash.
 static float gauss(uint32_t a, uint32_t b, uint32_t c, uint32_t d) {
   uint32_t r = hash4(a, b, c, d);
@@ -264,13 +271,14 @@ int main(int argc, char** argv) {
     Vec3 key = srgb(0.9f, 0.3f, 0.1f);
     for (int y = 0; y < h; ++y)
       for (int x = 0; x < w; ++x) f.color.set(x, y, key);
+    const Vec3 encoded = encoded_at_run_time(key);
     bool flat = true;
     for (int pass = 0; pass < 2; ++pass) {
       PostCtx c = pass == 0 ? make_ctx(160, 90, Mode::Guide) : make_ctx(48, 27, Mode::Guide);
       grade_frame(Look(), c, f, out);
       flat = flat && out.w == c.out_w && out.h == c.out_h;
       for (int y = 0; flat && y < out.h; ++y)
-        for (int x = 0; flat && x < out.w; ++x) flat = out.rgb(x, y) == srgb_encode(key);
+        for (int x = 0; flat && x < out.w; ++x) flat = out.rgb(x, y) == encoded;
     }
     check(flat, "guide mode keeps a flat key colour exact when resampling up (2.5x) and down (0.75x)");
 
