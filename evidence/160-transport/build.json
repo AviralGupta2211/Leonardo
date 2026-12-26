@@ -1,0 +1,15 @@
+{
+  "sha256": {
+    "relay": "1c2cf07a9594b3c55ceef9fbd956c304415b43da3701e1e2fe5c2d250a4bae98",
+    "continuation.mm": "ba9aca5a21c6fc4f325197f98c4b40a64b0fba6fdf968edd66c8663916578084",
+    "fusion.metal": "ea6d2dce7c16fb9c70dba08176609d778a9a6258f35a77ed351efcf758a6a812",
+    "alloy_accel.h": "7ad8baded06471ba3d554889ad1177049f18b736923474257ebf30b2f9f73a12",
+    "fusion_oidn.h": "3165d802f97da9ca32b8382dc5a160d3fe21265f54c3a858c991beb533a21e09",
+    "libOpenImageDenoise.dylib": "5aa5c63763b2bceafd368418c12261daa02188c6d7c83915a9c37035db75f1c6",
+    "libOpenImageDenoise_core.dylib": "7766275859dc4f5c2e22c532bbe1b41c330b82efd702f2b616ba07f036c98b5e",
+    "libOpenImageDenoise_device_cpu.dylib": "e06428887215eea373d5a20c828e28bba144ef7391adf7a78809a6532fcfe438",
+    "libOpenImageDenoise_device_metal.dylib": "cc9e4821dbcfb6a5f84ec08a5d47d7fe107dcb7a63fa5bc9d97479c2ed0e8d5c"
+  },
+  "transfer": "shared",
+  "profile": 2
+}
