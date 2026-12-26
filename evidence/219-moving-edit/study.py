@@ -180,6 +180,12 @@ def forgetful(*keys: str, layer: str = ""):
         if kind == "layer" and given["layer"] == layer:
             for key in keys:
                 given["now"].pop(key, None)
+        elif kind == "moment" and layer:
+            # Both names come from the same numbers, so the mistake is in both. In one alone it would do nothing.
+            for called, _, now in given["layers"]:
+                if called == layer:
+                    for key in keys:
+                        now.pop(key, None)
         elif not layer:
             for key in keys:
                 given.pop(key, None)

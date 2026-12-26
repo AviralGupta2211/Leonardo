@@ -96,6 +96,15 @@ class Store:
     def name(self, kind: str, parts: dict) -> str:
         return digest_json([kind, self.tools, parts])
 
+    def whole(self, name: str) -> bool:
+        """Whether an entry is there and as it was written, without unpacking it."""
+        self.used.add(name)
+        try:
+            seal, rest = (self.folder / name[:2] / name).read_bytes().split(b"\n", 1)
+        except (OSError, ValueError):
+            return False
+        return seal == digest(name.encode(), rest).encode()
+
     def get(self, name: str) -> tuple[np.ndarray | None, dict, str]:
         """The array, its record and what was found: "kept", "new" or "damaged"."""
         self.used.add(name)

@@ -349,6 +349,35 @@ python previs/finish/recut.py convert polish.json shots.json
 python previs/finish/recut.py roll shots.json 3 3 --out trimmed.json
 ```
 
+### Edits in seconds: --parts
+
+```sh
+python previs/finish/polish.py shots.json --takes takes --out film --parts
+```
+
+`--parts` does what `--reuse` does and also codes the film in parts of at most 12 pictures. After an edit only
+the parts near it are made, coded and checked. The rest is laid end to end as it is, and the finished film is decoded once
+in full. The same plan gives the same file, whatever was in the folder before.
+
+- **The coded film is not the one that polish.py makes without it.** The pictures before coding are the same. Each part
+  starts with a whole picture, which costs a little size.
+- `kept/` holds finished pictures, packed without loss, and sounds. `parts/` holds the coded parts. Together they stay
+  within `--keep-mb`, 2000 unless given. Older films go first, then the pictures far from every cut. The
+  parts of the newest film always stay. On a full disk the film is still made, and less is kept.
+- Titles are kept too, under the content of their font.
+- `--only` and `--still` work without it.
+
+**A take can be a list of pictures** in place of a video, for a shot that is drawn here: `"take": "close.json"`.
+`finish/layers.py` writes it. A scene says for each moment which layers it has and the numbers that they are drawn from, and only
+layers whose numbers are new are drawn. What the foreground covers completely is not drawn at all.
+
+```json
+{"format": "previs-frames/1", "size": [1920, 822], "fps": 24, "store": "../layers",
+ "frames": [["name in the store", "sha256 of what the picture holds"]]}
+```
+
+Such a take has no sound and works only with `--parts`. [How all of this was tested](../evidence/219-moving-edit/README.md).
+
 ## match.json
 
 Written by the film checker for one take against its draft.

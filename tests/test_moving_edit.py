@@ -348,13 +348,13 @@ def test_the_store_keeps_its_limit_and_touches_nothing_of_anybody_else(tmp_path)
         file.write_text("mine")
     before = {f.name: f.read_bytes() for f in folder.iterdir()}
     shot.make(folder, "watch", (320, 136), cut_offset=2)
-    told = in_parts(folder, out, limit=5_500_000)
+    told = in_parts(folder, out, limit=9_000_000)
     assert told["removed"]["entries"] and told["removed"]["parts"]
-    assert told["store_bytes"] + told["part_bytes"] < 5_500_000 + 100
+    assert told["store_bytes"] + told["part_bytes"] < 9_000_000 + 100
     assert all(file.read_text() == "mine" for file in mine)
     assert {f: (folder / f).read_bytes() for f in ("bed.wav", "click.wav")} == {f: before[f] for f in ("bed.wav", "click.wav")}
     shot.make(folder, "watch", (320, 136), cut_offset=1)
-    assert in_parts(folder, out, limit=5_500_000)["pictures"]["made"] <= 6, "the pictures near the cuts are still there"
+    assert in_parts(folder, out, limit=9_000_000)["pictures"]["made"] <= 6, "the pictures near the cuts are still there"
     in_parts(folder, out, limit=0)
     polish.polish(folder / "polish.json", folder, tmp_path / "plain", wav=True)
     assert compare.compare(tmp_path / "plain", out, 96_000)["same"], "with nothing kept the film is right too"

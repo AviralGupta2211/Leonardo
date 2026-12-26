@@ -139,8 +139,19 @@ def write_take(path: Path, moments: Iterable[list[Layer]], size: tuple[int, int]
     a picture to learn whether it changed.
     """
     def one(layers: list[Layer]) -> tuple[str, str, dict]:
+        # What came out for the same layers before: the name of the picture, what it holds and what was hidden.
+        # Only the seal of the picture is looked at then.
+        same = kept.name("moment", {"size": list(size), "cull": cull, "code": code, "layers": [
+            [x.name, x.how, x.values()] for x in layers]})
+        found, told, _ = kept.get(same)
+        if found is not None and kept.whole(told["name"]):
+            return told["name"], told["holds"], {x.name: "hidden" if x.name in told["hidden"] else "in the picture"
+                                                 for x in layers}
         whole, did, name = picture(layers, size, code, kept, cull=cull)
-        return name, reuse.digest_array(whole), did
+        holds = reuse.digest_array(whole)
+        kept.put(same, np.zeros(0, np.uint8), {"name": name, "holds": holds,
+                                               "hidden": [k for k, v in did.items() if v == "hidden"]})
+        return name, holds, did
 
     with ThreadPoolExecutor(jobs) as pool:
         rows = list(pool.map(one, moments))

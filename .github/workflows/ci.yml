@@ -68,6 +68,8 @@ jobs:
       - run: python -m pytest -rs previs/tests
       - name: An edit makes only what it changes
         run: python -m pytest -rs tests/test_selective_edit.py
+      - name: An approved camera stays, and edits behind a moving hand are right
+        run: python -m pytest -rs tests/test_moving_edit.py
   films:
     runs-on: ubuntu-latest
     steps:
