@@ -1,130 +1,162 @@
 # Leonardo
 
-**New: [create a shot from any brief](docs/CREATE.md).** A language model writes the scene as code, and Leonardo builds, measures and repairs it. [Twelve unseen briefs, every take included](evidence/79-create/README.md).
+Leonardo is a research toolkit for editable 3D shots and short films. Move a cut, slow a
+camera or change the lighting, then measure the difference in the frames and sound.
 
-**New: [a 3D draft that a video model follows](previs/README.md).** A film is staged as grey shapes, and a video model turns each shot into realistic footage with the same framing, camera and timing. [Two finished films, every take recorded](previs/films/high-pass/README.md).
+[Watch a brass hand cross a dial](evidence/25-meridian/meridian.mp4) ·
+[See a press leave a dent in foam](evidence/19-press/mint-preview.mp4) ·
+[Compare a railway draft with the finished shots](previs/films/signal-2/draft-and-film.jpg)
 
-[Leonardo III research plan](docs/LEONARDO_III.md) · [Watch Meridian](evidence/25-meridian/meridian.mp4) · [Dynamic rendering and assembly results](evidence/25-meridian/README.md)
+## Start with a shot
 
-[Watch the brass press](evidence/19-press/mint-preview.mp4) · [See the fitted recovery law, alternative controls and editable project instructions](evidence/19-press/README.md)
+Run from the repository root with Python 3.11. Planning needs no Blender, model or account.
 
-[Local DeepSeek and Kimi trials](evidence/18-models/README.md) cover 24 new motion sequences. Both models improved on the previous detector. Geometry matched their best scores without inference.
-
-## Leonardo v1 research run
-
-[Watch the daylight shot](evidence/08-studio/records/03-hybrid.mp4) · [Ball on fabric](evidence/13-membrane/flex-hd/preview.mp4) · [Reflection sweep](evidence/15-spiral/soap-turned/preview.mp4) · [Windblown sand](evidence/16-particles/dust-hd/preview.mp4)
-
-The original [seven-brief comparison](evidence/09-study/README.md) produced **0 of 7 qualifying pairs in each asset path**. Failed prompts and visual defects count. A subsequent [direction test](evidence/10-direction/README.md) and [draft test](evidence/11-drafts/README.md) increased editable coverage on disclosed requests. In the third independent panel five of six prompts per path produced files. None met every creative requirement. A [fourth independent panel](evidence/17-transfer/README.md) then produced zero projects for six new subjects in either mode. All twelve requests stopped before rendering.
-
-| Question | Evidence and reproduction |
-|---|---|
-| Can the engine revise exposure without retracing? | [Two edits from a retained linear sequence](evidence/12-radiance/README.md) |
-| Does a moving support really deform under a ball? | [Solver search and saved geometry checks](evidence/13-membrane/README.md) |
-| Which frames of a locked shot need rendering? | [A 47-frame schedule, a 96-frame reference and two realism rejections](evidence/14-dune/README.md) |
-| Can fewer illumination samples preserve a moving reflection? | [Seven light responses, automatic clipping repair and lost lid texture](evidence/15-spiral/README.md) |
-| Did the dune critiques change the result? | [Two particle densities and a visual follow-up](evidence/16-particles/README.md) |
-
-The experiments on fabric, desert and shaving soap are opt-in studies of retired prompts. They have their own entry points. The general planner still has limited coverage. Each evidence page records which checks passed, failed or remain unverified.
-
-[Studio](docs/STUDIO.md) turns a bounded English brief into an editable Cycles shot, reopens the project and checks rendered frames offline. [Daylight study](evidence/08-studio/README.md) records the production trials, including a rejected repair.
-
-[Solstice](evidence/07-solstice/README.md) shows how a bounded arithmetic search derived two motion controls and a shadow reuse test. Run `python -m leonardo.discovery --out output/search` after installation to reproduce the host experiment. The editable Cycles scene and verification steps are linked there.
-
-**Autonomous graphics intelligence and production research engine.**
-
-Leonardo is an experimental system for planning, constructing, animating, rendering, inspecting, and improving editable 3D scenes. Its long-term direction is a hybrid neural–procedural graphics pipeline: use explicit geometry, constraints, simulation, and deterministic rendering where they matter; use learned models, approximations, caching, and adaptive computation where they can reduce cost without compromising the target image.
-
-Blender is the first production backend—not the architecture's boundary. The project keeps planning, scene data, execution, evaluation, and skill measurement separate from any single DCC application or rendering engine.
-
-> **Prototype / milestone 0.1.** This is an engineering foundation, not a claim of autonomous studio-quality VFX. It includes a deterministic brief planner, structured scene schemas, a Blender background execution boundary, a procedural articulated-mechanical demo, render artifact checks, and a SQLite ledger for benchmarking reusable techniques. The original mechanical planner remains available. Studio adds three families of generated scenes. A local vision model can supply optional observations, with separate technical checks and no automatic certification of artistic quality.
-
-See the [engineering plan](docs/Leonardo-engineering-plan.md), [review prompts](docs/PARALLEL_REVIEW.md), [first render evidence](docs/FIRST_LIGHT.md) and [the wing experiment](experiments/README.md).
-
-## Run a verified improvement loop
-
-After installation, run `leonardo improve --case studio --out output/studio --memory output/repairs.sqlite3`. To apply the same controller to an existing First Light plan, replace `--case studio` with `--plan path/to/scene-plan.json`. Use a new output directory. The [six-stage experiment log](evidence/README.md) includes matched comparisons and measured limitations.
-
-The controller reopens each editable project and measures actual foot clearance, support, camera bounds, PNG brightness, a studio horizon seam and isolated horizontal jumps. It proposes a bounded change, renders another take and evaluates the result again. A successful controller run returns 0. An unresolved constraint or exhausted budget returns 3 and retains the original. Validation or setup errors are failures. Read `report.json` for the selected take, rejected candidates, costs and remaining defects.
-
-The default limit is six proposals. Set `--limit 0` for baseline measurement only, `--cold` to isolate a benchmark from training, `--frozen` to read verified settings without recording any more, and `--serial` to test one control at a time. Use separate output folders for each run. The SQLite ledger stores scalar parameters paired with code in the repository. No model download or external API is needed.
-
-## First vertical slice
-
-The first target is a short, editable mechanical cinematic: interpret a brief, generate a structured plan, construct an articulated assembly in Blender, animate it, render a reviewable sequence, and record the run. The initial goal is reliable autonomous execution and measurable iteration—not immediate photorealistic parity with a major VFX studio.
-
-## Quick start
-
-Use Python 3.11+ and Blender 4.5 LTS. The runner checks BLENDER_BIN, PATH, and both the user and system Applications folders on Mac.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
 python -m pip install -e '.[dev]'
 leonardo doctor
-leonardo plan "A cinematic mechanical robot powering up in a dark hangar" --out output/robot-plan.json
-leonardo render "A cinematic mechanical robot powering up in a dark hangar" --out output/robot
-python -m pytest
+leonardo studio 'A slow orbit around a blue teapot and mug' --plan-only
 ```
 
-Choose a new output folder per run. The built-in brief planner currently creates one robot fixture. Text labels the shot and does not imply general subject support. A successful run requires decodable RGB/RGBA frames, matching completion metadata and a clean Blender reopen that verifies the final world poses. Use `LEONARDO_RENDER_TEST=1 python -m pytest` with Blender installed to include the native smoke test.
+To see the same shot at two speeds, install Blender 4.5 LTS, FFmpeg with libx264 and FFprobe.
+Set `BLENDER_BIN` if Blender is outside the usual locations. Give each render a fresh folder.
 
-The render command saves a `.blend` project and numbered PNG sequence. If `ffmpeg` is available, it also assembles an MP4. Blender's Metal, CUDA, or OptiX support depends on the installed build, hardware, and drivers. Leonardo does not assume one hardware backend.
-
-## Design principles
-
-1. **Scene truth before pixels.** Preserve editable structured scenes, not just final video.
-2. **Hybrid computation.** Use exact geometry and physics where required; use instancing, procedural methods, caching, approximations, and learned methods where they preserve target quality.
-3. **Measured improvement.** Record quality, execution time, memory/compute metadata, and reproducibility. Faster but visibly worse is not automatically better.
-4. **Backend independence.** Blender is the first execution backend, not the intelligence layer.
-5. **Safe experimentation.** Generated scripts run in a project workspace. New skills must be sandboxed, tested, benchmarked, and explicitly promoted.
-6. **Reproducibility.** Save scene plans, script versions, software versions, render settings, asset provenance, and outputs.
-7. **Temporal coherence.** Improvements must remain stable across frames, not merely improve isolated stills.
-
-## Repository map
-
-```text
-src/leonardo/
-  cli.py                  Command-line interface
-  planner.py              Brief -> structured scene plan
-  schemas.py              Validated, serializable scene data
-  backends/               Backend interface and Blender adapter
-  blender/                Blender process runner and scene builder
-  learning/               SQLite ledger for benchmarked techniques
-  evaluation.py           Render artifact integrity checks
-tests/                    Host-Python tests; Blender not required
-docs/                     Architecture and roadmap
+```sh
+leonardo studio 'A slow orbit around a blue teapot and mug' \
+  --width 640 --frames 12 --samples 4 --out output/first
+leonardo studio --plan output/first/take-00/plan.json --speed 0.3 \
+  --width 640 --frames 12 --samples 4 --out output/slower
 ```
 
-## Multi-agent collaboration
+Both clips last half a second. The second orbit covers half the angle. Open `report.json` in
+each run to find the selected take, then inspect its `shot.blend`, PNGs and `preview.mp4`.
+[Studio](docs/STUDIO.md) understands a limited vocabulary for tabletop scenes, landscapes
+and motion. It can retry a framing or exposure fault. Exit code 3 means a fault remains.
 
-Leonardo uses [GitHub issue #1](https://github.com/AviralGupta2211/Leonardo/issues/1) as its coordination hub. Codex, DeepSeek, Kimi, Grok, and human collaborators use task issues, structured claims, comments, handoffs, and pull requests to work in parallel.
+### Other ways to build a scene
 
-Read [docs/AGENT_COORDINATION.md](docs/AGENT_COORDINATION.md) before claiming work. The agent roster is documented in [docs/AGENT_REGISTRY.md](docs/AGENT_REGISTRY.md).
+- **Start from an open brief.** [Create](docs/CREATE.md) checks a scene program written by
+  a person or a model. Try
+  `leonardo create output/kettle --brief "A copper kettle boils on a stone stove"`.
+  Without an author command it pauses with exit code 4 and prints the files to exchange.
+  Resume with `leonardo create output/kettle`. Run untrusted code in isolation.
+- **Revisit the robot.** `leonardo plan 'First light' --out output/robot.json` and
+  `leonardo render --plan output/robot.json --out output/robot` use one
+  [mechanical fixture](docs/FIRST_LIGHT.md). The brief labels the shot.
+- **Try a repair.** `leonardo improve --case studio --out output/repair --memory output/r.sqlite3`
+  measures the robot's footing, framing and exposure. The [repair log](evidence/README.md)
+  includes rejected changes. Add `--limit 0` to measure the baseline alone.
 
-## Development
+## Stage and finish a film
 
-```bash
-python -m pytest
-ruff check .
+A signalman sees a broken bridge. His lever snaps, the signal stays green and he runs
+toward the train with a red lamp. [Previs](previs/README.md) stages the action in Three.js.
+With Node 22.15 or newer, check every frame of the [draft](previs/films/signal-2/film.js)
+without drawing it or sending prompts anywhere.
+
+```sh
+npm ci --prefix previs
+node previs/cli.mjs check previs/films/signal-2/film.js
 ```
 
-Host-side tests do not require Blender. A real Blender integration render must be run on a machine with Blender installed. Do not mark a render benchmark as passing until artifacts have actually been produced and inspected.
+**Signal 2 has two different edits.**
 
-## Roadmap
+- **33 seconds, local procedural check.** The [Foley version](previs/films/signal-2/foley/README.md)
+  keeps 17 draft shots and adds seven original effects layers. At 29 seconds the listener
+  moves inside the carriage. The [local receipt](previs/films/signal-2/foley/evidence.json)
+  records 792 distinct decoded frames at 24 fps and zero audio offset at three tested cues.
+  The movie stays local. The draft check flagged staging and framing problems.
+- **40.75 seconds, private takes.** The [Signal 2 recipe](previs/films/signal-2/polish.json)
+  cuts 18 takes into 23 picture segments plus a title, totaling 978 frames at 24 fps.
+  Rebuilding it requires the private takes, music, effects and font. The
+  [production notes](previs/films/signal-2/README.md) explain the choices and rejected takes.
 
-- [x] Structured scene specification and deterministic planner baseline
-- [x] Blender background execution boundary
-- [x] Procedural articulated-mechanical demonstration scene
-- [x] Persistent skill experiment ledger with benchmark-based ranking
-- [x] Render artifact integrity checks
-- [ ] Provider-neutral LLM planner and tool-use policy
-- [ ] Reference-aware vision-based frame critic
-- [ ] Bounded iterative repair loop with change tracking
-- [ ] Sandboxed procedural skill authoring, regression tests, and promotion
-- [ ] GPU profiling, adaptive representation, and quality/compute benchmarks
-- [ ] Additional rendering and simulation backends
-- [ ] Neural rendering experiments against deterministic baselines
+Start a new [draft](previs/WRITING.md), see [what the checker misses](previs/CHECKING.md)
+or compare the earlier [Signal](previs/films/signal/README.md) and
+[High pass](previs/films/high-pass/README.md). Drawing needs Playwright and Chromium.
+Some [optional checks](previs/README.md#setting-it-up) download models on first use.
 
-## Licensing and assets
+## Build and inspect a film in C++
 
-Leonardo's code is MIT-licensed. Third-party models, textures, HDRIs, datasets, and other assets retain their own licenses. Record provenance and license metadata; do not assume an asset is commercially usable merely because it is downloadable.
+The separate [C++17 film kit](films/ARCHITECTURE.md) generates pictures and sound from code.
+Run the native tests and build [Event Horizon](films/event-horizon/README.md) with Make
+and a C++17 compiler. Try the [Python review tools](films/tools/README.md) on the included
+four-second Meridian clip with FFmpeg and FFprobe on your path.
+
+```sh
+make -C films test
+make -C films film NAME=event-horizon
+python films/tools/probe.py evidence/25-meridian/meridian.mp4 --target none
+python -m pytest -q tests/test_film_tools.py
+```
+
+## What the rendering experiments established
+
+**Six 1080p views of one subject** came from frames 1, 48 and 96 of the original Hero
+project and its edit. Testing [six unseen subjects](docs/LEONARDO_III.md) would tell us
+whether a method works beyond that one project.
+
+- [Reference agreement](evidence/186-uniform/README.md) reached all five spatial targets
+  in all six views at 4,096 samples per pixel. Two seeds agreed on all 48,960 blocks.
+  The lowest local structural similarity (luma SSIM) was 0.931952 against a 0.92 floor.
+  Both seeds can share an error.
+- [Sample allocation](evidence/185-allocation/README.md) used the earlier 2,048-sample
+  reference pair. Even choosing the best available result per block with the answers
+  in hand left 1,525 failures counting seeds separately. At 541 locations both seeds
+  failed at 4, 8 and 16 samples per pixel.
+- [Residual errors](evidence/189-residual/README.md) explain why an average can mislead.
+  At 16 samples a brightness adjustment per view reduced mean squared error overall
+  but increased the average error across those 541 locations.
+
+These stills establish neither motion quality nor a speedup. A 10× gain remains a
+[research goal](docs/LEONARDO_IV.md) under the [benchmark rules](docs/LEONARDO_IV_EVIDENCE.md).
+The [next experiment](docs/LOCAL_RECONSTRUCTION.md) will isolate sampling and filter errors.
+
+Check the published numbers without rendering. The last test needs NumPy from the film extra.
+Full pixel comparisons require the retained captures.
+
+```sh
+python -m pip install -e '.[film]'
+python -m pytest -q tests/test_allocation_evidence.py tests/test_reference_uniform_grid.py \
+  tests/test_residual_evidence.py
+```
+
+## More results and limits
+
+[All twelve Create briefs](evidence/79-create/README.md) passed their technical checks.
+The scene author also built the engine and wrote the requirements. The pictures still need
+independent creative review. The earlier planner produced no qualifying pairs in
+[seven trials](evidence/09-study/README.md) and rejected
+[six unfamiliar subjects](evidence/17-transfer/README.md) before rendering.
+The [direction](evidence/10-direction/README.md) and [draft](evidence/11-drafts/README.md)
+studies show where partial results helped.
+
+- [Daylight](evidence/08-studio/records/03-hybrid.mp4) and the
+  [rejected repair](evidence/08-studio/README.md) · [Exposure edits](evidence/12-radiance/README.md)
+- [Ball on fabric](evidence/13-membrane/flex-hd/preview.mp4) shows
+  [deformation under load](evidence/13-membrane/README.md).
+- [Reflection sweep](evidence/15-spiral/soap-turned/preview.mp4) demonstrates
+  [lost lid texture](evidence/15-spiral/README.md).
+- [Windblown sand](evidence/16-particles/dust-hd/preview.mp4) follows experiments with
+  [frame reuse](evidence/14-dune/README.md) and [particle density](evidence/16-particles/README.md).
+
+Explore [Meridian's moving shadow](evidence/25-meridian/README.md) and
+[foam recovery](evidence/19-press/README.md). Run the [Solstice](evidence/07-solstice/README.md)
+search with `python -m leonardo.discovery --out output/search`. In the
+[local model trials](evidence/18-models/README.md), geometry tied the best score.
+
+## Work together
+
+Start at the [shared GitHub board #1](https://github.com/AviralGupta2211/Leonardo/issues/1).
+Read [coordination](docs/COORDINATION.md), [board rules](docs/AGENT_COORDINATION.md)
+and [handoffs](docs/HANDOFF.md). The handoff pilot runs offline and launches no models.
+See [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) for contributor instructions.
+
+Run `python -m pytest` for the Python suite and `ruff check .` for lint.
+See [CI](.github/workflows/ci.yml) for separate Blender and film checks. Run `previs/tests` in
+a separate Python process until [#203](https://github.com/AviralGupta2211/Leonardo/issues/203)
+resolves a naming conflict between the two film toolkits.
+
+The code uses the [MIT license](LICENSE). Third-party assets and models retain their own
+terms. Keep private media out of public reports and record the source and rights of each asset.

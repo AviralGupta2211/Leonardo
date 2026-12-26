@@ -1,0 +1,128 @@
+"""Local exchange on synthetic readings. No real account data or model calls."""
+
+import io
+import json
+import stat
+from types import SimpleNamespace
+
+import pytest
+
+from leonardo.coordination import availability as app
+
+NOW = 1700000000
+CODEX = {
+    "rateLimitsByLimitId": {
+        "codex": {
+            "primary": {"windowDurationMins": 10080, "usedPercent": 33, "resetsAt": NOW + 900},
+            "secondary": None,
+            "planType": "private-plan",
+        }
+    }
+}
+CLAUDE = {
+    "rate_limits": {
+        "five_hour": {"used_percentage": 29, "resets_at": NOW + 60},
+        "seven_day": {"used_percentage": 40, "resets_at": NOW + 700},
+        "private_model": {"used_percentage": 80, "resets_at": NOW + 90},
+    },
+    "transcript_path": "private-path",
+}
+C = ["record", "codex", "--observed-at", str(NOW), "--weekly-only"]
+A = ["record", "claude", "--observed-at", str(NOW)]
+
+
+@pytest.fixture
+def exchange(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(app.time, "time", lambda: NOW)
+
+    def run(*args, value=None, fail=False):
+        raw = value if isinstance(value, bytes) else json.dumps(value).encode()
+        monkeypatch.setattr(app.sys, "stdin", SimpleNamespace(buffer=io.BytesIO(raw)))
+        assert app.main(args) == (2 if fail else 0)
+        out, err = capsys.readouterr()
+        assert "private" not in (out + err).lower().replace("private meter", "")
+        if fail:
+            assert not out and "Hold work" in err
+            return
+        result = json.loads(out)
+        assert not err and result["authorized"] is False
+        if "--private" not in args:
+            for key in ("codex", "claude"):
+                assert set(result[key]) == {"status"}
+        return result
+
+    return tmp_path / ".leonardo-availability", run
+
+
+def test_private_readings_are_minimal_and_additional_limits_hold(exchange):
+    root, run = exchange
+    assert run("show")["claude"] == {"status": "unknown"}
+    assert run(*C, value=CODEX)["codex"] == {"status": "reported"}
+    assert run(*A, value=CLAUDE)["claude"] == {"status": "hold"}
+    report = run("show", "--private")
+    assert report["codex"]["windows"]["weekly"]["remaining_percent"] == 67
+    assert report["claude"]["windows"]["five_hour"]["remaining_percent"] == 71
+    assert report["claude"]["windows"]["weekly"]["resets_at"] == NOW + 700
+    assert report["claude"]["windows"]["additional_1"]["remaining_percent"] == 20
+    assert stat.S_IMODE(root.stat().st_mode) == 0o700
+    assert {p.name for p in root.iterdir()} == {"codex", "claude"}
+    for path in root.iterdir():
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        assert "private" not in path.read_text()
+
+
+def test_expired_or_reset_readings_have_no_numbers(exchange, monkeypatch):
+    _, run = exchange
+    run(*C, value=CODEX)
+    run(*A, value=CLAUDE)
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 60)
+    assert run("show", "--private")["claude"] == {"status": "unknown"}
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 301)
+    assert run("show", "--private")["codex"] == {"status": "unknown"}
+
+
+def test_require_real_windows_and_drop_unusable_refresh(exchange):
+    _, run = exchange
+    run(*C[:-1], value=CODEX, fail=True)
+    run(*A, "--weekly-only", value=CLAUDE, fail=True)
+    run(*A[:-1], str(NOW + 1), value=CLAUDE, fail=True)
+    run(*A[:-1], str(NOW - 301), value=CLAUDE, fail=True)
+    run(*C, value=CODEX)
+    run(*A, value=CLAUDE)
+    run(*A[:-1], str(NOW - 1), value=CLAUDE, fail=True)
+    assert run("show")["claude"]["status"] == "hold"
+    run(*A, value=b'{"private-token":true,"private-token":false}', fail=True)
+    assert run("show")["claude"]["status"] == "unknown"
+    assert run("show")["codex"]["status"] == "reported"
+    run(*C, value=b" " * (app.MAX_SIZE + 1), fail=True)
+
+
+def test_refuse_exposed_directories_and_files(exchange):
+    root, run = exchange
+    run(*C, value=CODEX)
+    root.chmod(0o755)
+    run("show", fail=True)
+    root.chmod(0o700)
+    target = root / "codex"
+    target.chmod(0o644)
+    run("show", fail=True)
+    target.chmod(0o600)
+    target.write_text('["claude",0,[[100,500]]]')
+    run("show", fail=True)
+
+
+def test_do_not_follow_links(exchange):
+    root, run = exchange
+    other = root.parent / "sibling"
+    other.mkdir(mode=0o700)
+    root.symlink_to(other, target_is_directory=True)
+    run(*C, value=CODEX, fail=True)
+    assert not list(other.iterdir())
+    root.unlink()
+    root.mkdir(mode=0o700)
+    sentinel = other / "sentinel"
+    sentinel.write_text("untouched")
+    (root / "codex").symlink_to(sentinel)
+    run(*C, value=CODEX, fail=True)
+    assert sentinel.read_text() == "untouched"
