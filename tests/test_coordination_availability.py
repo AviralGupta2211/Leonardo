@@ -224,13 +224,14 @@ def test_in_transit_reset_does_not_erase_longer_cap(exchange, monkeypatch):
     assert run(*A[:-1], str(NOW + 600), value=fresh)["claude"]["status"] == "reported"
 
 
-def test_alternating_incomplete_observations_keep_both_constraints(exchange, monkeypatch):
+@pytest.mark.parametrize("expiry", [90, 290])
+def test_alternating_incomplete_observations_keep_both_constraints(exchange, monkeypatch, expiry):
     _, run = exchange
     first = json.loads(json.dumps(CLAUDE))
     first["rate_limits"]["private_model"]["used_percentage"] = 15
     second = json.loads(json.dumps(first))
     second["rate_limits"].pop("private_model")
-    second["rate_limits"]["other_model"] = {"used_percentage": 20, "resets_at": NOW + 290}
+    second["rate_limits"]["other_model"] = {"used_percentage": 20, "resets_at": NOW + expiry}
     run(*A, value=first)
     for delta, sample in enumerate([second, first, second], 1):
         monkeypatch.setattr(app.time, "time", lambda d=delta: NOW + d)
@@ -239,3 +240,20 @@ def test_alternating_incomplete_observations_keep_both_constraints(exchange, mon
     first["rate_limits"].update(second["rate_limits"])
     monkeypatch.setattr(app.time, "time", lambda: NOW + 4)
     assert run(*A[:-1], str(NOW + 4), value=first)["claude"]["status"] == "reported"
+
+
+def test_names_remain_private_and_equal_expiry_cannot_mask_a_swap(exchange, monkeypatch):
+    root, run = exchange
+    first = json.loads(json.dumps(CLAUDE))
+    first["rate_limits"]["private_model"]["used_percentage"] = 79
+    first["rate_limits"]["example_b"] = {"used_percentage": 1, "resets_at": NOW + 90}
+    run(*A, value=first)
+    replay = {"rate_limits": dict(reversed(list(first["rate_limits"].items())))}
+    run(*A, value=replay)
+    replacement = json.loads(json.dumps(first))
+    replacement["rate_limits"]["example_c"] = replacement["rate_limits"].pop("private_model")
+    monkeypatch.setattr(app.time, "time", lambda: NOW + 1)
+    run(*A[:-1], str(NOW + 1), value=replacement, fail=True)
+    assert run("show", "--private")["claude"] == {"status": "unknown"}
+    persisted = (root / "claude").read_text()
+    assert all(key not in persisted for key in ("private_model", "example_b", "example_c"))

@@ -83,8 +83,9 @@ python -m leonardo.coordination.availability record claude --observed-at "$OBSER
   fields unknown. Never send a model request just to obtain a reading.
 - The optional command stores one reduced record per provider in `~/.leonardo-availability`,
   outside the repository. Directory permissions are 0700 and files are 0600. Only the
-  provider label, observation time, window policy, count and numeric usage/reset pairs are
-  retained. A rejected refresh leaves an unknown marker with its timestamp, blocking older
+  provider label, observation time, policy, count, local window identifiers and numeric
+  usage/reset pairs are retained. Extra names become stable digests to distinguish windows
+  with the same reset. Treat the digests as private since short names can be guessed. A rejected refresh leaves an unknown marker with its timestamp, blocking older
   readings. Conflicting readings require a newer observation. The command remembers required
   short and extra window reset times and the latest active cap expiry across rejected updates.
   A partial refresh cannot clear those holds early. Additional
