@@ -81,7 +81,9 @@ class Piece:
     look: Look = field(default_factory=Look)
     own: float | dict | None = None  # the take's own sound: its gain in dB, or all settings of a layer
     title: str = ""
-    note: str = ""
+    note: str = ""  # a small line under the title
+    font: str = ""  # a font file for both, or whatever light sans serif is installed
+    weight: int = 0  # for a font file that holds several weights
     start: int = 0  # the frame of the film where it begins: worked out, never given
 
 
@@ -106,6 +108,8 @@ def read_plan(path: Path) -> tuple[dict, list[Piece]]:
             raise media.ToolError(f"piece {n} needs either a take or a title")
         base = {**plan.get("look", {}), **{k: given[k] for k in given if k in looks}}
         rest = {k: v for k, v in given.items() if k not in looks and k != "from"}
+        if given.get("font"):
+            rest["font"] = str(path.parent / given["font"])
         pieces.append(Piece(first=given.get("from", 0), look=Look(**base), start=at, **rest))
         at += given["frames"]
     return plan, pieces
@@ -334,19 +338,24 @@ def develop(light: np.ndarray, look: Look, grain: Grain, frame: int, dim: float 
 # ------------------------------------------------------------------------------------------------
 # The title
 # ------------------------------------------------------------------------------------------------
-def _font(size: int, names: tuple[str, ...]) -> ImageFont.FreeTypeFont:
-    for name in names:
+def _font(piece: Piece, size: int) -> ImageFont.FreeTypeFont:
+    if piece.font:
+        font = ImageFont.truetype(piece.font, size)
+        if piece.weight:
+            font.set_variation_by_axes([piece.weight])
+        return font
+    for name in ("Metropolis:light", "Montserrat:light", "Inter:light", "DejaVu Sans"):
         found = media.run(["fc-match", "-f", "%{family}|%{file}", name]).stdout.decode().split("|")
         if name.split(":")[0].lower() in found[0].lower():
             return ImageFont.truetype(found[1], size)
     return ImageFont.load_default(size)
 
 
-def _written(text: str, size: tuple[int, int], tall: float, apart: float, y: float, names: tuple) -> np.ndarray:
+def _written(piece: Piece, text: str, size: tuple, tall: float, apart: float, y: float) -> np.ndarray:
     """Letters set apart from each other, centred, as a mask from 0 to 1."""
     w, h = size
     sheet = Image.new("L", (w * 2, h * 2))
-    draw, font = ImageDraw.Draw(sheet), _font(round(tall * h * 2 / 0.7), names)
+    draw, font = ImageDraw.Draw(sheet), _font(piece, round(tall * h * 2 / 0.7))
     gap = apart * tall * h * 2
     wide = [draw.textlength(c, font=font) for c in text]
     x = w - (sum(wide) + gap * (len(text) - 1)) / 2
@@ -359,9 +368,8 @@ def _written(text: str, size: tuple[int, int], tall: float, apart: float, y: flo
 def title_light(piece: Piece, size: tuple[int, int], n: int, fps: float, cache: dict) -> np.ndarray:
     """White letters on black, first found by the light of a red lamp that swings out in front of them."""
     if "title" not in cache:
-        names = ("Metropolis:light", "Montserrat:light", "Inter:light", "DejaVu Sans")
-        cache["title"] = _written(piece.title, size, 0.085, 0.95, 0.535, names)
-        cache["note"] = _written(piece.note, size, 0.017, 0.35, 0.66, names) if piece.note else 0
+        cache["title"] = _written(piece, piece.title, size, 0.085, 0.95, 0.535)
+        cache["note"] = _written(piece, piece.note, size, 0.019, 0.35, 0.66) if piece.note else 0
     second = n / fps
     lamp = 0.5 + 0.30 * np.cos(2 * np.pi * 0.42 * second + 2.6) * np.exp(-second / 1.1)
     x = np.linspace(0, 1, size[0], dtype=np.float32)
