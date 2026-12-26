@@ -1,0 +1,25 @@
+{
+  "fps": 24,
+  "events": [
+    {"frame":2,"side":"left","shot":1},
+    {"frame":25,"side":"right","shot":1},
+    {"frame":47,"side":"left","shot":1},
+    {"frame":293,"side":"left","shot":8},
+    {"frame":299,"side":"right","shot":8},
+    {"frame":306,"side":"left","shot":8},
+    {"frame":313,"side":"right","shot":8},
+    {"frame":319,"side":"left","shot":8},
+    {"frame":326,"side":"right","shot":8},
+    {"frame":333,"side":"left","shot":8},
+    {"frame":340,"side":"right","shot":9},
+    {"frame":347,"side":"left","shot":9},
+    {"frame":353,"side":"right","shot":9},
+    {"frame":396,"side":"right","shot":11},
+    {"frame":403,"side":"left","shot":11},
+    {"frame":410,"side":"right","shot":11},
+    {"frame":417,"side":"left","shot":11},
+    {"frame":424,"side":"right","shot":11},
+    {"frame":431,"side":"left","shot":11},
+    {"frame":437,"side":"right","shot":11}
+  ]
+}

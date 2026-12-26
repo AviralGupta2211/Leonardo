@@ -1,0 +1,267 @@
+{
+  "format": "previs-polish/1",
+  "film": "signal-2",
+  "note": "Mechanical sound study • 17 shots • all original frames",
+  "size": [1680, 720],
+  "fps": 24,
+  "crf": 15,
+  "look": {
+    "ev": -0.22,
+    "warm": -0.44,
+    "contrast": 1.035,
+    "saturation": 0.89,
+    "black": 0.0009,
+    "bloom": 0.041,
+    "halation": 0.048,
+    "vignette": 0.28,
+    "soft": 0.32,
+    "fringe": 0.26,
+    "grain": 0.008,
+    "rain": 0.58,
+    "wind": 14
+  },
+  "pieces": [
+    {
+      "take": "shot-01.mp4",
+      "frames": 60,
+      "view": [
+        [1.015, 0.5, 0.5]
+      ],
+      "hand": 0.08,
+      "fade": [6, 0]
+    },
+    {
+      "take": "shot-02.mp4",
+      "frames": 36,
+      "view": [
+        [1.02, 0.5, 0.5]
+      ],
+      "hand": 0.3
+    },
+    {
+      "take": "shot-03.mp4",
+      "frames": 48,
+      "view": [
+        [1.021, 0.5, 0.5]
+      ],
+      "hand": 0.45
+    },
+    {
+      "take": "shot-04.mp4",
+      "frames": 48,
+      "view": [
+        [1.014, 0.5, 0.5]
+      ],
+      "hand": 0.04
+    },
+    {
+      "take": "shot-05.mp4",
+      "frames": 48,
+      "view": [
+        [1, 0.5, 0.5]
+      ],
+      "ev": -0.09
+    },
+    {
+      "take": "shot-06.mp4",
+      "frames": 24,
+      "view": [
+        [1.042, 0.5, 0.5]
+      ],
+      "hand": 0.22
+    },
+    {
+      "take": "shot-07.mp4",
+      "frames": 24,
+      "view": [
+        [1.03, 0.5, 0.5]
+      ],
+      "hand": 0.13
+    },
+    {
+      "take": "shot-08.mp4",
+      "frames": 48,
+      "view": [
+        [1.018, 0.5, 0.5]
+      ],
+      "hand": 0.35
+    },
+    {
+      "take": "shot-09.mp4",
+      "frames": 24,
+      "view": [
+        [1, 0.5, 0.5]
+      ]
+    },
+    {
+      "take": "shot-10.mp4",
+      "frames": 36,
+      "view": [
+        [1.018, 0.5, 0.5]
+      ],
+      "hand": 0.11,
+      "rumble": 0.22
+    },
+    {
+      "take": "shot-11.mp4",
+      "frames": 48,
+      "view": [
+        [1.012, 0.5, 0.5]
+      ],
+      "hand": 0.13,
+      "rumble": 0.13
+    },
+    {
+      "take": "shot-12.mp4",
+      "frames": 60,
+      "view": [
+        [1.01, 0.5, 0.5]
+      ],
+      "hand": 0.12,
+      "rumble": 0.2
+    },
+    {
+      "take": "shot-13.mp4",
+      "frames": 36,
+      "view": [
+        [1.004, 0.5, 0.5]
+      ],
+      "hand": 0.12,
+      "rumble": 0.25,
+      "rain": 0.21
+    },
+    {
+      "take": "shot-14.mp4",
+      "frames": 36,
+      "view": [
+        [1.026, 0.5, 0.5]
+      ],
+      "hand": 0.13,
+      "rumble": 0.62
+    },
+    {
+      "take": "shot-15.mp4",
+      "frames": 48,
+      "view": [
+        [1.014, 0.5, 0.5]
+      ],
+      "hand": 0.08,
+      "rumble": 0.27
+    },
+    {
+      "take": "shot-16.mp4",
+      "frames": 72,
+      "view": [
+        [1.018, 0.5, 0.5]
+      ],
+      "hand": 0.08,
+      "rumble": 0.25
+    },
+    {
+      "take": "shot-17.mp4",
+      "frames": 96,
+      "view": [
+        [1.009, 0.5, 0.5]
+      ],
+      "hand": 0.035,
+      "rain": 0,
+      "warm": 1.45,
+      "ev": 0.02,
+      "soft": 0.6,
+      "contrast": 1.005,
+      "saturation": 0.96,
+      "fade": [0, 14]
+    }
+  ],
+  "jolts": [
+    {
+      "at": 3.35,
+      "size": 1.8
+    },
+    {
+      "at": 10.5,
+      "size": 6.5,
+      "fade": 0.108
+    },
+    {
+      "at": 21.5,
+      "size": 2.1
+    },
+    {
+      "at": 22.5,
+      "size": 3.6
+    },
+    {
+      "at": 28,
+      "size": 5.6,
+      "fade": 0.23
+    }
+  ],
+  "loudness": {
+    "lufs": -18,
+    "peak_db": -1.7
+  },
+  "sound": [
+    {
+      "file": "rain.wav",
+      "gain": [
+        [0, -10],
+        [3.7, -8],
+        [4.5, -13],
+        [6.1, -10],
+        [10.45, -12],
+        [10.57, -19],
+        [11.2, -9],
+        [18.5, -12],
+        [26, -14],
+        [28.9, -11],
+        [29, -12],
+        [33, -9]
+      ],
+      "fade": [0.31, 0.81]
+    },
+    {
+      "file": "boots.wav",
+      "gain": -3,
+      "echo": 0.085,
+      "echo_seconds": 0.58
+    },
+    {
+      "file": "bridge.wav",
+      "gain": -1.2,
+      "echo": 0.16,
+      "echo_seconds": 1.08
+    },
+    {
+      "file": "engine.wav",
+      "gain": [
+        [0, -6],
+        [5, -3],
+        [8, -5],
+        [13, -3],
+        [14.91, -5],
+        [15, -1.8],
+        [18.5, -3],
+        [21, -2],
+        [23.5, -3],
+        [27.96, -4],
+        [28.9, -8],
+        [29.03, -14],
+        [33, -17]
+      ]
+    },
+    {
+      "file": "clatter.wav",
+      "gain": -5.4
+    },
+    {
+      "file": "brakes.wav",
+      "gain": -3.7
+    },
+    {
+      "file": "interior.wav",
+      "gain": -9.8,
+      "fade": [0.03, 0.68]
+    }
+  ]
+}
