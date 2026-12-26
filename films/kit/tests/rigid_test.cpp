@@ -2,9 +2,14 @@
 //   g++ -std=c++17 -O2 -Wall -Wextra -pthread -I films films/kit/tests/rigid_test.cpp -o films/build/tests/rigid_test
 #include "kit/rigid.h"
 
+#include <cstdlib>
 #include <ctime>
+#include <filesystem>
+#include <stdexcept>
+#include <unistd.h>
 
 using namespace lk;
+namespace fs = std::filesystem;
 
 static int failures = 0;
 
@@ -12,6 +17,20 @@ static void check(bool pass, const char* what, const std::string& detail) {
   std::printf("%s %s (%s)\n", pass ? "ok  " : "FAIL", what, detail.c_str());
   if (!pass) ++failures;
 }
+
+// A folder for this run alone, in the temporary folder the caller chose ($TMPDIR). Removed at the end.
+struct Scratch {
+  std::string path = (fs::temp_directory_path() / "lk_rigid_test_XXXXXX").string();
+  Scratch() {
+    if (!mkdtemp(path.data())) throw std::runtime_error("cannot make a scratch folder like " + path);
+  }
+  ~Scratch() {
+    std::error_code ignored;
+    fs::remove_all(path, ignored);
+  }
+  Scratch(const Scratch&) = delete;
+  Scratch& operator=(const Scratch&) = delete;
+};
 
 static std::vector<uint8_t> file_bytes(const std::string& path) {
   std::vector<uint8_t> out;
@@ -37,9 +56,7 @@ static rigid::Group build_wall_shot(rigid::World& w, int bricks, int rows, int* 
   return g;
 }
 
-int main() {
-  const std::string scratch = "/tmp/lk_rigid_test";
-
+static int run(const std::string& scratch) {
   // 1. A tumbling box in free flight keeps its angular momentum and its energy.
   {
     rigid::World w;
@@ -143,14 +160,14 @@ int main() {
       build_wall_shot(w, 8, 6, nullptr);
       w.explode(0.9, Vec3(0, 0.2f, 0.5f), 2.0f, 5.0f);
       rigid::Bake b = w.simulate(1.5);
-      std::string path = scratch + (k == 0 ? "_a.bake" : "_b.bake");
+      std::string path = scratch + (k == 0 ? "/a.bake" : "/b.bake");
       b.save(path);
       bytes[k] = file_bytes(path);
       if (k == 0) first = b;
     }
     check(!bytes[0].empty() && bytes[0] == bytes[1], "two runs give identical bytes", strf("%zu bytes each", bytes[0].size()));
     rigid::Bake back;
-    bool loaded = back.load(scratch + "_a.bake");
+    bool loaded = back.load(scratch + "/a.bake");
     bool same = loaded && back.bodies() == first.bodies() && back.steps == first.steps && back.events.size() == first.events.size() &&
                 back.fingerprint == first.fingerprint;
     for (int i = 0; same && i < first.bodies(); ++i)
@@ -358,4 +375,14 @@ int main() {
 
   std::printf("%s: %d failure%s\n", failures == 0 ? "PASS" : "FAILED", failures, failures == 1 ? "" : "s");
   return failures == 0 ? 0 : 1;
+}
+
+int main() {
+  try {
+    Scratch scratch;
+    return run(scratch.path);
+  } catch (const std::exception& error) {
+    std::printf("FAIL %s\n", error.what());
+    return 1;
+  }
 }
