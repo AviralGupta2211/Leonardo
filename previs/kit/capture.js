@@ -74,6 +74,7 @@ function blend(a, b, u) {
 // Several loops of the same kind of movement, one after another in an order that `seed` settles, so
 // that no two strides are quite alike. Every loop begins on the same foot, so they join in passing.
 export function medley(moves, turns, seed = 0) {
+  if (!Number.isFinite(turns)) throw new Error('a captured move needs a finite time');
   if (moves.length === 1) return poseOf(moves[0], turns);
   if (!moves.length || moves.some((m) => !m?.loop)) {
     throw new Error('perform needs one move or a sequence of loops');

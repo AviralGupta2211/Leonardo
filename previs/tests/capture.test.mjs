@@ -250,6 +250,17 @@ test('bone names still determine the coordinate order in a saved move', () => {
   assert.deepEqual(state(p), expected);
 });
 
+test('time cannot be coerced before a medley chooses or blends its loops', () => {
+  const p = person().sit();
+  for (const moves of [run[0], run]) {
+    for (const time of [null, false, true, [], '0.5', NaN, Infinity, undefined]) {
+      rejectsUnchanged(p, () => p.perform(moves, time), /finite time/i);
+    }
+  }
+  assert.doesNotThrow(() => p.perform(run, 0));
+  assert.doesNotThrow(() => p.perform(run, -0.5));
+});
+
 test('invalid times and saved samples fail before changing the pose', () => {
   const p = person().perform(run[0], 0.5);
   const before = p.focus();
