@@ -11,11 +11,13 @@ import argparse
 import functools
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
@@ -155,6 +157,8 @@ class Timeline:
     shots: list[Shot]
     cuts: list[int]  # film frames on which a new shot begins
     problems: list[str] = field(default_factory=list)  # where the file disagrees with itself
+    mode: str = ""  # absent or blank in older and standalone timelines
+    delivery: dict | None = None
 
     def shot_at(self, frame: int) -> Shot | None:
         for shot in self.shots:
@@ -199,11 +203,20 @@ def load_timeline(path: Path | str) -> Timeline:
             frames=int(data.get("frames", sum(s.frames for s in shots))),
             shots=shots,
             cuts=[int(c) for c in data.get("cuts", [s.start for s in shots[1:]])],
+            mode=data.get("mode", ""),
+            delivery=data.get("delivery"),
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise ToolError(f"{path} is not a film timeline: bad or missing {exc}") from exc
     if not shots:
         raise ToolError(f"{path} lists no shots")
+    if timeline.mode not in ("", *MODES):
+        raise ToolError(f"{path} has an unknown render mode {timeline.mode!r}")
+    if "delivery" in data and (
+        not isinstance(timeline.delivery, dict)
+        or not isinstance(timeline.delivery.get("complete"), bool)
+    ):
+        raise ToolError(f"{path} has an invalid delivery record")
     expected = 0
     for shot in shots:
         if shot.start != expected:
@@ -231,8 +244,8 @@ def find_timeline(video: Path | str, given: Path | str | None = None) -> Timelin
 
 def safe_name(name: str) -> str:
     """The file-name form of a film or shot name, as film.h makes it."""
-    out = "".join(c if (c.isascii() and c.isalnum()) or c in "-_" else "-" for c in name)
-    return out or "x"
+    # Film::safe replaces each non-ASCII byte of the UTF-8 string separately.
+    return re.sub(rb"[^a-zA-Z0-9_-]", b"-", name.encode()).decode("ascii") or "x"
 
 
 @dataclass
@@ -266,9 +279,42 @@ def find_output(folder: Path | str, mode: str | None = None) -> Output:
             what = f"holds {', '.join(found)}; pick one with --mode" if found else "has none"
             raise ToolError(f"expected timeline.json in {folder}, which {what}")
         folder = folder / found[0]
+    if sys.platform == "darwin" or sys.platform.startswith("linux"):
+        import fcntl
+
+        # Use the driver's directory lock so discovery cannot observe half a commit.
+        try:
+            fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_SH)
+                return _read_output(folder, mode)
+            finally:
+                os.close(fd)
+        except OSError as exc:
+            raise ToolError(f"cannot read render in {folder}: {exc.strerror}") from exc
+    return _read_output(folder, mode)
+
+
+def _verify_file(path: Path, expected: str) -> None:
+    """Match film_detail::fingerprint without loading a movie into memory."""
+    size = crc = 0
+    try:
+        with path.open("rb") as stream:
+            while chunk := stream.read(1024 * 1024):
+                size += len(chunk)
+                crc = zlib.crc32(chunk, crc)
+    except OSError as exc:
+        raise ToolError(f"cannot verify delivery file {path}: {exc.strerror}") from exc
+    if not size or expected != f"{size}-{crc:08x}":
+        raise ToolError(f"{path.name} has changed since the film was joined")
+
+
+def _read_output(folder: Path, mode: str | None) -> Output:
     timeline = load_timeline(folder / "timeline.json")
     name = folder.absolute().name
-    render_mode = name if name in MODES else ""
+    render_mode = name if name in MODES else timeline.mode
+    if timeline.mode and timeline.mode != render_mode:
+        raise ToolError(f"timeline mode {timeline.mode!r} conflicts with --mode {render_mode}")
     shots, metrics = {}, {}
     for path in sorted(folder.glob("shot-*.mp4")):
         found = re.fullmatch(r"shot-(\d+)-(.+)\.mp4", path.name)
@@ -280,19 +326,44 @@ def find_output(folder: Path | str, mode: str | None = None) -> Output:
         if found:
             metrics[int(found[1])] = path
     film = folder / f"{safe_name(timeline.name)}-{render_mode}.mp4"
+    wav = folder / f"{safe_name(timeline.name)}.wav"
+    delivery = timeline.delivery
     if not film.is_file():
         film = None
-    if film is None and mode is None:
+    if delivery is not None:
+        if not delivery["complete"]:
+            # The old master may still be on disk for recovery.
+            film = wav = None
+        elif film is not None:
+            records = delivery.get("shots")
+            if (
+                not isinstance(records, list)
+                or len(records) != len(timeline.shots)
+                or not isinstance(delivery.get("audio"), bool)
+            ):
+                raise ToolError("invalid joined film delivery record")
+            _verify_file(film, delivery.get("video"))
+            shots, metrics = {}, {}
+            for shot, record in zip(timeline.shots, records, strict=True):
+                if not isinstance(record, dict):
+                    raise ToolError(f"invalid delivery record for shot {shot.index}")
+                i = shot.index
+                shots[i] = folder / f"shot-{i:02d}-{safe_name(shot.name)}.mp4"
+                metrics[i] = folder / f"metrics-shot-{i:02d}.jsonl"
+                _verify_file(shots[i], record.get("video"))
+                _verify_file(metrics[i], record.get("metrics"))
+            if not delivery["audio"]:
+                wav = None  # An earlier scored render may have left a WAV here.
+    elif film is None and mode is None:
         others = [
             p
             for p in sorted(folder.glob("*.mp4"))
             if p not in shots.values() and not re.match(r"shot-\d+-", p.name)
         ]
         joined = [p for p in others if not p.name.endswith(("-silent.mp4", ".part.mp4"))]
-        film = joined[0] if len(joined) == 1 else (others[0] if len(others) == 1 else None)
-    wav = folder / f"{safe_name(timeline.name)}.wav"
+        film = joined[0] if len(joined) == 1 else None
     return Output(
-        folder, render_mode, timeline, film, shots, metrics, wav if wav.is_file() else None
+        folder, render_mode, timeline, film, shots, metrics, wav if wav and wav.is_file() else None
     )
 
 

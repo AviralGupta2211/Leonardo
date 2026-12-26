@@ -1,9 +1,11 @@
 // The half converter, raw-pass reader, and driver use the same public paths as a film.
+#include "kit/audio.h"
 #include "kit/check.h"
 #include "kit/film.h"
 
 #include <filesystem>
 #include <stdexcept>
+#include <sys/wait.h>
 #include <unistd.h>
 
 namespace fs = std::filesystem;
@@ -29,6 +31,21 @@ std::vector<lk::Json> rows(const std::string& path) {
   std::vector<lk::Json> result;
   expect(lk::Json::load_lines(path, result), "load rows from " + path);
   return result;
+}
+
+lk::Json delivery(const std::string& dir) {
+  lk::Json timeline;
+  expect(lk::Json::load(dir + "/timeline.json", timeline), "read delivery timeline");
+  expect(timeline["delivery"]["complete"].is_bool(), "explicit delivery state");
+  return timeline["delivery"];
+}
+
+std::map<std::string, std::string> snapshot(const std::string& dir) {
+  std::map<std::string, std::string> files;
+  for (const auto& entry : fs::recursive_directory_iterator(dir)) {
+    if (entry.is_regular_file()) files[entry.path().string()] = read(entry.path().string());
+  }
+  return files;
 }
 
 void halves(const std::string& dir) {
@@ -258,15 +275,147 @@ void driver(const std::string& root) {
   expect(d.run(o) == 0 && d.renders == 4, "story time includes carry into the second shot");
   d.film.scene_revision = "new scene";
   expect(d.run(o) == 0 && d.renders == 4, "explicit revision invalidates changed scene assets");
-  fs::remove(master);
+  const auto old_master = read(master), old_shot = read(clip);
+  d.brightness = 0.5f;
   o.shots = {0};
   o.seed = 12;
-  expect(d.run(o) == 0 && d.renders == 2 && !fs::exists(master),
-         "do not join with stale unselected clip");
+  expect(d.run(o) == 0 && d.renders == 2 && read(clip) != old_shot &&
+             read(master) == old_master && !delivery(dir)["complete"].boolean(),
+         "retain the last master but withdraw it after an incompatible shot change");
   o.shots = {1};
-  expect(d.run(o) == 0 && d.renders == 2 && fs::exists(master),
-         "join once both shots match");
+  expect(d.run(o) == 0 && d.renders == 2 && read(master) != old_master,
+         "join one live and one staged clip once both match");
+  auto joined = delivery(dir);
+  expect(joined["complete"].boolean() && joined["shots"].size() == 2 &&
+             joined["video"].string() == lk::film_detail::fingerprint(master) &&
+             joined["shots"][0]["video"].string() == lk::film_detail::fingerprint(clip) &&
+             joined["shots"][0]["metrics"].string() == lk::film_detail::fingerprint(metrics),
+         "bind the new delivery to the master, clips and measurements");
   std::puts("ok  resume, cache integrity, regrade, geometry, and assembly");
+}
+
+void failed_install(const std::string& root) {
+  auto dir = root + "/rollback";
+  fs::create_directory(dir);
+  write(dir + "/first", "previous first");
+  write(dir + "/last", "previous last");
+  const auto before = snapshot(dir);
+  {
+    lk::film_detail::Publication batch;
+    write(batch.stage(dir + "/first"), "replacement");
+    write(batch.stage(dir + "/new"), "added");
+    const std::string last = batch.stage(dir + "/last");
+    write(last, "last replacement");
+    expect(batch.prepare(), "all destinations initially writable");
+    // Lose the last staged input after preflight, forcing a real rename error
+    // after one replacement and one addition have already succeeded.
+    fs::rename(last, root + "/held-input");
+    expect(!batch.install(), "fail the final rename");
+  }
+  expect(snapshot(dir) == before, "restore only the files changed by this installation");
+  {
+    lk::film_detail::Publication batch;
+    write(batch.stage(dir + "/first"), "shot");
+    write(batch.stage(dir + "/first"), "master");
+    expect(!batch.commit(), "do not overwrite one output with another at the same path");
+  }
+  expect(snapshot(dir) == before, "duplicate destinations preserve previous data");
+  std::puts("ok  late rename rolls back replacements and additions");
+}
+
+void late_failures(const std::string& root) {
+  Demo d;
+  d.film.name = "Café";
+  lk::Options o;
+  o.out = root + "/late";
+  o.mode = lk::Mode::Final;
+  o.quiet = true;
+  const std::string dir = d.film.out_dir(o);
+  const std::string master = d.film.film_file(o), wav = dir + "/Caf--.wav";
+  expect(master == dir + "/Caf---final.mp4", "replace each UTF-8 byte in a delivery name");
+  const std::string secret = fs::absolute(root).string() + "/private-passlog";
+  d.film.encode.extra = "-passlogfile " + lk::sh(secret);
+  d.film.scene_revision = secret + "/scene";
+  d.film.grade_revision = secret + "/grade";
+  d.film.score = [](const std::string& path) {
+    return lk::audio::write_wav(path, lk::audio::Buffer(8000));
+  };
+  expect(d.run(o) == 0 && delivery(dir)["audio"].boolean(), "publish a scored film");
+  expect(lk::run_cmd("ffmpeg -v error -nostdin -i " + lk::sh(master) +
+                     " -map 0:a:0 -f null -") == 0, "the master contains decodable audio");
+  for (const auto& path : {d.film.shot_file(o, 0) + ".json", d.film.shot_file(o, 1) + ".json",
+                           dir + "/timeline.json"}) {
+    const auto text = read(path);
+    expect(text.find(secret) == std::string::npos && text.find("passlogfile") == std::string::npos,
+           "no paths or encoder options in delivery metadata");
+  }
+  o.resume = true;
+  expect(d.run(o) == 0 && !d.renders && !d.grades, "resume with identical private options");
+  d.film.encode.extra = "-passlogfile " + lk::sh(secret + "-two");
+  expect(d.run(o) == 0 && !d.renders && d.grades == 4, "private options still affect reuse");
+  o.resume = false;
+  o.regrade = true;
+  o.stills = 1;
+  expect(d.run(o) == 0 && d.grades == 2, "make reference stills");
+  const auto good = snapshot(dir);
+  const auto last = dir + "/cache/shot-02/f000003.lkf";
+  fs::rename(last, root + "/held.lkf");
+  const auto missing = snapshot(dir);
+  d.brightness = 0.25f;
+  expect(d.run(o) == 1 && d.grades == 1 && snapshot(dir) == missing,
+         "a missing second still pass preserves both previous PNGs");
+  fs::rename(root + "/held.lkf", last);
+  expect(d.run(o) == 0 && read(dir + "/stills/shot-01-f00001.png") !=
+             good.at(dir + "/stills/shot-01-f00001.png"), "the new look changes the first PNG");
+  o.stills = 0;
+  const auto before = snapshot(dir);
+
+  // Let both real encoders finish, then fail only the concat command.
+  const std::string shim = root + "/shim", exe = shim + "/ffmpeg";
+  fs::create_directory(shim);
+  write(exe, "#!/bin/sh\ncase \" $* \" in\n"
+             "  *' -f concat '*) echo concat > \"$0.hit\"; exit 42;;\n"
+             "esac\nPATH=${PATH#*:}\nexec ffmpeg \"$@\"\n");
+  const std::string path = std::getenv("PATH");
+  expect(chmod(exe.c_str(), 0700) == 0 && setenv("PATH", (shim + ":" + path).c_str(), 1) == 0,
+         "install local concat failure");
+  int rc = d.run(o);
+  expect(setenv("PATH", path.c_str(), 1) == 0, "restore executable search path");
+  expect(rc == 1 && d.grades == 4 && fs::exists(exe + ".hit") && snapshot(dir) == before,
+         "late concat failure preserves the entire previous delivery");
+
+  auto rejects = [&](auto score, const std::string& why) {
+    d.film.score = score;
+    expect(d.run(o) == 3 && d.grades == 4 && snapshot(dir) == before,
+           why + " preserves the old audiovisual master, WAV and shot data");
+  };
+  rejects([](const std::string& path) {
+    write(path, "partial score");
+    return false;
+  }, "a failed score");
+  rejects([](const std::string&) { return true; }, "a missing WAV");
+  rejects([](const std::string& path) {
+    write(path, "invalid WAV");
+    return true;
+  }, "a failed mux");
+  rejects([](const std::string& path) {
+    return lk::audio::write_wav(path, lk::audio::Buffer(0));
+  }, "a WAV header with no samples");
+
+  // The last destination cannot be replaced. Even a populated directory must survive.
+  const auto timeline = dir + "/timeline.json";
+  fs::rename(timeline, root + "/previous.json");
+  fs::create_directory(timeline);
+  write(timeline + "/keep", "unrelated data");
+  const auto blocked = snapshot(dir);
+  o.no_audio = true;
+  expect(d.run(o) == 1 && d.grades == 4 && snapshot(dir) == blocked,
+         "failed final destination leaves all predecessors and unrelated data untouched");
+  fs::rename(timeline, root + "/obstacle");
+  fs::rename(root + "/previous.json", timeline);
+  expect(d.run(o) == 0 && !delivery(dir)["audio"].boolean() && read(wav) == before.at(wav) &&
+             read(master) != before.at(master), "explicit silent output keeps the old WAV");
+  std::puts("ok  late failures, stills, audio, privacy and publication preflight");
 }
 
 void raw_passes(const std::string& root) {
@@ -323,10 +472,82 @@ void ranges(const std::string& root) {
          "exclusive end equal to film length");
   std::puts("ok  inclusive and half-open frame selection");
 }
+
+int range_worker(const std::string& dir, const std::string& frame) {
+  Demo d;
+  // Both processes must finish measuring before either can publish. A read of the
+  // old JSONL before rendering therefore sees exactly the same thing in both.
+  const auto peer = dir + (frame == "0" ? "/ready-1" : "/ready-0");
+  d.film.on_frame = [&](const lk::FrameCtx&, const lk::Frame&, const lk::Image&) {
+    write(dir + "/ready-" + frame, "ready");
+    for (int i = 0; i < 1500 && !fs::exists(peer); ++i) usleep(10000);
+    expect(fs::exists(peer), "timed out waiting for the other range worker");
+  };
+  return command(d.film, {"demo", "--out", dir, "--quiet", "--frames", frame});
+}
+
+void concurrent_ranges(const std::string& root, const std::string& program) {
+  const auto dir = root + "/workers", preview = dir + "/preview";
+  fs::create_directory(dir);
+  // macOS can serialize system() calls in one process. Start two independent
+  // executables before waiting for either, as a real frame farm would.
+  auto launch = [&](const char* frame) {
+    pid_t pid = fork();
+    if (pid == 0) {
+      execlp(program.c_str(), program.c_str(), "--range-worker", dir.c_str(), frame,
+             (char*)nullptr);
+      _exit(127);
+    }
+    return pid;
+  };
+  auto succeeded = [](pid_t pid) {
+    int status;
+    if (pid < 0) return false;
+    while (waitpid(pid, &status, 0) < 0)
+      if (errno != EINTR) return false;
+    return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+  };
+  pid_t a = launch("0"), b = launch("1");
+  bool first = succeeded(a), second = succeeded(b);
+  expect(first && second, "two concurrent range workers both succeeded");
+  auto log = rows(preview + "/metrics-shot-01.jsonl");
+  expect(log.size() == 2, "both concurrent measurements survived");
+  if (log[0]["frame"].integer() == 1) std::swap(log[0], log[1]);
+  for (int i = 0; i < 2; ++i) {
+    auto path = preview + lk::strf("/shot-01-f%05d-%05d.mp4", i, i);
+    expect(lk::file_size(path) > 0 && lk::file_size(path + ".json") > 0 &&
+               log[i]["frame"].integer(-1) == i && log[i]["local"].integer(-1) == i,
+           "each worker kept its own clip, stamp and measurement");
+  }
+  expect(!delivery(preview)["complete"].boolean(), "ranges cannot claim a joined film");
+  Demo d;
+  auto resume = [&](const std::string& frame) {
+    return command(d.film, {"demo", "--out", dir, "--quiet", "--resume", "--frames", frame});
+  };
+  expect(resume("0") == 0 && resume("1") == 0 && !d.renders && !d.grades,
+         "both stamps still match after disjoint appends");
+  const std::string metrics = preview + "/metrics-shot-01.jsonl";
+  auto changed = log[0];
+  changed.set("luma_mean", 0.99);
+  write(metrics, read(metrics) + changed.dump() + "\n");
+  expect(resume("1") == 0 && !d.renders && resume("0") == 0 && d.renders == 1,
+         "changing a frame invalidates only its own range");
+  expect(rows(metrics).back()["luma_mean"].number() == log[0]["luma_mean"].number(),
+         "a repaired range supersedes its stale measurement");
+  std::puts("ok  concurrent range workers retain both clips and both measurements");
+}
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
   lk::set_threads(1);
+  if (argc == 4 && std::string(argv[1]) == "--range-worker") {
+    try {
+      return range_worker(argv[2], argv[3]);
+    } catch (const std::exception& error) {
+      std::fprintf(stderr, "range worker: %s\n", error.what());
+      return 1;
+    }
+  }
   const std::string build = fs::is_directory("films/kit") ? "films/build" : "build";
   fs::create_directories(build);
   std::string root = build + "/film-cache-XXXXXX";
@@ -334,10 +555,13 @@ int main() {
   try {
     halves(root);
     selections(root);
+    failed_install(root);
     if (lk::have_ffmpeg()) {
       driver(root);
+      late_failures(root);
       raw_passes(root);
       ranges(root);
+      concurrent_ranges(root, argv[0]);
     } else {
       std::puts("SKIP  video cache integration requires FFmpeg");
     }

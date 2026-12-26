@@ -11,9 +11,13 @@
 #pragma once
 
 #include <cctype>
+#include <cerrno>
 #include <charconv>
 #include <climits>
+#include <deque>
+#include <filesystem>
 #include <map>
+#include <set>
 #include <sys/stat.h>
 #include <sys/types.h>
 
@@ -28,6 +32,8 @@
 #define LK_PCLOSE _pclose
 #define LK_MKDIR(p) _mkdir(p)
 #else
+#include <fcntl.h>
+#include <sys/file.h>
 #include <unistd.h>
 #define LK_POPEN popen
 #define LK_PCLOSE pclose
@@ -185,23 +191,32 @@ class VideoWriter {
 
 // Joins clips that were encoded with the same settings, without re-encoding.
 inline bool concat_videos(const std::vector<std::string>& parts, const std::string& out) {
-  if (parts.empty()) return false;
+  if (parts.empty() || out.empty()) return false;
   std::string list = out + ".txt";
-  FILE* f = std::fopen(list.c_str(), "w");
+  FILE* f = std::fopen(list.c_str(), "wx");
   if (!f) return false;
   for (const std::string& p : parts) {
     // Paths in a concat list are relative to the list file.
     std::string rel = dir_of(p) == dir_of(out) ? base_of(p) : p;
     std::fprintf(f, "file '%s'\n", rel.c_str());
   }
-  std::fclose(f);
-  int rc = run_cmd("ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i " + sh(list) + " -c copy -movflags +faststart " + sh(out));
+  bool ok = !std::ferror(f);
+  if (std::fclose(f) || !ok) {
+    std::remove(list.c_str());
+    return false;
+  }
+  int rc = run_cmd("ffmpeg -hide_banner -loglevel error -y -xerror -abort_on empty_output_stream "
+                   "-f concat -safe 0 -i " + sh(list) + " -c copy -movflags +faststart " + sh(out));
   std::remove(list.c_str());
   return rc == 0;
 }
 // Puts a WAV under a picture. The picture is copied untouched; the sound becomes AAC.
-inline bool mux_audio(const std::string& video, const std::string& wav, const std::string& out, int kbps = 256) {
-  return run_cmd(strf("ffmpeg -hide_banner -loglevel error -y -i %s -i %s -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a %dk -movflags +faststart %s",
+inline bool mux_audio(const std::string& video, const std::string& wav, const std::string& out,
+                      int kbps = 256) {
+  // A header-only WAV can otherwise yield exit 0 and an MP4 with no audio stream.
+  return run_cmd(strf("ffmpeg -hide_banner -loglevel error -y -xerror "
+                      "-abort_on empty_output_stream -i %s -i %s -map 0:v:0 -map 1:a:0 "
+                      "-c:v copy -c:a aac -b:a %dk -movflags +faststart %s",
                       sh(video).c_str(), sh(wav).c_str(), kbps, sh(out).c_str())) == 0;
 }
 
@@ -213,27 +228,132 @@ inline float half_to_float(uint16_t h) { return io::from_half(h); }
 
 namespace film_detail {
 
+// On local macOS/Linux filesystems the mode directory is a stable lock inode. Hold
+// this only for the read/merge, assembly and commit, never while rendering frames.
+class OutputLock {
+#ifndef _WIN32
+  int fd_ = -1;
+#endif
+ public:
+  explicit OutputLock(const std::string& dir) {
+#ifndef _WIN32
+    fd_ = open(dir.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd_ < 0) return;
+    while (flock(fd_, LOCK_EX) != 0) {
+      if (errno == EINTR) continue;
+      close(fd_);
+      fd_ = -1;
+      break;
+    }
+#else
+    (void)dir;  // Single writer only on Windows.
+#endif
+  }
+  OutputLock(const OutputLock&) = delete;
+  OutputLock& operator=(const OutputLock&) = delete;
+  ~OutputLock() {
+#ifndef _WIN32
+    if (fd_ >= 0) close(fd_);
+#endif
+  }
+  bool ok() const {
+#ifndef _WIN32
+    return fd_ >= 0;
+#else
+    return true;
+#endif
+  }
+};
+
 // Publish only complete files. The previous file survives a short write or a failed rename.
 struct PendingFile {
-  std::string path, tmp;
+  std::string path, tmp, backup;
   explicit PendingFile(const std::string& p, const char* suffix = ".part")
       : path(p) {
-    // Different shot workers can be publishing to the same mode directory.
 #ifdef _WIN32
-    const int pid = _getpid();
+    tmp = p + "." + std::to_string(_getpid()) + suffix;
 #else
-    const int pid = getpid();
+    // Reserve a fresh sibling even for multiple workers sharing a process. Keep
+    // the real media extension so FFmpeg can select its output format.
+    tmp = dir_of(p) + "/.lk-XXXXXX" + suffix;
+    int fd = mkstemps(tmp.data(), (int)std::strlen(suffix));
+    if (fd == -1) tmp.clear();
+    else close(fd);
 #endif
-    tmp = p + "." + std::to_string(pid) + suffix;
   }
   PendingFile(const PendingFile&) = delete;
   PendingFile& operator=(const PendingFile&) = delete;
-  ~PendingFile() { if (!tmp.empty()) std::remove(tmp.c_str()); }
+  ~PendingFile() {
+    if (!tmp.empty()) std::remove(tmp.c_str());
+    if (!backup.empty()) std::remove(backup.c_str());
+  }
+  bool prepare() {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    if (!fs::is_regular_file(fs::symlink_status(tmp, ec)) || file_size(tmp) <= 0) return false;
+    auto status = fs::symlink_status(path, ec);
+    if (status.type() == fs::file_type::not_found) return true;
+    if (!fs::is_regular_file(status)) return false;
+    // Pin the original inode without taking its public name out of service.
+    std::string old = tmp + ".previous";
+    fs::create_hard_link(path, old, ec);
+    if (ec) return false;
+    backup = old;
+    return true;
+  }
   bool publish() {
     if (std::rename(tmp.c_str(), path.c_str()) != 0) return false;
     tmp.clear();
     return true;
   }
+  void restore() {
+    // Only remove a newly installed file that had no predecessor.
+    int rc = backup.empty() ? std::remove(path.c_str())
+                            : std::rename(backup.c_str(), path.c_str());
+    if (rc != 0)
+      std::fprintf(stderr, "lk: could not restore %s (backup: %s)\n", path.c_str(),
+                   backup.c_str());
+    backup.clear();  // Never unlink the recovery copy after a failed restore.
+  }
+};
+
+// A failed run must leave the previous set of derived files together. Linear
+// passes are independent resumable checkpoints and use PendingFile directly.
+class Publication {
+  std::deque<PendingFile> files_;
+  bool prepared_ = false;
+ public:
+  const std::string& stage(const std::string& path, const char* suffix = ".part") {
+    prepared_ = false;
+    return files_.emplace_back(path, suffix).tmp;
+  }
+  bool prepare() {
+    std::set<std::string> destinations;
+    for (auto& file : files_) {
+      if (!destinations.insert(file.path).second || !file.prepare()) {
+        std::fprintf(stderr, "lk: cannot prepare %s for publication\n", file.path.c_str());
+        return false;
+      }
+    }
+    prepared_ = true;
+    return true;
+  }
+  // Call only after pinning all predecessors with prepare().
+  bool install() {
+    if (!prepared_) return false;
+    prepared_ = false;
+    size_t installed = 0;
+    for (auto& file : files_) {
+      if (!file.publish()) {
+        std::fprintf(stderr, "lk: cannot publish %s\n", file.path.c_str());
+        while (installed > 0) files_[--installed].restore();
+        return false;
+      }
+      ++installed;
+    }
+    return true;
+  }
+  bool commit() { return prepare() && install(); }
 };
 
 // A matching filename alone says nothing about a clip's settings or whether an encode
@@ -254,26 +374,69 @@ inline std::string fingerprint(const std::string& path) {
 }
 
 struct Clip {
-  PendingFile video, metrics, stamp;
-  Clip(const std::string& path, const std::string& rows)
-      : video(path, ".part.mp4"), metrics(rows), stamp(path + ".json") {}
+  std::string video, metrics, stamp, key_id;
+  Json files;
+  std::string partial_rows;
+  Clip(Publication& batch, const std::string& path, const std::string& rows, const Json& k)
+      : video(batch.stage(path, ".part.mp4")), metrics(batch.stage(rows)),
+        stamp(batch.stage(path + ".json")), key_id(signature(k.dump())) {}
 
-  static bool matches(const std::string& path, const std::string& rows, const Json& key) {
+  // Revision strings and encoder options can contain private paths. Only the
+  // change detector belongs beside the clip, never the command or its arguments.
+  static std::string signature(const std::string& text) {
+    uint32_t crc = io::crc32((const uint8_t*)text.data(), text.size());
+    return strf("%zu-%08x", text.size(), (unsigned)crc);
+  }
+  // An append for a disjoint range must not invalidate the first worker's stamp.
+  // Like check.h, use the last measurement for each local frame.
+  static std::string range_signature(const std::string& path, int lo, int hi) {
+    std::vector<Json> rows;
+    if (!Json::load_lines(path, rows)) return "";
+    std::map<int, const Json*> latest;
+    for (const auto& row : rows) {
+      int local = row["local"].integer(-1);
+      if (lo <= local && local < hi) latest[local] = &row;
+    }
+    if ((int)latest.size() != hi - lo) return "";
+    std::string text;
+    for (const auto& item : latest) text += item.second->dump() + "\n";
+    return signature(text);
+  }
+  static bool matches(const std::string& path, const std::string& rows, const Json& key,
+                      Json* files = nullptr) {
     Json j;
-    return Json::load(path + ".json", j) && j["key"].dump() == key.dump() &&
-           !j["video"].string().empty() && j["video"].string() == fingerprint(path) &&
-           !j["metrics"].string().empty() && j["metrics"].string() == fingerprint(rows);
+    if (!Json::load(path + ".json", j)) return false;
+    // Older records stored the full key.
+    bool legacy = j["key"].is_object();
+    if (legacy ? j["key"].dump() != key.dump() : j["key"].string() != signature(key.dump()))
+      return false;
+    if (j["video"].string().empty() || j["video"].string() != fingerprint(path)) return false;
+    const int lo = key["lo"].integer(), hi = key["hi"].integer();
+    bool range = !legacy && (lo != 0 || hi != key["pass"]["frames"].integer());
+    auto measured = range ? range_signature(rows, lo, hi) : fingerprint(rows);
+    if (measured.empty() || measured != j["metrics"].string()) return false;
+    if (files) *files = Json::object().set("video", j["video"]).set("metrics", j["metrics"]);
+    return true;
   }
 
-  bool finish(const Json& key, const std::string& rows) {
-    if (!io::write_file(metrics.tmp, (const uint8_t*)rows.data(), rows.size())) return false;
-    std::string v = fingerprint(video.tmp), m = fingerprint(metrics.tmp);
+  bool finish(const std::string& rows) {
+    if (!io::write_file(metrics, (const uint8_t*)rows.data(), rows.size())) return false;
+    auto v = fingerprint(video);
+    auto m = partial_rows.empty() ? fingerprint(metrics) : signature(partial_rows);
     if (v.empty() || m.empty()) return false;
-    Json j = Json::object();
-    j.set("key", key).set("video", v).set("metrics", m);
-    return j.save(stamp.tmp);
+    files = Json::object().set("video", v).set("metrics", m);
+    Json j = files;
+    return j.set("key", key_id).save(stamp);
   }
-  bool publish() { return video.publish() && metrics.publish() && stamp.publish(); }
+  // Range renders append to the shared shot log. Read its latest contents only
+  // after taking OutputLock, so a peer finishing during our render cannot be lost.
+  bool merge(const std::string& path) {
+    std::string rows;
+    if (file_exists(path) && !Json::read_text(path, rows)) return false;
+    if (!rows.empty() && rows.back() != '\n') rows += '\n';
+    rows += partial_rows;
+    return finish(rows);
+  }
 };
 
 // LKF1 remains the interchange format for plain linear passes. Driver-generated LKF2 adds
@@ -703,8 +866,18 @@ class Film {
   bool write_timeline(const std::string& dir, const char* mode = "",
                       int render_w = 0, int render_h = 0) const {
     make_dirs(dir);
-    film_detail::PendingFile timeline(dir + "/timeline.json"), list(dir + "/shotlist.md");
-    FILE* f = std::fopen(timeline.tmp.c_str(), "w");
+    film_detail::OutputLock lock(dir);
+    film_detail::Publication batch;
+    return lock.ok() && stage_timeline(batch, dir, mode, render_w, render_h, Json()) &&
+           batch.commit();
+  }
+
+ private:
+  bool stage_timeline(film_detail::Publication& batch, const std::string& dir, const char* mode,
+                      int render_w, int render_h, const Json& delivery) const {
+    const auto& list = batch.stage(dir + "/shotlist.md");
+    const auto& timeline = batch.stage(dir + "/timeline.json");
+    FILE* f = std::fopen(timeline.c_str(), "w");
     if (!f) return false;
     {
       std::fprintf(f, "{\n  \"name\": \"%s\",\n  \"mode\": \"%s\",\n  \"fps\": %.6f,\n  \"width\": %d,\n  \"height\": %d,\n  \"render_width\": %d,\n"
@@ -721,11 +894,14 @@ class Film {
       std::fprintf(f, "  ],\n  \"cuts\": [");
       std::vector<int> c = cuts();
       for (size_t i = 0; i < c.size(); ++i) std::fprintf(f, "%s%d", i ? ", " : "", c[i]);
-      std::fprintf(f, "]\n}\n");
+      std::fprintf(f, "]");
+      if (!delivery.is_null())
+        std::fprintf(f, ",\n  \"delivery\": %s", delivery.dump().c_str());
+      std::fprintf(f, "\n}\n");
       bool ok = !std::ferror(f);
       if (std::fclose(f) || !ok) return false;
     }
-    f = std::fopen(list.tmp.c_str(), "w");
+    f = std::fopen(list.c_str(), "w");
     if (!f) return false;
     {
       std::fprintf(f, "# %s\n\n%dx%d, %s fps, %d frames, %.2f s\n\n| Shot | Frames | Time | Lens | Name | Camera and action |\n|---|---|---|---|---|---|\n",
@@ -738,9 +914,10 @@ class Film {
       bool ok = !std::ferror(f);
       if (std::fclose(f) || !ok) return false;
     }
-    return list.publish() && timeline.publish();
+    return true;
   }
 
+ public:
   static void usage(const char* argv0) {
     std::printf(
         "usage: %s [options]\n"
@@ -885,15 +1062,23 @@ class Film {
     if (o.mode == Mode::Guide) enc.crf = std::min(enc.crf, 14);
     std::string dir = out_dir(o);
     make_dirs(dir);
-    // A still or a failed regrade must not relabel an existing video.
-    if ((o.still >= 0 || o.stills > 0) && !file_exists(dir + "/timeline.json") &&
-        !write_timeline(dir, mode_name(o.mode), rw, rh)) return 1;
+    film_detail::Publication batch;
+    auto publish_stills = [&]() {
+      film_detail::OutputLock lock(dir);
+      if (!lock.ok()) return 1;
+      // A still must not relabel an existing video, including one just published by a peer.
+      if (!file_exists(dir + "/timeline.json") &&
+          !stage_timeline(batch, dir, mode_name(o.mode), rw, rh,
+                          Json::object().set("complete", false))) return 1;
+      return batch.commit() ? 0 : 1;
+    };
 
     // One still.
     if (o.still >= 0) {
       int si = shot_of_frame(o.still);
       std::string path = o.still_path.empty() ? dir + strf("/still-f%05d.png", o.still) : o.still_path;
-      return write_still(si, o.still - shots[(size_t)si].start, o, q, path) ? 0 : 1;
+      if (!write_still(batch, si, o.still - shots[(size_t)si].start, o, q, path)) return 1;
+      return publish_stills();
     }
     // Overlapping shot ranges must not stage the same output twice.
     std::vector<int> sel;
@@ -911,19 +1096,22 @@ class Film {
       make_dirs(dir + "/stills");
       for (int si : sel) {
         const Shot& s = shots[(size_t)si];
-        for (int k = 0; k < o.stills; ++k) {
-          int local = o.stills == 1 ? s.frames / 2 : (int)std::lround((double)k * (s.frames - 1) / (o.stills - 1));
-          if (!write_still(si, local, o, q, dir + strf("/stills/shot-%02d-f%05d.png", si + 1, s.start + local))) return 1;
+        const int count = std::min(o.stills, s.frames);
+        for (int k = 0; k < count; ++k) {
+          int local = count == 1 ? s.frames / 2
+                                 : (int)std::lround((double)k * (s.frames - 1) / (count - 1));
+          auto path = dir + strf("/stills/shot-%02d-f%05d.png", si + 1, s.start + local);
+          if (!write_still(batch, si, local, o, q, path)) return 1;
         }
       }
-      return 0;
+      return publish_stills();
     }
 
     Timer total;
     const bool ranged = o.frame_lo >= 0;
     const bool use_cache = (o.mode == Mode::Final || o.keep_cache) && !o.no_cache;
     auto metrics_path = [&](int si) { return dir + strf("/metrics-shot-%02d.jsonl", si + 1); };
-    std::vector<std::unique_ptr<film_detail::Clip>> pending;
+    std::vector<std::unique_ptr<film_detail::Clip>> pending(shots.size());
     for (int si : sel) {
       const Shot& s = shots[(size_t)si];
       int lo = ranged ? std::max(0, o.frame_lo - s.start) : 0;
@@ -944,12 +1132,11 @@ class Film {
       }
       std::string cache_dir = dir + strf("/cache/shot-%02d", si + 1);
       if (use_cache && !o.regrade) make_dirs(cache_dir);
-      auto clip = std::make_unique<film_detail::Clip>(path, mpath);
+      auto clip = std::make_unique<film_detail::Clip>(batch, path, mpath, key);
       std::string rows;
-      if (!whole && file_exists(mpath) && !Json::read_text(mpath, rows)) return 1;
       std::vector<Json> previous;
       VideoWriter vw;
-      if (!vw.open(clip->video.tmp, width, height, fps, enc)) return 1;
+      if (clip->video.empty() || !vw.open(clip->video, width, height, fps, enc)) return 1;
       Timer shot_timer;
       double render_seconds = 0;
       for (int local = lo; local < hi; ++local) {
@@ -1011,66 +1198,92 @@ class Film {
           std::fflush(stdout);
         }
       }
-      if (!vw.close() || !clip->finish(key, rows)) {
+      if (!vw.close() || (whole && !clip->finish(rows))) {
         std::fprintf(stderr, "lk: could not finish %s and its metrics\n", path.c_str());
         return 1;
       }
-      // A late cache miss on a regrade must leave *all* previous shots and metrics intact.
-      if (o.regrade) pending.push_back(std::move(clip));
-      else if (!clip->publish()) {
-        std::fprintf(stderr, "lk: could not publish %s and its metrics\n", path.c_str());
-        return 1;
-      }
+      if (!whole) clip->partial_rows = std::move(rows);
+      pending[(size_t)si] = std::move(clip);
       if (!o.quiet)
         std::printf("[%s] shot %02d done: %d frames in %s (render %s) -> %s\n",
                     mode_name(o.mode), si + 1, hi - lo, eta(shot_timer.seconds()).c_str(),
                     eta(render_seconds).c_str(), path.c_str());
     }
-    for (auto& clip : pending) {
-      if (!clip->publish()) {
-        std::fprintf(stderr, "lk: could not publish %s\n", clip->video.path.c_str());
-        return 1;
-      }
-    }
-    if (!write_timeline(dir, mode_name(o.mode), rw, rh)) {
-      std::fprintf(stderr, "lk: could not write timeline in %s\n", dir.c_str());
+    film_detail::OutputLock lock(dir);
+    if (!lock.ok()) {
+      std::fprintf(stderr, "lk: cannot lock %s for publication\n", dir.c_str());
       return 1;
     }
-
-    // An unselected shot from an older render must not enter a new master.
-    std::vector<std::string> parts;
-    bool all = !ranged;
-    for (size_t i = 0; all && i < shots.size(); ++i) {
-      std::string p = shot_file(o, (int)i);
-      if (!selected[i]) {
-        Json key = clip_key(pass_key((int)i, o.mode, q), enc, 0, shots[i].frames);
-        all = film_detail::Clip::matches(p, metrics_path((int)i), key);
-      }
-      parts.push_back(p);
-    }
-    if (all) {
-      std::string silent = dir + "/" + safe(name) + "-" + mode_name(o.mode) + "-silent.mp4";
-      std::string out = film_file(o);
-      if (!concat_videos(parts, silent)) { std::fprintf(stderr, "lk: joining the shots failed\n"); return 1; }
-      bool with_audio = false;
-      bool sound_failed = false;
-      if (score && o.mode != Mode::Guide && !o.no_audio) {
-        std::string wav = dir + "/" + safe(name) + ".wav";
-        if (score(wav) && file_exists(wav)) with_audio = mux_audio(silent, wav, out);
-        if (!with_audio) {
-          std::fprintf(stderr, "lk: the soundtrack could not be made or added; the film is silent\n");
-          sound_failed = true;
-        }
-      }
-      if (with_audio) std::remove(silent.c_str());
-      else if (std::rename(silent.c_str(), out.c_str()) != 0) {
-        std::fprintf(stderr, "lk: could not publish %s\n", out.c_str());
+    bool changed = false;
+    for (size_t i = 0; i < pending.size(); ++i) {
+      if (!pending[i]) continue;
+      changed = true;
+      if (!pending[i]->partial_rows.empty() && !pending[i]->merge(metrics_path((int)i))) {
+        std::fprintf(stderr, "lk: cannot merge measurements for shot %zu\n", i + 1);
         return 1;
       }
-      if (!o.quiet) std::printf("[%s] film: %s  (%d frames, %.2f s, made in %s)\n", mode_name(o.mode), out.c_str(), total_frames(), total_frames() / fps, eta(total.seconds()).c_str());
-      if (sound_failed) return 3;
+    }
+    if (ranged && !changed && file_exists(dir + "/timeline.json")) return 0;
+
+    // Join staged clips with verified live ones. Recheck even --resume skips
+    // under the lock, since another worker could have replaced them meanwhile.
+    std::vector<std::string> parts;
+    Json clips = Json::array();
+    bool all = !ranged;
+    for (size_t i = 0; all && i < shots.size(); ++i) {
+      if (pending[i]) {
+        parts.push_back(pending[i]->video);
+        clips.push(pending[i]->files);
+      } else {
+        const std::string path = shot_file(o, (int)i);
+        const Json key = clip_key(pass_key((int)i, o.mode, q), enc, 0, shots[i].frames);
+        Json files;
+        all = film_detail::Clip::matches(path, metrics_path((int)i), key, &files);
+        if (!all && selected[i]) {
+          std::fprintf(stderr, "lk: resumed shot %zu changed during rendering\n", i + 1);
+          return 1;
+        }
+        parts.push_back(path);
+        clips.push(files);
+      }
+    }
+
+    // A partial publication leaves any old movie on disk for recovery but
+    // withdraws it from review. A complete one identifies exactly what was joined.
+    Json delivery = Json::object();
+    delivery.set("complete", all);
+    const std::string out = film_file(o);
+    if (all) {
+      const bool with_audio = score && o.mode != Mode::Guide && !o.no_audio;
+      const auto& movie = batch.stage(out, ".part.mp4");
+      film_detail::PendingFile silent(out, ".silent.part.mp4");
+      if (!concat_videos(parts, with_audio ? silent.tmp : movie)) {
+        std::fprintf(stderr, "lk: joining the shots failed\n");
+        return 1;
+      }
+      if (with_audio) {
+        const auto& wav = batch.stage(dir + "/" + safe(name) + ".wav", ".part.wav");
+        if (wav.empty() || !score(wav) || file_size(wav) <= 0 ||
+            !mux_audio(silent.tmp, wav, movie)) {
+          std::fprintf(stderr, "lk: soundtrack failed, no new film published\n");
+          return 3;
+        }
+      }
+      const auto video = film_detail::fingerprint(movie);
+      if (video.empty()) return 1;
+      delivery.set("video", video).set("audio", with_audio).set("shots", clips);
+    }
+    if (!stage_timeline(batch, dir, mode_name(o.mode), rw, rh, delivery) || !batch.commit()) {
+      std::fprintf(stderr, "lk: could not publish the render in %s\n", dir.c_str());
+      return 1;
+    }
+    if (!o.quiet && all) {
+      std::printf("[%s] film: %s  (%d frames, %.2f s, made in %s)\n", mode_name(o.mode),
+                  out.c_str(), total_frames(), total_frames() / fps, eta(total.seconds()).c_str());
     } else if (!o.quiet) {
-      std::printf("[%s] %s; the film is joined once every shot has been rendered whole\n", mode_name(o.mode), ranged ? "frame range rendered" : "some shots are still missing");
+      const auto reason = ranged ? "frame range rendered" : "some shots are still missing";
+      std::printf("[%s] %s; the film is joined once every shot has been rendered whole\n",
+                  mode_name(o.mode), reason);
     }
     return 0;
   }
@@ -1147,7 +1360,8 @@ class Film {
   }
   static std::string safe(const std::string& s) {
     std::string r;
-    for (char c : s) r += (std::isalnum((unsigned char)c) || c == '-' || c == '_') ? c : '-';
+    for (unsigned char c : s)
+      r += ((c < 128 && std::isalnum(c)) || c == '-' || c == '_') ? (char)c : '-';
     return r.empty() ? "x" : r;
   }
   static std::string eta(double seconds) {
@@ -1211,7 +1425,8 @@ class Film {
     }
     return selected;
   }
-  bool write_still(int si, int local, const Options& o, const Quality& q, const std::string& path) {
+  bool write_still(film_detail::Publication& batch, int si, int local, const Options& o,
+                   const Quality& q, const std::string& path) {
     Frame frame;
     Image display;
     Camera cam;
@@ -1236,17 +1451,20 @@ class Film {
     finish_frame(pc, frame, display, !o.regrade);
     make_dirs(dir_of(path));
     std::vector<uint8_t> bytes = quantize_rgb8(display, pc.seed, o.mode != Mode::Guide);
-    if (!write_png_rgb8(path, bytes.data(), display.w, display.h)) { std::fprintf(stderr, "lk: could not write %s\n", path.c_str()); return false; }
+    if (!write_png_rgb8(batch.stage(path), bytes.data(), display.w, display.h)) {
+      std::fprintf(stderr, "lk: could not write %s\n", path.c_str());
+      return false;
+    }
     FrameStats st = measure(frame, display);
     if (!o.quiet)
       std::printf("[%s] still: shot %02d frame %d (film %d) %dx%d (rendered %dx%d) in %.2fs  %.1f M rays  luma mean %.3f p99 %.3f  -> %s\n",
                   mode_name(o.mode), si + 1, local, shots[(size_t)si].start + local, display.w, display.h, frame.w, frame.h, frame.seconds,
                   (double)frame.rays / 1e6, st.luma_mean, st.luma_p99, path.c_str());
-    if (!o.aov.empty()) write_aov(raw, o.aov, path);
-    return true;
+    return o.aov.empty() || write_aov(batch, raw, o.aov, path);
   }
   // Writes a viewable picture of one of the frame's guide buffers next to the still.
-  void write_aov(const Frame& frame, const std::string& which, const std::string& still_path) const {
+  bool write_aov(film_detail::Publication& batch, const Frame& frame, const std::string& which,
+                 const std::string& still_path) const {
     Image vis(frame.w, frame.h, 3);
     float dmax = 0;
     if (which == "depth")
@@ -1265,10 +1483,8 @@ class Film {
         else if (which == "motion") { const float* m = frame.motion.px(x, y); c = Vec3(0.5f + m[0] * 0.05f, 0.5f + m[1] * 0.05f, 0.5f); }
         vis.set(x, y, c);
       }
-    std::string p = still_path;
-    size_t dot = p.find_last_of('.');
-    p = (dot == std::string::npos ? p : p.substr(0, dot)) + "." + which + ".png";
-    write_png(p, vis, false);
+    auto path = std::filesystem::path(still_path).replace_extension("." + which + ".png");
+    return write_png(batch.stage(path.string()), vis, false);
   }
   // Store only measurements that come from the render. A grade can change every display
   // statistic, but it cannot recover the ID and depth buffers from linear RGB.

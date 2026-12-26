@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 import pytest
@@ -160,6 +161,103 @@ def test_find_output_does_not_take_a_preview_from_the_final_folder(tmp_path):
     write_timeline(folder)
     (folder / "demo-preview.mp4").touch()
     assert lktools.find_output(tmp_path, "final").film is None
+
+
+def test_renaming_preview_to_final_cannot_change_its_timeline_mode(tmp_path, capsys):
+    folder = tmp_path / "final"
+    folder.mkdir()
+    path = write_timeline(folder)
+    data = json.loads(path.read_text())
+    (folder / "demo-final.mp4").touch()
+    out = tmp_path / "review"
+    for mode in ("preview", "guide"):
+        path.write_text(json.dumps({**data, "mode": mode}))
+        for source in (tmp_path, folder):
+            assert review.main([str(source), "--mode", "final", "--out", str(out)]) == 2
+            error = capsys.readouterr().err
+            assert f"timeline mode '{mode}'" in error and "--mode final" in error
+            assert not out.exists()
+            with pytest.raises(lktools.ToolError, match="timeline mode"):
+                lktools.find_output(source)
+    for mode in ("final", ""):
+        path.write_text(json.dumps({**data, "mode": mode}))
+        assert lktools.find_output(folder, "final").film == folder / "demo-final.mp4"
+
+
+def test_unjoined_render_never_resurrects_a_previous_master(tmp_path, capsys):
+    folder = tmp_path / "final"
+    folder.mkdir()
+    path = write_timeline(folder)
+    data = json.loads(path.read_text())
+    data.update(mode="final", delivery={"complete": False})
+    path.write_text(json.dumps(data))
+    old = folder / "demo-final.mp4"
+    old.write_bytes(b"previous master")
+    (folder / "demo.wav").touch()
+    (folder / "shot-01-red.mp4").touch()
+    for mode in ("final", None):
+        output = lktools.find_output(tmp_path, mode)
+        assert output.film is None and output.wav is None
+        assert output.shots == {1: folder / "shot-01-red.mp4"}
+    out = tmp_path / "review"
+    assert review.main([str(tmp_path), "--mode", "final", "--out", str(out)]) == 2
+    assert "no joined film" in capsys.readouterr().err
+    assert not out.exists() and old.read_bytes() == b"previous master"
+    for malformed in (None, {}, {"complete": "false"}, {"complete": True}):
+        path.write_text(json.dumps({**data, "delivery": malformed}))
+        with pytest.raises(lktools.ToolError, match="delivery record"):
+            lktools.find_output(tmp_path)
+
+
+def test_utf8_delivery_matches_cpp_and_checks_each_joined_file(run_folder, tmp_path, capsys):
+    folder = tmp_path / "final"
+    shutil.copytree(run_folder, folder)
+    movie, wav = folder / "Caf---final.mp4", folder / "Caf--.wav"
+    (folder / "demo-preview.mp4").rename(movie)
+    (folder / "demo.wav").rename(wav)
+    path = write_timeline(folder, name="Café")
+    data = json.loads(path.read_text())
+    data["mode"] = "final"
+    path.write_text(json.dumps(data))
+    # Legacy timelines have no delivery record.
+    assert lktools.find_output(tmp_path, "final").film == movie
+    assert lktools.safe_name("🌱_A-海") == "----_A----"
+    data["shots"][0]["name"] = "赤"
+    (folder / "shot-01-red.mp4").rename(folder / "shot-01----.mp4")
+    write_metrics(folder, measured_luma(movie))
+
+    def fingerprint(path):
+        raw = path.read_bytes()
+        return f"{len(raw)}-{zlib.crc32(raw):08x}"
+
+    clips = sorted(folder.glob("shot-*.mp4"))
+    metrics = sorted(folder.glob("metrics-shot-*.jsonl"))
+    records = [
+        {"video": fingerprint(clip), "metrics": fingerprint(log)}
+        for clip, log in zip(clips, metrics, strict=True)
+    ]
+    data["delivery"] = {
+        "complete": True, "video": fingerprint(movie), "shots": records, "audio": True
+    }
+    path.write_text(json.dumps(data))
+    output = lktools.find_output(tmp_path, "final")
+    assert output.film == movie and output.wav == wav
+    assert list(output.shots.values()) == clips
+    good = tmp_path / "verified"
+    assert review.main([str(tmp_path), "--mode", "final", "--out", str(good)]) == 0
+    assert json.loads((good / "review.json").read_text())["mode"] == "final"
+    capsys.readouterr()
+    data["delivery"]["audio"] = False
+    path.write_text(json.dumps(data))
+    assert lktools.find_output(folder).wav is None and wav.is_file()
+    for item in (movie, clips[0], metrics[-1]):
+        before = item.read_bytes()
+        item.write_bytes(bytes([before[0] ^ 1]) + before[1:])
+        out = tmp_path / "review"
+        assert review.main([str(folder), "--mode", "final", "--out", str(out)]) == 2
+        assert f"{item.name} has changed" in capsys.readouterr().err
+        assert not out.exists()
+        item.write_bytes(before)
 
 
 def test_review_cannot_substitute_preview_for_missing_final(tmp_path, capsys):
@@ -579,14 +677,18 @@ def write_metrics(folder, luma):
         (folder / f"metrics-shot-{shot:02d}.jsonl").write_text("\n".join(lines) + "\n")
 
 
-def test_review_writes_the_scorecard_with_the_facts_filled_in(run_folder, tmp_path, capsys):
+def measured_luma(movie):
     from PIL import ImageStat
 
     luma = [0.0, 0.0, 0.0]  # mean luma of each shot, as the renderer would have measured it
-    for frame, raw in lktools.read_frames(run_folder / "demo-preview.mp4", frames=[12, 36, 60]):
+    for frame, raw in lktools.read_frames(movie, frames=[12, 36, 60]):
         picture = lktools.luma_image(lktools.frame_image(raw, *SIZE))
         luma[frame // 24] = ImageStat.Stat(picture).mean[0] / 255
-    write_metrics(run_folder, luma)
+    return luma
+
+
+def test_review_writes_the_scorecard_with_the_facts_filled_in(run_folder, tmp_path, capsys):
+    write_metrics(run_folder, measured_luma(run_folder / "demo-preview.mp4"))
     out = tmp_path / "review"
     assert review.main([str(run_folder.parent), "--out", str(out)]) == 0
     result = json.loads((out / "review.json").read_text())
