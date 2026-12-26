@@ -14,6 +14,12 @@ static void check(bool ok, const char* fmt, ...) {
   std::printf("%s %s\n", ok ? "ok  " : "FAIL", buf);
   if (!ok) ++fails;
 }
+// Given constants, a compiler works srgb_encode out by itself, and the last bit can differ from what
+// the kit computes while the test runs. So a colour that has to match bit for bit is loaded first.
+static Vec3 encoded_at_run_time(Vec3 linear) {
+  volatile float r = linear.x, g = linear.y, b = linear.z;
+  return srgb_encode(Vec3(r, g, b));
+}
 static double alpha_sum(const Canvas& c) {
   double s = 0;
   for (int y = 0; y < c.h; ++y)
@@ -234,8 +240,9 @@ int main() {
     Color col(0.25f, 0.5f, 0.75f, 1);
     c.clear(col);
     over(disp, c);
+    const Vec3 encoded = encoded_at_run_time(Vec3(col.r, col.g, col.b));
     bool exact = true;
-    for (int y = 0; y < 8; ++y) for (int x = 0; x < 16; ++x) exact = exact && disp.rgb(x, y) == srgb_encode(Vec3(col.r, col.g, col.b));
+    for (int y = 0; y < 8; ++y) for (int x = 0; x < 16; ++x) exact = exact && disp.rgb(x, y) == encoded;
     check(exact, "over: an opaque canvas replaces the picture with its sRGB-encoded colour");
     disp = orig;
     c.clear(Color(1, 1, 1, 0.5f));
