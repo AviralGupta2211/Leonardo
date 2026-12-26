@@ -37,7 +37,7 @@ The 66 that change are the three pictures at each cut that now show the other ta
 ## What each direction makes
 
 958 × 410, lossless. The clean film is drawn by a plain path without a store. [judge.py](judge.py) reads both
-films with ffmpeg and with OpenCV and reads the WAV by hand. "Differ" is counted between the two clean films.
+films with ffmpeg and with OpenCV, reads the WAV by hand, and checks when every block of the coded sound is played. "Differ" is counted between the two clean films.
 
 | Direction | First scene: made / differ | Second scene: made / differ | Strike at sample |
 |---|---|---|---|
@@ -61,7 +61,7 @@ One of its 62 pictures was made for a change that is lost in the rounding to vid
 - **The control of issue 217** still holds: six pictures, the click at sample 96,000, and at 102,000 with the contact.
 
 **At 1920 × 822** all of it is right as well, in both scenes. Two counts differ: another wheel while covered makes 52 / 52 in the first scene,
-because the shadow stays behind the hand one picture longer, and contact +3 makes 65 / 65 in the second.  71,896,440 and 58,710,201 protected pixels, none changed: [study-822.json](study-822.json).
+because the shadow stays behind the hand one picture longer, and contact +3 makes 65 / 65 in the second. 71,896,440 and 58,710,201 protected pixels, none changed: [study-822.json](study-822.json).
 
 ## Time
 
@@ -114,10 +114,19 @@ differences under a second mean nothing. [ablate.json](ablate.json) also compare
 
 ## Faults that must be refused
 
-Twelve, in both scenes, each refused and right after the next run: a stale camera, a hand that lets the wheel
-through, a stale shadow, a strike one sample late and one picture late, 140 damaged entries, a part in the
-place of another, pictures half a frame late, no sound, no pictures, one picture missing, and the same silent
-film handed over twice. The damaged entries and the exchanged part are caught by the tool itself, the others by the judge.
+Seventeen, in both scenes. Each is planted in a folder, refused there, and the next run in that same folder gives the right film.
+For the two faults that both films share, the reference is made from nothing again too.
+
+| Refused by | Faults |
+|---|---|
+| The judge | a stale camera, a hand that lets the wheel through, a stale shadow, a strike one sample late and one picture late, an altered picture read without its seal |
+| The judge, and the last check of the tool as well | pictures half a frame late, no sound, no pictures, one picture missing, sound that starts one picture late, a gap in the sound of one picture and of one sample |
+| The judge, although both films are the same | the same silent film twice, the same late sound twice |
+| The last check of the tool | a part in the place of another. No film is handed out, the old one stays |
+| The seals of the store | damaged entries |
+
+One bit was flipped in 140 entries in each scene, and every one was noticed. One run makes the film right and brings back the 46
+entries that it needs. The others stay damaged until something asks for them, and are made again then.
 
 ## Do it again
 
@@ -143,6 +152,11 @@ python evidence/219-moving-edit/show.py output/show          # the pictures abov
   It now goes into both names.
 - **A comparison compared nothing.** In the first run of `ablate.py` the choice not to pack did not reach the tools, and two rows were
   wrong. The script now stops if packed and unpacked stores are alike.
+- **The judge did not look at when the sound is played.** A film with all its samples right and a gap of one picture in the time stamps
+  passed, and the last check of the tool let it pass too. The independent review of the pull request found it. Both now refuse a
+  slip of one sample. Both scenes were compared again afterwards. The films of the time measurement were judged before that.
+- **Some results were stated, not measured.** The repair of damaged entries and of files spoiled at the end was one of them. All are
+  measured now, and the claim about damaged entries got smaller.
 - **Better packing was too slow.** A median predictor made pictures 8% smaller and could not be undone fast enough.
 - The timing was started again after that shortcut. In the round before it a trim took 8.8 s.
 
@@ -152,5 +166,6 @@ python evidence/219-moving-edit/show.py output/show          # the pictures abov
 - The hand is a layer of its own here. In a filmed or generated take somebody has to cut it out first. This work does not.
 - **The coded film is not the one that polish.py makes without `--parts`.** The pictures before coding are the same.
 - An edit that changes light everywhere makes everything it lights again. There is no gain for that part.
-- The judge and the tool have one author. Nobody else has run this yet, so it is not in the skill ledger.
+- The judge and the tool have one author, and a review found a hole in both. The camera count was replayed on another machine, the
+  rest was not, so it is not in the skill ledger.
 - The store is meant for one machine. OpenCV may round differently on another processor.

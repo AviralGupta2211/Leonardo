@@ -188,6 +188,7 @@
   "faults": {
    "stale camera": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "96 different pictures",
      "96 different pictures by opencv"
@@ -197,6 +198,7 @@
    },
    "leaking foreground": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "41 different pictures",
      "41 different pictures by opencv"
@@ -206,6 +208,7 @@
    },
    "stale shadow": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "53 different pictures",
      "53 different pictures by opencv"
@@ -215,6 +218,7 @@
    },
    "cue one sample late": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "the strike is at 216001, not 216000",
      "the sound differs",
@@ -225,6 +229,7 @@
    },
    "cue one picture late": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "the strike is at 218000, not 216000",
      "the strike of the delivered film is at 218000, not 216000",
@@ -234,14 +239,27 @@
     "different_pictures": "",
     "right_after_repair": true
    },
-   "damaged entries": {
-    "damaged": 140,
-    "right_after_repair": true,
+   "an altered picture in the store": {
     "refused": true,
-    "found_by": "the seals of the store, before the film was made"
+    "refused_by": "judge",
+    "faults": [
+     "1 different pictures",
+     "1 different pictures by opencv"
+    ],
+    "different_pictures": "10",
+    "right_after_repair": true
+   },
+   "damaged entries": {
+    "refused": true,
+    "refused_by": "seals",
+    "damaged": 140,
+    "noticed": 140,
+    "as_before_after_one_run": 46,
+    "right_after_repair": true
    },
    "a part in the place of another": {
     "refused": true,
+    "refused_by": "the last check of the tool",
     "faults": [
      "finished pictures differ from the selected parts"
     ],
@@ -249,33 +267,40 @@
    },
    "pictures half a frame late": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "a picture is not on its place in time"
     ],
     "different_pictures": "",
-    "right_after_repair": true
+    "right_after_repair": true,
+    "tool_refuses_too": true
    },
    "no sound": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "sound of the film: has no sound that decodes",
      "the coded differs"
     ],
     "different_pictures": "",
-    "right_after_repair": true
+    "right_after_repair": true,
+    "tool_refuses_too": true
    },
    "no pictures": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "pictures: does not decode: eams.\nTo ignore this, add a trailing '?' to the map.\nFailed to set value '0:v' for option 'map': Invalid argument\nError parsing options for output file -.\nError opening output files: Invalid argument\n",
      "144 different pictures",
      "144 different pictures by opencv"
     ],
     "different_pictures": "0-143",
-    "right_after_repair": true
+    "right_after_repair": true,
+    "tool_refuses_too": true
    },
    "one picture missing": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "143 and 143 pictures, not 144",
      "285696 coded samples",
@@ -283,15 +308,61 @@
      "1 different pictures by opencv"
     ],
     "different_pictures": "143",
-    "right_after_repair": true
+    "right_after_repair": true,
+    "tool_refuses_too": true
+   },
+   "sound that starts one picture late": {
+    "refused": true,
+    "refused_by": "judge",
+    "faults": [
+     "282 blocks of sound are not on their place in time, the first by 1968 samples",
+     "the strike of the delivered film is at 217968, not 216000",
+     "the coded differs"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true,
+    "tool_refuses_too": true
+   },
+   "a gap of one picture in the sound": {
+    "refused": true,
+    "refused_by": "judge",
+    "faults": [
+     "267 blocks of sound are not on their place in time, the first by 2000 samples",
+     "the strike of the delivered film is at 218000, not 216000"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true,
+    "tool_refuses_too": true
+   },
+   "a gap of one sample in the sound": {
+    "refused": true,
+    "refused_by": "judge",
+    "faults": [
+     "267 blocks of sound are not on their place in time, the first by 1 samples"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true,
+    "tool_refuses_too": true
    },
    "the same silent film twice": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "reference: the strike is at None, not 216000",
      "reference: the strike of the delivered film is at None, not 216000",
      "the strike is at None, not 216000",
      "the strike of the delivered film is at None, not 216000"
+    ],
+    "right_after_repair": true
+   },
+   "the same late sound twice": {
+    "refused": true,
+    "refused_by": "judge",
+    "faults": [
+     "reference: 267 blocks of sound are not on their place in time, the first by 2000 samples",
+     "reference: the strike of the delivered film is at 218000, not 216000",
+     "267 blocks of sound are not on their place in time, the first by 2000 samples",
+     "the strike of the delivered film is at 218000, not 216000"
     ],
     "right_after_repair": true
    }
@@ -481,6 +552,7 @@
   "faults": {
    "stale camera": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "96 different pictures",
      "96 different pictures by opencv"
@@ -490,6 +562,7 @@
    },
    "leaking foreground": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "33 different pictures",
      "33 different pictures by opencv"
@@ -499,6 +572,7 @@
    },
    "stale shadow": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "59 different pictures",
      "59 different pictures by opencv"
@@ -508,6 +582,7 @@
    },
    "cue one sample late": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "the strike is at 202001, not 202000",
      "the sound differs",
@@ -518,6 +593,7 @@
    },
    "cue one picture late": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "the strike is at 204000, not 202000",
      "the strike of the delivered film is at 204000, not 202000",
@@ -527,14 +603,27 @@
     "different_pictures": "",
     "right_after_repair": true
    },
-   "damaged entries": {
-    "damaged": 140,
-    "right_after_repair": true,
+   "an altered picture in the store": {
     "refused": true,
-    "found_by": "the seals of the store, before the film was made"
+    "refused_by": "judge",
+    "faults": [
+     "1 different pictures",
+     "1 different pictures by opencv"
+    ],
+    "different_pictures": "10",
+    "right_after_repair": true
+   },
+   "damaged entries": {
+    "refused": true,
+    "refused_by": "seals",
+    "damaged": 140,
+    "noticed": 140,
+    "as_before_after_one_run": 46,
+    "right_after_repair": true
    },
    "a part in the place of another": {
     "refused": true,
+    "refused_by": "the last check of the tool",
     "faults": [
      "finished pictures differ from the selected parts"
     ],
@@ -542,33 +631,40 @@
    },
    "pictures half a frame late": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "a picture is not on its place in time"
     ],
     "different_pictures": "",
-    "right_after_repair": true
+    "right_after_repair": true,
+    "tool_refuses_too": true
    },
    "no sound": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "sound of the film: has no sound that decodes",
      "the coded differs"
     ],
     "different_pictures": "",
-    "right_after_repair": true
+    "right_after_repair": true,
+    "tool_refuses_too": true
    },
    "no pictures": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "pictures: does not decode: eams.\nTo ignore this, add a trailing '?' to the map.\nFailed to set value '0:v' for option 'map': Invalid argument\nError parsing options for output file -.\nError opening output files: Invalid argument\n",
      "144 different pictures",
      "144 different pictures by opencv"
     ],
     "different_pictures": "0-143",
-    "right_after_repair": true
+    "right_after_repair": true,
+    "tool_refuses_too": true
    },
    "one picture missing": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "143 and 143 pictures, not 144",
      "285696 coded samples",
@@ -576,15 +672,61 @@
      "1 different pictures by opencv"
     ],
     "different_pictures": "143",
-    "right_after_repair": true
+    "right_after_repair": true,
+    "tool_refuses_too": true
+   },
+   "sound that starts one picture late": {
+    "refused": true,
+    "refused_by": "judge",
+    "faults": [
+     "282 blocks of sound are not on their place in time, the first by 1968 samples",
+     "the strike of the delivered film is at 203968, not 202000",
+     "the coded differs"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true,
+    "tool_refuses_too": true
+   },
+   "a gap of one picture in the sound": {
+    "refused": true,
+    "refused_by": "judge",
+    "faults": [
+     "267 blocks of sound are not on their place in time, the first by 2000 samples",
+     "the strike of the delivered film is at 204000, not 202000"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true,
+    "tool_refuses_too": true
+   },
+   "a gap of one sample in the sound": {
+    "refused": true,
+    "refused_by": "judge",
+    "faults": [
+     "267 blocks of sound are not on their place in time, the first by 1 samples"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true,
+    "tool_refuses_too": true
    },
    "the same silent film twice": {
     "refused": true,
+    "refused_by": "judge",
     "faults": [
      "reference: the strike is at None, not 202000",
      "reference: the strike of the delivered film is at None, not 202000",
      "the strike is at None, not 202000",
      "the strike of the delivered film is at None, not 202000"
+    ],
+    "right_after_repair": true
+   },
+   "the same late sound twice": {
+    "refused": true,
+    "refused_by": "judge",
+    "faults": [
+     "reference: 267 blocks of sound are not on their place in time, the first by 2000 samples",
+     "reference: the strike of the delivered film is at 204000, not 202000",
+     "267 blocks of sound are not on their place in time, the first by 2000 samples",
+     "the strike of the delivered film is at 204000, not 202000"
     ],
     "right_after_repair": true
    }
