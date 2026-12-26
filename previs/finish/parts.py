@@ -323,8 +323,13 @@ def check(path: Path, frames: int, size: tuple, rate: Fraction, samples: int | N
         if int(row[2]) * base["0"] != n / rate or int(row[3]) * base["0"] != 1 / rate:
             raise media.ToolError(f"{path}: picture {n} is not on its place in time")
     coded = sum(int(r[3]) for r in heard)
-    if samples is not None and (not heard or int(heard[0][2]) != 0 or not samples <= coded < samples + 2048):
+    if samples is not None and (not heard or not samples <= coded < samples + 2048):
         raise media.ToolError(f"{path} has {coded} samples of sound, not {samples}")
+    due = 0
+    for row in heard:
+        if int(row[2]) * base["1"] * sound.RATE != due:
+            raise media.ToolError(f"{path}: the sound is not on its place in time from sample {due} on")
+        due += int(row[3])
     return [r[-1] for r in shown], coded
 
 

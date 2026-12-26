@@ -20,6 +20,7 @@ import subprocess
 import sys
 import time
 from contextlib import contextmanager
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -193,6 +194,28 @@ def forgetful(*keys: str, layer: str = ""):
     return short
 
 
+def trusting(self, name: str):
+    """Reading from the store without a look at the seal."""
+    self.used.add(name)
+    try:
+        _, head, body = (self.folder / name[:2] / name).read_bytes().split(b"\n", 2)
+    except OSError:
+        return None, {}, "new"
+    told = json.loads(head)
+    data = reuse.unpack(body, told["shape"]) if told.get("packed") else \
+        np.frombuffer(body, told["dtype"]).reshape(told["shape"])
+    return data, told["record"], "kept"
+
+
+def plan_of(one: Desk) -> parts.Room:
+    """What the tool would look for in a folder, without making anything."""
+    path = one.folder / "shot/plan.json"
+    plan, pieces, size, fps, crf = polish.settings(path, JOBS)
+    room = parts.Room(plan, pieces, one.folder / "shot", one.folder / "film", size, fps, crf)
+    room.open(JOBS)
+    return room
+
+
 def remux(source: tuple[Path, Path], target: Path, *options: str, silent: bool = False) -> tuple[Path, Path]:
     target.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(source[0]), *options, str(target / "film.mp4")], check=True)
@@ -211,14 +234,14 @@ def faults(folder: Path, base: dict, size: tuple) -> dict:
     good = clean(folder / "good", base, size)
     swap = scene.recipe(base, swap={"at": middle, "teeth": base["part"]["teeth"] + 7})
     good_swap = clean(folder / "good-swap", swap, size)
-    plain, shutil_from = Desk(folder / "desk", size), folder / "desk"
-    plain.make(base)
+    shutil_from = folder / "desk"
+    Desk(shutil_from, size).make(base)
 
     def look(name: str, reference, film, repaired) -> None:
         bad = judge(reference, film, frames, cue)
         kept = {k: reuse.spans(bad[k]) for k in ("different_pictures",)}
         after = judge(reference, repaired(), frames, cue)
-        out[name] = {"refused": not bad["right"], "faults": bad["faults"][:4], **kept, "right_after_repair": after["right"]}
+        out[name] = {"refused": not bad["right"], "refused_by": "judge", "faults": bad["faults"][:4], **kept, "right_after_repair": after["right"]}
         print(f"{folder.name}: {name}: refused={not bad['right']} repaired={after['right']}", flush=True)
 
     def desk(name: str) -> Desk:
@@ -271,23 +294,53 @@ def faults(folder: Path, base: dict, size: tuple) -> dict:
         parts.make(one.folder / "shot/plan.json", one.folder / "shot", one.folder / "film", jobs=JOBS, wav=True)
         look(name, good, one.film, again(one, base))
 
-    # Damage in what is kept. Here it is the tool that must notice and make it again.
+    def replay(name: str, reference, one: Desk, given: dict, spoil) -> None:
+        """Spoil the finished film of a folder, look at it, and run the tool again in that same folder."""
+        spoil(one)
+        look(name, reference, one.film, again(one, given))
+
+    # A picture in the store is another one, under its old seal. Without the seal it would get into the film.
+    one = desk("altered-picture")
+    shutil.rmtree(one.folder / "film/parts")
+    room = plan_of(one)
+    name = room.plan_parts()[0].names[10]
+    file = one.folder / "film/kept" / name[:2] / name
+    seal, head, body = file.read_bytes().split(b"\n", 2)
+    picture = reuse.unpack(body, json.loads(head)["shape"]).copy()
+    picture[:16, :16] ^= 255
+    bad = b"\n".join((seal, head, reuse.pack(picture)))
+    file.write_bytes(bad)
+    with swapped(reuse.Store, "get", trusting):
+        parts.make(one.folder / "shot/plan.json", one.folder / "shot", one.folder / "film", jobs=JOBS, wav=True)
+    file.write_bytes(bad)
+    shutil.rmtree(one.folder / "film/parts")
+    look("an altered picture in the store", good, one.film, again(one, base))
+
+    # Bits flipped all over what is kept. Every one has to be noticed. What the next film needs is made again,
+    # and the rest stays as it is until something asks for it.
     one = desk("damage")
+    room = plan_of(one)
+    planned = {p.key: p for p in room.plan_parts()}
     hurt = [*sorted((one.folder / "film/parts").glob("*.mp4"))[:2], *sorted((one.folder / "film/kept").glob("??/*"))[::9],
             *sorted((one.folder / "layers").glob("??/*"))[::9]]
-    for file in hurt:
-        raw = bytearray(file.read_bytes())
+    was = {file: file.read_bytes() for file in hurt}
+    for file, raw in was.items():
+        raw = bytearray(raw)
         raw[len(raw) // 2] ^= 4
         file.write_bytes(raw)
-    one.make(swap)
-    result = judge(good_swap, one.film, frames, cue)
-    out["damaged entries"] = {"damaged": len(hurt), "right_after_repair": result["right"], "refused": True,
-                              "found_by": "the seals of the store, before the film was made"}
-    # And if nobody had looked at the seal of a part, the last check of the film would have stopped it.
+    noticed = sum(room.ready(planned[f.stem]) is None if f.suffix else
+                  reuse.Store(f.parents[1]).get(f.name)[2] == "damaged" for f in hurt)
+    one.make(base)
+    out["damaged entries"] = {"refused": noticed == len(hurt), "refused_by": "seals", "damaged": len(hurt), "noticed": noticed,
+                              "as_before_after_one_run": sum(f.is_file() and f.read_bytes() == raw for f, raw in was.items()),
+                              "right_after_repair": judge(good, one.film, frames, cue)["right"]}
+
+    # If nobody had looked at the seal of a part, the last check of the film stops it, and the old film stays.
     one = desk("damaged-part")
     files = sorted((one.folder / "film/parts").glob("*.mp4"))
     files[0].write_bytes(files[1].read_bytes())
     told = [json.loads(f.with_suffix(".json").read_text()) for f in files[:2]]
+    before = one.film[0].read_bytes()
     with swapped(parts.Room, "ready", lambda self, part: next(
             (t["pictures"] for t in told if t["part"] == part.key), None) or json.loads(
             (self.folder / f"{part.key}.json").read_text())["pictures"]):
@@ -296,21 +349,53 @@ def faults(folder: Path, base: dict, size: tuple) -> dict:
             stopped = ""
         except media.ToolError as error:
             stopped = str(error)
-    out["a part in the place of another"] = {"refused": bool(stopped), "faults": [stopped],
-                                             "right_after_repair": judge(good, again(one, base)(), frames, cue)["right"]}
+    out["a part in the place of another"] = {
+        "refused": "differ from the selected parts" in stopped and one.film[0].read_bytes() == before,
+        "refused_by": "the last check of the tool", "faults": [stopped],
+        "right_after_repair": judge(good, again(one, base)(), frames, cue)["right"]}
 
-    # Faults of the file: nothing is wrong with any picture in the first two.
-    for name, film in {
-            "pictures half a frame late": remux(good, folder / "late", "-c", "copy", "-bsf:v",
-                                                "setts=ts=TS+if(gte(N\\,70)\\,DURATION/2\\,0)"),
-            "no sound": remux(good, folder / "mute", "-map", "0:v", "-c", "copy"),
-            "no pictures": remux(good, folder / "blind", "-map", "0:a", "-c", "copy"),
-            "one picture missing": remux(good, folder / "short", "-c", "copy", "-frames:v", str(frames - 1)),
+    # Faults of the finished file. In most of them nothing is wrong with any picture or sample by itself.
+    def by_ffmpeg(*options: str, silent: bool = False):
+        def spoil(one: Desk) -> None:
+            for source, target in zip(remux(one.film, one.folder / "spoiled", *options, silent=silent), one.film, strict=True):
+                shutil.move(source, target)
+        return spoil
+
+    late, gap, slip = (by_ffmpeg("-c", "copy", "-bsf:a", f) for f in (
+        "noise=drop=lt(pts\\,0),setts=ts=TS+2000", "setts=ts=TS+if(gte(N\\,16)\\,2000\\,0)",
+        "setts=ts=TS+if(gte(N\\,16)\\,1\\,0)"))
+    mute = by_ffmpeg("-c:v", "copy", "-af", "volume=0", silent=True)
+    for name, spoil in {
+            "pictures half a frame late": by_ffmpeg("-c", "copy", "-bsf:v", "setts=ts=TS+if(gte(N\\,70)\\,DURATION/2\\,0)"),
+            "no sound": by_ffmpeg("-map", "0:v", "-c", "copy"),
+            "no pictures": by_ffmpeg("-map", "0:a", "-c", "copy"),
+            "one picture missing": by_ffmpeg("-c", "copy", "-frames:v", str(frames - 1)),
+            "sound that starts one picture late": late,
+            "a gap of one picture in the sound": gap,
+            "a gap of one sample in the sound": slip,
     }.items():
-        look(name, good, film, lambda: plain.film)
-    silent = remux(good, folder / "silent", "-c:v", "copy", "-af", "volume=0", silent=True)
-    both = judge(silent, silent, frames, cue)
-    out["the same silent film twice"] = {"refused": not both["right"], "faults": both["faults"], "right_after_repair": True}
+        one = desk(name.replace(" ", "-"))
+        replay(name, good, one, base, spoil)
+        # The last check of the tool should not let such a file out either.
+        spoil(one)
+        try:
+            parts.check(one.film[0], frames, size, Fraction(build.FPS), frames * 48_000 // build.FPS)
+            out[name]["tool_refuses_too"] = False
+        except media.ToolError:
+            out[name]["tool_refuses_too"] = True
+
+    # The same fault in both films. The reference is then made from nothing again as well.
+    for name, spoil in (("the same silent film twice", mute), ("the same late sound twice", gap)):
+        one, other = desk(name.replace(" ", "-")), Desk(folder / f"reference {name}", size)
+        shutil.copytree(good[0].parents[1], other.folder)
+        spoil(one)
+        spoil(other)
+        both = judge(other.film, one.film, frames, cue)
+        shutil.rmtree(other.folder)
+        one.make(base)
+        after = judge(clean(other.folder, base, size), one.film, frames, cue)
+        out[name] = {"refused": any(f.startswith("reference: ") for f in both["faults"]) and not both["right"],
+                     "refused_by": "judge", "faults": both["faults"], "right_after_repair": after["right"]}
     return out
 
 

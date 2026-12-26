@@ -433,5 +433,11 @@ def test_a_direction_in_the_withheld_scene_makes_what_changes_and_nothing_else(t
 
 def test_every_planted_fault_is_refused_and_repaired(tmp_path):
     told = study.faults(tmp_path, study.scene.RECIPE, (320, 136))
-    assert len(told) == 12
+    assert len(told) == 17
     assert all(one["refused"] and one["right_after_repair"] for one in told.values()), told
+    # Faults of the finished file: the last check of the tool would not have let them out either.
+    assert [one["tool_refuses_too"] for one in told.values() if "tool_refuses_too" in one] == [True] * 7
+    hurt = told["damaged entries"]
+    assert hurt["noticed"] == hurt["damaged"] > 100 and hurt["as_before_after_one_run"] >= 2
+    late = told["the same late sound twice"]["faults"]
+    assert sum("blocks of sound are not on their place in time" in f for f in late) == 2

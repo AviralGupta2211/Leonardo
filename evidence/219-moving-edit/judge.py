@@ -2,7 +2,8 @@
 
     python evidence/219-moving-edit/judge.py clean/film.mp4 clean/sound.wav new/film.mp4 new/sound.wav 144 216000
 
-Frozen before anything was made faster. It imports nothing from the finishing tools. Pictures are read twice,
+Frozen before anything was made faster, and made stricter once since: a review found that it read the samples of
+the coded sound without the time each of them is played at. It imports nothing from the finishing tools. Pictures are read twice,
 by the ffmpeg program and by the decoder that OpenCV brings along, a build of its own. The WAV file is taken apart here by
 hand. Every picture, its place in time, every sample and the strike are compared with a film made from
 nothing. A stream that is missing, empty, short or late is a fault in either film, also in both at once: two
@@ -83,6 +84,32 @@ def coded_sound(film: Path) -> np.ndarray:
     return np.frombuffer(done.stdout, "<i4").reshape(-1, 2) >> 8
 
 
+def sound_clock(film: Path) -> list[tuple[Fraction, int]]:
+    """When each block of the coded sound is played, in samples on the clock of the film, and how long it is.
+
+    Read with ffprobe. The samples alone do not show it: a player waits where the time stamps have a gap.
+    """
+    done = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
+                           "stream=time_base,sample_rate,channels:frame=pts,nb_samples", "-of", "json", str(film)],
+                          capture_output=True, check=False)
+    told = json.loads(done.stdout or "{}")
+    if done.returncode or len(told.get("streams", [])) != 1:
+        raise ValueError("has not one track of sound")
+    track = told["streams"][0]
+    if (int(track["sample_rate"]), track["channels"]) != (RATE, 2) or any("pts" not in f for f in told["frames"]):
+        raise ValueError(f"expected stereo at {RATE} with a time for every block")
+    return [(f["pts"] * Fraction(track["time_base"]) * RATE, f["nb_samples"]) for f in told["frames"]]
+
+
+def played(clock: list[tuple[Fraction, int]], sample: int | None) -> int | None:
+    """When a sample of the decoded sound is heard, in samples from the start of the film."""
+    for at, length in clock:
+        if sample is not None and sample < length:
+            return round(at) + sample
+        sample = None if sample is None else sample - length
+    return None
+
+
 def look(film: Path, sound: Path, frames: int, cue: int) -> tuple[dict, list[str]]:
     """What is in one film, and what is wrong with it by itself."""
     faults, seen = [], {}
@@ -108,8 +135,15 @@ def look(film: Path, sound: Path, frames: int, cue: int) -> tuple[dict, list[str
         seen["coded"] = coded_sound(film)
         if not frames * RATE // FPS <= len(seen["coded"]) < frames * RATE // FPS + 2048:
             faults.append(f"{len(seen['coded'])} coded samples")
+        clock, due = sound_clock(film), 0
+        late = []
+        for at, length in clock:
+            late += [at - due] if at != due else []
+            due += length
+        if late:
+            faults.append(f"{len(late)} blocks of sound are not on their place in time, the first by {float(late[0]):g} samples")
         # Coding smears a strike over some samples. It may not move it by a tenth of a picture.
-        at = strike(seen["coded"])
+        at = seen["strike_of_the_film"] = played(clock, strike(seen["coded"]))
         if at is None or abs(at - cue) > RATE // FPS // 10:
             faults.append(f"the strike of the delivered film is at {at}, not {cue}")
     except (ValueError, OSError) as error:
@@ -133,7 +167,8 @@ def judge(good: tuple[Path, Path], film: tuple[Path, Path], frames: int, cue: in
         out[f"different_{key}_samples"] = int((x != y).any(1).sum()) if same else None
         if not same or out[f"different_{key}_samples"]:
             faults.append(f"the {key} differs")
-    return {"right": not faults, "faults": faults, **out, "strike": b.get("strike")}
+    return {"right": not faults, "faults": faults, **out, "strike": b.get("strike"),
+            "strike_of_the_film": b.get("strike_of_the_film")}
 
 
 if __name__ == "__main__":
