@@ -119,6 +119,13 @@ function guide(who, side, goal, share) {
   return who.reachLocal(side, hand);
 }
 
+// The train, with its buffers at x.
+function train(w, x) {
+  run(w, x);
+  w.engine.show(true);
+  w.carriages.show(true);
+}
+
 // He runs along the line towards the train, with `from` metres of the way behind him at the start.
 function sprint(w, s, t, from) {
   hang(w, s, t, (u) => {
@@ -154,12 +161,12 @@ export default {
   },
   cast: {
     keeper: { ...first.cast.keeper },
-    lamp: { ...first.cast.lamp },
+    lamp: { ...first.cast.lamp, reads: 'the small bright red shape' },
     engine: { ...first.cast.engine },
     carriages: { ...first.cast.carriages },
     driver: { label: 'the driver', class: 'person', colour: '#3f7fd0', height: 1.72,
       is: 'a stocky Indian man of about forty-five with a soot-streaked round face, a short black beard and tired eyes, wearing a faded blue cotton work jacket, a grey neckerchief and a flat black cap', one: 'one driver' },
-    child: { label: 'the sleeping boy', colour: '#e88fb0', reads: 'the small pink shape in the window', is: 'a boy of about six with ruffled black hair, wrapped in a brown wool shawl, fast asleep with his cheek against the glass', still: true, count: false },
+    child: { label: 'the sleeping boy', colour: '#e88fb0', reads: 'the pink shape in front of the window', is: 'a boy of about six with ruffled black hair, seen from behind and a little from the side, wrapped in a brown wool shawl, fast asleep with his cheek against the glass', still: true, count: false },
     lever: { label: 'the signal lever', colour: '#c06a2c', reads: 'the upright orange bar', is: 'a heavy hand lever of rusted iron, as tall as his chest, with a polished steel grip', still: true, count: false },
     signal: { label: 'the railway signal', colour: '#21c26a', reads: 'the tall dark post with a red arm and a small green disc', is: 'an old iron railway signal, a tall narrow post with a ladder, one red arm with a white stripe hanging down at a slant, and a lamp that shines green', still: true, count: false },
   },
@@ -187,10 +194,11 @@ export default {
 
   // Where everything is unless a shot says otherwise.
   act(T, w) {
-    run(w, -260);
+    train(w, -260);
+    w.engine.show(false);
+    w.carriages.show(false);
     w.driver.show(false);
     w.child.show(false);
-    w.carriages.show(true);
     w.compartment.node.visible = false;
     w.lever.show(false);
     w.arm.node.rotation.z = -0.8;
@@ -262,7 +270,7 @@ export default {
     {
       id: 'light', name: 'The light', seconds: 2, key: 1.9, main: 'keeper', place: 'line',
       act(t, w, s) {
-        run(w, -172 + 17 * t);
+        train(w, -172 + 17 * t);
         hang(w, s, t, (u) => {
           w.keeper.at([-3.1, 0.18, 0.62], -90).perform(startle, 1.5 + 0.3 * u).lookAt(w.engine);
           return w.keeper.hand('right');
@@ -337,7 +345,7 @@ export default {
       id: 'run', name: 'He runs', seconds: 2, key: 1, main: 'keeper', place: 'line',
       act(t, w, s) {
         sprint(w, s, t, 41);
-        run(w, -170 + 12 * t);
+        train(w, -170 + 12 * t);
       },
       camera: cam.handheld(cam.ride('keeper', { ahead: 1.6, left: 5.3, up: 1.2, lens: 40, x: 0.6, y: 0.21 }), { amount: 0.35, steps: 2.4 }),
       action: [
@@ -363,7 +371,7 @@ export default {
       act(t, w) {
         w.keeper.show(false);
         w.lamp.show(false);
-        run(w, -112 + 17 * t);
+        train(w, -112 + 17 * t);
       },
       camera: (t, w, s) => cam.handheld(cam.still({ pos: [-79.5, 0.75, 2.75], look: [-96, 1.75, -0.1], lens: 40 }), { amount: 0.25 + 0.9 * ramp(t, 0.6, 1.9) })(t, w, s),
       action: [
@@ -377,7 +385,7 @@ export default {
       id: 'against', name: 'Against the light', seconds: 2, key: 1, main: 'keeper', place: 'line',
       act(t, w, s) {
         sprint(w, s, t, 46);
-        run(w, -104 + 14 * t);
+        train(w, -104 + 14 * t);
       },
       camera: cam.handheld(cam.ride('keeper', { ahead: -3.5, left: -0.32, up: 0.95, lens: 38, x: 0.44, y: 0.33 }), { amount: 0.6, steps: 2.8 }),
       action: [
@@ -393,7 +401,7 @@ export default {
           w.keeper.at([-60, 0.11, 1.75], -84).perform(signal, 0.42 + u);
           return w.keeper.hand('left');
         });
-        run(w, -118 + distance(t, [[0, 13], [4, 12]]));
+        train(w, -118 + distance(t, [[0, 13], [4, 12]]));
       },
       camera: cam.handheld(cam.between(
         cam.frame('keeper', { size: { share: 1.05 }, lens: 35, looks: 'left', turn: 30, height: 1.05, x: 0.47, y: 0.84, hold: 'wide' }),
@@ -413,7 +421,7 @@ export default {
       act(t, w) {
         w.keeper.show(false);
         w.lamp.show(false);
-        run(w, -96 + 15 * t);
+        train(w, -96 + 15 * t);
         const back = ramp(t, 0.5, 1);
         const foot = w.engine.point([-1.55 - 0.1 * back, 1.2, -1.75 - 0.18 * back]);
         w.driver.show(true).at(foot.toArray(), w.engine.body())
@@ -433,7 +441,7 @@ export default {
     {
       id: 'wheels', name: 'The wheels', seconds: 1.5, key: 0.5, main: 'engine', place: 'line',
       act(t, w) {
-        run(w, -45.9 + distance(t, [[0, 7.4], [4, 4]]));
+        train(w, -45.9 + distance(t, [[0, 7.4], [4, 4]]));
         for (const wheel of w.wheels) wheel.rotation.x = 0.4 + 4.5 * Math.min(0, t - 0.25);
         w.keeper.show(false);
         w.lamp.show(false);
@@ -449,7 +457,7 @@ export default {
     {
       id: 'slide', name: 'It slides', seconds: 2, key: 0.9, main: 'engine', place: 'bridge',
       act(t, w) {
-        run(w, -13.8 + distance(t, [[0, 6.6], [2.6, 3.4], [4, 0.6]]));
+        train(w, -13.8 + distance(t, [[0, 6.6], [2.6, 3.4], [4, 0.6]]));
         for (const wheel of w.wheels) wheel.rotation.x = 0.4;
         w.keeper.show(false);
         w.lamp.show(false);
@@ -466,7 +474,7 @@ export default {
       id: 'brink', name: 'The brink', seconds: 3, key: 2.3, main: 'engine', place: 'bridge',
       act(t, w) {
         const rest = Math.max(0, t - 2);
-        run(w, 1 - 4.6 + distance(t, [[0, 3.5], [1.45, 1.75], [2, 0]]) + 0.05 * Math.exp(-3 * rest) * Math.sin(9 * rest));
+        train(w, 1 - 4.6 + distance(t, [[0, 3.5], [1.45, 1.75], [2, 0]]) + 0.05 * Math.exp(-3 * rest) * Math.sin(9 * rest));
         for (const wheel of w.wheels) wheel.rotation.x = 0.4;
         w.keeper.show(false);
         w.lamp.show(false);
@@ -484,10 +492,8 @@ export default {
       allow: ['subject cut by the frame', 'headroom'],
     },
     {
-      id: 'after', name: 'Nobody woke', seconds: 4, key: 2.9, main: 'keeper', place: 'inside',
+      id: 'after', name: 'Nobody woke', seconds: 4, key: 1.9, main: 'keeper', place: 'inside',
       act(t, w, s) {
-        run(w, 1);
-        w.carriages.show(false);
         w.compartment.node.visible = true;
         const [x, y, z] = PANE;
         w.child.show(true).at([x + 0.33, y - 0.42 + 0.003 * Math.sin(1.9 * t), z - 0.2], 0);
