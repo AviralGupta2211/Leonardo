@@ -1,6 +1,6 @@
 // A film small enough to read at a glance: a yard, a woman, a crate. The tests change one thing in it
 // at a time. `small()` is a film without a fault.
-import { cam, path } from '../kit/index.js';
+import { cam, path, ramp } from '../kit/index.js';
 
 const walk = path([[-3, 0], [3, 0]]);
 
@@ -34,7 +34,7 @@ export function small(change = {}) {
       },
       {
         id: 'stop', seconds: 3, main: 'maya', place: 'yard',
-        act(t, w) { w.maya.at([1.6, 0, 0], 90); w.crate.at([2.6, 0, -1.5], 20); },
+        act(t, w) { w.maya.at([1.6, 0, 0], 90).lean(3 - 3 * ramp(t, 0.4, 1.4)); w.crate.at([2.6, 0, -1.5], 20); },
         camera: cam.frame('maya', { size: 'medium close-up', lens: 50, looks: 'right', turn: 25 }),
         action: [{ at: 0.5, does: 'She stops and listens' }],
         says: [{ who: 'maya', line: 'Who is there?', at: 1, to: 2.2 }],

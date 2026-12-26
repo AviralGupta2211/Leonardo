@@ -69,12 +69,10 @@ steps 4, 7, 8, 9 and 10. The programs find what is measurably wrong, not what is
    wrong in a good picture, edit it: "Keep Image 1 exactly as it is. Change only the bag: …", with the
    sheet as the second picture.
 9. **Takes.** Read each request against its picture once more, because the model follows the words when
-   they differ. For a figure that moves by a recording, replace "Follow it exactly" by "The movement of
-   the yellow figure was recorded from a real runner: copy every step, the swing of the arms, the lean of
-   the body and its rise and fall". For any other figure write "Take from it only the camera, the framing
-   and where everybody is. Do not copy how their bodies move". Send people in motion to Kling 4.0 and
-   every other shot to Muse Video 2. One generation per shot, one or two at first. Look at a strip of
-   frames from each beside the draft, and listen, or run a speech recogniser over any line that is spoken.
+   they differ. It tells the model to copy a recorded figure step by step and not to copy a stiff one.
+   Send people in motion to Kling 4.0 and every other shot to Muse Video 2. One generation per shot, one
+   or two at first. Look at a strip of frames from each beside the draft, and listen, or run a speech
+   recogniser over any line that is spoken.
 10. **Check the takes.** `python previs/finish/match.py previs/output/<name> --takes a.mp4 b.mp4 --shots 3`
     says what is wrong and which is closest. Use the table of faults below, change one thing, and try
     again.

@@ -12,6 +12,7 @@ import { planOf } from '../lib/plan.mjs';
 import { compile, keyPrompt, lint, pieces, sheetPrompt } from '../lib/prompt.mjs';
 import { gaze, shareWords } from '../lib/words.mjs';
 import { be, colourName } from '../lib/words.mjs';
+import runs from '../moves/run.js';
 import { small, withShot } from './small.js';
 
 function read(film) {
@@ -213,6 +214,8 @@ const planted = [
   ['1 view blocked', withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 0); w.crate.at([0, 1.1, 1.5]); } })],
   ['1 too short', withShot(1, { seconds: 0.5 })],
   ['1 too long', withShot(1, { seconds: 11 })],
+  ['1 too long', withShot(1, { seconds: 6 })],
+  ['2 stiff body', withShot(2, { act(t, w) { w.maya.at([1.6, 0, 0], 90 + 5 * t); w.crate.at([2.6, 0, -1.5], 20); } })],
   ['1 subject not seen', withShot(1, { camera: cam.still({ pos: [0, 1.5, 9], look: [0, 1.1, 20] }) })],
   ['1 subject too small', withShot(1, { camera: cam.still({ pos: [0, 1.5, 120], look: [0, 1.1, 0], lens: 24 }) })],
   ['1 too fast to see', withShot(1, { camera: (t) => ({ pos: new THREE.Vector3(0, 1.5, 0.5), look: new THREE.Vector3(30 * Math.sin(0.6 * t), 1.1, 0.5 - 30 * Math.cos(0.6 * t)), lens: 35, roll: 0 }) })],
@@ -225,7 +228,7 @@ const planted = [
 for (const [i, [fault, film]] of planted.entries()) test(`the draft checker finds "${fault.slice(2)}" (${i + 1})`, () => assert.ok(faults(film).includes(fault), `found only: ${faults(film).join(', ') || 'nothing'}`));
 
 test('what is hidden is in nobody\'s way', () => {
-  const film = withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 90 + 10 * t); w.crate.at([0, 0, 0]).show(false); w.lid.at([0, 1.45, 9]).show(false); } }, {
+  const film = withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 90).look(10 * t); w.crate.at([0, 0, 0]).show(false); w.lid.at([0, 1.45, 9]).show(false); } }, {
     build(k) { small().build(k); k.thing('lid').box({ size: [1, 0.1, 1] }); }, cast: { lid: { label: 'the lid', colour: '#ffffff' } } });
   assert.deepEqual(faults(film).filter((f) => f.startsWith('1') && !/named/.test(f)), []);
 });
@@ -246,8 +249,23 @@ test('tags in a prompt follow the order of the pictures', () => {
   assert.deepEqual(pictures.map((p) => p.kind + (p.id ?? p.shot)), ['key2', 'sheetmaya']);
   assert.match(text, /@Image1 is a finished frame/);
   assert.match(text, /the red figure is Maya from @Image2, a woman of thirty in a red work coat/);
-  assert.match(text, /@Video1 sets the camera/);
+  assert.match(text, /@Video1 is a rough draft of this shot, in one continuous take with no cuts\. Take from it the camera/);
   assert.match(text, /Maya says: "Who is there\?"/);
+});
+
+test('a stiff figure is not to be copied, a recorded one step by step, and wheels exactly', () => {
+  const text = (film, options) => { const { film: done, facts } = read(film); return compile(done, facts, { shots: [1], ...options }).text; };
+  assert.match(text(small()), /Do not copy how the red figure moves: it is a stiff stand-in for a living body/);
+  const way = path([[-3, 0], [3, 0]]);
+  const recorded = small({ build(k) { small().build({ ...k, person: (name) => k.person(name, { captured: true }) }); },
+    shots: ([walk, stop]) => [{ ...walk, act(t, w) { w.maya.follow(way, 1.2 + 3 * t, runs); w.crate.at([2.6, 0, -1.5], 20); } }, stop] });
+  assert.match(text(recorded), /The movement of the red figure was recorded from a real person: copy every step/);
+  assert.doesNotMatch(text(recorded), /stiff/);
+  assert.deepEqual(read(recorded).facts.map((f) => f.subjects.find((s) => s.main).recorded), [true, undefined], 'she only stands in the second shot');
+  // In a clip of both shots she is recorded once, and that is what there is to copy.
+  assert.match(text(recorded, { shots: [1, 2] }), /rough draft of these shots\. Take from it the camera, the framing, the moment of each cut/);
+  const alone = withShot(1, { main: 'crate', act(t, w) { w.maya.show(false); w.crate.at([t - 2, 0, 0], 20); }, action: [{ at: 0, does: 'The crate slides along' }] });
+  assert.match(text(alone), /@Video1 sets the camera, the framing and every position and movement\. Follow it exactly/);
 });
 
 test('without a key picture the place gets its sheet and the light its words', () => {
@@ -325,7 +343,7 @@ test('which way somebody looks is said from the picture\'s point of view', () =>
 test('a camera that stands still is said to, because a clip of it shows nothing about the camera', () => {
   const text = (film, shots) => { const { film: done, facts } = read(film); return compile(done, facts, { shots }).text; };
   const pushing = withShot(1, { camera: cam.between(cam.still({ pos: [0, 1.5, 9], look: [0, 1.1, 0] }), cam.still({ pos: [0, 1.5, 6], look: [0, 1.1, 0] })) });
-  assert.match(text(small(), [1]), /with no cuts\. The camera stands on a tripod/);
+  assert.match(text(small(), [1]), /never quite still\. The camera stands on a tripod/);
   assert.doesNotMatch(text(pushing, [1]), /tripod/);
   assert.match(text(pushing, [1, 2]), /Shot 2\. The camera stands on a tripod/);
 });

@@ -16,7 +16,7 @@ shot can allow a rule on purpose: `allow: ['headroom']`.
 
 | Rule | Says |
 |---|---|
-| too short, too long | Under 1 s, a wide shot under 2 s, or over the 10 s a clip can hold |
+| too short, too long | Under 1 s, or a wide shot under 2 s. One picture held for over 5 s, or a clip over the 10 s that a model follows closely |
 | subject not seen, subject too small | The main subject is out of the picture, or under 5 % of its height |
 | subject cut by the frame, headroom | A wide shot cuts the subject, or the head touches the top or floats low |
 | view blocked | Something stands between the camera and the subject's face |
@@ -27,9 +27,14 @@ shot can allow a rule on purpose: `allow: ['headroom']`.
 | too fast to see | The background sweeps more than a third of the frame each second |
 | impossible camera | Over 14 m/s |
 | nothing moves | Neither camera nor subject for a whole shot over 4 s |
+| stiff body | Somebody whose trunk and head stay as they are for a whole shot of 2 s or more, whatever their arms do or the thing they ride on |
 | speech too fast | Over 3.5 Hindi or 3.2 English words a second, or a line that touches a cut |
 | twin cut | Two shots of the same subject from almost the same place |
 | crossed line | Somebody looks, or stands, on the other side of somebody else after a cut |
+
+The last line of the report gives the average length of a shot. Feature films have been under 4 seconds
+since 2000. Our two at 5.0 and 4.3 were felt to be slow, and two of the people in them, whom "stiff
+body" now finds, to stand like mannequins.
 
 "Stands on nothing" is worth its place. In Signal the man stood past the edge of the bridge deck.
 It looked fine from the draft's camera, the video model copied it faithfully, and seven credits were

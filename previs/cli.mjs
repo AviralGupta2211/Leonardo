@@ -146,7 +146,7 @@ const aspectOf = (film) => [[21, 9], [16, 9], [4, 3], [1, 1], [3, 4], [9, 16]].m
 function show({ report, lint: words }) {
   for (const shot of report.shots) for (const f of shot.found) if (f.level !== 'allowed') console.log(`${f.level.padEnd(5)} shot ${shot.index} ${shot.id}${f.at === null ? '' : ` at ${f.at} s`}: ${f.text} [${f.rule}]`);
   for (const w of words) console.log(`words ${w.where}: "${w.word}" ${w.why}`);
-  console.log(`${report.fails} to fix, ${report.warnings} to look at, ${words.length} notes on wording`);
+  console.log(`${report.fails} to fix, ${report.warnings} to look at, ${words.length} notes on wording. ${report.shots.length} shots, ${report.seconds_a_shot} s each on average`);
 }
 
 async function main() {

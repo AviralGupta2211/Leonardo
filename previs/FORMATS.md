@@ -111,7 +111,8 @@ shot that its realistic picture shows, and `at_key` how large something is there
 frame's height (the whole of it, or its `head` when the frame cuts the rest off) and which way it
 faces: 0 is towards the camera, 90 to the right of the frame. `class` uses the names of
 the COCO data set where one fits, so a detector can look for it. `part` names the larger thing that
-an object belongs to: a detector sees an engine and its carriages as one train.
+an object belongs to: a detector sees an engine and its carriages as one train. `recorded` is there, and true, for somebody
+who plays recorded movement in that shot.
 
 ## plan.json
 
