@@ -63,7 +63,8 @@ the exact proposed integration even if the overlap count is zero. A moved or una
 tip, an incomplete history or a malformed read requires a fresh check.
 
 The owner login can represent either agent. `matches_head` compares only the literal revision
-in a task note. Check counts cover observed runs including reruns. Comments and checks can
+in a task note. Put exactly one full lowercase SHA on the `commit: ` line. Include the
+PR number and base on a different line. Check counts cover observed runs including reruns. Comments and checks can
 change during a read. Reviews, required checks, legacy statuses, budgets and the active claim
 need separate verification. A successful read always has `authorized: false`. This command
 cannot dispatch, grant a lease, post to GitHub or merge. See the

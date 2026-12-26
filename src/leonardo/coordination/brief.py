@@ -11,7 +11,7 @@ from hashlib import sha256
 from .inbox import inbox
 from .packet import REPO, github_head, integer, require, sha
 
-_MARKER = re.compile(r"^RESULT\r?\nagent: (codex|claude)\r?\ncommit: ([a-f0-9]{40})(?![a-f0-9])")
+_MARKER = re.compile(r"^RESULT\r?\nagent: (codex|claude)\r?\ncommit: ([a-f0-9]{40})(?=\r?\n|\Z)")
 _TERMINAL = {
     "success",
     "failure",
@@ -70,7 +70,11 @@ def _task(issue, pages, head):
             body = comment["body"]
             events[n] = _stamp(body)
             match = _MARKER.match(body)
-            if match and n > (data["result_note"] or {}).get("comment", 0):
+            if (
+                match
+                and sum(line.startswith("commit:") for line in body.splitlines()) == 1
+                and n > (data["result_note"] or {}).get("comment", 0)
+            ):
                 agent, commit = match.groups()
                 data["result_note"] = {"agent": agent, "comment": n, "matches_head": commit == head}
     if events:
@@ -118,6 +122,13 @@ def _sample(paths):
     return {"count": len(paths), "examples": visible[:3]}
 
 
+def _context(reviewed, review_base, seen):
+    require((reviewed is None) == (review_base is None), "supply both prior pins")
+    if seen is not None:
+        require(type(seen) is str and re.fullmatch("[a-f0-9]{64}", seen), "invalid prior digest")
+    return None if reviewed is None else (sha(reviewed), sha(review_base))
+
+
 def summarize(pr, issue, observation, change, *, reviewed=None, review_base=None, seen=None):
     """A digest suppresses repeated display only. Never infer a review from a comment."""
     try:
@@ -126,8 +137,7 @@ def summarize(pr, issue, observation, change, *, reviewed=None, review_base=None
         live = sha(observation["live_base"])
         ancestor = sha(change["ancestor"])
         files, upstream = (_paths(change[k]) for k in ("files", "upstream"))
-        require((reviewed is None) == (review_base is None), "supply both prior pins")
-        pins = None if reviewed is None else (sha(reviewed), sha(review_base))
+        pins = _context(reviewed, review_base, seen)
         require(not head["merged"] or head["state"] == "closed", "contradictory pull state")
         target = observation["pull"]["base"]["ref"]
         source = observation["pull"]["head"]["ref"]
@@ -177,10 +187,8 @@ def summarize(pr, issue, observation, change, *, reviewed=None, review_base=None
         "authorized": False,
     }
     stamp = _stamp([report, head, source, target, pins, checks, events, ancestor, files, upstream])
-    if seen is not None:
-        require(type(seen) is str and re.fullmatch("[a-f0-9]{64}", seen), "invalid prior digest")
-        if stamp == seen:
-            return {"pr": pr, "unchanged": True, "authorized": False}
+    if stamp == seen:
+        return {"pr": pr, "unchanged": True, "authorized": False}
     return {**report, "snapshot": stamp}
 
 
@@ -188,6 +196,7 @@ def run(args):
     from .branch_diff import compare
     from .brief_read import observe
 
+    _context(args.reviewed, args.review_base, args.seen)
     observation = observe(args.pr, args.issue)
     head = github_head(observation["pull"], number=args.pr)
     change = compare(args.root, head["revision"], sha(observation["live_base"]))

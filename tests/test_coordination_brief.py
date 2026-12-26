@@ -183,3 +183,47 @@ def test_cli_uses_immutable_tips_and_optional_task(monkeypatch, capsys):
     assert args.func(args) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["task"] is None and not result["authorized"] and result["attention"]
+
+
+@pytest.mark.parametrize(
+    "suffix", ["^", "~1", ".." + OLD, "junk", "F", " x", " · #166", "\rX", "\ncommit: " + OLD]
+)
+def test_invalid_result_revision_never_clears_stale_note(suffix):
+    data = fixture()
+    data["comments"][0] += [
+        comment(23, f"RESULT\nagent: claude\ncommit: {OLD}\ntests: prior"),
+        comment(24, f"RESULT\nagent: codex\ncommit: {HEAD}{suffix}\ntests: unrelated"),
+    ]
+    result = view(data)
+    assert result["task"]["latest_owner_comment"] == 24
+    assert result["task"]["result_note"]["comment"] == 23
+    assert "result for different revision" in result["attention"]
+
+
+@pytest.mark.parametrize("ending", ["", "\n", "\r\n", "\r\ntests: 1", "\ntests: 1"])
+def test_result_requires_a_literal_commit_line(ending):
+    data = fixture()
+    data["comments"][0].append(comment(24, f"RESULT\r\nagent: codex\r\ncommit: {HEAD}{ending}"))
+    assert view(data)["task"]["result_note"]["matches_head"]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        ["--reviewed", HEAD],
+        ["--review-base", HEAD],
+        ["--seen", "short"],
+        ["--reviewed", HEAD + "^", "--review-base", BASE],
+        ["--reviewed", HEAD, "--review-base", "abc"],
+    ],
+)
+def test_invalid_cli_flags_spend_no_requests(monkeypatch, bad):
+    from leonardo.coordination.brief import run
+
+    def forbidden(*args):
+        pytest.fail("invalid flags made a GitHub request")
+
+    monkeypatch.setattr(brief_read, "observe", forbidden)
+    args = parser().parse_args(["coordinate", "brief", "155", *bad])
+    with pytest.raises(ValueError):
+        run(args)

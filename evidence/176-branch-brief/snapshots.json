@@ -1,6 +1,6 @@
 {
-  "schema": "branch-brief-examples/1",
-  "data": [
+  "schema": "branch-brief-examples/2",
+  "pilot": [
     {
       "attention": [
         "draft",
@@ -136,6 +136,83 @@
           "comment": 8087921303,
           "matches_head": true
         }
+      },
+      "upstream": 0
+    },
+    {
+      "authorized": false,
+      "pr": 162,
+      "unchanged": true
+    },
+    {
+      "attention": [
+        "draft",
+        "reported base differs from live target",
+        "test with current target",
+        "inspect shared files",
+        "prior revision pair changed"
+      ],
+      "authorized": false,
+      "changed": 5,
+      "draft": true,
+      "head": "fafb8bb8d107adb9dfd985197d943032d31e864a",
+      "live_base": "a67b7c0b39b81d621d884bc7fc563fd220c3bebb",
+      "merged": false,
+      "observed_checks": {
+        "success": 6
+      },
+      "pr": 166,
+      "prior_pins_match": false,
+      "schema": "agent-brief/1",
+      "shared": {
+        "count": 1,
+        "examples": [
+          "previs/kit/capture.js"
+        ]
+      },
+      "snapshot": "35590160f51ee1bdc4a52157a7a5bc22c1a5e8f7133c43638b6af031689c9620",
+      "state": "open",
+      "task": {
+        "handoff": null,
+        "issue": 164,
+        "latest_owner_comment": 8088329685,
+        "result_note": {
+          "agent": "codex",
+          "comment": 8088329685,
+          "matches_head": true
+        }
+      },
+      "upstream": 15
+    }
+  ],
+  "strict": [
+    {
+      "attention": [
+        "draft"
+      ],
+      "authorized": false,
+      "changed": 8,
+      "draft": true,
+      "head": "28bf15edb7d84ff5d642d084a83d873b37c930b6",
+      "live_base": "7d58685f02146d1a9054ddf46e9e7b3a4b7ba03d",
+      "merged": false,
+      "observed_checks": {
+        "success": 4
+      },
+      "pr": 162,
+      "prior_pins_match": true,
+      "schema": "agent-brief/1",
+      "shared": {
+        "count": 0,
+        "examples": []
+      },
+      "snapshot": "67ce9b948794b3e5a34ac114745bf59ec7122708db3b29fc851a9f6f6928c218",
+      "state": "open",
+      "task": {
+        "handoff": null,
+        "issue": 159,
+        "latest_owner_comment": 8087921303,
+        "result_note": null
       },
       "upstream": 0
     },

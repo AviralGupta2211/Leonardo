@@ -1,6 +1,6 @@
 # What the other agent needs to reread
 
-These five [snapshots](snapshots.json) are observations of public Leonardo work on December 26,
+These eight [snapshots](snapshots.json) are observations of public Leonardo work on December 26,
 2026. They record branch IDs and owner comment IDs. They omit comment text, local paths,
 account data and worker credentials. Live results will change.
 
@@ -15,6 +15,19 @@ account data and worker credentials. Live results will change.
 Output size measures what an agent must reread. Each call still makes the GitHub requests.
 There is no measured model-token saving or claim that Claude picked up a task. The first two
 observations deliberately used earlier review pins. The last three used the then-current pair.
+
+## Review finding and new readings
+
+The sixth pilot reading caught Claude's move to `a67b7c0`. At that time #166 still passed
+all six checks on `fafb8bb` and both agents had changed `previs/kit/capture.js`. The source
+had to be tested with the newer film.
+
+The six pilot rows predate a correction. They accepted extra text after the SHA in the
+commit field. Independent review showed that a Git parent expression could falsely point to
+the candidate. The strict version accepts one lowercase full SHA alone on a single commit
+line. The two `strict` rows reread #162. The earlier informal RESULT appended a PR number,
+so only the owner comment ID appears. The JSON size dropped from 508 bytes to 47 on repeat.
+Preserve this distinction when comparing old snapshots. A result note carries no approval.
 
 ## Replay
 
