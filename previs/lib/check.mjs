@@ -7,7 +7,7 @@ import { viewAngle } from '../kit/camera.js';
 import { CLIP_MOST } from '../kit/film.js';
 import { collect, visible } from '../kit/measure.js';
 
-const { Box3, Raycaster, Vector3 } = THREE;
+const { Raycaster, Vector3 } = THREE;
 const HELD = 5; // seconds. Feature films average under 4, and our own two felt slow at 5.0 and 4.3
 const pc = (x) => `${Math.round(100 * x)}%`;
 const size = (o) => (o.head ? o.head[3] - o.head[1] : o.full[3] - o.full[1]);
@@ -158,21 +158,18 @@ const RULES = {
   },
   // A video model copies a figure as it stands. The root may ride along on a motorbike or turn on the
   // spot: what counts is whether the body does anything by itself.
-  'stiff body': ({ shot, stage, frames, fps }) => (shot.seconds < 2 ? [] : stage.things.filter((t) => t.skull).flatMap((one) => {
-    const tall = Math.max(...frames.map(({ objects: { [one.name]: o } }) => (o ? o.full[3] - o.full[1] : 0)));
-    if (tall < 0.08) return [];
-    const reach = [0, 1].map(() => new Box3());
-    for (let i = 0; i < frames.length; i += 6) {
-      if (!frames[i].objects[one.name]) continue;
-      stage.at(shot, i / fps);
-      one.node.updateWorldMatrix(true, true);
-      const own = (part, y, z) => one.node.worldToLocal(part.node.localToWorld(new Vector3(0, y * one.h, z * one.h)));
-      reach[0].expandByPoint(own(one.trunk, 0.8, 0));
-      reach[1].expandByPoint(own(one.neck, 0, 0.1));
-    }
-    const most = Math.max(...reach.map((box) => box.getSize(new Vector3()).length())) / one.h;
-    return most < 0.01 ? [{ level: 'warn', text: `${one.name}'s body does not move for ${shot.seconds} s, and the film will show a mannequin: play a recording, or lean, shift the weight, turn the head` }] : [];
-  })),
+  'stiff body': ({ shot, bodies }) => {
+    if (shot.seconds < 2) return [];
+    const span = (box) => box.getSize(new Vector3()).length();
+    return [...bodies].flatMap(([name, { share, chest, face }]) => {
+      // Subtracting two fractions of a frame or body can round an exact limit down.
+      if (share + Number.EPSILON < 0.08) return [];
+      const most = Math.max(span(chest), span(face));
+      return most + Number.EPSILON < 0.01 ? [{ level: 'warn',
+        text: `${name}'s body does not move for ${shot.seconds} s, and the film will show `
+          + 'a mannequin: play a recording, or lean, shift the weight, turn the head' }] : [];
+    });
+  },
   'nothing moves': ({ shot, frames, facts, main }) => {
     if (facts.camera.moves.length || shot.seconds <= 4 || !main) return [];
     const at = (f) => f.objects[main]?.box;

@@ -120,18 +120,54 @@ export const steadiness = (rolls, fps, shaken = false) => {
 const num = (x, n = 2) => Number(x.toFixed(n));
 export const paceWords = (v) => (v < 0.6 ? 'slowly' : v < 1.9 ? 'at walking pace' : v < 3.4 ? 'at a jog' : v < 7 ? 'at running speed' : 'at the speed of a vehicle');
 
+const inPicture = (o) => o?.area > 0.0003;
+
+// Recordings can hold a pose, and a hand-posed figure can move. Keep those two facts
+// separate. The trunk is a child of the root and the neck a child of the trunk, so their
+// local matrices give us both points in body heights without the travel or turn of the root.
+function watchBody(body, one, object) {
+  if (!inPicture(object)) return;
+  if (one.playing) body.recorded = true;
+  const { h, trunk, neck } = one;
+  if (!Number.isFinite(h) || h <= 0) return;
+  body.share = Math.max(body.share, object.full[3] - object.full[1]);
+  const point = new THREE.Vector3(0, 0.8 * h, 0);
+  body.chest.expandByPoint(point.applyMatrix4(trunk.node.matrix).divideScalar(h));
+  point.set(0, 0, 0.1 * h).applyMatrix4(neck.node.matrix);
+  body.face.expandByPoint(point.applyMatrix4(trunk.node.matrix).divideScalar(h));
+}
+
 // Evaluate every frame of the film without drawing it. Returns facts for each shot and the
 // records the draft checker reads.
 export function study(stage) {
   const { film } = stage;
+  const figures = stage.things.filter((one) => one.skull);
   return film.shots.map((shot) => {
     const smooth = shot.camera.smooth ?? shot.camera;
     const frames = [];
     const path = [];
     const poses = [];
+    const bodies = new Map(figures.map(({ name }) => [name, {
+      recorded: false, share: 0, chest: new THREE.Box3(), face: new THREE.Box3(),
+    }]));
+    // Camera travel also needs the main subject's position when out of view. If the
+    // shot leaves the choice to us, its main subject is known only after the last frame.
+    const leads = stage.things.filter((t) => !shot.main || t.name === shot.main)
+      .map((thing) => ({ thing, outside: [] }));
+    // Only scenery uses the five glimpses. Read it while the frame is already posed.
+    const glimpses = new Set([0, 0.25, 0.5, 0.75, 1].map((u) => Math.round(u * (shot.frames - 1))));
+    const scenery = new Set();
     for (let i = 0; i < shot.frames; i += 1) {
       const now = stage.at(shot, i / film.fps);
-      frames.push(measure(stage, now, shot.start + i));
+      const frame = measure(stage, now, shot.start + i);
+      frames.push(frame);
+      for (const one of figures) watchBody(bodies.get(one.name), one, frame.objects[one.name]);
+      for (const { thing, outside } of leads) {
+        if (frame.objects[thing.name]) continue;
+        const { x, z } = thing.ground();
+        outside[i] = { x, y: thing.middle().y, z };
+      }
+      if (glimpses.has(i)) for (const name of sceneryIn(stage)) scenery.add(name);
       const flat = ({ pos, look, lens, roll = 0 }) => {
         const dir = look.clone().sub(pos);
         return { pos: pos.clone(), lens, roll, reach: dir.length(), yaw: deg(Math.atan2(dir.x, dir.z)), pitch: deg(Math.asin(dir.y / dir.length())) };
@@ -142,13 +178,12 @@ export function study(stage) {
     const names = Object.keys(film.cast);
     const seen = names.filter((name) => frames.some((f) => f.objects[name]));
     const main = shot.main ?? seen.map((name) => [name, frames.reduce((sum, f) => sum + (f.objects[name]?.area ?? 0), 0)]).sort((a, b) => b[1] - a[1])[0]?.[0];
-    const thing = stage.things.find((t) => t.name === main);
-    const subject = thing ? frames.map((f, i) => {
-      const o = f.objects[main];
-      const p = o ? o.pos : null;
-      return p ? { x: p[0], y: p[1] + thing.tall / 2, z: p[2] } : (stage.at(shot, i / film.fps), { x: thing.ground().x, y: thing.middle().y, z: thing.ground().z });
+    const lead = leads.find(({ thing }) => thing.name === main);
+    const subject = lead ? frames.map((f, i) => {
+      const p = f.objects[main]?.pos;
+      return p ? { x: p[0], y: p[1] + lead.thing.tall / 2, z: p[2] } : lead.outside[i];
     }) : null;
-    return { shot, frames, path, poses, main, subject,
+    return { shot, frames, path, poses, main, subject, bodies, scenery: [...scenery],
       moves: moves(path, subject, film.fps, film.aspect), steadiness: steadiness(poses.map((p, i) => (path[i] === p ? p.roll : p.roll - path[i].roll)), film.fps, shot.camera.shake > 0) };
   });
 }
@@ -160,7 +195,8 @@ export function keyMoment({ shot, frames, main }) {
   const worth = frames.map((f, i) => {
     const o = f.objects[main];
     const cut = o ? Math.max(0, -o.full[0], o.full[2] - 1) : 1;
-    return Object.values(f.objects).filter((x) => x.area > 0.0003).length + (o ? Math.min(1, 4 * o.area) - cut : -1) + (0.3 * i) / frames.length;
+    return Object.values(f.objects).filter(inPicture).length
+      + (o ? Math.min(1, 4 * o.area) - cut : -1) + (0.3 * i) / frames.length;
   });
   return num(worth.indexOf(Math.max(...worth)) / shot.fps);
 }
@@ -205,39 +241,30 @@ function heightOf(stage, { shot, path, main }) {
   });
 }
 
-// At any time of a shot: the names of the scenery that can be seen, and of everybody who moves as recorded.
-function glimpses(stage, { shot }) {
-  const [scenery, recorded] = [new Set(), new Set()];
-  for (const u of [0, 0.25, 0.5, 0.75, 1]) {
-    stage.frame(shot.start + Math.round(u * (shot.frames - 1)), shot.index);
-    for (const name of sceneryIn(stage)) scenery.add(name);
-    for (const thing of stage.things) if (thing.playing) recorded.add(thing.name);
-  }
-  return { scenery: [...scenery], recorded };
-}
-
 // The facts of one shot in the shape of spec.json.
 export function factsOf(stage, study) {
   const { film } = stage;
-  const { shot, frames, path, main } = study;
+  const { shot, frames, path, main, bodies, scenery } = study;
   const last = frames.length - 1;
   const ends = (pick) => [pick(0), pick(last)];
   const key = keyMoment(study);
   const atKey = frames[Math.min(last, Math.round(key * film.fps))];
-  const { scenery, recorded } = glimpses(stage, study);
   const subjects = Object.keys(film.cast).map((name) => {
     const here = frames.map((f) => f.objects[name]);
-    const first = here.findIndex((o) => o && o.area > 0.0003);
+    const first = here.findIndex(inPicture);
     if (first < 0) return null;
     let final = last;
-    while (!(here[final] && here[final].area > 0.0003)) final -= 1;
+    while (!inPicture(here[final])) final -= 1;
     const [a, b] = [here[first], here[final]];
     const x = (o) => (o.box[0] + o.box[2]) / 2;
     const y = (o) => (o.box[1] + o.box[3]) / 2;
     return { name, main: name === main, size: [sizeName(a), sizeName(b)], x: [num(x(a), 3), num(x(b), 3)], y: [num(y(a), 3), num(y(b), 3)],
       height: [num(a.full[3] - a.full[1], 3), num(b.full[3] - b.full[1], 3)], facing: [a.facing, b.facing], depth: [a.depth, b.depth],
-      at_key: sizeAtKey(atKey.objects[name]), travel: num(x(b) - x(a), 3), seen: num(here.filter((o) => o && o.area > 0.0003).length / frames.length, 3),
-      enters: first > 0 ? num(first / film.fps) : null, leaves: final < last ? num((final + 1) / film.fps) : null, ...(recorded.has(name) && { recorded: true }) };
+      at_key: sizeAtKey(atKey.objects[name]), travel: num(x(b) - x(a), 3),
+      seen: num(here.filter(inPicture).length / frames.length, 3),
+      enters: first > 0 ? num(first / film.fps) : null,
+      leaves: final < last ? num((final + 1) / film.fps) : null,
+      ...(bodies.get(name)?.recorded && { recorded: true }) };
   }).filter(Boolean).sort((a, b) => (b.main - a.main) || (a.depth[0] - b.depth[0]));
   const counts = {};
   for (const s of subjects) {
