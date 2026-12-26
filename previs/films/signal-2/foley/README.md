@@ -56,8 +56,10 @@ do
 done
 ```
 
+For byte comparison, use the original mix commit `d153c6211bb269cf22cf8f7018cd88dbc58192dc`. The updated checker also accepts the second picture cache version in `62585aa`. That revision improves near-black values and can change decoded picture fingerprints.
+
 The measured finishing command uses the standalone join in
-`c0e9d88f45860e9c9cf2d797d834664ee99c4489`, the base of this draft. Film
+`c0e9d88f45860e9c9cf2d797d834664ee99c4489`, the original base of this draft. Film
 inputs stayed unchanged from the picture revision to this base. The earlier
 #161 join is deliberately absent from finishing owing to frame reorder issues.
 The 20 [foot contacts](steps.json) are low sustained boot positions relative

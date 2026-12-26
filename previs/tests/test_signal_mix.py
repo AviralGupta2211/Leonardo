@@ -102,3 +102,18 @@ def test_audit_rejects_reordered_pictures_and_channel_errors():
     late[31 * mix.RATE : 32 * mix.RATE, 1] = 0
     with pytest.raises(ValueError, match="Missing channel"):
         check.coverage(master, late)
+
+
+def test_legacy_piece_cache_versions_are_distinct(monkeypatch, tmp_path):
+    engine = check.polish
+    plan, pieces = engine.read_plan(mix.RECIPE / "plan.json")
+    monkeypatch.delattr(engine, "_target", raising=False)
+    keys = []
+    for version in (1, 2):
+        monkeypatch.setattr(engine, "VERSION", version)
+        keys.append(check.conform_path(plan, pieces[0], tmp_path, "sha"))
+    assert keys[0] != keys[1]
+    assert all(len(k.stem) == 12 and not k.exists() for k in keys)
+    monkeypatch.setattr(engine, "VERSION", 9001)
+    with pytest.raises(ValueError, match="Unsupported cache"):
+        check.conform_path(plan, pieces[0], tmp_path, "sha")

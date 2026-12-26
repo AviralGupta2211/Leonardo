@@ -122,9 +122,9 @@ def conform_path(plan, piece, out, pin):
         check(target.with_suffix(".sha256").read_bytes() == polish._stamp(target), "Damaged piece")
         return target
     # The original standalone encoder uses an unsealed 12-hex cache name.
-    check(polish.VERSION == 1, "Unsupported cache version")
+    check(polish.VERSION in (1, 2), "Unsupported cache version")
     recipe = [
-        1,
+        polish.VERSION,
         repr(replace(piece, own=None)),
         polish.near(piece, jolts, fps),
         size,
