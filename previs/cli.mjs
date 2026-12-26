@@ -2,6 +2,7 @@
 // previs: draft a film in 3D, check it, draw it and compile it for a video model.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, lstatSync, mkdtempSync, renameSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -249,12 +250,32 @@ async function record(files, { out, credit, loop, from, to }) {
   const { move } = await import('./lib/bvh.mjs');
   if (!out) throw new Error('move needs --out, the file to write, such as --out moves/run.js');
   const [begin, end] = [number('from', from, 0, 0), number('to', to, Infinity, 0)];
+  const target = lstatSync(out, { bigint: true, throwIfNoEntry: false });
+  if (target && !target.isFile()) throw new Error('move needs a regular output file');
+  if (target) {
+    // A directory rename alone does not check the existing file's write permissions.
+    if ((target.mode & 0o222n) === 0n) throw new Error('the output file is read-only');
+    accessSync(out, constants.W_OK);
+  }
   const moves = files.map((file) => {
     if (!file || !existsSync(file)) throw new Error(`no such recording: ${file ?? '(none given)'}`);
+    const source = statSync(file, { bigint: true });
+    if (target && source.dev === target.dev && source.ino === target.ino) {
+      throw new Error('move cannot overwrite a source recording');
+    }
     try { return move(readFileSync(file, 'utf8'), { name: basename(file).replace(/\.bvh$/i, ''), credit, loop, from: begin, to: end }); } catch (error) { throw new Error(`${basename(file)}: ${error.message}`); }
   });
   mkdirSync(dirname(resolve(out)), { recursive: true });
-  writeFileSync(out, `export default ${JSON.stringify(moves)};\n`);
+  // Publish a complete module only after every recording converted successfully.
+  const work = mkdtempSync(join(dirname(resolve(out)), '.previs-move-'));
+  try {
+    const temp = join(work, 'moves.js');
+    writeFileSync(temp, `export default ${JSON.stringify(moves)};\n`,
+      { flag: 'wx', mode: target ? Number(target.mode & 0o777n) : 0o666 });
+    renameSync(temp, out);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
   for (const m of moves) console.log(`${m.name}: ${m.seconds} s${m.loop ? `, a loop that covers ${m.heights} of the person's height` : ''}`);
   console.log(credit ? out : `${out}\nIt says nothing of whose recording this is: add --credit if you did not make it yourself.`);
   return 0;

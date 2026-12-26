@@ -10,6 +10,7 @@ import { loops, medley } from './capture.js';
 
 const { Vector3, Quaternion } = THREE;
 const HEAD = 0.134; // the share of a person's height that is head
+const finiteAngle = (degrees) => Number.isFinite(degrees) && Number.isFinite(rad(degrees));
 const grey = (tone) => new THREE.Color().setRGB(tone, tone, tone, THREE.SRGBColorSpace);
 const vector = (point) => (Array.isArray(point) ? new Vector3(...point) : point.clone());
 const euler = (turn) => {
@@ -191,12 +192,37 @@ export class Thing extends Assembly {
   reset() {}
 }
 
+// Project a hint onto the plane normal to the axis. A double cross keeps the result
+// perpendicular even for nearly parallel inputs. A parallel hint leaves the roll unspecified.
+function perpendicular(axis, hint) {
+  const normal = new Vector3().crossVectors(axis, hint);
+  if (normal.lengthSq() <= Number.EPSILON * hint.lengthSq()) {
+    if (Math.abs(axis.y) < 0.9) normal.set(0, 1, 0);
+    else normal.set(0, 0, 1);
+  }
+  return normal.cross(axis).normalize();
+}
+
 // A person about `height` metres tall. Without options: a coat-like body, a head and a dark visor
 // that shows where they look. `arms` and `legs` add limbs: sitting needs legs.
 export class Person extends Thing {
   constructor(stage, name, colour, options = {}) {
-    only(`the person "${name}"`, options, ['height', 'build', 'captured', 'arms', 'legs', 'head', 'visor', 'hat']);
-    const { height = 1.7, build = 1, captured = false, arms = captured, legs = captured, head, visor = '#20242a', hat } = options;
+    only(`the person "${name}"`, options, [
+      'height', 'build', 'captured', 'arms', 'legs', 'head', 'visor', 'hat',
+    ]);
+    const {
+      height = 1.7, build = 1, captured = false, arms = captured, legs = captured,
+      head, visor = '#20242a', hat,
+    } = options;
+    const sides = arms === true ? ['left', 'right'] : arms ? [arms].flat() : [];
+    if (captured) {
+      if (!legs || sides.length !== 2 || !sides.includes('left') || !sides.includes('right')) {
+        throw new Error(`${name} needs both arms and legs for captured movement`);
+      }
+      if (!Number.isFinite(height) || height <= 0) {
+        throw new Error(`${name} needs a positive finite height for captured movement`);
+      }
+    }
     super(stage, name, colour, { tall: height, focus: [0, 0.935 * height, 0] });
     const h = height;
     this.h = h;
@@ -214,14 +240,17 @@ export class Person extends Thing {
       this.neck.cylinder({ radius: 0.054 * h, height: 0.05 * h, at: [0, 0.138 * h, 0], colour: hat, name: 'crown' });
     }
     this.limbs = {};
-    const sides = arms === true ? ['left', 'right'] : arms ? [arms].flat() : [];
     for (const side of sides) this.limbs[side] = this.limb(0.175 * h, 0.2 * h, 0.024 * h * build);
     if (legs) {
       this.legs = ['left', 'right'].map(() => this.limb(0.24 * h, 0.255 * h, 0.036 * h * build, 0.026 * h));
       this.stride = 0.82 * h;
       this.legged = true;
     }
-    if (captured) this.feet = ['left', 'right'].map(() => this.trunk.box({ size: [0.05 * h, 0.036 * h, 0.13 * h], name: 'foot' }));
+    if (captured) {
+      this.feet = ['left', 'right'].map(() => this.trunk.box({
+        size: [0.05 * h, 0.036 * h, 0.13 * h], name: 'foot',
+      }));
+    }
     this.reset();
   }
 
@@ -232,7 +261,10 @@ export class Person extends Thing {
   }
 
   get headHeight() { return HEAD * this.h; }
-  middle() { return this.point([0, this.seated ? this.seated.hips : this.tall / 2, 0]); }
+  middle() {
+    if (this.capture) return this.point(this.capture.hips.toArray());
+    return this.point([0, this.seated ? this.seated.hips : this.tall / 2, 0]);
+  }
   focus() { this.neck.node.updateWorldMatrix(true, false); return new Vector3(0, 0.07 * this.h, 0).applyMatrix4(this.neck.node.matrixWorld); }
   // The way they look, which is the body's heading plus the turn of the head.
   heading() {
@@ -242,6 +274,7 @@ export class Person extends Thing {
 
   reset() {
     this.seated = null;
+    this.capture = null;
     this.playing = false;
     this.trunk.node.position.set(0, 0, 0);
     this.trunk.node.rotation.set(0, 0, 0);
@@ -251,6 +284,9 @@ export class Person extends Thing {
   }
 
   lean(forward, side = 0) {
+    if (!finiteAngle(forward) || !finiteAngle(side)) {
+      throw new Error('lean needs finite angles in degrees and radians');
+    }
     this.mustNotPlay('lean');
     const trunk = this.trunk.node;
     trunk.rotation.set(rad(forward), 0, rad(-side));
@@ -306,11 +342,13 @@ export class Person extends Thing {
 
   // Walk or run along a path. Steps follow the distance covered, so feet do not slide.
   go(path, s, { gait = 'walk', lean } = {}) {
+    this.mustNotPlay('go');
     this.along(path, s);
     return this.step(s, { gait, lean });
   }
 
   step(s, { gait = 'walk', lean } = {}) {
+    this.mustNotPlay('step');
     const run = gait === 'run';
     const stride = (run ? 1.3 : 0.82) * this.h; // metres for two steps
     const phase = (2 * Math.PI * s) / (stride / 2);
@@ -357,18 +395,29 @@ export class Person extends Thing {
   // `captured: true`. Hands and head can be set afterwards, for what the capture did not have.
   perform(moves, at, { seed = 0 } = {}) {
     if (!this.feet) throw new Error(`${this.name} cannot play captured movement: make them with captured: true`);
-    this.playing = true;
     const h = this.h;
     const p = medley([moves].flat(), at, seed);
     const trunk = this.trunk.node;
-    // The trunk stands on the hips, along the spine, square to the shoulders.
-    const square = (up, across) => {
-      const left = across.clone().addScaledVector(up, -across.dot(up)).normalize();
-      return new Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(left, up, left.clone().cross(up)));
+    // Keep the spine and crown as the local Y axis, but the ankle-to-toe direction as local Z.
+    // In each case project the transverse axis, so toe-out survives a turn of the hips.
+    const square = (axis, across, foot = false) => {
+      const left = perpendicular(axis, across);
+      const basis = new THREE.Matrix4();
+      if (foot) basis.makeBasis(left, axis.clone().cross(left), axis);
+      else basis.makeBasis(left, axis, left.clone().cross(axis));
+      return new Quaternion().setFromRotationMatrix(basis).normalize();
     };
-    trunk.quaternion.copy(square(p.spine, p.shoulders));
+    const hipPosition = p.hips.multiplyScalar(h);
+    if (!hipPosition.toArray().every(Number.isFinite)) {
+      throw new Error('captured hip position must be finite');
+    }
+    this.capture = { hips: hipPosition, rotation: square(p.spine, p.shoulders) };
+    this.playing = true;
+    this.seated = null;
+    trunk.quaternion.copy(this.capture.rotation);
     const back = trunk.quaternion.clone().invert();
-    trunk.position.copy(p.hips).multiplyScalar(h).sub(new Vector3(0, 0.5 * h, 0).applyQuaternion(trunk.quaternion));
+    const pivot = new Vector3(0, 0.5 * h, 0).applyQuaternion(trunk.quaternion);
+    trunk.position.copy(this.capture.hips).sub(pivot);
     const lay = (mesh, a, b) => {
       mesh.position.copy(a).lerp(b, 0.5);
       mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), b.clone().sub(a).normalize());
@@ -384,21 +433,31 @@ export class Person extends Thing {
     ['left', 'right'].forEach((side, i) => {
       const out = i === 0 ? 1 : -1;
       const shoulder = new Vector3(out * 0.112 * h, 0.795 * h, 0);
-      this.limbs[side].hand = chain(this.limbs[side], shoulder, p[`${side}Upper`], p[`${side}Lower`]);
+      const arm = this.limbs[side];
+      arm.hand = chain(arm, shoulder, p[`${side}Upper`], p[`${side}Lower`]);
+      arm.short = 0;
       const root = new Vector3(0, 0.5 * h, 0).addScaledVector(hips, out * 0.05 * h);
       const ankle = chain(this.legs[i], root, p[`${side}Thigh`], p[`${side}Shin`]);
       const ahead = p[`${side}Foot`].applyQuaternion(back);
-      const up = ahead.clone().cross(hips).normalize();
-      this.shoe(i, ankle, square(up, up.clone().cross(ahead)));
+      this.shoe(i, ankle, square(ahead, hips, true));
     });
-    this.neck.node.quaternion.copy(back).multiply(square(p.crown, p.gaze.clone().cross(p.crown).negate()));
+    this.neck.node.quaternion.copy(back).multiply(square(p.crown, p.crown.clone().cross(p.gaze)));
     return this;
   }
 
-  // Go along a path in a captured gait. The steps follow the distance covered, so feet do not slide.
+  // Go along a path in a captured gait. The steps follow the distance covered.
   follow(path, s, moves, { seed = 0 } = {}) {
-    this.along(path, s);
-    return this.perform(moves, loops([moves].flat(), s / this.h, seed), { seed });
+    if (!Number.isFinite(s)) throw new Error('follow needs a finite distance');
+    const at = loops([moves].flat(), s / this.h, seed);
+    // Sample once, before applying the pose. An omitted yaw keeps the current heading as in at().
+    const sample = path?.at?.(s);
+    const position = [...(sample?.pos?.toArray?.() ?? [])];
+    const yaw = sample?.yaw;
+    if (position.length !== 3 || !position.every(Number.isFinite) ||
+        (yaw !== undefined && !finiteAngle(yaw))) {
+      throw new Error('follow needs a finite position and heading from the path');
+    }
+    return this.perform(moves, at, { seed }).at(position, yaw);
   }
 
   // Put a hand on a point in the world, as far as the arm goes: 0.375 of their height from the
@@ -421,11 +480,14 @@ export class Person extends Thing {
 
   // Put a foot on a point in the world, such as the ground beside a motorbike. Needs legs.
   foot(side, point) {
+    this.mustNotPlay('foot');
     if (!this.legged) throw new Error(`${this.name} has no legs: make them with legs: true`);
-    const out = side === 'left' ? 1 : -1;
+    const i = side === 'left' ? 0 : 1;
+    const out = i === 0 ? 1 : -1;
     this.trunk.node.updateWorldMatrix(true, false);
     const goal = this.trunk.node.worldToLocal(vector(point).add(new Vector3(0, 0.03 * this.h, 0)));
-    this.tread(side === 'left' ? 0 : 1, new Vector3(out * 0.05 * this.h, 0.5 * this.h, 0), goal, new Vector3(out * 0.4, 0.4, 1));
+    this.tread(i, new Vector3(out * 0.05 * this.h, 0.5 * this.h, 0), goal,
+      new Vector3(out * 0.4, 0.4, 1));
     return this;
   }
 
@@ -435,10 +497,13 @@ export class Person extends Thing {
   // Two bones from `root` to `goal`, bending towards `hint`. Returns where the end lands.
   bend({ upper, lower, a, b }, root, goal, hint) {
     const dir = goal.sub(root);
-    const far = clamp(dir.length(), Math.abs(upper - lower) + 1e-3, upper + lower - 1e-3);
-    dir.normalize();
+    const distance = dir.length();
+    if (!Number.isFinite(distance)) throw new Error('a limb needs a finite target distance');
+    const far = clamp(distance, Math.abs(upper - lower) + 1e-3, upper + lower - 1e-3);
+    if (distance === 0) dir.set(0, -1, 0);
+    else dir.divideScalar(distance);
     const along = (upper * upper - lower * lower + far * far) / (2 * far);
-    const side = hint.addScaledVector(dir, -hint.dot(dir)).normalize();
+    const side = perpendicular(dir, hint);
     const joint = root.clone().addScaledVector(dir, along)
       .addScaledVector(side, Math.sqrt(Math.max(0, upper * upper - along * along)));
     const end = root.clone().addScaledVector(dir, far);
@@ -494,11 +559,21 @@ export class Animal extends Thing {
 // A path through points [[x, z] or [x, y, z], ...]. path.at(s) gives the place `s` metres along
 // it and the heading there. Before the start and past the end it runs on straight.
 export function path(points, { smooth = true, step = 0.05 } = {}) {
-  const given = points.map((p) => (p.length === 2 ? new Vector3(p[0], 0, p[1]) : new Vector3(...p)));
+  const given = points.map((p) =>
+    (p.length === 2 ? new Vector3(p[0], 0, p[1]) : new Vector3(...p)));
   const line = [given[0]];
   if (smooth && given.length > 2) {
+    if (!Number.isFinite(step) || step <= 0) {
+      throw new RangeError('a smooth path needs a positive finite step in metres');
+    }
     const curve = new THREE.CatmullRomCurve3(given, false, 'centripetal');
-    const count = Math.max(20, Math.ceil(curve.getLength() / step));
+    const curveLength = curve.getLength();
+    if (!Number.isFinite(curveLength)) throw new RangeError('a smooth path needs a finite length');
+    // Bound both the sampling loop and its two arrays, even if curveLength / step overflows.
+    const count = Math.max(20, Math.ceil(curveLength / step));
+    if (count > 1_000_000) {
+      throw new RangeError('smooth path exceeds 1,000,000 segments. Increase the path step');
+    }
     for (let i = 1; i <= count; i += 1) line.push(curve.getPoint(i / count));
   } else line.push(...given.slice(1));
   const sums = [0];
@@ -507,10 +582,18 @@ export function path(points, { smooth = true, step = 0.05 } = {}) {
   const at = (s) => {
     let low = 0;
     let high = line.length - 2;
-    while (low < high) { const mid = (low + high + 1) >> 1; if (sums[mid] <= s) low = mid; else high = mid - 1; }
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if (sums[mid] <= s) low = mid;
+      else high = mid - 1;
+    }
     const a = line[low];
     const b = line[low + 1];
-    const u = (s - sums[low]) / (sums[low + 1] - sums[low]);
+    const span = sums[low + 1] - sums[low];
+    if (!Number.isFinite(span) || span <= 0) {
+      throw new Error('a path segment needs two distinct finite points');
+    }
+    const u = (s - sums[low]) / span;
     const dir = b.clone().sub(a);
     return { pos: a.clone().addScaledVector(dir, u), yaw: deg(Math.atan2(dir.x, dir.z)) };
   };
