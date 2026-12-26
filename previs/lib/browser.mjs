@@ -27,12 +27,16 @@ async function serve(filmFolder, sinks) {
   const server = createServer(async (request, reply) => {
     const url = new URL(request.url, 'http://localhost');
     if (request.method === 'POST' && url.pathname === '/sink') {
-      const parts = [];
-      for await (const part of request) parts.push(part);
       try {
+        const parts = [];
+        for await (const part of request) parts.push(part);
+        if (reply.destroyed) return;
         await sinks.get(url.searchParams.get('stream'))(Buffer.concat(parts));
-        reply.writeHead(200).end();
-      } catch (error) { reply.writeHead(500).end(String(error)); }
+        if (!reply.destroyed) reply.writeHead(200).end();
+      } catch (error) {
+        // The browser can close with a partially uploaded frame still in flight.
+        if (!reply.destroyed && !request.aborted) reply.writeHead(500).end(String(error));
+      }
       return;
     }
     const inFilm = url.pathname.startsWith('/film/');
@@ -42,7 +46,13 @@ async function serve(filmFolder, sinks) {
     reply.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
     createReadStream(path).pipe(reply);
   });
-  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  await new Promise((done, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', reject);
+      done();
+    });
+  });
   return server;
 }
 
@@ -51,14 +61,23 @@ export async function openFilm(filmPath, { pages = 1 } = {}) {
   const { chromium } = playwright();
   const file = resolve(filmPath);
   const sinks = new Map();
-  const server = await serve(dirname(file), sinks);
-  const base = `http://127.0.0.1:${server.address().port}`;
   // A film of the toolkit keeps its own address, so that it can import from the film next door.
   const inside = file.startsWith(HOME + sep);
   const address = (inside ? file.slice(HOME.length) : `/film/${basename(file)}`).split(sep).map(encodeURIComponent).join('/');
-  const browser = await chromium.launch({ args: FLAGS });
-  const close = async () => { await browser.close(); server.close(); };
+  const server = await serve(dirname(file), sinks);
+  let browser, closing;
+  const close = () => closing ??= (async () => {
+    try { await browser?.close(); }
+    finally {
+      await new Promise((done) => {
+        server.close(done);
+        server.closeAllConnections();
+      });
+    }
+  })();
   try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    browser = await chromium.launch({ args: FLAGS });
     const opened = await Promise.all(Array.from({ length: Math.min(pages, cpus().length) }, async () => {
       const page = await browser.newPage();
       const trouble = [];
@@ -73,5 +92,9 @@ export async function openFilm(filmPath, { pages = 1 } = {}) {
       return { call, info, trouble };
     }));
     return { pages: opened, sinks, close };
-  } catch (error) { await close(); throw error; }
+  } catch (error) {
+    // A secondary shutdown error must not obscure the launch or page error.
+    await close().catch(() => {});
+    throw error;
+  }
 }
