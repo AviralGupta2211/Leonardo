@@ -5,6 +5,7 @@ with ffmpeg and knows nothing of plans or stores.
 """
 
 import copy
+import errno
 import importlib.util
 import json
 import random
@@ -19,8 +20,10 @@ pytest.importorskip("cv2")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "previs" / "finish"))
 import media
+import parts
 import polish
 import recut
+import reuse
 
 
 def script(path: str):
@@ -279,3 +282,156 @@ def test_on_real_pictures_a_moved_cut_makes_six_with_the_push_in_and_the_hand_on
     film(old, "piece", True)
     changed = film(recut.roll(recut.roll(old, 1, 3), 2, 3), "piece", True)
     assert len(changed) > 80, "the camera of a piece changes nearly all of them"
+
+
+# ------------------------------------------------------------------------------------------------
+# A film in short parts
+# ------------------------------------------------------------------------------------------------
+def in_parts(folder: Path, out: Path, **more) -> dict:
+    return parts.make(folder / "polish.json", folder, out, wav=True, **more)["reuse"]
+
+
+def test_the_control_of_issue_217_makes_six_pictures_and_equals_a_plain_rebuild(tmp_path):
+    folder, out = tmp_path / "shot", tmp_path / "parts"
+    for direction, pictures, sounds, click in (({}, 96, 3, 96_000), ({"cut_offset": 3}, 6, 0, 96_000), ({}, 0, 0, 96_000),
+                                               ({"contact": 51}, 24, 2, 102_000)):
+        shot.make(folder, "watch", (320, 136), **direction)
+        told = in_parts(folder, out)
+        assert (told["pictures"]["made"], told["sound"]["made"]) == (pictures, sounds)
+        polish.polish(folder / "polish.json", folder, tmp_path / "plain", wav=True)
+        answer = compare.compare(tmp_path / "plain", out, click)
+        assert answer["same"], answer
+    # Three of the 27 pictures that the contact changes were there from the cut +3: the hand on 48 to 50.
+
+
+def test_a_film_in_parts_does_not_depend_on_what_was_there_before(tmp_path):
+    folder = tmp_path / "shot"
+    for cut_offset in (0, 3, -2):
+        shot.make(folder, "engine", (320, 136), contact=40, cut_offset=cut_offset)
+        in_parts(folder, tmp_path / "edited")
+    in_parts(folder, tmp_path / "fresh")
+    assert (tmp_path / "edited/film.mp4").read_bytes() == (tmp_path / "fresh/film.mp4").read_bytes()
+
+
+def test_titles_slowed_takes_and_odd_rates_are_the_same_in_parts(tmp_path):
+    folder = tmp_path / "shot"
+    shot.make(folder, "watch", (320, 136))
+    plan = json.loads((folder / "polish.json").read_text())
+    plan["pieces"] = [{"take": "plate.mp4", "from": 40, "frames": 31, "speed": 0.5}, {"title": "END", "frames": 17},
+                      {"take": "insert.mp4", "from": 3, "frames": 25, "speed": 2}]
+    (folder / "polish.json").write_text(json.dumps(plan))
+    in_parts(folder, tmp_path / "parts")
+    polish.polish(folder / "polish.json", folder, tmp_path / "plain", wav=True)
+    assert compare.compare(tmp_path / "plain", tmp_path / "parts")["same"]
+    assert in_parts(folder, tmp_path / "parts")["coded_again"] == 0, "a title is kept as well"
+
+
+def test_a_picture_goes_into_less_room_and_comes_back_to_the_bit(tmp_path):
+    rng = np.random.default_rng(1)
+    grain = np.clip(120 + 4 * rng.standard_normal((90, 160, 1)) + rng.standard_normal((90, 160, 3)), 0, 255).astype(np.uint8)
+    for data in (grain, np.dstack([grain, grain[..., 0]]), grain[..., 0], rng.integers(0, 256, (5, 7, 3), np.uint8),
+                 np.zeros((1, 1, 3), np.uint8)):
+        assert np.array_equal(reuse.unpack(reuse.pack(data), data.shape), data)
+    assert len(reuse.pack(grain)) < 0.5 * grain.size
+    store = reuse.Store(tmp_path, packed=True)
+    store.put("ab" * 32, grain)
+    assert np.array_equal(reuse.Store(tmp_path).get("ab" * 32)[0], grain)
+
+
+def test_the_store_keeps_its_limit_and_touches_nothing_of_anybody_else(tmp_path):
+    folder, out = tmp_path / "shot", tmp_path / "film"
+    shot.make(folder, "watch", (320, 136))
+    in_parts(folder, out)
+    mine = [out / "kept/ab/notes.txt", out / "kept/README", out / "parts/holiday.mp4"]
+    for file in mine:
+        file.parent.mkdir(exist_ok=True)
+        file.write_text("mine")
+    before = {f.name: f.read_bytes() for f in folder.iterdir()}
+    shot.make(folder, "watch", (320, 136), cut_offset=2)
+    told = in_parts(folder, out, limit=5_500_000)
+    assert told["removed"]["entries"] and told["removed"]["parts"]
+    assert told["store_bytes"] + told["part_bytes"] < 5_500_000 + 100
+    assert all(file.read_text() == "mine" for file in mine)
+    assert {f: (folder / f).read_bytes() for f in ("bed.wav", "click.wav")} == {f: before[f] for f in ("bed.wav", "click.wav")}
+    shot.make(folder, "watch", (320, 136), cut_offset=1)
+    assert in_parts(folder, out, limit=5_500_000)["pictures"]["made"] <= 6, "the pictures near the cuts are still there"
+    in_parts(folder, out, limit=0)
+    polish.polish(folder / "polish.json", folder, tmp_path / "plain", wav=True)
+    assert compare.compare(tmp_path / "plain", out, 96_000)["same"], "with nothing kept the film is right too"
+
+
+def test_a_full_disk_costs_what_is_kept_and_not_the_film(tmp_path, monkeypatch):
+    folder, write = tmp_path / "shot", reuse.Store._write
+    shot.make(folder, "watch", (320, 136))
+
+    def full(self, target, name, head, body):
+        if len(body) > 20_000:
+            raise OSError(errno.ENOSPC, "No space left on device")
+        write(self, target, name, head, body)
+    monkeypatch.setattr(reuse.Store, "_write", full)
+    told = in_parts(folder, tmp_path / "film")
+    assert told["not_kept_for_lack_of_room"] >= 96
+    polish.polish(folder / "polish.json", folder, tmp_path / "plain", wav=True)
+    assert compare.compare(tmp_path / "plain", tmp_path / "film", 96_000)["same"]
+
+
+def test_an_interrupted_run_leaves_the_last_film_and_nothing_half_written(tmp_path, monkeypatch):
+    folder, out = tmp_path / "shot", tmp_path / "film"
+    shot.make(folder, "watch", (320, 136))
+    in_parts(folder, out)
+    last = (out / "film.mp4").read_bytes()
+    shot.make(folder, "watch", (320, 136), cut_offset=3)
+    with monkeypatch.context() as patch:
+        code, count = parts.Room._code, []
+
+        def stop(self, part, pictures):
+            count.append(part)
+            if len(count) == 3:
+                raise KeyboardInterrupt
+            return code(self, part, pictures)
+        patch.setattr(parts.Room, "_code", stop)
+        with pytest.raises(KeyboardInterrupt):
+            in_parts(folder, out, jobs=1)
+    assert (out / "film.mp4").read_bytes() == last
+    assert not [f for f in out.rglob(".*") if f.exists()]
+    in_parts(folder, out)
+    in_parts(folder, tmp_path / "fresh")
+    assert (out / "film.mp4").read_bytes() == (tmp_path / "fresh/film.mp4").read_bytes()
+
+
+def test_a_take_that_changes_under_its_name_is_noticed(tmp_path):
+    folder, out = tmp_path / "shot", tmp_path / "film"
+    shot.make(folder, "watch", (320, 136))
+    in_parts(folder, out)
+    (folder / "plate.mp4").write_bytes((folder / "insert.mp4").read_bytes())
+    assert in_parts(folder, out)["pictures"]["made"] == 72
+
+
+# ------------------------------------------------------------------------------------------------
+# Behind the hand
+# ------------------------------------------------------------------------------------------------
+study = script("219-moving-edit/study.py")
+
+
+@pytest.mark.parametrize("name", ["cut +3", "contact +3", "another wheel behind the hand", "a quieter strike"])
+def test_a_direction_in_the_withheld_scene_makes_what_changes_and_nothing_else(tmp_path, name):
+    told = study.edits(tmp_path, study.scene.WITHHELD, (320, 136), {"first film", name, "undo"})
+    assert all(one["right"] for one in told.values()), told
+    one = told[name]
+    differ = one["pictures_that_differ_from_the_first_film"]
+    count = sum(int(b or a) - int(a) + 1 for a, _, b in (r.partition("-") for r in differ.split(", ") if r))
+    # A change of the last bit can be lost between RGB and the video. Nothing else may be made for nothing.
+    assert count <= one["pictures_made"] <= count + 3
+    assert (one["pictures_made"], one["sounds_made"]) == {"cut +3": (3, 0), "a quieter strike": (0, 2)}.get(
+        name, (one["pictures_made"], one["sounds_made"]))
+    assert one["layers_drawn"]["hand"] == one["layers_drawn"]["hand shadow"] == 0
+    assert told["undo"]["pictures_made"] == told["undo"]["pictures_coded"] == 0
+    if "protected" in one:
+        assert one["protected"]["changed"] == one["protected"]["hand_or_its_shadow_changed"] == 0
+        assert one["protected"]["pixels"] > 500_000 and one["changed_there"] == [False, True]
+
+
+def test_every_planted_fault_is_refused_and_repaired(tmp_path):
+    told = study.faults(tmp_path, study.scene.RECIPE, (320, 136))
+    assert len(told) == 12
+    assert all(one["refused"] and one["right_after_repair"] for one in told.values()), told

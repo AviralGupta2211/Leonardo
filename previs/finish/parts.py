@@ -21,6 +21,7 @@ the usual quality its coded pictures are not the same ones. The pictures before 
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -405,29 +406,24 @@ def join(files: list[Path], lengths: list[int], rate: Fraction, coded: Path | No
 
 
 def tidy(room: Room, parts: list[Part], limit: int) -> dict:
-    """Keep the store within its limit. The parts of older films go first, then their pictures and sounds, then
-    those pictures of this film that are far from every cut, because a trim cannot reach them."""
+    """Keep the folder within its limit: the parts of older films go first, then their pictures and sounds, then the
+    pictures of this film, those far from every cut before the others, because a trim reaches them last. The
+    parts of this film always stay."""
     now = {p.key for p in parts}
-    old = sorted((f for f in room.folder.glob("*.mp4") if len(f.stem) == 64 and f.stem not in now),
+    old = sorted((f for f in room.folder.glob("*.mp4") if re.fullmatch("[0-9a-f]{64}", f.stem) and f.stem not in now),
                  key=lambda f: f.stat().st_mtime_ns)
     mine = sum(f.stat().st_size for f in room.folder.iterdir() if f.is_file())
-    gone = 0
-    while old and mine + room.kept.size() > limit:
+    gone, size = 0, room.kept.size()
+    while old and mine + size > limit:
         file = old.pop(0)
         mine -= file.stat().st_size
         file.with_suffix(".json").unlink(missing_ok=True)
         file.unlink()
         gone += 1
-    ends = [p.start for p in room.pieces] + [room.pieces[-1].start + room.pieces[-1].frames]
-    far = {name for part in parts for n, name in zip(part.numbers, part.names, strict=True)
-           if min(abs(part.piece.start + n - end) for end in ends) > 2 * LENGTH}
-    room.kept.used -= far  # they may go, but after everything that this film does not need
-    for part in parts:  # so they are made the youngest of the rest
-        for name in part.names:
-            file = room.kept.folder / name[:2] / name
-            if name in far and file.is_file():
-                file.touch()
-    return {"parts": gone, "entries": room.kept.trim(max(0, limit - mine))}
+    ends = [p.start for p in room.pieces[1:]] or [0]
+    worth = {name: -min(abs(part.piece.start + n - end) for end in ends) + (1 << 29)
+             for part in parts for n, name in zip(part.numbers, part.names, strict=True)}
+    return {"parts": gone, "entries": room.kept.trim(max(0, limit - mine), worth) if mine + size > limit else 0}
 
 
 def make(path: Path, takes: Path, out: Path, *, jobs: int = 4, wav: bool = False, limit: int = 2_000_000_000) -> dict:

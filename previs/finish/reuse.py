@@ -151,25 +151,24 @@ class Store:
     def size(self) -> int:
         return sum(f.stat().st_size for f in self.folder.rglob("*") if f.is_file())
 
-    def trim(self, limit: int, last: set[str] = frozenset()) -> int:
+    def trim(self, limit: int, worth: dict[str, int] | None = None) -> int:
         """Remove entries until the store fits into `limit` bytes. Gives back how many went.
 
-        First goes what this film did not use, the oldest first, then what is named in `last`, which is
-        used but quickly made again. Only files that the store wrote can go: a name of 64 hex digits in
+        First goes what this run did not use, the oldest first, then the rest by its `worth`, the lowest first.
+        What is not in there goes last. Only files that the store wrote can go: a name of 64 hex digits in
         the folder of its first two. Anything else in there is left alone and not counted.
         """
-        found = []
+        worth, found = worth or {}, []
         for file in self.folder.glob("??/*"):
             if (re.fullmatch("[0-9a-f]{64}", file.name) and file.parent.name == file.name[:2]
                     and file.is_file() and not file.is_symlink()):
-                info = file.stat()
-                found.append((file.name in self.used, info.st_mtime_ns, info.st_size, file))
+                info, name = file.stat(), file.name
+                rank = worth.get(name, 1 << 30) if name in self.used or name in worth else -1
+                found.append((rank, info.st_mtime_ns, info.st_size, file))
         total, gone = sum(size for _, _, size, _ in found), 0
-        for used, _, size, file in sorted(found, key=lambda e: e[:2]):
+        for _, _, size, file in sorted(found, key=lambda e: e[:2]):
             if total <= limit:
                 break
-            if used and file.name not in last:
-                continue
             file.unlink(missing_ok=True)
             total, gone = total - size, gone + 1
         return gone
