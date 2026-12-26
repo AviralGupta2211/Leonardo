@@ -642,3 +642,21 @@ def test_padding_never_draws_from_the_opposite_handle(body, extra):
     incoming = sound.piece(track[::-1], extra, body)
     assert incoming.sound[-head:, 0].all()
     assert not incoming.sound[:-head, 0].any()
+
+
+@pytest.mark.parametrize("length", [1000, 1001, 1440, 1999, 2000])
+@pytest.mark.parametrize("offset", [0, 8000])
+def test_incoming_fade_reflects_only_recorded_samples_even_after_rounding(length, offset):
+    # One 48 fps source frame can become a whole 24 fps output frame. Empty allocation
+    # past the last recorded sample would insert a step halfway through this fade.
+    source = np.zeros((offset + length, 2), np.float32)
+    source[offset:, 0] = 0.5
+    source[offset:, 1] = np.arange(length)
+    incoming = sound.piece(source, offset, 2000, rounding=1000)
+    # For a complete body with a genuine incoming handle, preserve that handle.
+    expected = (source[offset - 2000:offset] if offset and length == 2000
+                else np.pad(source[offset:], ((2000, 0), (0, 0)), mode="reflect")[:2000])
+    np.testing.assert_array_equal(incoming.sound[incoming.head-2000:incoming.head], expected)
+    silent = sound.piece(np.zeros((24000, 2), np.float32), 0, 24000, mirror=False)
+    fade = sound.lay([silent, incoming])[22000:24000, 0]
+    assert np.abs(np.diff(fade)).max() < 0.001

@@ -112,10 +112,10 @@ def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
     stop = before + len(part)
     out[before:stop] = part
     if mirror and before:
-        left = out[before:min(head + body, before + before + 1)]
+        left = part[:min(head - before + len(selected), before + 1)]
         out[:before] = np.pad(left, ((before, 0), (0, 0)), mode="reflect")[:before]
     if mirror and after:
-        right = out[max(head, stop - after - 1):stop]
+        right = part[max(head - before, len(part) - after - 1):]
         out[stop:] = np.pad(right, ((0, after), (0, 0)), mode="reflect")[-after:]
     return Piece(out, head, body, run)
 
