@@ -1,0 +1,53 @@
+{
+  "channels": 2,
+  "contacts_sha256": "5b212ddd76f0ac1b661adee9e840264817d889c5bbb423dcc971301b6928de44",
+  "film_sha256": "a35e6ec8f51024a78b47a82ab803b21170fc4065e63a4963e683b48914110e5f",
+  "fps": 24,
+  "frames": 792,
+  "limits": "Local staging, original effects only. No quality or speed qualification.",
+  "lufs": -18.1,
+  "mux_offsets_samples": [
+    0,
+    0,
+    0
+  ],
+  "ordered_pixels_sha256": "9b79c7c1d3c5fc9c39c49f357130763f2b558acec3240b7b0cfc38c6c656fa5c",
+  "peak_dbtp": -1.9,
+  "plan_sha256": "b065b5d26b798989e0e446d2f8e3561719d2f52c082be9ef0cd879c49f6c74d6",
+  "sample_rate": 48000,
+  "samples_per_channel": 1584000,
+  "schema": "signal-effects/1",
+  "size": [
+    1680,
+    720
+  ],
+  "stems_sha256": {
+    "boots.wav": "d2fa9c9dad3910771ece39023c680b22d7007ee10f734768d2911886fe9be631",
+    "brakes.wav": "6200d8598847fd639b3681c71685dcc3451301e77d99637069905644a1551de0",
+    "bridge.wav": "c4367db2fedeb0ab95d13d8f50880ec976df481bfef38c1d2ba74bc86ddc39f1",
+    "clatter.wav": "314b0c62c9ce5c75f65aeaf9784a265c575d788846a115b81a28f190c4824227",
+    "engine.wav": "456ab79a7104763ab439d7be537fc863138bf38d88395d2ed886f545a547be0f",
+    "interior.wav": "5c6caba25153e5150f8c86c2eefe55866238d23723b74eb69268c60c5d760534",
+    "rain.wav": "0861cbb867c05f33e52cb61a997fd7406f058fe87d1d52356bb1c884187e3152"
+  },
+  "takes_sha256": [
+    "6b32c76837002d447587b4afb66d27cc03629234b60bb0d585773edd4a3e993a",
+    "eec0e587c8ed3cc8ae91b64001362f00060d7ff673af18f7bd3fe95b1f854ae6",
+    "f244ee1855d613c52ee9a6a5a9e01df21f00d4d2adcdda8a9866f6c58092f170",
+    "1658cb20546d6b17afb21382cedff798eb8f405fa49e1f4959a0df7724222aee",
+    "0d2dddccf6278912f800f126480bdd888ef557e1197a0cb48f1d776ec7bfe82f",
+    "cfaa3bf1af810ad4b30f233a547ae6d6c68bd46645f0981469abe5a27f4474c1",
+    "0d97ba98c8ef8475b6e5afc548ee3d92f0d0a61c41df817c5e723c7d0449bdc0",
+    "aec6d96baf23bfc60dda10349f382c06b7299bac8604e4f755e9e453723d6cab",
+    "1d5e32aab9790a67587c527aa9315cd6adab9f495b35a02320d9b6306c9db9ec",
+    "ba9d1a43bf8d6fead2a4cbe8eee98ff13f6f49563d2765e5172427fa80913db1",
+    "fb83381a4ffe37dd525d00322574d7a93f5362d44233e2d3d79398369a6b045e",
+    "1c32d214eec92e2934e9e7097460757bd6bf47e0ca4107fbf3ebe5706858df01",
+    "d0839f1699b0efb95e66160450c4096873333b2ffac6a5fdfafbe60986f01de6",
+    "21ed5ac6018ceb7ed72b9ac15b9b7b676dd80ae51ce1fd1d9cef954acf5a2e87",
+    "66e57d66595c85d16b4cc230955331b888756a67c18df933c14ec1371abdbb7e",
+    "26520fb62f41e8ce38db4c1dd10b6134ebfcfde0d8364e53a9e05a786d3b3bff",
+    "fcb5e4eb813c439e345f14beb40f40d8e5851dee3eae93216ea1d64b7693dcc9"
+  ],
+  "time_base": "1/24000"
+}
