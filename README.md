@@ -7,6 +7,8 @@ camera or change the lighting, then measure the difference in the frames and sou
 [See a press leave a dent in foam](evidence/19-press/mint-preview.mp4) ·
 [Compare a railway draft with the finished shots](previs/films/signal-2/draft-and-film.jpg)
 
+[Why Leonardo exists, what it should become and what remains unproven](docs/LEONARDO.md)
+
 ## Start with a shot
 
 Run from the repository root with Python 3.11. Planning needs no Blender, model or account.

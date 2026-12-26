@@ -1,5 +1,8 @@
 # Roadmap
 
+This early checklist records the initial plan. For current direction, read the
+[shared project brief](LEONARDO.md) and [verified capabilities](../README.md).
+
 ## M0 — Reliable execution spine
 - [x] Structured scene specification and deterministic planner baseline
 - [x] Persistent skill experiment ledger
