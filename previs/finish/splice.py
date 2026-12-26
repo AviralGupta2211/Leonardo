@@ -418,6 +418,13 @@ def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, d
     return film, {"shot_rms_db": quiet, "steps_db": {"takes": bare, "with_beds": ends}}, notes
 
 
+def lay_sound(silent: Path, wav: Path, film: Path, text: str) -> None:
+    """Put a finished sound file under a silent film."""
+    media.run([*media.FFMPEG, "-i", str(silent), "-i", str(wav), "-map", "0:v", "-map", "1:a",
+               "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-metadata", f"comment={text}",
+               "-movflags", "+faststart", str(film)])
+
+
 def give_sound(track: np.ndarray, silent: Path, film: Path, want: dict, text: str) -> dict:
     """Write the film with its sound, and say how loud the finished file is.
 
@@ -429,9 +436,7 @@ def give_sound(track: np.ndarray, silent: Path, film: Path, want: dict, text: st
         levelled, _, _ = sound.level(track, want["lufs"], want["peak_db"] - spare)
         media.run([*media.FFMPEG, "-f", "f32le", "-ar", str(sound.RATE), "-ac", "2", "-i", "-",
                    "-c:a", "pcm_s24le", str(wav)], data=levelled.astype("<f4").tobytes())
-        media.run([*media.FFMPEG, "-i", str(silent), "-i", str(wav), "-map", "0:v", "-map", "1:a",
-                   "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-metadata", f"comment={text}",
-                   "-movflags", "+faststart", str(film)])
+        lay_sound(silent, wav, film, text)
         lufs, peak = sound.loudness(sound.load(film))
         if peak <= want["peak_db"]:
             break
