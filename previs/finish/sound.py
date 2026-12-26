@@ -44,11 +44,18 @@ def load(path: str | Path) -> np.ndarray:
     return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
 
 
-def load_bed(path: str | Path, samples: int) -> np.ndarray:
-    """A sound file made exactly `samples` long: cut, or repeated with a crossfade at each join."""
+def read(path: str | Path) -> np.ndarray:
+    """A sound file, or the sound of a film, as it is and as long as it is."""
+    if not Path(path).is_file():
+        raise media.ToolError(f"no such file: {path}")
     raw = media.run([*media.FFMPEG[:-1], "-i", str(path), "-vn", "-ac", "2", "-ar", str(RATE),
                      "-f", "f32le", "-"]).stdout
-    sound = np.frombuffer(raw, np.float32).reshape(-1, 2)
+    return np.frombuffer(raw, np.float32).reshape(-1, 2)
+
+
+def load_bed(path: str | Path, samples: int) -> np.ndarray:
+    """A sound file made exactly `samples` long: cut, or repeated with a crossfade at each join."""
+    sound = read(path)
     if len(sound) >= samples:
         return sound[:samples].copy()
     over = min(RATE, len(sound) // 4)
