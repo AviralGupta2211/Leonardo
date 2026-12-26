@@ -234,20 +234,44 @@ static void test_exr(bool ffmpeg) {
   io::save_exr(P("ff32.exr"), img, io::PixelType::Float, io::Compression::Zip);
   Case cases[3] = {{"h.exr", &img, true}, {"ff32.exr", &img, false}, {"frame16.exr", &f.color, true}};
   for (const Case& c : cases) {
-    if (!ff_raw(P(c.file), "gbrpf32le", raw)) { std::printf("skip exr: this ffmpeg cannot decode %s\n", c.file); continue; }
+    // Keep the decoder's native planar GBR output. Forcing gbrpf32le when the decoder
+    // emits gbrpf16le can route through a clamping scaler (HDR white becomes 1.0).
+    if (!ff_raw(P(c.file), "+", raw)) {
+      check(false, "exr: ffmpeg could not decode %s without conversion", c.file);
+      continue;
+    }
     const Image& ref = *c.ref;
     size_t npx = (size_t)ref.w * ref.h;
-    int diff = raw.size() == npx * 12 ? 0 : 1;
-    for (size_t i = 0; diff == 0 && i < npx; ++i) {
+    bool native_half = c.half && raw.size() == npx * 6;
+    if (!native_half && raw.size() != npx * 12) {
+      check(false, "exr: unexpected output length for %s (%zu bytes)", c.file, raw.size());
+      continue;
+    }
+    int diff = 0;
+    for (size_t i = 0; i < npx; ++i) {
       static const int PLANE[3] = {2, 0, 1};  // ffmpeg's planes are G, B, R
       for (int ch = 0; ch < 3; ++ch) {
-        float want = ref.d[i * 3 + (size_t)ch], got;
-        if (c.half) want = io::from_half(io::to_half(want));
-        std::memcpy(&got, &raw[((size_t)PLANE[ch] * npx + i) * 4], 4);
-        if (std::memcmp(&want, &got, 4) != 0) ++diff;
+        float want = ref.d[i * 3 + (size_t)ch];
+        size_t at = (size_t)PLANE[ch] * npx + i;
+        if (native_half) {
+          uint16_t bits = io::to_half(want);
+          if (std::memcmp(&bits, &raw[at * 2], 2) != 0) ++diff;
+        } else {
+          // Older decoders expand half channels directly to full precision.
+          if (c.half) want = io::from_half(io::to_half(want));
+          if (std::memcmp(&want, &raw[at * 4], 4) != 0) ++diff;
+        }
       }
     }
     check(diff == 0, "exr: ffmpeg decodes %s to exactly the values written (%d differ)", c.file, diff);
+    // Exercise the actual fallback for codecs our built-in EXR reader cannot open.
+    Image fallback, want = ref;
+    if (c.half)
+      for (float& value : want.d) value = io::from_half(io::to_half(value));
+    std::string why;
+    bool loaded = io::load_with_ffmpeg(P(c.file), fallback, &why, true);
+    check(loaded && same_bits(want, fallback),
+          "exr: external float loader preserves signed zero and HDR radiance in %s %s", c.file, why.c_str());
   }
 }
 

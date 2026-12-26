@@ -22,6 +22,7 @@
 //   if (lk::io::load_model("ship.obj", m, &err)) lk::io::add_model(scene, m, "ship", lk::io::fit(m.bounds(), 4.0f));
 #pragma once
 
+#include <cctype>
 #include <map>
 #include <unordered_map>
 
@@ -161,6 +162,11 @@ inline uint16_t to_half(float f) {
   uint32_t h = man >> shift, rem = man & ((1u << shift) - 1u), halfway = 1u << (shift - 1);
   if (rem > halfway || (rem == halfway && (h & 1u))) ++h;
   return (uint16_t)(sign | h);
+}
+// Linear image storage saturates finite highlights. Keep genuine infinities (e.g. sky depth),
+// NaNs and signed zero, and use the same nearest-even rounding as the IEEE converter above.
+inline uint16_t to_half_clamped(float f) {
+  return to_half(std::isfinite(f) ? clampf(f, -65504.0f, 65504.0f) : f);
 }
 inline float from_half(uint16_t h) {
   uint32_t sign = (uint32_t)(h & 0x8000u) << 16, e = (h >> 10) & 0x1fu, m = h & 0x3ffu, x;
@@ -684,9 +690,7 @@ inline bool save_exr(const std::string& path, int w, int h, std::vector<Plane> p
         const float* s = p.data + (size_t)y * w * p.stride;
         if (p.type == PixelType::Half) {
           for (int x = 0; x < w; ++x, s += p.stride, o += 2) {
-            float v = *s;
-            if (std::isfinite(v)) v = clampf(v, -65504.0f, 65504.0f);
-            uint16_t hv = to_half(v);
+            uint16_t hv = to_half_clamped(*s);
             o[0] = (uint8_t)hv; o[1] = (uint8_t)(hv >> 8);
           }
         } else {
@@ -1469,6 +1473,46 @@ inline bool have_ffmpeg() {
   static const bool ok = std::system("ffmpeg -version > /dev/null 2>&1") == 0;
   return ok;
 }
+// Newer EXR decoders can emit half channels. Automatic conversion to float32
+// via a scaler can clamp to [0,1]. Read native channels and widen them here.
+inline bool load_external_exr(const std::string& path, Image& img, std::string* err, ImageInfo* info) {
+  using namespace detail;
+  std::vector<uint8_t> data;
+  if (!read_pipe("ffprobe -v error -select_streams v:0 -show_entries stream=width,height,pix_fmt "
+                 "-of csv=p=0 -i " + shq(path) + " 2>/dev/null", data))
+    return fail(err, path + ": ffprobe is needed to verify the native EXR format");
+  int w = 0, h = 0;
+  char format[32] = {};
+  std::string description(data.begin(), data.end());
+  if (std::sscanf(description.c_str(), "%8d,%8d,%31[a-z0-9]", &w, &h, format) != 3 || !size_ok(w, h))
+    return fail(err, path + ": unusable EXR dimensions or pixel format");
+  const std::string fmt(format);
+  const bool grey = fmt == "grayf16le" || fmt == "grayf32le";
+  const bool alpha = fmt == "gbrapf16le" || fmt == "gbrapf32le";
+  if (!grey && !alpha && fmt != "gbrpf16le" && fmt != "gbrpf32le")
+    return fail(err, path + ": unsupported native EXR pixel format " + fmt);
+  const size_t bytes = fmt.find("16le") != std::string::npos ? 2 : 4;
+  const size_t pixels = (size_t)w * h;
+  // '+' prohibits an implicit format conversion, including after a decoder change.
+  if (!read_pipe("ffmpeg -v error -nostdin -noautorotate -i " + shq(path) +
+                 " -map 0:v:0 -frames:v 1 -f rawvideo -pix_fmt +" + fmt + " - 2>/dev/null", data)
+      || data.size() != pixels * bytes * (grey ? 1 : alpha ? 4 : 3))
+    return fail(err, path + ": unexpected native EXR output");
+  Image out(w, h, 3);
+  for (size_t i = 0; i < pixels; ++i) {
+    for (size_t c = 0; c < 3; ++c) {
+      const size_t plane = grey ? 0 : (c + 2) % 3;  // planar GBR(A) to RGB
+      const uint8_t* p = data.data() + bytes * (plane * pixels + i);
+      out.d[3 * i + c] = bytes == 2 ? from_half(rd16le(p)) : rdf32le(p);
+    }
+  }
+  img = std::move(out);
+  if (info) {
+    info->format = "ffmpeg"; info->w = w; info->h = h; info->channels = 3;
+    info->bits = (int)bytes * 8; info->maxval = 0; info->encoded = false;
+  }
+  return true;
+}
 // Decodes the first picture of any file ffmpeg understands (JPEG, TIFF, WebP, a video, ...).
 // as_float=false asks for 16-bit RGB, which suits display-encoded pictures; as_float=true asks for
 // 32-bit float RGB, which keeps values above 1 from formats such as EXR.
@@ -1477,8 +1521,11 @@ inline bool load_with_ffmpeg(const std::string& path, Image& img, std::string* e
   using namespace detail;
   FILE* probe = std::fopen(path.c_str(), "rb");
   if (!probe) return fail(err, "cannot open " + path);
+  uint8_t signature[4];
+  bool exr = as_float && std::fread(signature, 1, 4, probe) == 4 && rd32le(signature) == 0x01312f76u;
   std::fclose(probe);
   if (!have_ffmpeg()) return fail(err, path + ": not a format this kit reads itself, and ffmpeg is not installed to decode it");
+  if (exr) return load_external_exr(path, img, err, info);
   std::string cmd = "ffmpeg -v error -nostdin -i " + shq(path) + " -frames:v 1 -f image2pipe " +
                     (as_float ? "-c:v pfm -pix_fmt gbrpf32le" : "-c:v ppm -pix_fmt rgb48be") + " - 2>/dev/null";
   std::vector<uint8_t> bytes;
@@ -1575,6 +1622,7 @@ inline bool load_image(const std::string& path, Image& img, std::string* err = n
     if (!ok && opt.ffmpeg && e.find("not supported") != std::string::npos && have_ffmpeg()) {
       std::string e2;
       if (load_with_ffmpeg(path, raw, &e2, true, &fi)) ok = true;
+      else e += " (" + e2 + ")";
     }
   } else if (n >= 2 && p[0] == '#' && p[1] == '?') {
     ok = decode_hdr(p, n, raw, &e);

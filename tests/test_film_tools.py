@@ -30,15 +30,22 @@ TONE = "0.02*sin(2*PI*440*t)+0.4*sin(2*PI*1000*t)*between(t,1.25,1.75)"
 
 
 def ff(*args):
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y", *map(str, args)],
-                   check=True)
+    command = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y"]
+    subprocess.run([*command, *map(str, args)], check=True)
 
 
 def make_shot(path, colour, shift=0):
     """One second of a flat colour with a white box that moves every frame."""
-    ff("-f", "lavfi", "-i", f"color=c={colour}:s={SIZE[0]}x{SIZE[1]}:r=24:d=1",
-       "-f", "lavfi", "-i", "color=c=white:s=12x12:r=24:d=1", "-filter_complex",
-       f"[0:v][1:v]overlay=x='{6 + shift}+n*5':y='20+n*2'", "-frames:v", "24", *X264, path)
+    # Convert RGB like the kit. Tag the filtered frames too, since FFmpeg 9.1 can drop
+    # output-only primaries and transfer flags when the filter graph leaves them unknown.
+    graph = (
+        f"[0:v][1:v]overlay=x='{6 + shift}+n*5':y='20+n*2':format=rgb,"
+        "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,"
+        "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
+    )
+    ff("-f", "lavfi", "-i", f"color=c={colour}:s={SIZE[0]}x{SIZE[1]}:r=24:d=1,format=rgb24",
+       "-f", "lavfi", "-i", "color=c=white:s=12x12:r=24:d=1,format=rgba",
+       "-filter_complex", graph, "-frames:v", "24", *X264, path)
 
 
 def join(folder, name="demo"):
@@ -131,6 +138,43 @@ def test_timeline_that_disagrees_with_itself_is_reported(tmp_path):
         lktools.load_timeline(path)
 
 
+def test_find_output_selects_only_the_requested_mode(tmp_path):
+    for mode in lktools.MODES:
+        folder = tmp_path / mode
+        folder.mkdir()
+        write_timeline(folder)
+        (folder / f"demo-{mode}.mp4").touch()
+    with pytest.raises(lktools.ToolError, match="pick one with --mode"):
+        lktools.find_output(tmp_path)
+    for mode in lktools.MODES:
+        folder = tmp_path / mode
+        for source in (tmp_path, folder):
+            output = lktools.find_output(source, mode)
+            assert output.mode == mode and output.folder == folder
+            assert output.film == folder / f"demo-{mode}.mp4"
+
+
+def test_find_output_does_not_take_a_preview_from_the_final_folder(tmp_path):
+    folder = tmp_path / "final"
+    folder.mkdir()
+    write_timeline(folder)
+    (folder / "demo-preview.mp4").touch()
+    assert lktools.find_output(tmp_path, "final").film is None
+
+
+def test_review_cannot_substitute_preview_for_missing_final(tmp_path, capsys):
+    preview = tmp_path / "preview"
+    preview.mkdir()
+    write_timeline(preview)
+    (preview / "demo-preview.mp4").touch()
+    assert lktools.find_output(tmp_path).mode == "preview"
+    out = tmp_path / "review"
+    for source in (tmp_path, preview):
+        assert review.main([str(source), "--mode", "final", "--out", str(out)]) == 2
+        assert "--mode final" in capsys.readouterr().err
+        assert not out.exists()
+
+
 def test_small_helpers():
     assert lktools.frame_ranges([5, 3, 4, 9, 9]) == [(3, 5), (9, 9)]
     assert lktools.runs_of([False, True, True, False, True]) == [(1, 2), (4, 4)]
@@ -183,6 +227,9 @@ def test_probe_reports_what_was_built(film, timeline, tmp_path):
     assert found["fps"] == 24 and found["frames"] == 72
     tags = ("color_primaries", "color_transfer", "color_space", "color_range")
     assert [found[k] for k in tags] == ["bt709", "bt709", "bt709", "tv"]
+    # Merely relabelling BT.601 as BT.709 gives the red field a visible green component.
+    ((_, first),) = lktools.read_frames(film, frames=[0])
+    assert tuple(first[:3]) == pytest.approx((255, 0, 0), abs=8)
     assert found["faststart"] == "yes"
     assert (found["audio_codec"], found["sample_rate"], found["channels"]) == ("aac", "48000", 2)
     assert abs(found["audio_seconds"] - found["video_seconds"]) <= 1 / 24
@@ -192,6 +239,18 @@ def test_probe_reports_what_was_built(film, timeline, tmp_path):
     out = tmp_path / "probe.json"
     assert probe.main([str(film), "--audio", "required", "--json", str(out)]) == 0
     assert json.loads(out.read_text())["found"]["frames"] == 72
+
+
+def test_probe_rejects_bt709_matrix_without_primaries_or_transfer(tools_ready, tmp_path):
+    path = tmp_path / "matrix-only.mp4"
+    ff("-f", "lavfi", "-i", "color=black:s=160x90:r=24:d=1",
+       "-vf", "setparams=range=tv:colorspace=bt709:color_primaries=unknown:color_trc=unknown",
+       "-c:v", "libx264", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_range", "tv",
+       "-movflags", "+faststart", path)
+    report = probe.check(path, target=probe.build_target("kit", None, []))
+    assert not report["ok"]
+    failed = {row["check"] for row in report["checks"] if row["ok"] is False}
+    assert failed == {"colour primaries", "transfer function"}
 
 
 def test_probe_fails_on_each_mismatch(film, timeline, tmp_path, capsys):
@@ -278,13 +337,24 @@ def test_black_frozen_and_flash_frames_are_reported(film, timeline, tmp_path, ca
 # ---------------------------------------------------------------------------------------------
 # sound
 # ---------------------------------------------------------------------------------------------
+def loudnorm_values(stderr):
+    # FFmpeg can print the muxer summary before or after loudnorm's JSON.
+    data, _ = json.JSONDecoder().raw_decode(stderr, stderr.rindex("{"))
+    return float(data["input_i"]), float(data["input_tp"])
+
+
+@pytest.mark.parametrize("tail", ["", "[out#0/null] audio:2250KiB\nsize=N/A time=00:00:03.00\n"])
+def test_loudnorm_values_with_or_without_trailing_output(tail):
+    text = '[Parsed_loudnorm_0]\n{\n "input_i": "-10.53", "input_tp": "-7.52"\n}\n'
+    assert loudnorm_values(text + tail) == (-10.53, -7.52)
+
+
 def ffmpeg_loudness(path):
     """Integrated loudness and true peak from ffmpeg's loudnorm filter, a second implementation."""
     done = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-map", "0:a:0",
                            "-af", "loudnorm=print_format=json", "-f", "null", "-"],
                           capture_output=True, text=True, check=True)
-    data = json.loads(done.stderr[done.stderr.rindex("{"):])
-    return float(data["input_i"]), float(data["input_tp"])
+    return loudnorm_values(done.stderr)
 
 
 def test_sound_matches_ffmpeg_and_finds_the_loud_moment(film, timeline, tmp_path):
@@ -504,7 +574,8 @@ def write_metrics(folder, luma):
             "luma_p99": 1.0, "clip_low": 0.0, "clip_high": 0.01,
             "cam": {"pos": [0, 1, 5], "target": [0, 0, 0], "focal_mm": 35.0, "fstop": 2.8,
                     "focus": 5.0},
-            "objects": {"box": {"area": 0.01, "box": [0.1, 0.2, 0.2, 0.4]}}}) for local in range(24)]
+            "objects": {"box": {"area": 0.01, "box": [0.1, 0.2, 0.2, 0.4]}}})
+            for local in range(24)]
         (folder / f"metrics-shot-{shot:02d}.jsonl").write_text("\n".join(lines) + "\n")
 
 
@@ -553,7 +624,8 @@ def test_review_puts_measured_faults_first(run_folder, second_folder, tmp_path, 
     assert "has 24 frames but the timeline gives shot 01 30" in text
     assert "range or matrix mismatch" in text
     faults = (out / "review.md").read_text().split("## 2.")[0]
-    assert "- **cuts: the cut listed on frame 30 is on frame 24 in the video (-6 frames)**" in faults
+    fault = "- **cuts: the cut listed on frame 30 is on frame 24 in the video (-6 frames)**"
+    assert fault in faults
     # Against the first run only shot 2 differs, which --changed 2 allows.
     compared = result["reports"]["compare"]
     assert compared["ok"], compared["problems"]

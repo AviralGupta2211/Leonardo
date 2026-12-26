@@ -10,20 +10,25 @@
 //   return lk::run(film, argc, argv);   // from kit.h, which plugs in the renderer and the look
 #pragma once
 
+#include <cctype>
+#include <charconv>
 #include <climits>
 #include <map>
 #include <sys/stat.h>
 #include <sys/types.h>
 
 #include "anim.h"
+#include "io.h"
 #include "scene.h"
 
 #ifdef _WIN32
 #include <direct.h>
+#include <process.h>
 #define LK_POPEN _popen
 #define LK_PCLOSE _pclose
 #define LK_MKDIR(p) _mkdir(p)
 #else
+#include <unistd.h>
 #define LK_POPEN popen
 #define LK_PCLOSE pclose
 #define LK_MKDIR(p) mkdir(p, 0755)
@@ -136,13 +141,19 @@ class VideoWriter {
     w_ = w; h_ = h; path_ = path;
     if (!have_ffmpeg()) { std::fprintf(stderr, "lk: ffmpeg not found, cannot write %s\n", path.c_str()); return false; }
     make_dirs(dir_of(path));
+    // FFmpeg 9.1 can drop output-only primaries and transfer tags on a raw RGB pipe.
+    // Set them on the filtered frames as well, including when re-encoding cached passes.
     std::string cmd = strf(
-        "ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt rgb24 -s %dx%d -framerate %s -i - -an "
-        "-vf scale=in_range=full:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=%s "
-        "-c:v %s -preset %s -crf %d -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv "
+        "ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt rgb24 "
+        "-s %dx%d -framerate %s -i - -an "
+        "-vf scale=in_range=full:out_range=tv:out_color_matrix=bt709:"
+        "flags=accurate_rnd+full_chroma_int,format=%s,"
+        "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709 "
+        "-c:v %s -preset %s -crf %d -colorspace bt709 -color_primaries bt709 "
+        "-color_trc bt709 -color_range tv "
         "-movflags +faststart %s %s",
-        w, h, fps_string(fps).c_str(), e.pix_fmt.c_str(), e.codec.c_str(), e.preset.c_str(), e.crf, e.extra.c_str(),
-        sh(path).c_str());
+        w, h, fps_string(fps).c_str(), e.pix_fmt.c_str(), e.codec.c_str(), e.preset.c_str(),
+        e.crf, e.extra.c_str(), sh(path).c_str());
     pipe_ = LK_POPEN(cmd.c_str(), "w");
     return pipe_ != nullptr;
   }
@@ -197,60 +208,146 @@ inline bool mux_audio(const std::string& video, const std::string& wav, const st
 // ---------------------------------------------------------------------------------------------
 // Linear frame cache (half float), so a shot can be re-graded and re-encoded without rendering again
 // ---------------------------------------------------------------------------------------------
-inline uint16_t float_to_half(float f) {
-  uint32_t x;
-  std::memcpy(&x, &f, 4);
-  uint32_t sign = (x >> 16) & 0x8000u;
-  int exp = (int)((x >> 23) & 0xff) - 127 + 15;
-  uint32_t man = x & 0x7fffffu;
-  if (((x >> 23) & 0xff) == 0xff) return (uint16_t)(sign | 0x7c00u | (man ? 0x200u : 0));  // inf or nan
-  if (exp >= 31) return (uint16_t)(sign | 0x7bffu);                                          // too big: largest finite half
-  if (exp <= 0) {
-    if (exp < -10) return (uint16_t)sign;
-    man = (man | 0x800000u) >> (1 - exp);
-    return (uint16_t)(sign | ((man + 0x1000u) >> 13));
+inline uint16_t float_to_half(float f) { return io::to_half_clamped(f); }
+inline float half_to_float(uint16_t h) { return io::from_half(h); }
+
+namespace film_detail {
+
+// Publish only complete files. The previous file survives a short write or a failed rename.
+struct PendingFile {
+  std::string path, tmp;
+  explicit PendingFile(const std::string& p, const char* suffix = ".part")
+      : path(p) {
+    // Different shot workers can be publishing to the same mode directory.
+#ifdef _WIN32
+    const int pid = _getpid();
+#else
+    const int pid = getpid();
+#endif
+    tmp = p + "." + std::to_string(pid) + suffix;
   }
-  uint32_t h = sign | ((uint32_t)exp << 10) | ((man + 0x1000u) >> 13);
-  return (uint16_t)std::min<uint32_t>(h, sign | 0x7bffu);
-}
-inline float half_to_float(uint16_t h) {
-  uint32_t sign = (uint32_t)(h & 0x8000u) << 16, exp = (h >> 10) & 0x1f, man = h & 0x3ffu, x;
-  if (exp == 0) {
-    if (man == 0) x = sign;
-    else {
-      int e = -1;
-      do { ++e; man <<= 1; } while ((man & 0x400u) == 0);
-      x = sign | ((uint32_t)(127 - 15 - e) << 23) | ((man & 0x3ffu) << 13);
-    }
-  } else if (exp == 31) x = sign | 0x7f800000u | (man << 13);
-  else x = sign | ((exp - 15 + 127) << 23) | (man << 13);
-  float f;
-  std::memcpy(&f, &x, 4);
-  return f;
-}
-inline bool write_lkf(const std::string& path, const Image& img) {
-  FILE* f = std::fopen(path.c_str(), "wb");
-  if (!f) return false;
-  int32_t head[4] = {0x31464b4c /* "LKF1" */, img.w, img.h, img.c};
-  std::fwrite(head, sizeof(head), 1, f);
-  std::vector<uint16_t> buf(img.d.size());
-  for (size_t i = 0; i < buf.size(); ++i) buf[i] = float_to_half(img.d[i]);
-  bool ok = std::fwrite(buf.data(), 2, buf.size(), f) == buf.size();
+  PendingFile(const PendingFile&) = delete;
+  PendingFile& operator=(const PendingFile&) = delete;
+  ~PendingFile() { if (!tmp.empty()) std::remove(tmp.c_str()); }
+  bool publish() {
+    if (std::rename(tmp.c_str(), path.c_str()) != 0) return false;
+    tmp.clear();
+    return true;
+  }
+};
+
+// A matching filename alone says nothing about a clip's settings or whether an encode
+// finished. Bind the completion record to both the video and its measurement file.
+inline std::string fingerprint(const std::string& path) {
+  FILE* f = std::fopen(path.c_str(), "rb");
+  if (!f) return "";
+  uint8_t buf[65536];
+  uint32_t crc = 0;
+  long long bytes = 0;
+  while (size_t n = std::fread(buf, 1, sizeof(buf), f)) {
+    crc = io::crc32(buf, n, crc);
+    bytes += (long long)n;
+  }
+  bool ok = !std::ferror(f) && bytes > 0;
   std::fclose(f);
-  return ok;
+  return ok ? strf("%lld-%08x", bytes, (unsigned)crc) : "";
+}
+
+struct Clip {
+  PendingFile video, metrics, stamp;
+  Clip(const std::string& path, const std::string& rows)
+      : video(path, ".part.mp4"), metrics(rows), stamp(path + ".json") {}
+
+  static bool matches(const std::string& path, const std::string& rows, const Json& key) {
+    Json j;
+    return Json::load(path + ".json", j) && j["key"].dump() == key.dump() &&
+           !j["video"].string().empty() && j["video"].string() == fingerprint(path) &&
+           !j["metrics"].string().empty() && j["metrics"].string() == fingerprint(rows);
+  }
+
+  bool finish(const Json& key, const std::string& rows) {
+    if (!io::write_file(metrics.tmp, (const uint8_t*)rows.data(), rows.size())) return false;
+    std::string v = fingerprint(video.tmp), m = fingerprint(metrics.tmp);
+    if (v.empty() || m.empty()) return false;
+    Json j = Json::object();
+    j.set("key", key).set("video", v).set("metrics", m);
+    return j.save(stamp.tmp);
+  }
+  bool publish() { return video.publish() && metrics.publish() && stamp.publish(); }
+};
+
+// LKF1 remains the interchange format for plain linear passes. Driver-generated LKF2 adds
+// a JSON record and a checksum so the source measurements travel with the exact same pixels.
+constexpr int32_t lkf1 = 0x31464b4c, lkf2 = 0x32464b4c;
+constexpr size_t max_record = 16 * 1024 * 1024;
+inline bool valid_image(int w, int h, int c) {
+  return io::detail::size_ok(w, h) && c > 0 && c <= 4;
+}
+inline uint32_t frame_crc(const int32_t (&header)[4], const std::vector<uint16_t>& data,
+                          const std::string& record) {
+  uint32_t crc = io::crc32((const uint8_t*)header, sizeof(header));
+  crc = io::crc32((const uint8_t*)data.data(), data.size() * sizeof(uint16_t), crc);
+  return io::crc32((const uint8_t*)record.data(), record.size(), crc);
+}
+
+inline bool save_pass(const std::string& path, const Image& img, const Json* meta) {
+  if (!valid_image(img.w, img.h, img.c) || img.d.size() != (size_t)img.w * img.h * img.c)
+    return false;
+  const std::string record = meta ? meta->dump() : "";
+  if (record.size() > max_record) return false;
+  PendingFile pending(path);
+  std::vector<uint16_t> buf(img.d.size());
+  std::transform(img.d.begin(), img.d.end(), buf.begin(), float_to_half);
+  FILE* f = std::fopen(pending.tmp.c_str(), "wb");
+  if (!f) return false;
+  int32_t head[4] = {meta ? lkf2 : lkf1, img.w, img.h, img.c};
+  bool ok = std::fwrite(head, sizeof(head), 1, f) == 1 &&
+            std::fwrite(buf.data(), sizeof(uint16_t), buf.size(), f) == buf.size();
+  if (ok && meta) {
+    uint32_t crc = frame_crc(head, buf, record);
+    ok = std::fwrite(record.data(), 1, record.size(), f) == record.size() &&
+         std::fwrite(&crc, sizeof(crc), 1, f) == 1;
+  }
+  return std::fclose(f) == 0 && ok && pending.publish();
+}
+
+inline bool load_pass(const std::string& path, Image& img, Json& meta, int w, int h) {
+  using File = std::unique_ptr<FILE, decltype(&std::fclose)>;
+  File f(std::fopen(path.c_str(), "rb"), std::fclose);
+  int32_t head[4];
+  if (!f || std::fread(head, sizeof(head), 1, f.get()) != 1 ||
+      (head[0] != lkf1 && head[0] != lkf2) || !valid_image(head[1], head[2], head[3]))
+    return false;
+  if (w && (head[1] != w || head[2] != h || head[3] != 3)) return false;
+  // Validate sizes before allocating, including for a short or interrupted legacy cache.
+  const size_t count = (size_t)head[1] * head[2] * head[3];
+  const long long extra = file_size(path) - (long long)sizeof(head) - 2LL * (long long)count;
+  if (head[0] == lkf1 ? extra != 0 : extra <= 4 || extra > (long long)max_record + 4)
+    return false;
+  std::vector<uint16_t> buf(count);
+  if (std::fread(buf.data(), sizeof(uint16_t), count, f.get()) != count) return false;
+  Json parsed;
+  if (head[0] == lkf2) {
+    std::string record((size_t)extra - 4, '\0');
+    uint32_t crc;
+    if (std::fread(record.data(), 1, record.size(), f.get()) != record.size() ||
+        std::fread(&crc, sizeof(crc), 1, f.get()) != 1 || crc != frame_crc(head, buf, record) ||
+        !Json::parse(record, parsed) || !parsed.is_object()) return false;
+  }
+  if (std::fgetc(f.get()) != EOF || std::ferror(f.get())) return false;
+  img.resize(head[1], head[2], head[3]);
+  std::transform(buf.begin(), buf.end(), img.d.begin(), half_to_float);
+  meta = std::move(parsed);
+  return true;
+}
+}  // namespace film_detail
+
+inline bool write_lkf(const std::string& path, const Image& img) {
+  return film_detail::save_pass(path, img, nullptr);
 }
 inline bool read_lkf(const std::string& path, Image& img) {
-  FILE* f = std::fopen(path.c_str(), "rb");
-  if (!f) return false;
-  int32_t head[4];
-  if (std::fread(head, sizeof(head), 1, f) != 1 || head[0] != 0x31464b4c) { std::fclose(f); return false; }
-  img.resize(head[1], head[2], head[3]);
-  std::vector<uint16_t> buf(img.d.size());
-  bool ok = std::fread(buf.data(), 2, buf.size(), f) == buf.size();
-  std::fclose(f);
-  if (ok)
-    for (size_t i = 0; i < buf.size(); ++i) img.d[i] = half_to_float(buf[i]);
-  return ok;
+  Json meta;
+  return film_detail::load_pass(path, img, meta, 0, 0);
 }
 
 // Average blocks of pixels down to a smaller size. Used when a frame is rendered larger than the output.
@@ -428,6 +525,7 @@ struct Options {
   int crf = -1;
   bool list = false, help = false, resume = false, regrade = false, keep_cache = false, no_cache = false;
   bool no_audio = false, quiet = false;
+  bool seed_set = false;  // distinguish --seed 0 from an unspecified override
 };
 
 class Film {
@@ -439,6 +537,10 @@ class Film {
   uint32_t seed = 1;
   Scene scene;
   std::vector<Shot> shots;
+
+  // Bump these when changing inputs the driver cannot inspect (callbacks, assets or looks).
+  // A grade-only revision invalidates encoded clips but keeps their linear passes reusable.
+  std::string scene_revision, grade_revision;
 
   // Called once before the first frame: build meshes, materials, lights. Bake simulations here.
   std::function<void(Scene&)> build;
@@ -551,8 +653,8 @@ class Film {
     }
     job.scene = &scene;
     // Even sizes only: 4:2:0 video needs them, and a scale such as 0.667 would otherwise give 1281.
-    job.width = std::max(2, 2 * (int)std::lround(out_w * q.scale * 0.5));
-    job.height = std::max(2, 2 * (int)std::lround(out_h * q.scale * 0.5));
+    job.width = render_size(out_w, q.scale);
+    job.height = render_size(out_h, q.scale);
     job.mode = mode;
     job.q = q;
     job.seed = seed;
@@ -598,10 +700,13 @@ class Film {
 
   // Writes timeline.json and shotlist.md next to the renders.
   // `mode` and the render size say which run wrote the folder and what size its measurements refer to.
-  void write_timeline(const std::string& dir, const char* mode = "", int render_w = 0, int render_h = 0) const {
+  bool write_timeline(const std::string& dir, const char* mode = "",
+                      int render_w = 0, int render_h = 0) const {
     make_dirs(dir);
-    FILE* f = std::fopen((dir + "/timeline.json").c_str(), "w");
-    if (f) {
+    film_detail::PendingFile timeline(dir + "/timeline.json"), list(dir + "/shotlist.md");
+    FILE* f = std::fopen(timeline.tmp.c_str(), "w");
+    if (!f) return false;
+    {
       std::fprintf(f, "{\n  \"name\": \"%s\",\n  \"mode\": \"%s\",\n  \"fps\": %.6f,\n  \"width\": %d,\n  \"height\": %d,\n  \"render_width\": %d,\n"
                       "  \"render_height\": %d,\n  \"frames\": %d,\n  \"seconds\": %.6f,\n  \"shots\": [\n",
                    json_escape(name).c_str(), mode, fps, width, height, render_w > 0 ? render_w : width, render_h > 0 ? render_h : height,
@@ -617,10 +722,12 @@ class Film {
       std::vector<int> c = cuts();
       for (size_t i = 0; i < c.size(); ++i) std::fprintf(f, "%s%d", i ? ", " : "", c[i]);
       std::fprintf(f, "]\n}\n");
-      std::fclose(f);
+      bool ok = !std::ferror(f);
+      if (std::fclose(f) || !ok) return false;
     }
-    f = std::fopen((dir + "/shotlist.md").c_str(), "w");
-    if (f) {
+    f = std::fopen(list.tmp.c_str(), "w");
+    if (!f) return false;
+    {
       std::fprintf(f, "# %s\n\n%dx%d, %s fps, %d frames, %.2f s\n\n| Shot | Frames | Time | Lens | Name | Camera and action |\n|---|---|---|---|---|---|\n",
                    name.c_str(), width, height, fps_string(fps).c_str(), total_frames(), total_frames() / fps);
       for (size_t i = 0; i < shots.size(); ++i) {
@@ -628,8 +735,10 @@ class Film {
         std::fprintf(f, "| %d | %d-%d | %.2f-%.2f s | %.0f mm | %s | %s |\n", (int)i + 1, s.start, s.start + s.frames - 1, s.start / fps,
                      (s.start + s.frames) / fps, s.lens_mm, s.name.c_str(), s.note.c_str());
       }
-      std::fclose(f);
+      bool ok = !std::ferror(f);
+      if (std::fclose(f) || !ok) return false;
     }
+    return list.publish() && timeline.publish();
   }
 
   static void usage(const char* argv0) {
@@ -666,27 +775,64 @@ class Film {
       } else if (a == "--shot" || a == "--shots") {
         if (!parse_shots(next(), o.shots)) return false;
       } else if (a == "--frames") {
-        std::string v = next();
-        int a0 = 0, b0 = 0;
-        char tail = 0;
-        if (std::sscanf(v.c_str(), "%d:%d%c", &a0, &b0, &tail) == 2) { o.frame_lo = a0; o.frame_hi = b0; }
-        else if (std::sscanf(v.c_str(), "%d-%d%c", &a0, &b0, &tail) == 2) { o.frame_lo = a0; o.frame_hi = b0 + 1; }
-        else if (std::sscanf(v.c_str(), "%d%c", &a0, &tail) == 1) { o.frame_lo = a0; o.frame_hi = a0 + 1; }
-        else { std::fprintf(stderr, "lk: --frames wants A-B (both included), A:B (B left out) or one number\n"); return false; }
-        if (o.frame_hi <= o.frame_lo) { std::fprintf(stderr, "lk: --frames %s selects no frames\n", v.c_str()); return false; }
-      } else if (a == "--frame") o.still = std::atoi(next().c_str());
-      else if (a == "--png") o.still_path = next();
-      else if (a == "--stills") o.stills = std::atoi(next().c_str());
-      else if (a == "--aov") o.aov = next();
+        const std::string v = next();
+        const size_t sep = v.find_first_of(":-");
+        int lo, hi;
+        if (!number(v.substr(0, sep), lo) ||
+            (sep != std::string::npos && !number(v.substr(sep + 1), hi))) {
+          std::fprintf(stderr, "lk: --frames wants A-B, A:B or one nonnegative number\n");
+          return false;
+        }
+        if (sep == std::string::npos) hi = lo;
+        if (sep == std::string::npos || v[sep] == '-') {
+          if (hi == INT_MAX) return false;
+          ++hi;
+        }
+        if (hi <= lo) {
+          std::fprintf(stderr, "lk: --frames %s selects no frames\n", v.c_str());
+          return false;
+        }
+        o.frame_lo = lo;
+        o.frame_hi = hi;
+      } else if (a == "--frame") {
+        if (!number(next(), o.still)) {
+          std::fprintf(stderr, "lk: --frame wants a nonnegative frame number\n");
+          return false;
+        }
+      } else if (a == "--png") o.still_path = next();
+      else if (a == "--stills") {
+        if (!number(next(), o.stills) || o.stills == 0) {
+          std::fprintf(stderr, "lk: --stills wants a positive count\n");
+          return false;
+        }
+      } else if (a == "--aov") o.aov = next();
       else if (a == "--out") o.out = next();
       else if (a == "--res") {
-        std::string v = next();
-        if (std::sscanf(v.c_str(), "%dx%d", &o.width, &o.height) != 2) { std::fprintf(stderr, "lk: --res wants WxH\n"); return false; }
-      } else if (a == "--scale") o.scale = (float)std::atof(next().c_str());
-      else if (a == "--spp") o.spp = std::atoi(next().c_str());
-      else if (a == "--threads") o.threads = std::atoi(next().c_str());
-      else if (a == "--seed") o.seed = (uint32_t)std::strtoul(next().c_str(), nullptr, 10);
-      else if (a == "--crf") o.crf = std::atoi(next().c_str());
+        const std::string v = next();
+        const size_t sep = v.find('x');
+        if (sep == std::string::npos || !number(v.substr(0, sep), o.width) ||
+            !number(v.substr(sep + 1), o.height) || o.width < 2 || o.height < 2) {
+          std::fprintf(stderr, "lk: --res wants WxH, at least 2x2\n");
+          return false;
+        }
+      } else if (a == "--scale") {
+        const std::string v = next();
+        char* end = nullptr;
+        o.scale = std::strtof(v.c_str(), &end);
+        if (*end || !std::isfinite(o.scale) || o.scale <= 0) return false;
+      } else if (a == "--spp") {
+        if (!number(next(), o.spp) || !o.spp) return false;
+      } else if (a == "--threads") o.threads = std::atoi(next().c_str());
+      else if (a == "--seed") {
+        const std::string v = next();
+        const char* end = v.data() + v.size();
+        auto r = std::from_chars(v.data(), end, o.seed);
+        if (r.ec != std::errc() || r.ptr != end) {
+          std::fprintf(stderr, "lk: --seed wants an unsigned 32-bit number\n");
+          return false;
+        }
+        o.seed_set = true;
+      } else if (a == "--crf") o.crf = std::atoi(next().c_str());
       else if (a == "--resume") o.resume = true;
       else if (a == "--regrade") o.regrade = true;
       else if (a == "--keep-cache") o.keep_cache = true;
@@ -706,35 +852,60 @@ class Film {
   }
 
   int run(Options o) {
-    if (o.threads > 0) set_threads(o.threads);
-    if (o.seed) seed = o.seed;
-    if (o.width > 0 && o.height > 0) { width = o.width; height = o.height; }
-    width &= ~1; height &= ~1;  // 4:2:0 video needs even sizes
     layout();
     if (shots.empty()) { std::fprintf(stderr, "lk: the film has no shots\n"); return 2; }
+    if (!valid_selection(o)) {
+      std::fprintf(stderr, "lk: invalid or empty selection (film frames 0..%d, shots 1..%zu)\n",
+                   total_frames() - 1, shots.size());
+      return 2;
+    }
+    if (o.regrade && !o.aov.empty()) {
+      std::fprintf(stderr, "lk: --regrade has only linear RGB, no --aov buffers\n");
+      return 2;
+    }
+    if (o.threads > 0) set_threads(o.threads);
+    if (o.seed || o.seed_set) seed = o.seed;
+    if (o.width || o.height) {
+      if (o.width < 2 || o.height < 2) return 2;
+      width = o.width;
+      height = o.height;
+    }
+    width &= ~1; height &= ~1;  // 4:2:0 video needs even sizes
     if (o.list) { print_shot_list(); return 0; }
     Quality q = quality(o.mode);
     if (o.scale > 0) q.scale = o.scale;
     if (o.spp > 0) q.spp = o.spp;
+    if (!io::detail::size_ok(width, height) || !std::isfinite(q.scale) || q.scale <= 0 ||
+        std::max(width, height) * q.scale > (1 << 20)) return 2;
+    const int rw = render_size(width, q.scale), rh = render_size(height, q.scale);
+    if (!io::detail::size_ok(rw, rh)) return 2;
     Encode enc = encode;
     if (o.crf >= 0) enc.crf = o.crf;
     if (o.mode == Mode::Preview && encode.preset == "medium") enc.preset = "veryfast";
     if (o.mode == Mode::Guide) enc.crf = std::min(enc.crf, 14);
     std::string dir = out_dir(o);
     make_dirs(dir);
-    write_timeline(dir, mode_name(o.mode), std::max(2, 2 * (int)std::lround(width * q.scale * 0.5)),
-                   std::max(2, 2 * (int)std::lround(height * q.scale * 0.5)));
+    // A still or a failed regrade must not relabel an existing video.
+    if ((o.still >= 0 || o.stills > 0) && !file_exists(dir + "/timeline.json") &&
+        !write_timeline(dir, mode_name(o.mode), rw, rh)) return 1;
 
     // One still.
     if (o.still >= 0) {
       int si = shot_of_frame(o.still);
-      if (si < 0) { std::fprintf(stderr, "lk: frame %d is outside the film (0..%d)\n", o.still, total_frames() - 1); return 2; }
       std::string path = o.still_path.empty() ? dir + strf("/still-f%05d.png", o.still) : o.still_path;
       return write_still(si, o.still - shots[(size_t)si].start, o, q, path) ? 0 : 1;
     }
-    std::vector<int> sel = o.shots;
-    if (sel.empty())
+    // Overlapping shot ranges must not stage the same output twice.
+    std::vector<int> sel;
+    std::vector<bool> selected(shots.size(), o.shots.empty());
+    if (o.shots.empty()) {
       for (size_t i = 0; i < shots.size(); ++i) sel.push_back((int)i);
+    } else {
+      for (int si : o.shots) {
+        if (!selected[(size_t)si]) sel.push_back(si);
+        selected[(size_t)si] = true;
+      }
+    }
     // Evenly spaced stills per shot.
     if (o.stills > 0) {
       make_dirs(dir + "/stills");
@@ -749,80 +920,135 @@ class Film {
     }
 
     Timer total;
-    bool ranged = o.frame_lo >= 0;
-    bool use_cache = o.mode == Mode::Final && !o.no_cache;
+    const bool ranged = o.frame_lo >= 0;
+    const bool use_cache = (o.mode == Mode::Final || o.keep_cache) && !o.no_cache;
+    auto metrics_path = [&](int si) { return dir + strf("/metrics-shot-%02d.jsonl", si + 1); };
+    std::vector<std::unique_ptr<film_detail::Clip>> pending;
     for (int si : sel) {
       const Shot& s = shots[(size_t)si];
-      int lo = 0, hi = s.frames;
-      if (ranged) { lo = std::max(0, o.frame_lo - s.start); hi = std::min(s.frames, o.frame_hi - s.start); }
+      int lo = ranged ? std::max(0, o.frame_lo - s.start) : 0;
+      int hi = ranged ? std::min(s.frames, o.frame_hi - s.start) : s.frames;
       if (lo >= hi) continue;
       bool whole = lo == 0 && hi == s.frames;
-      std::string path = whole ? shot_file(o, si) : dir + strf("/shot-%02d-f%05d-%05d.mp4", si + 1, s.start + lo, s.start + hi - 1);
-      if (o.resume && !o.regrade && file_exists(path)) {
-        if (!o.quiet) std::printf("[%s] shot %02d exists, skipping (%s)\n", mode_name(o.mode), si + 1, path.c_str());
+      std::string path = whole ? shot_file(o, si)
+                               : dir + strf("/shot-%02d-f%05d-%05d.mp4", si + 1,
+                                            s.start + lo, s.start + hi - 1);
+      const std::string mpath = metrics_path(si);
+      const Json pass = pass_key(si, o.mode, q);
+      const Json key = clip_key(pass, enc, lo, hi);
+      if (o.resume && !o.regrade && film_detail::Clip::matches(path, mpath, key)) {
+        if (!o.quiet)
+          std::printf("[%s] shot %02d verified, skipping (%s)\n",
+                      mode_name(o.mode), si + 1, path.c_str());
         continue;
       }
       std::string cache_dir = dir + strf("/cache/shot-%02d", si + 1);
-      if (use_cache || o.regrade) make_dirs(cache_dir);
-      std::string tmp = path + ".part.mp4";
+      if (use_cache && !o.regrade) make_dirs(cache_dir);
+      auto clip = std::make_unique<film_detail::Clip>(path, mpath);
+      std::string rows;
+      if (!whole && file_exists(mpath) && !Json::read_text(mpath, rows)) return 1;
+      std::vector<Json> previous;
       VideoWriter vw;
-      if (!vw.open(tmp, width, height, fps, enc)) return 1;
-      std::string mpath = dir + strf("/metrics-shot-%02d.jsonl", si + 1);
-      FILE* mf = std::fopen(mpath.c_str(), whole ? "w" : "a");
+      if (!vw.open(clip->video.tmp, width, height, fps, enc)) return 1;
       Timer shot_timer;
       double render_seconds = 0;
       for (int local = lo; local < hi; ++local) {
         Frame frame;
         Image display;
-        Camera cam;
         PostCtx pc;
         pc.f = ctx(si, local, 0.0, o.mode);
         pc.mode = o.mode; pc.q = q; pc.out_w = width; pc.out_h = height;
-        pc.seed = hash_combine(seed, (uint32_t)(s.start + local));
-        std::string cpath = cache_dir + strf("/f%06d.lkf", s.start + local);
-        bool from_cache = false;
-        if ((o.regrade || (o.resume && use_cache)) && file_exists(cpath)) {
-          from_cache = read_lkf(cpath, frame.color);
-          if (from_cache) { frame.w = frame.color.w; frame.h = frame.color.h; pc.cam = evaluate(si, local, 0.0, o.mode); }
+        pc.seed = hash_combine(seed, (uint32_t)pc.f.frame);
+        std::string cpath = cache_dir + strf("/f%06d.lkf", pc.f.frame);
+        Json row;
+        bool cached = (o.regrade || (o.resume && use_cache)) &&
+                      restore(cpath, pass, pc.f, rw, rh, o.regrade, frame, row);
+        if (cached && row.is_null()) {
+          if (!legacy_metrics(mpath, pc.f, previous, row)) {
+            std::fprintf(stderr, "lk: cannot reuse measurements in %s\n", mpath.c_str());
+            return 1;
+          }
         }
-        if (!from_cache) {
-          if (o.regrade) { std::fprintf(stderr, "lk: --regrade needs %s, which is missing\n", cpath.c_str()); if (mf) std::fclose(mf); return 1; }
-          render_frame(si, local, o.mode, q, width, height, frame, &cam);
-          pc.cam = cam;
+        if (cached) {
+          pc.cam = evaluate(si, local, 0.0, o.mode);
+        } else {
+          if (o.regrade) {
+            std::fprintf(stderr, "lk: --regrade needs a compatible, intact %s\n", cpath.c_str());
+            return 1;
+          }
+          render_frame(si, local, o.mode, q, width, height, frame, &pc.cam);
           render_seconds += frame.seconds;
           if (o.mode != Mode::Guide && q.denoise && denoise) denoise(pc, frame);
-          if (use_cache) write_lkf(cpath, frame.color);
         }
         finish_frame(pc, frame, display, false);
-        if (!vw.write(display, pc.seed, o.mode != Mode::Guide)) { std::fprintf(stderr, "lk: writing to ffmpeg failed\n"); if (mf) std::fclose(mf); return 1; }
-        if (mf) write_metrics(mf, pc.f, pc.cam, frame, display);
+        FrameStats st = measure(frame, display);
+        if (!cached) {
+          row = source_metrics(pc.f, pc.cam, frame, st);
+          if (use_cache) {
+            Json meta = Json::object();
+            meta.set("pass", pass).set("source", row);
+            if (!film_detail::save_pass(cpath, frame.color, &meta)) {
+              std::fprintf(stderr, "lk: could not save cache %s\n", cpath.c_str());
+              return 1;
+            }
+          }
+        }
+        if (!vw.write(display, pc.seed, o.mode != Mode::Guide)) {
+          std::fprintf(stderr, "lk: writing to ffmpeg failed\n");
+          return 1;
+        }
+        row.set("luma_mean", st.luma_mean).set("luma_p01", st.luma_p01);
+        row.set("luma_p50", st.luma_p50).set("luma_p99", st.luma_p99);
+        row.set("clip_low", st.clip_low).set("clip_high", st.clip_high);
+        rows += row.dump() + "\n";
         if (on_frame) on_frame(pc.f, frame, display);
         if (!o.quiet) {
           int done = local - lo + 1, left = hi - lo - done;
           double per = shot_timer.seconds() / done;
-          std::printf("[%s] shot %02d %-18s frame %4d/%d (film %5d)  %6.2fs/frame  shot eta %s\n", mode_name(o.mode), si + 1, s.name.c_str(),
-                      local + 1, s.frames, s.start + local, per, eta(per * left).c_str());
+          std::printf("[%s] shot %02d %-18s frame %4d/%d (film %5d)  %6.2fs/frame  shot eta %s\n",
+                      mode_name(o.mode), si + 1, s.name.c_str(), local + 1, s.frames,
+                      s.start + local, per, eta(per * left).c_str());
           std::fflush(stdout);
         }
       }
-      if (mf) std::fclose(mf);
-      if (!vw.close()) { std::fprintf(stderr, "lk: ffmpeg reported an error for %s\n", tmp.c_str()); return 1; }
-      std::remove(path.c_str());
-      if (std::rename(tmp.c_str(), path.c_str()) != 0) { std::fprintf(stderr, "lk: could not move %s into place\n", tmp.c_str()); return 1; }
+      if (!vw.close() || !clip->finish(key, rows)) {
+        std::fprintf(stderr, "lk: could not finish %s and its metrics\n", path.c_str());
+        return 1;
+      }
+      // A late cache miss on a regrade must leave *all* previous shots and metrics intact.
+      if (o.regrade) pending.push_back(std::move(clip));
+      else if (!clip->publish()) {
+        std::fprintf(stderr, "lk: could not publish %s and its metrics\n", path.c_str());
+        return 1;
+      }
       if (!o.quiet)
-        std::printf("[%s] shot %02d done: %d frames in %s (render %s) -> %s\n", mode_name(o.mode), si + 1, hi - lo,
-                    eta(shot_timer.seconds()).c_str(), eta(render_seconds).c_str(), path.c_str());
+        std::printf("[%s] shot %02d done: %d frames in %s (render %s) -> %s\n",
+                    mode_name(o.mode), si + 1, hi - lo, eta(shot_timer.seconds()).c_str(),
+                    eta(render_seconds).c_str(), path.c_str());
+    }
+    for (auto& clip : pending) {
+      if (!clip->publish()) {
+        std::fprintf(stderr, "lk: could not publish %s\n", clip->video.path.c_str());
+        return 1;
+      }
+    }
+    if (!write_timeline(dir, mode_name(o.mode), rw, rh)) {
+      std::fprintf(stderr, "lk: could not write timeline in %s\n", dir.c_str());
+      return 1;
     }
 
-    // Assemble the film when every shot has a file.
+    // An unselected shot from an older render must not enter a new master.
     std::vector<std::string> parts;
-    bool all = true;
-    for (size_t i = 0; i < shots.size(); ++i) {
+    bool all = !ranged;
+    for (size_t i = 0; all && i < shots.size(); ++i) {
       std::string p = shot_file(o, (int)i);
-      if (!file_exists(p)) { all = false; break; }
+      if (!selected[i]) {
+        Json key = clip_key(pass_key((int)i, o.mode, q), enc, 0, shots[i].frames);
+        all = film_detail::Clip::matches(p, metrics_path((int)i), key);
+      }
       parts.push_back(p);
     }
-    if (all && !ranged) {
+    if (all) {
       std::string silent = dir + "/" + safe(name) + "-" + mode_name(o.mode) + "-silent.mp4";
       std::string out = film_file(o);
       if (!concat_videos(parts, silent)) { std::fprintf(stderr, "lk: joining the shots failed\n"); return 1; }
@@ -837,7 +1063,10 @@ class Film {
         }
       }
       if (with_audio) std::remove(silent.c_str());
-      else { std::remove(out.c_str()); std::rename(silent.c_str(), out.c_str()); }
+      else if (std::rename(silent.c_str(), out.c_str()) != 0) {
+        std::fprintf(stderr, "lk: could not publish %s\n", out.c_str());
+        return 1;
+      }
       if (!o.quiet) std::printf("[%s] film: %s  (%d frames, %.2f s, made in %s)\n", mode_name(o.mode), out.c_str(), total_frames(), total_frames() / fps, eta(total.seconds()).c_str());
       if (sound_failed) return 3;
     } else if (!o.quiet) {
@@ -848,6 +1077,69 @@ class Film {
 
  private:
   bool built_ = false;
+  static int render_size(int size, float scale) {
+    return std::max(2, 2 * (int)std::lround(size * scale * 0.5));
+  }
+  Json pass_key(int si, Mode mode, const Quality& q) const {
+    const Shot& s = shots[(size_t)si];
+    Json key = Json::object();
+    key.set("film", name).set("scene", scene_revision).set("mode", mode_name(mode));
+    key.set("width", width).set("height", height).set("fps", fps).set("seed", seed);
+    key.set("shot", si + 1).set("name", s.name).set("start", s.start).set("frames", s.frames);
+    key.set("story", s.story_start).set("speed", s.speed).set("lens", s.lens_mm);
+    key.set("shutter", s.shutter_deg >= 0 ? s.shutter_deg : shutter_deg);
+    key.set("scale", q.scale).set("spp", q.spp).set("max_depth", q.max_depth);
+    key.set("motion_blur", q.motion_blur).set("depth_of_field", q.depth_of_field);
+    key.set("denoise", q.denoise && bool(denoise)).set("clamp", q.clamp_indirect);
+    key.set("adaptive", q.adaptive).set("noise", q.noise_target).set("min_spp", q.min_spp);
+    return key;
+  }
+  Json clip_key(const Json& pass, const Encode& enc, int lo, int hi) const {
+    Json key = Json::object();
+    key.set("pass", pass).set("lo", lo).set("hi", hi).set("grade", grade_revision);
+    key.set("codec", enc.codec).set("crf", enc.crf).set("preset", enc.preset);
+    key.set("pix_fmt", enc.pix_fmt).set("extra", enc.extra).set("colour", "bt709-tv");
+    return key;
+  }
+
+  static bool matches_frame(const Json& row, const FrameCtx& f) {
+    return row["frame"].number(-1) == f.frame && row["shot"].number(-1) == f.shot + 1 &&
+           row["local"].number(-1) == f.local &&
+           std::fabs(row["story"].number(INF) - f.story) <= 0.0000051;
+  }
+
+  static bool restore(const std::string& path, const Json& pass, const FrameCtx& f,
+                      int w, int h, bool allow_legacy, Frame& frame, Json& row) {
+    Json meta;
+    if (!film_detail::load_pass(path, frame.color, meta, w, h)) return false;
+    if (meta.is_null()) {
+      if (!allow_legacy) return false;
+    } else {
+      if (meta["pass"].dump() != pass.dump() || !matches_frame(meta["source"], f))
+        return false;
+      row = meta["source"];
+      frame.seconds = row["render_s"].number();
+    }
+    frame.w = w;
+    frame.h = h;
+    return true;
+  }
+
+  // Only an explicit --regrade can import an untagged LKF1. Never guess its geometry
+  // from RGB or from another frame. Keep any matching measurements from the original run.
+  static bool legacy_metrics(const std::string& path, const FrameCtx& f,
+                             std::vector<Json>& previous, Json& row) {
+    if (previous.empty() && file_exists(path) && !Json::load_lines(path, previous)) return false;
+    for (auto it = previous.rbegin(); it != previous.rend(); ++it) {
+      if ((*it)["local"].number(-1) != f.local) continue;
+      if (!matches_frame(*it, f)) return false;
+      row = *it;
+      return true;
+    }
+    row = Json::object();
+    row.set("frame", f.frame).set("shot", f.shot + 1).set("local", f.local).set("story", f.story);
+    return true;
+  }
   void ensure_built() {
     if (built_) return;
     built_ = true;
@@ -863,43 +1155,85 @@ class Film {
     if (seconds < 5400) return strf("%.1fm", seconds / 60);
     return strf("%.1fh", seconds / 3600);
   }
+  static bool number(const std::string& text, int& value) {
+    const char* end = text.data() + text.size();
+    auto r = std::from_chars(text.data(), end, value);
+    return r.ec == std::errc() && r.ptr == end && value >= 0 && text.front() != '-';
+  }
+
   bool parse_shots(const std::string& spec, std::vector<int>& out) {
-    layout();
     size_t pos = 0;
     while (pos <= spec.size()) {
       size_t comma = spec.find(',', pos);
-      std::string tok = spec.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos);
+      std::string tok = spec.substr(pos, comma - pos);
       pos = comma == std::string::npos ? spec.size() + 1 : comma + 1;
-      if (tok.empty()) continue;
-      int a = 0, b = 0;
-      char extra = 0;
-      if (std::sscanf(tok.c_str(), "%d-%d%c", &a, &b, &extra) == 2) {
-        for (int k = a; k <= b; ++k)
-          if (k >= 1 && k <= (int)shots.size()) out.push_back(k - 1);
-      } else if (std::sscanf(tok.c_str(), "%d%c", &a, &extra) == 1) {
-        if (a < 1 || a > (int)shots.size()) { std::fprintf(stderr, "lk: there is no shot %d (the film has %d)\n", a, (int)shots.size()); return false; }
-        out.push_back(a - 1);
+      if (tok.empty()) {
+        std::fprintf(stderr, "lk: --shot needs a nonempty selection\n");
+        return false;
+      }
+      if (tok.find_first_not_of("0123456789-") == std::string::npos) {
+        size_t dash = tok.find('-');
+        int first, last;
+        if (!number(tok.substr(0, dash), first) ||
+            !number(dash == std::string::npos ? tok : tok.substr(dash + 1), last) ||
+            first < 1 || last < first || (size_t)last > shots.size()) {
+          std::fprintf(stderr, "lk: invalid shot selection '%s' (1..%zu)\n",
+                       tok.c_str(), shots.size());
+          return false;
+        }
+        for (int i = first - 1; i < last; ++i) out.push_back(i);
       } else {
-        bool found = false;
+        const size_t before = out.size();
         for (size_t i = 0; i < shots.size(); ++i)
-          if (shots[i].name.find(tok) != std::string::npos) { out.push_back((int)i); found = true; }
-        if (!found) { std::fprintf(stderr, "lk: no shot is named like '%s'\n", tok.c_str()); return false; }
+          if (shots[i].name.find(tok) != std::string::npos) out.push_back((int)i);
+        if (out.size() == before) {
+          std::fprintf(stderr, "lk: no shot is named like '%s'\n", tok.c_str());
+          return false;
+        }
       }
     }
     return true;
+  }
+
+  bool valid_selection(const Options& o) const {
+    const bool ranged = o.frame_lo != -1 || o.frame_hi != -1;
+    const int total = total_frames();
+    if (o.still < -1 || o.still >= total || o.stills < 0 ||
+        (o.still >= 0) + (o.stills > 0) + ranged > 1 ||
+        (ranged && (o.frame_lo < 0 || o.frame_hi <= o.frame_lo || o.frame_hi > total)))
+      return false;
+    bool selected = o.shots.empty();
+    for (int i : o.shots) {
+      if (i < 0 || (size_t)i >= shots.size()) return false;
+      const Shot& s = shots[(size_t)i];
+      if (ranged) selected |= o.frame_lo < s.start + s.frames && o.frame_hi > s.start;
+      else selected |= o.still < 0 || shot_of_frame(o.still) == i;
+    }
+    return selected;
   }
   bool write_still(int si, int local, const Options& o, const Quality& q, const std::string& path) {
     Frame frame;
     Image display;
     Camera cam;
-    render_frame(si, local, o.mode, q, width, height, frame, &cam);
     PostCtx pc;
     pc.f = ctx(si, local, 0.0, o.mode);
+    if (o.regrade) {
+      std::string pass = out_dir(o) + strf("/cache/shot-%02d/f%06d.lkf", si + 1, pc.f.frame);
+      Json row;
+      if (!restore(pass, pass_key(si, o.mode, q), pc.f, render_size(width, q.scale),
+                   render_size(height, q.scale), true, frame, row)) {
+        std::fprintf(stderr, "lk: --regrade needs a compatible, intact %s\n", pass.c_str());
+        return false;
+      }
+      cam = evaluate(si, local, 0.0, o.mode);
+    } else {
+      render_frame(si, local, o.mode, q, width, height, frame, &cam);
+    }
     pc.mode = o.mode; pc.q = q; pc.out_w = width; pc.out_h = height; pc.cam = cam;
     pc.seed = hash_combine(seed, (uint32_t)(shots[(size_t)si].start + local));
     Frame raw;
     if (!o.aov.empty()) raw = frame;
-    finish_frame(pc, frame, display);
+    finish_frame(pc, frame, display, !o.regrade);
     make_dirs(dir_of(path));
     std::vector<uint8_t> bytes = quantize_rgb8(display, pc.seed, o.mode != Mode::Guide);
     if (!write_png_rgb8(path, bytes.data(), display.w, display.h)) { std::fprintf(stderr, "lk: could not write %s\n", path.c_str()); return false; }
@@ -936,49 +1270,59 @@ class Film {
     p = (dot == std::string::npos ? p : p.substr(0, dot)) + "." + which + ".png";
     write_png(p, vis, false);
   }
-  void write_metrics(FILE* mf, const FrameCtx& f, const Camera& cam, const Frame& frame, const Image& display) const {
-    FrameStats st = measure(frame, display);
-    // Nearest surface in the frame, in metres; -1 when the frame shows only sky or has no depth buffer.
+  // Store only measurements that come from the render. A grade can change every display
+  // statistic, but it cannot recover the ID and depth buffers from linear RGB.
+  Json source_metrics(const FrameCtx& f, const Camera& cam, const Frame& frame,
+                      const FrameStats& st) const {
+    Json row = Json::object();
+    row.set("frame", f.frame).set("shot", f.shot + 1).set("local", f.local);
+    row.set("story", f.story).set("render_s", frame.seconds);
     double depth_min = -1;
     for (float d : frame.depth.d)
       if (d > 0 && d < INF && (depth_min < 0 || d < depth_min)) depth_min = d;
-    std::fprintf(mf, "{\"frame\": %d, \"shot\": %d, \"local\": %d, \"story\": %.5f, \"render_s\": %.3f, \"luma_mean\": %.4f, \"luma_p01\": %.4f, "
-                     "\"luma_p50\": %.4f, \"luma_p99\": %.4f, \"clip_low\": %.5f, \"clip_high\": %.5f, "
-                     "\"depth_min\": %.4f, "
-                     "\"cam\": {\"pos\": [%.6f, %.6f, %.6f], \"target\": [%.6f, %.6f, %.6f], \"focal_mm\": %.3f, \"sensor_mm\": %.3f, "
-                     "\"roll\": %.5f, \"fstop\": %.2f, \"focus\": %.3f}, \"objects\": {",
-                 f.frame, f.shot + 1, f.local, f.story, frame.seconds, st.luma_mean, st.luma_p01, st.luma_p50, st.luma_p99, st.clip_low, st.clip_high,
-                 depth_min, cam.pos.x, cam.pos.y, cam.pos.z, cam.target.x, cam.target.y, cam.target.z, cam.focal_mm, cam.sensor_mm, cam.roll,
-                 cam.fstop, cam.focus_distance());
-    bool first = true;
-    double fw = frame.id.w > 0 ? frame.id.w : 1, fh = frame.id.h > 0 ? frame.id.h : 1;
+    row.set("depth_min", depth_min);
+    Json camera = Json::object();
+    camera.set("pos", Json::array().push(cam.pos.x).push(cam.pos.y).push(cam.pos.z));
+    camera.set("target", Json::array().push(cam.target.x).push(cam.target.y).push(cam.target.z));
+    camera.set("focal_mm", cam.focal_mm).set("sensor_mm", cam.sensor_mm).set("roll", cam.roll);
+    camera.set("fstop", cam.fstop).set("focus", cam.focus_distance());
+    row.set("cam", camera);
+
     // Objects that share a name are reported together.
     std::map<std::string, ObjectStat> by_name;
-    std::map<std::string, Aabb> world_box;  // of the mesh objects behind each name
+    std::map<std::string, Aabb> world_box;
     for (const auto& kv : st.objects) {
-      std::string nm = kv.first < (int)scene.objects.size() ? scene.objects[(size_t)kv.first].name
-                       : (kv.first - (int)scene.objects.size() < (int)scene.implicits.size() ? scene.implicits[(size_t)(kv.first - (int)scene.objects.size())].name : std::string());
-      if (nm.empty()) continue;
-      if (kv.first < (int)scene.objects.size()) {
-        const Object& ob = scene.objects[(size_t)kv.first];
-        if (ob.mesh >= 0 && (size_t)ob.mesh < scene.meshes.size()) world_box[nm].grow(xf_aabb(ob.xf, scene.meshes[(size_t)ob.mesh]->bounds()));
+      size_t id = (size_t)kv.first;
+      std::string nm;
+      if (id < scene.objects.size()) {
+        const Object& ob = scene.objects[id];
+        nm = ob.name;
+        if (!nm.empty() && ob.mesh >= 0 && (size_t)ob.mesh < scene.meshes.size())
+          world_box[nm].grow(xf_aabb(ob.xf, scene.meshes[(size_t)ob.mesh]->bounds()));
+      } else if (id - scene.objects.size() < scene.implicits.size()) {
+        nm = scene.implicits[id - scene.objects.size()].name;
       }
+      if (nm.empty()) continue;
       ObjectStat& o = by_name[nm];
       o.px += kv.second.px;
       o.x0 = std::min(o.x0, kv.second.x0); o.y0 = std::min(o.y0, kv.second.y0);
       o.x1 = std::max(o.x1, kv.second.x1); o.y1 = std::max(o.y1, kv.second.y1);
     }
+    Json objects = Json::object();
+    const double fw = frame.id.w, fh = frame.id.h;
     for (const auto& kv : by_name) {
       const ObjectStat& o = kv.second;
-      std::fprintf(mf, "%s\"%s\": {\"area\": %.5f, \"box\": [%.4f, %.4f, %.4f, %.4f]", first ? "" : ", ", json_escape(kv.first).c_str(),
-                   (double)o.px / (fw * fh), o.x0 / fw, o.y0 / fh, (o.x1 + 1) / fw, (o.y1 + 1) / fh);
+      Json box = Json::array();
+      box.push(o.x0 / fw).push(o.y0 / fh).push((o.x1 + 1) / fw).push((o.y1 + 1) / fh);
+      Json item = Json::object();
+      item.set("area", o.px / (fw * fh)).set("box", box);
       auto wb = world_box.find(kv.first);
-      // Metres from the camera to the centre of the object's bounds.
-      if (wb != world_box.end() && !wb->second.empty()) std::fprintf(mf, ", \"dist\": %.4f", (double)distance(cam.pos, wb->second.centre()));
-      std::fprintf(mf, "}");
-      first = false;
+      if (wb != world_box.end() && !wb->second.empty())
+        item.set("dist", distance(cam.pos, wb->second.centre()));
+      objects.set(kv.first, std::move(item));
     }
-    std::fprintf(mf, "}}\n");
+    row.set("objects", std::move(objects));
+    return row;
   }
 };
 

@@ -249,19 +249,26 @@ class Output:
 
 
 def find_output(folder: Path | str, mode: str | None = None) -> Output:
+    """Find a render by mode. Infer the folder and joined movie only without an explicit mode."""
     folder = Path(folder)
     if not folder.is_dir():
         raise ToolError(f"{folder} is not a folder")
-    if mode:
-        folder = folder / mode if (folder / mode / "timeline.json").is_file() else folder
-    if not (folder / "timeline.json").is_file():
+    if mode is not None:
+        if mode not in MODES:
+            raise ToolError(f"unknown render mode {mode!r}")
+        if (folder / mode / "timeline.json").is_file():
+            folder = folder / mode
+        elif folder.absolute().name != mode or not (folder / "timeline.json").is_file():
+            raise ToolError(f"no timeline.json for --mode {mode} in {folder}")
+    elif not (folder / "timeline.json").is_file():
         found = [m for m in MODES if (folder / m / "timeline.json").is_file()]
         if len(found) != 1:
             what = f"holds {', '.join(found)}; pick one with --mode" if found else "has none"
             raise ToolError(f"expected timeline.json in {folder}, which {what}")
         folder = folder / found[0]
     timeline = load_timeline(folder / "timeline.json")
-    mode = folder.name if folder.name in MODES else ""
+    name = folder.absolute().name
+    render_mode = name if name in MODES else ""
     shots, metrics = {}, {}
     for path in sorted(folder.glob("shot-*.mp4")):
         found = re.fullmatch(r"shot-(\d+)-(.+)\.mp4", path.name)
@@ -272,8 +279,10 @@ def find_output(folder: Path | str, mode: str | None = None) -> Output:
         found = re.fullmatch(r"metrics-shot-(\d+)\.jsonl", path.name)
         if found:
             metrics[int(found[1])] = path
-    film = folder / f"{safe_name(timeline.name)}-{mode}.mp4"
+    film = folder / f"{safe_name(timeline.name)}-{render_mode}.mp4"
     if not film.is_file():
+        film = None
+    if film is None and mode is None:
         others = [
             p
             for p in sorted(folder.glob("*.mp4"))
@@ -282,7 +291,9 @@ def find_output(folder: Path | str, mode: str | None = None) -> Output:
         joined = [p for p in others if not p.name.endswith(("-silent.mp4", ".part.mp4"))]
         film = joined[0] if len(joined) == 1 else (others[0] if len(others) == 1 else None)
     wav = folder / f"{safe_name(timeline.name)}.wav"
-    return Output(folder, mode, timeline, film, shots, metrics, wav if wav.is_file() else None)
+    return Output(
+        folder, render_mode, timeline, film, shots, metrics, wav if wav.is_file() else None
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -497,7 +508,9 @@ def pil() -> SimpleNamespace:
     try:
         from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageStat
     except ImportError as exc:
-        raise ToolError("this step works on pictures and needs Pillow (pip install Pillow)") from exc
+        raise ToolError(
+            "this step works on pictures and needs Pillow (pip install Pillow)"
+        ) from exc
     return SimpleNamespace(Image=Image, ImageChops=ImageChops, ImageDraw=ImageDraw,
                            ImageFilter=ImageFilter, ImageFont=ImageFont, ImageStat=ImageStat)
 

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Tile PNG stills into one sheet no wider than 960 px: sheet.py out.png cols cellw in1.png in2.png ..."""
 import sys
+
 from PIL import Image, ImageDraw
+
 out, cols, cw = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 files = sys.argv[4:]
 ims = [Image.open(f).convert("RGB") for f in files]
