@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import os
 import statistics
 import sys
 import time
@@ -31,6 +32,16 @@ import reuse
 import scene
 
 STORE = reuse.Store
+CHOICE = "ABLATE_PACKED"
+
+
+def chosen(folder: Path, **_) -> reuse.Store:
+    return STORE(folder, packed=os.environ[CHOICE] == "yes")
+
+
+# polish.py works in processes of its own. They read this file again, so the choice has to be made here to reach them.
+if CHOICE in os.environ:
+    reuse.Store = chosen
 VARIANTS = {  # kept pictures are packed, short parts and their length, room for the next edit
     "issue 217: whole pictures, whole pieces": (False, None, 10**12),
     "only packed": (True, None, 10**12),
@@ -83,7 +94,7 @@ def main() -> int:
     result = {"size": size, "variants": {}}
     for name, (packed, length, limit) in VARIANTS.items():
         out, times = args.out / f"variant-{len(result['variants'])}", []
-        reuse.Store = STORE if packed is None else (lambda folder, packed=packed, **_: STORE(folder, packed=packed))
+        os.environ[CHOICE], reuse.Store = "yes" if packed else "no", chosen
         parts.LENGTH = length or 12
         film = functools.partial(polish.polish, keep=True) if length is None else functools.partial(parts.make, limit=limit)
         for by in (0, 3, -2, 1):
@@ -97,7 +108,9 @@ def main() -> int:
             "kept_mb": round(sum(f.stat().st_size for k in ("kept", "pieces", "parts") for f in (out / k).rglob("*")
                                  if f.is_file()) / 1e6)}
         print(name, result["variants"][name], flush=True)
-    reuse.Store = STORE
+    kept = [v["kept_mb"] for v in result["variants"].values()]
+    if not (kept[1] < 0.8 * kept[0] and kept[3] < 0.8 * kept[2]):
+        raise RuntimeError(f"the choice to pack did not reach the tools: {kept}")
     result["packing"] = packing(args.out / "variant-0/film.mp4")
     (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     return 0

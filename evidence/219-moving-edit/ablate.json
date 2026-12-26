@@ -1,0 +1,110 @@
+{
+ "size": [
+  1920,
+  822
+ ],
+ "variants": {
+  "issue 217: whole pictures, whole pieces": {
+   "first_film_seconds": 54.7,
+   "trim_seconds": [
+    27.8,
+    27.1,
+    26.3
+   ],
+   "trim_median": 27.1,
+   "film_mb": 37.9,
+   "kept_mb": 861
+  },
+  "only packed": {
+   "first_film_seconds": 58.6,
+   "trim_seconds": [
+    29.9,
+    30.0,
+    28.2
+   ],
+   "trim_median": 29.9,
+   "film_mb": 37.9,
+   "kept_mb": 462
+  },
+  "only parts of 12": {
+   "first_film_seconds": 44.2,
+   "trim_seconds": [
+    6.1,
+    5.3,
+    4.4
+   ],
+   "trim_median": 5.3,
+   "film_mb": 37.6,
+   "kept_mb": 757
+  },
+  "both, parts of 12": {
+   "first_film_seconds": 44.5,
+   "trim_seconds": [
+    6.0,
+    5.5,
+    4.7
+   ],
+   "trim_median": 5.5,
+   "film_mb": 37.6,
+   "kept_mb": 358
+  },
+  "both, parts of 6": {
+   "first_film_seconds": 42.9,
+   "trim_seconds": [
+    6.2,
+    5.5,
+    4.0
+   ],
+   "trim_median": 5.5,
+   "film_mb": 37.6,
+   "kept_mb": 353
+  },
+  "both, parts of 24": {
+   "first_film_seconds": 51.2,
+   "trim_seconds": [
+    6.6,
+    6.8,
+    6.6
+   ],
+   "trim_median": 6.6,
+   "film_mb": 37.7,
+   "kept_mb": 368
+  },
+  "both, parts of 12, no pictures kept": {
+   "first_film_seconds": 44.9,
+   "trim_seconds": [
+    11.2,
+    14.1,
+    13.6
+   ],
+   "trim_median": 13.6,
+   "film_mb": 37.6,
+   "kept_mb": 37
+  }
+ },
+ "packing": {
+  "zlib, level 1": {
+   "share": 0.451,
+   "ms": 57
+  },
+  "PNG, level 1": {
+   "share": 0.385,
+   "ms": 85
+  },
+  "WebP, lossless": {
+   "share": 0.195,
+   "ms": 701
+  },
+  "Huffman alone": {
+   "share": 0.792,
+   "ms": 38
+  },
+  "over green, over the left, Huffman (used)": {
+   "share": 0.285,
+   "ms": 39
+  },
+  "reading the used one back": {
+   "ms": 41
+  }
+ }
+}

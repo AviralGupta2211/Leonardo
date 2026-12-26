@@ -1,0 +1,594 @@
+{
+ "size": [
+  958,
+  410
+ ],
+ "lossless": true,
+ "first": {
+  "edits": {
+   "first film": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 144,
+    "pictures_coded": 144,
+    "sounds_made": 4,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 168,
+     "contact shadow": 160,
+     "reflection": 154,
+     "mechanism": 153,
+     "hand shadow": 59,
+     "hand": 59
+    }
+   },
+   "cut +3": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 3,
+    "pictures_coded": 12,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "48-50",
+    "changed_while_covered": ""
+   },
+   "contact +3": {
+    "right": true,
+    "faults": [],
+    "strike": 222000,
+    "pictures_made": 52,
+    "pictures_coded": 60,
+    "sounds_made": 2,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 77,
+     "reflection": 71,
+     "mechanism": 70,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "92-143",
+    "changed_while_covered": ""
+   },
+   "another wheel behind the hand": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 53,
+    "pictures_coded": 60,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 63,
+     "reflection": 60,
+     "mechanism": 60,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "91-143",
+    "changed_while_covered": "91",
+    "protected": {
+     "pictures": 53,
+     "pixels": 17839582,
+     "changed": 0,
+     "hand_or_its_shadow_changed": 0
+    },
+    "last_visible_and_first_visible": [
+     76,
+     92
+    ],
+    "changed_there": [
+     false,
+     true
+    ]
+   },
+   "another wheel for the whole shot": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 126,
+    "pictures_coded": 144,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 97,
+     "reflection": 154,
+     "mechanism": 153,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "0-76, 91-143",
+    "changed_while_covered": "91",
+    "protected": {
+     "pictures": 53,
+     "pixels": 17839582,
+     "changed": 0,
+     "hand_or_its_shadow_changed": 0
+    },
+    "last_visible_and_first_visible": [
+     76,
+     92
+    ],
+    "changed_there": [
+     true,
+     true
+    ]
+   },
+   "a colder lamp": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 123,
+    "pictures_coded": 132,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 147,
+     "contact shadow": 139,
+     "reflection": 133,
+     "mechanism": 132,
+     "hand shadow": 59,
+     "hand": 59
+    },
+    "pictures_that_differ_from_the_first_film": "21-143",
+    "changed_while_covered": "77-91"
+   },
+   "a quieter strike": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 0,
+    "pictures_coded": 0,
+    "sounds_made": 2,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "",
+    "changed_while_covered": ""
+   },
+   "undo": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 0,
+    "pictures_coded": 0,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "",
+    "changed_while_covered": ""
+   }
+  },
+  "faults": {
+   "stale camera": {
+    "refused": true,
+    "faults": [
+     "96 different pictures",
+     "96 different pictures by opencv"
+    ],
+    "different_pictures": "48-143",
+    "right_after_repair": true
+   },
+   "leaking foreground": {
+    "refused": true,
+    "faults": [
+     "41 different pictures",
+     "41 different pictures by opencv"
+    ],
+    "different_pictures": "63-103",
+    "right_after_repair": true
+   },
+   "stale shadow": {
+    "refused": true,
+    "faults": [
+     "53 different pictures",
+     "53 different pictures by opencv"
+    ],
+    "different_pictures": "91-143",
+    "right_after_repair": true
+   },
+   "cue one sample late": {
+    "refused": true,
+    "faults": [
+     "the strike is at 216001, not 216000",
+     "the sound differs",
+     "the coded differs"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true
+   },
+   "cue one picture late": {
+    "refused": true,
+    "faults": [
+     "the strike is at 218000, not 216000",
+     "the strike of the delivered film is at 218000, not 216000",
+     "the sound differs",
+     "the coded differs"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true
+   },
+   "damaged entries": {
+    "damaged": 140,
+    "right_after_repair": true,
+    "refused": true,
+    "found_by": "the seals of the store, before the film was made"
+   },
+   "a part in the place of another": {
+    "refused": true,
+    "faults": [
+     "finished pictures differ from the selected parts"
+    ],
+    "right_after_repair": true
+   },
+   "pictures half a frame late": {
+    "refused": true,
+    "faults": [
+     "a picture is not on its place in time"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true
+   },
+   "no sound": {
+    "refused": true,
+    "faults": [
+     "sound of the film: has no sound that decodes",
+     "the coded differs"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true
+   },
+   "no pictures": {
+    "refused": true,
+    "faults": [
+     "pictures: does not decode: eams.\nTo ignore this, add a trailing '?' to the map.\nFailed to set value '0:v' for option 'map': Invalid argument\nError parsing options for output file -.\nError opening output files: Invalid argument\n",
+     "144 different pictures",
+     "144 different pictures by opencv"
+    ],
+    "different_pictures": "0-143",
+    "right_after_repair": true
+   },
+   "one picture missing": {
+    "refused": true,
+    "faults": [
+     "143 and 143 pictures, not 144",
+     "285696 coded samples",
+     "1 different pictures",
+     "1 different pictures by opencv"
+    ],
+    "different_pictures": "143",
+    "right_after_repair": true
+   },
+   "the same silent film twice": {
+    "refused": true,
+    "faults": [
+     "reference: the strike is at None, not 216000",
+     "reference: the strike of the delivered film is at None, not 216000",
+     "the strike is at None, not 216000",
+     "the strike of the delivered film is at None, not 216000"
+    ],
+    "right_after_repair": true
+   }
+  }
+ },
+ "withheld": {
+  "edits": {
+   "first film": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 144,
+    "pictures_coded": 144,
+    "sounds_made": 4,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 168,
+     "contact shadow": 168,
+     "reflection": 157,
+     "mechanism": 157,
+     "hand shadow": 49,
+     "hand": 49
+    }
+   },
+   "cut +3": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 3,
+    "pictures_coded": 12,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "48-50",
+    "changed_while_covered": ""
+   },
+   "contact +3": {
+    "right": true,
+    "faults": [],
+    "strike": 208000,
+    "pictures_made": 62,
+    "pictures_coded": 84,
+    "sounds_made": 2,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 93,
+     "reflection": 82,
+     "mechanism": 82,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "68, 72, 85-143",
+    "changed_while_covered": ""
+   },
+   "another wheel behind the hand": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 59,
+    "pictures_coded": 60,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 73,
+     "reflection": 67,
+     "mechanism": 67,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "85-143",
+    "changed_while_covered": "",
+    "protected": {
+     "pictures": 43,
+     "pixels": 14567751,
+     "changed": 0,
+     "hand_or_its_shadow_changed": 0
+    },
+    "last_visible_and_first_visible": [
+     73,
+     85
+    ],
+    "changed_there": [
+     false,
+     true
+    ]
+   },
+   "another wheel for the whole shot": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 130,
+    "pictures_coded": 144,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 95,
+     "reflection": 157,
+     "mechanism": 157,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "0-73, 85-143",
+    "changed_while_covered": "",
+    "protected": {
+     "pictures": 43,
+     "pixels": 14567751,
+     "changed": 0,
+     "hand_or_its_shadow_changed": 0
+    },
+    "last_visible_and_first_visible": [
+     73,
+     85
+    ],
+    "changed_there": [
+     true,
+     true
+    ]
+   },
+   "a colder lamp": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 135,
+    "pictures_coded": 144,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 159,
+     "contact shadow": 159,
+     "reflection": 148,
+     "mechanism": 148,
+     "hand shadow": 49,
+     "hand": 49
+    },
+    "pictures_that_differ_from_the_first_film": "9-143",
+    "changed_while_covered": "74-84"
+   },
+   "a quieter strike": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 0,
+    "pictures_coded": 0,
+    "sounds_made": 2,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "",
+    "changed_while_covered": ""
+   },
+   "undo": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 0,
+    "pictures_coded": 0,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "",
+    "changed_while_covered": ""
+   }
+  },
+  "faults": {
+   "stale camera": {
+    "refused": true,
+    "faults": [
+     "96 different pictures",
+     "96 different pictures by opencv"
+    ],
+    "different_pictures": "48-143",
+    "right_after_repair": true
+   },
+   "leaking foreground": {
+    "refused": true,
+    "faults": [
+     "33 different pictures",
+     "33 different pictures by opencv"
+    ],
+    "different_pictures": "62-94",
+    "right_after_repair": true
+   },
+   "stale shadow": {
+    "refused": true,
+    "faults": [
+     "59 different pictures",
+     "59 different pictures by opencv"
+    ],
+    "different_pictures": "85-143",
+    "right_after_repair": true
+   },
+   "cue one sample late": {
+    "refused": true,
+    "faults": [
+     "the strike is at 202001, not 202000",
+     "the sound differs",
+     "the coded differs"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true
+   },
+   "cue one picture late": {
+    "refused": true,
+    "faults": [
+     "the strike is at 204000, not 202000",
+     "the strike of the delivered film is at 204000, not 202000",
+     "the sound differs",
+     "the coded differs"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true
+   },
+   "damaged entries": {
+    "damaged": 140,
+    "right_after_repair": true,
+    "refused": true,
+    "found_by": "the seals of the store, before the film was made"
+   },
+   "a part in the place of another": {
+    "refused": true,
+    "faults": [
+     "finished pictures differ from the selected parts"
+    ],
+    "right_after_repair": true
+   },
+   "pictures half a frame late": {
+    "refused": true,
+    "faults": [
+     "a picture is not on its place in time"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true
+   },
+   "no sound": {
+    "refused": true,
+    "faults": [
+     "sound of the film: has no sound that decodes",
+     "the coded differs"
+    ],
+    "different_pictures": "",
+    "right_after_repair": true
+   },
+   "no pictures": {
+    "refused": true,
+    "faults": [
+     "pictures: does not decode: eams.\nTo ignore this, add a trailing '?' to the map.\nFailed to set value '0:v' for option 'map': Invalid argument\nError parsing options for output file -.\nError opening output files: Invalid argument\n",
+     "144 different pictures",
+     "144 different pictures by opencv"
+    ],
+    "different_pictures": "0-143",
+    "right_after_repair": true
+   },
+   "one picture missing": {
+    "refused": true,
+    "faults": [
+     "143 and 143 pictures, not 144",
+     "285696 coded samples",
+     "1 different pictures",
+     "1 different pictures by opencv"
+    ],
+    "different_pictures": "143",
+    "right_after_repair": true
+   },
+   "the same silent film twice": {
+    "refused": true,
+    "faults": [
+     "reference: the strike is at None, not 202000",
+     "reference: the strike of the delivered film is at None, not 202000",
+     "the strike is at None, not 202000",
+     "the strike of the delivered film is at None, not 202000"
+    ],
+    "right_after_repair": true
+   }
+  }
+ },
+ "all_as_it_should_be": true
+}

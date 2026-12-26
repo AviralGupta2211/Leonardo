@@ -1,0 +1,399 @@
+{
+ "machine": {
+  "cpus": 4,
+  "system": "Linux",
+  "arch": "x86_64",
+  "python": "3.13.18",
+  "ffmpeg": "6.1.1-3ubuntu5"
+ },
+ "size": [
+  1920,
+  822
+ ],
+ "crf": 16,
+ "rounds": 3,
+ "faults": [],
+ "steps_by_hand": 0,
+ "edits": {
+  "first film": {
+   "judge_seconds_a_film": {
+    "median": 7.0,
+    "range": [
+     6.7,
+     7.1
+    ]
+   },
+   "disk_after_it": {
+    "pieces": {
+     "shot": 231890501,
+     "film/pieces": 37612795
+    },
+    "reuse": {
+     "shot": 231890501,
+     "film/pieces": 37657458,
+     "film/kept": 686521704
+    },
+    "parts": {
+     "shot": 1546836,
+     "layers": 464079578,
+     "film/parts": 37434216,
+     "film/kept": 300592972
+    }
+   },
+   "clean": {
+    "seconds": {
+     "median": 84.2,
+     "range": [
+      81.1,
+      86.2
+     ]
+    },
+    "peak_memory_mb": 1843
+   },
+   "pieces": {
+    "seconds": {
+     "median": 84.1,
+     "range": [
+      82.1,
+      88.3
+     ]
+    },
+    "peak_memory_mb": 1785
+   },
+   "reuse": {
+    "seconds": {
+     "median": 83.1,
+     "range": [
+      78.6,
+      84.6
+     ]
+    },
+    "peak_memory_mb": 1801,
+    "pictures_made": 144,
+    "sounds_made": 4
+   },
+   "parts": {
+    "seconds": {
+     "median": 76.2,
+     "range": [
+      69.6,
+      78.2
+     ]
+    },
+    "peak_memory_mb": 1961,
+    "pictures_made": 144,
+    "sounds_made": 4,
+    "pictures_coded": 144
+   },
+   "faster_than_reuse": [
+    1.01,
+    1.11,
+    1.19
+   ]
+  },
+  "cut +3": {
+   "judge_seconds_a_film": {
+    "median": 6.7,
+    "range": [
+     6.6,
+     7.0
+    ]
+   },
+   "disk_after_it": {
+    "pieces": {
+     "shot": 231890502,
+     "film/pieces": 75386117
+    },
+    "reuse": {
+     "shot": 231890502,
+     "film/pieces": 75475443,
+     "film/kept": 700726227
+    },
+    "parts": {
+     "shot": 1546837,
+     "layers": 464079578,
+     "film/parts": 40580763,
+     "film/kept": 306781321
+    }
+   },
+   "clean": {
+    "seconds": {
+     "median": 81.7,
+     "range": [
+      81.6,
+      82.1
+     ]
+    },
+    "peak_memory_mb": 1901
+   },
+   "pieces": {
+    "seconds": {
+     "median": 54.8,
+     "range": [
+      54.3,
+      55.1
+     ]
+    },
+    "peak_memory_mb": 1854
+   },
+   "reuse": {
+    "seconds": {
+     "median": 27.8,
+     "range": [
+      27.0,
+      28.7
+     ]
+    },
+    "peak_memory_mb": 1658,
+    "pictures_made": 3,
+    "sounds_made": 0
+   },
+   "parts": {
+    "seconds": {
+     "median": 5.9,
+     "range": [
+      5.8,
+      6.0
+     ]
+    },
+    "peak_memory_mb": 597,
+    "pictures_made": 3,
+    "sounds_made": 0,
+    "pictures_coded": 12
+   },
+   "faster_than_reuse": [
+    4.68,
+    4.89,
+    4.66
+   ]
+  },
+  "undo": {
+   "judge_seconds_a_film": {
+    "median": 6.9,
+    "range": [
+     6.8,
+     7.0
+    ]
+   },
+   "disk_after_it": {
+    "pieces": {
+     "shot": 231890501,
+     "film/pieces": 75386117
+    },
+    "reuse": {
+     "shot": 231890501,
+     "film/pieces": 75475443,
+     "film/kept": 700726227
+    },
+    "parts": {
+     "shot": 1546836,
+     "layers": 464079578,
+     "film/parts": 40580763,
+     "film/kept": 306781321
+    }
+   },
+   "clean": {
+    "seconds": {
+     "median": 86.3,
+     "range": [
+      79.9,
+      86.6
+     ]
+    },
+    "peak_memory_mb": 1795
+   },
+   "pieces": {
+    "seconds": {
+     "median": 12.9,
+     "range": [
+      12.5,
+      13.2
+     ]
+    },
+    "peak_memory_mb": 332
+   },
+   "reuse": {
+    "seconds": {
+     "median": 11.5,
+     "range": [
+      11.4,
+      11.8
+     ]
+    },
+    "peak_memory_mb": 330,
+    "pictures_made": 0,
+    "sounds_made": 0
+   },
+   "parts": {
+    "seconds": {
+     "median": 3.0,
+     "range": [
+      2.9,
+      3.0
+     ]
+    },
+    "peak_memory_mb": 188,
+    "pictures_made": 0,
+    "sounds_made": 0,
+    "pictures_coded": 0
+   },
+   "faster_than_reuse": [
+    4.09,
+    3.89,
+    3.79
+   ]
+  },
+  "contact +3": {
+   "judge_seconds_a_film": {
+    "median": 6.2,
+    "range": [
+     6.0,
+     6.7
+    ]
+   },
+   "disk_after_it": {
+    "pieces": {
+     "shot": 231844719,
+     "film/pieces": 100165780
+    },
+    "reuse": {
+     "shot": 231844719,
+     "film/pieces": 100284872,
+     "film/kept": 948762331
+    },
+    "parts": {
+     "shot": 1546838,
+     "layers": 570174908,
+     "film/parts": 55874607,
+     "film/kept": 416107112
+    }
+   },
+   "clean": {
+    "seconds": {
+     "median": 80.0,
+     "range": [
+      75.6,
+      82.3
+     ]
+    },
+    "peak_memory_mb": 1789
+   },
+   "pieces": {
+    "seconds": {
+     "median": 77.6,
+     "range": [
+      74.0,
+      79.9
+     ]
+    },
+    "peak_memory_mb": 1794
+   },
+   "reuse": {
+    "seconds": {
+     "median": 66.3,
+     "range": [
+      60.8,
+      67.5
+     ]
+    },
+    "peak_memory_mb": 1794,
+    "pictures_made": 52,
+    "sounds_made": 2
+   },
+   "parts": {
+    "seconds": {
+     "median": 24.2,
+     "range": [
+      22.5,
+      24.3
+     ]
+    },
+    "peak_memory_mb": 1487,
+    "pictures_made": 52,
+    "sounds_made": 2,
+    "pictures_coded": 60
+   },
+   "faster_than_reuse": [
+    2.71,
+    2.73,
+    2.79
+   ]
+  },
+  "another wheel behind the hand": {
+   "judge_seconds_a_film": {
+    "median": 7.0,
+    "range": [
+     6.8,
+     7.1
+    ]
+   },
+   "disk_after_it": {
+    "pieces": {
+     "shot": 232071878,
+     "film/pieces": 125023655
+    },
+    "reuse": {
+     "shot": 232071878,
+     "film/pieces": 125172513,
+     "film/kept": 1194974063
+    },
+    "parts": {
+     "shot": 1546877,
+     "layers": 660230233,
+     "film/parts": 71252074,
+     "film/kept": 523585069
+    }
+   },
+   "clean": {
+    "seconds": {
+     "median": 77.0,
+     "range": [
+      73.7,
+      82.0
+     ]
+    },
+    "peak_memory_mb": 1819
+   },
+   "pieces": {
+    "seconds": {
+     "median": 74.0,
+     "range": [
+      71.1,
+      75.3
+     ]
+    },
+    "peak_memory_mb": 1876
+   },
+   "reuse": {
+    "seconds": {
+     "median": 62.7,
+     "range": [
+      61.2,
+      63.5
+     ]
+    },
+    "peak_memory_mb": 1789,
+    "pictures_made": 52,
+    "sounds_made": 0
+   },
+   "parts": {
+    "seconds": {
+     "median": 22.1,
+     "range": [
+      20.4,
+      23.2
+     ]
+    },
+    "peak_memory_mb": 1606,
+    "pictures_made": 52,
+    "sounds_made": 0,
+    "pictures_coded": 60
+   },
+   "faster_than_reuse": [
+    2.7,
+    3.0,
+    2.88
+   ]
+  }
+ }
+}
