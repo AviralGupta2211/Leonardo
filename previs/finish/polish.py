@@ -30,6 +30,7 @@ import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, fields, replace
+from multiprocessing import get_context
 from pathlib import Path
 
 import cv2
@@ -39,7 +40,7 @@ import sound
 import splice
 from PIL import Image, ImageDraw, ImageFont
 
-VERSION = 1  # part of every piece's name: count it up when the picture comes out different
+VERSION = 2  # part of every piece's name: count it up when the picture comes out different
 CODEC = ["-g", "48", "-sc_threshold", "0", "-x264-params", "open-gop=0", "-video_track_timescale", "24000"]
 SPARE = 0.85  # how much light a white in the file is taken to have lost to the camera's limit
 LUMA = np.float32([0.2126, 0.7152, 0.0722])
@@ -81,7 +82,9 @@ class Piece:
     look: Look = field(default_factory=Look)
     own: float | dict | None = None  # the take's own sound: its gain in dB, or all settings of a layer
     title: str = ""
-    note: str = ""
+    note: str = ""  # a small line under the title
+    font: str = ""  # a font file for both, or whatever light sans serif is installed
+    weight: int = 0  # for a font file that holds several weights
     start: int = 0  # the frame of the film where it begins: worked out, never given
 
 
@@ -106,9 +109,22 @@ def read_plan(path: Path) -> tuple[dict, list[Piece]]:
             raise media.ToolError(f"piece {n} needs either a take or a title")
         base = {**plan.get("look", {}), **{k: given[k] for k in given if k in looks}}
         rest = {k: v for k, v in given.items() if k not in looks and k != "from"}
+        if given.get("font"):
+            rest["font"] = str(path.parent / given["font"])
         pieces.append(Piece(first=given.get("from", 0), look=Look(**base), start=at, **rest))
         at += given["frames"]
     return plan, pieces
+
+
+def find_all(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> None:
+    """Say which files are missing before an hour of drawing, not after it."""
+    wanted = [takes / p.take for p in pieces if p.take] + [Path(p.font) for p in pieces if p.font]
+    for given in plan.get("sound", []):
+        wanted += [base / given["file"]] if "file" in given else []
+        wanted += [takes / given["take"]] if "take" in given else []
+    missing = sorted({str(f) for f in wanted if not f.is_file()})
+    if missing:
+        raise media.ToolError(f"no such file: {', '.join(missing)}")
 
 
 # ------------------------------------------------------------------------------------------------
@@ -142,7 +158,7 @@ def open_up(light: np.ndarray) -> np.ndarray:
 def close_down(light: np.ndarray) -> np.ndarray:
     """The way back. A colour that is too bright for the file gives up colour, not its hue."""
     y = np.maximum(luma(light), 1e-6)
-    scale = (cv2.sqrt(1 + 4 * SPARE * y * y) - 1) / (2 * SPARE * y * y)
+    scale = 2 / (1 + cv2.sqrt(1 + 4 * SPARE * y * y))  # written so that near black nothing is rounded away
     out = light * scale[..., None]
     top = out.max(2)
     over = top > 1
@@ -292,7 +308,8 @@ def rain(light: np.ndarray, lit: np.ndarray, look: Look, frame: int) -> np.ndarr
         cv2.line(sheet, start, end, float(lay[0]), 1 + int(2.4 * near), cv2.LINE_AA, 4)
     sheet = cv2.GaussianBlur(sheet, (0, 0), 0.9)
     colour = cv2.resize(lit, (w, h), interpolation=cv2.INTER_LINEAR)
-    return light + colour * (cv2.resize(sheet, (w, h), interpolation=cv2.INTER_LINEAR)[..., None] * 0.55 * min(1, look.rain))
+    streaks = cv2.resize(sheet, (w, h), interpolation=cv2.INTER_LINEAR)[..., None]
+    return light + colour * (streaks * 0.55 * min(1, look.rain))
 
 
 class Grain:
@@ -334,19 +351,24 @@ def develop(light: np.ndarray, look: Look, grain: Grain, frame: int, dim: float 
 # ------------------------------------------------------------------------------------------------
 # The title
 # ------------------------------------------------------------------------------------------------
-def _font(size: int, names: tuple[str, ...]) -> ImageFont.FreeTypeFont:
-    for name in names:
+def _font(piece: Piece, size: int) -> ImageFont.FreeTypeFont:
+    if piece.font:
+        font = ImageFont.truetype(piece.font, size)
+        if piece.weight:
+            font.set_variation_by_axes([piece.weight])
+        return font
+    for name in ("Metropolis:light", "Montserrat:light", "Inter:light", "DejaVu Sans"):
         found = media.run(["fc-match", "-f", "%{family}|%{file}", name]).stdout.decode().split("|")
         if name.split(":")[0].lower() in found[0].lower():
             return ImageFont.truetype(found[1], size)
     return ImageFont.load_default(size)
 
 
-def _written(text: str, size: tuple[int, int], tall: float, apart: float, y: float, names: tuple) -> np.ndarray:
+def _written(piece: Piece, text: str, size: tuple, tall: float, apart: float, y: float) -> np.ndarray:
     """Letters set apart from each other, centred, as a mask from 0 to 1."""
     w, h = size
     sheet = Image.new("L", (w * 2, h * 2))
-    draw, font = ImageDraw.Draw(sheet), _font(round(tall * h * 2 / 0.7), names)
+    draw, font = ImageDraw.Draw(sheet), _font(piece, round(tall * h * 2 / 0.7))
     gap = apart * tall * h * 2
     wide = [draw.textlength(c, font=font) for c in text]
     x = w - (sum(wide) + gap * (len(text) - 1)) / 2
@@ -359,9 +381,8 @@ def _written(text: str, size: tuple[int, int], tall: float, apart: float, y: flo
 def title_light(piece: Piece, size: tuple[int, int], n: int, fps: float, cache: dict) -> np.ndarray:
     """White letters on black, first found by the light of a red lamp that swings out in front of them."""
     if "title" not in cache:
-        names = ("Metropolis:light", "Montserrat:light", "Inter:light", "DejaVu Sans")
-        cache["title"] = _written(piece.title, size, 0.085, 0.95, 0.535, names)
-        cache["note"] = _written(piece.note, size, 0.017, 0.35, 0.66, names) if piece.note else 0
+        cache["title"] = _written(piece, piece.title, size, 0.085, 0.95, 0.535)
+        cache["note"] = _written(piece, piece.note, size, 0.019, 0.35, 0.66) if piece.note else 0
     second = n / fps
     lamp = 0.5 + 0.30 * np.cos(2 * np.pi * 0.42 * second + 2.6) * np.exp(-second / 1.1)
     x = np.linspace(0, 1, size[0], dtype=np.float32)
@@ -533,10 +554,12 @@ def mix(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> tuple[np.nd
 def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] | None = None) -> dict:
     plan, pieces = read_plan(path)
     size, fps, crf = tuple(plan.get("size", [1920, 822])), float(plan.get("fps", 24)), int(plan.get("crf", 16))
+    find_all(plan, pieces, path.parent, takes)
     (out / "pieces").mkdir(parents=True, exist_ok=True)
     chosen = [p for n, p in enumerate(pieces, 1) if not only or n in only]
     work = [(p, plan.get("jolts", []), takes, out, size, fps, crf) for p in chosen]
-    with ProcessPoolExecutor(jobs) as pool:
+    # fresh processes: a copy of one in which OpenCV has already used its threads can hang for ever
+    with ProcessPoolExecutor(jobs, mp_context=get_context("spawn")) as pool:
         files = [f.result() for f in [pool.submit(make_piece, *w) for w in work]]
     silent = out / "silent.mp4"
     splice.join(files, silent)
@@ -545,7 +568,8 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
     if plan.get("sound") and not only:
         track, notes = mix(plan, pieces, path.parent, takes)
         report["layers"] = notes
-        report["sound"] = splice.give_sound(track, silent, film, {**LOUDNESS, **plan.get("loudness", {})}, "AI-generated video")
+        level = {**LOUDNESS, **plan.get("loudness", {})}
+        report["sound"] = splice.give_sound(track, silent, film, level, "AI-generated video")
     else:
         silent.replace(film)
     (out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
@@ -555,6 +579,7 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
 def stills(path: Path, takes: Path, out: Path, seconds: list[float], columns: int = 1) -> Path:
     """Single finished frames on one sheet: how to try a look without making the film."""
     plan, pieces = read_plan(path)
+    find_all(plan, pieces, path.parent, takes)
     width = 1920 // columns
     size, fps = tuple(plan.get("size", [1920, 822])), float(plan.get("fps", 24))
     found = []
