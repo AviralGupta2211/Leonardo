@@ -227,6 +227,9 @@ The whole cut, finish and sound of a film, in the order of the film. Read by `fi
  "sound": [{"file": "music/a.wav", "until": 32, "gain": [[0, 10], [23, 4], [23.2, -3]]}]}
 ```
 
+**Write new plans as `previs-polish/2`**, where the camera belongs to the shot and a trim leaves it alone: see
+[below](#a-camera-for-each-shot). A `previs-polish/1` plan keeps working as it always did.
+
 **A piece** is a stretch of one take, or a title. The same take can stand in several pieces.
 
 | Setting | Meaning | Usual |
@@ -298,11 +301,53 @@ lets the tool redraw changed or damaged pieces.
 **`--reuse` keeps single pictures and sound layers too**, in `kept/` in the output directory. Use it while
 you move cuts: a piece whose length or start changed is put together from the pictures that are still
 right, and only the others are made. `reuse.json` lists every picture and sound, whether it was made
-or kept, and what had changed. Titles are always made. A push-in (`view` with several places) runs over
-the length of its piece, and `hand` is drawn anew for the frame where a piece starts, so a cut that
-moves changes the camera in all of such a piece, and it is all made again. A kept picture takes as much
+or kept, and what had changed. Titles are always made. In a `previs-polish/1` plan a cut that moves changes
+the push-in and the `hand` in all of a piece, and it is all made again: convert it first. A kept picture takes as much
 disk as it does uncompressed. Nothing is ever removed: delete `kept/` when you like. `--wav` also writes
 the finished sound before it is coded. [How it was tested](../evidence/217-selective-edit/README.md).
+
+### A camera for each shot
+
+In `previs-polish/1` a push-in is spread over its piece, and the hand is drawn anew for the frame where the
+piece starts. A cut that moves by one frame gives both shots another camera. In `previs-polish/2` the
+movement stands under `cameras`, and `view`, `hand` and `rumble` are no longer settings of a piece.
+
+```json
+{"format": "previs-polish/2", "size": [2352, 1008], "fps": 24,
+ "cameras": {
+   "wide": {"from": 10, "frames": 60, "view": [[1.04, 0.5, 0.5], [1.08, 0.48, 0.5]], "hand": 0.4, "seed": 172}},
+ "pieces": [{"take": "m02a.mp4", "from": 10, "frames": 63, "camera": "wide"}],
+ "jolts": [{"id": "bar", "at": 13.5, "size": 7},
+           {"id": "door", "camera": "wide", "frame": 40, "size": 4}]}
+```
+
+| Setting of a camera | Meaning | Usual |
+|---|---|---|
+| `from`, `frames` | the stretch of the take that the movement was approved for. Leave both alone when you trim the piece | must be given |
+| `speed` | the speed of the piece at that time | 1 |
+| `view`, `hand`, `rumble` | as for a piece above | |
+| `seed` | which path the hand takes | made from the name |
+| `count` | what the camera's counter shows at `from`. Only for the phase of the hand | 0 |
+| `beyond` | what the move does outside the approved stretch: `continue` at the speed it had, `hold`, or `fit`, which spreads the move over the piece as it is now, so that it ends on the new cut. The hand stays on the take | `continue` |
+| `jolts` | for a jolt by its id: which way it throws this shot, 1 or -1, for as long as the shot lasts, or 0 for not at all | |
+
+- **Two pieces with one camera** are one shot, before and after a split. Two uses that should be directed
+  apart need two cameras. A camera belongs to one take.
+- **A slower, faster or held piece** slows, speeds up or holds its camera too.
+- **On the clock of the film** stay grain, rain, fades, `rumble` and a jolt with `at`. A jolt with `camera` and
+  `frame` stays on that frame of the take. Every jolt needs an `id`. `side` is 1 or -1, `reach` is how many
+  seconds it can be felt.
+- **A cut before the first or after the last frame of a take** is refused.
+
+`finish/recut.py` makes these changes on the file. `convert` gives an old plan its cameras, and the film stays
+the same to the bit. Do that before the first trim. `roll` moves a cut, `longer` changes the length of a piece
+and of the film, `split` cuts one in two, `again` gives a second use its own camera. Rolling back by as much gives
+the plan that was there before.
+
+```sh
+python previs/finish/recut.py convert polish.json shots.json
+python previs/finish/recut.py roll shots.json 3 3 --out trimmed.json
+```
 
 ## match.json
 

@@ -26,7 +26,7 @@ import cv2
 import numpy as np
 
 # Any change to these files may change a picture or a sound, so it empties the store in effect.
-CODE = ("media.py", "polish.py", "reuse.py", "sound.py", "splice.py")
+CODE = ("camera.py", "media.py", "polish.py", "reuse.py", "sound.py", "splice.py")
 
 
 def digest(*parts: bytes | memoryview) -> str:
