@@ -84,8 +84,10 @@ Run the native tests and build [Event Horizon](films/event-horizon/README.md) wi
 and a C++17 compiler. Try the [Python review tools](films/tools/README.md) on the included
 four-second Meridian clip with FFmpeg and FFprobe on your path.
 
-Until [#204](https://github.com/AviralGupta2211/Leonardo/issues/204) lands, use an isolated
-environment for the native tests. The rigid-body test can overwrite shared temporary files.
+Run one complete native suite at a time in an isolated environment. The
+[rigid-body test](films/kit/tests/rigid_test.cpp) has its own temporary directory.
+The JSON, I/O, postprocessing and rig tests still use shared paths. Install DejaVu Sans
+for the TrueType checks. CI checks the logs for missing coverage.
 
 ```sh
 make -C films test
@@ -157,9 +159,11 @@ and [handoffs](docs/HANDOFF.md). The handoff pilot runs offline and launches no 
 See [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) for contributor instructions.
 
 Run `python -m pytest` for the Python suite and `ruff check .` for lint.
-See [CI](.github/workflows/ci.yml) for separate Blender and film checks. Run `previs/tests` in
-a separate Python process until [#203](https://github.com/AviralGupta2211/Leonardo/issues/203)
-resolves a naming conflict between the two film toolkits.
+See [CI](.github/workflows/ci.yml) for separate Blender, native and film checks. The Python
+film tools and previs tests can share a process after the [import fix](tests/test_film_tools.py).
+To require actual browser draws when testing locally, install Playwright and Chromium
+as described in [previs setup](previs/README.md#setting-it-up) and run
+`PREVIS_REQUIRE_BROWSER=1 npm test --prefix previs`.
 
 The code uses the [MIT license](LICENSE). Third-party assets and models retain their own
 terms. Keep private media out of public reports and record the source and rights of each asset.

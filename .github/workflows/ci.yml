@@ -73,9 +73,23 @@ jobs:
       - name: Install ffmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
       - run: make -C films -j4 test
       - name: Nothing failed and nothing was left out
         if: always()
+        shell: bash
         run: |
-          ! grep -HE '^(FAIL|SKIP|skip)|was skipped$' films/build/tests/*.log
+          for source in films/kit/tests/*_test.cpp; do
+            name=$(basename "$source" .cpp)
+            log="films/build/tests/$name.log"
+            if [[ ! -s "$log" ]]; then
+              echo "::error::Missing or empty test log for $name"
+              exit 1
+            fi
+            if grep -HEi '^(FAIL|skip|ok[[:space:]]+skip:)|was skipped$' "$log"; then
+              exit 1
+            else
+              # grep exits 1 for no matches and 2 for a read error.
+              [[ $? == 1 ]] || exit 1
+            fi
+          done

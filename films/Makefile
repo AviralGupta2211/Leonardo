@@ -19,7 +19,7 @@ test: $(TESTS)
 	  if (cd .. && films/$$t > films/$$t.log 2>&1); then echo "ok    $$t"; \
 	  else echo "FAIL  $$t (see films/$$t.log)"; fail=1; fi; done; exit $$fail
 
-build/tests/%: kit/tests/%.cpp $(wildcard kit/*.h)
+build/tests/%: kit/tests/%.cpp $(wildcard kit/*.h) Makefile
 	@mkdir -p build/tests
 	$(CXX) $(CXXFLAGS) -I. $< -o $@
 
