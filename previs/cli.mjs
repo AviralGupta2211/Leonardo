@@ -20,6 +20,9 @@ const HELP = `usage: node previs/cli.mjs <command> <film.js> [options]
             --most 10 puts shots together into clips of up to 10 s instead
   sheets    print the prompts for the reference sheets
   keys      draw the draft frame of each shot that an image model makes real, and its prompt
+  move      turn recorded movement into a move that a person of the film can play:
+            move run.bvh [more.bvh ...] --out moves/run.js --credit "whose recording it is"
+            --loop finds the stretch that repeats, for a walk or a run  --from 1 --to 4 (seconds)
 
   --shots 2,4-6 only these shots, for render, pieces and keys
   --out DIR     where to write (default previs/output/<film>)
@@ -29,7 +32,8 @@ const HELP = `usage: node previs/cli.mjs <command> <film.js> [options]
 // the same as one that works.
 const TEXT = ['out', 'form', 'most'];
 const TAKES = { check: [], sheets: [], plan: TEXT, still: ['out', 'at', 'width', 'review'],
-  render: [...TEXT, 'shots', 'pages', 'review', 'passes'], pieces: [...TEXT, 'shots'], keys: [...TEXT, 'shots'] };
+  render: [...TEXT, 'shots', 'pages', 'review', 'passes'], pieces: [...TEXT, 'shots'], keys: [...TEXT, 'shots'],
+  move: ['out', 'credit', 'loop', 'from', 'to'] };
 
 // A film can live anywhere: "previs" and "three" always mean this toolkit's copies.
 registerHooks({
@@ -142,20 +146,22 @@ const aspectOf = (film) => [[21, 9], [16, 9], [4, 3], [1, 1], [3, 4], [9, 16]].m
 function show({ report, lint: words }) {
   for (const shot of report.shots) for (const f of shot.found) if (f.level !== 'allowed') console.log(`${f.level.padEnd(5)} shot ${shot.index} ${shot.id}${f.at === null ? '' : ` at ${f.at} s`}: ${f.text} [${f.rule}]`);
   for (const w of words) console.log(`words ${w.where}: "${w.word}" ${w.why}`);
-  console.log(`${report.fails} to fix, ${report.warnings} to look at, ${words.length} notes on wording`);
+  console.log(`${report.fails} to fix, ${report.warnings} to look at, ${words.length} notes on wording. ${report.shots.length} shots, ${report.seconds_a_shot} s each on average`);
 }
 
 async function main() {
   const text = { type: 'string' };
   const flag = { type: 'boolean' };
   const { values, positionals } = parseArgs({ allowPositionals: true, allowNegative: true,
-    options: { out: text, at: text, shots: text, pages: text, form: text, most: text, width: text, review: flag, passes: flag, help: { ...flag, short: 'h' } } });
+    options: { out: text, at: text, shots: text, pages: text, form: text, most: text, width: text, review: flag, passes: flag,
+      credit: text, loop: flag, from: text, to: text, help: { ...flag, short: 'h' } } });
   const [command, path, ...rest] = positionals;
   if (values.help || !command) { console.log(HELP); return 0; }
   if (!TAKES[command]) throw new Error(`no command called "${command}"\n\n${HELP}`);
   const deaf = Object.keys(values).find((name) => !TAKES[command].includes(name));
-  if (deaf || rest.length) throw new Error(`${command} takes no ${deaf ? `--${deaf}` : `"${rest[0]}"`}${TAKES[command].length ? `, only ${TAKES[command].map((name) => `--${name}`).join(' ')}` : ''}`);
+  if (deaf || (rest.length && command !== 'move')) throw new Error(`${command} takes no ${deaf ? `--${deaf}` : `"${rest[0]}"`}${TAKES[command].length ? `, only ${TAKES[command].map((name) => `--${name}`).join(' ')}` : ''}`);
   if (values.form && !['draft', 'words'].includes(values.form)) throw new Error(`--form ${values.form}: it is draft or words`);
+  if (command === 'move') return record([path, ...rest], values);
   const loaded = await load(path);
   const { film, facts } = loaded;
   const out = resolve(values.out ?? join(HOME, 'output', film.name));
@@ -235,6 +241,22 @@ async function main() {
     for (const sheet of film.sheets ?? []) console.log(`${sheet.id}\n${sheetPrompt(film, sheet)}\n`);
     return 0;
   }
+  return 0;
+}
+
+// One file of moves out of one or more recordings, for perform() and follow().
+async function record(files, { out, credit, loop, from, to }) {
+  const { move } = await import('./lib/bvh.mjs');
+  if (!out) throw new Error('move needs --out, the file to write, such as --out moves/run.js');
+  const [begin, end] = [number('from', from, 0, 0), number('to', to, Infinity, 0)];
+  const moves = files.map((file) => {
+    if (!file || !existsSync(file)) throw new Error(`no such recording: ${file ?? '(none given)'}`);
+    try { return move(readFileSync(file, 'utf8'), { name: basename(file).replace(/\.bvh$/i, ''), credit, loop, from: begin, to: end }); } catch (error) { throw new Error(`${basename(file)}: ${error.message}`); }
+  });
+  mkdirSync(dirname(resolve(out)), { recursive: true });
+  writeFileSync(out, `export default ${JSON.stringify(moves)};\n`);
+  for (const m of moves) console.log(`${m.name}: ${m.seconds} s${m.loop ? `, a loop that covers ${m.heights} of the person's height` : ''}`);
+  console.log(credit ? out : `${out}\nIt says nothing of whose recording this is: add --credit if you did not make it yourself.`);
   return 0;
 }
 

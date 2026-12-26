@@ -1,12 +1,12 @@
 // What stands in a draft: scenery, props and figures, made of plain shapes.
 //
 // A video model reads a draft by its shapes and colours, so each named thing gets one flat colour
-// and scenery stays grey. Figures show which way they face and have no arms or legs unless asked,
-// because models copy stiff limbs but walk a plain figure naturally
-// (research/08-threejs-drafts-and-practice.md).
+// and scenery stays grey. Figures show which way they face and have no arms or legs unless asked: a
+// model copies limbs as they are, stiff ones too. Captured movement gives them real ones.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clamp, deg, lerp, only, rad } from './ease.js';
+import { loops, medley } from './capture.js';
 
 const { Vector3, Quaternion } = THREE;
 const HEAD = 0.134; // the share of a person's height that is head
@@ -195,8 +195,8 @@ export class Thing extends Assembly {
 // that shows where they look. `arms` and `legs` add limbs: sitting needs legs.
 export class Person extends Thing {
   constructor(stage, name, colour, options = {}) {
-    only(`the person "${name}"`, options, ['height', 'build', 'arms', 'legs', 'head', 'visor', 'hat']);
-    const { height = 1.7, build = 1, arms = false, legs = false, head, visor = '#20242a', hat } = options;
+    only(`the person "${name}"`, options, ['height', 'build', 'captured', 'arms', 'legs', 'head', 'visor', 'hat']);
+    const { height = 1.7, build = 1, captured = false, arms = captured, legs = captured, head, visor = '#20242a', hat } = options;
     super(stage, name, colour, { tall: height, focus: [0, 0.935 * height, 0] });
     const h = height;
     this.h = h;
@@ -221,6 +221,7 @@ export class Person extends Thing {
       this.stride = 0.82 * h;
       this.legged = true;
     }
+    if (captured) this.feet = ['left', 'right'].map(() => this.trunk.box({ size: [0.05 * h, 0.036 * h, 0.13 * h], name: 'foot' }));
     this.reset();
   }
 
@@ -241,14 +242,16 @@ export class Person extends Thing {
 
   reset() {
     this.seated = null;
+    this.playing = false;
     this.trunk.node.position.set(0, 0, 0);
     this.trunk.node.rotation.set(0, 0, 0);
     this.neck.node.rotation.set(0, 0, 0);
     for (const side of Object.keys(this.limbs)) this.reachLocal(side, new Vector3((side === 'left' ? 1 : -1) * 0.15 * this.h, 0.47 * this.h, 0.03 * this.h));
-    if (this.legged) this.legs.forEach((leg, i) => this.stand(leg, i, 0, 0));
+    if (this.legged) this.legs.forEach((_, i) => this.stand(i, 0, 0));
   }
 
   lean(forward, side = 0) {
+    this.mustNotPlay('lean');
     const trunk = this.trunk.node;
     trunk.rotation.set(rad(forward), 0, rad(-side));
     if (this.seated) this.settle();
@@ -267,17 +270,23 @@ export class Person extends Thing {
     return this.settle({ seat: null, hips: lerp(0.5, 0.2, low) * this.h, ahead, apart, rest: 0 });
   }
 
+  // A capture has the whole body in it, from the hips to the feet. Only head and hands can differ.
+  mustNotPlay(what) {
+    if (this.playing) throw new Error(`${this.name} moves as recorded, so ${what} cannot be added: only look, lookAt and reach can`);
+  }
+
   // Keep the hips and the feet where they are, whichever way the body leans.
   settle(pose = this.seated) {
+    this.mustNotPlay('sit or crouch');
     if (!this.legged) throw new Error(`${this.name} has no legs for this: make them with legs: true`);
     this.seated = pose;
     const trunk = this.trunk.node;
     const { hips, ahead, apart, rest } = pose;
     trunk.position.copy(new Vector3(0, -0.5 * this.h, 0).applyEuler(trunk.rotation)).add(new Vector3(0, hips, 0));
-    this.legs.forEach((leg, i) => {
+    this.legs.forEach((_, i) => {
       const side = i === 0 ? 1 : -1;
       const foot = trunk.worldToLocal(this.node.localToWorld(new Vector3((side * apart) / 2, rest + 0.03 * this.h, ahead)));
-      this.bend(leg, new Vector3(side * 0.05 * this.h, 0.5 * this.h, 0), foot, new Vector3(side * apart, 1, 2));
+      this.tread(i, new Vector3(side * 0.05 * this.h, 0.5 * this.h, 0), foot, new Vector3(side * apart, 1, 2));
     });
     return this;
   }
@@ -308,7 +317,7 @@ export class Person extends Thing {
     const bob = (run ? 0.022 : 0.012) * this.h;
     this.trunk.node.position.y = bob * (0.5 - 0.5 * Math.cos(phase)) - (this.legged ? bob * 1.5 : 0);
     this.trunk.node.rotation.set(rad(lean ?? (run ? 9 : 2)), 0, rad((run ? 2 : 1.5) * Math.sin(phase / 2)));
-    if (this.legged) this.legs.forEach((leg, i) => this.stand(leg, i, s / stride + i / 2, stride, run));
+    if (this.legged) this.legs.forEach((_, i) => this.stand(i, s / stride + i / 2, stride, run));
     for (const side of Object.keys(this.limbs)) {
       const swing = Math.sin(phase / 2 + (side === 'left' ? 0 : Math.PI)) * (run ? 0.13 : 0.07) * this.h;
       const lift = run ? 0.6 : 0.48;
@@ -317,7 +326,7 @@ export class Person extends Thing {
     return this;
   }
 
-  stand(leg, i, turns, stride, run = false) {
+  stand(i, turns, stride, run = false) {
     const h = this.h;
     const share = run ? 0.36 : 0.6; // of each cycle with the foot on the ground
     const u = turns - Math.floor(turns);
@@ -329,7 +338,67 @@ export class Person extends Thing {
     const x = (i === 0 ? 1 : -1) * 0.05 * h;
     const hip = new Vector3(x, 0.5 * h, 0);
     const foot = this.trunk.node.worldToLocal(this.node.localToWorld(new Vector3(x, 0.03 * h + lift, z)));
-    this.bend(leg, hip, foot, new Vector3(0, 0, 1));
+    this.tread(i, hip, foot, new Vector3(0, 0, 1));
+  }
+
+  // Bend a leg down to its foot, with the shoe flat and the way the person faces.
+  tread(i, hip, foot, hint) {
+    const ankle = this.bend(this.legs[i], hip, foot, hint);
+    if (this.feet) this.shoe(i, ankle, this.trunk.node.quaternion.clone().invert());
+  }
+
+  shoe(i, ankle, turned) {
+    this.feet[i].quaternion.copy(turned);
+    this.feet[i].position.set(0, 0, 0.035 * this.h).applyQuaternion(turned).add(ankle);
+  }
+
+  // Play captured movement (../moves, made by `previs move`): real weight, no two strides alike.
+  // `at` counts loops of a move that repeats, and seconds of one that does not. The person needs
+  // `captured: true`. Hands and head can be set afterwards, for what the capture did not have.
+  perform(moves, at, { seed = 0 } = {}) {
+    if (!this.feet) throw new Error(`${this.name} cannot play captured movement: make them with captured: true`);
+    this.playing = true;
+    const h = this.h;
+    const p = medley([moves].flat(), at, seed);
+    const trunk = this.trunk.node;
+    // The trunk stands on the hips, along the spine, square to the shoulders.
+    const square = (up, across) => {
+      const left = across.clone().addScaledVector(up, -across.dot(up)).normalize();
+      return new Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(left, up, left.clone().cross(up)));
+    };
+    trunk.quaternion.copy(square(p.spine, p.shoulders));
+    const back = trunk.quaternion.clone().invert();
+    trunk.position.copy(p.hips).multiplyScalar(h).sub(new Vector3(0, 0.5 * h, 0).applyQuaternion(trunk.quaternion));
+    const lay = (mesh, a, b) => {
+      mesh.position.copy(a).lerp(b, 0.5);
+      mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    };
+    const chain = (limb, root, one, two) => {
+      const joint = root.clone().addScaledVector(one.applyQuaternion(back), limb.upper);
+      const end = joint.clone().addScaledVector(two.applyQuaternion(back), limb.lower);
+      lay(limb.a, root, joint);
+      lay(limb.b, joint, end);
+      return end;
+    };
+    const hips = p.hipline.clone().applyQuaternion(back);
+    ['left', 'right'].forEach((side, i) => {
+      const out = i === 0 ? 1 : -1;
+      const shoulder = new Vector3(out * 0.112 * h, 0.795 * h, 0);
+      this.limbs[side].hand = chain(this.limbs[side], shoulder, p[`${side}Upper`], p[`${side}Lower`]);
+      const root = new Vector3(0, 0.5 * h, 0).addScaledVector(hips, out * 0.05 * h);
+      const ankle = chain(this.legs[i], root, p[`${side}Thigh`], p[`${side}Shin`]);
+      const ahead = p[`${side}Foot`].applyQuaternion(back);
+      const up = ahead.clone().cross(hips).normalize();
+      this.shoe(i, ankle, square(up, up.clone().cross(ahead)));
+    });
+    this.neck.node.quaternion.copy(back).multiply(square(p.crown, p.gaze.clone().cross(p.crown).negate()));
+    return this;
+  }
+
+  // Go along a path in a captured gait. The steps follow the distance covered, so feet do not slide.
+  follow(path, s, moves, { seed = 0 } = {}) {
+    this.along(path, s);
+    return this.perform(moves, loops([moves].flat(), s / this.h, seed), { seed });
   }
 
   // Put a hand on a point in the world, as far as the arm goes: 0.375 of their height from the
@@ -356,7 +425,7 @@ export class Person extends Thing {
     const out = side === 'left' ? 1 : -1;
     this.trunk.node.updateWorldMatrix(true, false);
     const goal = this.trunk.node.worldToLocal(vector(point).add(new Vector3(0, 0.03 * this.h, 0)));
-    this.bend(this.legs[side === 'left' ? 0 : 1], new Vector3(out * 0.05 * this.h, 0.5 * this.h, 0), goal, new Vector3(out * 0.4, 0.4, 1));
+    this.tread(side === 'left' ? 0 : 1, new Vector3(out * 0.05 * this.h, 0.5 * this.h, 0), goal, new Vector3(out * 0.4, 0.4, 1));
     return this;
   }
 

@@ -31,6 +31,7 @@ class Piece:
     head: int  # samples before the shot begins
     body: int  # samples of the shot itself
     carry: int  # samples it runs on under the next shot, fading out
+    missing: int = 0  # body samples replaced by silence beyond frame rounding
 
 
 def load(path: str | Path) -> np.ndarray:
@@ -68,14 +69,22 @@ def load_bed(path: str | Path, samples: int) -> np.ndarray:
 
 
 def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
-          mirror: bool = True) -> Piece:
+          mirror: bool = True, *, rounding: int = 0) -> Piece:
     """The shot that begins at sample `start` of a take, with the sound just before and after it.
 
     A take often begins and ends with the shot. Then its own sound is mirrored at the end, which
     for wind, rain and engines nobody can hear. A voice that runs backwards everybody hears. Without
-    `mirror` the sound runs on only for as long as the take really does.
+    `mirror` the sound runs on only for as long as the take really does. `rounding` is the
+    most the last picture can overrun the recorded sound when converting frame rates.
     """
     head, run = round(CROSS / 2 * RATE), round(carry * RATE)
+    selected = sound[start:start + body]
+    gap = body - len(selected)
+    if not len(selected) or gap > rounding:
+        # A fade handle can be all that remains of the recording. Keep every selected
+        # sample, silence the gap and leave nothing to carry across it.
+        padded = np.pad(selected, ((head, gap + head), (0, 0)))
+        return Piece(padded, head, body, 0, missing=gap)
     if not mirror:
         run = min(run, max(0, len(sound) - start - body))
     run = run if run > head else 0
@@ -83,18 +92,20 @@ def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
     first, last = max(0, start - head), min(len(sound), start + body + tail)
     part = sound[first:last]
     before, after = head - (start - first), start + body + tail - last
-    if not len(part):
-        raise media.ToolError("the take has no audio at the cut")
     # Rounding video up can leave even a body longer than a half-fade short of samples.
     # For a short shot or insufficient handles, allow padding out to the standard fade
     # before checking the extra carry. Otherwise keep the original one-reflection limit.
-    missing = max(0, start + body + head - last)
+    fade_gap = max(0, start + body + head - last)
     required, available = after, len(part)
-    if body <= head or max(before, missing) >= available:
-        required -= missing
-        available += before + missing
+    if body <= head or max(before, fade_gap) >= available:
+        required -= fade_gap
+        available += before + fade_gap
     if required >= available:
         raise media.ToolError("a take's sound is too short to be carried on that long")
+    if gap:
+        # Even a legitimate rounding pad can reflect past the in-point of a short
+        # trim. Only its selected samples may supply either fade or a requested carry.
+        part, before = selected, head
     # Pad once so a permitted reflection continues from the real end, even across the fade.
     mode = "reflect" if mirror else "constant"
     return Piece(np.pad(part, ((before, after), (0, 0)), mode=mode), head, body, run)

@@ -7,7 +7,8 @@ import { viewAngle } from '../kit/camera.js';
 import { CLIP_MOST } from '../kit/film.js';
 import { collect, visible } from '../kit/measure.js';
 
-const { Raycaster, Vector3 } = THREE;
+const { Box3, Raycaster, Vector3 } = THREE;
+const HELD = 5; // seconds. Feature films average under 4, and our own two felt slow at 5.0 and 4.3
 const pc = (x) => `${Math.round(100 * x)}%`;
 const size = (o) => (o.head ? o.head[3] - o.head[1] : o.full[3] - o.full[1]);
 // What a shape belongs to, by the name that the film file gives it. "box-31" was never written there.
@@ -20,7 +21,8 @@ const RULES = {
     if (shot.seconds < 1) return [{ level: 'fail', text: `lasts ${shot.seconds} s, too short to read` }];
     return wide && shot.seconds < 2 ? [{ level: 'warn', text: `a wide shot of ${shot.seconds} s: a wide needs 2 s or more` }] : [];
   },
-  'too long': ({ shot }) => (shot.seconds > CLIP_MOST ? [{ level: 'warn', text: `lasts ${shot.seconds} s, and the model we know best makes ${CLIP_MOST} s at most: cut it in two` }] : []),
+  'too long': ({ shot }) => (shot.seconds > CLIP_MOST ? [{ level: 'warn', text: `lasts ${shot.seconds} s, and a model follows a clip closely for ${CLIP_MOST} s at most: cut it in two` }]
+    : shot.seconds > HELD ? [{ level: 'warn', text: `holds one picture for ${shot.seconds} s, which feels slow: cut to something closer on the way` }] : []),
   'subject not seen': ({ frames, main, fps }) => {
     if (!main) return [{ level: 'fail', text: 'nobody from the cast is in the picture' }];
     const gone = frames.map((f, i) => [i, f.objects[main]]).filter(([, o]) => !o || o.area < 0.0004);
@@ -154,6 +156,23 @@ const RULES = {
     }
     return most > 0.33 ? [{ level: 'warn', text: `the background sweeps ${pc(most)} of the frame width each second, which smears at 24 pictures a second`, at: when }] : [];
   },
+  // A video model copies a figure as it stands. The root may ride along on a motorbike or turn on the
+  // spot: what counts is whether the body does anything by itself.
+  'stiff body': ({ shot, stage, frames, fps }) => (shot.seconds < 2 ? [] : stage.things.filter((t) => t.skull).flatMap((one) => {
+    const tall = Math.max(...frames.map(({ objects: { [one.name]: o } }) => (o ? o.full[3] - o.full[1] : 0)));
+    if (tall < 0.08) return [];
+    const reach = [0, 1].map(() => new Box3());
+    for (let i = 0; i < frames.length; i += 6) {
+      if (!frames[i].objects[one.name]) continue;
+      stage.at(shot, i / fps);
+      one.node.updateWorldMatrix(true, true);
+      const own = (part, y, z) => one.node.worldToLocal(part.node.localToWorld(new Vector3(0, y * one.h, z * one.h)));
+      reach[0].expandByPoint(own(one.trunk, 0.8, 0));
+      reach[1].expandByPoint(own(one.neck, 0, 0.1));
+    }
+    const most = Math.max(...reach.map((box) => box.getSize(new Vector3()).length())) / one.h;
+    return most < 0.01 ? [{ level: 'warn', text: `${one.name}'s body does not move for ${shot.seconds} s, and the film will show a mannequin: play a recording, or lean, shift the weight, turn the head` }] : [];
+  })),
   'nothing moves': ({ shot, frames, facts, main }) => {
     if (facts.camera.moves.length || shot.seconds <= 4 || !main) return [];
     const at = (f) => f.objects[main]?.box;
@@ -215,11 +234,11 @@ export function check(stage, studies, facts) {
       level: allowed.has(f.rule) ? 'allowed' : f.level })) };
   });
   const count = (level) => shots.reduce((sum, s) => sum + s.found.filter((f) => f.level === level).length, 0);
-  return { format: 'previs-check/1', film: stage.film.name, fails: count('fail'), warnings: count('warn'), rules: [...Object.keys(RULES), 'twin cut', 'crossed line'], shots };
+  return { format: 'previs-check/1', film: stage.film.name, fails: count('fail'), warnings: count('warn'), seconds_a_shot: Number((stage.film.seconds / shots.length).toFixed(1)), rules: [...Object.keys(RULES), 'twin cut', 'crossed line'], shots };
 }
 
 export function checkText(report) {
-  const lines = [`# Draft check: ${report.film}`, '', `${report.fails} to fix, ${report.warnings} to look at.`, ''];
+  const lines = [`# Draft check: ${report.film}`, '', `${report.fails} to fix, ${report.warnings} to look at. ${report.shots.length} shots, ${report.seconds_a_shot} s each on average.`, ''];
   for (const shot of report.shots) {
     for (const f of shot.found) lines.push(`- **${f.level}** shot ${shot.index} (${shot.id})${f.at === null ? '' : ` at ${f.at} s`}: ${f.text} [${f.rule}]`);
   }

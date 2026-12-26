@@ -13,7 +13,7 @@ inferred here. Thresholds tagged [ours] are starting values to tune on real film
 6. **Write one framing term, one main move and one action per shot.** The makers of FLUX 3 Video advise it, and combined moves in text often come out nearly still (note 03).
 7. **Build handheld from slow noise: base 0.3 Hz, gain 0.4 per octave, 0.2 degrees RMS per axis.** This matches captured shake; Unity's mild handheld preset is about four times larger.
 8. **Use roll to tell handheld from a supported camera.** Heads, dollies and rails do not roll; every captured hand did.
-9. **Prefer six shots to eight in 30 seconds.** With a 3 second floor per shot, eight leave only 6 seconds for rhythm.
+9. **Prefer six shots to eight in 30 seconds.** With a 3 second floor per shot, eight leave only 6 seconds for rhythm. (*Withdrawn on 26 December.* Six shots in 30 seconds were felt to be slow. The floor falls away when each shot is generated alone and trimmed: aim for 12 to 15.)
 10. **Fail a cut when the angle changes under 30 degrees and the size under 1.5 times.** It reads as a jump.
 11. **Accept shot size within one step in the checker.** The best vision model matches reference labels 70 percent of the time, but 94 to 97 percent within one step.
 

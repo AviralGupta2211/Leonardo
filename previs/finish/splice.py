@@ -25,6 +25,7 @@ import re
 import sys
 from dataclasses import dataclass
 from fractions import Fraction
+from math import ceil
 from pathlib import Path
 
 import cuts
@@ -286,6 +287,8 @@ def frame_hashes(path: Path) -> list[str]:
 def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, dict, list[str]]:
     """The sound of all shots and beds together, what was measured in it, and notes."""
     per_frame = sound.RATE / media.frame_rate(edit["fps"])
+    # A rounded frame count can extend the last picture by up to half an edit frame.
+    rounding = ceil(per_frame / 2)
     takes: dict[Path, np.ndarray] = {}
     pieces, quiet, notes = [], [], []
     for shot in shots:
@@ -293,9 +296,14 @@ def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, d
             takes[shot.take] = sound.load(shot.take)
         start, end = (round(n * per_frame) for n in (shot.first, shot.first + shot.frames))
         samples, body, mirror = takes[shot.take], end - start, shot.mirror is not False
-        one = sound.piece(samples, start, body, shot.carry, mirror)
+        one = sound.piece(samples, start, body, shot.carry, mirror, rounding=rounding)
         real = max(0.0, (len(takes[shot.take]) - end) / sound.RATE)
-        if shot is not shots[-1] and shot.carry > max(real, sound.CROSS / 2) + 0.05:
+        if one.missing:
+            note = f"shot {shot.index} is missing {one.missing} audio samples. The gap is silent."
+            if shot is not shots[-1] and shot.carry:
+                note += " No sound was carried forward from this shot."
+            notes.append(note)
+        elif shot is not shots[-1] and shot.carry > max(real, sound.CROSS / 2) + 0.05:
             short = shot.carry - real
             if shot.mirror is False:
                 notes.append(f"shot {shot.index} runs on for {one.carry / sound.RATE:.1f} s, not "

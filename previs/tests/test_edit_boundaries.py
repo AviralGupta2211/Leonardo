@@ -254,6 +254,74 @@ def test_short_audio_notes_use_real_handles_before_padding(tmp_path, monkeypatch
         assert not notes
 
 
+@pytest.mark.parametrize("length", [7200, 9600])
+def test_truncated_mov_cannot_replay_a_trimmed_pulse_in_the_final_aac(tmp_path, length):
+    src = tmp_path / "short.mov"
+    samples = np.zeros((length, 2), "<f4")
+    samples[4500:4580, 0] = 0.75
+    if length > 8000:
+        samples[9120:9200, 1] = 0.5
+    media.run([*media.FFMPEG, "-f", "lavfi", "-i", "color=red:s=160x90:r=24:d=0.333",
+               "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", "-",
+               "-c:v", "libx264", "-c:a", "pcm_s16le", str(src)], data=samples.tobytes())
+    assert media.probe(src).frames == 8
+    np.testing.assert_array_equal(sound.load(src), samples)
+    edit = {"format": "previs-edit/1", "film": "trim", "label": "Test", "fps": 24,
+            "width": 160, "height": 90, "fade_out": 0,
+            "shots": [{"shot": 1, "take": src.name, "from_frame": 4, "frames": 4}]}
+    # The same pulse is audible when the first four frames are chosen.
+    control = splice.soundtrack(edit, [splice.Shot(1, src, 0, 4)], tmp_path)[0]
+    assert control[4500, 0] == 0.75
+    path = tmp_path / "edit.json"
+    path.write_text(json.dumps(edit))
+    report = splice.splice(path, tmp_path, tmp_path / "out", say=lambda *_: None)
+    film = tmp_path / "out" / "trim.mp4"
+    decoded = sound.load(film)
+    assert report["frames"] == 4 and media.probe(film).has_audio
+    assert len(decoded) >= 8000
+    if length > 8000:
+        assert decoded[1120:1200, 1].max() > 0.1
+        # Well beyond the AAC window of the selected pulse. A reflection would
+        # replay the excluded left-channel pulse here, around sample 6600.
+        assert not decoded[4800:].any()
+    else:
+        assert not decoded.any()
+    missing = 16000 - max(8000, length)
+    assert any(f"shot 1 is missing {missing}" in note for note in report["notes"])
+
+
+@pytest.mark.parametrize("present", [-6406, -2400, 0, 1, 800, 801, 1601])
+@pytest.mark.parametrize("mirror", [None, False, True])
+def test_incomplete_body_never_uses_the_preceding_handle(
+        tmp_path, monkeypatch, present, mirror):
+    # Both neighbours are silent. Only the right channel belongs to the selected frame.
+    # At 30000/1001, frame four spans [6406, 8008). Half a frame rounds up to 801.
+    start, body = 6406, 1602
+    source = np.zeros((start + present, 2), np.float32)
+    source[:start, 0] = 1
+    source[start:, 1] = 0.5
+    quiet, take = tmp_path / "quiet.mov", tmp_path / "trim.mov"
+    silence = np.zeros((9610, 2), np.float32)
+    monkeypatch.setattr(sound, "load", lambda path: source if path == take else silence)
+    shots = [splice.Shot(1, quiet, 0, 6), splice.Shot(2, take, 4, 1, carry=0.2, mirror=mirror),
+             splice.Shot(3, quiet, 0, 6)]
+    audio, _, notes = splice.soundtrack({"fps": 30000 / 1001}, shots, tmp_path)
+    assert not audio[:, 0].any()
+    selected = audio[len(silence):, 1]
+    real = max(0, present)
+    assert (selected[:real] > 0).all()
+    if real < body // 2:
+        assert not selected[real:].any()
+        assert len(notes) == 1 and f"shot 2 is missing {body - real}" in notes[0]
+        assert "No sound was carried" in notes[0] and "backwards" not in notes[0]
+    elif mirror is False:
+        assert not selected[real:].any()
+        assert len(notes) == 1 and "runs on for 0.0 s" in notes[0]
+    else:
+        assert selected[real] > 0 and selected[body + 100] > 0
+        assert len(notes) == (1 if mirror is None else 0)
+
+
 def test_short_pieces_fit_both_sides_of_successive_fades():
     samples = np.zeros((400, 2), np.float32)
     samples[200] = 1
