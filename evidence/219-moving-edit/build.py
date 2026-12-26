@@ -28,6 +28,7 @@ import scene
 
 sys.path.insert(0, str(scene.ROOT / "previs/finish"))
 import layers
+import reuse
 
 FPS, RATE, SIZE = 24, 48_000, (1920, 822)
 CUT = 48
@@ -80,6 +81,22 @@ def draw(job: tuple) -> bytes:
     given, view, t, size = job
     cv2.setNumThreads(1)
     return layers.picture(scene.layers(given, view, t, size), size, CODE)[0].tobytes()
+
+
+def build_kept(folder: Path, given: dict, store: Path, size: tuple[int, int] = SIZE, crf: int = 16, jobs: int = 4,
+               cull: bool = True) -> dict:
+    """The same takes as lists of kept pictures. Draws only the layers that are new. Says what it did."""
+    cv2.setNumThreads(1)
+    folder.mkdir(parents=True, exist_ok=True)
+    if not (folder / "cloth.wav").exists():
+        sounds(folder)
+    kept, did = reuse.Store(store, packed=True), {}
+    for view, (first, last) in TAKES.items():
+        rows = layers.write_take(folder / f"{view}.json", [scene.layers(given, view, t, size) for t in range(first, last)],
+                                 size, FPS, CODE, kept, jobs=jobs, cull=cull)
+        did[view] = {first + n: row for n, row in enumerate(rows)}
+    describe(folder, given, size, crf, ".json")
+    return did
 
 
 def write_take(path: Path, pictures, size: tuple[int, int]) -> None:

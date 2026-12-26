@@ -30,6 +30,7 @@ RECIPE = {
     "hand": {"middle": 84, "half": 26, "colour": [0.020, 0.015, 0.013]},
     "lamp": {"from": 20, "to": 130, "angle": [-2.3, -0.75], "warm": [0.0, 0.8], "power": [1.0, 1.35]},
     "gloss": 0.55,  # how much the rail reflects
+    "swap": None,  # another wheel from a frame on, such as {"at": 84, "teeth": 31, "spokes": 5}, behind the hand
     "views": {"wide": {"far": [3.1, 2.9], "x": [0.10, 0.02], "y": [-0.05, -0.02], "yaw": [0.10, 0.04]},
               "close": {"far": [1.62, 1.44], "x": [-0.10, 0.07], "y": [0.0, 0.03], "yaw": [-0.10, 0.09]}},
 }
@@ -39,6 +40,7 @@ WITHHELD = {
     "hand": {"middle": 79, "half": 21, "colour": [0.045, 0.012, 0.008]},
     "lamp": {"from": 8, "to": 118, "angle": [0.4, -1.9], "warm": [0.7, -0.2], "power": [1.25, 0.9]},
     "gloss": 0.8,
+    "swap": None,
     "views": {"wide": {"far": [2.7, 3.0], "x": [-0.12, -0.02], "y": [0.03, -0.03], "yaw": [-0.12, 0.02]},
               "close": {"far": [1.50, 1.62], "x": [0.08, -0.09], "y": [0.02, 0.0], "yaw": [0.11, -0.07]}},
 }
@@ -358,7 +360,9 @@ def layers(given: dict, view: str, t: int, size: tuple[int, int]) -> list[Layer]
     """One picture from back to front, with all that decides each layer at this moment."""
     cam = given["views"][view]
     onto = track(cam, t, size)
-    lit, part = lamp(given["lamp"], t), given["part"]
+    lit, part, swap = lamp(given["lamp"], t), given["part"], given["swap"]
+    if swap and t >= swap["at"]:
+        part = {**part, **{k: v for k, v in swap.items() if k != "at"}}
     common = {"track": onto.tolist(), "lamp": lit, "size": list(size)}
     wheel = {**common, "angle": angle(part, t), "teeth": part["teeth"], "spokes": part["spokes"],
              "metal": part["metal"]}

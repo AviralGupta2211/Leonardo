@@ -547,6 +547,13 @@ def _check_span(piece: Piece, count: int) -> None:
         raise media.ToolError(f"{piece.take} has {count} frames and the piece needs {last + 1}")
 
 
+def dimmed(piece: Piece, n: int) -> float:
+    """How much of its light a frame has while the piece fades in or out."""
+    rise, fall = piece.fade
+    dim = min(1.0, (n + 1) / (rise + 1) if rise else 1.0, (piece.frames - n) / (fall + 1) if fall else 1.0)
+    return dim * dim * (3 - 2 * dim)
+
+
 def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: float, only: set | None = None,
              kept: reuse.Store | None = None, rows: list | None = None):
     """The finished frames of a piece, as (number in the piece, picture).
@@ -568,9 +575,7 @@ def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: flo
             frame, at = next(frames, None), at + 1
             if frame is None:
                 raise media.ToolError(f"{piece.take} ended before source frame {wanted}")
-        rise, fall = piece.fade
-        dim = min(1.0, (n + 1) / (rise + 1) if rise else 1.0, (piece.frames - n) / (fall + 1) if fall else 1.0)
-        dim, film_frame = dim * dim * (3 - 2 * dim), piece.start + n
+        dim, film_frame = dimmed(piece, n), piece.start + n
         name, row, began = "", {"at": film_frame, "did": "made"}, perf_counter()
         # A title may be written in whatever font is installed, so titles are always made.
         if kept and piece.take:
@@ -976,9 +981,8 @@ def _reuse_report(path: Path, pictures: list[dict], sounds: list[dict], kept: re
     return {"pictures": pictures, "sound": sounds, "bytes": kept.size()}
 
 
-def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] | None = None,
-           keep: bool = False, wav: bool = False) -> dict:
-    """Make the film. `keep` keeps single pictures and sounds as well, `wav` the sound before coding."""
+def settings(path: Path, jobs: int, only: set[int] | None = None) -> tuple[dict, list[Piece], tuple, float, int]:
+    """The plan, its pieces, and the size, rate and quality of the film, or what is wrong with them."""
     plan, pieces = read_plan(path)
     if only is not None and (not only or any(
         type(n) is not int or not 1 <= n <= len(pieces) for n in only
@@ -993,7 +997,13 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
         crf = int(plan.get("crf", 16))
     except (TypeError, ValueError, OverflowError) as error:
         raise media.ToolError("invalid crf") from error
+    return plan, pieces, size, fps, crf
 
+
+def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] | None = None,
+           keep: bool = False, wav: bool = False) -> dict:
+    """Make the film. `keep` keeps single pictures and sounds as well, `wav` the sound before coding."""
+    plan, pieces, size, fps, crf = settings(path, jobs, only)
     chosen = [p for n, p in enumerate(pieces, 1) if only is None or n in only]
     sources = _sources(path, plan, pieces, takes)
     if only is None:
@@ -1131,6 +1141,10 @@ def main(argv: list[str] | None = None) -> int:
                         "--out directory to avoid replacing film.mp4 and report.json")
     parser.add_argument("--reuse", action="store_true", help="keep every finished picture and sound layer "
                         "in OUT/kept and make only what an edit changes. OUT/reuse.json says what and why")
+    parser.add_argument("--parts", action="store_true", help="as --reuse, and code the film in short parts of its "
+                        "own, so that an edit codes and checks only what is near it: see parts.py")
+    parser.add_argument("--keep-mb", type=int, default=2000, help="with --parts, how much OUT may hold for the next "
+                        "edit, in megabytes")
     parser.add_argument("--wav", action="store_true", help="also write the finished sound before coding")
     parser.add_argument("--still", help="seconds, such as 2.5,13.6: only these frames, as one picture")
     parser.add_argument("--columns", type=int, default=1, help="how many stills stand side by side")
@@ -1147,8 +1161,16 @@ def main(argv: list[str] | None = None) -> int:
                 only = {int(n) for n in args.only.split(",")} if args.only is not None else None
             except ValueError as error:
                 raise media.ToolError("--only needs comma-separated piece numbers") from error
-            result = polish(args.plan, args.takes, args.out, jobs=args.jobs, only=only,
-                            keep=args.reuse, wav=args.wav)
+            if args.parts:
+                if only is not None or args.keep_mb < 0:
+                    raise media.ToolError("--parts makes the whole film and needs --keep-mb from 0")
+                import parts  # it builds on this file
+
+                result = parts.make(args.plan, args.takes, args.out, jobs=args.jobs, wav=args.wav,
+                                    limit=args.keep_mb * 1_000_000)
+            else:
+                result = polish(args.plan, args.takes, args.out, jobs=args.jobs, only=only,
+                                keep=args.reuse, wav=args.wav)
             print(json.dumps(result, indent=1))
     except (media.ToolError, OSError) as error:
         print(f"polish: {error}", file=sys.stderr)

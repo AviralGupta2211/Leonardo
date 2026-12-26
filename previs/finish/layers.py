@@ -19,10 +19,15 @@ A layer is an array of 8 bit numbers in its box. Pictures are display code, sRGB
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import json
+import os
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from time import perf_counter
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
+import media
 import numpy as np
 import reuse
 
@@ -51,10 +56,9 @@ def _cut(box: tuple) -> tuple[slice, slice]:
 
 def hidden(box: tuple, front: list[tuple[tuple, np.ndarray]]) -> bool:
     """Whether one layer in front covers all of a box, with nothing shining through."""
-    for (left, top, right, bottom), data in front:
-        around = left <= box[0] and top <= box[1] and right >= box[2] and bottom >= box[3]
-        if (around and data.shape[2] == 4
-                and (data[box[1] - top:box[3] - top, box[0] - left:box[2] - left, 3] == 255).all()):
+    for outer, data in front:
+        cover = data[box[1] - outer[1]:box[3] - outer[1], box[0] - outer[0]:box[2] - outer[0], 3:]
+        if _around(outer, box) and (cover == 255).all():
             return True
     return False
 
@@ -78,28 +82,74 @@ def stack(size: tuple[int, int], drawn: list[tuple[Layer, np.ndarray]]) -> np.nd
 
 
 def picture(layers: list[Layer], size: tuple[int, int], code: str, kept: reuse.Store | None = None, *,
-            cull: bool = True) -> tuple[np.ndarray, dict[str, str]]:
-    """One picture, and what was done for each layer: made, kept or hidden. `code` names the drawing code."""
-    front, drawn, did = [], [], {}
-    for layer in reversed(layers):
+            cull: bool = True) -> tuple[np.ndarray, dict[str, str], str]:
+    """One picture, what was done for each layer, and the name it is kept under.
+
+    `code` names the drawing code. A layer is made, kept or hidden. If nothing that can be seen is
+    new, the whole picture is taken from the store.
+    """
+    names = [kept.name("layer", {"code": code, "layer": x.name, "how": x.how, "now": x.values()}) if kept else ""
+             for x in layers]
+    front, did, drawn = [], {}, {}
+
+    def data(k: int) -> np.ndarray:
+        if k not in drawn:
+            layer = layers[k]
+            found = kept.get(names[k])[0] if kept else None
+            did[layer.name] = "made" if found is None else "kept"
+            if found is None:
+                found = layer.draw(layer.values())
+                want = (layer.box[3] - layer.box[1], layer.box[2] - layer.box[0])
+                if found.dtype != np.uint8 or found.shape[:2] != want:
+                    raise ValueError(f"{layer.name} does not fill its box")
+                if kept:
+                    kept.put(names[k], found)
+            drawn[k] = found
+        return drawn[k]
+
+    # Front to back: only a layer with a cover that reaches around others is looked at for this.
+    seen = []
+    for k in range(len(layers) - 1, -1, -1):
+        layer = layers[k]
         if cull and hidden(layer.box, front):
             did[layer.name] = "hidden"
             continue
-        name = kept.name("layer", {"code": code, "layer": layer.name, "now": layer.values()}) if kept else ""
-        data = kept.get(name)[0] if kept else None
-        did[layer.name] = "made" if data is None else "kept"
-        if data is None:
-            data = layer.draw(layer.values())
-            if data.dtype != np.uint8 or data.shape[:2] != (layer.box[3] - layer.box[1], layer.box[2] - layer.box[0]):
-                raise ValueError(f"{layer.name} does not fill its box")
-            if kept:
-                kept.put(name, data)
-        drawn.append((layer, data))
-        if layer.how == "over":
-            front.append((layer.box, data))
-    return stack(size, drawn[::-1]), did
+        seen.insert(0, k)
+        if cull and layer.how == "over" and any(_around(layer.box, x.box) for x in layers[:k]):
+            front.append((layer.box, data(k)))
+    name = kept.name("stack", {"size": list(size), "layers": [names[k] for k in seen]}) if kept else ""
+    whole = kept.get(name)[0] if kept else None
+    if whole is not None:
+        return whole, {x.name: did.get(x.name, "in the picture") for x in layers}, name
+    whole = stack(size, [(layers[k], data(k)) for k in seen])
+    if kept:
+        kept.put(name, whole)
+    return whole, did, name
 
 
-def timed(layers: list[Layer], *rest, **options) -> tuple[np.ndarray, dict, float]:
-    began = perf_counter()
-    return *picture(layers, *rest, **options), perf_counter() - began
+def _around(outer: tuple, inner: tuple) -> bool:
+    return outer[0] <= inner[0] and outer[1] <= inner[1] and outer[2] >= inner[2] and outer[3] >= inner[3]
+
+
+def write_take(path: Path, moments: Iterable[list[Layer]], size: tuple[int, int], fps: float, code: str,
+               kept: reuse.Store, *, jobs: int = 4, cull: bool = True) -> list[dict[str, str]]:
+    """A take as a list of kept pictures, which polish.py --parts reads like a video. Gives back what was done.
+
+    The pictures stay where they are. The list says what each of them holds, so nobody has to unpack
+    a picture to learn whether it changed.
+    """
+    def one(layers: list[Layer]) -> tuple[str, str, dict]:
+        whole, did, name = picture(layers, size, code, kept, cull=cull)
+        return name, reuse.digest_array(whole), did
+
+    with ThreadPoolExecutor(jobs) as pool:
+        rows = list(pool.map(one, moments))
+    if kept.full:
+        raise media.ToolError(f"no room on the disk for the pictures of {path}")
+    told = {"format": "previs-frames/1", "size": list(size), "fps": fps,
+            "store": os.path.relpath(kept.folder, path.parent), "frames": [[name, holds] for name, holds, _ in rows]}
+    with TemporaryDirectory(dir=path.parent, prefix=".frames-") as folder:
+        part = Path(folder) / path.name
+        part.write_text(json.dumps(told), encoding="utf-8")
+        part.replace(path)
+    return [did for _, _, did in rows]
