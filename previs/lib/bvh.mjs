@@ -36,7 +36,7 @@ export function parse(text) {
   const joints = [];
   const open = [];
   let i = 0;
-  const begin = (name) => { joints.push({ name, parent: open.at(-1) ?? -1, offset: [0, 0, 0], channels: [] }); open.push(joints.length - 1); };
+  const begin = (full) => { const name = full.replace(/^.*:/, ''); joints.push({ name, parent: open.at(-1) ?? -1, offset: [0, 0, 0], channels: [] }); open.push(joints.length - 1); };
   if (words[0] !== 'HIERARCHY') throw new Error('this is not a BVH file: it does not begin with HIERARCHY');
   for (i = 1; words[i] !== 'MOTION'; i += 1) {
     if (i >= words.length) throw new Error('this BVH file has no MOTION part');
@@ -98,10 +98,11 @@ export function move(text, { name = 'move', credit = '', from = 0, to = Infinity
   let metres = 0;
   if (loop) {
     const gap = (a, b) => a.bones.reduce((sum, bone, i) => sum + length(sub(bone, b.bones[i])), 0) + 4 * Math.abs(a.hips[1] - b.hips[1]);
+    const later = Math.max(1, Math.round(0.1 / step)); // the same pose may be on its way there or back: a tenth of a second on tells
     let best = { cost: Infinity };
-    for (let p = Math.round(0.45 / step); p <= Math.min(Math.round(1.5 / step), all.length - 2); p += 1) {
-      for (let a = 0; a + p + 1 < all.length; a += 1) {
-        const cost = gap(all[a], all[a + p]) + gap(all[a + 1], all[a + p + 1]);
+    for (let p = Math.round(0.45 / step); p < Math.min(Math.round(1.5 / step) + 1, all.length - later); p += 1) {
+      for (let a = 0; a + p + later < all.length; a += 1) {
+        const cost = gap(all[a], all[a + p]) + gap(all[a + later], all[a + p + later]);
         if (cost < best.cost) best = { cost, a, p };
       }
     }

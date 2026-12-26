@@ -49,7 +49,7 @@ the main colour of the real thing is a good choice: blue for the man in the blue
 
 | Field | What it is |
 |---|---|
-| `id`, `name`, `seconds` | One idea, 2 to 10 seconds. A shot under 4 s is generated with a tail that is cut away |
+| `id`, `name`, `seconds` | One idea, 1 to 5 seconds. A shot under 4 s is generated with a tail that is cut away |
 | `main`, `place` | Whom the shot is about, and where |
 | `act(t, w, s)` | Puts everyone where they are `t` seconds into the shot |
 | `camera` | A rig, see below |
@@ -113,12 +113,48 @@ Return the parts you want to move: `return { wheel, lamp }`.
 | `.sit(0.45, { ahead, apart, rest })` | On something 45 cm high, feet `ahead` of the hips. `rest` lifts them onto pegs or a step. Needs `legs: true` |
 | `.crouch(0.7)`, `.crouch(0).lean(60)` | Down on both feet, 0 straight to 1 squatting, and bent over from the hips. Needs `legs: true` |
 | `.foot('right', point)` | A foot to a point, such as the ground beside a motorbike |
+| `.follow(way, metres, runs, { seed: 3 })` | Along a path in recorded strides, no two in a row alike. Needs `captured: true` |
+| `.perform(moves, at)` | A recorded movement on the spot. `at` counts seconds, or strides of a movement that repeats. Needs `captured: true` |
 | `.show(false)` | Not in this shot |
 
 Call `at` or `go` first, then `sit` or `crouch`, then `lean`, and `reach` last, because a hand starts
-from where the shoulder is. Leave arms and legs off unless a hand does something or somebody sits or
-bends: a video model walks a plain figure naturally and copies stiff limbs. Put somebody on a bench, a
-cart or a motorbike by giving them the same `at` as the thing they sit on.
+from where the shoulder is. Put somebody on a bench, a cart or a motorbike by giving them the same `at`
+as the thing they sit on.
+
+### Recorded movement
+
+**Give everybody who walks or runs in the picture a recording.** A video model copies the limbs of a
+draft as they are. The runner of Signal took the same stride a dozen times, and so did the man in the
+film. With a recorded run in the draft he follows it step by step, with its weight and its small
+unevenness.
+
+```js
+import runs from '../../moves/run.js';
+
+build(k) { k.person('asha', { captured: true }); },
+...
+act(t, w) { w.asha.follow(way, distance(t, [[0, 4.4], [1, 4.9]]), runs, { seed: 3 }); }
+```
+
+The steps follow the distance, so a planted foot stays where it is, whatever the height of the person.
+The recording has the whole body in it. Only `look`, `lookAt` and `reach` can change it, and `hand` says
+where a hand is, for a lantern or a bag. Drive the thing in the hand from the same distance, a little
+later than the arm.
+
+`moves/run.js` holds four strides by two people. To make your own from a BVH file:
+
+```
+node cli.mjs move walk-1.bvh walk-2.bvh --loop --out moves/walk.js --credit "whose recording it is"
+node cli.mjs move lever.bvh --from 1.2 --to 4.6 --out moves/lever.js --credit "..."
+```
+
+`--loop` finds the stretch that repeats best and closes it. The skeleton needs the joint names that most
+programs write, `Hips`, `LeftUpLeg`, `LeftForeArm` and so on, with or without a prefix. The library of
+Carnegie Mellon University has more than 2,400 recordings that may be used in any film; [moves/](moves/README.md)
+says where they are and what has to be written next to them.
+
+Without a recording leave arms and legs off, unless a hand does something or somebody sits or bends: a
+model then has no stiff limbs to copy.
 
 `distance(t, [[0, 5], [3, 0]])` gives metres covered while the speed goes from 5 to 0 in 3 seconds.
 `ramp(t, from, to)` runs from 0 to 1. `k.rng('name')` gives chance that is the same in every run.
@@ -157,6 +193,11 @@ looked right before a cut looks left after it.
 ## Words that work
 
 - **Say what a camera sees.** "His breath is white in the cold", not "he feels lonely".
+- **Say what the body does, not only where it goes.** "Each foot lands hard, the knee gives, the wet coat
+  follows a moment later and slaps against his thighs" gave the same draft weight, breath and cloth
+  that lags. "He runs as hard as he can, coat flying" had given none of the three.
+- **Begin in the middle of the action.** Somebody who starts to move when the shot starts has just been
+  told to.
 - **Do not name what is out of the picture.** A model that reads "the train is coming" draws a train.
   Put the name in `unseen` and give it a `glow`: the prompt then says where its light comes from and
   that nothing else of it can be seen.

@@ -38,6 +38,18 @@ opposite and a few things in between, and measured the result.
 - **Do not name what cannot be seen.** "The train is coming" puts a train in the picture, on the
   wrong side. Say only where its light comes from.
 - **Check the draft harder than the film.** Faults in the draft arrive in the film in perfect detail.
+- **Move people by recordings.** A stiff figure in the draft gives a stiff person in the film. One shot
+  of a running man, four ways: the same stride over and over with an animated figure, breath and a coat
+  that lags once the words asked for them, and real strides once a recorded run moved the figure.
+- **Give people in motion to Kling 4.0.** With the same recorded draft and the same picture it kept
+  every step, and added what Muse Video 2 left out: legs that blur, a coat that moves as one cloth,
+  water that jumps under each boot. It costs three times as much, so it gets only those shots.
+- **Cut sooner.** At 5.0 and 4.3 seconds a shot, both films were called slow. Feature films have been
+  under 4 on average since 2000. The next film cut every 2.2 seconds.
+- **A clip that looks finished is copied, faults and all. A clip that looks like a diagram is
+  interpreted.** Sparks drawn by code and sent as a guide came back as the same dots of light. Plain dots
+  on flat grey shapes, with two pictures for the look, came back as fire, within 0.2 seconds of the
+  times asked for.
 - **Plan for two takes a shot.** Of 26 takes ten were used. The others looked just as real and had one
   thing wrong: a man turned away, a light behind a wall, a cut a second early, a word that meant nothing.
 
@@ -104,14 +116,20 @@ Without them the tests that need them are skipped.
 | `lib/` | Facts, draft rules, prompts, plan, rendering |
 | `finish/` | Python: cuts, detectors, camera reading, the film checker, style reader, sound, joining |
 | `films/` | One folder per film |
+| `moves/` | Recorded movement of real people, and whose it is |
 | `research/` | Ten reports with sources, on which the rules and limits rest |
 
 ## Limits
 
-- Tried on two finished films and one video model.
+- Tried on two finished films with one video model, and on single shots with a second one.
+- Both films were judged stiff in their movement, slow in their cutting and bare in their finish. The
+  first two have an answer here. Colour, lens, grain and layered sound do not yet: `splice.py` cuts,
+  carries sound over a cut and lays a bed under it, and that is all.
 - The model guesses how far away the background is. In Signal's last shot it took three takes and a
   better picture to get it to move as drafted.
 - Hands, faces and lip movement come from the video model. The draft does not steer them.
+- Recorded movement covers a run. A walk or a gesture needs a recording first, see
+  [WRITING.md](WRITING.md).
 - The checker misses what nobody asked it about. [CHECKING.md](CHECKING.md) says what, with numbers.
 - Nobody has listened to the two films. Their sound was measured, and their speech was recognised by a
   program.
