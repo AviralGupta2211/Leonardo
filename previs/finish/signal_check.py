@@ -5,10 +5,12 @@ import hashlib
 import json
 import subprocess
 import wave
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+import polish
 import signal_mix
 import sound
 
@@ -80,7 +82,7 @@ def _command(path):
     return ["ffmpeg", "-v", "error", "-xerror", "-threads", "3", "-i", str(path)]
 
 
-def video(path):
+def frames(path, count):
     raw = subprocess.check_output(
         [
             *_command(path),
@@ -97,12 +99,57 @@ def video(path):
     )
     rows = [line.split(b",") for line in raw.splitlines() if not line.startswith(b"#")]
     check(
-        len(rows) == 792 and all(int(r[2]) == i and int(r[3]) == 1 for i, r in enumerate(rows)),
+        len(rows) == count and all(int(r[2]) == i and int(r[3]) == 1 for i, r in enumerate(rows)),
         "Missing or retimed decoded frames",
     )
     pins = [r[-1].strip() for r in rows]
-    check(len(set(pins)) == 792, "Repeated decoded frame")
-    return hashlib.sha256(b"".join(pins)).hexdigest()
+    check(len(set(pins)) == count, "Repeated decoded frame")
+    return pins
+
+
+def picture_order(program, ordered):
+    check(len(program) == 792, "Wrong film length")
+    check(program == ordered, "Mux changed picture content or order")
+    return hashlib.sha256(b"".join(program)).hexdigest()
+
+
+def conform_path(plan, piece, out, pin):
+    """Look up but never rebuild the piece. Reject incompatible caches."""
+    fps, crf = float(plan["fps"]), plan["crf"]
+    jolts, size = plan.get("jolts", []), tuple(plan["size"])
+    if hasattr(polish, "_target"):
+        target = polish._target(piece, jolts, out, size, fps, crf, pin)
+        check(target.with_suffix(".sha256").read_bytes() == polish._stamp(target), "Damaged piece")
+        return target
+    # The original standalone encoder uses an unsealed 12-hex cache name.
+    check(polish.VERSION == 1, "Unsupported cache version")
+    recipe = [
+        1,
+        repr(replace(piece, own=None)),
+        polish.near(piece, jolts, fps),
+        size,
+        fps,
+        crf,
+        pin,
+    ]
+    key = hashlib.sha256(json.dumps(recipe).encode()).hexdigest()[:12]
+    return out / "pieces" / f"{key}.mp4"
+
+
+def coverage(master, delivered):
+    """Check every second and channel, including passages between synchronization probes."""
+    check(master.shape == delivered.shape == (LENGTH, 2), "Audio sample count")
+    x, y = [a.reshape(33, RATE, 2).astype(float) for a in (master, delivered)]
+    scale = np.sqrt((x * x).sum(axis=1) * (y * y).sum(axis=1))
+    check(np.all(scale > 0), "Missing channel or interval")
+    correlation = (x * y).sum(axis=1) / scale
+    check(np.all(correlation >= 0.80), "Audio content differs")
+    # A channel swap preserves the mono sum but reverses the stereo difference.
+    left = x[:, :, 0] - x[:, :, 1]
+    right = y[:, :, 0] - y[:, :, 1]
+    norm = np.sqrt((left**2).sum() * (right**2).sum())
+    check(norm > 0 and (left * right).sum() > 0.5 * norm, "Stereo placement differs")
+    return float(correlation.min())
 
 
 def alignment(master, delivered):
@@ -127,14 +174,18 @@ def alignment(master, delivered):
 def audit(takes, stems, out):
     path = out / "film.mp4"
     src = signal_mix.RECIPE
-    plan = json.loads((stems / "plan.json").read_bytes())
     check(sha(stems / "plan.json") == sha(src / "plan.json"), "Different plan")
+    plan, pieces = polish.read_plan(stems / "plan.json")
     clock = streams(path)
-    pictures = video(path)
-    check(video(out / "silent.mp4") == pictures, "Mux changed frames")
+    pins = [sha(takes / p.take) for p in pieces]
+    ordered = []
+    for piece, pin in zip(pieces, pins, strict=True):
+        ordered.extend(frames(conform_path(plan, piece, out, pin), piece.frames))
+    pictures = picture_order(frames(path, 792), ordered)
     audio = sound.load(path)
-    original = sound.read(out / "sound.wav")
+    original, _ = polish.mix(plan, pieces, stems, takes)
     offsets = alignment(original, audio)
+    coverage(original, audio)
     lufs, peak = sound.loudness(audio)
     check(
         abs(lufs - plan["loudness"]["lufs"]) <= 1 and peak <= plan["loudness"]["peak_db"],
@@ -161,7 +212,7 @@ def audit(takes, stems, out):
         "peak_dbtp": peak,
         "plan_sha256": sha(stems / "plan.json"),
         "contacts_sha256": sha(src / "steps.json"),
-        "takes_sha256": [sha(takes / p["take"]) for p in plan["pieces"]],
+        "takes_sha256": pins,
         "stems_sha256": files,
         "ordered_pixels_sha256": pictures,
         "film_sha256": sha(path),

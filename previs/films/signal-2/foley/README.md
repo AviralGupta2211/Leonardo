@@ -1,7 +1,7 @@
 # Signal 2 · A bridge in the rain
 
 The keeper hears the train before the camera finds it. The lever strikes at
-10.50 s. The train brakes, the bridge gives way at 28 s and the cut at 29 s
+10.50 s. The locomotive brakes and stops at the broken edge at 28 s. A cut at 29 s
 moves the listener inside the carriage. The last four seconds leave room for
 a small sound against the glass.
 
@@ -62,8 +62,7 @@ inputs stayed unchanged from the picture revision to this base. The earlier
 #161 join is deliberately absent from finishing owing to frame reorder issues.
 The 20 [foot contacts](steps.json) are low sustained boot positions relative
 to the keeper's path. A 25 mm walking tolerance and zero sprint tolerance
-approximate stance. The run and boots shots share one stride. This is a
-timing heuristic, not a collision simulation.
+approximate stance. The run and boots shots share one stride. This heuristic estimates timing and does not simulate collisions.
 
 ## Measured delivery
 
@@ -73,7 +72,7 @@ pictures at exact presentation timestamps. All decoded pictures match the
 silent export in order. AAC decoded to 1,584,000 samples per channel.
 Correlation against the master near 10.50, 22.50 and 29.23 s found zero
 sample offset at all three points. Loudness measured −18.1 LUFS and true
-peak −1.9 dBTP. The checker records hashes for comparison across runs. It
+peak −1.9 dBTP. The checker decodes all 17 pieces in plan order, reconstructs the mix, checks both channels in every second and tests stereo placement. This also works when #197 removes the scratch movie and WAV. It records hashes for comparison across runs. It
 cannot establish authorship or prove that a different set of takes depicts
 the intended action.
 

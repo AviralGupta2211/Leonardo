@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 np = pytest.importorskip("numpy")
+pytest.importorskip("cv2")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "finish"))
 import signal_check as check
 import signal_mix as mix
@@ -53,7 +54,7 @@ def test_passage_correlation_detects_late_or_missing_audio():
         check.alignment(a, a[1:])
 
 
-def test_bridge_hits_land_at_the_latch_and_collapse(monkeypatch):
+def test_bridge_hits_land_at_the_latch_and_stop(monkeypatch):
     events = []
     place = mix._place
 
@@ -84,3 +85,20 @@ def test_bad_contact_and_existing_folder_preserve_inputs(tmp_path):
     with pytest.raises(FileExistsError):
         mix.make(tmp_path)
     assert sentinel.read_bytes() == b"unchanged"
+
+
+def test_audit_rejects_reordered_pictures_and_channel_errors():
+    order = [str(i).encode() for i in range(792)]
+    assert len(check.picture_order(order, order[:])) == 64
+    with pytest.raises(ValueError, match="content or order"):
+        check.picture_order(order, order[1:] + order[:1])
+    rng = np.random.default_rng(777)
+    master = rng.normal(0, 0.07, size=(mix.LENGTH, 2)).astype("f4")
+    master[:, 1] += master[:, 0] * 4
+    assert check.coverage(master, master * 0.4) > 0.999
+    with pytest.raises(ValueError, match="Stereo placement"):
+        check.coverage(master, master[:, ::-1])
+    late = master.copy()
+    late[31 * mix.RATE : 32 * mix.RATE, 1] = 0
+    with pytest.raises(ValueError, match="Missing channel"):
+        check.coverage(master, late)
