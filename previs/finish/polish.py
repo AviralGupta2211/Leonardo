@@ -29,7 +29,7 @@ import hashlib
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 
 import cv2
@@ -79,6 +79,7 @@ class Piece:
     rumble: float = 0.0  # 1 is a camera bolted to a running engine
     fade: list = field(default_factory=lambda: [0, 0])  # frames from black and to black
     look: Look = field(default_factory=Look)
+    own: float | dict | None = None  # the take's own sound: its gain in dB, or all settings of a layer
     title: str = ""
     note: str = ""
     start: int = 0  # the frame of the film where it begins: worked out, never given
@@ -404,7 +405,7 @@ def near(piece: Piece, jolts: list[dict], fps: float) -> list[dict]:
 
 def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tuple, fps: float, crf: int) -> Path:
     cv2.setNumThreads(1)
-    recipe = [VERSION, repr(piece), near(piece, jolts, fps), size, fps, crf,
+    recipe = [VERSION, repr(replace(piece, own=None)), near(piece, jolts, fps), size, fps, crf,
               media.file_hash(takes / piece.take) if piece.take else ""]
     name = hashlib.sha256(json.dumps(recipe).encode()).hexdigest()[:12]
     target = out / "pieces" / f"{name}.mp4"
@@ -490,11 +491,33 @@ def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
     return out
 
 
-def mix(plan: dict, base: Path, takes: Path, seconds: float) -> tuple[np.ndarray, list[dict]]:
+def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
+    """The sound that came with each take, in time with its picture.
+
+    `lead` lets it begin before the picture and `carry` lets it run on under the next one, in seconds.
+    Sound that crosses a cut is what makes two shots one place.
+    """
+    layers = []
+    for piece in pieces:
+        if piece.own is None or not piece.take:
+            continue
+        given = dict(piece.own) if isinstance(piece.own, dict) else {"gain": piece.own}
+        lead = min(given.pop("lead", 0), piece.start / fps, piece.first / fps)
+        carry = given.pop("carry", 0)
+        begin, end = piece.start / fps - max(lead, 0.02), (piece.start + piece.frames) / fps + max(carry, 0.02)
+        skip = piece.first / fps - max(lead, 0.02)
+        begin, skip = (begin, skip) if min(begin, skip) >= 0 else (begin + 0.02, skip + 0.02)
+        layers.append({"take": piece.take, "at": begin, "from": skip, "until": end,
+                       "fade": [max(lead, 0.04), max(carry, 0.04)], **given})
+    return layers
+
+
+def mix(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> tuple[np.ndarray, list[dict]]:
     """All layers together, and how loud each of them is where it can be heard."""
-    samples = round(seconds * sound.RATE)
+    fps = float(plan.get("fps", 24))
+    samples = round(sum(p.frames for p in pieces) / fps * sound.RATE)
     out, notes = np.zeros((samples, 2), np.float32), []
-    for given in plan.get("sound", []):
+    for given in [*own_sounds(pieces, fps), *plan.get("sound", [])]:
         one = layer(given, base, takes, samples)
         loud = np.abs(one).max(1)
         notes.append({"sound": given.get("file") or given.get("take"), "at": given.get("at", 0),
@@ -520,7 +543,7 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
     report = {"seconds": sum(p.frames for p in chosen) / fps, "pieces": len(chosen), "size": size}
     film = out / "film.mp4"
     if plan.get("sound") and not only:
-        track, notes = mix(plan, path.parent, takes, report["seconds"])
+        track, notes = mix(plan, pieces, path.parent, takes)
         report["layers"] = notes
         report["sound"] = splice.give_sound(track, silent, film, {**LOUDNESS, **plan.get("loudness", {})}, "AI-generated video")
     else:
