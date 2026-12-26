@@ -129,6 +129,9 @@ class Trial:
                 require(not path.exists() and not path.is_symlink(), "Unexpected capture")
         return result
 
+    def _program(self, parent):
+        return parent / "build" / "reconstruct.metal"
+
     def run(self, parent, finish):
         start = perf_counter()
         data, spec = self._setup(parent, finish)
@@ -138,7 +141,7 @@ class Trial:
         folder.mkdir(mode=0o700)
         command = [
             (root / "relay").absolute(),
-            (build / "reconstruct.metal").absolute(),
+            self._program(parent).absolute(),
             str(self.quality),
             str(self.variant),
         ]
