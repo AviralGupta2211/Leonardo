@@ -247,7 +247,8 @@ def audio_samples(path: str | Path, *, rate: int = 48000) -> np.ndarray:
     """The soundtrack as mono float32 in -1 to 1. Empty when the file has no sound."""
     if not probe(path).has_audio:
         return np.zeros(0, np.float32)
-    raw = run([*FFMPEG[:-1], "-i", str(path), "-map", "0:a:0", "-ac", "1", "-ar", str(rate),
+    raw = run([*FFMPEG[:-1], "-i", str(path), "-map", "0:a:0", "-af",
+               "aresample=async=1:first_pts=0", "-ac", "1", "-ar", str(rate),
                "-f", "f32le", "-"]).stdout
     return np.frombuffer(raw, np.float32)
 

@@ -239,20 +239,20 @@ def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
     path = folder / f"shot-{shot.index:02d}-{hashlib.sha256(recipe.encode()).hexdigest()[:10]}.mp4"
     if path.exists():
         return path
-    part = path.with_suffix(".part.mp4")
     inputs = ["-i", str(shot.take)] + (["-i", str(label)] if label else [])
     chain = f"[0:v:0]{picture}[v]" + (";[v][1:v:0]overlay=format=yuv420[out]" if label else "")
-    media.run([*media.FFMPEG, *inputs, "-filter_complex", chain, "-map",
-               "[out]" if label else "[v]", "-an", *codec, *media.BT709, str(part)])
-    got = media.probe(part)
-    if got.frames != shot.frames:
-        part.unlink()
-        raise media.ToolError(f"shot {shot.index} came out {got.frames} frames long, "
-                              f"not {shot.frames}")
-    if got.rate != rate:
-        part.unlink()
-        raise media.ToolError(f"shot {shot.index} came out at {got.rate} fps, not {rate}")
-    part.rename(path)
+    # Never open an existing scratch file for writing. It could also be a take.
+    with TemporaryDirectory(dir=folder) as stage:
+        part = Path(stage) / "shot.mp4"
+        media.run([*media.FFMPEG, *inputs, "-filter_complex", chain, "-map",
+                   "[out]" if label else "[v]", "-an", *codec, *media.BT709, str(part)])
+        got = media.probe(part)
+        if got.frames != shot.frames:
+            raise media.ToolError(f"shot {shot.index} came out {got.frames} frames long, "
+                                  f"not {shot.frames}")
+        if got.rate != rate:
+            raise media.ToolError(f"shot {shot.index} came out at {got.rate} fps, not {rate}")
+        part.rename(path)
     return path
 
 
@@ -304,16 +304,17 @@ def _join_part(path: Path) -> tuple[_JoinFormat, int, int]:
     return layout, count, stream["has_b_frames"]
 
 
-def _check_join(path: Path, layout: _JoinFormat, count: int, delay: int) -> None:
-    # With B frames even perfectly spaced packet timestamps can decode out of order.
-    unit = "frame" if delay else "packet"
+def _check_join(path: Path, layout: _JoinFormat, count: int) -> None:
+    # A decoder can conceal a damaged slice and still emit every expected timestamp.
+    media.run([*media.FFMPEG[:-1], "-xerror", "-err_detect", "explode", "-i", str(path),
+               "-map", "0:v:0", "-fps_mode", "passthrough", "-f", "null", "-"])
     data = json.loads(media.run([
         "ffprobe", "-v", "error", "-of", "json", "-show_entries",
-        f"stream=time_base,duration_ts:{unit}=pts", str(path),
+        "stream=time_base,duration_ts:frame=pts", str(path),
     ]).stdout)
     streams = data.get("streams", [])
     duration = count * layout.step
-    times = [p.get("pts") for p in data.get(unit + "s", [])]
+    times = [p.get("pts") for p in data.get("frames", [])]
     if (len(streams) != 1 or streams[0].get("time_base") != f"1/{layout.ticks}"
             or streams[0].get("duration_ts") != duration
             or times != list(range(0, duration, layout.step))):
@@ -352,7 +353,7 @@ def join(files: list[Path], path: Path) -> None:
         media.run([*media.FFMPEG, "-f", "concat", "-safe", "0", "-i", str(listing),
                    "-map", "0:v:0", "-c", "copy", "-bsf:v", stamps,
                    "-video_track_timescale", str(ticks), "-movflags", "+faststart", str(movie)])
-        _check_join(movie, layout, count, delay)
+        _check_join(movie, layout, count)
         movie.replace(path)
 
 
@@ -463,10 +464,38 @@ def beside(draft: Path, film: Path, out: Path, width: int, height: int) -> None:
                "-c:a", "copy", *media.BT709, str(out)])
 
 
+def _check_paths(edit_path: Path, edit: dict, shots: list[Shot], out: Path,
+                 draft: media.Draft | None) -> None:
+    """Reject aliases before writing even the first label, shot or soundtrack."""
+    base = edit_path.parent
+    inputs = [edit_path, *(shot.take for shot in shots)]
+    inputs.extend(base / bed["file"] for bed in edit.get("sound", []) if bed.get("file"))
+    outputs = [out / name for name in ("picture.mp4", "sound.wav", "film.json",
+                                       f"{edit['film']}.mp4")]
+    label = edit.get("label")
+    if isinstance(label, dict) and label.get("picture"):
+        inputs.append(base / label["picture"])
+    elif label:
+        outputs.append(out / "label.png")
+        if isinstance(label, dict) and label.get("font"):
+            inputs.append(Path(label["font"]))
+    if draft:
+        inputs.extend([draft.video, draft.folder / "timeline.json", draft.folder / "spec.json",
+                       draft.folder / "shots/drawn.json"])
+        outputs.append(out / f"{edit['film']}-beside-draft.mp4")
+    for target in outputs:
+        for source in inputs:
+            if target.resolve() == source.resolve() or (
+                    target.exists() and source.exists() and target.samefile(source)):
+                raise media.ToolError(f"{target.name} would overwrite an input or another output")
+        inputs.append(target)
+
+
 def splice(edit_path: Path, takes: Path, out: Path, draft: media.Draft | None = None,
            say=print) -> dict:
     """Make the film and its report. Everything is written into `out`."""
     edit, shots = read_edit(edit_path, takes, draft)
+    _check_paths(edit_path, edit, shots, out, draft)
     folder = out / "shots"
     folder.mkdir(parents=True, exist_ok=True)
     label = find_label(edit, edit_path.parent, out)

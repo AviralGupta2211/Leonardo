@@ -1481,7 +1481,8 @@ def heard(shot: Drafted, sound: Sound | None, begin: float, end: float) -> list[
                                     f"No voice is heard at {start:.1f} s, where a line is due.", 1.0))
             continue
         window = (at >= start - SPOKEN[1] - 0.2) & (at <= stop)
-        smooth = np.convolve(sound.voice, np.ones(16) / 16, "same")[window]
+        width = min(16, len(sound.voice))
+        smooth = np.convolve(sound.voice, np.ones(width) / width, "same")[window]
         first = float(at[window][np.argmax(smooth > (loud + max(quiet, -80)) / 2)])
         off = first - start
         result = grade(abs(off), SPOKEN)

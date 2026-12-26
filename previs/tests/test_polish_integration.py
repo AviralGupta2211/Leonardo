@@ -5,6 +5,7 @@ import sys
 import wave
 from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,6 +13,7 @@ np = pytest.importorskip("numpy")
 pytest.importorskip("cv2")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "finish"))
+import match
 import media
 import polish
 import sound
@@ -116,6 +118,49 @@ def test_readers_use_the_probed_movie_track(tmp_path):
         assert frame[..., 0].mean() > 240 and frame[..., 2].mean() < 10
 
 
+@pytest.mark.parametrize("bframes", ["0", "3"])
+def test_damaged_slice_cannot_replace_a_good_join(tmp_path, bframes):
+    source, film = tmp_path / "bad.mp4", tmp_path / "film.mp4"
+    media.run([*media.FFMPEG, "-f", "lavfi", "-i", "testsrc2=s=160x90:r=24:d=1",
+               "-c:v", "libx264", "-bf", bframes, "-threads", "1", str(source)])
+    packet = json.loads(media.run(["ffprobe", "-v", "error", "-of", "json", "-show_entries",
+                                   "packet=pos,size", str(source)]).stdout)["packets"][9]
+    # Leave the packet boundaries, timestamps and slice header intact.
+    with source.open("r+b") as file:
+        file.seek(int(packet["pos"]) + 16)
+        file.write(bytes(int(packet["size"]) - 16))
+    assert media.probe(source).frames == 24
+    piece(film, 24, 12)
+    before = film.read_bytes()
+    with pytest.raises(media.ToolError):
+        splice.join([source], film)
+    assert film.read_bytes() == before
+
+
+@pytest.mark.parametrize("target", ["picture.mp4", "final.mp4", "sound.wav"])
+def test_splice_protects_original_take_and_aliases(tmp_path, target):
+    name = "picture.mp4" if target == "picture.mp4" else "source.mp4"
+    source = piece(tmp_path / name, 24, 48)
+    if target != source.name:
+        (tmp_path / target).hardlink_to(source)
+    edit = tmp_path / "edit.json"
+    edit.write_text(json.dumps({"format": "previs-edit/1", "film": "final",
+                                "width": 64, "height": 32, "label": "Test",
+                                "shots": [{"shot": 1, "take": source.name, "frames": 24}]}))
+    before = source.read_bytes()
+    with pytest.raises(media.ToolError, match="input"):
+        splice.splice(edit, tmp_path, tmp_path)
+    assert source.read_bytes() == before and not (tmp_path / "shots").exists()
+
+
+def test_one_frame_speech_is_measurable():
+    shot = SimpleNamespace(seconds=1 / 24, facts={"speech": [{"start": 0, "end": 1 / 24}]})
+    audio = match.Sound(np.sin(np.arange(1968) * 2 * np.pi * 800 / match.RATE))
+    assert len(audio.voice) == 8
+    check, = match.heard(shot, audio, 0, shot.seconds)
+    assert check.result == "pass" and 0 <= check.film < shot.seconds
+
+
 @pytest.mark.parametrize("delay", [0, 24000])
 def test_take_audio_keeps_the_movie_clock_before_trim(tmp_path, delay):
     pulse = np.zeros((48000, 2), "<f4")
@@ -135,6 +180,13 @@ def test_take_audio_keeps_the_movie_clock_before_trim(tmp_path, delay):
     expected = np.pad(pulse, ((delay, 0), (0, 0)))
     np.testing.assert_array_equal(sound.read(movie), expected)
     np.testing.assert_array_equal(sound.load(movie), expected)
+    due = (delay + 12000) / 48000
+    event = {"at": due, "contact": True, "sound": "pulse"}
+    shot = SimpleNamespace(seconds=2, facts={"events": [event]})
+    heard = match.Sound(media.audio_samples(movie, rate=match.RATE))
+    checks = match.heard(shot, heard, 0, 2)
+    assert checks[0].film == pytest.approx(due, abs=0.02)
+    assert match.judge(checks)[1] == "keep"
     layer = {"take": movie.name, "from": delay / 48000, "fade": [0, 0]}
     mixed = polish.layer(layer, tmp_path, tmp_path, len(pulse))
     np.testing.assert_allclose(mixed, pulse, atol=1e-6)
