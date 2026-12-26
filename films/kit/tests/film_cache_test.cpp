@@ -476,6 +476,95 @@ void ranges(const std::string& root) {
   std::puts("ok  inclusive and half-open frame selection");
 }
 
+void resume_handoff(const std::string& root, const std::string& program) {
+  // Build both real generations once. The publisher can then swap them under
+  // OutputLock at a precise point without relying on encoder timing.
+  Demo d;
+  lk::Options o;
+  o.mode = lk::Mode::Final;
+  o.quiet = true;
+  o.out = root + "/seed1";
+  expect(d.run(o) == 0, "make the original clips for resume");
+  const auto original = d.film.out_dir(o);
+  o.seed = 2;
+  o.out = root + "/seed2";
+  d.brightness = 0.5f;
+  d.film.score = [](const std::string& wav) {
+    return lk::audio::write_wav(wav, lk::audio::Buffer(8000));
+  };
+  expect(d.run(o) == 0, "make the newer scored delivery");
+  const auto newer = d.film.out_dir(o);
+  const auto winner = snapshot(newer);
+
+  struct Selection { const char* option; const char* value; bool mixed; };
+  for (auto test : {Selection{"--shot", "1", false}, {"--shot", "2", false},
+                    {"--frames", "0-2", true}, {"--frames", "1-3", true},
+                    {"--frames", "0-1", false}, {"--frames", "0", false}}) {
+    const std::string label = std::string(test.option) + " " + test.value;
+    const std::string out = root + "/" + label, dir = out + "/final";
+    fs::create_directory(out);
+    fs::copy(original, dir, fs::copy_options::recursive);
+    if (label == "--frames 0") {
+      Demo partial;
+      expect(command(partial.film, {"demo", "--out", out, "--mode", "final", "--quiet",
+                                    "--frames", "0"}) == 0, "make a resumable partial clip");
+    }
+    auto expected = snapshot(dir);
+    pid_t worker;
+    bool ready = false, published = false;
+    {
+      lk::film_detail::OutputLock lock(dir);
+      expect(lock.ok(), "acquire publisher lock");
+      lk::film_detail::Publication batch;
+      for (const auto& [path, bytes] : winner) {
+        const auto suffix = path.substr(newer.size());
+        const auto target = dir + suffix;
+        expected[target] = bytes;
+        // The publisher already checkpointed its linear frames before taking the lock.
+        if (suffix.find("/cache/") == 0) write(target, bytes);
+        else write(batch.stage(target), bytes);
+      }
+      worker = fork();
+      if (worker == 0) {
+        execlp(program.c_str(), program.c_str(), "--resume-worker", out.c_str(), test.option,
+               test.value, (char*)nullptr);
+        _exit(127);
+      }
+      expect(worker > 0, "start resume worker");
+      lk::Timer timer;
+      std::string log;
+      while (timer.seconds() < 15) {
+        if (lk::Json::read_text(out + "/worker.log", log) &&
+            log.find("verified, skipping") != std::string::npos &&
+            (!test.mixed || log.find(" done:") != std::string::npos)) {
+          ready = true;
+          break;
+        }
+        usleep(10000);
+      }
+      published = batch.commit();
+    }
+    int status;
+    pid_t finished;
+    do { finished = waitpid(worker, &status, 0); } while (finished < 0 && errno == EINTR);
+    expect(ready && published, label + " reached the handoff with a verified skip");
+    expect(finished == worker && WIFEXITED(status) && WEXITSTATUS(status) == 1,
+           label + " rejects the stale resume");
+    expect(delivery(dir)["complete"].boolean() && snapshot(dir) == expected,
+           label + " preserves the newer master, WAV, clips, metrics, stamps and caches");
+  }
+  // If the skipped first clip still matches, repairs to the second must commit.
+  const auto pass = newer + "/cache/shot-02/f000003.lkf";
+  write(d.film.shot_file(o, 1), "damaged clip");
+  write(pass, "damaged frame");
+  o.resume = true;
+  lk::Image repaired;
+  expect(d.run(o) == 0 && d.grades == 2 && d.renders == 1 && lk::read_lkf(pass, repaired) &&
+             repaired.d.front() == 0.5f && delivery(newer)["complete"].boolean(),
+         "a valid mixed resume publishes the repaired frame and joined film");
+  std::puts("ok  stale shot and frame-range resumes cannot withdraw a newer delivery");
+}
+
 int range_worker(const std::string& dir, const std::string& frame) {
   Demo d;
   // Both processes must finish measuring before either can publish. A read of the
@@ -543,6 +632,14 @@ void concurrent_ranges(const std::string& root, const std::string& program) {
 
 int main(int argc, char** argv) {
   lk::set_threads(1);
+  if (argc == 5 && std::string(argv[1]) == "--resume-worker") {
+    alarm(30);  // Bound a lock wait even if the handoff fails.
+    if (!std::freopen((std::string(argv[2]) + "/worker.log").c_str(), "w", stdout)) return 2;
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    Demo d;
+    return command(d.film, {"demo", "--out", argv[2], "--mode", "final", "--seed", "1",
+                            "--resume", argv[3], argv[4]});
+  }
   if (argc == 4 && std::string(argv[1]) == "--range-worker") {
     try {
       return range_worker(argv[2], argv[3]);
@@ -560,6 +657,7 @@ int main(int argc, char** argv) {
     selections(root);
     failed_install(root);
     if (lk::have_ffmpeg()) {
+      resume_handoff(root, argv[0]);
       driver(root);
       late_failures(root);
       raw_passes(root);

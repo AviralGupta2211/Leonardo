@@ -317,8 +317,7 @@ struct PendingFile {
   }
 };
 
-// A failed run must leave the previous set of derived files together. Linear
-// passes are independent resumable checkpoints and use PendingFile directly.
+// A failed run must leave the previous set of derived files together.
 class Publication {
   std::deque<PendingFile> files_;
   bool prepared_ = false;
@@ -453,15 +452,14 @@ inline uint32_t frame_crc(const int32_t (&header)[4], const std::vector<uint16_t
   return io::crc32((const uint8_t*)record.data(), record.size(), crc);
 }
 
-inline bool save_pass(const std::string& path, const Image& img, const Json* meta) {
+inline bool write_pass(const std::string& tmp, const Image& img, const Json* meta) {
   if (!valid_image(img.w, img.h, img.c) || img.d.size() != (size_t)img.w * img.h * img.c)
     return false;
   const std::string record = meta ? meta->dump() : "";
   if (record.size() > max_record) return false;
-  PendingFile pending(path);
   std::vector<uint16_t> buf(img.d.size());
   std::transform(img.d.begin(), img.d.end(), buf.begin(), float_to_half);
-  FILE* f = std::fopen(pending.tmp.c_str(), "wb");
+  FILE* f = std::fopen(tmp.c_str(), "wb");
   if (!f) return false;
   int32_t head[4] = {meta ? lkf2 : lkf1, img.w, img.h, img.c};
   bool ok = std::fwrite(head, sizeof(head), 1, f) == 1 &&
@@ -471,7 +469,14 @@ inline bool save_pass(const std::string& path, const Image& img, const Json* met
     ok = std::fwrite(record.data(), 1, record.size(), f) == record.size() &&
          std::fwrite(&crc, sizeof(crc), 1, f) == 1;
   }
-  return std::fclose(f) == 0 && ok && pending.publish();
+  return std::fclose(f) == 0 && ok;
+}
+
+inline bool save_pass(const std::string& path, const Image& img, const Json* meta,
+                      Publication* batch = nullptr) {
+  if (batch) return write_pass(batch->stage(path), img, meta);
+  PendingFile pending(path);
+  return write_pass(pending.tmp, img, meta) && pending.publish();
 }
 
 inline bool load_pass(const std::string& path, Image& img, Json& meta, int w, int h) {
@@ -1111,7 +1116,14 @@ class Film {
     const bool ranged = o.frame_lo >= 0;
     const bool use_cache = (o.mode == Mode::Final || o.keep_cache) && !o.no_cache;
     auto metrics_path = [&](int si) { return dir + strf("/metrics-shot-%02d.jsonl", si + 1); };
-    std::vector<std::unique_ptr<film_detail::Clip>> pending(shots.size());
+    // Identify all dependencies before rendering, including a skip that follows
+    // a cache miss in the requested order. The initial checks are provisional.
+    struct Request {
+      int index, lo, hi;
+      std::string path;
+      Json pass, key;
+    };
+    std::vector<Request> work, skipped;
     for (int si : sel) {
       const Shot& s = shots[(size_t)si];
       int lo = ranged ? std::max(0, o.frame_lo - s.start) : 0;
@@ -1121,15 +1133,26 @@ class Film {
       std::string path = whole ? shot_file(o, si)
                                : dir + strf("/shot-%02d-f%05d-%05d.mp4", si + 1,
                                             s.start + lo, s.start + hi - 1);
-      const std::string mpath = metrics_path(si);
       const Json pass = pass_key(si, o.mode, q);
       const Json key = clip_key(pass, enc, lo, hi);
-      if (o.resume && !o.regrade && film_detail::Clip::matches(path, mpath, key)) {
+      if (o.resume && !o.regrade && film_detail::Clip::matches(path, metrics_path(si), key)) {
+        skipped.push_back({si, lo, hi, path, pass, key});
         if (!o.quiet)
           std::printf("[%s] shot %02d verified, skipping (%s)\n",
                       mode_name(o.mode), si + 1, path.c_str());
-        continue;
+      } else {
+        work.push_back({si, lo, hi, path, pass, key});
       }
+    }
+
+    // Linear frames normally checkpoint independently. When a run relies on
+    // skipped clips, defer its cache writes too until those clips are verified.
+    auto* cache_batch = skipped.empty() ? nullptr : &batch;
+    std::vector<std::unique_ptr<film_detail::Clip>> pending(shots.size());
+    for (const auto& [si, lo, hi, path, pass, key] : work) {
+      const Shot& s = shots[(size_t)si];
+      const bool whole = lo == 0 && hi == s.frames;
+      const std::string mpath = metrics_path(si);
       std::string cache_dir = dir + strf("/cache/shot-%02d", si + 1);
       if (use_cache && !o.regrade) make_dirs(cache_dir);
       auto clip = std::make_unique<film_detail::Clip>(batch, path, mpath, key);
@@ -1174,7 +1197,7 @@ class Film {
           if (use_cache) {
             Json meta = Json::object();
             meta.set("pass", pass).set("source", row);
-            if (!film_detail::save_pass(cpath, frame.color, &meta)) {
+            if (!film_detail::save_pass(cpath, frame.color, &meta, cache_batch)) {
               std::fprintf(stderr, "lk: could not save cache %s\n", cpath.c_str());
               return 1;
             }
@@ -1214,19 +1237,27 @@ class Film {
       std::fprintf(stderr, "lk: cannot lock %s for publication\n", dir.c_str());
       return 1;
     }
-    bool changed = false;
+    // Check every skipped selection at its original bounds before merging any
+    // rows, returning from a range, or deciding whether a master can be joined.
+    std::vector<Json> verified(shots.size());
+    for (const auto& request : skipped) {
+      const int si = request.index;
+      if (!film_detail::Clip::matches(request.path, metrics_path(si), request.key,
+                                      &verified[(size_t)si])) {
+        std::fprintf(stderr, "lk: resumed shot %d changed during rendering\n", si + 1);
+        return 1;
+      }
+    }
+    if (ranged && work.empty() && file_exists(dir + "/timeline.json")) return 0;
     for (size_t i = 0; i < pending.size(); ++i) {
       if (!pending[i]) continue;
-      changed = true;
       if (!pending[i]->partial_rows.empty() && !pending[i]->merge(metrics_path((int)i))) {
         std::fprintf(stderr, "lk: cannot merge measurements for shot %zu\n", i + 1);
         return 1;
       }
     }
-    if (ranged && !changed && file_exists(dir + "/timeline.json")) return 0;
 
-    // Join staged clips with verified live ones. Recheck even --resume skips
-    // under the lock, since another worker could have replaced them meanwhile.
+    // Only unselected shots still need checking for assembly.
     std::vector<std::string> parts;
     Json clips = Json::array();
     bool all = !ranged;
@@ -1236,15 +1267,12 @@ class Film {
         clips.push(pending[i]->files);
       } else {
         const std::string path = shot_file(o, (int)i);
-        const Json key = clip_key(pass_key((int)i, o.mode, q), enc, 0, shots[i].frames);
-        Json files;
-        all = film_detail::Clip::matches(path, metrics_path((int)i), key, &files);
-        if (!all && selected[i]) {
-          std::fprintf(stderr, "lk: resumed shot %zu changed during rendering\n", i + 1);
-          return 1;
+        if (!selected[i]) {
+          const Json key = clip_key(pass_key((int)i, o.mode, q), enc, 0, shots[i].frames);
+          all = film_detail::Clip::matches(path, metrics_path((int)i), key, &verified[i]);
         }
         parts.push_back(path);
-        clips.push(files);
+        clips.push(verified[i]);
       }
     }
 
