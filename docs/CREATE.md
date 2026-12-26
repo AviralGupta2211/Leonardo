@@ -21,7 +21,12 @@ leonardo create output/kettle --brief "A copper kettle comes to the boil on a st
 4. **Measure.** A new process opens the saved project and tests it. Every scene must also
    have attached parts, materials and a sane face count.
    `visible` accepts a partly cropped object. `framed` requires the whole object in the picture.
-   Any other named part that the frame cuts is listed for the author, even if every check passes.
+   For either requirement, `always` and `some` examine frames in order until the answer is
+   known. Whole-object framing checks every evaluated vertex unless all eight corners of its
+   bounding box already prove inclusion. Near and far clipping apply in both perspective and
+   orthographic views. Visibility remains a sampled surface and screen-coverage estimate.
+   Advisory crop notes check the start, middle and end. Use `framed` explicitly for every part
+   the camera must keep in view. [See the red-lens replay](../evidence/157-framing/README.md).
 5. **Test frames.** Four small frames are rendered and checked for exposure, contrast and motion.
 6. **Repair.** Failures go back to the author with the observed values. When everything passes, the
    author looks at the frames once and may ask for one more take.

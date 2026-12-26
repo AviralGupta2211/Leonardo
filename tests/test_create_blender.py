@@ -188,3 +188,245 @@ def test_every_kit_part_survives_save_and_reopen(tmp_path):
 def test_program_errors_carry_the_line(tmp_path):
     report = take(tmp_path, "def build(kit):\n    Ball = 1\n    missing()\n", [])
     assert report["stage"] == "build" and "program line 3" in report["error"]
+
+
+# Camera regressions share a flat, head-on setup.
+FRAMING_SCENE = """
+def build(kit):
+    paint = kit.material("Paint", "red")
+    kit.world()
+    kit.camera([(0, (0, -5, 0), (0, 0, 0))], lens=50)
+"""
+
+
+def measure(root, source, checks):
+    job = Job("framing", seconds=1, fps=60, probe_width=64, probe_height=36, probe_samples=1)
+    needs = {
+        "subject": checks[0][1],
+        "checks": [{"check": kind, "object": name, "when": when} for kind, name, when in checks],
+        "review": [],
+        "airborne": ["*"],
+    }
+    report = run_take(root, job, 1, FRAMING_SCENE + source, needs)
+    assert report["stage"] == "complete", report.get("error")
+    rows = {
+        (c["check"], c["object"], c["when"]): c
+        for c in report["checks"]
+        if c["check"] in {"framed", "visible"}
+    }
+    assert rows.keys() == set(checks)
+    return rows, report["crops"]
+
+
+def test_one_evaluated_vertex_can_cut_a_dense_mesh(tmp_path):
+    source = """
+    panel = kit.terrain("Panel", (2, 1), lambda x, y: 0, paint, steps=63, turn=(90, 0, 0))
+    panel.shape_key_add(name="Basis")
+    tip = panel.shape_key_add(name="Tip")
+    # Only this vertex moves. A stride of two skips its odd index in the 64 x 64 grid.
+    tip.data[63 * 64 + 31].co.x = 2.0
+    tip.value = 0
+    tip.keyframe_insert("value", frame=1)
+    tip.value = 1
+    tip.keyframe_insert("value", frame=60)
+"""
+    start = ("framed", "Panel", "start")
+    end = ("framed", "Panel", "end")
+    rows, _ = measure(tmp_path, source, [start, end])
+    assert rows[start]["passed"]
+    assert rows[start]["observed"]["value"] == {"inside": 1.0, "cut_by": []}
+    assert not rows[end]["passed"]
+    assert rows[end]["observed"]["value"] == {"inside": 0.999, "cut_by": ["right"]}
+
+
+@pytest.fixture(scope="module")
+def one_frame_swap(tmp_path_factory):
+    # The old 60-frame sample visits frames 1, 3, 5, ... and the last frame.
+    source = """
+    for name, normal, single in [("Leaving", 0, 4), ("Entering", 4, 0)]:
+        card = kit.box(name, (1, 0.1, 1), paint)
+        for i, x in enumerate((normal, single, normal)):
+            kit.key(card, i / kit.fps, at=(x, 0, 0), ease="LINEAR")
+"""
+    checks = [
+        (kind, name, when)
+        for kind in ("framed", "visible")
+        for name, mode in (("Leaving", "always"), ("Entering", "some"))
+        for when in ("start", "end", mode)
+    ]
+    rows, _ = measure(tmp_path_factory.mktemp("swap"), source, checks)
+    return rows
+
+
+@pytest.mark.parametrize("kind", ["framed", "visible"])
+def test_always_catches_one_missing_frame(one_frame_swap, kind):
+    assert one_frame_swap[kind, "Leaving", "start"]["passed"]
+    assert one_frame_swap[kind, "Leaving", "end"]["passed"]
+    row = one_frame_swap[kind, "Leaving", "always"]
+    assert not row["passed"]
+    assert row["observed"]["frame"] == 2
+
+
+@pytest.mark.parametrize("kind", ["framed", "visible"])
+def test_some_finds_one_good_frame(one_frame_swap, kind):
+    assert not one_frame_swap[kind, "Entering", "start"]["passed"]
+    assert not one_frame_swap[kind, "Entering", "end"]["passed"]
+    row = one_frame_swap[kind, "Entering", "some"]
+    assert row["passed"]
+    assert row["observed"]["frame"] == 2
+
+
+def test_nearby_opaque_screen_blocks_a_card_but_glass_does_not(tmp_path):
+    source = """
+    kit.box("Card", (1, 0.002, 1), paint)
+    glass = kit.material("Glass", "white", glass=1)
+    # Both screens lie within 1% of the card's diagonal. The opaque one comes in front.
+    kit.box("Window", (1.2, 0.002, 1.2), glass, at=(0, -0.005, 0))
+    screen = kit.box("Screen", (1.1, 0.002, 1.1), paint)
+    kit.key(screen, 0, at=(3, -0.010, 0))
+    kit.key(screen, 0.5, at=(0, -0.010, 0))
+"""
+    start = ("visible", "Card", "start")
+    end = ("visible", "Card", "end")
+    rows, _ = measure(tmp_path, source, [start, end])
+    assert rows[start]["passed"]
+    assert rows[start]["observed"]["value"]["unblocked"] == 1.0
+    assert not rows[end]["passed"]
+    assert rows[end]["observed"]["value"] == {"in_frame": 1.0, "unblocked": 0.0, "picture": 0.0}
+
+
+def test_framed_at_start_still_warns_about_a_later_crop(tmp_path):
+    source = """
+    card = kit.box("Card", (1, 0.1, 1), paint)
+    kit.key(card, 0.5, at=(0, 0, 0))
+    kit.key(card, 59 / kit.fps, at=(1.8, 0, 0))
+"""
+    start = ("framed", "Card", "start")
+    visible = ("visible", "Card", "always")
+    rows, crops = measure(tmp_path, source, [start, visible])
+    assert rows[start]["passed"] and rows[visible]["passed"]
+    assert crops == [{"object": "Card", "frame": 60, "inside": 0.5, "cut_by": ["right"]}]
+
+
+def test_intentional_close_up_is_visible_without_any_face_centers_in_view(tmp_path):
+    source = """
+    tiles = kit.material("Tiles", "white", pattern="checker", second="black")
+    kit.box("Mural", (20, 0.1, 20), tiles, at=(3, 0, 0))
+"""
+    visible = ("visible", "Mural", "start")
+    framed = ("framed", "Mural", "start")
+    rows, _ = measure(tmp_path, source, [visible, framed])
+    assert rows[visible]["passed"] and not rows[framed]["passed"]
+    assert rows[visible]["observed"]["value"] == {
+        "in_frame": 0.0,
+        "unblocked": 0.0,
+        "picture": 1.0,
+    }
+
+
+@pytest.fixture(scope="module")
+def clip_planes(tmp_path_factory):
+    source = """
+    camera = kit.scene.camera.data
+    camera.clip_start, camera.clip_end = 4.5, 5.1
+    # The near box would cover the card. The card is 5 units deep but over 5.1 from the eye.
+    kit.box("Near", (0.7, 0.02, 0.8), paint, at=(1, -1, 0))
+    kit.box("Card", (0.6, 0.02, 0.7), paint, at=(1.25, 0, 0))
+    kit.box("Far", (1, 0.02, 1), paint, at=(-1, 1, 0))
+    kit.box("Crossing", (0.5, 0.4, 0.6), paint)
+"""
+    checks = [
+        (kind, name, "start")
+        for name in ("Near", "Card", "Far", "Crossing")
+        for kind in ("visible", "framed")
+    ]
+    rows, _ = measure(tmp_path_factory.mktemp("clip"), source, checks)
+    return rows
+
+
+@pytest.mark.parametrize("name", ["Near", "Far"])
+def test_depth_clipped_box_cannot_pass_through_picture_coverage(clip_planes, name):
+    row = clip_planes["visible", name, "start"]
+    assert not row["passed"]
+    assert row["observed"]["value"] == {"in_frame": 0.0, "unblocked": 0.0, "picture": 0.0}
+
+
+@pytest.mark.parametrize("name", ["Near", "Far"])
+def test_framing_reports_the_clipping_plane(clip_planes, name):
+    row = clip_planes["framed", name, "start"]
+    assert not row["passed"]
+    assert row["observed"]["value"] == {"inside": 0.0, "cut_by": [name.lower()]}
+
+
+def test_clip_planes_use_axial_depth_and_ignore_foreground_before_near(clip_planes):
+    assert clip_planes["framed", "Card", "start"]["passed"]
+    assert clip_planes["visible", "Card", "start"]["passed"]
+    assert clip_planes["visible", "Crossing", "start"]["passed"]
+    row = clip_planes["framed", "Crossing", "start"]
+    assert not row["passed"]
+    assert row["observed"]["value"] == {"inside": 0.5, "cut_by": ["far"]}
+
+
+ORTHO = """
+    camera = kit.scene.camera.data
+    camera.type, camera.ortho_scale = "ORTHO", 4
+"""
+
+
+def test_ortho_off_axis_card_is_hidden_only_by_an_aligned_screen(tmp_path):
+    source = """
+    kit.box("Card", (0.4, 0.02, 0.5), paint, at=(1.2, 0, 0))
+    screen = kit.box("Screen", (0.5, 0.02, 0.6), paint)
+    # A perspective ray to the card crosses x=0.6 here. The parallel ray stays at x=1.2.
+    kit.key(screen, 0, at=(0.6, -2.5, 0))
+    kit.key(screen, 0.5, at=(1.2, -2.5, 0))
+"""
+    start = ("visible", "Card", "start")
+    end = ("visible", "Card", "end")
+    rows, _ = measure(tmp_path, ORTHO + source, [start, end])
+    assert rows[start]["passed"]
+    assert not rows[end]["passed"]
+    assert rows[end]["observed"]["value"] == {"in_frame": 1.0, "unblocked": 0.0, "picture": 0.0}
+
+
+def test_ortho_face_and_picture_rays_cross_glass_without_skipping_a_thin_screen(tmp_path):
+    source = """
+    def sheet(name, left, right, y, material):
+        verts = [(left, y, -2), (right, y, -2), (right, y, 2), (left, y, 2)]
+        return kit.mesh(name, verts, [(0, 1, 2, 3)], material)
+    sheet("Card", -1.5, -1, 0, paint)
+    sheet("Mural", 0.5, 5, 0, paint)  # Center out of frame, covers exactly 3/8 of the picture.
+    sheet("Pane", -3, 3, -0.0001, kit.material("Glass", "white", glass=1))
+    screen = sheet("Screen", -1.625, 3, -0.00005, paint)
+    kit.key(screen, 0, at=(6, 0, 0))
+    kit.key(screen, 0.5, at=(0, 0, 0))
+"""
+    checks = [("visible", obj, when) for obj in ("Card", "Mural") for when in ("start", "end")]
+    rows, _ = measure(tmp_path, ORTHO + source, checks)
+    card = rows["visible", "Card", "start"]
+    assert card["passed"] and card["observed"]["value"]["unblocked"] == 1.0
+    mural = rows["visible", "Mural", "start"]
+    assert mural["passed"] and mural["observed"]["value"]["picture"] == 0.375
+    for obj in ("Card", "Mural"):
+        row = rows["visible", obj, "end"]
+        assert not row["passed"] and row["observed"]["value"]["picture"] == 0.0
+
+
+def test_repeated_dense_panel_and_inconclusive_bounds(tmp_path):
+    source = """
+    panel = kit.terrain("Panel", (2, 1), lambda x, y: 0, paint, steps=255, turn=(90, 0, 0))
+    kit.key(panel, 0, at=(-0.1, 0, 0))
+    kit.key(panel, 1, at=(0.1, 0, 0))
+    # The rotated box crosses the picture edge but every vertex of the subdivided face fits.
+    verts = [(-1.25, 0, 0), (0, 0, 0.6), (1.25, 0, 0), (0, 0, -0.6)]
+    d = kit.mesh("Diamond", verts, [(0, 1, 2, 3)], paint, at=(0, 0.2, 0), turn=(0, 45, 0))
+    d.modifiers.new("Split", "SUBSURF").subdivision_type = "SIMPLE"
+    kit.mesh("Empty", [], [], paint)
+"""
+    framed = ("framed", "Panel", "always")
+    visible = ("visible", "Panel", "always")
+    diamond = ("framed", "Diamond", "start")
+    empty = ("framed", "Empty", "start")
+    rows, _ = measure(tmp_path, source, [framed, visible, diamond, empty])
+    assert rows[framed]["passed"] and rows[visible]["passed"]
+    assert rows[diamond]["passed"] and not rows[empty]["passed"]
