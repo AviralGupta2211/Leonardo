@@ -1,22 +1,30 @@
 // The pose of a captured move at any moment. lib/bvh.mjs makes moves from BVH files; moves/ holds
 // a few. A figure plays them with perform() and follow() in things.js.
 import { Vector3 } from 'three';
+import { MOVE_BONES } from '../lib/bvh.mjs';
 import { clamp } from './ease.js';
 import { hash } from './random.js';
 
-const names = new WeakMap();
+// Saved moves are editable. Check the current names, including any edit made since playback.
+function checkBones(move) {
+  const bones = move?.bones;
+  if (!Array.isArray(bones)) throw new Error('a captured move needs a list of bones');
+  const names = new Set(bones);
+  if (names.size !== bones.length) throw new Error('duplicate bone in captured move');
+  const missing = MOVE_BONES.find((name) => !names.has(name));
+  if (missing) throw new Error(`captured move is missing the "${missing}" bone`);
+  if (names.size !== MOVE_BONES.length) throw new Error('unknown bone in captured move');
+}
 
 function read(move, i) {
   const f = move.frames[i];
-  if (!names.has(move)) names.set(move, move.bones.map((name, j) => [name, 3 + 3 * j]));
-  const at = names.get(move);
-  if (f?.length !== 3 + 3 * at.length) {
+  if (f?.length !== 3 + 3 * move.bones.length) {
     throw new Error(`captured frame ${i} needs three coordinates for the hips and each bone`);
   }
   for (let k = 0; k < f.length; k += 1) {
     if (!Number.isFinite(f[k])) throw new Error(`non-finite coordinate in captured frame ${i}`);
   }
-  return { f, at };
+  return f;
 }
 
 function direction(v, name) {
@@ -29,10 +37,13 @@ function direction(v, name) {
 
 // `turns` counts loops of a move that repeats, and seconds of one that does not.
 export function poseOf(move, turns) {
+  checkBones(move);
+  return sample(move, turns);
+}
+
+function sample(move, turns) {
   if (!Number.isFinite(turns)) throw new Error('a captured move needs a finite time');
-  if (!move?.frames?.length || !move.bones?.length) {
-    throw new Error('a captured move needs frames and bones');
-  }
+  if (!move.frames?.length) throw new Error('a captured move needs frames');
   if (!move.loop && !(Number.isFinite(move.seconds) && move.seconds > 0)) {
     throw new Error('a captured move needs a positive finite duration');
   }
@@ -45,9 +56,9 @@ export function poseOf(move, turns) {
   const b = read(move, move.loop ? (i + 1) % count : Math.min(i + 1, count - 1));
   const u = x - i;
   const vector = (k) => new Vector3(...[0, 1, 2].map((n) =>
-    (a.f[k + n] * (1 - u) + b.f[k + n] * u) / 1000));
+    (a[k + n] * (1 - u) + b[k + n] * u) / 1000));
   const pose = { hips: vector(0) };
-  for (const [name, k] of a.at) pose[name] = direction(vector(k), name);
+  move.bones.forEach((name, j) => { pose[name] = direction(vector(3 + 3 * j), name); });
   return pose;
 }
 
@@ -67,17 +78,18 @@ export function medley(moves, turns, seed = 0) {
   if (!moves.length || moves.some((m) => !m?.loop)) {
     throw new Error('perform needs one move or a sequence of loops');
   }
+  moves.forEach(checkBones);
   const n = Math.floor(turns);
   const u = turns - n;
-  const pick = (k) => moves[hash(seed, k) % moves.length];
+  const pick = (k) => sample(moves[hash(seed, k) % moves.length], u);
   const width = 0.12; // of a loop, either side of the join
   if (u > 1 - width) {
-    return blend(poseOf(pick(n), u), poseOf(pick(n + 1), u), (0.5 * (u - 1 + width)) / width);
+    return blend(pick(n), pick(n + 1), (0.5 * (u - 1 + width)) / width);
   }
   if (u < width) {
-    return blend(poseOf(pick(n - 1), u), poseOf(pick(n), u), 0.5 + (0.5 * u) / width);
+    return blend(pick(n - 1), pick(n), 0.5 + (0.5 * u) / width);
   }
-  return poseOf(pick(n), u);
+  return pick(n);
 }
 
 // How many loops lie behind somebody who has gone `heights` of their own height, and back again.

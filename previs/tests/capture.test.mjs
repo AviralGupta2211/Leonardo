@@ -5,7 +5,7 @@ import { MeshBasicMaterial, Vector3 } from 'three';
 import { loops, poseOf } from '../kit/capture.js';
 import { hash } from '../kit/random.js';
 import { Stage } from '../kit/stage.js';
-import { Person } from '../kit/things.js';
+import { Person, path } from '../kit/things.js';
 import { move, parse } from '../lib/bvh.mjs';
 import run from '../moves/run.js';
 import { small } from './small.js';
@@ -15,6 +15,23 @@ const person = (options) => new Person(stage, 'maya', '#c83030', { captured: tru
 const road = { at: (s) => ({ pos: new Vector3(0, 0, s), yaw: 0 }) };
 const close = (a, b) => assert.ok(a.distanceTo(b) < 1e-8, `${a.toArray()} vs ${b.toArray()}`);
 const hips = (p) => p.trunk.node.localToWorld(new Vector3(0, p.h / 2, 0));
+
+function state(p) {
+  p.node.updateMatrixWorld(true);
+  const nodes = [];
+  p.node.traverse((node) => {
+    assert.ok(node.matrixWorld.elements.every(Number.isFinite));
+    nodes.push([node.visible, node.matrix.toArray(), node.matrixWorld.toArray()]);
+  });
+  const hands = Object.values(p.limbs).map(({ hand, short }) => [hand.toArray(), short]);
+  return { nodes, hands, seated: structuredClone(p.seated), capture: structuredClone(p.capture) };
+}
+
+function rejectsUnchanged(p, attempt, message) {
+  const before = state(p);
+  assert.throws(attempt, message);
+  assert.deepEqual(state(p), before);
+}
 
 // Interrupt a synchronous infinite loop even if a regression blocks the test runner's event loop.
 function rejects(fn, message) {
@@ -52,6 +69,19 @@ test('BVH channel counts must advance the parser and match real channels', () =>
   }
   assert.throws(() => parse(text.replace('Xposition', 'Qposition')), /channel/i);
   assert.throws(() => parse(text.replace('Xposition', 'Yposition')), /channel/i);
+});
+
+test('BVH channels belong to exactly one declaration per joint', () => {
+  const text = capture();
+  const channels = 'CHANNELS 3 Xrotation Yrotation Zrotation';
+  for (const invalid of [
+    channels + ' Xposition',
+    channels + ' ' + channels,
+    'CHANNELS 0 ' + channels,
+  ]) {
+    assert.throws(() => parse(text.replace(channels, invalid)), /channel/i);
+  }
+  assert.ok(parse(text).joints.filter((joint) => joint.channels.length === 3).length > 1);
 });
 
 test('bad numbers and a collapsed leg cannot become nulls in a saved move', () => {
@@ -102,6 +132,72 @@ test('invalid distances and strides fail before walking any part of the path', (
   }
   rejects(() => p.follow(road, 0, { ...run[0], loop: false }), /loop/i);
   rejects(() => p.follow(road, 1, { ...run[0], heights: Number.MIN_VALUE }), /stride/i);
+});
+
+test('follow samples and validates the path once before changing the figure', () => {
+  const p = person().at([1, 2, 3], 37).sit();
+  for (const way of [
+    path([[0, 0]]), path([[1, 1], [1, 1]]),
+    { at: () => ({ pos: new Vector3(1, NaN, 3), yaw: 0 }) },
+    { at: () => ({ pos: new Vector3(), yaw: Infinity }) },
+    { at: () => ({ pos: new Vector3(), yaw: 1e308 }) },
+    { at: () => ({ pos: { toArray: () => [1, 2] }, yaw: 0 }) },
+  ]) {
+    rejectsUnchanged(p, () => p.follow(way, 1, run[0]), /path/i);
+  }
+  let calls = 0;
+  const once = {
+    at(s) {
+      calls += 1;
+      assert.ok(p.seated);
+      return { pos: new Vector3(s, 0, 4), yaw: 90 };
+    },
+  };
+  p.follow(once, -2, run[0]);
+  assert.equal(calls, 1);
+  close(p.position, new Vector3(-2, 0, 4));
+  close(p.node.getWorldDirection(new Vector3()), new Vector3(1, 0, 0));
+  assert.equal(p.seated, null);
+  p.follow({ at: (s) => ({ pos: new Vector3(0, 0, s) }) }, 2, run[0]);
+  close(p.position, new Vector3(0, 0, 2));
+  close(p.node.getWorldDirection(new Vector3()), new Vector3(1, 0, 0));
+  rejectsUnchanged(p, () => p.follow(path([[1, 1], [1, 1]]), 1, run[1]), /path/i);
+});
+
+test('a rejected bone layout leaves both seated and captured figures unchanged', () => {
+  const p = person().at([1, 2, 3], 37).sit();
+  for (const replacement of ['crown', 'other', 'hips']) {
+    const bad = { ...run[0], bones: run[0].bones.with(-1, replacement) };
+    rejectsUnchanged(p, () => p.perform(bad, 0), /bone/i);
+    rejectsUnchanged(p, () => p.follow(road, 1, bad), /bone/i);
+  }
+  const edited = { ...run[0], bones: run[0].bones.slice() };
+  p.perform(edited, 0.5).lean(5);
+  edited.bones[0] = 'crown';
+  rejectsUnchanged(p, () => p.perform(edited, 0), /bone/i);
+  rejectsUnchanged(p, () => p.perform([run[0], edited], 0.5), /bone/i);
+});
+
+test('a finite sample that overflows when scaled to the figure is rejected atomically', () => {
+  const p = person({ height: 2000 }).perform(run[0], 0.25);
+  const frames = [run[0].frames[0].with(1, Number.MAX_VALUE)];
+  rejectsUnchanged(p, () => p.follow(road, 0, { ...run[0], frames }), /finite/i);
+});
+
+test('bone names still determine the coordinate order in a saved move', () => {
+  const m = run[0];
+  const bones = [...m.bones].reverse();
+  const frames = m.frames.map((row) => [
+    ...row.slice(0, 3),
+    ...bones.flatMap((name) => {
+      const start = 3 + 3 * m.bones.indexOf(name);
+      return row.slice(start, start + 3);
+    }),
+  ]);
+  const p = person().perform(m, 0.25);
+  const expected = state(p);
+  p.perform({ ...m, bones, frames }, 0.25);
+  assert.deepEqual(state(p), expected);
 });
 
 test('invalid times and saved samples fail before changing the pose', () => {
@@ -214,6 +310,29 @@ test('placing a foot after capture keeps the ankle connected and hip fixed', () 
   close(hip(), before);
   close(ankle, new Vector3(0.1, 0.2 + 0.03 * p.h, 0.1));
   close(ankle, p.feet[0].localToWorld(new Vector3(0, 0, -0.035 * p.h)));
+});
+
+test('parallel and nearly parallel knee hints preserve both leg lengths and endpoints', () => {
+  const still = move(capture(), { loop: true });
+  const p = person({ height: 2 });
+  const { a, b, upper, lower } = p.legs[0];
+  const end = (mesh, y) => mesh.localToWorld(new Vector3(0, y, 0));
+  for (const z of [0.5, 0.500001, 0.5 - 1e-13, 0.5 + 1e-13, -0.5]) {
+    p.perform(still, 0);
+    const root = end(a, -upper / 2);
+    const target = new Vector3(z > 0 ? 0.3 : -0.1, z > 0 ? 1.378 : 0.978, z);
+    p.foot('left', target);
+    close(end(a, -upper / 2), root);
+    close(end(a, upper / 2), end(b, -lower / 2));
+    close(end(b, lower / 2), target.clone().add(new Vector3(0, 0.06, 0)));
+    close(end(b, lower / 2), p.feet[0].localToWorld(new Vector3(0, 0, -0.07)));
+  }
+});
+
+test('lean refuses angles that overflow during conversion without moving the figure', () => {
+  const p = person().perform(run[0], 0.25).lean(5, 7);
+  rejectsUnchanged(p, () => p.lean(1e308), /finite angles/i);
+  rejectsUnchanged(p, () => p.lean(0, -1e308), /finite angles/i);
 });
 
 test('lean adds to the capture about its hips without moving either leg or foot', () => {

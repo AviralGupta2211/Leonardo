@@ -13,6 +13,7 @@ export const BONES = {
   rightFoot: ['RightFoot', 'RightToeBase'],
   crown: ['Neck', 'Head end'],
 };
+export const MOVE_BONES = Object.freeze([...Object.keys(BONES), 'gaze']);
 const FPS = 60;
 export const LEG = 0.495; // thigh and shin of a figure in the kit, as a share of its height
 
@@ -42,6 +43,7 @@ export function parse(text) {
   const words = text.trim().split(/\s+/);
   const joints = [];
   const open = [];
+  const declared = new Set();
   let i = 0;
   const begin = (name) => {
     joints.push({ name, parent: open.at(-1) ?? -1, offset: [0, 0, 0], channels: [] });
@@ -66,6 +68,8 @@ export function parse(text) {
       joint.offset = offset;
       i += 3;
     } else if (words[i] === 'CHANNELS') {
+      if (declared.has(joint)) throw new Error(`repeated CHANNELS declaration for ${joint.name}`);
+      declared.add(joint);
       const n = Number(words[i + 1]);
       if (!Number.isInteger(n) || n < 0 || n > 6) {
         throw new Error(`invalid CHANNELS count for ${joint.name}`);
@@ -77,7 +81,11 @@ export function parse(text) {
       }
       joint.channels = channels;
       i += 1 + n;
-    } else if (words[i] === '}') open.pop();
+    } else if (words[i] === '}') {
+      open.pop();
+    } else if (words[i] !== '{') {
+      throw new Error(`unexpected BVH channel or token "${words[i]}" in ${joint.name}`);
+    }
   }
   if (open.length) throw new Error('unclosed BVH joint before MOTION');
   const count = Number(words[i + 2]);
@@ -219,6 +227,6 @@ export function move(text, {
   });
   return {
     format: 'previs-move/1', name, credit, loop, seconds: duration,
-    heights: Number(metres.toFixed(4)), bones: [...Object.keys(BONES), 'gaze'], frames: samples,
+    heights: Number(metres.toFixed(4)), bones: [...MOVE_BONES], frames: samples,
   };
 }

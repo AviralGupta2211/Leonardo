@@ -11,6 +11,7 @@ import { loops, medley } from './capture.js';
 
 const { Vector3, Quaternion } = THREE;
 const HEAD = 0.134; // the share of a person's height that is head
+const finiteAngle = (degrees) => Number.isFinite(degrees) && Number.isFinite(rad(degrees));
 const grey = (tone) => new THREE.Color().setRGB(tone, tone, tone, THREE.SRGBColorSpace);
 const vector = (point) => (Array.isArray(point) ? new Vector3(...point) : point.clone());
 const euler = (turn) => {
@@ -192,6 +193,17 @@ export class Thing extends Assembly {
   reset() {}
 }
 
+// Project a hint onto the plane normal to the axis. A double cross keeps the result
+// perpendicular even for nearly parallel inputs. A parallel hint leaves the roll unspecified.
+function perpendicular(axis, hint) {
+  const normal = new Vector3().crossVectors(axis, hint);
+  if (normal.lengthSq() <= Number.EPSILON * hint.lengthSq()) {
+    if (Math.abs(axis.y) < 0.9) normal.set(0, 1, 0);
+    else normal.set(0, 0, 1);
+  }
+  return normal.cross(axis).normalize();
+}
+
 // A person about `height` metres tall. Without options: a coat-like body, a head and a dark visor
 // that shows where they look. `arms` and `legs` add limbs: sitting needs legs.
 export class Person extends Thing {
@@ -277,11 +289,11 @@ export class Person extends Thing {
   }
 
   lean(forward, side = 0) {
+    if (!finiteAngle(forward) || !finiteAngle(side)) {
+      throw new Error('lean needs finite angles in degrees and radians');
+    }
     const trunk = this.trunk.node;
     if (this.capture) {
-      if (!Number.isFinite(forward) || !Number.isFinite(side)) {
-        throw new Error('captured lean needs finite angles');
-      }
       // Apply the requested tilt to the original spine each time. Counter-rotate the lower
       // body about the same pivot so both legs and their feet stay fixed in the world.
       const pivot = new Vector3(0, this.h / 2, 0);
@@ -394,20 +406,18 @@ export class Person extends Thing {
     // Keep the spine and crown as the local Y axis, but the ankle-to-toe direction as local Z.
     // In each case project the transverse axis, so toe-out survives a turn of the hips.
     const square = (axis, across, foot = false) => {
-      const left = across.clone().addScaledVector(axis, -across.dot(axis));
-      if (left.lengthSq() < 1e-12) {
-        // Parallel directions determine no roll. Pick a perpendicular instead of a zero basis.
-        left.copy(Math.abs(axis.y) < 0.9 ? new Vector3(0, 1, 0) : new Vector3(0, 0, 1));
-        left.cross(axis);
-      }
-      left.normalize();
+      const left = perpendicular(axis, across);
       const basis = new THREE.Matrix4();
       if (foot) basis.makeBasis(left, axis.clone().cross(left), axis);
       else basis.makeBasis(left, axis, left.clone().cross(axis));
       return new Quaternion().setFromRotationMatrix(basis).normalize();
     };
+    const hipPosition = p.hips.multiplyScalar(h);
+    if (!hipPosition.toArray().every(Number.isFinite)) {
+      throw new Error('captured hip position must be finite');
+    }
+    this.capture = { hips: hipPosition, rotation: square(p.spine, p.shoulders) };
     this.seated = null;
-    this.capture = { hips: p.hips.multiplyScalar(h), rotation: square(p.spine, p.shoulders) };
     trunk.quaternion.copy(this.capture.rotation);
     const back = trunk.quaternion.clone().invert();
     const pivot = new Vector3(0, 0.5 * h, 0).applyQuaternion(trunk.quaternion);
@@ -446,7 +456,15 @@ export class Person extends Thing {
   follow(path, s, moves, { seed = 0 } = {}) {
     if (!Number.isFinite(s)) throw new Error('follow needs a finite distance');
     const at = loops([moves].flat(), s / this.h, seed);
-    return this.perform(moves, at, { seed }).along(path, s);
+    // Sample once, before applying the pose. An omitted yaw keeps the current heading as in at().
+    const sample = path?.at?.(s);
+    const position = [...(sample?.pos?.toArray?.() ?? [])];
+    const yaw = sample?.yaw;
+    if (position.length !== 3 || !position.every(Number.isFinite) ||
+        (yaw !== undefined && !finiteAngle(yaw))) {
+      throw new Error('follow needs a finite position and heading from the path');
+    }
+    return this.perform(moves, at, { seed }).at(position, yaw);
   }
 
   // Put a hand on a point in the world, as far as the arm goes: 0.375 of their height from the
@@ -494,10 +512,13 @@ export class Person extends Thing {
   // Two bones from `root` to `goal`, bending towards `hint`. Returns where the end lands.
   bend({ upper, lower, a, b }, root, goal, hint) {
     const dir = goal.sub(root);
-    const far = clamp(dir.length(), Math.abs(upper - lower) + 1e-3, upper + lower - 1e-3);
-    dir.normalize();
+    const distance = dir.length();
+    if (!Number.isFinite(distance)) throw new Error('a limb needs a finite target distance');
+    const far = clamp(distance, Math.abs(upper - lower) + 1e-3, upper + lower - 1e-3);
+    if (distance === 0) dir.set(0, -1, 0);
+    else dir.divideScalar(distance);
     const along = (upper * upper - lower * lower + far * far) / (2 * far);
-    const side = hint.addScaledVector(dir, -hint.dot(dir)).normalize();
+    const side = perpendicular(dir, hint);
     const joint = root.clone().addScaledVector(dir, along)
       .addScaledVector(side, Math.sqrt(Math.max(0, upper * upper - along * along)));
     const end = root.clone().addScaledVector(dir, far);
@@ -569,7 +590,11 @@ export function path(points, { smooth = true, step = 0.05 } = {}) {
     while (low < high) { const mid = (low + high + 1) >> 1; if (sums[mid] <= s) low = mid; else high = mid - 1; }
     const a = line[low];
     const b = line[low + 1];
-    const u = (s - sums[low]) / (sums[low + 1] - sums[low]);
+    const span = sums[low + 1] - sums[low];
+    if (!Number.isFinite(span) || span <= 0) {
+      throw new Error('a path segment needs two distinct finite points');
+    }
+    const u = (s - sums[low]) / span;
     const dir = b.clone().sub(a);
     return { pos: a.clone().addScaledVector(dir, u), yaw: deg(Math.atan2(dir.x, dir.z)) };
   };
