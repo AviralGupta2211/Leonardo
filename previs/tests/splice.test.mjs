@@ -102,3 +102,37 @@ test('every pair of bundled single takes joins through its rounded endpoint', ()
     }
   }
 });
+
+test('the overlap uses one arc even as the incoming direction passes the antipode', () => {
+  const joined = splice([[signal[0], 0, 2.35], [rise[0]]]);
+  for (const rate of [24, 60]) {
+    let previous;
+    for (let n = Math.floor(2 * rate); n <= Math.ceil(2.4 * rate); n += 1) {
+      const next = poseOf(joined, n / rate).rightLower;
+      if (previous) assert.ok(next.angleTo(previous) < Math.PI / 3);
+      previous = next;
+    }
+  }
+});
+
+test('a hard cut between opposite arms never interpolates a zero vector', () => {
+  const a = structuredClone(haul[0]);
+  const b = structuredClone(a);
+  const k = 3 + 3 * a.bones.indexOf('leftUpper');
+  for (const row of a.frames) row.splice(k, 3, -1000, 0, 0);
+  for (const row of b.frames) row.splice(k, 3, 1000, 0, 0);
+  const cut = splice([[a, 0, 0.87], [b]], 0);
+  assert.equal(poseOf(cut, 52 / 60).leftUpper.x, -1);
+  assert.equal(Math.abs(poseOf(cut, 21 / 24).leftUpper.x), 1);
+  assert.equal(poseOf(cut, 53 / 60).leftUpper.x, 1);
+  a.frames[10].fill(0, k, k + 3);
+  assert.throws(() => poseOf(a, 10 / (a.frames.length - 1) * a.seconds), /direction/);
+});
+
+test('splicing an entire rounded clip preserves the final sample', () => {
+  const m = structuredClone(haul[0]);
+  m.seconds = (m.frames.length - 1.501) / 60;
+  const joined = splice([[m]], 0);
+  assert.equal(joined.frames.length, m.frames.length);
+  assert.deepEqual(joined.frames.at(-1), m.frames.at(-1));
+});

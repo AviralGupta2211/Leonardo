@@ -60,7 +60,21 @@ function sample(move, turns) {
   const vector = (k) => new Vector3(...[0, 1, 2].map((n) =>
     (a[k + n] * (1 - u) + b[k + n] * u) / 1000));
   const pose = { hips: vector(0) };
-  move.bones.forEach((name, j) => { pose[name] = direction(vector(3 + 3 * j), name); });
+  move.bones.forEach((name, j) => {
+    const k = 3 + 3 * j;
+    const v = vector(k);
+    // A hard cut has no intermediate direction. Choose the nearer recorded pose
+    // only at a cancellation between valid, opposing samples.
+    if (u > 0 && u < 1 && v.lengthSq() < 1e-24) {
+      const left = direction(new Vector3().fromArray(a, k), name);
+      const right = direction(new Vector3().fromArray(b, k), name);
+      if (left.dot(right) < -0.999999) {
+        pose[name] = u < 0.5 ? left : right;
+        return;
+      }
+    }
+    pose[name] = direction(v, name);
+  });
   return pose;
 }
 
@@ -128,20 +142,38 @@ export function loops(moves, heights, seed = 0) {
   throw new Error('too many mixed strides to follow');
 }
 
-// Linear interpolation collapses an arm when the two directions are opposites.
-// For that small cone rotate through a deterministic arc and keep the original scale.
-function crossPose(a, b, u) {
+// Near opposite directions the shortest arc can switch sides between two frames.
+// Pick one waypoint for the entire overlap. Maximize its smallest dot product with
+// either trajectory so both halves stay away from a 180-degree turn.
+function waypoints(left, right) {
+  const pivots = new Map();
+  if (!left.length) return pivots;
+  const axes = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
+  for (let k = 3; k < left[0].length; k += 3) {
+    const directions = (rows) => rows.map((f) => new Vector3().fromArray(f, k).normalize());
+    const a = directions(left), b = directions(right);
+    if (a.every((v, i) => v.dot(b[i]) >= -0.98)) continue;
+    const samples = [...a, ...b];
+    const sum = samples.reduce((v, p) => v.add(p), new Vector3());
+    const choices = [...axes, ...axes.map((v) => v.clone().negate())];
+    if (sum.lengthSq() > 1e-12) choices.push(sum.normalize());
+    const score = (v) => samples.reduce((n, p) => Math.min(n, v.dot(p)), 1);
+    pivots.set(k, choices.reduce((p, q) => score(q) > score(p) ? q : p));
+  }
+  return pivots;
+}
+
+function crossPose(a, b, u, pivots) {
   const row = a.map((n, k) => n + (b[k] - n) * u);
-  for (let k = 3; k < a.length; k += 3) {
-    const x = new Vector3().fromArray(a, k);
-    const y = new Vector3().fromArray(b, k);
-    const left = x.length(), right = y.length();
-    if (x.dot(y) >= -0.98 * left * right) continue;
-    x.divideScalar(left);
-    y.divideScalar(right);
-    const turn = new Quaternion().setFromUnitVectors(x, y);
-    x.applyQuaternion(new Quaternion().slerp(turn, u)).multiplyScalar(left + (right - left) * u);
-    x.toArray(row, k);
+  for (const [k, pivot] of pivots) {
+    const start = new Vector3().fromArray(a, k);
+    const end = new Vector3().fromArray(b, k);
+    const size = start.length() * (1 - u) + end.length() * u;
+    const from = u < 0.5 ? start.normalize() : pivot.clone();
+    const to = u < 0.5 ? pivot : end.normalize();
+    const turn = new Quaternion().setFromUnitVectors(from, to);
+    const amount = u < 0.5 ? 2 * u : 2 * u - 1;
+    from.applyQuaternion(new Quaternion().slerp(turn, amount)).multiplyScalar(size).toArray(row, k);
   }
   return row;
 }
@@ -165,7 +197,8 @@ export function splice(pieces, over = 0.3) {
       throw new Error(`interval exceeds the recording for "${move.name}"`);
     }
     const first = Math.round(from * rate);
-    const last = Math.min(Math.round(to * rate), move.frames.length - 1);
+    const end = move.frames.length - 1;
+    const last = to === move.seconds ? end : Math.min(Math.round(to * rate), end);
     if (last - first + 1 < Math.max(2, 2 * wide)) {
       throw new Error(`the piece of "${move.name}" from ${from} to ${to} s is too short to pass into another in ${over} s`);
     }
@@ -186,10 +219,11 @@ export function splice(pieces, over = 0.3) {
     const [a, b] = [done.at(-1 - Math.floor(wide / 2)), next[Math.floor(wide / 2)]];
     const here = next.map((f) => [f[0] + a[0] - b[0], f[1], f[2] + a[2] - b[2], ...f.slice(3)]);
     const last = done.length - wide;
+    const pivots = waypoints(done.slice(last), here.slice(0, wide));
     const join = Array.from({ length: wide }, (_, i) => {
       const x = (i + 1) / (wide + 1);
       const u = x * x * (3 - 2 * x);
-      return crossPose(done[last + i], here[i], u);
+      return crossPose(done[last + i], here[i], u, pivots);
     });
     return [...done.slice(0, last), ...join, ...here.slice(wide)];
   });
