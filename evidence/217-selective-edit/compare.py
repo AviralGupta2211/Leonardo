@@ -1,6 +1,7 @@
 """Are two finished films the same, picture by picture and sample by sample?
 
     python evidence/217-selective-edit/compare.py output/full output/reused
+    python evidence/217-selective-edit/compare.py output/full output/reused 96000     the click must be there
 
 It decodes both with ffmpeg and knows nothing about plans, stores or what was reused. It exits with 1
 at any difference. Each folder holds what `polish.py --wav` writes: film.mp4 and sound.wav.
@@ -34,12 +35,14 @@ def differing(a: list, b: list) -> list[int]:
     return [n for n in range(max(len(a), len(b))) if a[n:n + 1] != b[n:n + 1]]
 
 
-def onset(sound: np.ndarray) -> int:
-    """The first sample of the click: the first jump that the smooth bed cannot make."""
-    return int(np.argmax(np.abs(np.diff(sound[:, 0].astype(np.float64))) > 0.1 * 2**31)) + 1
+def onset(sound: np.ndarray) -> int | None:
+    """The first sample of the click, or None without one: the first jump that the smooth bed cannot make."""
+    jumps = np.flatnonzero(np.abs(np.diff(sound[:, 0].astype(np.float64), prepend=0.0)) > 0.1 * 2**31)
+    return int(jumps[0]) if len(jumps) else None
 
 
-def compare(first: Path, second: Path) -> dict:
+def compare(first: Path, second: Path, click: int | None = None) -> dict:
+    """What differs. With `click`, both must also have the click at that sample: two silent films are equal."""
     a, b = picture_hashes(first / "film.mp4"), picture_hashes(second / "film.mp4")
     result = {"pictures": [len(a), len(b)], "different_pictures": differing(a, b)}
     for key, name in (("sound", "sound.wav"), ("coded_sound", "film.mp4")):
@@ -49,12 +52,15 @@ def compare(first: Path, second: Path) -> dict:
                        "different_samples": int((x != y).any(1).sum()) if same else max(len(x), len(y))}
         if key == "sound":
             result[key]["click"] = [onset(x), onset(y)]
+    if click is not None:
+        result["click_in_place"] = result["sound"]["click"] == [click, click]
     result["same"] = not (result["different_pictures"] or not a or len(a) != len(b)
-                          or result["sound"]["different_samples"] or result["coded_sound"]["different_samples"])
+                          or result["sound"]["different_samples"] or result["coded_sound"]["different_samples"]
+                          or not result.get("click_in_place", True))
     return result
 
 
 if __name__ == "__main__":
-    answer = compare(Path(sys.argv[1]), Path(sys.argv[2]))
+    answer = compare(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else None)
     print(json.dumps(answer, indent=1))
     sys.exit(0 if answer["same"] else 1)

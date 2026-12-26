@@ -121,7 +121,8 @@ def main() -> int:
                 print(f"{turn + 1} {name:11} {way:7} {run['seconds']:6.1f} s", flush=True)
             began = time.perf_counter()
             for way in ("pieces", "reuse"):
-                answer = compare(films / f"clean {name}", films / way)
+                click = json.loads((shot / "edit.json").read_text("utf-8"))["cue_sample"]
+                answer = compare(films / f"clean {name}", films / way, click)
                 same &= answer["same"]
                 checks.setdefault(name, {}).setdefault(way, []).append(answer)
             runs[name].setdefault("comparison", []).append((time.perf_counter() - began) / 2)

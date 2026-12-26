@@ -81,7 +81,8 @@ class Room:
         self.now = self.folder / f"clean{self.clean}"
         assert self.film(self.now.name, False)[0] == list(range(96))
         assert not (self.now / "kept").exists() and not (self.now / "reuse.json").exists()
-        answer = compare.compare(self.now, self.folder / "reused")
+        cue = json.loads((self.folder / "shot/edit.json").read_text())["cue_sample"]
+        answer = compare.compare(self.now, self.folder / "reused", cue)
         assert answer["same"], answer
         self.click = answer["sound"]["click"][1]
         return made
@@ -216,6 +217,25 @@ def test_the_comparison_catches_a_store_that_forgets_the_source(room, monkeypatc
     answer = compare.compare(room.folder / "clean", room.folder / "reused")
     assert not answer["same"]
     assert answer["different_pictures"] == [48, 49, 50, 72, 73, 74]
+
+
+def test_two_equal_films_without_the_click_are_refused(room):
+    assert compare.onset(np.zeros((192_000, 2), np.int32)) is None
+    assert compare.onset(np.zeros((1, 2), np.int32)) is None and compare.onset(np.zeros((0, 2), np.int32)) is None
+    first = np.zeros((9, 2), np.int32)
+    first[0] = 2**30
+    assert compare.onset(first) == 0
+    room.direct()
+    path = room.folder / "shot/polish.json"
+    plan = json.loads(path.read_text())
+    del plan["sound"][1]
+    path.write_text(json.dumps(plan))
+    room.film("reused", True)
+    room.film("clean", False)
+    films = room.folder / "clean", room.folder / "reused"
+    assert compare.compare(*films)["same"]
+    answer = compare.compare(*films, 96_000)
+    assert not answer["same"] and answer["sound"]["click"] == [None, None]
 
 
 def test_grade_and_camera_are_part_of_the_name(room):

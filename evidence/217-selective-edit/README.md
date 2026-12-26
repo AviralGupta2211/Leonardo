@@ -95,9 +95,10 @@ python evidence/217-selective-edit/run.py output/217
 
 It makes the takes and sounds, the edits and the clean rebuilds, and stops with an error if any film
 differs. `--quick` takes about a minute, `--crf 0` writes lossless video. [compare.py](compare.py) does the
-comparison with ffmpeg alone and imports nothing from the finishing tools. Two broken results check it:
-an unedited film handed over as the edited one, and in the tests a store that forgets the source
-picture. It refuses both.
+comparison with ffmpeg alone and imports nothing from the finishing tools. Given the
+sample where the click belongs, it also refuses two equal films without a click there. Three broken
+results check it: an unedited film handed over as the edited one, and in the tests a store that forgets
+the source picture and a pair of films without the click. It refuses all three.
 
 To go back, leave out `--reuse`. The ordinary path writes no `kept/` and works as before.
 
