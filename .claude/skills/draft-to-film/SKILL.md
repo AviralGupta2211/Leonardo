@@ -207,7 +207,7 @@ network, work in the hosted sandbox (`sandbox_exec`) instead: put `previs/` ther
 and draw, upload, check and join there. Its files last a day after their last use. It has one core:
 drawing 30 seconds takes about 15 minutes, checking a take about half a minute. A call is cut off after
 60 seconds, together with everything it started, so give longer work `background: true` and read its
-log. `size: "xl"` has four cores and is right for `polish.py`: 40 seconds of film take three and a half
+log. `size: "xl"` has four cores and is right for `polish.py`: 40 seconds of film take five and a half
 minutes there. `image_paths` shows you pictures, 512 KB at a time.
 
 ## Money, rights, honesty

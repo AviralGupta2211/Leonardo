@@ -306,8 +306,8 @@ def _join_part(path: Path) -> tuple[_JoinFormat, int, int]:
 
 def _check_join(path: Path, layout: _JoinFormat, count: int) -> None:
     # A decoder can conceal a damaged slice and still emit every expected timestamp.
-    media.run([*media.FFMPEG[:-1], "-xerror", "-err_detect", "explode", "-i", str(path),
-               "-map", "0:v:0", "-fps_mode", "passthrough", "-f", "null", "-"])
+    decoded = media.run([*media.FFMPEG[:-1], "-xerror", "-err_detect", "explode", "-i", str(path),
+                         "-map", "0:v:0", "-fps_mode", "passthrough", "-f", "null", "-"])
     data = json.loads(media.run([
         "ffprobe", "-v", "error", "-of", "json", "-show_entries",
         "stream=time_base,duration_ts:frame=pts", str(path),
@@ -319,6 +319,9 @@ def _check_join(path: Path, layout: _JoinFormat, count: int) -> None:
             or streams[0].get("duration_ts") != duration
             or times != list(range(0, duration, layout.step))):
         raise media.ToolError("joined picture timestamps do not match the edit clock")
+    # FFmpeg 8 stops at a damaged picture. FFmpeg 6 only mentions it and still reports success.
+    if decoded.stderr.strip():
+        raise media.ToolError(f"{path.name}: a picture in it is damaged")
 
 
 def join(files: list[Path], path: Path) -> None:

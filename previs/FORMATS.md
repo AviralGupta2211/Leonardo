@@ -277,9 +277,10 @@ piece that moves needs a `view` of 1.03 or more.
 `note` can stand on every layer of sound. Any other setting is refused by name, and so is a file that is
 not there, before anything is drawn.
 
-It writes `film.mp4`, `silent.mp4`, `sound.wav` and `report.json`, which says how loud every layer is.
-Every piece is kept in `pieces/` under a name made from its settings, so only what changed is drawn
-again.
+It writes `film.mp4` and `report.json`, which says how loud every layer is, and replaces the last ones
+only when the whole film has been drawn and checked. It never writes over a take, a sound or a font of
+the plan: it stops and asks for another output folder. Every piece is kept in `pieces/` under a name made
+from its settings and its take, with a checksum, so only what changed or was damaged is drawn again.
 
 ## match.json
 
