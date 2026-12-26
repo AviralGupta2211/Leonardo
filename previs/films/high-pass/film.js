@@ -444,7 +444,7 @@ export default {
       is: 'an old dented yellow enamel kettle, black with soot underneath' },
     // No class: the stall has more glasses, and the checker would count them.
     glass: { label: 'the glass of tea', colour: '#f07f1a', still: true, one: 'one glass of tea', reads: 'the small orange shape',
-      is: 'a small thick tea glass full of steaming milky brown tea' },
+      is: 'a small thick tea glass with steaming milky brown tea in it' },
   },
   sheets: [
     { id: 'man', of: 'man', kind: 'person' },
@@ -516,8 +516,8 @@ export default {
         cam.still({ pos: [3.05, 1.42, -2.06], look: [1.75, 1.2, -3.8], lens: 39 }),
         cam.still({ pos: [2.9, 1.42, -2.27], look: [1.75, 1.2, -3.8], lens: 39 })), 'woman', { x: 0.66, y: 0.2 }),
       action: [
-        { at: 0, does: 'The old woman stands in the shade of her tea stall with the kettle in one hand and a small glass in the other. Her head comes up and she looks away down the empty road' },
-        { at: 1, does: 'Her eyes stay on the empty road while she pours the tea in one thin steady stream, without looking at the glass and without spilling a drop' },
+        { at: 0, does: 'The old woman stands in the shade of her tea stall with the kettle in one hand and an empty glass in the other. Her head comes up and she looks away down the empty road' },
+        { at: 1, does: 'Her eyes stay on the empty road while she pours the tea in one thin steady stream and the glass slowly fills up, without looking at it and without spilling a drop' },
         { at: 3.2, does: 'She tips the kettle upright and gives one small nod' },
       ],
       sound: ['very far off, the faint slow thump of an engine', 'tea running into a small glass'],
