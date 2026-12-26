@@ -147,6 +147,7 @@ def test_another_shot_with_rain_a_jolt_and_a_fade(room):
     assert set(pictures) >= set(room.changed()) == {39, 40, 63, 64}
     # The jolt fades but never ends, and near() lets go of it only for whole pieces. No frame is lost to it.
     assert (pictures, sounds) == ([39, 40, 63, 64], [])
+    assert room.click == 80_000
     room.direct("engine", contact=43, cut_offset=1)
     pictures, sounds = room.edit()
     assert set(pictures) >= set(room.changed()) and min(pictures) == 41, "the old jolt showed first on 41"
