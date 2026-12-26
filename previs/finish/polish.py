@@ -33,6 +33,7 @@ from bisect import bisect_right
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
+from multiprocessing import get_context
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -43,7 +44,7 @@ import sound
 import splice
 from PIL import Image, ImageDraw, ImageFont
 
-VERSION = 2  # The exact-frame join needs packets in presentation order.
+VERSION = 3  # Near-black correction and exact presentation order invalidate prior cache keys.
 CODEC = ["-g", "48", "-bf", "0", "-sc_threshold", "0", "-x264-params", "open-gop=0"]
 SPARE = 0.85  # how much light a white in the file is taken to have lost to the camera's limit
 LUMA = np.float32([0.2126, 0.7152, 0.0722])
@@ -166,6 +167,17 @@ def read_plan(path: Path) -> tuple[dict, list[Piece]]:
     return plan, pieces
 
 
+def find_all(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> None:
+    """Say which files are missing before an hour of drawing, not after it."""
+    wanted = [takes / p.take for p in pieces if p.take] + [Path(p.font) for p in pieces if p.font]
+    for given in plan.get("sound", []):
+        wanted += [base / given["file"]] if "file" in given else []
+        wanted += [takes / given["take"]] if "take" in given else []
+    missing = sorted({str(f) for f in wanted if not f.is_file()})
+    if missing:
+        raise media.ToolError(f"no such file: {', '.join(missing)}")
+
+
 # ------------------------------------------------------------------------------------------------
 # Light
 # ------------------------------------------------------------------------------------------------
@@ -197,7 +209,7 @@ def open_up(light: np.ndarray) -> np.ndarray:
 def close_down(light: np.ndarray) -> np.ndarray:
     """The way back. A colour that is too bright for the file gives up colour, not its hue."""
     y = np.maximum(luma(light), 1e-6)
-    scale = (cv2.sqrt(1 + 4 * SPARE * y * y) - 1) / (2 * SPARE * y * y)
+    scale = 2 / (1 + cv2.sqrt(1 + 4 * SPARE * y * y))  # written so that near black nothing is rounded away
     out = light * scale[..., None]
     top = out.max(2)
     over = top > 1
@@ -347,7 +359,8 @@ def rain(light: np.ndarray, lit: np.ndarray, look: Look, frame: int) -> np.ndarr
         cv2.line(sheet, start, end, float(lay[0]), 1 + int(2.4 * near), cv2.LINE_AA, 4)
     sheet = cv2.GaussianBlur(sheet, (0, 0), 0.9)
     colour = cv2.resize(lit, (w, h), interpolation=cv2.INTER_LINEAR)
-    return light + colour * (cv2.resize(sheet, (w, h), interpolation=cv2.INTER_LINEAR)[..., None] * 0.55 * min(1, look.rain))
+    streaks = cv2.resize(sheet, (w, h), interpolation=cv2.INTER_LINEAR)[..., None]
+    return light + colour * (streaks * 0.55 * min(1, look.rain))
 
 
 class Grain:
@@ -802,6 +815,8 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
 
     chosen = [p for n, p in enumerate(pieces, 1) if only is None or n in only]
     sources = _sources(path, plan, pieces, takes)
+    if only is None:
+        find_all(plan, pieces, path.parent, takes)
     targets = [out / name for name in ("film.mp4", "report.json")]
     if (out / "pieces").is_symlink():
         raise media.ToolError("pieces must be a real output directory")
@@ -825,7 +840,8 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
         work.append((piece, jolts, takes, out, size, fps, crf, pin, path.parent))
     _protect(sources, targets)
     (out / "pieces").mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(jobs) as pool:
+    # Forking a process after OpenCV has started worker threads can deadlock.
+    with ProcessPoolExecutor(jobs, mp_context=get_context("spawn")) as pool:
         ready = [f.result() for f in [pool.submit(_prepare_piece, *w) for w in work]]
     # A cache hit can also race replacement of a take after the parent checked its key.
     for source, pin in checked.items():
@@ -850,9 +866,8 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
         if only is None and (plan.get("sound") or has_own):
             track, notes = mix(plan, pieces, path.parent, takes)
             report["layers"] = notes
-            report["sound"] = splice.give_sound(
-                track, silent, film, {**LOUDNESS, **plan.get("loudness", {})}, "AI-generated video"
-            )
+            level = {**LOUDNESS, **plan.get("loudness", {})}
+            report["sound"] = splice.give_sound(track, silent, film, level, "AI-generated video")
         else:
             film = silent
         # A cache file may change even during stream copy. Check the final mux against
@@ -885,6 +900,7 @@ def stills(path: Path, takes: Path, out: Path, seconds: list[float], columns: in
         n = bisect_right(range(total), second, key=lambda i: i / fps) - 1
         slots.setdefault(n, []).append(slot)
 
+    find_all(plan, pieces, path.parent, takes)
     width = 1920 // columns
     height = max(1, round(width * size[1] / size[0]))
     rows = (len(seconds) + columns - 1) // columns
