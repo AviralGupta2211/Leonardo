@@ -55,12 +55,13 @@ One of its 62 pictures was made for a change that is lost in the rounding to vid
 - **Before, during and after the cover.** In the first scene the wheel is last seen in picture 76, covered from 77 to 91 and seen
   again in 92. With another wheel, 76 stays and 92 changes.
 - **Its shadow shows first.** Picture 91 changes although the wheel is still covered, because its shadow already reaches past
-  the hand. At 1920 × 822 the change starts in 92.
+  the hand. At 1920 × 822 the change starts in 92, as in the map above.
 - **Protected pixels:** 17,839,582 and 14,567,751 in the pictures around the hand, compared before any coding. None changed. The hand and
   its shadow did not either.
 - **The control of issue 217** still holds: six pictures, the click at sample 96,000, and at 102,000 with the contact.
 
-At 1920 × 822 the same lossless comparison is right so far for the first film and the cut in both scenes. The rest was running when this was written.
+**At 1920 × 822** all of it is right as well, in both scenes. Two counts differ: another wheel while covered makes 52 / 52 in the first scene,
+because the shadow stays behind the hand one picture longer, and contact +3 makes 65 / 65 in the second.  71,896,440 and 58,710,201 protected pixels, none changed: [study-822.json](study-822.json).
 
 ## Time
 
