@@ -493,3 +493,115 @@ def test_join_and_audio_have_private_scratch_files(tmp_path, take):
     ).stdout
     frames = np.frombuffer(raw, np.uint8).reshape(-1, 32, 64, 3)
     assert_steps(frames[:, 16, 32, 0], [1, 3, 5, 7, 0, 0, 1, 2])
+
+
+def test_own_only_zero_db_writes_a_real_soundtrack(tmp_path, take):
+    movie = tmp_path / "with-sound.mov"
+    media.run(
+        [
+            *media.FFMPEG,
+            "-i",
+            str(take),
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=f=440:r=48000:d=1",
+            "-map",
+            "0:v",
+            "-map",
+            "1:a",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "pcm_s16le",
+            str(movie),
+        ]
+    )
+    path = plan(tmp_path, pieces=[{"take": movie.name, "frames": 8, "own": 0}], sound=[])
+    out = tmp_path / "out"
+    report = polish.polish(path, tmp_path, out, jobs=1)
+    assert [note["sound"] for note in report["layers"]] == [movie.name]
+    assert np.max(np.abs(media.audio_samples(out / "film.mp4"))) > 0.01
+    assert_steps([f[16, 32, 0] for f in media.read_frames(out / "film.mp4")], range(8))
+    preview = polish.polish(path, tmp_path, out, jobs=1, only={1})
+    assert "sound" not in preview and not media.probe(out / "film.mp4").has_audio
+
+
+@pytest.mark.parametrize("speed", [0.5, 1, 2, 3.5])
+def test_own_sound_uses_trimmed_source_clock_with_lead_and_carry(tmp_path, monkeypatch, speed):
+    rate = polish.sound.RATE
+    raw = np.zeros((rate * 2, 2), np.float32)
+    # Source starts half a second in. Mark its in-point and one output frame later.
+    raw[rate // 2] = 1
+    raw[rate // 2 + round(speed * rate / FPS)] = 0.5
+    monkeypatch.setattr(polish.sound, "read", lambda path: raw)
+    settings = {"lead": 0.125, "carry": 0.125, "fade": [0, 0]}
+    piece = polish.Piece(4, "a.mov", first=4, start=2, speed=speed, own=settings)
+    (layer,) = polish.own_sounds([piece], FPS)
+    assert layer["at"] == 0.125 and layer["until"] == 0.875
+    audio = polish.layer(layer, tmp_path, tmp_path, rate)
+    assert audio[rate // 4, 0] == pytest.approx(1)
+    assert audio[3 * rate // 8, 0] == pytest.approx(0.5)
+    assert np.argmax(audio[:, 0]) == rate // 4
+    assert settings == {"lead": 0.125, "carry": 0.125, "fade": [0, 0]}
+
+
+def test_explicit_own_layer_and_gain_changes_keep_the_picture_key(tmp_path, take, monkeypatch):
+    path = make(take, tmp_path)
+    own = {"gain": -6, "speed": 1, "from": 0.25, "at": 0.1, "until": 0.4}
+    piece = polish.Piece(4, take.name, first=1, speed=2, own=own, look=polish.Look(grain=0))
+    (layer,) = polish.own_sounds([piece], FPS)
+    assert all(layer[k] == v for k, v in own.items())
+    monkeypatch.setattr(polish, "pictures", lambda *a: pytest.fail("audio invalidated picture"))
+    assert polish.make_piece(piece, [], take.parent, tmp_path, SIZE, FPS, 12) == path
+
+
+@pytest.mark.parametrize("alias", ["file", "take", "font"])
+def test_own_sources_and_title_fonts_are_protected_before_any_write(tmp_path, take, alias):
+    movie = tmp_path / take.name
+    movie.write_bytes(take.read_bytes())
+    output = tmp_path / "film.mp4"
+    output.write_bytes(b"protected source")
+    source = tmp_path / "input"
+    source.hardlink_to(output)
+    if alias == "font":
+        piece = {"title": "Test", "font": source.name, "frames": 2}
+    else:
+        piece = {"take": movie.name, "own": {alias: source.name}, "frames": 2}
+    path = plan(tmp_path, pieces=[piece])
+    with pytest.raises(media.ToolError, match="unsafe output"):
+        polish.polish(path, tmp_path, tmp_path, jobs=1)
+    assert output.read_bytes() == source.read_bytes() == b"protected source"
+    assert not (tmp_path / "pieces").exists()
+
+
+def test_title_cache_tracks_replaced_font_bytes(tmp_path, monkeypatch):
+    font = tmp_path / "title.ttf"
+    font.write_bytes(b"first")
+    path = plan(
+        tmp_path,
+        pieces=[
+            {
+                "title": "Title",
+                "note": "Note",
+                "font": font.name,
+                "weight": 350,
+                "frames": 3,
+            }
+        ],
+    )
+    piece = polish.read_plan(path)[1][0]
+    assert Path(piece.font) == font and piece.weight == 350
+    calls = []
+
+    def written(piece, text, size, *args):
+        calls.append(text)
+        active = Path(piece.font).read_bytes() == b"second"
+        return np.full(size[::-1], float(active), np.float32)
+
+    monkeypatch.setattr(polish, "_written", written)
+    first = polish.make_piece(piece, [], tmp_path, tmp_path, SIZE, FPS, 12)
+    font.write_bytes(b"second")
+    second = polish.make_piece(piece, [], tmp_path, tmp_path, SIZE, FPS, 12)
+    assert first != second and media.file_hash(first) != media.file_hash(second)
+    assert calls == ["Title", "Note"] * 2

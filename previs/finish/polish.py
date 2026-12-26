@@ -31,7 +31,7 @@ import math
 import sys
 from bisect import bisect_right
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -83,8 +83,11 @@ class Piece:
     rumble: float = 0.0  # 1 is a camera bolted to a running engine
     fade: list = field(default_factory=lambda: [0, 0])  # frames from black and to black
     look: Look = field(default_factory=Look)
+    own: float | dict | None = None  # the take's sound, as a gain in dB or layer settings
     title: str = ""
-    note: str = ""
+    note: str = ""  # a small line under the title
+    font: str = ""  # a font file for both, or whatever light sans serif is installed
+    weight: int = 0  # for a font file that holds several weights
     start: int = 0  # the frame of the film where it begins: worked out, never given
 
     def __post_init__(self):
@@ -154,6 +157,10 @@ def read_plan(path: Path) -> tuple[dict, list[Piece]]:
             raise media.ToolError(f"piece {n} needs either a take or a title")
         base = {**plan.get("look", {}), **{k: given[k] for k in given if k in looks}}
         rest = {k: v for k, v in given.items() if k not in looks and k != "from"}
+        if given.get("font"):
+            if not isinstance(given["font"], str):
+                raise media.ToolError(f"piece {n} needs a font filename")
+            rest["font"] = str(path.parent / given["font"])
         pieces.append(Piece(first=given.get("from", 0), look=Look(**base), start=at, **rest))
         at += given["frames"]
     return plan, pieces
@@ -382,19 +389,25 @@ def develop(light: np.ndarray, look: Look, grain: Grain, frame: int, dim: float 
 # ------------------------------------------------------------------------------------------------
 # The title
 # ------------------------------------------------------------------------------------------------
-def _font(size: int, names: tuple[str, ...]) -> ImageFont.FreeTypeFont:
-    for name in names:
+def _font(piece: Piece, size: int) -> ImageFont.FreeTypeFont:
+    if piece.font:
+        font = ImageFont.truetype(piece.font, size)
+        if piece.weight:
+            font.set_variation_by_axes([piece.weight])
+        return font
+    for name in ("Metropolis:light", "Montserrat:light", "Inter:light", "DejaVu Sans"):
         found = media.run(["fc-match", "-f", "%{family}|%{file}", name]).stdout.decode().split("|")
         if name.split(":")[0].lower() in found[0].lower():
             return ImageFont.truetype(found[1], size)
     return ImageFont.load_default(size)
 
 
-def _written(text: str, size: tuple[int, int], tall: float, apart: float, y: float, names: tuple) -> np.ndarray:
+def _written(piece: Piece, text: str, size: tuple, tall: float, apart: float,
+             y: float) -> np.ndarray:
     """Letters set apart from each other, centred, as a mask from 0 to 1."""
     w, h = size
     sheet = Image.new("L", (w * 2, h * 2))
-    draw, font = ImageDraw.Draw(sheet), _font(round(tall * h * 2 / 0.7), names)
+    draw, font = ImageDraw.Draw(sheet), _font(piece, round(tall * h * 2 / 0.7))
     gap = apart * tall * h * 2
     wide = [draw.textlength(c, font=font) for c in text]
     x = w - (sum(wide) + gap * (len(text) - 1)) / 2
@@ -407,9 +420,8 @@ def _written(text: str, size: tuple[int, int], tall: float, apart: float, y: flo
 def title_light(piece: Piece, size: tuple[int, int], n: int, fps: float, cache: dict) -> np.ndarray:
     """White letters on black, first found by the light of a red lamp that swings out in front of them."""
     if "title" not in cache:
-        names = ("Metropolis:light", "Montserrat:light", "Inter:light", "DejaVu Sans")
-        cache["title"] = _written(piece.title, size, 0.085, 0.95, 0.535, names)
-        cache["note"] = _written(piece.note, size, 0.017, 0.35, 0.66, names) if piece.note else 0
+        cache["title"] = _written(piece, piece.title, size, 0.085, 0.95, 0.535)
+        cache["note"] = _written(piece, piece.note, size, 0.019, 0.35, 0.66) if piece.note else 0
     second = n / fps
     lamp = 0.5 + 0.30 * np.cos(2 * np.pi * 0.42 * second + 2.6) * np.exp(-second / 1.1)
     x = np.linspace(0, 1, size[0], dtype=np.float32)
@@ -488,8 +500,15 @@ def near(piece: Piece, jolts: list[dict], fps: float) -> list[dict]:
     return [j for j in jolts if first - 1.2 < j["at"] < last]
 
 
+def _picture_source(piece: Piece, takes: Path) -> Path | None:
+    if piece.take:
+        return takes / piece.take
+    return Path(piece.font) if piece.font else None
+
+
 def _target(piece, jolts, out, size, fps, crf, source_hash):
-    recipe = [VERSION, repr(piece), near(piece, jolts, fps), size, fps, crf, source_hash]
+    picture = replace(piece, own=None)
+    recipe = [VERSION, repr(picture), near(piece, jolts, fps), size, fps, crf, source_hash]
     key = hashlib.sha256(json.dumps(recipe).encode()).hexdigest()
     return out / "pieces" / f"{key}.mp4"
 
@@ -513,7 +532,7 @@ def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tu
                fps: float, crf: int, source_hash: str | None = None) -> Path:
     cv2.setNumThreads(1)
     rate = _rate(fps)
-    source = takes / piece.take if piece.take else None
+    source = _picture_source(piece, takes)
     if source_hash is None:
         source_hash = media.file_hash(source) if source else ""
     target = _target(piece, jolts, out, size, fps, crf, source_hash)
@@ -540,7 +559,7 @@ def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tu
                 film.write(picture)
         _check_video(part, piece.frames, size, float(rate))
         if source and media.file_hash(source) != source_hash:
-            raise media.ToolError(f"take changed while polishing: {source}")
+            raise media.ToolError(f"picture source changed while polishing: {source}")
         seal = Path(folder) / stamp.name
         seal.write_bytes(_stamp(part))
         # Publish only completed files. An interruption between replaces leaves a
@@ -609,12 +628,20 @@ def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
     _check_layer_source(given)
     rate = sound.RATE
     raw = sound.read(base / name if given.get("file") else takes / name)
-    if given.get("speed", 1) != 1:  # like a tape: slower is also deeper
-        steps = np.arange(0, len(raw) - 1, given["speed"])
-        raw = np.stack([np.interp(steps, np.arange(len(raw)), raw[:, c]) for c in (0, 1)], 1).astype(np.float32)
-    at, skip = round(given.get("at", 0) * rate), round(given.get("from", 0) * rate)
+    at, skip = round(given.get("at", 0) * rate), given.get("from", 0) * rate
     end = round(given["until"] * rate) if "until" in given else samples
-    part = raw[skip:skip + max(0, min(end, samples) - at)].copy()
+    count = max(0, min(end, samples) - at)
+    speed = given.get("speed", 1)
+    if speed == 1:
+        first = round(skip)
+        part = raw[first:first + count].copy()
+    else:
+        # Keep the fractional in-point until interpolation. Rounding on the sped-up
+        # clock first can miss the source sample that starts the picture.
+        steps = (skip + np.arange(count, dtype=np.float64)) * speed
+        steps = steps[steps <= len(raw) - 1]
+        positions = np.arange(len(raw))
+        part = np.stack([np.interp(steps, positions, c) for c in raw.T], 1).astype(np.float32)
     if not len(part):
         raise media.ToolError(f"sound {name} at {given.get('at', 0)} s: nothing of it is in the film")
     part = shaped(part, given.get("low", 0), given.get("high", 0))
@@ -631,11 +658,38 @@ def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
     return out
 
 
-def mix(plan: dict, base: Path, takes: Path, seconds: float) -> tuple[np.ndarray, list[dict]]:
+def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
+    """The sound that came with each take, in time with its picture.
+
+    `lead` starts it before the picture and `carry` extends it under the next one, in seconds.
+    Sound that crosses a cut is what makes two shots one place.
+    """
+    layers = []
+    for piece in pieces:
+        if piece.own is None or not piece.take:
+            continue
+        given = dict(piece.own) if isinstance(piece.own, dict) else {"gain": piece.own}
+        # The layer's offset is in playback seconds. Convert the take's in-point to
+        # that clock, then subtract the same lead from both the film and layer times.
+        speed = given.setdefault("speed", piece.speed)
+        _check_speed(speed)
+        in_point = piece.first / fps / speed
+        lead = min(given.pop("lead", 0), piece.start / fps, in_point)
+        carry = given.pop("carry", 0)
+        pre = max(lead, 0.02) if min(piece.start / fps, in_point) >= 0.02 else 0.0
+        begin, skip = piece.start / fps - pre, in_point - pre
+        end = (piece.start + piece.frames) / fps + max(carry, 0.02)
+        layers.append({"take": piece.take, "at": begin, "from": skip, "until": end,
+                       "fade": [max(lead, 0.04), max(carry, 0.04)], **given})
+    return layers
+
+
+def mix(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> tuple[np.ndarray, list[dict]]:
     """All layers together, and how loud each of them is where it can be heard."""
-    samples = round(seconds * sound.RATE)
+    fps = float(_rate(plan.get("fps", 24)))
+    samples = round(sum(p.frames for p in pieces) / fps * sound.RATE)
     out, notes = np.zeros((samples, 2), np.float32), []
-    for given in plan.get("sound", []):
+    for given in [*own_sounds(pieces, fps), *plan.get("sound", [])]:
         one = layer(given, base, takes, samples)
         loud = np.abs(one).max(1)
         notes.append({"sound": given.get("file") or given.get("take"), "at": given.get("at", 0),
@@ -651,9 +705,11 @@ def mix(plan: dict, base: Path, takes: Path, seconds: float) -> tuple[np.ndarray
 def _sources(path, plan, pieces, takes):
     """Protect even the takes and sound layers left out of a preview."""
     sources = [path, *(takes / p.take for p in pieces if p.take)]
+    sources.extend(Path(p.font) for p in pieces if p.font)
     if not isinstance(plan.get("sound", []), list):
         raise media.ToolError("sound must be a list of layers")
-    for layer in plan.get("sound", []):
+    own = own_sounds(pieces, float(_rate(plan.get("fps", 24))))
+    for layer in [*own, *plan.get("sound", [])]:
         if not isinstance(layer, dict):
             raise media.ToolError("expected a sound layer")
         _check_layer_source(layer)
@@ -708,15 +764,20 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
     if (out / "pieces").is_symlink():
         raise media.ToolError("pieces must be a real output directory")
     jolts = plan.get("jolts", [])
-    work, checked = [], {}
+    work, checked, counts = [], {}, {}
     for piece in chosen:
         pin = ""
-        if piece.take:
-            source = takes / piece.take
+        source = _picture_source(piece, takes)
+        if source:
+            if not source.is_file():
+                raise media.ToolError(f"no such picture source: {source}")
             if source not in checked:
-                checked[source] = _source_frames(source, fps), media.file_hash(source)
-            count, pin = checked[source]
-            _check_span(piece, count)
+                checked[source] = media.file_hash(source)
+            pin = checked[source]
+            if piece.take:
+                if source not in counts:
+                    counts[source] = _source_frames(source, fps)
+                _check_span(piece, counts[source])
         target = _target(piece, jolts, out, size, fps, crf, pin)
         targets.extend((target, target.with_suffix(".sha256")))
         work.append((piece, jolts, takes, out, size, fps, crf, pin))
@@ -725,9 +786,9 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
     with ProcessPoolExecutor(jobs) as pool:
         files = [f.result() for f in [pool.submit(make_piece, *w) for w in work]]
     # A cache hit can also race replacement of a take after the parent checked its key.
-    for source, (_, pin) in checked.items():
+    for source, pin in checked.items():
         if media.file_hash(source) != pin:
-            raise media.ToolError(f"take changed while polishing: {source}")
+            raise media.ToolError(f"picture source changed while polishing: {source}")
     report = {"seconds": sum(p.frames for p in chosen) / fps, "pieces": len(chosen), "size": size}
     # join and give_sound also write silent.txt and sound.wav beside their arguments.
     # Keep all of those scratch names private, including on failure or concurrent runs.
@@ -735,8 +796,9 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
         scratch = Path(directory)
         silent, film = scratch / "silent.mp4", scratch / "film.mp4"
         splice.join(files, silent)
-        if plan.get("sound") and only is None:
-            track, notes = mix(plan, path.parent, takes, report["seconds"])
+        has_own = any(p.take and p.own is not None for p in pieces)
+        if only is None and (plan.get("sound") or has_own):
+            track, notes = mix(plan, pieces, path.parent, takes)
             report["layers"] = notes
             report["sound"] = splice.give_sound(
                 track, silent, film, {**LOUDNESS, **plan.get("loudness", {})}, "AI-generated video"
