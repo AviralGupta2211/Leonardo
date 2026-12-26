@@ -31,11 +31,17 @@ CREATE TABLE IF NOT EXISTS attempts(
     PRIMARY KEY(issue,generation));
 CREATE TABLE IF NOT EXISTS meters(
     worker TEXT PRIMARY KEY, observed INTEGER, windows TEXT);
+CREATE TABLE IF NOT EXISTS conflicts(worker TEXT PRIMARY KEY, observed INTEGER);
+CREATE TABLE IF NOT EXISTS checkpoints(
+    issue INTEGER, generation INTEGER, serial INTEGER, revision TEXT, evidence TEXT,
+    PRIMARY KEY(issue,generation,serial));
+CREATE TABLE IF NOT EXISTS review_runs(id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS control(id INTEGER PRIMARY KEY CHECK(id=1), paused INTEGER, last_time INTEGER);
 INSERT OR IGNORE INTO control VALUES (1,0,0);
 """
 _ACTIVE = ("reserved", "running", "uncertain")
 _LIVE = "('reserved','running','uncertain')"
+_UNTIMED = object()
 
 
 @dataclass(frozen=True)
@@ -113,12 +119,12 @@ class Ledger:
             db.executescript(_SCHEMA)
 
     @contextmanager
-    def _transaction(self, now=None, reading=None):
+    def _transaction(self, now=_UNTIMED, reading=None):
         db = sqlite3.connect(self.db, timeout=10, isolation_level=None)
         db.row_factory = sqlite3.Row
         try:
             db.execute("BEGIN IMMEDIATE")
-            if now is not None:
+            if now is not _UNTIMED:
                 integer(now)
                 last = db.execute("SELECT last_time FROM control").fetchone()[0]
                 require(now >= last, "clock moved backwards")
@@ -130,12 +136,28 @@ class Ledger:
                 # A rejected late receipt must not undo the expiry that rejected it.
                 # Likewise remember fresh usage even when no headroom remains.
                 if reading is not None:
-                    _observe(db, reading)
+                    try:
+                        recorded = db.execute(
+                            "SELECT observed FROM conflicts WHERE worker=?", (reading.provider,)
+                        ).fetchone()
+                        require(
+                            not recorded or reading.observed_at > recorded[0],
+                            "fresh observation required",
+                        )
+                        _observe(db, reading)
+                    except ValueError:
+                        db.execute(
+                            "INSERT INTO conflicts VALUES(?,?) ON CONFLICT(worker) "
+                            "DO UPDATE SET observed=max(observed,excluded.observed)",
+                            (reading.provider, reading.observed_at),
+                        )
+                        db.commit()
+                        raise
                 db.execute("SAVEPOINT operation")
             try:
                 yield db
             except ValueError:
-                if now is not None:
+                if now is not _UNTIMED:
                     db.execute("ROLLBACK TO operation")
                     db.commit()
                 raise
@@ -190,20 +212,22 @@ class Ledger:
         seconds: int,
     ) -> Ticket:
         """Charge in hundredths of a percentage point, including review and margin."""
-        require(claim_clear is True and sha(live_revision) == packet.revision, "recheck GitHub")
-        require(integer(seconds) <= 300, "step too long")
-        require(
-            type(charge) is dict and all(integer(v) <= 10000 for v in charge.values()),
-            "invalid charge",
-        )
-        require(type(snapshot) is Snapshot, "missing allowance")
+        integer(now)
         body = packet.encode()
         observed = (
-            snapshot.provider == packet.worker
+            type(snapshot) is Snapshot
+            and snapshot.provider == packet.worker
             and 0 <= now - snapshot.observed_at <= 300
-            and all(now + seconds < w.resets_at for w in snapshot.windows.values())
+            and all(now < w.resets_at for w in snapshot.windows.values())
         )
         with self._transaction(now, snapshot if observed else None) as db:
+            require(type(snapshot) is Snapshot, "missing allowance")
+            require(claim_clear is True and sha(live_revision) == packet.revision, "recheck GitHub")
+            require(integer(seconds) <= 300, "step too long")
+            require(
+                type(charge) is dict and all(integer(v) <= 10000 for v in charge.values()),
+                "invalid charge",
+            )
             require(not db.execute("SELECT paused FROM control").fetchone()[0], "paused")
             known = db.execute(
                 "SELECT body FROM requests WHERE issue=?", (packet.issue,)
@@ -275,7 +299,11 @@ class Ledger:
             require(not db.execute("SELECT paused FROM control").fetchone()[0], "paused")
             require(row["state"] == "reserved", "cannot start")
             require(
-                not db.execute("SELECT 1 FROM attempts WHERE run=?", (run,)).fetchone(),
+                not db.execute(
+                    "SELECT 1 FROM attempts WHERE run=? UNION ALL "
+                    "SELECT 1 FROM review_runs WHERE id=?",
+                    (run, run),
+                ).fetchone(),
                 "run ID reused",
             )
             db.execute(
@@ -285,7 +313,14 @@ class Ledger:
             return True
 
     def save(
-        self, ticket: Ticket, run: str, revision: str, *, now: int, evidence: str | None = None
+        self,
+        ticket: Ticket,
+        run: str,
+        revision: str,
+        *,
+        now: int,
+        evidence: str | None = None,
+        serial: int | None = None,
     ):
         """A final receipt attests the writer stopped. It never accepts the result."""
         sha(revision)
@@ -295,6 +330,21 @@ class Ledger:
         with self._transaction(now) as db:
             row = self._authorized(db, ticket)
             require(row["run"] == run, "wrong run")
+            saved = db.execute(
+                "SELECT serial, revision, evidence FROM checkpoints WHERE issue=? AND generation=? "
+                "ORDER BY serial DESC",
+                (ticket.issue, ticket.generation),
+            ).fetchall()
+            if serial is not None:
+                integer(serial)
+            for receipt in saved:
+                if receipt["revision"] == revision and receipt["evidence"] == evidence:
+                    require(serial is None or serial == receipt["serial"], "conflicting receipt")
+                    return False
+            previous = saved[0]["serial"] if saved else 0
+            if serial is None:
+                serial = previous + 1
+            require(serial > previous, "out-of-order checkpoint")
             if (
                 row["state"] in ("submitted", "verified")
                 and row["checkpoint"] == revision
@@ -305,6 +355,15 @@ class Ledger:
             packet = Packet.read(row["body"])
             require(packet.writes or revision == packet.revision, "read-only task changed revision")
             done = evidence is not None
+            if done and saved and revision != saved[0]["revision"]:
+                require(
+                    not any(v["revision"] == revision for v in saved),
+                    "submission predates checkpoint",
+                )
+            db.execute(
+                "INSERT INTO checkpoints VALUES(?,?,?,?,?)",
+                (ticket.issue, ticket.generation, serial, revision, evidence),
+            )
             db.execute(
                 "UPDATE attempts SET checkpoint=?,state=?,evidence=?,finished=? "
                 "WHERE issue=? AND generation=?",
@@ -370,6 +429,23 @@ class Ledger:
             current = db.execute("SELECT body FROM requests WHERE issue=?", (issue,)).fetchone()
             require(current[0] == row["body"] and review.run != row["run"], "stale or shared run")
             require(packet.worker in contributors, "missing worker identity")
+            label(review.run)
+            known = db.execute("SELECT * FROM attempts WHERE run=?", (review.run,)).fetchone()
+            if known:
+                task = Packet.read(known["body"])
+                require(
+                    known["worker"] == review.reviewer
+                    and task.action == "review"
+                    and known["state"] in ("submitted", "verified")
+                    and known["checkpoint"] == review.revision
+                    and known["evidence"] == review.evidence
+                    and task.suite == review.suite,
+                    "conflicting review identity or scope",
+                )
+            require(
+                not db.execute("SELECT 1 FROM review_runs WHERE id=?", (review.run,)).fetchone(),
+                "review already used",
+            )
             problems = release_holds(
                 candidate=row["checkpoint"],
                 suite=packet.suite,
@@ -379,6 +455,7 @@ class Ledger:
             )
             if problems:
                 raise ValueError(", ".join(problems))
+            db.execute("INSERT INTO review_runs VALUES(?)", (review.run,))
             db.execute(
                 "UPDATE attempts SET state='verified',review=? WHERE issue=? AND generation=?",
                 (

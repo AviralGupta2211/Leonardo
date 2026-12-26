@@ -190,7 +190,6 @@ def test_duplicate_delivery_out_of_order_and_conflicting_version(ledger):
         {"charge": {"weekly": 200, "five_hour": 10}},
         {"seconds": 301},
         {"seconds": True},
-        {"snapshot": replace(METER, windows=dict(METER.windows, weekly=Window(3, 1031)))},
         *[
             {"route": replace(ROUTE, **{key: value})}
             for key, value in (
@@ -365,3 +364,65 @@ def test_read_only_worker_cannot_submit_a_patch(ledger):
     ledger.acknowledge(claim, "read", now=1002)
     with pytest.raises(ValueError, match="read-only"):
         ledger.save(claim, "read", B, now=1003, evidence="report")
+
+
+def test_step_crossing_reset_preserves_meter_without_reserving(ledger):
+    reading = replace(METER, windows=dict(METER.windows, weekly=Window(3, 1031)))
+    with pytest.raises(ValueError, match="crosses reset"):
+        ledger.reserve(TASK, **(OPTIONS | {"snapshot": reading}))
+    assert ledger.history(now=1001) == []
+    with pytest.raises(ValueError, match="inconsistent"):
+        ledger.reserve(TASK, **OPTIONS)
+    fresh = replace(METER, observed_at=1032)
+    assert ledger.reserve(TASK, **(OPTIONS | {"now": 1032, "snapshot": fresh})).generation == 1
+
+
+def test_short_step_cannot_reuse_a_pre_exhaustion_reading(ledger):
+    windows = dict(METER.windows, weekly=Window(80, 8200), five_hour=Window(55, 1023))
+    high = replace(METER, observed_at=1002, windows=windows)
+    with pytest.raises(ValueError):
+        ledger.reserve(TASK, **(OPTIONS | {"now": 1002, "snapshot": high}))
+    with pytest.raises(ValueError, match="older"):
+        Ledger(ledger.db.parent).reserve(TASK, **(OPTIONS | {"now": 1003, "seconds": 1}))
+
+
+def test_clock_required_and_conflicting_meter_cannot_roll_it_back(ledger):
+    ticket = ledger.reserve(TASK, **OPTIONS)
+    with pytest.raises(ValueError):
+        ledger.acknowledge(ticket, "a", now=None)
+    ledger.acknowledge(ticket, "a", now=1002)
+    with pytest.raises(ValueError):
+        ledger.save(ticket, "a", B, now=None, evidence="evidence/a")
+    with pytest.raises(ValueError, match="older"):
+        ledger.reserve(
+            TASK, **(OPTIONS | {"snapshot": replace(METER, observed_at=999), "now": 1032})
+        )
+    with pytest.raises(ValueError, match="backwards"):
+        Ledger(ledger.db.parent).save(ticket, "a", B, now=1003)
+    assert ledger.history(now=1032)[0]["state"] == "uncertain"
+
+
+def test_old_or_reordered_checkpoint_never_replaces_newer_save(ledger):
+    ticket = ledger.reserve(TASK, **OPTIONS)
+    ledger.acknowledge(ticket, "a", now=1002)
+    ledger.save(ticket, "a", B, now=1003, serial=1)
+    ledger.save(ticket, "a", C, now=1004, serial=3)
+    assert not ledger.save(ticket, "a", B, now=1005)
+    with pytest.raises(ValueError, match="out-of-order"):
+        ledger.save(ticket, "a", A, now=1006, serial=2)
+    with pytest.raises(ValueError, match="predates"):
+        ledger.save(ticket, "a", B, now=1006, evidence="old")
+    assert Ledger(ledger.db.parent).history(now=1006)[0]["checkpoint"] == C
+
+
+def test_review_cannot_relabel_another_workers_run(ledger):
+    other = replace(TASK, issue=11, files=("work",))
+    ledger.intake("second", other)
+    options = OPTIONS | {"charge": {"weekly": 25, "five_hour": 10}}
+    ticket = ledger.reserve(TASK, **options)
+    second = ledger.reserve(other, **options)
+    ledger.acknowledge(ticket, "writer", now=1002)
+    ledger.acknowledge(second, PROOF["review"].run, now=1002)
+    ledger.save(ticket, "writer", B, now=1003, evidence="changes")
+    with pytest.raises(ValueError, match="review identity"):
+        ledger.verify(TASK.issue, 1, now=1004, **PROOF)

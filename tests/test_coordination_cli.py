@@ -99,3 +99,11 @@ def test_meter_redacts_account_and_only_reads_stdin(monkeypatch, capsys):
     window["used_percentage"] = 80
     with pytest.raises(ValueError, match="hold worker"):
         cli(monkeypatch, capsys, "meter", "claude", "--observed-at", str(now), payload=status)
+
+
+def test_inbox_never_chooses_sender_based_on_page_order():
+    one = comment(1)
+    other = dict(one, user={"login": "untrusted"})
+    for a, b in [(one, other), (other, one)]:
+        with pytest.raises(ValueError, match="inconsistent"):
+            inbox([[a], [b]], REQUEST.issue)

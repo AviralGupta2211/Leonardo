@@ -79,9 +79,9 @@ def _run(args):
         result["matches"] = result["revision"] == args.revision
         result["authorized"] = False
     elif args.operation == "meter":
-        now = int(time.time())
         try:
             raw = _stdin()
+            now = int(time.time())
             if args.provider == "codex":
                 snapshot = parse_codex(raw, args.observed_at, weekly_only=args.weekly_only)
             else:

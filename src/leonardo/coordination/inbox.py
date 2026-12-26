@@ -26,14 +26,15 @@ def inbox(pages, issue, worker=None):
             identifier = integer(comment.get("id"))
             body = comment.get("body")
             require(type(body) is str, "missing comment body")
+            user = comment.get("user")
+            record = (body, user.get("login") if type(user) is dict else None)
             if identifier in seen:
-                require(seen[identifier] == body, "inconsistent comment replay")
+                require(seen[identifier] == record, "inconsistent comment replay")
                 continue
-            seen[identifier] = body
+            seen[identifier] = record
             header, _, payload = body.partition("\n")
             if header.rstrip("\r") != "HANDOFF v1":
                 continue
-            user = comment.get("user")
             if type(user) is not dict or user.get("login") != REPO.split("/")[0]:
                 ignored += 1
                 continue
