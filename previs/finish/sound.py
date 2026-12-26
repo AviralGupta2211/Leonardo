@@ -68,15 +68,15 @@ def load_bed(path: str | Path, samples: int) -> np.ndarray:
 
 
 def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
-          speaks: bool = False) -> Piece:
+          mirror: bool = True) -> Piece:
     """The shot that begins at sample `start` of a take, with the sound just before and after it.
 
     A take often begins and ends with the shot. Then its own sound is mirrored at the end, which
-    for wind, rain and engines nobody can hear. A voice that runs backwards everybody hears, so a
-    shot in which somebody speaks runs on only for as long as its take really does.
+    for wind, rain and engines nobody can hear. A voice that runs backwards everybody hears. Without
+    `mirror` the sound runs on only for as long as the take really does.
     """
     head, run = round(CROSS / 2 * RATE), round(carry * RATE)
-    if speaks:
+    if not mirror:
         run = min(run, max(0, len(sound) - start - body))
     run = run if run > head else 0
     tail = max(head, run)

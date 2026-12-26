@@ -40,13 +40,18 @@ STEP = 3.0  # dB: a bigger jump in level at a cut is worth a listen
 OLD_MATRIX = {"smpte170m", "bt470bg", "smpte240m"}
 # What an edit can say. It is written by hand, and a mistyped setting would look as if it worked.
 SETTINGS = {
-    "the edit": ("format", "film", "fps", "width", "height", "shots", "sound", "fade_out", "label",
-                 "loudness", "note"),
-    "a shot": ("shot", "take", "from_frame", "frames", "gain_db", "carry", "note"),
-    "a sound": ("file", "make", "seed", "at", "seconds", "gain_db", "fade", "note"),
-    "the label": ("text", "at", "size", "font", "picture"),
-    "the loudness": ("lufs", "peak_db"),
+    "the edit": {"format": str, "film": str, "fps": float, "width": int, "height": int, "shots": list,
+                 "sound": list, "fade_out": float, "label": object, "loudness": dict, "note": str},
+    "a shot": {"shot": int, "take": str, "from_frame": int, "frames": int, "gain_db": float,
+               "carry": float, "mirror": bool, "note": str},
+    "a sound": {"file": str, "make": str, "seed": int, "at": float, "seconds": float,
+                "gain_db": float, "fade": list, "note": str},
+    "the label": {"text": str, "at": str, "size": float, "font": str, "picture": str},
+    "the loudness": {"lufs": float, "peak_db": float},
 }
+KINDS = {str: "text", int: "a whole number", float: "a number", bool: "true or false", list: "a list",
+         dict: "settings in braces"}
+CORNERS = ("bottom left", "bottom right", "top left", "top right")
 
 
 @dataclass
@@ -59,7 +64,7 @@ class Shot:
     frames: int
     gain_db: float = 0.0
     carry: float = 0.0  # seconds its sound runs on under the next shot
-    speaks: bool | None = None  # whether somebody does in it. Only a draft knows
+    mirror: bool | None = None  # may its last sound be played backwards, to last that long?
 
 
 # ------------------------------------------------------------------------------------------------
@@ -67,26 +72,35 @@ class Shot:
 # ------------------------------------------------------------------------------------------------
 def _settings(kind: str, given: object) -> None:
     if not isinstance(given, dict):
-        raise media.ToolError(f"{kind} must be settings in braces, not {given!r}")
-    for name in given:
-        if name not in SETTINGS[kind]:
+        raise media.ToolError(f"{kind} must be settings in braces, not {json.dumps(given)}")
+    for name, value in given.items():
+        want = SETTINGS[kind].get(name)
+        if want is None:
             raise media.ToolError(f'{kind} has no setting "{name}": it takes '
                                   f"{', '.join(SETTINGS[kind])}")
+        fits = isinstance(value, (int, float) if want is float else want)
+        if not fits or (isinstance(value, bool) and want in (int, float)):
+            raise media.ToolError(f'"{name}" of {kind} must be {KINDS[want]}, not '
+                                  f"{json.dumps(value)}")
 
 
 def look_through(edit: dict, base: Path) -> None:
     """Find the mistakes of a file written by hand before an hour of work rests on it."""
     _settings("the edit", edit)
     _settings("the loudness", edit.get("loudness", {}))
-    if isinstance(edit.get("label"), dict):
+    if edit.get("label") and not isinstance(edit["label"], str):
         _settings("the label", edit["label"])
+        if not edit["label"].get("text") and not edit["label"].get("picture"):
+            raise media.ToolError('the label needs "text" or "picture"')
+        if edit["label"].get("at", CORNERS[0]) not in CORNERS:
+            raise media.ToolError(f'"at" of the label is one of {", ".join(CORNERS)}')
     if not re.fullmatch(r"[\w-]+", str(edit.get("film") or "")):
         raise media.ToolError('the edit needs "film", a name without spaces for the finished file')
     if not edit.get("shots"):
         raise media.ToolError('the edit has no "shots"')
     for line in edit["shots"]:
         _settings("a shot", line)
-        if not isinstance(line.get("shot"), int) or not line.get("take"):
+        if "shot" not in line or not line.get("take"):
             raise media.ToolError('every line of "shots" needs "shot", a number, and "take", a '
                                   f"file: {json.dumps(line)}")
     for bed in edit.get("sound", []):
@@ -107,7 +121,8 @@ def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict,
         raise media.ToolError(f"{path} is not a previs-edit/1 file")
     look_through(edit, path.parent)
     drawn = {s["index"]: s["frames"] for s in draft.shots} if draft else {}
-    talk = {s["index"]: bool(s.get("speech")) for s in draft.spec.get("shots", [])} if draft else {}
+    # Nobody hears wind that runs backwards, and everybody a voice.
+    silent = {s["index"]: not s.get("speech") for s in draft.spec.get("shots", [])} if draft else {}
     fps = edit.setdefault("fps", draft.fps if draft else 24)
     edit.setdefault("width", draft.timeline["width"] if draft else 1680)
     edit.setdefault("height", draft.timeline["height"] if draft else 720)
@@ -131,7 +146,7 @@ def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict,
             raise media.ToolError(f"{take.name} is {clip.width}x{clip.height}, another shape than "
                                   f"the film's {edit['width']}x{edit['height']}")
         shots.append(Shot(number, take, first, frames, line.get("gain_db", 0.0),
-                          line.get("carry", 0.0), talk.get(number)))
+                          line.get("carry", 0.0), line.get("mirror", silent.get(number))))
     order = [s.index for s in shots]
     missing = sorted(set(drawn) - set(order))
     if missing:
@@ -252,17 +267,17 @@ def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, d
         if shot.take not in takes:
             takes[shot.take] = sound.load(shot.take)
         start, end = (round(n * per_frame) for n in (shot.first, shot.first + shot.frames))
-        one = sound.piece(takes[shot.take], start, end - start, shot.carry, bool(shot.speaks))
+        one = sound.piece(takes[shot.take], start, end - start, shot.carry, shot.mirror is not False)
         real = max(0.0, (len(takes[shot.take]) - end) / sound.RATE)
         if shot is not shots[-1] and shot.carry > max(real, sound.CROSS / 2) + 0.05:
-            if shot.speaks:
+            short = shot.carry - real
+            if shot.mirror is False:
                 notes.append(f"shot {shot.index} runs on for {one.carry / sound.RATE:.1f} s, not "
-                             f"{shot.carry:g} s: its take has no more sound, and somebody speaks "
-                             "in it, so it cannot be played backwards")
-            elif shot.speaks is None:
-                notes.append(f"shot {shot.index} runs on for {shot.carry - real:.1f} s longer than "
-                             "its take, which is then played backwards: listen to it, if anybody "
-                             "speaks there")
+                             f"{shot.carry:g} s, because its take ends. If no voice can be heard in "
+                             f'the last {short:.1f} s of it, "mirror": true plays them backwards')
+            elif shot.mirror is None:
+                notes.append(f"shot {shot.index} runs on for {short:.1f} s longer than its take, "
+                             "whose end is then played backwards: listen for a voice in it")
         one.sound *= 10 ** (shot.gain_db / 20)
         pieces.append(one)
         quiet.append(round(sound.rms_db(one.sound[one.head:one.head + one.body]), 1))
@@ -374,8 +389,8 @@ def splice(edit_path: Path, takes: Path, out: Path, draft: media.Draft | None = 
     for shot, step in zip(shots[1:], heard["steps_db"]["with_beds"], strict=True):
         if abs(step) > STEP:
             notes.append(f"the sound {'jumps up' if step > 0 else 'drops'} by {abs(step):.0f} dB "
-                         f"at the cut into shot {shot.index}: change a gain_db, or "
-                         "carry the shot before it on")
+                         f"at the cut into shot {shot.index}: change a gain_db"
+                         + (", or carry the shot before it on" if step < 0 else ""))
     if abs(heard["lufs"] - want["lufs"]) > 0.5:
         notes.append(f"the film is {heard['lufs']} LUFS loud: its peaks leave no room for more")
     if heard["peak_db"] > want["peak_db"]:

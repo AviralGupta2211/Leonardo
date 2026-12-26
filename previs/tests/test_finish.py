@@ -95,15 +95,19 @@ def test_an_edit_that_cannot_work_says_why(edit, tmp_path):
             ({"shots": [{**one, "from_frame": 20}]}, "needs frames 20 to 49 of a.mov, which has 40"),
             ({"shots": [{"shot": 1, "take": "a.mov"}]}, "has no length"),
             ({"shots": [{**one, "gain": 3}]}, 'a shot has no setting "gain": it takes shot, take'),
+            ({"shots": [{**one, "carry": "1"}]}, '"carry" of a shot must be a number, not "1"'),
+            ({"shots": [{**one, "mirror": 1}]}, '"mirror" of a shot must be true or false, not 1'),
             ({"shots": [{"take": "a.mov"}]}, 'needs "shot", a number'),
             ({"shots": [{**one, "shot": 2}, one]}, "order of the draft, each of them once"),
             ({"shots": [one, one]}, "order of the draft, each of them once"),
             ({"shots": []}, 'no "shots"'),
-            ({"film": None}, 'needs "film"'),
+            ({"film": "two words"}, 'needs "film"'),
             ({"fadeout": 2}, 'the edit has no setting "fadeout"'),
             ({"sound": [{"file": "rain.wav"}]}, "no such sound: .*rain.wav"),
             ({"sound": [{"gain_db": 3}]}, 'needs a file, or "make": "wind"'),
             ({"label": {"text": "AI", "size": 0.01}}, "at least 4% of the frame"),
+            ({"label": {"text": "AI", "at": "left"}}, '"at" of the label is one of bottom left'),
+            ({"label": {"size": 0.05}}, 'the label needs "text" or "picture"'),
             ({"label": {"picture": "small.png"}}, "small.png is 80x20. A label picture is as large"),
             ({"label": {"picture": "none.png"}}, "could not read the label")):
         with pytest.raises(media.ToolError, match=message):
@@ -149,6 +153,9 @@ def test_a_film_with_its_draft(edit, tmp_path):
     both = media.probe(tmp_path / "out/three-beside-draft.mp4")
     assert (both.width, both.height, both.frames) == (2 * W + 20, 2 * (2 * H + 8), 90)
     assert any("shot 2 runs on for 0.3 s, not 0.8 s" in note for note in report["notes"])
+    lines[1]["mirror"] = True  # somebody listened, and there is no voice at the end
+    report = edit(draft=tmp_path / "draft", shots=lines)
+    assert not any("runs on" in note for note in report["notes"])
     with pytest.raises(media.ToolError, match="another shape than its draft"):
         edit(draft=tmp_path / "draft", width=W, height=2 * H)
 
@@ -188,13 +195,13 @@ def test_a_voice_is_never_played_backwards():
     late = slice(round(1.2 * sound.RATE), round(1.35 * sound.RATE))
     silence = sound.piece(tone(2, 0), 0, sound.RATE)
 
-    def heard(take: np.ndarray, speaks: bool) -> float:
-        one = sound.piece(take, 0, sound.RATE, carry=0.8, speaks=speaks)
+    def heard(take: np.ndarray, mirror: bool) -> float:
+        one = sound.piece(take, 0, sound.RATE, carry=0.8, mirror=mirror)
         return sound.rms_db(sound.lay([one, silence])[late])
     short, long = np.concatenate([hum, voice]), np.concatenate([hum, voice, after])
-    assert heard(short, False) > -20  # the voice, backwards
-    assert heard(short, True) < -100
-    assert -35 < heard(long, True) < -20  # the hum that the take really has
+    assert heard(short, True) > -20  # the voice, backwards
+    assert heard(short, False) < -100
+    assert -35 < heard(long, False) < -20  # the hum that the take really has
 
 
 def test_the_limiter_holds_peaks_and_leaves_quiet_sound_alone():

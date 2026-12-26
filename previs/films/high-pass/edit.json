@@ -3,8 +3,8 @@
  "film": "high-pass",
  "shots": [
   {"shot": 1, "take": "s1-a.mp4", "gain_db": -5, "carry": 2.0},
-  {"shot": 2, "take": "s2-b.mp4", "gain_db": 18},
-  {"shot": 3, "take": "s3-c.mp4", "gain_db": -4, "carry": 1.0},
+  {"shot": 2, "take": "s2-b.mp4", "gain_db": 20},
+  {"shot": 3, "take": "s3-c.mp4", "gain_db": -4},
   {"shot": 4, "take": "s4-a.mp4", "gain_db": 5}
  ],
  "sound": [{"make": "wind", "gain_db": -14, "fade": [1.0, 2.0]}],

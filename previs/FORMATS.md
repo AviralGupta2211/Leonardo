@@ -175,7 +175,9 @@ whoever cuts the film goes on with it, and `finish/splice.py` reads it.
 - `frames` is taken from the draft unless the line gives it, and so are the size and the rate.
 - `carry` lets a shot's sound run on for that many seconds after its cut, fading under the next one.
   Where the take ends sooner, its last sound is played backwards, which nobody hears in wind, rain or
-  an engine. A shot in which the draft lets somebody speak runs on only as long as its take does.
+  an engine. Everybody hears it in a voice, so a shot in which the draft lets somebody speak runs on only
+  as long as its take does. `"mirror": true` allows it there as well, for a line that ends early enough,
+  and `"mirror": false` forbids it in any shot.
 - Each line of `sound` lies under the whole film. It is a `file` or `"make": "wind"`, with `at`,
   `seconds`, `gain_db` and `fade`.
 - `label` is text, or `{"text", "at", "size", "font"}`, or `{"picture": "label.png"}` for a script

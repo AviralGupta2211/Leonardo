@@ -5,7 +5,8 @@
   {"shot": 1, "take": "s1-draft-b.mp4", "gain_db": 5},
   {"shot": 2, "take": "p1-draft-a.mp4", "from_frame": 140, "gain_db": -1, "carry": 0.8},
   {"shot": 3, "take": "s3-draft-b.mp4", "carry": 0.7},
-  {"shot": 4, "take": "s4-draft-g.mp4", "carry": 1.0},
+  {"shot": 4, "take": "s4-draft-g.mp4", "carry": 1.0, "mirror": true,
+   "note": "his shout ends 2 s into the take, and only rain and the train are left after it"},
   {"shot": 5, "take": "p3-draft-a.mp4", "gain_db": 1, "carry": 2.0},
   {"shot": 6, "take": "s6-draft-b.mp4"}
  ],
