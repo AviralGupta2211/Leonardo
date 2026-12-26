@@ -19,7 +19,8 @@ and a sound track in layers. A shot can be used twice, and a take can give two s
 
 Everything is worked out in light, not in the numbers of the file, because that is where blur, glow
 and exposure add up as they do in a lens. Every piece is a file of its own, made again only when
-something in it changed, so trying another cut takes seconds.
+something in it changed, so trying another cut takes seconds. With --reuse the single pictures and
+sound layers are kept too, and a moved cut makes only the pictures it changes: see reuse.py.
 """
 
 from __future__ import annotations
@@ -31,15 +32,17 @@ import math
 import sys
 from bisect import bisect_right
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field, fields, replace
+from dataclasses import asdict, dataclass, field, fields, replace
 from fractions import Fraction
 from multiprocessing import get_context
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import perf_counter
 
 import cv2
 import media
 import numpy as np
+import reuse
 import sound
 import splice
 from PIL import Image, ImageDraw, ImageFont
@@ -275,16 +278,20 @@ def camera(piece: Piece, jolts: list[dict], n: float, fps: float, take: tuple, s
     return np.float64([[cos, -sin, x - cos * w / 2 + sin * h / 2], [sin, cos, y - sin * w / 2 - cos * h / 2]])
 
 
-def look_through(frame: np.ndarray, piece: Piece, jolts: list[dict], n: int, fps: float, size: tuple) -> np.ndarray:
-    """One frame of the take through the moving camera, as light. A fast shake blurs, as in a shutter."""
-    take = (frame.shape[1], frame.shape[0])
+def stands(piece: Piece, jolts: list[dict], n: int, fps: float, take: tuple, size: tuple) -> np.ndarray:
+    """Where the camera stands while the shutter is open for frame `n`: one matrix, or several to blur."""
     ends = [camera(piece, jolts, n + d, fps, take, size)[:, 2] for d in (-0.25, 0.25)]
     many = int(np.clip(np.ceil(np.abs(ends[1] - ends[0]).max() / 2.5), 1, 9))
+    when = [0.0 if many == 1 else ((k + 0.5) / many - 0.5) * 0.5 for k in range(many)]
+    return np.stack([camera(piece, jolts, n + at, fps, take, size) for at in when])
+
+
+def look_through(frame: np.ndarray, piece: Piece, jolts: list[dict], n: int, fps: float, size: tuple) -> np.ndarray:
+    """One frame of the take through the moving camera, as light. A fast shake blurs, as in a shutter."""
+    matrices = stands(piece, jolts, n, fps, (frame.shape[1], frame.shape[0]), size)
     code = frame.astype(np.float32) / 255
     out = 0
-    for k in range(many):
-        at = 0.0 if many == 1 else ((k + 0.5) / many - 0.5) * 0.5
-        matrix = camera(piece, jolts, n + at, fps, take, size)
+    for matrix in matrices:
         planes = []
         for channel, side in zip(cv2.split(code), (1, 0, -1), strict=True):
             m = matrix
@@ -294,7 +301,7 @@ def look_through(frame: np.ndarray, piece: Piece, jolts: list[dict], n: int, fps
                 m = np.hstack([matrix[:, :2] * grow, (middle + (matrix[:, 2] - middle) * grow)[:, None]])
             planes.append(cv2.warpAffine(channel, m, size, flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP,
                                          borderMode=cv2.BORDER_REFLECT_101))
-        out = out + to_light(cv2.merge(planes)) / many
+        out = out + to_light(cv2.merge(planes)) / len(matrices)
     return out
 
 
@@ -493,8 +500,12 @@ def _check_span(piece: Piece, count: int) -> None:
         raise media.ToolError(f"{piece.take} has {count} frames and the piece needs {last + 1}")
 
 
-def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: float, only: set | None = None):
-    """The finished frames of a piece, as (number in the piece, picture)."""
+def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: float, only: set | None = None,
+             kept: reuse.Store | None = None, rows: list | None = None):
+    """The finished frames of a piece, as (number in the piece, picture).
+
+    With `kept`, a picture that was finished before is taken from there. `rows` gets a line on each.
+    """
     if only is not None and (not only or any(
         type(n) is not int or not 0 <= n < piece.frames for n in only
     )):
@@ -503,18 +514,41 @@ def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: flo
     if piece.take:
         _check_span(piece, _source_frames(takes / piece.take, fps))
         frames = media.read_frames(takes / piece.take)
-    grain, cache = Grain(size), {}
+    grain, cache = None, {}
     for n in range(piece.frames) if only is None else sorted(only):
         wanted = piece.source_frame(n)
         while frames is not None and at < wanted:
             frame, at = next(frames, None), at + 1
             if frame is None:
                 raise media.ToolError(f"{piece.take} ended before source frame {wanted}")
-        light = look_through(frame, piece, jolts, n, fps, size) if piece.take else \
-            title_light(piece, size, n, fps, cache)
         rise, fall = piece.fade
         dim = min(1.0, (n + 1) / (rise + 1) if rise else 1.0, (piece.frames - n) / (fall + 1) if fall else 1.0)
-        yield n, develop(light, piece.look, grain, piece.start + n, dim * dim * (3 - 2 * dim))
+        dim, film_frame = dim * dim * (3 - 2 * dim), piece.start + n
+        name, row, began = "", {"at": film_frame, "did": "made"}, perf_counter()
+        # A title may be written in whatever font is installed, so titles are always made.
+        if kept and piece.take:
+            # Everything that look_through and develop are given below. The number of the frame
+            # places grain and rain and does nothing else.
+            matrices = stands(piece, jolts, n, fps, (frame.shape[1], frame.shape[0]), size)
+            random = film_frame if piece.look.grain or piece.look.rain else None
+            row["parts"] = {"source picture": reuse.digest_array(frame), "camera": reuse.digest_array(matrices),
+                            "look": reuse.digest_json(asdict(piece.look)), "grain or rain": random,
+                            "fade": dim, "size": list(size)}
+            name = kept.name("picture", row["parts"])
+            picture, _, row["found"] = kept.get(name)
+            if picture is not None:
+                rows.append({**row, "did": "kept", "seconds": perf_counter() - began})
+                yield n, picture
+                continue
+        grain = grain or Grain(size)
+        light = look_through(frame, piece, jolts, n, fps, size) if piece.take else \
+            title_light(piece, size, n, fps, cache)
+        picture = develop(light, piece.look, grain, film_frame, dim)
+        if name:
+            kept.put(name, picture)
+        if rows is not None:
+            rows.append({**row, "seconds": perf_counter() - began})
+        yield n, picture
 
 
 def near(piece: Piece, jolts: list[dict], fps: float) -> list[dict]:
@@ -569,7 +603,8 @@ def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tu
     return _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, takes)[0]
 
 
-def _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, base):
+def _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, base, keep=False):
+    """The file of a piece, its checksum, its decoded pictures and what was done for each of them."""
     cv2.setNumThreads(1)
     rate = _rate(fps)
     source = _picture_source(piece, takes)
@@ -581,11 +616,16 @@ def _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, base):
     if isinstance(piece.own, dict):
         inputs.extend(_audio_sources(piece.own, base, takes))
     _protect(inputs, [target, stamp])
+    kept, rows, told = reuse.Store(out / "kept") if keep else None, [], target.with_suffix(".rows.json")
     if target.is_file() and stamp.is_file():
         try:
             pin = stamp.read_bytes()
             if pin == _stamp(target):
-                return target, pin, _check_video(target, piece.frames, size, float(rate))
+                hashes = _check_video(target, piece.frames, size, float(rate))
+                if keep:
+                    rows = [{**row, "at": piece.start + n, "did": "in kept pieces", "seconds": 0}
+                            for n, row in enumerate(_rows(told, piece.frames))]
+                return target, pin, hashes, rows
         except (OSError, media.ToolError, ValueError, ZeroDivisionError):
             pass  # A damaged internal cache entry can be rebuilt from its source.
 
@@ -598,7 +638,7 @@ def _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, base):
     with TemporaryDirectory(dir=target.parent, prefix=".piece-") as folder:
         part = Path(folder) / target.name
         with media.Writer(part, *size, float(rate), crf=crf, extra=codec) as film:
-            for _, picture in pictures(piece, near(piece, jolts, fps), takes, size, fps):
+            for _, picture in pictures(piece, near(piece, jolts, fps), takes, size, fps, None, kept, rows):
                 film.write(picture)
         hashes = _check_video(part, piece.frames, size, float(rate))
         if source and media.file_hash(source) != source_hash:
@@ -610,7 +650,22 @@ def _prepare_piece(piece, jolts, takes, out, size, fps, crf, source_hash, base):
         # missing or mismatched checksum, which is a cache miss on the next run.
         part.replace(target)
         seal.replace(stamp)
-    return target, pin, hashes
+        if keep:
+            notes = Path(folder) / told.name
+            notes.write_text(json.dumps([{"parts": r["parts"]} if "parts" in r else {} for r in rows]))
+            notes.replace(told)
+    return target, pin, hashes, rows
+
+
+def _rows(path: Path, frames: int) -> list[dict]:
+    """What the pictures of a kept piece were made from. Only for the report, so it may be missing."""
+    try:
+        rows = json.loads(path.read_text("utf-8"))
+        if len(rows) == frames and all(isinstance(r, dict) for r in rows):
+            return rows
+    except (OSError, ValueError, TypeError):
+        pass
+    return [{}] * frames
 
 
 # ------------------------------------------------------------------------------------------------
@@ -747,13 +802,59 @@ def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
     return layers
 
 
-def mix(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> tuple[np.ndarray, list[dict]]:
+def _kept_layer(given: dict, base: Path, takes: Path, samples: int, kept: reuse.Store, rows: list) -> np.ndarray:
+    """A layer from the store, or made and put there. Only the part that is not silence is kept."""
+    source = next(_audio_sources(given, base, takes), None)
+    if source is None:
+        return layer(given, base, takes, samples)
+    began, content = perf_counter(), media.file_hash(source)
+    parts = {"source file": content, "settings": {k: v for k, v in given.items() if k != "note"},
+             "length of the film": samples}
+    name = kept.name("sound", parts)
+    part, record, found = kept.get(name)
+    row = {"at": f"{len(rows) + 1} {given.get('file') or given.get('take')}", "parts": parts, "found": found}
+    if part is not None:
+        out = np.zeros((samples, 2), np.float32)
+        out[record["first"]:record["first"] + len(part)] = part
+        rows.append({**row, "did": "kept", "seconds": perf_counter() - began})
+        return out
+    out = layer(given, base, takes, samples)
+    # The file is read again by name. If it was replaced in between, this sound has the wrong name.
+    if media.file_hash(source) != content:
+        raise media.ToolError(f"sound source changed while polishing: {source}")
+    heard = np.flatnonzero(out.any(1))
+    first, last = (int(heard[0]), int(heard[-1]) + 1) if len(heard) else (0, 0)
+    kept.put(name, out[first:last], {"first": first})
+    rows.append({**row, "did": "made", "seconds": perf_counter() - began})
+    return out
+
+
+def _give_kept_sound(track, silent, film, level, text, kept, rows):
+    """Levelling measures the coded film several times over. The same mix needs that only once."""
+    began = perf_counter()
+    encoder = media.run(["ffmpeg", "-version"]).stdout.decode("utf-8", "replace")
+    parts = {"mix": reuse.digest_array(track), "level": level, "encoder": reuse.digest(encoder.encode())}
+    name, wav = kept.name("levelled", parts), film.with_name("sound.wav")
+    data, record, found = kept.get(name)
+    if data is None:
+        record = splice.give_sound(track, silent, film, level, text)
+        kept.put(name, np.frombuffer(wav.read_bytes(), np.uint8), record)
+    else:
+        wav.write_bytes(data.tobytes())
+        splice.lay_sound(silent, wav, film, text)
+    rows.append({"at": "the whole mix, levelled", "did": "made" if data is None else "kept", "parts": parts,
+                 "found": found, "seconds": perf_counter() - began})
+    return record
+
+
+def mix(plan: dict, pieces: list[Piece], base: Path, takes: Path, kept: reuse.Store | None = None,
+        rows: list | None = None) -> tuple[np.ndarray, list[dict]]:
     """All layers together, and how loud each of them is where it can be heard."""
     fps = float(_rate(plan.get("fps", 24)))
     samples = round(sum(p.frames for p in pieces) / fps * sound.RATE)
     out, notes = np.zeros((samples, 2), np.float32), []
     for given in [*own_sounds(pieces, fps), *plan.get("sound", [])]:
-        one = layer(given, base, takes, samples)
+        one = _kept_layer(given, base, takes, samples, kept, rows) if kept else layer(given, base, takes, samples)
         loud = np.abs(one).max(1)
         notes.append({"sound": given.get("file") or given.get("take"), "at": given.get("at", 0),
                       "rms_db": round(sound.rms_db(one[loud > 1e-3]), 1),
@@ -809,7 +910,25 @@ def _protect(sources: list[Path], targets: list[Path]) -> None:
                 files.add(inode)
 
 
-def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] | None = None) -> dict:
+def _reuse_report(path: Path, pictures: list[dict], sounds: list[dict], kept: reuse.Store) -> dict:
+    """What was made and why, picture by picture, compared with the film made before in this folder."""
+    try:
+        last = json.loads(path.read_text("utf-8"))
+        before = last["pictures"], last["sound"]
+        for rows, now in zip(before, (pictures, sounds), strict=True):
+            reuse.explain(now, rows)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        for now in (pictures, sounds):
+            reuse.explain(now, [])
+    for row in (*pictures, *sounds):
+        row.pop("found", None)
+        row["seconds"] = round(row["seconds"], 4)
+    return {"pictures": pictures, "sound": sounds, "bytes": kept.size()}
+
+
+def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] | None = None,
+           keep: bool = False, wav: bool = False) -> dict:
+    """Make the film. `keep` keeps single pictures and sounds as well, `wav` the sound before coding."""
     plan, pieces = read_plan(path)
     if only is not None and (not only or any(
         type(n) is not int or not 1 <= n <= len(pieces) for n in only
@@ -830,8 +949,11 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
     if only is None:
         find_all(plan, pieces, path.parent, takes)
     targets = [out / name for name in ("film.mp4", "report.json")]
-    if (out / "pieces").is_symlink():
-        raise media.ToolError("pieces must be a real output directory")
+    targets += [out / "reuse.json"] if keep else []
+    targets += [out / "sound.wav"] if wav else []
+    for name in ("pieces", "kept"):
+        if (out / name).is_symlink():
+            raise media.ToolError(f"{name} must be a real output directory")
     jolts = plan.get("jolts", [])
     work, checked, counts = [], {}, {}
     for piece in chosen:
@@ -849,7 +971,7 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
                 _check_span(piece, counts[source])
         target = _target(piece, jolts, out, size, fps, crf, pin)
         targets.extend((target, target.with_suffix(".sha256")))
-        work.append((piece, jolts, takes, out, size, fps, crf, pin, path.parent))
+        work.append((piece, jolts, takes, out, size, fps, crf, pin, path.parent, keep))
     _protect(sources, targets)
     (out / "pieces").mkdir(parents=True, exist_ok=True)
     # Forking a process after OpenCV has started worker threads can deadlock.
@@ -866,7 +988,9 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
         scratch = Path(directory)
         silent, film = scratch / "silent.mp4", scratch / "film.mp4"
         files, expected = [], []
-        for target, pin, hashes in ready:
+        drawn, heard, kept = [], [], reuse.Store(out / "kept") if keep else None
+        for target, pin, hashes, rows in ready:
+            drawn.extend(rows)
             stamp = target.with_suffix(".sha256")
             if (target.is_symlink() or stamp.is_symlink() or not stamp.is_file()
                     or not target.is_file() or stamp.read_bytes() != pin or _stamp(target) != pin):
@@ -876,16 +1000,27 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
         splice.join(files, silent)
         has_own = any(p.take and p.own is not None for p in pieces)
         if only is None and (plan.get("sound") or has_own):
-            track, notes = mix(plan, pieces, path.parent, takes)
+            track, notes = mix(plan, pieces, path.parent, takes, kept, heard)
             report["layers"] = notes
             level = {**LOUDNESS, **plan.get("loudness", {})}
-            report["sound"] = splice.give_sound(track, silent, film, level, "AI-generated video")
+            text = "AI-generated video"
+            report["sound"] = _give_kept_sound(track, silent, film, level, text, kept, heard) if keep else \
+                splice.give_sound(track, silent, film, level, text)
         else:
             film = silent
         # A cache file may change even during stream copy. Check the final mux against
         # the workers' decoded pictures in edit order before replacing either output.
         if _check_video(film, len(expected), size, fps, audio=film != silent) != expected:
             raise media.ToolError("finished pictures differ from the selected pieces")
+        if keep:
+            told = _reuse_report(out / "reuse.json", drawn, heard, kept)
+            report["reuse"] = {"pictures": reuse.summary(drawn), "sound": reuse.summary(heard),
+                               "picture_seconds": round(sum(r["seconds"] for r in drawn), 2),
+                               "store_bytes": told["bytes"]}
+            (scratch / "reuse.json").write_text(json.dumps(told), encoding="utf-8")
+            (scratch / "reuse.json").replace(out / "reuse.json")
+        if wav and (scratch / "sound.wav").exists():
+            (scratch / "sound.wav").replace(out / "sound.wav")
         record = scratch / "report.json"
         record.write_text(json.dumps(report, indent=1), encoding="utf-8")
         film.replace(out / "film.mp4")
@@ -944,6 +1079,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--only", help="silent preview of pieces such as 3,4. Use a separate "
                         "--out directory to avoid replacing film.mp4 and report.json")
+    parser.add_argument("--reuse", action="store_true", help="keep every finished picture and sound layer "
+                        "in OUT/kept and make only what an edit changes. OUT/reuse.json says what and why")
+    parser.add_argument("--wav", action="store_true", help="also write the finished sound before coding")
     parser.add_argument("--still", help="seconds, such as 2.5,13.6: only these frames, as one picture")
     parser.add_argument("--columns", type=int, default=1, help="how many stills stand side by side")
     args = parser.parse_args(argv)
@@ -959,7 +1097,8 @@ def main(argv: list[str] | None = None) -> int:
                 only = {int(n) for n in args.only.split(",")} if args.only is not None else None
             except ValueError as error:
                 raise media.ToolError("--only needs comma-separated piece numbers") from error
-            result = polish(args.plan, args.takes, args.out, jobs=args.jobs, only=only)
+            result = polish(args.plan, args.takes, args.out, jobs=args.jobs, only=only,
+                            keep=args.reuse, wav=args.wav)
             print(json.dumps(result, indent=1))
     except (media.ToolError, OSError) as error:
         print(f"polish: {error}", file=sys.stderr)
