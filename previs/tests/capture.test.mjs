@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { MeshBasicMaterial, Vector3 } from 'three';
+import { loops, poseOf } from '../kit/capture.js';
+import { hash } from '../kit/random.js';
+import { Stage } from '../kit/stage.js';
+import { Person } from '../kit/things.js';
+import { move, parse } from '../lib/bvh.mjs';
+import run from '../moves/run.js';
+import { small } from './small.js';
+
+const stage = { material: (color) => new MeshBasicMaterial({ color }) };
+const person = (options) => new Person(stage, 'maya', '#c83030', { captured: true, ...options });
+const road = { at: (s) => ({ pos: new Vector3(0, 0, s), yaw: 0 }) };
+const close = (a, b) => assert.ok(a.distanceTo(b) < 1e-8, `${a.toArray()} vs ${b.toArray()}`);
+const hips = (p) => p.trunk.node.localToWorld(new Vector3(0, p.h / 2, 0));
+
+// Interrupt a synchronous infinite loop even if a regression blocks the test runner's event loop.
+function rejects(fn, message) {
+  assert.throws(() => runInNewContext('fn()', { fn }, { timeout: 500 }), message);
+}
+
+// A standing rig with 40-unit thighs and shins and an outward-pointing left foot.
+function capture({ offset = 0, y = 100, speed = 0, translated = false } = {}) {
+  const angles = 'Xrotation Yrotation Zrotation';
+  const positions = 'Xposition Yposition Zposition';
+  const joint = (name, at, children = '', channels = angles) =>
+    `JOINT ${name} { OFFSET ${at} CHANNELS 3 ${channels} ${children} }`;
+  const arm = (side, x) => joint(side + 'Arm', `${x} 0 0`,
+    joint(side + 'ForeArm', `${x} 0 0`, joint(side + 'Hand', `${x} 0 0`)));
+  const leg = (side, x) => {
+    const toe = joint(side + 'ToeBase', side === 'Left' ? '10 0 10' : '0 0 10');
+    const foot = joint(side + 'Foot', '0 -40 0', toe);
+    const knee = joint(side + 'Leg', '0 -40 0', foot, translated ? positions : angles);
+    return joint(side + 'UpLeg', `${x} 0 0`, knee);
+  };
+  const head = joint('Head', '0 10 0', 'End Site { OFFSET 0 10 0 }');
+  const neck = joint('Neck', '0 50 0', [head, arm('Left', 15), arm('Right', -15)].join(' '));
+  const rig = `HIERARCHY ROOT Hips { OFFSET 0 ${offset} 0 CHANNELS 6 ${positions} ${angles}
+    ${neck} ${leg('Left', 10)} ${leg('Right', -10)} }`;
+  const width = 6 + 3 * rig.match(/CHANNELS 3/g).length;
+  const frames = Array.from({ length: 12 }, (_, i) =>
+    [0, y, i * speed, ...Array(width - 3).fill(0)].join(' '));
+  return `${rig}\nMOTION\nFrames: 12\nFrame Time: 0.1\n${frames.join('\n')}`;
+}
+
+test('BVH channel counts must advance the parser and match real channels', () => {
+  const text = capture();
+  for (const n of ['-2', 'oops', 'Infinity', '0.5', '7']) {
+    rejects(() => parse(text.replace('CHANNELS 6', 'CHANNELS ' + n)), /channel/i);
+  }
+  assert.throws(() => parse(text.replace('Xposition', 'Qposition')), /channel/i);
+  assert.throws(() => parse(text.replace('Xposition', 'Yposition')), /channel/i);
+});
+
+test('bad numbers and a collapsed leg cannot become nulls in a saved move', () => {
+  const text = capture();
+  assert.throws(() => parse(text.replace('OFFSET 0', 'OFFSET NaN')), /offset/i);
+  assert.throws(() => parse(text.replace(/0$/, 'oops')), /finite/i);
+  assert.throws(() => parse(text.replace('Time: 0.1', 'Time: Infinity')), /time/i);
+  assert.throws(() => parse(text.replace('Frames: 12', 'Frames: 0.5')), /frames/i);
+  assert.throws(() => move(text.replaceAll('0 -40 0', '0 0 0')), /leg/i);
+  assert.throws(() => move(text.replace('Time: 0.1', 'Time: 1e12')), /duration/i);
+  assert.throws(() => move(text.replace('Time: 0.1', 'Time: 1e-12')), /duration/i);
+  assert.throws(() => move(text, { from: NaN }), /time/i);
+  assert.throws(() => move(text, { still: -1 }), /still/i);
+});
+
+test('BVH position channels add to the rest offset for root and child joints', () => {
+  const reference = move(capture());
+  assert.deepEqual(reference.frames[0].slice(0, 3), [0, 619, 0]);
+  assert.deepEqual(move(capture({ offset: 100, y: 0 })).frames, reference.frames);
+  assert.deepEqual(move(capture({ translated: true })).frames, reference.frames);
+});
+
+test('stationary loops and one-shots play in place but cannot drive a path', () => {
+  const p = person().at([1, 2, 3]);
+  for (const loop of [true, false]) {
+    const still = move(capture(), { loop });
+    assert.equal(still.heights, 0);
+    assert.equal(p.perform(still, 0.25), p);
+    close(p.feet[0].getWorldDirection(new Vector3()), new Vector3(1, 0, 1).normalize());
+    for (const s of [0, -1, 1]) {
+      rejects(() => p.follow(road, s, still), /stride|loop/i);
+      assert.deepEqual(p.position.toArray(), [1, 2, 3]);
+    }
+  }
+  const moving = move(capture({ speed: 10 }), { loop: true });
+  assert.ok(moving.heights > 0);
+  assert.equal(p.follow(road, 1, moving), p);
+});
+
+test('invalid distances and strides fail before walking any part of the path', () => {
+  const p = person();
+  rejects(() => p.follow(road, 0, []), /loop|stride/i);
+  for (const heights of [NaN, Infinity, -1, 0]) {
+    rejects(() => p.follow(road, 0, [...run, { ...run[0], heights }]), /stride/i);
+  }
+  for (const s of [null, NaN, Infinity, -Infinity, 1e100]) {
+    rejects(() => p.follow(road, s, run), /distance|stride/i);
+  }
+  rejects(() => p.follow(road, 0, { ...run[0], loop: false }), /loop/i);
+  rejects(() => p.follow(road, 1, { ...run[0], heights: Number.MIN_VALUE }), /stride/i);
+});
+
+test('invalid times and saved samples fail before changing the pose', () => {
+  const p = person().perform(run[0], 0.5);
+  const before = p.focus();
+  assert.throws(() => p.perform(run, NaN), /finite time/i);
+  assert.throws(() => p.lean(0, Infinity), /finite angles/i);
+  assert.throws(() => p.perform([], 0), /one move/i);
+  assert.throws(() => p.perform({ ...run[0], loop: false, seconds: 0 }, 0), /duration/i);
+  assert.throws(() => p.perform({ ...run[0], frames: [[0, 0, 0]] }, 0), /coordinates/i);
+  for (const value of [null, NaN, Infinity]) {
+    const frame = run[0].frames[0].slice();
+    frame[0] = value;
+    assert.throws(() => p.perform({ ...run[0], frames: [frame] }, 0), /finite/i);
+  }
+  const broken = run[0].frames[0].slice();
+  broken.fill(0, 3, 6);
+  assert.throws(() => p.perform({ ...run[0], frames: [broken] }, 0), /direction.*spine/i);
+  close(p.focus(), before);
+});
+
+test('a captured figure needs both arms, both legs and positive height', () => {
+  for (const arms of [false, 'left', ['right']]) {
+    assert.throws(() => person({ arms }), /arm/i);
+  }
+  assert.throws(() => person({ legs: false }), /leg/i);
+  assert.throws(() => person({ height: 0 }), /height/i);
+  person({ arms: ['right', 'left'] }).perform(run, 0);
+});
+
+test('each of the four bundled runs follows the path with the recorded foot directions', () => {
+  const p = person();
+  assert.equal(run.length, 4);
+  for (const m of run) {
+    for (let i = 0; i < m.frames.length; i += 1) {
+      const phase = i / m.frames.length;
+      const s = phase * m.heights * p.h;
+      p.follow(road, s, m);
+      p.node.updateMatrixWorld(true);
+      p.node.traverse((node) => assert.ok(node.matrixWorld.elements.every(Number.isFinite)));
+      const pose = poseOf(m, phase);
+      close(hips(p), pose.hips.multiplyScalar(p.h).add(new Vector3(0, 0, s)));
+      close(p.feet[0].getWorldDirection(new Vector3()), pose.leftFoot);
+      close(p.feet[1].getWorldDirection(new Vector3()), pose.rightFoot);
+    }
+  }
+});
+
+test('seeded stride boundaries work in both directions', () => {
+  for (const direction of [1, -1]) {
+    let distance = 0;
+    for (let i = 0; i < 12; i += 1) {
+      const index = direction > 0 ? i : -1 - i;
+      const length = run[hash(7, index) % run.length].heights;
+      const phase = loops(run, direction * (distance + 0.25 * length), 7);
+      assert.ok(Math.abs(phase - direction * (i + 0.25)) < 1e-10);
+      distance += length;
+    }
+  }
+});
+
+test('seeking between captured and resting shots leaves no visible feet or pose history', () => {
+  const film = small({
+    build(k) {
+      small().build({ ...k, person: (name) => k.person(name, { captured: true }) });
+    },
+    shots: ([walk, stop]) => [{
+      ...walk,
+      act(t, w) { w.maya.follow(road, 3 * t, run, { seed: 7 }).lean(10); },
+    }, stop],
+  });
+  const scene = new Stage(film);
+  const { maya } = scene.world;
+  const snapshot = (frame) => {
+    scene.frame(frame);
+    const state = [];
+    maya.node.traverse((node) => state.push([node.visible, node.matrixWorld.toArray()]));
+    return state;
+  };
+  const stop = scene.film.shots[1].start;
+  const rest = snapshot(stop);
+  const running = snapshot(23);
+  assert.ok(maya.feet.every((foot) => foot.visible));
+  snapshot(45);
+  assert.deepEqual(snapshot(stop), rest);
+  assert.ok(maya.feet.every((foot) => !foot.visible));
+  assert.deepEqual(snapshot(23), running);
+});
+
+test('leaving a captured pose clears its feet and a new capture restores them', () => {
+  const p = person();
+  assert.ok(p.feet.every((foot) => !foot.visible));
+  for (const reset of [() => p.reset(), () => p.step(1), () => p.sit(), () => p.crouch()]) {
+    p.perform(run[0], 0.25);
+    assert.ok(p.feet.every((foot) => foot.visible));
+    reset();
+    assert.ok(p.feet.every((foot) => !foot.visible));
+  }
+  p.perform(run[0], 0.25);
+  assert.equal(p.seated, null);
+});
+
+test('placing a foot after capture keeps the ankle connected and hip fixed', () => {
+  const p = person().perform(run[0], 0.25).lean(10);
+  const leg = p.legs[0];
+  const hip = () => leg.a.localToWorld(new Vector3(0, -leg.upper / 2, 0));
+  const before = hip();
+  p.foot('left', [0.1, 0.2, 0.1]);
+  const ankle = leg.b.localToWorld(new Vector3(0, leg.lower / 2, 0));
+  close(hip(), before);
+  close(ankle, new Vector3(0.1, 0.2 + 0.03 * p.h, 0.1));
+  close(ankle, p.feet[0].localToWorld(new Vector3(0, 0, -0.035 * p.h)));
+});
+
+test('lean adds to the capture about its hips without moving either leg or foot', () => {
+  const p = person().at([1, 2, 3], 37).perform(run[0], 0.25);
+  const lower = [...p.legs.flatMap(({ a, b }) => [a, b]), ...p.feet];
+  const before = lower.map((mesh) => mesh.getWorldPosition(new Vector3()));
+  const directions = p.feet.map((foot) => foot.getWorldDirection(new Vector3()));
+  const pivot = hips(p);
+  const initial = p.focus();
+  p.lean(10, 5);
+  assert.ok(p.focus().distanceTo(initial) > 0.05);
+  const bent = p.focus();
+  p.lean(10, 5);
+  close(p.focus(), bent);
+  close(hips(p), pivot);
+  close(p.middle(), pivot);
+  lower.forEach((mesh, i) => close(mesh.getWorldPosition(new Vector3()), before[i]));
+  p.feet.forEach((foot, i) => close(foot.getWorldDirection(new Vector3()), directions[i]));
+  p.lean(0);
+  close(p.focus(), initial);
+});
