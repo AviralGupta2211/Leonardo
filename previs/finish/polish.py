@@ -29,7 +29,7 @@ import hashlib
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 
 import cv2
@@ -79,8 +79,11 @@ class Piece:
     rumble: float = 0.0  # 1 is a camera bolted to a running engine
     fade: list = field(default_factory=lambda: [0, 0])  # frames from black and to black
     look: Look = field(default_factory=Look)
+    own: float | dict | None = None  # the take's own sound: its gain in dB, or all settings of a layer
     title: str = ""
-    note: str = ""
+    note: str = ""  # a small line under the title
+    font: str = ""  # a font file for both, or whatever light sans serif is installed
+    weight: int = 0  # for a font file that holds several weights
     start: int = 0  # the frame of the film where it begins: worked out, never given
 
 
@@ -105,6 +108,8 @@ def read_plan(path: Path) -> tuple[dict, list[Piece]]:
             raise media.ToolError(f"piece {n} needs either a take or a title")
         base = {**plan.get("look", {}), **{k: given[k] for k in given if k in looks}}
         rest = {k: v for k, v in given.items() if k not in looks and k != "from"}
+        if given.get("font"):
+            rest["font"] = str(path.parent / given["font"])
         pieces.append(Piece(first=given.get("from", 0), look=Look(**base), start=at, **rest))
         at += given["frames"]
     return plan, pieces
@@ -333,19 +338,24 @@ def develop(light: np.ndarray, look: Look, grain: Grain, frame: int, dim: float 
 # ------------------------------------------------------------------------------------------------
 # The title
 # ------------------------------------------------------------------------------------------------
-def _font(size: int, names: tuple[str, ...]) -> ImageFont.FreeTypeFont:
-    for name in names:
+def _font(piece: Piece, size: int) -> ImageFont.FreeTypeFont:
+    if piece.font:
+        font = ImageFont.truetype(piece.font, size)
+        if piece.weight:
+            font.set_variation_by_axes([piece.weight])
+        return font
+    for name in ("Metropolis:light", "Montserrat:light", "Inter:light", "DejaVu Sans"):
         found = media.run(["fc-match", "-f", "%{family}|%{file}", name]).stdout.decode().split("|")
         if name.split(":")[0].lower() in found[0].lower():
             return ImageFont.truetype(found[1], size)
     return ImageFont.load_default(size)
 
 
-def _written(text: str, size: tuple[int, int], tall: float, apart: float, y: float, names: tuple) -> np.ndarray:
+def _written(piece: Piece, text: str, size: tuple, tall: float, apart: float, y: float) -> np.ndarray:
     """Letters set apart from each other, centred, as a mask from 0 to 1."""
     w, h = size
     sheet = Image.new("L", (w * 2, h * 2))
-    draw, font = ImageDraw.Draw(sheet), _font(round(tall * h * 2 / 0.7), names)
+    draw, font = ImageDraw.Draw(sheet), _font(piece, round(tall * h * 2 / 0.7))
     gap = apart * tall * h * 2
     wide = [draw.textlength(c, font=font) for c in text]
     x = w - (sum(wide) + gap * (len(text) - 1)) / 2
@@ -358,9 +368,8 @@ def _written(text: str, size: tuple[int, int], tall: float, apart: float, y: flo
 def title_light(piece: Piece, size: tuple[int, int], n: int, fps: float, cache: dict) -> np.ndarray:
     """White letters on black, first found by the light of a red lamp that swings out in front of them."""
     if "title" not in cache:
-        names = ("Metropolis:light", "Montserrat:light", "Inter:light", "DejaVu Sans")
-        cache["title"] = _written(piece.title, size, 0.085, 0.95, 0.535, names)
-        cache["note"] = _written(piece.note, size, 0.017, 0.35, 0.66, names) if piece.note else 0
+        cache["title"] = _written(piece, piece.title, size, 0.085, 0.95, 0.535)
+        cache["note"] = _written(piece, piece.note, size, 0.019, 0.35, 0.66) if piece.note else 0
     second = n / fps
     lamp = 0.5 + 0.30 * np.cos(2 * np.pi * 0.42 * second + 2.6) * np.exp(-second / 1.1)
     x = np.linspace(0, 1, size[0], dtype=np.float32)
@@ -404,7 +413,7 @@ def near(piece: Piece, jolts: list[dict], fps: float) -> list[dict]:
 
 def make_piece(piece: Piece, jolts: list[dict], takes: Path, out: Path, size: tuple, fps: float, crf: int) -> Path:
     cv2.setNumThreads(1)
-    recipe = [VERSION, repr(piece), near(piece, jolts, fps), size, fps, crf,
+    recipe = [VERSION, repr(replace(piece, own=None)), near(piece, jolts, fps), size, fps, crf,
               media.file_hash(takes / piece.take) if piece.take else ""]
     name = hashlib.sha256(json.dumps(recipe).encode()).hexdigest()[:12]
     target = out / "pieces" / f"{name}.mp4"
@@ -490,11 +499,33 @@ def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
     return out
 
 
-def mix(plan: dict, base: Path, takes: Path, seconds: float) -> tuple[np.ndarray, list[dict]]:
+def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
+    """The sound that came with each take, in time with its picture.
+
+    `lead` lets it begin before the picture and `carry` lets it run on under the next one, in seconds.
+    Sound that crosses a cut is what makes two shots one place.
+    """
+    layers = []
+    for piece in pieces:
+        if piece.own is None or not piece.take:
+            continue
+        given = dict(piece.own) if isinstance(piece.own, dict) else {"gain": piece.own}
+        lead = min(given.pop("lead", 0), piece.start / fps, piece.first / fps)
+        carry = given.pop("carry", 0)
+        begin, end = piece.start / fps - max(lead, 0.02), (piece.start + piece.frames) / fps + max(carry, 0.02)
+        skip = piece.first / fps - max(lead, 0.02)
+        begin, skip = (begin, skip) if min(begin, skip) >= 0 else (begin + 0.02, skip + 0.02)
+        layers.append({"take": piece.take, "at": begin, "from": skip, "until": end,
+                       "fade": [max(lead, 0.04), max(carry, 0.04)], **given})
+    return layers
+
+
+def mix(plan: dict, pieces: list[Piece], base: Path, takes: Path) -> tuple[np.ndarray, list[dict]]:
     """All layers together, and how loud each of them is where it can be heard."""
-    samples = round(seconds * sound.RATE)
+    fps = float(plan.get("fps", 24))
+    samples = round(sum(p.frames for p in pieces) / fps * sound.RATE)
     out, notes = np.zeros((samples, 2), np.float32), []
-    for given in plan.get("sound", []):
+    for given in [*own_sounds(pieces, fps), *plan.get("sound", [])]:
         one = layer(given, base, takes, samples)
         loud = np.abs(one).max(1)
         notes.append({"sound": given.get("file") or given.get("take"), "at": given.get("at", 0),
@@ -520,7 +551,7 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
     report = {"seconds": sum(p.frames for p in chosen) / fps, "pieces": len(chosen), "size": size}
     film = out / "film.mp4"
     if plan.get("sound") and not only:
-        track, notes = mix(plan, path.parent, takes, report["seconds"])
+        track, notes = mix(plan, pieces, path.parent, takes)
         report["layers"] = notes
         report["sound"] = splice.give_sound(track, silent, film, {**LOUDNESS, **plan.get("loudness", {})}, "AI-generated video")
     else:
