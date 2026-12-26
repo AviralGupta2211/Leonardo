@@ -599,3 +599,46 @@ def test_real_audio_survives_even_when_only_part_of_the_crossfade_is_available()
                         sound.piece(right, extra, n, mirror=False)])
     assert joined[n + extra // 2, 0] > 0 and joined[n - extra // 2, 1] > 0
     assert np.count_nonzero(joined) == 2
+
+
+@pytest.mark.parametrize("extra", [-1, 0, 1, 300])
+def test_complete_trim_uses_its_own_audio_for_carry_even_at_the_recording_end(tmp_path, extra):
+    src, quiet = tmp_path / "source.mov", tmp_path / "quiet.mov"
+    samples = np.zeros((10000 + extra, 2), "<f4")
+    samples[4400:4480, 0], samples[9000:9080, 1] = 0.75, 0.5
+    for file, duration, audio in [(src, "0.20833333", samples),
+                                  (quiet, "0.5", np.zeros((24000, 2), "<f4"))]:
+        media.run([*media.FFMPEG, "-f", "lavfi", "-i", f"color=red:s=160x90:r=24:d={duration}",
+                   "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", "-",
+                   "-c:v", "libx264", "-c:a", "pcm_s16le", str(file)], data=audio.tobytes())
+    np.testing.assert_array_equal(sound.load(src), samples)
+    path = tmp_path / "edit.json"
+    path.write_text(json.dumps({"format": "previs-edit/1", "film": "trim", "label": "Test",
+                                "fps": 24, "width": 160, "height": 90,
+                                "shots": [{"shot": 1, "take": src.name, "from_frame": 4,
+                                           "frames": 1, "carry": 0.15},
+                                          {"shot": 2, "take": quiet.name, "frames": 12}]}))
+    edit, shots = splice.read_edit(path, tmp_path, None)
+    mixed, _, _ = splice.soundtrack(edit, shots, tmp_path)
+    assert not mixed[:, 0].any() and mixed[2000:, 1].max() > 0.1
+    report = splice.splice(path, tmp_path, tmp_path / "out", say=lambda *_: None)
+    decoded = sound.load(tmp_path / "out" / "trim.mp4")
+    assert report["frames"] == 13 and decoded[:2000, 1].max() > 0.1
+    # A reversed, excluded left pulse would peak near sample 7520.
+    assert np.abs(decoded[7400:8400, 0]).max() < 0.02
+
+
+@pytest.mark.parametrize("body", [1, 400, 1602, 2000, 6000])
+@pytest.mark.parametrize("extra", [0, 1, 23])
+def test_padding_never_draws_from_the_opposite_handle(body, extra):
+    # Keep real handles intact. Each padding side may reflect the selected body
+    # and its own handle, but no padding can borrow from the other side.
+    head = round(sound.CROSS / 2 * sound.RATE)
+    track = np.ones((head + body + extra, 2), np.float32)
+    track[head:, 0] = 0
+    out = sound.piece(track, head, body)
+    assert out.sound[:head, 0].all()
+    assert not out.sound[head:, 0].any()
+    incoming = sound.piece(track[::-1], extra, body)
+    assert incoming.sound[-head:, 0].all()
+    assert not incoming.sound[:-head, 0].any()

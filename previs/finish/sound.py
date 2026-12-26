@@ -106,9 +106,18 @@ def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
         # Even a legitimate rounding pad can reflect past the in-point of a short
         # trim. Only its selected samples may supply either fade or a requested carry.
         part, before = selected, head
-    # Pad once so a permitted reflection continues from the real end, even across the fade.
-    mode = "reflect" if mirror else "constant"
-    return Piece(np.pad(part, ((before, after), (0, 0)), mode=mode), head, body, run)
+    # Never reflect a fade handle into the opposite side of a short shot.
+    # Preserve real handles and mirror at most the samples needed to fill a gap.
+    out = np.zeros((head + body + tail, 2), dtype=part.dtype)
+    stop = before + len(part)
+    out[before:stop] = part
+    if mirror and before:
+        left = out[before:min(head + body, before + before + 1)]
+        out[:before] = np.pad(left, ((before, 0), (0, 0)), mode="reflect")[:before]
+    if mirror and after:
+        right = out[max(head, stop - after - 1):stop]
+        out[stop:] = np.pad(right, ((0, after), (0, 0)), mode="reflect")[-after:]
+    return Piece(out, head, body, run)
 
 
 def lay(pieces: list[Piece]) -> np.ndarray:
