@@ -8,6 +8,7 @@ import pytest
 from PIL import Image
 
 from experiments import continuation_view as view
+from experiments.halo_run import digest, write
 
 
 def _data(page):
@@ -90,7 +91,9 @@ def study(tmp_path, monkeypatch):
                         "worker": dict(spans, index=index, setup_s=1.0, device="mock"),
                     }
                 )
-            runs.append({"run_id": name, "receipt": receipt})
+            result = folder / "result.json"
+            write(result, receipt)
+            runs.append({"run_id": name, "receipt": receipt, "sha256": digest(result)})
         return runs
 
     def results(arms):
@@ -272,6 +275,80 @@ def test_stale_mean_prevents_publication(study, report, arm, group):
     data["summary"][arm][group]["trace_s"] += 0.001
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="timing summary"):
+        view.build(parent, root)
+    assert not (parent / "view.html").exists()
+
+
+@pytest.mark.parametrize("report", ["timing", "quality", "ladder"])
+def test_duplicate_report_keys_prevent_publication(study, report):
+    parent, root = study
+    path = parent / f"{report}.json"
+    key = "trace_s" if report != "quality" else "signed_mse"
+    before = path.read_text()
+    assert f'"{key}":' in before
+    path.write_text(before.replace(f'"{key}":', f'"{key}": -1, "{key}":', 1))
+    with pytest.raises(ValueError, match="Duplicate JSON key"):
+        view.build(parent, root)
+    assert not (parent / "view.html").exists()
+
+
+@pytest.mark.parametrize(
+    "problem,reason",
+    [
+        ("missing", "unsafe receipt"),
+        ("symlink", "unsafe receipt"),
+        ("linked run", "unsafe receipt"),
+        ("bytes", "receipt SHA"),
+        ("pin", "receipt SHA"),
+        ("duplicate", "Duplicate JSON key"),
+        ("boolean", "receipt mismatch"),
+    ],
+)
+def test_receipt_binding_prevents_publication(study, problem, reason):
+    parent, root = study
+    report = parent / "ladder.json"
+    data = json.loads(report.read_bytes())
+    run = data["runs"][0]
+    result = parent / run["run_id"] / "result.json"
+    if problem == "missing":
+        result.unlink()
+    elif problem == "symlink":
+        other = result.rename(parent / "real.json")
+        result.symlink_to(other)
+    elif problem == "linked run":
+        other = result.parent.rename(parent / "other")
+        result.parent.symlink_to(other, target_is_directory=True)
+    elif problem == "bytes":
+        result.write_bytes(result.read_bytes() + b" ")
+    elif problem == "pin":
+        run["sha256"] = "0" * 64
+    elif problem == "duplicate":
+        text = result.read_text().replace('"trace_s":', '"trace_s": -1, "trace_s":', 1)
+        result.write_text(text)
+        run["sha256"] = digest(result)
+    else:
+        # The recorded hash and the file agree. The embedded receipt still has a numeric zero.
+        receipt = json.loads(result.read_bytes())
+        receipt["writes"][0]["worker"]["reconstruction_span_s"] = False
+        result.write_text(json.dumps(receipt))
+        run["sha256"] = digest(result)
+    report.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match=reason):
+        view.build(parent, root)
+    assert not (parent / "view.html").exists()
+
+
+@pytest.mark.parametrize("field", ["gpu_delta_vs_full4", "mean_gpu_delta_vs_full4"])
+def test_boolean_is_not_a_zero_timing(study, field):
+    parent, root = study
+    path = parent / "ladder.json"
+    report = json.loads(path.read_bytes())
+    row = report["results"]["full4"][0]["seeds"][0]
+    target = report["summary"]["full4"] if field.startswith("mean_") else row
+    assert target[field]["trace_s"] == 0
+    target[field]["trace_s"] = False
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="ladder stages|ladder timing summary"):
         view.build(parent, root)
     assert not (parent / "view.html").exists()
 

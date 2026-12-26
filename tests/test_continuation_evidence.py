@@ -12,7 +12,7 @@ from experiments import continuation_ladder as ladder
 from experiments import continuation_score as score
 from experiments import continuation_verify as verify
 from experiments import continuation_view as view
-from experiments.halo_run import digest
+from experiments.halo_run import digest, write
 from experiments.lathe_record import read
 
 PUBLIC = Path(__file__).resolve().parents[1] / "evidence/160-transport"
@@ -78,6 +78,42 @@ def test_ladder_timings_must_match_receipts_even_when_the_mean_is_unchanged():
     first["gpu_stages"], other["gpu_stages"] = other["gpu_stages"], first["gpu_stages"]
     with pytest.raises(ValueError, match="ladder stages"):
         view._timed_runs(read(PUBLIC / "timing.json"), data)
+
+
+def test_mean_preserving_frame_swap_fails_offline_and_before_publication(tmp_path):
+    timing = read(PUBLIC / "timing.json")
+    ladder_data = read(PUBLIC / "ladder.json")
+    # Recreate the original screen receipts without any retained files or rendered images.
+    for run in timing["runs"]:
+        folder = tmp_path / run["run_id"]
+        folder.mkdir()
+        write(folder / "result.json", run["receipt"])
+        assert digest(folder / "result.json") == run["sha256"]
+    tag = "271-original-shallow"
+    batch = next(r for r in timing["runs"] if r["run_id"] == tag)
+    workers = {w["frame"]: w["worker"] for w in batch["receipt"]["writes"]}
+    assert workers[48]["trace_s"] != workers[58]["trace_s"]
+    for key in (*ladder.STAGES, "gpu_s"):
+        workers[48][key], workers[58][key] = workers[58][key], workers[48][key]
+    verify.check_costs(batch["receipt"])
+    assert bench.costs(batch["receipt"]) == batch["cost"]
+    with pytest.raises(ValueError, match=f"receipt SHA.*{tag}"):
+        view._timed_runs(timing, ladder_data)
+
+    write(tmp_path / "timing.json", timing)
+    write(tmp_path / "ladder.json", ladder_data)
+    write(tmp_path / "quality.json", read(PUBLIC / "quality.json"))
+    with pytest.raises(ValueError, match=f"receipt mismatch.*{tag}"):
+        view.build(tmp_path, tmp_path)
+    assert not (tmp_path / "view.html").exists()
+
+
+def test_offline_ladder_digest_covers_the_sorted_embedded_receipt():
+    depth = read(PUBLIC / "ladder.json")
+    run = next(r for r in depth["runs"] if r["run_id"] == "ladder-271-edit-deep16")
+    run["receipt"]["worker"]["cpu_s"] += 0.001
+    with pytest.raises(ValueError, match="receipt SHA.*ladder-271-edit-deep16"):
+        view._timed_runs(read(PUBLIC / "timing.json"), depth)
 
 
 @pytest.mark.parametrize(("filename", "control"), [("quality", "full"), ("ladder", "full4")])

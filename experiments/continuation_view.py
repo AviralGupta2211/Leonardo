@@ -17,7 +17,8 @@ from . import continuation_quality as quality
 from . import continuation_score as scoring
 from . import continuation_verify as verify
 from .continuation_run import DEPTHS
-from .lathe_schema import require
+from .lathe_record import read
+from .lathe_schema import require, unique
 
 SIZE = (1920, 1080)
 BLOCK = 16
@@ -32,6 +33,13 @@ STAGES = ladder.STAGES
 def _number(value):
     require(type(value) in (int, float) and math.isfinite(value), "Invalid measurement")
     return value
+
+
+def _same_json(left, right):
+    """Ignore object key order but distinguish booleans from numeric zero and one."""
+    return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(
+        right, sort_keys=True, allow_nan=False
+    )
 
 
 def _count(value):
@@ -108,7 +116,7 @@ def _check_screen(timing):
     groups = {arm: [] for arm in SCREEN}
     for run in timing["runs"]:
         cost = bench.costs(run["receipt"])
-        require(cost == run["cost"], "Stale screen batch cost")
+        require(_same_json(cost, run["cost"]), "Stale screen batch cost")
         groups[run["run_id"].rsplit("-", 1)[1]].append(cost)
     require(set(timing["summary"]) == set(groups), "Unexpected screen timing summary")
     for arm, costs in groups.items():
@@ -123,7 +131,9 @@ def _check_screen(timing):
                 k: math.fsum(c["all_frames"][k] for c in costs) / count for k in bench.SPANS
             },
         }
-        require(timing["summary"][arm] == expected, f"Stale screen timing summary for {arm}")
+        require(
+            _same_json(timing["summary"][arm], expected), f"Stale screen timing summary for {arm}"
+        )
 
 
 def _run_id(arm, shot, seed):
@@ -154,19 +164,51 @@ def _check_ladder(depth, runs):
                 control = stages_at(base, frame)
                 delta = {k: stages[k] - control[k] for k in STAGES}
                 require(
-                    row["gpu_stages"] == stages and row["gpu_delta_vs_full4"] == delta,
+                    _same_json(row["gpu_stages"], stages)
+                    and _same_json(row["gpu_delta_vs_full4"], delta),
                     f"Mismatched ladder stages for {tag} frame {frame}",
                 )
                 rows.append(row)
         for field in ("gpu_stages", "gpu_delta_vs_full4"):
             expected = {k: fmean(row[field][k] for row in rows) for k in STAGES}
             require(
-                depth["summary"][arm][f"mean_{field}"] == expected,
+                _same_json(depth["summary"][arm][f"mean_{field}"], expected),
                 f"Stale ladder timing summary for {arm}",
             )
 
 
-def _timed_runs(timing, depth):
+def _receipt_order(value, template):
+    """Restore the writer's field order after ladder.json sorted the embedded objects."""
+    if isinstance(template, dict):
+        require(isinstance(value, dict) and value.keys() == template.keys(), "Wrong receipt fields")
+        return {k: _receipt_order(value[k], v) for k, v in template.items()}
+    if isinstance(template, list):
+        # The ladder has fewer frames. Keep every value and its position from the ladder.
+        require(isinstance(value, list) and template, "Invalid receipt array")
+        return [_receipt_order(item, template[0]) for item in value]
+    return value
+
+
+def _bind_receipt(parent, tag, record, template):
+    receipt = record["receipt"]
+    if parent is None:
+        # Offline public evidence has no result.json files. Recreate halo_run.write's bytes.
+        ordered = receipt if template is None else _receipt_order(receipt, template)
+        raw = (json.dumps(ordered, allow_nan=False, indent=2) + "\n").encode()
+    else:
+        path = parent / tag / "result.json"
+        require(
+            not path.parent.is_symlink() and not path.is_symlink() and path.is_file(),
+            f"Missing or unsafe receipt for {tag}",
+        )
+        raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == record.get("sha256"), f"Bad receipt SHA for {tag}")
+    if parent is not None:
+        retained = json.loads(raw, object_pairs_hook=unique)
+        require(_same_json(receipt, retained), f"Embedded receipt mismatch for {tag}")
+
+
+def _timed_runs(timing, depth, *, parent=None):
     """Validate all receipt frames before publishing any of the three visible poses."""
     screen = dict(bench.plan())
     shared = {key: spec for key, spec in screen.items() if key.endswith("-full")}
@@ -174,7 +216,8 @@ def _timed_runs(timing, depth):
     for report, plan in ((timing, screen), (depth, {**shared, **dict(ladder.plan())})):
         records = _index(report["runs"], ("run_id",), {(key,) for key in plan})
         for tag, spec in plan.items():
-            receipt = records[tag,]["receipt"]
+            record = records[tag,]
+            receipt = record["receipt"]
             bench.settings_valid(receipt, spec)
             require(
                 type(receipt["mode"]) is int and receipt["mode"] == DEPTHS[spec["policy"]],
@@ -186,8 +229,14 @@ def _timed_runs(timing, depth):
                 "Wrong timing frame order",
             )
             verify.check_costs(receipt)
-            require(tag not in runs or runs[tag][0] == receipt, "Mismatched full4 baseline")
-            runs[tag] = receipt, writes
+            template = None
+            if parent is None and report is depth:
+                template = runs[_run_id("full4", spec["name"], spec["seed"])][0]
+            _bind_receipt(parent, tag, record, template)
+            if tag in runs:
+                require(_same_json(runs[tag][0], receipt), "Mismatched full4 baseline")
+            else:
+                runs[tag] = receipt, writes
     _check_screen(timing)
     _check_ladder(depth, runs)
     return runs
@@ -228,7 +277,7 @@ def _sample(parent, row, runs, run_id, frame):
 def _read(parent, name):
     path = parent / f"{name}.json"
     require(not path.is_symlink(), f"Unexpected link for {name}.json")
-    doc = json.loads(path.read_bytes())
+    doc = read(path)
     require(
         doc["schema"] == f"continuation-{name}/1"
         and doc["speed_credit"] is False
@@ -254,7 +303,7 @@ def _read(parent, name):
 def manifest(parent: Path, output: Path) -> dict:
     parent, output = parent.resolve(), output.resolve()
     main, timing, depth = (_read(parent, key) for key in ("quality", "timing", "ladder"))
-    runs = _timed_runs(timing, depth)
+    runs = _timed_runs(timing, depth, parent=parent)
     poses = {(shot, frame) for shot in ladder.SHOTS for frame in ladder.FRAMES}
     seeds = {(seed,) for seed in ladder.SEEDS}
     controls = _index(main["controls"], ("shot", "frame"), poses)
