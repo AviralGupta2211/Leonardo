@@ -1,9 +1,9 @@
 # Checking a draft, and a film against its draft
 
 Two programs do the checking. `cli.mjs check` reads the draft before anything is drawn.
-`finish/match.py` compares a generated take with its draft. Neither can judge a story, a performance
-or beauty. They find what is wrong and say where to look, and a person or a model that can see still
-has to look.
+`finish/match.py` compares a realistic picture or a generated take with its draft. Neither can judge a
+story, a performance or beauty. They find what is wrong and say where to look, and a person or a model
+that can see still has to look.
 
 ## The draft checker
 
@@ -11,7 +11,7 @@ has to look.
 node previs/cli.mjs check films/signal/film.js
 ```
 
-It works through every frame without drawing, in about a second. Every fault names its rule, and a
+It works through every frame without drawing, in one to ten seconds. Every fault names its rule, and a
 shot can allow a rule on purpose: `allow: ['headroom']`.
 
 | Rule | Says |
@@ -21,13 +21,15 @@ shot can allow a rule on purpose: `allow: ['headroom']`.
 | subject cut by the frame, headroom | A wide shot cuts the subject, or the head touches the top or floats low |
 | view blocked | Something stands between the camera and the subject's face |
 | camera in something | Scenery or a figure within 20 cm of the camera |
-| stands on nothing | Feet in the air or in the ground |
+| stands on nothing | Feet in the air or in the ground, or a seat with nothing under it |
+| hand falls short | A hand reaches for something that is over 10 cm too far away |
+| named but not seen | The action names a cast member that the shot does not show. A model will draw it |
 | too fast to see | The background sweeps more than a third of the frame each second |
 | impossible camera | Over 14 m/s |
 | nothing moves | Neither camera nor subject for a whole shot over 4 s |
 | speech too fast | Over 3.5 Hindi or 3.2 English words a second, or a line that touches a cut |
 | twin cut | Two shots of the same subject from almost the same place |
-| crossed line | Somebody looks or stands on the other side after a cut |
+| crossed line | Somebody looks, or stands, on the other side of somebody else after a cut |
 
 "Stands on nothing" is worth its place. In Signal the man stood past the edge of the bridge deck.
 It looked fine from the draft's camera, the video model copied it faithfully, and seven credits were

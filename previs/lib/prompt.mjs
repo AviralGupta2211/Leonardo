@@ -77,11 +77,12 @@ const partOf = (facts) => (facts.key < 0.34 * facts.seconds ? 'the start' : fact
 
 const EYES = 'the dark band on the head of a figure marks the eyes';
 
-// Which way everyone looks who is large enough for it to be seen, at the start and at the end.
-const gazesOf = (film, f) => f.subjects.filter((s) => alive(film.cast[s.name]) && Math.max(...s.height) >= 0.08).map(({ name, facing: [a, b] }) => {
+// Which way everyone looks who is large enough for it to be seen: at the start and at the end, or once
+// if they hardly turn. That once is said as the realistic picture shows it, or the two would disagree.
+const gazesOf = (film, f) => f.subjects.filter((s) => alive(film.cast[s.name]) && Math.max(...s.height) >= 0.08).map(({ name, facing: [a, b], at_key: there }) => {
   const turned = ((((b - a) % 360) + 540) % 360) - 180;
   const { label } = film.cast[name];
-  return sentence(Math.abs(turned) > 40 ? `at the start ${label} ${gaze(a)}, and at the end ${gaze(b)}` : `${label} ${gaze(a + turned / 2)}`);
+  return sentence(Math.abs(turned) > 40 ? `at the start ${label} ${gaze(a)}, and at the end ${gaze(b)}` : `${label} ${gaze(there?.facing ?? a + turned / 2)}`);
 }).join(' ');
 
 export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, keys = shots }) {

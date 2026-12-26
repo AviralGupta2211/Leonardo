@@ -442,7 +442,8 @@ export default {
       is: 'a small open roadside tea stall of stacked flat stones and sun-bleached wood, with a rusty corrugated tin roof held down by stones, a plank counter, a small blackened stove and a shelf of old glass jars' },
     kettle: { label: 'the kettle', colour: '#e8c81e', still: true, one: 'one kettle', reads: 'the yellow shape in her hand',
       is: 'an old dented yellow enamel kettle, black with soot underneath' },
-    glass: { label: 'the glass of tea', class: 'cup', colour: '#f07f1a', still: true, one: 'one glass of tea', reads: 'the small orange shape',
+    // No class: the stall has more glasses, and the checker would count them.
+    glass: { label: 'the glass of tea', colour: '#f07f1a', still: true, one: 'one glass of tea', reads: 'the small orange shape',
       is: 'a small thick tea glass full of steaming milky brown tea' },
   },
   sheets: [
@@ -548,7 +549,7 @@ export default {
       action: [
         { at: 0, does: 'The old woman already stands at the roadside with her arm stretched out and a full glass of tea at the end of it. The man rolls up on his motorbike and stops exactly at the glass' },
         { at: 1.8, does: 'He looks at the glass, then at her, his mouth a little open, and reaches for it' },
-        { at: 2.9, does: 'She lets him have it and looks him up and down without a smile' },
+        { at: 2.9, does: 'She lets him have it and looks him up and down without a smile, and he does not take his eyes off her' },
       ],
       says: [{ who: 'woman', line: 'देर कर दी, बेटा।', language: 'Hindi', at: 3, to: 4.5, manner: 'drily, quite calm, as if they had an appointment' }],
       sound: ['the engine rolls up, coughs once and dies', 'gravel under boots'],

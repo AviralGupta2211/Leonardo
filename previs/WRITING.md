@@ -36,7 +36,7 @@ the main colour of the real thing is a good choice: blue for the man in the blue
 |---|---|
 | `label` | How sentences name it: `the signalman` |
 | `is` | What it looks like: age, build, hair, clothes, wear. One long phrase without a full stop |
-| `class` | The everyday name a detector knows: `person`, `dog`, `train`, `car`. Leave it out if there is none |
+| `class` | The everyday name a detector knows: `person`, `dog`, `train`, `car`. Leave it out if there is none, or if the scenery has more of them |
 | `one` | `one man`. The prompt says "in the whole scene there is exactly one man", so nobody is doubled |
 | `count: false` | Leaves it out of that sentence |
 | `reads` | What its shape looks like when "the yellow shape" is not clear: `the small red shape in his hand` |

@@ -228,6 +228,12 @@ test('which way somebody looks is said from the picture\'s point of view', () =>
   const film = withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 177 + 2 * t); w.crate.at([2.6, 0, -1.5], 20); } });
   const { film: done, facts } = read(film);
   assert.match(compile(done, facts, { shots: [1] }).text, /Maya is seen from behind\./);
+  // Somebody who comes in at the edge is seen more from the front there. The film has to agree with the
+  // realistic picture, which shows them where they end up.
+  const [shot] = facts;
+  const [maya] = shot.subjects;
+  Object.assign(maya, { facing: [44, 79], at_key: { ...maya.at_key, facing: 79 } });
+  assert.match(compile(done, facts, { shots: [1] }).text, /Maya looks towards the right edge of the picture, in profile\./);
 });
 
 test('only scenery that is in the picture is named', () => {
