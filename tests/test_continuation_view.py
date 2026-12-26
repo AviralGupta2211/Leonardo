@@ -56,6 +56,10 @@ def study(tmp_path, monkeypatch):
     lock.write_text(json.dumps({"reference_sha256": pins}))
     monkeypatch.setattr(view.quality, "_STUDY", lock)
 
+    stages = {"trace_s": 0.25, "reconstruction_span_s": 0.0, "display_s": 0.125}
+    spans = dict(stages, gpu_s=0.375, pose_s=0.125, wall_s=1.0)
+    delta = dict.fromkeys(stages, 0.0)
+
     def batches(plan):
         runs = []
         for name, spec in plan:
@@ -69,13 +73,22 @@ def study(tmp_path, monkeypatch):
                 size=view.SIZE,
                 writes=[],
                 project="private-project",
+                setup_s=1.0,
+                wall_s=18.0,
+                worker={"wall_s": 11.0, "cpu_s": 2.0, "peak_rss_bytes": 1000},
             )
             if spec["policy"] in view.bench.continuation_run.FIXED:
                 receipt.update(probability=None, coin_seed=None)
-            for frame in frames:
+            for index, frame in enumerate(frames, 1):
                 (folder / f"frame_{frame:04d}.png").write_bytes(png)
                 receipt["writes"].append(
-                    {"frame": frame, "sha256": pin, "worker": dict.fromkeys(view.STAGES, 0.001)}
+                    {
+                        "frame": frame,
+                        "sha256": pin,
+                        "filter_s": 0,
+                        "display_png_s": 0.1,
+                        "worker": dict(spans, index=index, setup_s=1.0, device="mock"),
+                    }
                 )
             runs.append({"run_id": name, "receipt": receipt})
         return runs
@@ -102,6 +115,8 @@ def study(tmp_path, monkeypatch):
                             "worst_recurrent_xyxy": [1904, 1072, 1920, 1080],
                             "worst_recurrent_ssim": 0.5,
                             "signed_mse": -0.001,
+                            "gpu_stages": stages,
+                            "gpu_delta_vs_full4": delta,
                             "vs_full": {"wins": 0, "losses": 0},
                             "a": metric,
                             "b": metric,
@@ -111,7 +126,16 @@ def study(tmp_path, monkeypatch):
         return grid
 
     runs = batches(view.bench.plan())
+    for run in runs:
+        run["cost"] = view.bench.costs(run["receipt"])
     ladder = batches(view.ladder.plan()) + [r for r in runs if r["run_id"].endswith("-full")]
+    screen_summary = {
+        "frame_count": 36,
+        "batch_wall_per_frame_s": 2.0,
+        "post_first_per_frame_s": spans,
+        "all_per_frame_s": spans,
+    }
+    ladder_summary = {"mean_gpu_stages": stages, "mean_gpu_delta_vs_full4": delta}
     shared = {
         "controls": controls,
         "protocol_passed": None,
@@ -125,9 +149,17 @@ def study(tmp_path, monkeypatch):
         },
     }
     for name, report in (
-        ("timing", {"runs": runs}),
+        ("timing", {"runs": runs, "summary": dict.fromkeys(view.SCREEN, screen_summary)}),
         ("quality", dict(**shared, results=results(view.SCREEN))),
-        ("ladder", dict(**shared, runs=ladder, results=results(view.LADDER))),
+        (
+            "ladder",
+            dict(
+                **shared,
+                runs=ladder,
+                results=results(view.LADDER),
+                summary=dict.fromkeys(view.LADDER, ladder_summary),
+            ),
+        ),
     ):
         report.update(
             schema=f"continuation-{name}/1", speed_credit=False, includes_final_delivery=False
@@ -151,6 +183,7 @@ def test_complete_view(study, capsys):
     full = pose["arms"]["full4"]
     assert full["src"] == "271-edit-full/frame_0001.png"
     assert full["settings"]["capture"] is False and full["settings"]["coin_seed"] is None
+    assert full["stages"] == [0.25, 0.0, 0.125]  # A zero reconstruction gap is valid.
     assert full["a"]["gates"]["max_temporal_mae"] is None
     assert full["a"]["gates"]["min_block_ssim"] is False
     for arm in ("full16", "deep16"):
@@ -201,6 +234,44 @@ def test_reject_misleading_inputs(study, problem, reason):
         doc["runs"][0]["receipt"]["capture"] = None
     file.write_text(json.dumps(doc))
     with pytest.raises(ValueError, match=reason):
+        view.build(parent, root)
+    assert not (parent / "view.html").exists()
+
+
+@pytest.mark.parametrize(
+    "report,frame,field,value",
+    [
+        ("timing", 1, "trace_s", -1),
+        ("timing", 47, "reconstruction_span_s", -0.001),  # Outside the viewer's three poses.
+        ("ladder", 48, "display_s", -0.001),
+        ("ladder", 96, "trace_s", 0),
+        ("timing", 48, "display_s", 0),
+        ("ladder", 1, "gpu_s", 1.5),
+    ],
+)
+def test_bad_stage_prevents_publication(study, report, frame, field, value):
+    parent, root = study
+    path = parent / f"{report}.json"
+    data = json.loads(path.read_bytes())
+    writes = data["runs"][0]["receipt"]["writes"]
+    next(w for w in writes if w["frame"] == frame)["worker"][field] = value
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="Invalid stage breakdown"):
+        view.build(parent, root)
+    assert not (parent / "view.html").exists()
+
+
+@pytest.mark.parametrize(
+    "report,arm,group",
+    [("timing", "full", "post_first_per_frame_s"), ("ladder", "deep16", "mean_gpu_stages")],
+)
+def test_stale_mean_prevents_publication(study, report, arm, group):
+    parent, root = study
+    path = parent / f"{report}.json"
+    data = json.loads(path.read_bytes())
+    data["summary"][arm][group]["trace_s"] += 0.001
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="timing summary"):
         view.build(parent, root)
     assert not (parent / "view.html").exists()
 

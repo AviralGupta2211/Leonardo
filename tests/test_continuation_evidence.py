@@ -11,6 +11,7 @@ from experiments import continuation_bench as bench
 from experiments import continuation_ladder as ladder
 from experiments import continuation_score as score
 from experiments import continuation_verify as verify
+from experiments import continuation_view as view
 from experiments.halo_run import digest
 from experiments.lathe_record import read
 
@@ -29,23 +30,61 @@ def test_rebuild_screen_clock_and_check_the_reference_binding():
         verify.check_costs(r)
         bench.settings_valid(r, settings)
         assert bench.costs(r) == run["cost"]
-        arms[tag.split("-")[-1]].append(run["cost"])
+        arms[tag.split("-")[-1]].append(run)
     assert timing["speed_credit"] is timing["includes_final_delivery"] is False
     for arm, rows in arms.items():
         assert len(rows) == 4
         totals = timing["summary"][arm]
         assert totals["frame_count"] == 36
-        assert fmean(x["batch_wall_s"] / 9 for x in rows) == pytest.approx(
+        assert fmean(x["cost"]["batch_wall_s"] / 9 for x in rows) == pytest.approx(
             totals["batch_wall_per_frame_s"]
         )
+        # Use the workers directly, independently of the per-job cost and mean calculations.
+        for field, skip in (("all_per_frame_s", 0), ("post_first_per_frame_s", 1)):
+            workers = [w["worker"] for run in rows for w in run["receipt"]["writes"][skip:]]
+            assert len(workers) == (32 if skip else 36)
+            for key in bench.SPANS:
+                mean = fmean(w[key] for w in workers)
+                assert totals[field][key] == pytest.approx(mean, rel=1e-14, abs=0)
     for key in ("scene.json", "agx.png"):
         with pytest.raises(ValueError, match="archived"):
             verify.pinned({**r, "code": {**r["code"], key: "0" * 64}}, build)
 
 
+@pytest.mark.parametrize(
+    "report,arm,group,stage",
+    [
+        ("timing", "full", "post_first_per_frame_s", "trace_s"),
+        ("timing", "extra", "all_per_frame_s", "reconstruction_span_s"),
+        ("timing", "tiered", "post_first_per_frame_s", "display_s"),
+        ("ladder", "deep16", "mean_gpu_stages", "trace_s"),
+        ("ladder", "full4", "mean_gpu_stages", "display_s"),
+        ("ladder", "full8", "mean_gpu_delta_vs_full4", "reconstruction_span_s"),
+    ],
+)
+def test_reject_stale_published_means(report, arm, group, stage):
+    reports = {name: read(PUBLIC / f"{name}.json") for name in ("timing", "ladder")}
+    summary = reports[report]["summary"][arm][group]
+    assert summary[stage] != 0
+    summary[stage] = 0
+    with pytest.raises(ValueError, match="timing summary"):
+        view._timed_runs(reports["timing"], reports["ladder"])
+
+
+def test_ladder_timings_must_match_receipts_even_when_the_mean_is_unchanged():
+    data = read(PUBLIC / "ladder.json")
+    first, other = data["results"]["deep16"][0]["seeds"]
+    assert first["gpu_stages"] != other["gpu_stages"]
+    first["gpu_stages"], other["gpu_stages"] = other["gpu_stages"], first["gpu_stages"]
+    with pytest.raises(ValueError, match="ladder stages"):
+        view._timed_runs(read(PUBLIC / "timing.json"), data)
+
+
 @pytest.mark.parametrize(("filename", "control"), [("quality", "full"), ("ladder", "full4")])
 def test_intersections_and_both_reference_thresholds_remain_visible(filename, control):
     data = read(PUBLIC / (filename + ".json"))
+    if filename == "ladder":
+        view._timed_runs(read(PUBLIC / "timing.json"), data)
     assert data["speed_credit"] is False and data["protocol_passed"] is None
     assert data["settings"]["thresholds"] == score.LIMITS
     assert sum(c["disagreement"] for c in data["controls"]) == 921
