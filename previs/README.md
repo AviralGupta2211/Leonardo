@@ -43,6 +43,8 @@ opposite and a few things in between, and measured the result.
 
 ## From an idea to a film
 
+Run these inside `previs/`.
+
 | Step | Command | Result |
 |---|---|---|
 | 1. Write the film file | copy [films/template/film.js](films/template/film.js), read [WRITING.md](WRITING.md) | shots, cast, places, action |
@@ -57,6 +59,9 @@ opposite and a few things in between, and measured the result.
 
 Look at the pictures after steps 3, 6 and 8. The programs find what is measurably wrong, and a wrong
 story or a dead performance is not.
+
+After a change draw only that shot again: `render film.js --shots 3`, then `pieces` and `keys`. Every
+tool refuses a shot that changed after it was drawn, so an old clip never goes out with a new request.
 
 The prompts are written for Muse Video 2, whose rules are in
 [research/01-muse-video-2.md](research/01-muse-video-2.md). The `words` form works with any model that

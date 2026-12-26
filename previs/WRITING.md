@@ -53,11 +53,11 @@ the main colour of the real thing is a good choice: blue for the man in the blue
 | `main`, `place` | Whom the shot is about, and where |
 | `act(t, w, s)` | Puts everyone where they are `t` seconds into the shot |
 | `camera` | A rig, see below |
-| `action` | `[{ at, does, sound }]`: what happens, in present tense, one or two sentences each |
+| `action` | `[{ at, does, sound }]`: what happens and from which second, in present tense, one or two sentences each. `contact: true` beside a `sound` marks a hit or a slam, and the film checker then listens for it at that second |
 | `says` | `[{ who, line, language, at, to, manner }]`. Up to 3 words a second |
 | `sound` | What is heard, as a list |
 | `key` | The second whose frame becomes the realistic picture. Pick one with everybody in it. The request also says the last `action` that began by then |
-| `ends` | What the last frame shows |
+| `ends` | What the last frame shows. Only the request without a clip says it: the clip shows it |
 | `unseen` | Names of things that are heard or felt but not in the picture |
 | `light` | Only if the light differs from the film's |
 | `story`, `speed` | Which story second the shot starts at, and how fast story time runs |
@@ -97,6 +97,8 @@ build(k) {
 | `part({ at, turn })` | A group that moves on its own, such as a wheel or a door |
 
 All of them also take `at`, `turn` (degrees about Y, or `[x, y, z]`), a `name`, and `tone` or `colour`.
+Only a `bar` has no `at` and no `turn`, since its two ends say where it is. The land and the ribbon can
+be seen from above only, and every other shape only from outside.
 
 What `build` returns is what `act` gets as `w`, together with every person, animal and thing by name.
 Return the parts you want to move: `return { wheel, lamp }`.
@@ -137,7 +139,7 @@ A rig is a function of time. Lenses are millimetres on a 36 mm wide sensor.
 
 | Rig | Use |
 |---|---|
-| `cam.frame('asha', { size, lens, looks, turn, x, y, height })` | The way a director asks: `size` from `extreme close-up` to `extreme wide`, `looks` left or right, `turn` degrees between their front and the camera |
+| `cam.frame('asha', { size, lens, looks, turn, x, y, height })` | The way a director asks: `size` from `extreme close-up` to `extreme wide`, `looks` left or right, `turn` degrees between their front and the camera, `height` metres above the ground they stand on. A thing without a head is framed as a person of its height would be |
 | `cam.still({ pos, look, lens })` | Fixed |
 | `cam.between(a, b)` | From one rig to another: push in, pull out, crane |
 | `cam.through([{ at, pos, look, lens }, ...])` | Through several points |
@@ -145,6 +147,9 @@ A rig is a function of time. Lenses are millimetres on a 36 mm wide sensor.
 | `cam.orbit('asha', { radius, from, to })` | Round something |
 | `cam.move(rig, { by })`, `cam.zoom(rig, keys)`, `cam.aim(rig, who, { x, y })` | Change a rig |
 | `cam.handheld(rig, { amount, steps })` | Shake: 0.2 a calm operator, 0.6 walking |
+
+A setting that does not exist is refused, and a field that nobody reads is reported by `check`, so a
+slip of the keyboard never passes for a choice.
 
 Keep the camera on one side of the action for the whole film. The checker says when somebody who
 looked right before a cut looks left after it.

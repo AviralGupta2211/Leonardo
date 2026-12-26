@@ -842,6 +842,21 @@ def test_a_key_picture_is_checked_before_any_film(plan, tmp_path, name, verdict)
     assert report["verdict"] == verdict, report["why"]
 
 
+def test_takes_that_are_ranked_shot_by_shot_grow_into_one_edit(tmp_path):
+    path = tmp_path / "edit.json"
+
+    def lines(*shots: int, take: str) -> dict:
+        return {"format": "previs-edit/1", "film": "one", "label": "made",
+                "shots": [{"shot": n, "take": take} for n in shots]}
+    path.write_text(json.dumps({**lines(1, 2, 9, take="old.mp4"), "label": "by hand"}))
+    whole = match._together(path, lines(2, 3, take="new.mp4"), "shot", {1, 2, 3})
+    assert [(s["shot"], s["take"]) for s in whole["shots"]] == [
+        (1, "old.mp4"), (2, "new.mp4"), (3, "new.mp4")], "shot 9 is no longer in the film"
+    assert whole["label"] == "by hand"
+    other = {**lines(3, take="new.mp4"), "film": "two"}
+    assert match._together(path, other, "shot", {1, 2, 3}) == other, "another film starts afresh"
+
+
 def test_the_better_take_wins_and_the_edit_can_be_joined(plan, tmp_path):
     missing = next(p for p in PLANTS if p.name == "Person missing")
     film(tmp_path / "bad.mp4", 7, missing.make(7))

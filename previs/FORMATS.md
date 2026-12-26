@@ -13,6 +13,7 @@ A draft is one folder, by default `previs/output/<film>/`:
 | `review.mp4` | The same with labels, a plan view, the shot list and the words |
 | `shots/shot-NN.mp4` | One clean file per shot |
 | `shots/tail-NN.mp4` | The moments after the cut, for a shot that does not fill its clip |
+| `shots/drawn.json` | Which version of each shot its files show, see below |
 | `pieces/shot-NN.mp4` | What a video model gets for a shot: shot and tail, 4 to 10 whole seconds |
 | `keys/key-NN.draft.png` | The draft frame of a shot that an image model turns into a real picture |
 | `timeline.json` | Shots and cuts. The same fields as the C++ film kit's |
@@ -23,6 +24,11 @@ A draft is one folder, by default `previs/output/<film>/`:
 | `prompts/` | Text for video and image models, each with a list of what to attach |
 | `board.png` | First, middle and last frame of every shot |
 | `check.json`, `check.md` | Faults the draft checker found |
+
+Shots are drawn again one at a time, so the review film and the passes are kept shot by shot as well
+(`review/`, `passes/id-NN.gz`, `passes/depth-NN.gz`) and joined after every run. `spec.json` gives each
+shot a `code` for all that it shows, and `drawn.json` notes the code that was drawn. When the two
+differ, `pieces`, the film checker and the joiner refuse the shot and say which command draws it.
 
 ## timeline.json
 
@@ -82,7 +88,7 @@ ids = np.frombuffer(raw, np.uint8).reshape(frames, height, width)
 {"format": "previs-spec/1", "film": "signal", "fps": 24, "width": 1680, "height": 720,
  "cast": {"keeper": {"label": "the signalman", "class": "person", "colour": "#d9a21e"},
           "carriages": {"label": "the carriages", "colour": "#6f2f2a", "part": "engine"}},
- "shots": [{"index": 1, "id": "valley", "start": 0.0, "end": 6.0, "seconds": 6.0,
+ "shots": [{"index": 1, "id": "valley", "start": 0.0, "end": 6.0, "seconds": 6.0, "code": "9f27…",
    "lens_mm": [24, 24], "hfov": [73.7, 73.7],
    "camera": {"height": [12.0, 7.5], "pitch": [-12, -5], "distance": [180, 120],
               "moves": [{"name": "crane down", "percent": 34.0, "amplitude": "", "speed": "slow"}],
@@ -154,8 +160,8 @@ reference sheet of one member of the cast or one place, and a `draft` picture is
 
 ## edit.json
 
-Which stretch of which take becomes which shot. Whoever cuts the film writes it, and
-`finish/splice.py` reads it.
+Which stretch of which take becomes which shot. The film checker writes one when it ranks takes,
+whoever cuts the film goes on with it, and `finish/splice.py` reads it.
 
 ```json
 {"format": "previs-edit/1", "film": "signal",
@@ -164,13 +170,18 @@ Which stretch of which take becomes which shot. Whoever cuts the film writes it,
  "fade_out": 1.0, "label": "AI-generated video"}
 ```
 
+- The shots stand in the order of the draft, each of them once. A take is looked for in the folder
+  given with `--takes`, everything else beside the edit.
 - `frames` is taken from the draft unless the line gives it, and so are the size and the rate.
 - `carry` lets a shot's sound run on for that many seconds after its cut, fading under the next one.
+  Where the take ends sooner, its last sound is played backwards, which nobody hears in wind, rain or
+  an engine. A shot in which the draft lets somebody speak runs on only as long as its take does.
 - Each line of `sound` lies under the whole film. It is a `file` or `"make": "wind"`, with `at`,
   `seconds`, `gain_db` and `fade`.
 - `label` is text, or `{"text", "at", "size", "font"}`, or `{"picture": "label.png"}` for a script
-  that needs shaping, such as Hindi.
-- `loudness` is `{"lufs": -14, "peak_db": -1}` unless given.
+  that needs shaping, such as Hindi. The picture is as large as the frame and clear where the film shows.
+- `loudness` is `{"lufs": -14, "peak_db": -1}` unless given, and is measured in the finished file.
+- A `note` can stand anywhere. Any other setting is refused by name.
 
 `film.json`, written next to the finished film, holds what was used: every take with its hash and
 frames, whether each shot is the same as last time, the loudness, the step in level at each cut, and

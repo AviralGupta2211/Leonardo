@@ -57,9 +57,10 @@ def edit(tmp_path):
                       {"shot": 3, "take": "c.mov", "frames": 34}],
             "sound": [{"make": "wind", "gain_db": -20}], "label": "AI-generated video"}
 
-    def make(**change) -> dict:
+    def make(draft: Path | None = None, **change) -> dict:
         (tmp_path / "edit.json").write_text(json.dumps({**plan, **change}))
-        return splice.splice(tmp_path / "edit.json", folder, tmp_path / "out", say=lambda *_: None)
+        return splice.splice(tmp_path / "edit.json", folder, tmp_path / "out",
+                             media.Draft.open(draft) if draft else None, say=lambda *_: None)
     make.folder, make.film = folder, tmp_path / "out" / "three.mp4"
     return make
 
@@ -86,14 +87,76 @@ def test_a_new_take_changes_its_own_shot_only(edit):
     assert [s["same_as_before"] for s in report["shots"]] == [True, False, True]
 
 
-def test_an_edit_that_cannot_work_says_why(edit):
+def test_an_edit_that_cannot_work_says_why(edit, tmp_path):
     one = {"shot": 1, "take": "a.mov", "frames": 30}
-    with pytest.raises(media.ToolError, match="needs frames 20 to 49 of a.mov, which has 40"):
-        edit(shots=[{**one, "from_frame": 20}])
-    with pytest.raises(media.ToolError, match="has no length"):
-        edit(shots=[{"shot": 1, "take": "a.mov"}])
-    with pytest.raises(media.ToolError, match="at least 4% of the frame"):
-        edit(label={"text": "AI", "size": 0.01})
+    media.run([*media.FFMPEG, "-f", "lavfi", "-i", "color=s=80x20", "-frames:v", "1",
+               str(tmp_path / "small.png")])
+    for change, message in (
+            ({"shots": [{**one, "from_frame": 20}]}, "needs frames 20 to 49 of a.mov, which has 40"),
+            ({"shots": [{"shot": 1, "take": "a.mov"}]}, "has no length"),
+            ({"shots": [{**one, "gain": 3}]}, 'a shot has no setting "gain": it takes shot, take'),
+            ({"shots": [{"take": "a.mov"}]}, 'needs "shot", a number'),
+            ({"shots": [{**one, "shot": 2}, one]}, "order of the draft, each of them once"),
+            ({"shots": [one, one]}, "order of the draft, each of them once"),
+            ({"shots": []}, 'no "shots"'),
+            ({"film": None}, 'needs "film"'),
+            ({"fadeout": 2}, 'the edit has no setting "fadeout"'),
+            ({"sound": [{"file": "rain.wav"}]}, "no such sound: .*rain.wav"),
+            ({"sound": [{"gain_db": 3}]}, 'needs a file, or "make": "wind"'),
+            ({"label": {"text": "AI", "size": 0.01}}, "at least 4% of the frame"),
+            ({"label": {"picture": "small.png"}}, "small.png is 80x20. A label picture is as large"),
+            ({"label": {"picture": "none.png"}}, "could not read the label")):
+        with pytest.raises(media.ToolError, match=message):
+            edit(**change)
+
+
+def test_the_finished_file_is_no_louder_than_asked(edit, tmp_path):
+    """Coding adds to the peaks of a sound as sharp as this, so the file itself has to be measured."""
+    rng = np.random.default_rng(4)
+    clicks = np.where(rng.random((96000, 2)) > 0.9, np.sign(rng.standard_normal((96000, 2))), 0)
+    media.run([*media.FFMPEG, "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", "-",
+               str(tmp_path / "clicks.wav")], data=clicks.astype("<f4").tobytes())
+    said = edit(sound=[{"file": "clicks.wav", "gain_db": -6}])["sound"]
+    lufs, peak = sound.loudness(sound.load(edit.film))
+    assert peak <= -1 and (said["lufs"], said["peak_db"]) == (round(lufs, 1), round(peak, 1))
+
+
+def drawn(folder: Path, width: int, height: int, *, codes: tuple = ("a", "b", "c")) -> Path:
+    """A draft folder with just enough in it to join a film: three shots, the last one spoken."""
+    lengths, start, shots = (30, 26, 34), 0, []
+    for index, frames in enumerate(lengths, 1):
+        shots.append({"index": index, "start": start, "frames": frames})
+        start += frames
+    (folder / "shots").mkdir(parents=True)
+    spec = [{"index": n, "code": c, "speech": [{"who": "x"}] if n == 2 else []}
+            for n, c in enumerate("abc", 1)]
+    for name, data in (("timeline.json", {"fps": FPS, "width": width, "height": height,
+                                          "frames": start, "shots": shots}),
+                       ("spec.json", {"shots": spec}),
+                       ("shots/drawn.json", dict(zip("123", codes, strict=True)))):
+        (folder / name).write_text(json.dumps(data))
+    take(folder / "clean.mp4", (90, 90, 90), start, 200)
+    return folder
+
+
+def test_a_film_with_its_draft(edit, tmp_path):
+    """The draft gives the lengths, knows who speaks, and is shown above a film of another size."""
+    lines = [{"shot": 1, "take": "a.mov"},
+             {"shot": 2, "take": "b.mov", "from_frame": 15, "carry": 0.8},
+             {"shot": 3, "take": "c.mov"}]
+    report = edit(draft=drawn(tmp_path / "draft", W, H), width=2 * W + 20, height=2 * H + 8,
+                  shots=lines)
+    both = media.probe(tmp_path / "out/three-beside-draft.mp4")
+    assert (both.width, both.height, both.frames) == (2 * W + 20, 2 * (2 * H + 8), 90)
+    assert any("shot 2 runs on for 0.3 s, not 0.8 s" in note for note in report["notes"])
+    with pytest.raises(media.ToolError, match="another shape than its draft"):
+        edit(draft=tmp_path / "draft", width=W, height=2 * H)
+
+
+def test_a_draft_that_changed_since_it_was_drawn_is_refused(tmp_path):
+    old = drawn(tmp_path / "draft", W, H, codes=("a", "x", "c"))
+    with pytest.raises(media.ToolError, match="shot 2 of the draft .* run render with --shots 2"):
+        media.Draft.open(old)
 
 
 def test_a_film_without_a_label_is_reported(edit):
@@ -117,6 +180,21 @@ def test_shots_keep_their_length_and_carried_sound_runs_on():
     assert len(plain) == len(carried) == 2 * sound.RATE
     late = slice(round(1.45 * sound.RATE), round(1.55 * sound.RATE))  # well after the cut
     assert sound.rms_db(plain[late]) < -33 and sound.rms_db(carried[late]) > -25
+
+
+def test_a_voice_is_never_played_backwards():
+    """A second of humming that ends in half a second of speech, and a take that goes on or not."""
+    hum, voice, after = tone(0.5, 0.1), tone(0.5, 0.4, 900), tone(0.4, 0.1)
+    late = slice(round(1.2 * sound.RATE), round(1.35 * sound.RATE))
+    silence = sound.piece(tone(2, 0), 0, sound.RATE)
+
+    def heard(take: np.ndarray, speaks: bool) -> float:
+        one = sound.piece(take, 0, sound.RATE, carry=0.8, speaks=speaks)
+        return sound.rms_db(sound.lay([one, silence])[late])
+    short, long = np.concatenate([hum, voice]), np.concatenate([hum, voice, after])
+    assert heard(short, False) > -20  # the voice, backwards
+    assert heard(short, True) < -100
+    assert -35 < heard(long, True) < -20  # the hum that the take really has
 
 
 def test_the_limiter_holds_peaks_and_leaves_quiet_sound_alone():

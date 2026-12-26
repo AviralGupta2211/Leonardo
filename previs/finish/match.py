@@ -1992,6 +1992,23 @@ def match_key(folder: str | Path, picture: str | Path, index: int) -> dict:
 # ------------------------------------------------------------------------------------------------
 # Several takes
 # ------------------------------------------------------------------------------------------------
+def _together(path: Path, new: dict, key: str, shots: set[int]) -> dict:
+    """The new lines, with those that an earlier run wrote about the film's other shots.
+
+    Takes come in and are ranked one shot at a time, and the edit grows with them. What somebody
+    added to it by hand stays, except for the shots that were ranked again.
+    """
+    try:
+        old = json.loads(path.read_text("utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return new
+    if any(old.get(name) != new.get(name) for name in ("format", "film", "draft")):
+        return new
+    done = {line[key] for line in new["shots"]}
+    kept = [line for line in old.get("shots", []) if line.get(key) in shots - done]
+    return {**new, **old, "shots": sorted([*kept, *new["shots"]], key=lambda line: line[key])}
+
+
 def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | None = None,
                   out: str | Path | None = None) -> dict:
     """Rank takes shot by shot: fewest fails, then fewest warnings, then smallest distance.
@@ -2028,16 +2045,16 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
                         "action": "respec" if every and len(takes) > 1 else
                         "redo" if best["fails"] else "look" if best["warnings"] else "keep",
                         "every_take_fails": sorted(every), "ranking": ranking})
-    found = {"format": "previs-takes/1", "draft": str(draft), "takes": [str(t) for t in takes],
-             "shots": results}
+    found = {"format": "previs-takes/1", "draft": str(draft), "shots": results}
     if root is not None:
-        (root / "takes.json").write_text(json.dumps(found, indent=1) + "\n", "utf-8")
-        near = len({Path(take).resolve().parent for take in takes}) == 1
         edit = {"format": "previs-edit/1", "film": timeline["name"], "shots": [
-            {"shot": r["index"], "take": Path(r["use"]).name if near else str(Path(r["use"]).resolve()),
+            {"shot": r["index"], "take": str(Path(r["use"]).resolve()),
              "from_frame": round(r["in"] * timeline["fps"]), "frames": r["frames"]} for r in results],
             "label": "AI-generated video"}
-        (root / "edit.json").write_text(json.dumps(edit, indent=1) + "\n", "utf-8")
+        every = {shot["index"] for shot in timeline["shots"]}
+        for name, new, key in (("takes.json", found, "index"), ("edit.json", edit, "shot")):
+            whole = _together(root / name, new, key, every)
+            (root / name).write_text(json.dumps(whole, indent=1) + "\n", "utf-8")
     return found
 
 

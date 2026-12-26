@@ -47,7 +47,8 @@ steps 4, 7, 8, 9 and 10. The programs find what is measurably wrong, not what is
    with a pole growing from the head? Is there something close and something far, so that the camera's
    move shows? A fault left here arrives in the film in perfect detail and costs money every time.
 5. **Draw it.** `render`, then `pieces` (one clip per shot, with a tail when the shot is under 4 s) and
-   `keys` (the draft frame of each shot that becomes a picture).
+   `keys` (the draft frame of each shot that becomes a picture). After a change to shot 3 run
+   `render --shots 3`, `pieces` and `keys` again: a shot that changed since it was drawn is refused.
 6. **Say what it will cost and ask once.** Plan 2.5 credits for each second of film. If the person
    already named a limit, that is the answer. Keep a list of every request and its price.
 7. **Reference sheets.** Each `prompts/sheet-*.txt` into an image model. Make two of every person and
@@ -66,7 +67,9 @@ steps 4, 7, 8, 9 and 10. The programs find what is measurably wrong, not what is
 10. **Check the takes.** `python previs/finish/match.py previs/output/<name> --takes a.mp4 b.mp4 --shots 3`
     says what is wrong and which is closest. Use the table of faults below, change one thing, and try
     again.
-11. **Join.** Write `previs/films/<name>/edit.json`, then
+11. **Join.** Write `previs/films/<name>/edit.json`: the take of each shot, `gain_db` where the level
+    jumps, `carry` where a sound should run on under the next shot, a bed of wind or a file, the label.
+    `previs/FORMATS.md` has every setting. Then
     `python previs/finish/splice.py previs/films/<name>/edit.json --takes takes --draft previs/output/<name> --out film`.
     Read its notes. Check the finished film once more as a whole.
 12. **Hand over** the film, the draft above the film, what it cost down to the credit, and what is still
@@ -96,7 +99,7 @@ Measured on two films, 47 seconds, 26 takes and 57 key pictures:
 | What you see | Cause | What to do |
 |---|---|---|
 | A person or thing is too large from the first frame | The key picture | New key pictures. Check them before paying for a take |
-| The person looks or turns the wrong way | The key picture, or no eye line in the draft | Turn the figure in the draft, `keys` again |
+| The person looks or turns the wrong way | The key picture, or no eye line in the draft | Turn the figure in the draft, draw that shot and its `keys` again |
 | Somebody turns to the camera in the middle of a talk | The words name no one to look at | Say in `does` whom they do not take their eyes off |
 | A camera that should stand still drifts | A still clip shows nothing about the camera | The compiler says "on a tripod". Another take |
 | Something appears that nobody staged | It was named in `does`, or it is in the place sheet | Move it to `sound` or `unseen`. Describe the place without it |
@@ -177,7 +180,7 @@ node previs/cli.mjs check   film.js                    faults, in seconds
                     plan    film.js                    data and prompts without drawing
 
 python previs/finish/match.py DRAFT take.mp4 --shots 3            one take or picture
-python previs/finish/match.py DRAFT --takes a.mp4 b.mp4 --shots 3 rank several
+python previs/finish/match.py DRAFT --takes a.mp4 b.mp4 --shots 3 rank several, and write or extend an edit
 python previs/finish/splice.py edit.json --takes DIR --draft DRAFT --out DIR
 python previs/finish/style.py clip.mp4 --name "Night market" --out DIR
 ```

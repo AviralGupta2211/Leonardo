@@ -204,8 +204,17 @@ class Draft:
             timeline = json.loads((folder / "timeline.json").read_text("utf-8"))
         except FileNotFoundError:
             raise ToolError(f"{folder} is not a draft folder: it has no timeline.json") from None
-        spec = folder / "spec.json"
-        return cls(folder, timeline, json.loads(spec.read_text("utf-8")) if spec.exists() else {})
+        path, drawn = folder / "spec.json", folder / "shots/drawn.json"
+        spec = json.loads(path.read_text("utf-8")) if path.exists() else {}
+        if drawn.exists():
+            codes = json.loads(drawn.read_text("utf-8"))
+            old = [str(shot["index"]) for shot in spec.get("shots", [])
+                   if codes.get(str(shot["index"])) != shot.get("code")]
+            if old:
+                raise ToolError(f"shot {', '.join(old)} of the draft {folder} is not drawn yet, or "
+                                "changed since it was drawn: run render with --shots "
+                                f"{','.join(old)} first")
+        return cls(folder, timeline, spec)
 
     @property
     def shots(self) -> list[dict]:

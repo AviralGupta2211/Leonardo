@@ -8,7 +8,7 @@ that can see still has to look.
 ## The draft checker
 
 ```
-node previs/cli.mjs check films/signal/film.js
+node previs/cli.mjs check previs/films/signal/film.js
 ```
 
 It works through every frame without drawing, in one to ten seconds. Every fault names its rule, and a
@@ -20,8 +20,8 @@ shot can allow a rule on purpose: `allow: ['headroom']`.
 | subject not seen, subject too small | The main subject is out of the picture, or under 5 % of its height |
 | subject cut by the frame, headroom | A wide shot cuts the subject, or the head touches the top or floats low |
 | view blocked | Something stands between the camera and the subject's face |
-| camera in something | Scenery or a figure within 20 cm of the camera |
-| stands on nothing | Feet in the air or in the ground, or a seat with nothing under it |
+| camera in something | Something within 20 cm of the camera, or a camera inside a closed shape or under the land. The picture leaves out every surface seen from behind, so it looks as if nothing were wrong |
+| stands on nothing | Feet more than 15 cm in the air or in the ground, or a seat with nothing under it |
 | hand falls short | A hand reaches for something that is over 10 cm too far away |
 | named but not seen | The action names a cast member that the shot does not show. A model will draw it |
 | too fast to see | The background sweeps more than a third of the frame each second |
@@ -38,12 +38,14 @@ gone.
 ## The film checker
 
 ```
-python previs/finish/match.py output/signal takes/s3-a.mp4 --shots 3
-python previs/finish/match.py output/signal --takes takes/s3-a.mp4 takes/s3-b.mp4 --shots 3
+python previs/finish/match.py previs/output/signal takes/s3-a.mp4 --shots 3
+python previs/finish/match.py previs/output/signal --takes takes/s3-a.mp4 takes/s3-b.mp4 --shots 3
 ```
 
 The first writes numbers, a page of text and one picture per shot with film and draft side by side.
-The second ranks several takes shot by shot and writes an `edit.json` that `splice.py` can join.
+The second ranks several takes shot by shot and writes an `edit.json` that `splice.py` can join. Rank
+each shot when its takes are there: the edit grows, and what somebody added to it by hand stays. Both
+refuse a draft that changed after it was drawn.
 
 | Check | What is compared | Passes | Warns up to |
 |---|---|---|---|
@@ -135,7 +137,7 @@ All 26 takes of the two films, judged by eye first.
 | p2-draft-a, shots 3 and 4 | Rejected: the cut comes a second early | fail: 1.00 s early |
 | s3-draft-a, shot 3 | Rejected: a headlight shines behind a wall | warn, for something else |
 | s3-draft-b | **Used** | pass |
-| s4-draft-a, shot 4 | Rejected: the man turns away | warn: a face is missing |
+| s4-draft-a, shot 4 | Rejected: the man turns away | warn: his face is missing, and he is 1.4 times too large |
 | s4-draft-b | Used at first | warn: 11 % too far left, 1.5 times too large |
 | s4-draft-c | Rejected: turns the wrong way | fail: wrong side, too large, face turned wrong |
 | s4-draft-d | Rejected: shouts a word that means nothing | pass |

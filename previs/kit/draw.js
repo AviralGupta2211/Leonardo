@@ -10,7 +10,6 @@ const DEPTH_NONE = 65535;
 // Object number in red, depth in centimetres over green and blue. One draw gives both passes.
 const passMaterial = () => new THREE.ShaderMaterial({
   uniforms: { id: { value: 0 } },
-  side: THREE.DoubleSide,
   vertexShader: `varying float far;
     void main() {
       #include <begin_vertex>
@@ -93,7 +92,10 @@ class Draw {
         while (owner && !this.stage.things.some((t) => t.node === owner)) owner = owner.parent;
         const id = owner ? this.stage.things.findIndex((t) => t.node === owner) + 1 : 0;
         node.onBeforeRender = (r, s, c, g, material) => {
-          if (material.uniforms?.id) { material.uniforms.id.value = id; material.uniformsNeedUpdate = true; }
+          if (!material.uniforms?.id) return;
+          material.uniforms.id.value = id;
+          material.uniformsNeedUpdate = true;
+          material.side = node.material.side; // the passes show the faces that the picture shows
         };
       });
     }

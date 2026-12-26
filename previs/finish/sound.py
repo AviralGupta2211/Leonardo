@@ -67,20 +67,25 @@ def load_bed(path: str | Path, samples: int) -> np.ndarray:
     return out
 
 
-def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0) -> Piece:
+def piece(sound: np.ndarray, start: int, body: int, carry: float = 0.0,
+          speaks: bool = False) -> Piece:
     """The shot that begins at sample `start` of a take, with the sound just before and after it.
 
     A take often begins and ends with the shot. Then its own sound is mirrored at the end, which
-    for wind, rain and engines nobody can hear.
+    for wind, rain and engines nobody can hear. A voice that runs backwards everybody hears, so a
+    shot in which somebody speaks runs on only for as long as its take really does.
     """
-    head, tail = round(CROSS / 2 * RATE), round(max(CROSS / 2, carry) * RATE)
+    head, run = round(CROSS / 2 * RATE), round(carry * RATE)
+    if speaks:
+        run = min(run, max(0, len(sound) - start - body))
+    run = run if run > head else 0
+    tail = max(head, run)
     first, last = max(0, start - head), min(len(sound), start + body + tail)
     part = sound[first:last]
     before, after = head - (start - first), start + body + tail - last
     if max(before, after) >= len(part):
         raise media.ToolError("a take's sound is too short to be carried on that long")
-    return Piece(np.pad(part, ((before, after), (0, 0)), mode="reflect"), head, body,
-                 round(carry * RATE))
+    return Piece(np.pad(part, ((before, after), (0, 0)), mode="reflect"), head, body, run)
 
 
 def lay(pieces: list[Piece]) -> np.ndarray:
@@ -202,7 +207,7 @@ def level(sound: np.ndarray, lufs: float, peak_db: float) -> tuple[np.ndarray, f
         return sound, now, -120.0
     gain, out = lufs - now, sound
     for _ in range(4):
-        out = limit(sound * 10 ** (gain / 20), peak_db - 0.2)
+        out = limit(sound * 10 ** (gain / 20), peak_db)
         now, peak = loudness(out)
         if abs(now - lufs) < 0.2:
             break

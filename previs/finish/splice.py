@@ -1,7 +1,7 @@
 """Join the chosen takes into one film: exact frames, one colour standard, sound, a label, a proof.
 
-    python previs/finish/splice.py films/signal/edit.json --takes takes --draft output/signal \\
-        --out output/signal/film
+    python previs/finish/splice.py previs/films/signal/edit.json --takes takes \\
+        --draft previs/output/signal --out film
 
 Each shot is cut from its take, converted and written once to a file of its own. The film is those
 files laid end to end without touching them again, so putting in a new take for shot 3 cannot change
@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -37,6 +38,15 @@ LOUDNESS = {"lufs": -14.0, "peak_db": -1.0}
 LEAST_TEXT = 0.04  # of the frame's height: the size a label can be read at on a phone
 STEP = 3.0  # dB: a bigger jump in level at a cut is worth a listen
 OLD_MATRIX = {"smpte170m", "bt470bg", "smpte240m"}
+# What an edit can say. It is written by hand, and a mistyped setting would look as if it worked.
+SETTINGS = {
+    "the edit": ("format", "film", "fps", "width", "height", "shots", "sound", "fade_out", "label",
+                 "loudness", "note"),
+    "a shot": ("shot", "take", "from_frame", "frames", "gain_db", "carry", "note"),
+    "a sound": ("file", "make", "seed", "at", "seconds", "gain_db", "fade", "note"),
+    "the label": ("text", "at", "size", "font", "picture"),
+    "the loudness": ("lufs", "peak_db"),
+}
 
 
 @dataclass
@@ -49,23 +59,63 @@ class Shot:
     frames: int
     gain_db: float = 0.0
     carry: float = 0.0  # seconds its sound runs on under the next shot
+    speaks: bool | None = None  # whether somebody does in it. Only a draft knows
 
 
 # ------------------------------------------------------------------------------------------------
 # The edit
 # ------------------------------------------------------------------------------------------------
+def _settings(kind: str, given: object) -> None:
+    if not isinstance(given, dict):
+        raise media.ToolError(f"{kind} must be settings in braces, not {given!r}")
+    for name in given:
+        if name not in SETTINGS[kind]:
+            raise media.ToolError(f'{kind} has no setting "{name}": it takes '
+                                  f"{', '.join(SETTINGS[kind])}")
+
+
+def look_through(edit: dict, base: Path) -> None:
+    """Find the mistakes of a file written by hand before an hour of work rests on it."""
+    _settings("the edit", edit)
+    _settings("the loudness", edit.get("loudness", {}))
+    if isinstance(edit.get("label"), dict):
+        _settings("the label", edit["label"])
+    if not re.fullmatch(r"[\w-]+", str(edit.get("film") or "")):
+        raise media.ToolError('the edit needs "film", a name without spaces for the finished file')
+    if not edit.get("shots"):
+        raise media.ToolError('the edit has no "shots"')
+    for line in edit["shots"]:
+        _settings("a shot", line)
+        if not isinstance(line.get("shot"), int) or not line.get("take"):
+            raise media.ToolError('every line of "shots" needs "shot", a number, and "take", a '
+                                  f"file: {json.dumps(line)}")
+    for bed in edit.get("sound", []):
+        _settings("a sound", bed)
+        if bed.get("make") != "wind" and not bed.get("file"):
+            raise media.ToolError('each line of "sound" needs a file, or "make": "wind"')
+        if bed.get("file") and not (base / bed["file"]).is_file():
+            raise media.ToolError(f"no such sound: {base / bed['file']}")
+
+
 def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict, list[Shot]]:
     """The edit and its shots. Lengths come from the draft unless the edit gives them."""
     try:
         edit = json.loads(path.read_text("utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise media.ToolError(f"could not read the edit {path}: {error}") from error
-    if edit.get("format") != "previs-edit/1":
+    if not isinstance(edit, dict) or edit.get("format") != "previs-edit/1":
         raise media.ToolError(f"{path} is not a previs-edit/1 file")
+    look_through(edit, path.parent)
     drawn = {s["index"]: s["frames"] for s in draft.shots} if draft else {}
+    talk = {s["index"]: bool(s.get("speech")) for s in draft.spec.get("shots", [])} if draft else {}
     fps = edit.setdefault("fps", draft.fps if draft else 24)
     edit.setdefault("width", draft.timeline["width"] if draft else 1680)
     edit.setdefault("height", draft.timeline["height"] if draft else 720)
+    shape = edit["width"] / edit["height"]
+    if draft and abs(draft.timeline["width"] / draft.timeline["height"] / shape - 1) > 0.01:
+        raise media.ToolError(f"the film is to be {edit['width']}x{edit['height']}, another shape "
+                              f"than its draft, {draft.timeline['width']}x"
+                              f"{draft.timeline['height']}")
     shots = []
     for line in edit["shots"]:
         number, take = line["shot"], takes / line["take"]
@@ -77,15 +127,18 @@ def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict,
         if first < 0 or first + frames > have:
             raise media.ToolError(f"shot {number} needs frames {first} to {first + frames - 1} of "
                                   f"{take.name}, which has {have}")
-        if abs(clip.width / clip.height / (edit["width"] / edit["height"]) - 1) > 0.01:
+        if abs(clip.width / clip.height / shape - 1) > 0.01:
             raise media.ToolError(f"{take.name} is {clip.width}x{clip.height}, another shape than "
                                   f"the film's {edit['width']}x{edit['height']}")
         shots.append(Shot(number, take, first, frames, line.get("gain_db", 0.0),
-                          line.get("carry", 0.0)))
-    if drawn and [s.index for s in shots] != sorted(drawn):
-        missing = sorted(set(drawn) - {s.index for s in shots})
-        if missing:
-            raise media.ToolError(f"no take is chosen for shot {', '.join(map(str, missing))}")
+                          line.get("carry", 0.0), talk.get(number)))
+    order = [s.index for s in shots]
+    missing = sorted(set(drawn) - set(order))
+    if missing:
+        raise media.ToolError(f"no take is chosen for shot {', '.join(map(str, missing))}")
+    if order != sorted(set(order)):
+        raise media.ToolError("the shots must stand in the order of the draft, each of them once, "
+                              f"not as {', '.join(map(str, order))}")
     return edit, shots
 
 
@@ -120,7 +173,17 @@ def find_label(edit: dict, base: Path, out: Path) -> Path | None:
         return None
     label = {"text": label} if isinstance(label, str) else label
     if label.get("picture"):
-        return base / label["picture"]
+        path, size = base / label["picture"], (edit["width"], edit["height"])
+        try:
+            with Image.open(path) as picture:
+                have = picture.size
+        except OSError as error:
+            raise media.ToolError(f"could not read the label {path}: {error}") from error
+        if have != size:
+            raise media.ToolError(f"{path.name} is {have[0]}x{have[1]}. A label picture is as large "
+                                  f"as the whole frame, {size[0]}x{size[1]}, and clear where the "
+                                  "film shows")
+        return path
     path = out / "label.png"
     label_picture(label, edit["width"], edit["height"]).save(path)
     return path
@@ -180,17 +243,26 @@ def frame_hashes(path: Path) -> list[str]:
 # ------------------------------------------------------------------------------------------------
 # The sound
 # ------------------------------------------------------------------------------------------------
-def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, dict]:
-    """The finished sound and what is worth knowing about it."""
+def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, dict, list[str]]:
+    """The sound of all shots and beds together, what was measured in it, and notes."""
     per_frame = sound.RATE / edit["fps"]
     takes: dict[Path, np.ndarray] = {}
-    pieces, quiet = [], []
+    pieces, quiet, notes = [], [], []
     for shot in shots:
         if shot.take not in takes:
             takes[shot.take] = sound.load(shot.take)
-        one = sound.piece(takes[shot.take], round(shot.first * per_frame),
-                          round((shot.first + shot.frames) * per_frame)
-                          - round(shot.first * per_frame), shot.carry)
+        start, end = (round(n * per_frame) for n in (shot.first, shot.first + shot.frames))
+        one = sound.piece(takes[shot.take], start, end - start, shot.carry, bool(shot.speaks))
+        real = max(0.0, (len(takes[shot.take]) - end) / sound.RATE)
+        if shot is not shots[-1] and shot.carry > max(real, sound.CROSS / 2) + 0.05:
+            if shot.speaks:
+                notes.append(f"shot {shot.index} runs on for {one.carry / sound.RATE:.1f} s, not "
+                             f"{shot.carry:g} s: its take has no more sound, and somebody speaks "
+                             "in it, so it cannot be played backwards")
+            elif shot.speaks is None:
+                notes.append(f"shot {shot.index} runs on for {shot.carry - real:.1f} s longer than "
+                             "its take, which is then played backwards: listen to it, if anybody "
+                             "speaks there")
         one.sound *= 10 ** (shot.gain_db / 20)
         pieces.append(one)
         quiet.append(round(sound.rms_db(one.sound[one.head:one.head + one.body]), 1))
@@ -202,20 +274,34 @@ def soundtrack(edit: dict, shots: list[Shot], base: Path) -> tuple[np.ndarray, d
         room = min(len(film) - start, round(bed.get("seconds", 1e9) * sound.RATE))
         if room <= 0:
             continue
-        if bed.get("make") == "wind":
-            layer = sound.wind(room, bed.get("seed", 1))
-        elif bed.get("file"):
-            layer = sound.load_bed(base / bed["file"], room)
-        else:
-            raise media.ToolError('each line of "sound" needs a file, or "make": "wind"')
+        layer = sound.load_bed(base / bed["file"], room) if bed.get("file") else \
+            sound.wind(room, bed.get("seed", 1))
         film[start:start + room] += sound.fade(layer, *bed.get("fade", [0.02, 0.02])) \
             * 10 ** (bed.get("gain_db", 0) / 20)
     ends = sound.steps(film, at)
     film = sound.fade(film, 0.02, edit.get("fade_out", 0.05))
-    want = {**LOUDNESS, **edit.get("loudness", {})}
-    film, lufs, peak = sound.level(film, want["lufs"], want["peak_db"])
-    return film, {"lufs": round(lufs, 1), "peak_db": round(peak, 1), "shot_rms_db": quiet,
-                  "steps_db": {"takes": bare, "with_beds": ends}}
+    return film, {"shot_rms_db": quiet, "steps_db": {"takes": bare, "with_beds": ends}}, notes
+
+
+def give_sound(track: np.ndarray, silent: Path, film: Path, want: dict, text: str) -> dict:
+    """Write the film with its sound, and say how loud the finished file is.
+
+    Coding changes the wave a little, so its peaks come out higher than they went in. They are
+    measured in the file that people get, and the sound goes in lower until they fit.
+    """
+    wav, spare = film.with_name("sound.wav"), 0.2
+    for _ in range(4):
+        levelled, _, _ = sound.level(track, want["lufs"], want["peak_db"] - spare)
+        media.run([*media.FFMPEG, "-f", "f32le", "-ar", str(sound.RATE), "-ac", "2", "-i", "-",
+                   "-c:a", "pcm_s24le", str(wav)], data=levelled.astype("<f4").tobytes())
+        media.run([*media.FFMPEG, "-i", str(silent), "-i", str(wav), "-map", "0:v", "-map", "1:a",
+                   "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-metadata", f"comment={text}",
+                   "-movflags", "+faststart", str(film)])
+        lufs, peak = sound.loudness(sound.load(film))
+        if peak <= want["peak_db"]:
+            break
+        spare += peak - want["peak_db"] + 0.1
+    return {"lufs": round(lufs, 1), "peak_db": round(max(peak, -120.0), 1)}
 
 
 # ------------------------------------------------------------------------------------------------
@@ -237,10 +323,11 @@ def look_again(film: Path, shots: list[Shot], fps: float) -> list[str]:
     return found
 
 
-def beside(draft: Path, film: Path, out: Path, height: int) -> None:
+def beside(draft: Path, film: Path, out: Path, width: int, height: int) -> None:
     """The draft above the film, playing together, with the film's sound."""
+    size = f"scale={width}:{height},setsar=1"
     media.run([*media.FFMPEG, "-i", str(draft), "-i", str(film), "-filter_complex",
-               f"[0:v]scale=-2:{height}[a];[1:v]scale=-2:{height}[b];[a][b]vstack[v]",
+               f"[0:v]{size}[a];[1:v]{size}[b];[a][b]vstack[v]",
                "-map", "[v]", "-map", "1:a?", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                "-c:a", "copy", *media.BT709, str(out)])
 
@@ -277,25 +364,22 @@ def splice(edit_path: Path, takes: Path, out: Path, draft: media.Draft | None = 
     if len(whole) != at:
         raise media.ToolError(f"the joined film has {len(whole)} frames, not {at}")
 
-    track, heard = soundtrack(edit, shots, edit_path.parent)
-    wav = out / "sound.wav"
-    media.run([*media.FFMPEG, "-f", "f32le", "-ar", str(sound.RATE), "-ac", "2", "-i", "-",
-               "-c:a", "pcm_s24le", str(wav)], data=track.astype("<f4").tobytes())
-    film = out / f"{edit['film']}.mp4"
+    track, heard, notes = soundtrack(edit, shots, edit_path.parent)
+    film, want = out / f"{edit['film']}.mp4", {**LOUDNESS, **edit.get("loudness", {})}
     text = edit["label"] if isinstance(edit.get("label"), str) else (edit.get("label") or {}).get(
         "text", "")
-    media.run([*media.FFMPEG, "-i", str(silent), "-i", str(wav), "-map", "0:v", "-map", "1:a",
-               "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-metadata", f"comment={text}",
-               "-movflags", "+faststart", str(film)])
+    heard = {**give_sound(track, silent, film, want, text), **heard}
 
-    notes = look_again(silent, shots, edit["fps"])
+    notes += look_again(silent, shots, edit["fps"])
     for shot, step in zip(shots[1:], heard["steps_db"]["with_beds"], strict=True):
         if abs(step) > STEP:
             notes.append(f"the sound {'jumps up' if step > 0 else 'drops'} by {abs(step):.0f} dB "
                          f"at the cut into shot {shot.index}: change a gain_db, or "
                          "carry the shot before it on")
-    if abs(heard["lufs"] - {**LOUDNESS, **edit.get("loudness", {})}["lufs"]) > 0.5:
+    if abs(heard["lufs"] - want["lufs"]) > 0.5:
         notes.append(f"the film is {heard['lufs']} LUFS loud: its peaks leave no room for more")
+    if heard["peak_db"] > want["peak_db"]:
+        notes.append(f"the peaks of the finished file reach {heard['peak_db']} dBTP")
     if not label:
         notes.append("the film carries no label saying that it was made with AI")
     report = {"format": "previs-film/1", "film": film.name, "frames": at, "fps": edit["fps"],
@@ -303,7 +387,8 @@ def splice(edit_path: Path, takes: Path, out: Path, draft: media.Draft | None = 
               "label": text, "sound": heard, "shots": lines, "notes": notes}
     old.write_text(json.dumps(report, indent=1) + "\n", "utf-8")
     if draft:
-        beside(draft.video, film, out / f"{edit['film']}-beside-draft.mp4", edit["height"])
+        beside(draft.video, film, out / f"{edit['film']}-beside-draft.mp4", edit["width"],
+               edit["height"])
     return report
 
 

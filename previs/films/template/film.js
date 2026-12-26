@@ -1,8 +1,8 @@
 // The dog comes home. Thirteen seconds, three shots: a small film to copy and change.
 //
-//   node previs/cli.mjs check films/template/film.js      faults, in a second
-//   node previs/cli.mjs still films/template/film.js      one frame of each shot
-//   node previs/cli.mjs render films/template/film.js     everything
+//   node previs/cli.mjs check previs/films/template/film.js      faults, in a second
+//   node previs/cli.mjs still previs/films/template/film.js      one frame of each shot
+//   node previs/cli.mjs render previs/films/template/film.js     everything
 //
 // The street runs along X. She walks to the right of the picture and the dog comes from the right,
 // so the camera stays on the +Z side of the street in every shot.

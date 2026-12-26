@@ -59,7 +59,10 @@ test('a render writes every file, and the picture agrees with the measurements',
   const { id, depth, width, height, frames } = JSON.parse(readFileSync(join(folder, 'passes/passes.json'), 'utf8'));
   const ids = gunzipSync(readFileSync(join(folder, 'passes', id.file)));
   assert.equal(ids.length, width * height * frames);
-  assert.equal(gunzipSync(readFileSync(join(folder, 'passes', depth.file))).length, 2 * ids.length);
+  const far = gunzipSync(readFileSync(join(folder, 'passes', depth.file)));
+  assert.equal(far.length, 2 * ids.length);
+  const wall = far.readUInt16LE(2 * (12 * width * height + Math.floor(0.15 * height) * width + Math.floor(0.1 * width)));
+  assert.ok(wall > 1700 && wall < 1900, `behind the awning is the wall, 18 m away, not something at ${wall} cm`);
   const seen = ids[12 * width * height + Math.floor(((y0 + y1) / 2) * height) * width + Math.floor(((x0 + x1) / 2) * width)];
   assert.equal(id.names[seen], 'maya');
 });
