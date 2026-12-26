@@ -1,6 +1,7 @@
 """Replay #177 control identities, clocks and local comparisons from public data."""
 
 import json
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,17 @@ from experiments import strata_probe as probe
 from experiments import strata_screen as screen
 
 ROOT = Path(__file__).resolve().parents[1] / "evidence/177-strata"
+
+
+def test_archive_is_the_independently_verified_projection():
+    # Preserve timing-to-frame bindings and the program-to-policy mapping even if
+    # someone swaps two whole arms and reproduces every aggregate. Integrity only.
+    pins = {
+        "screen.json": "0072548a293c0e8f9be0a4fdcb544a294aa0dd41a2f2f70ec297c43d66802acf",
+        "device.json": "f5aaf2d958e799e7b9cfa52b4b4f29448b2e3d89cbce93213b62bc272fe9f8ff",
+    }
+    for path, expected in pins.items():
+        assert sha256((ROOT / path).read_bytes()).hexdigest() == expected
 
 
 def load():

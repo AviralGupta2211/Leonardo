@@ -35,7 +35,9 @@ a 24-bit integer numerator, divided by 2²⁴. A binary32 coordinate cannot roun
 The diagnostic checked 273,920 pairs per policy over four grid shapes, four seeds and 32
 dimensions on Apple M3 Pro. It exercised 16,256 complete tiles and 1,792 clipped tiles per
 policy. All joint coordinates matched the independent CPU reference exactly. The changes
-are confined to the selected dimensions. Camera means dimension zero. The code label
+are confined to the selected dimensions. These are sampler coordinates. Adding the pixel origin in float32 can
+round a coordinate to its neighbor's boundary. The partition check ends before that addition.
+Camera means dimension zero. The code label
 `light` means all later dimensions, including continuation and lobe choice.
 
 ## Spatial and timing evidence
@@ -77,8 +79,8 @@ location counts and the weakest patch disagree about the benefit. FAST is partic
 sensitive to changes in the later draws. These data alone cannot explain why.
 
 Trace and reconstruction exclude the first frame of each nine-frame batch. Batch wall
-time includes those first frames, input checks, packing, worker setup and PNG output.
-It excludes compilation, earlier scene construction and export, replay, scoring, movie
+time includes those first frames, input checks, packing, worker setup, runtime Metal compilation, pipeline creation and PNG output.
+It excludes the separate executable build, earlier scene construction and export, replay, scoring, movie
 delivery and the device probe. Only one timed batch per condition and seed. The adjacent
 comparisons use (47,48), (48,49), (58,59) and (68,69) against the noisy original HIGH
 result. Temporal mean error passed on those 24 transitions per arm. Every alternative
