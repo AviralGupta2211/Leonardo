@@ -9,6 +9,7 @@ import itertools
 import json
 import math
 import sys
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import bpy
@@ -121,17 +122,17 @@ class Scene:
         return out
 
     def tree(self, obj):
+        """Full surface for overlaps and sampled vertices for approximate distances."""
         if obj.name not in self.trees:
             shown = obj.evaluated_get(self.graph)
             mesh = shown.to_mesh()
             world = shown.matrix_world
             verts = [world @ v.co for v in mesh.vertices]
             polygons = [tuple(p.vertices) for p in mesh.polygons]
-            centers = [world @ p.center for p in mesh.polygons]
             shown.to_mesh_clear()
             step = max(1, len(verts) // 1500)
             tree = BVHTree.FromPolygons(verts, polygons) if polygons else None
-            self.trees[obj.name] = (tree, verts[::step], centers)
+            self.trees[obj.name] = (tree, verts[::step])
         return self.trees[obj.name]
 
     def gap(self, first, second, stop=0.0):
@@ -143,7 +144,7 @@ class Scene:
                 far = math.sqrt(sum(max(la[i] - hb[i], lb[i] - ha[i], 0) ** 2 for i in range(3)))
                 if far >= best:
                     continue
-                (ta, va, _), (tb, vb, _) = self.tree(a), self.tree(b)
+                (ta, va), (tb, vb) = self.tree(a), self.tree(b)
                 if not ta or not tb:
                     continue
                 if ta.overlap(tb):
@@ -161,18 +162,20 @@ class Scene:
                     return best
         return best
 
-    def frames(self, when):
+    def frames(self, when, *, every_frame=False):
         if when == "start":
             return [self.first]
         if when == "end":
             return [self.last]
+        if every_frame:
+            return range(self.first, self.last + 1)
         step = max(1, (self.last - self.first) // 24)
         return sorted({*range(self.first, self.last + 1, step), self.last})
 
-    def hold(self, when, test):
+    def hold(self, when, test, *, every_frame=False):
         """Evaluate test(frame) -> (bool, value) under start, end, some or always."""
         values = []
-        for frame in self.frames(when):
+        for frame in self.frames(when, every_frame=every_frame):
             self.go(frame)
             good, value = test(frame)
             values.append(value)
@@ -341,61 +344,133 @@ class Scene:
 
         return self.hold(c["when"], test)
 
-    def clear(self, obj):
-        for slot in obj.material_slots:
-            m = slot.material
-            if not m or not m.node_tree:
-                continue
-            node = m.node_tree.nodes.get("Principled BSDF")
-            if m.get("leonardo_glass", 0) > 0.5:
-                return True
-            if node and node.inputs["Transmission Weight"].default_value > 0.5:
-                return True
-        return False
+    def clear(self, obj, face):
+        """Transmission belongs to a particular hit polygon, never the whole object."""
+        shown = obj.evaluated_get(self.graph)
+        if shown.type != "MESH" or not 0 <= face < len(shown.data.polygons):
+            return False
+        slot = shown.data.polygons[face].material_index
+        if not 0 <= slot < len(shown.material_slots):
+            return False
+        material = shown.material_slots[slot].material
+        if not material or not material.use_nodes or not material.node_tree:
+            return False
+        # The kit's glass flag captures authoring time. A keyframe can subsequently
+        # open or close the pane. Use the active output and its evaluated socket.
+        output = material.node_tree.get_output_node("CYCLES")
+        surface = output.inputs.get("Surface") if output and not output.mute else None
+        if not surface or len(surface.links) != 1:
+            return False
+        link = surface.links[0]
+        if not link.is_valid or link.is_muted:
+            return False
+        node = link.from_node
+        if node.type != "BSDF_PRINCIPLED" or node.mute:
+            return False
+        transmission = node.inputs.get("Transmission Weight")
+        metallic = node.inputs.get("Metallic")
+        if not transmission or not metallic or transmission.is_linked or metallic.is_linked:
+            return False
+        return transmission.default_value * (1.0 - metallic.default_value) > 0.5
+
+    @contextmanager
+    def meshes(self, objects):
+        """Use evaluated mesh data directly. Only other geometry needs conversion."""
+        with ExitStack() as cleanup:
+            parts = []
+            for obj in objects:
+                shown = obj.evaluated_get(self.graph)
+                if shown.type == "MESH":
+                    mesh = shown.data
+                else:
+                    mesh = shown.to_mesh()
+                    cleanup.callback(shown.to_mesh_clear)
+                parts.append((shown, mesh))
+            yield parts
+
+    def first_surface(self, camera, names, point, depth, limit=None):
+        """Trace from the near plane to the sample or an explicit camera-axis depth."""
+        pose = camera.matrix_world.normalized()
+        near = camera.data.clip_start
+        if limit is None:
+            limit = depth
+        if camera.data.type == "ORTHO":
+            # Parallel rays start at different positions on the near plane.
+            way = -pose.col[2].xyz
+            start = point - way * (depth - near)
+            distance = limit - near
+        else:
+            # One unit of axial depth travels farther along an off-axis perspective ray.
+            step = (point - pose.translation) / depth
+            start = pose.translation + step * near
+            way = step.normalized()
+            distance = step.length * (limit - near)
+
+        for _ in range(12):
+            if distance <= 0:
+                return None, None
+            hit, at, normal, face, obj, _m = self.scene.ray_cast(
+                self.graph, start, way, distance=distance
+            )
+            if not hit:
+                return None, None
+            if obj.name in names or not self.clear(obj, face):
+                return obj, at
+            # Advance one float32 spacing on the axis crossing this surface most
+            # strongly. A translation along the pane must not increase the gap we skip.
+            axis = max(range(3), key=lambda i: abs(way[i] * normal[i]))
+            if abs(way[axis]) < 1e-8:
+                return obj, at
+            spacing = math.ldexp(1.0, math.frexp(abs(at[axis]))[1] - 24)
+            bias = max(2**-24, spacing) / abs(way[axis])
+            distance -= (at - start).length + bias
+            start = at + way * bias
+        return obj, at  # Treat unresolved layers as blocked.
 
     def seen(self, objects):
         """Share of sampled front surface that is in frame and unobstructed."""
         camera = self.scene.camera.evaluated_get(self.graph)
-        eye = camera.matrix_world.translation
+        near, far = camera.data.clip_start, camera.data.clip_end
         names = {o.name for o in objects}
-        points = [p for o in objects for p in self.tree(o)[2]]
-        points = points[:: max(1, len(points) // 240)]
+        # Keep the same stride across the combined faces without transforming every center.
+        points, offset = [], 0
+        with self.meshes(objects) as parts:
+            step = max(1, sum(len(mesh.polygons) for _, mesh in parts) // 240)
+            for shown, mesh in parts:
+                faces = mesh.polygons
+                for i in range(-offset % step, len(faces), step):
+                    points.append(shown.matrix_world @ faces[i].center)
+                offset += len(faces)
         size = self.size(objects)
         framed = open_ = 0
         for p in points:
             v = world_to_camera_view(self.scene, camera, p)
-            if not (0 <= v.x <= 1 and 0 <= v.y <= 1 and v.z > 0):
+            if not (0 <= v.x <= 1 and 0 <= v.y <= 1 and near <= v.z <= far):
                 continue
             framed += 1
-            way = (p - eye).normalized()
-            start, reach = eye.copy(), (p - eye).length
-            for _ in range(12):
-                hit, at, _n, _i, obj, _m = self.scene.ray_cast(self.graph, start, way)
-                if not hit or (at - eye).length >= reach - 0.01 * size:
-                    open_ += 1
-                    break
-                if obj.name in names:
-                    open_ += 0.5  # its own near side is in the way, so it is still in view
-                    break
-                if not self.clear(obj):
-                    break
-                start = at + way * 1e-4 * max(1.0, reach)
+            obj, at = self.first_surface(camera, names, p, v.z)
+            if obj is None:
+                open_ += 1
+            elif obj.name in names:
+                # Only the target's own surface gets a tolerance at the sample point.
+                open_ += 1 if (at - p).length <= 0.01 * size else 0.5
         total = max(1, len(points))
         return framed / total, open_ / total
 
     def cover(self, objects, across=64):
         """Share of the picture the objects fill, from a grid of camera rays."""
         camera = self.scene.camera.evaluated_get(self.graph)
-        eye, names = camera.matrix_world.translation, {o.name for o in objects}
-        tr, br, bl, tl = (camera.matrix_world @ v for v in camera.data.view_frame(scene=self.scene))
-        down = round(across * (tr - br).length / (tr - tl).length)
+        pose = camera.matrix_world.normalized()
+        names = {o.name for o in objects}
+        tr, br, bl, tl = camera.data.view_frame(scene=self.scene)
+        down = max(1, round(across * (tr - br).length / (tr - tl).length))
         hits = 0
         for i in range(across):
             for j in range(down):
                 u, v = (i + 0.5) / across, (j + 0.5) / down
-                way = (tl.lerp(tr, u).lerp(bl.lerp(br, u), v) - eye).normalized()
-                hit, _at, _n, _i, obj, _m = self.scene.ray_cast(self.graph, eye, way)
-                hits += bool(hit and obj.name in names)
+                p = tl.lerp(tr, u).lerp(bl.lerp(br, u), v)
+                obj, _ = self.first_surface(camera, names, pose @ p, -p.z, camera.data.clip_end)
+                hits += bool(obj and obj.name in names)
         return hits / (across * down)
 
     def visible(self, c):
@@ -410,32 +485,66 @@ class Scene:
             note = {"in_frame": round(framed, 3), "unblocked": round(shown, 3)}
             return share >= 0.05, {**note, "picture": round(share, 3)}
 
-        return self.hold(c["when"], test)
+        return self.hold(c["when"], test, every_frame=True)
+
+    def bounds_inside(self, camera, shown):
+        """A convex frustum containing all eight corners contains the entire evaluated box.
+
+        A corner outside proves nothing about the actual shape. Unavailable bounds (all
+        -1 in Blender), malformed boxes and other projections also need the vertex test.
+        """
+        if shown.type != "MESH" or camera.data.type not in {"PERSP", "ORTHO"}:
+            return False
+        corners = [tuple(c) for c in shown.bound_box]
+        if len(corners) != 8 or any(len(c) != 3 or not all(map(math.isfinite, c)) for c in corners):
+            return False
+        limits = [(min(axis), max(axis)) for axis in zip(*corners, strict=True)]
+        unique = set(corners)
+        if len(unique) < 2 or unique != set(itertools.product(*limits)):
+            return False
+        near, far = camera.data.clip_start, camera.data.clip_end
+        for corner in corners:
+            p = shown.matrix_world @ Vector(corner)
+            v = world_to_camera_view(self.scene, camera, p)
+            if not (0 < v.x < 1 and 0 < v.y < 1 and near < v.z < far):
+                return False
+        return True
 
     def cut(self, objects):
         """Share of the shape inside the picture, and the edges that cut it."""
         camera = self.scene.camera.evaluated_get(self.graph)
-        points = [p for o in objects for p in self.tree(o)[1]]
-        inside, edges, slack = 0, set(), 0.002
-        for p in points:
-            v = world_to_camera_view(self.scene, camera, p)
-            if v.z <= 0:
-                edges.add("behind camera")
-                continue
-            out = {
-                name
-                for name, past in (
-                    ("left", v.x < -slack),
-                    ("right", v.x > 1 + slack),
-                    ("bottom", v.y < -slack),
-                    ("top", v.y > 1 + slack),
-                )
-                if past
-            }
-            edges |= out
-            inside += not out
+        near, far = camera.data.clip_start, camera.data.clip_end
+        total, inside, edges, slack = 0, 0, set(), 0.002
+        with self.meshes(objects) as parts:
+            for shown, mesh in parts:
+                count = len(mesh.vertices)
+                total += count
+                # For eight vertices or fewer it is cheaper to test the vertices directly.
+                if count > 8 and self.bounds_inside(camera, shown):
+                    inside += count
+                    continue
+                world = shown.matrix_world
+                for vertex in mesh.vertices:
+                    v = world_to_camera_view(self.scene, camera, world @ vertex.co)
+                    if v.z <= 0:
+                        edges.add("behind camera")
+                        continue
+                    out = {
+                        name
+                        for name, past in (
+                            ("near", v.z < near),
+                            ("far", v.z > far),
+                            ("left", v.x < -slack),
+                            ("right", v.x > 1 + slack),
+                            ("bottom", v.y < -slack),
+                            ("top", v.y > 1 + slack),
+                        )
+                        if past
+                    }
+                    edges |= out
+                    inside += not out
         # Rounded down, so a part that is barely cut never reads as whole.
-        share = math.floor(1000 * inside / max(1, len(points))) / 1000
+        share = math.floor(1000 * inside / max(1, total)) / 1000
         return share, sorted(edges)
 
     def framed(self, c):
@@ -446,18 +555,22 @@ class Scene:
             share, edges = self.cut(objects)
             return bool(share) and not edges, {"inside": share, "cut_by": edges}
 
-        return self.hold(c["when"], test)
+        return self.hold(c["when"], test, every_frame=True)
 
     def crops(self):
         """Required things that the picture cuts. A note for the author, not a failure."""
         checks = self.spec["requirements"]["checks"]
         names = [c[k] for c in checks for k in ("object", "a", "b", "first", "then") if k in c]
-        ruled = {c["object"] for c in checks if c["check"] == "framed"}
+        ruled = {(c["object"], c["when"]) for c in checks if c["check"] == "framed"}
         worst = {}
         for frame in sorted({self.first, (self.first + self.last) // 2, self.last}):
             self.go(frame)
             for name in dict.fromkeys(names):
-                if name in ruled:
+                if (
+                    (name, "always") in ruled
+                    or (frame == self.first and (name, "start") in ruled)
+                    or (frame == self.last and (name, "end") in ruled)
+                ):
                     continue
                 try:
                     objects = self.named(name)
