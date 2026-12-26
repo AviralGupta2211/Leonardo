@@ -728,6 +728,7 @@ FAMILIES = ({"car", "truck", "bus", "train"}, {"motorcycle", "bicycle"},
             {"dog", "cat", "sheep", "cow", "horse", "bear", "zebra", "giraffe", "elephant"},
             {"chair", "couch", "bench"}, {"cup", "bowl", "vase", "bottle", "wine glass"},
             {"tv", "laptop"}, {"bird", "kite", "airplane"})
+LIMBED = {"person"} | FAMILIES[1] | FAMILIES[2]  # how tall they look depends on which half is in view
 SEARCH = 160  # pixels across the small pictures the colour finder works on
 COLOURS = 24  # groups the shot's colours are sorted into
 PARTS = (("start", 0.0, 0.2), ("middle", 0.35, 0.65), ("end", 0.8, 1.0))  # shares of the shot
@@ -770,6 +771,16 @@ def _in_view(one: dict | None) -> float:
         return 0.0
     full, wide = one.get("full", one["box"]), one["box"][2] - one["box"][0]
     return min(1.0, max(wide / max(full[2] - full[0], 1e-6), wide / 0.25))
+
+
+def _half_in(one: dict | None) -> bool:
+    """Whether a side of the frame cuts off part of a subject.
+
+    Somebody who rides in from the side shows a hand first, then a helmet, then the legs. For a few
+    frames the box around what can be seen says nothing about their size.
+    """
+    left, _, right, _ = (one or {}).get("full", (0, 0, 1, 1))
+    return max(0.0, -left) + max(0.0, right - 1) > 0.1 * (right - left)
 
 
 def _judged(one: dict | None, least: float = SMALLEST) -> bool:
@@ -1111,6 +1122,8 @@ def placed(shot: Drafted, sight: Sighting, shares: list[float], times: list[floa
     if sight.other:
         return checks + [blank(f"{name}.{what}", f"{label} was not recognised, so this is not known.")
                          for what in ("centre", "height")]
+    if shot.cast[sight.name].get("class") in LIMBED:
+        both = [k for k in both if not _half_in(shot.seen(sight.name, shares[k]))] or both
     found = []
     for part, low, high in parts:
         here = [k for k in both if low <= shares[k] <= high]

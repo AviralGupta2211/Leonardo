@@ -22,6 +22,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from fnmatch import fnmatch
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -779,6 +780,22 @@ def test_the_turn_of_a_head_is_read_from_its_nose(turn, tilt):
     seen = seen @ [[np.cos(lean), np.sin(lean)], [-np.sin(lean), np.cos(lean)]] * 0.1 + 0.5
     face = match.detect.Found("face", (0.4, 0.4, 0.6, 0.6), 0.9, tuple(map(tuple, seen / [21 / 9, 1])))
     assert match.head_turn(face, 21 / 9) == pytest.approx(turn, abs=0.1)
+
+
+def test_somebody_is_measured_once_all_of_them_is_in_the_frame():
+    # A rider comes in from the left: an arm at 0.1 of the shot, all of him from 0.2 on. In the film he
+    # is a tenth of a second behind, so that the arm is there and the leg is not.
+    drafted = {0.1: (-0.2, 0.17, 0.13, 0.98), 0.2: (0.1, 0.1, 0.4, 0.98), 0.5: (0.2, 0.1, 0.5, 0.98)}
+    shot = SimpleNamespace(cast={"rider": {"label": "the rider", "class": "person"}}, seen=lambda _, share: {
+        "full": drafted[share], "box": (max(0, drafted[share][0]), *drafted[share][1:])})
+    boxes = [tuple(shot.seen("", share)["box"]) for share in drafted]
+    sight = match.Sighting("rider", boxes, [(0, 0.15, 0.12, 0.69), *boxes[1:]], "high", "detector")
+    said = [c.say for c in match.placed(shot, sight, list(drafted), [0.5, 1, 2.5]) if c.result != "pass"]
+    assert said == []
+    # Somebody who is never wholly in the frame is measured by what there is.
+    drafted.update({0.2: drafted[0.1], 0.5: drafted[0.1]})
+    half = replace(sight, draft=boxes[:1] * 3, film=[(0, 0.15, 0.12, 0.69)] * 3)
+    assert any("too small" in c.say for c in match.placed(shot, half, list(drafted), [0.5, 1, 2.5]))
 
 
 def test_a_film_without_a_fault_has_no_complaints(plan, tmp_path):
