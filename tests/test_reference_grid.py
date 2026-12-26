@@ -75,3 +75,26 @@ def test_mismatched_images_missing_pose_and_wrong_statistics():
             poses.append(poses[0])
         with pytest.raises(ValueError, match="view"):
             list(schedule(copy))
+
+
+def test_removed_followup_and_false_spatial_pass():
+    panel = read(PANEL)
+    with pytest.raises(ValueError, match="panel"):
+        list(schedule({**panel, "escalation": None}))
+    trimmed = deepcopy(panel)
+    trimmed["required_4096"].pop("edit")
+    follow = trimmed["escalation"]
+    follow["frames_by_shot"].pop("edit")
+    follow["poses"] = [p for p in follow["poses"] if p["shot"] != "edit"]
+    with pytest.raises(ValueError, match="selection"):
+        list(schedule(trimmed))
+    name, _, hashes, pair = next(schedule(panel))
+    doc = read(GRIDS / name)
+    with pytest.raises(ValueError, match="integer"):
+        replay(doc, hashes, {**pair, "min_block_xyxy": [0, 0, 16, 16]})
+    pair["gates"]["min_block_ssim"] = True
+    pair["spatial_passed"] = True
+    with pytest.raises(ValueError, match="gate"):
+        list(schedule(panel))
+    with pytest.raises(ValueError, match="gate"):
+        replay(doc, hashes, pair)

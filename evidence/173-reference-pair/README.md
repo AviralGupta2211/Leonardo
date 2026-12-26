@@ -59,7 +59,8 @@ The [nine grids](grids) link each high-sample PNG pair by hash and store integer
 in raster order. Each row gives pixel count, sum of each channel of the pair, their two
 sums of squares and the sum of products. The replay computes population covariance in
 integers before the ratios. It checks all 73,440 scores against the reported failing sets,
-minima and means. These moments alone cannot verify RGB, camera setup or the raw capture.
+minima, minimum locations and means. It reapplies the spatial limits to the stored
+measurements and derives the escalation schedule. These moments alone cannot verify RGB, camera setup or the raw capture.
 
 Run with Python 3.11 and the test dependencies from the repository root.
 
@@ -85,7 +86,8 @@ capture_pair 2048 14009 1,48,96 edit original
 python -m experiments.reference_pair "$D" "$OUT" "$D/primary.json"
 python -c 'import json,sys
 d=json.load(open(sys.argv[1]))
-assert d["required_4096"] == {"original":[1,48],"edit":[96]}' "$D/primary.json" || exit 1
+if d["required_4096"] != {"original":[1,48],"edit":[96]}:
+    sys.exit("Different failure set")' "$D/primary.json" || exit 1
 
 for shot in edit original
 do

@@ -7,19 +7,46 @@ from pathlib import Path
 
 from .lathe_record import read
 from .lathe_schema import require
-from .reference_iv import BLOCK, LIMITS, SIZE, pinned
-from .reference_pair import SEEDS
+from .reference_iv import BLOCK, FIELDS, LIMITS, SIZE, pinned
+from .reference_pair import SEEDS, _failures
 from .reference_witness import moments, score
+
+
+def _gates(row):
+    """Reapply thresholds to the recorded measurements, independently of pass flags."""
+    gates = {}
+    for name, field in FIELDS.items():
+        v = row[field]
+        if name == "max_temporal_mae":
+            require(v is None, "Unexpected motion")
+            gates[name] = None
+        else:
+            require(type(v) in (int, float) and math.isfinite(v), "Nonfinite measurement")
+            gates[name] = v >= LIMITS[name] if name.startswith("min_") else v <= LIMITS[name]
+    passed = False not in gates.values()
+    require(
+        set(row["gates"]) == set(gates)
+        and all(row["gates"][k] is v for k, v in gates.items())
+        and row["spatial_passed"] is passed,
+        "Wrong spatial gate",
+    )
+    return passed
 
 
 def schedule(report):
     """Bind every moment file to the two recorded PNG identities and one pose."""
     require(report["thresholds"] == LIMITS and report["schema"] == "reference-pair/1", "Protocol")
+    required = {}
+    requested = report["escalation_requested"]
+    require(type(requested) is bool, "Invalid escalation flag")
     for part, level in (("primary", 2048), ("escalation", 4096)):
         panel = report[part]
-        if panel is None:
-            require(part == "escalation", "Missing primary")
-            continue
+        if level == 4096:
+            require(report["required_4096"] == required, "Wrong escalation selection")
+            require((panel is not None) == (requested and bool(required)), "Missing or extra panel")
+            if panel is None:
+                continue
+        require(panel is not None, "Missing primary")
         coverage = (
             {"original": [1, 48, 96], "edit": [1, 48, 96]}
             if level == 2048
@@ -32,6 +59,10 @@ def schedule(report):
             s, f = pose["shot"], pose["frame"]
             require((s, f) in wanted - seen, "Unexpected or repeated view")
             seen.add((s, f))
+            pair = pose["within"][str(level)]
+            require(pair["frame"] == f, "Mismatched view")
+            if not _gates(pair) and level == 2048:
+                required.setdefault(s, []).append(f)
             hashes = []
             for seed in SEEDS[level]:
                 (digest,) = (
@@ -45,6 +76,11 @@ def schedule(report):
             name = f"{level}-{s}-{f:04}.json"
             yield name, (level, s, f), hashes, pose["within"][str(level)]
         require(seen == wanted, "Incomplete views")
+        failed = list(_failures(panel["poses"], level))
+        require(
+            panel["failures"] == failed and panel["spatial_passed"] is (not failed),
+            "Inconsistent failure list",
+        )
 
 
 def replay(document, hashes, expected):
@@ -70,8 +106,14 @@ def replay(document, hashes, expected):
     )
     scores = list(map(score, rows))
     failed = [i for i, value in enumerate(scores) if value < LIMITS["min_block_ssim"]]
+    weakest = min(range(len(scores)), key=scores.__getitem__)
+    y, x = divmod(weakest, columns)
+    box = [x * BLOCK, y * BLOCK, min(width, (x + 1) * BLOCK), min(height, (y + 1) * BLOCK)]
+    _gates(expected)
     require(
-        failed == expected["disagreement_indices"]
+        box == expected["min_block_xyxy"]
+        and (not failed) is expected["gates"]["min_block_ssim"]
+        and failed == expected["disagreement_indices"]
         and len(failed) == expected["disagreements"]
         and math.isclose(min(scores), expected["min_block_ssim"], abs_tol=1e-12, rel_tol=0)
         and math.isclose(math.fsum(scores) / len(rows), expected["ssim"], abs_tol=1e-12, rel_tol=0),
