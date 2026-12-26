@@ -426,3 +426,26 @@ def test_review_cannot_relabel_another_workers_run(ledger):
     ledger.save(ticket, "writer", B, now=1003, evidence="changes")
     with pytest.raises(ValueError, match="review identity"):
         ledger.verify(TASK.issue, 1, now=1004, **PROOF)
+
+
+@pytest.mark.parametrize("case", ["too-early", "duplicate", "contradiction"])
+def test_rejected_settlement_is_still_an_observation(ledger, case):
+    other = replace(TASK, issue=11, files=("other",))
+    ledger.intake("d2", other)
+    options = OPTIONS | {"charge": {"weekly": 25, "five_hour": 25}}
+    ticket = ledger.reserve(TASK, **options)
+    ledger.acknowledge(ticket, "run", now=1002)
+    ledger.save(ticket, "run", B, now=1003, evidence="results")
+    old = METER
+    seen = 1003
+    if case != "too-early":
+        old = replace(METER, observed_at=1004)
+        ledger.settle(10, 1, snapshot=old, now=1004, reflected="first")
+        seen = 1005 if case == "duplicate" else 1004
+    exhausted = replace(
+        METER, observed_at=seen, windows=dict(METER.windows, weekly=Window(80, 8000))
+    )
+    with pytest.raises(ValueError):
+        ledger.settle(10, 1, snapshot=exhausted, now=1005, reflected="invalid")
+    with pytest.raises(ValueError, match="older observation|fresh observation"):
+        Ledger(ledger.db.parent).reserve(other, **(options | {"now": 1006, "snapshot": old}))

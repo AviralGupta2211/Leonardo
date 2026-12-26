@@ -135,7 +135,11 @@ class Ledger:
                 )
                 # A rejected late receipt must not undo the expiry that rejected it.
                 # Likewise remember fresh usage even when no headroom remains.
-                if reading is not None:
+                if (
+                    type(reading) is Snapshot
+                    and 0 <= now - reading.observed_at <= 300
+                    and all(now < w.resets_at for w in reading.windows.values())
+                ):
                     try:
                         recorded = db.execute(
                             "SELECT observed FROM conflicts WHERE worker=?", (reading.provider,)
@@ -214,13 +218,7 @@ class Ledger:
         """Charge in hundredths of a percentage point, including review and margin."""
         integer(now)
         body = packet.encode()
-        observed = (
-            type(snapshot) is Snapshot
-            and snapshot.provider == packet.worker
-            and 0 <= now - snapshot.observed_at <= 300
-            and all(now < w.resets_at for w in snapshot.windows.values())
-        )
-        with self._transaction(now, snapshot if observed else None) as db:
+        with self._transaction(now, snapshot) as db:
             require(type(snapshot) is Snapshot, "missing allowance")
             require(claim_clear is True and sha(live_revision) == packet.revision, "recheck GitHub")
             require(integer(seconds) <= 300, "step too long")
@@ -395,8 +393,9 @@ class Ledger:
 
     def settle(self, issue, generation, *, snapshot: Snapshot, now, reflected: str):
         """Only after supervisor verified this charge is reflected in a new reading."""
-        label(reflected)
-        with self._transaction(now) as db:
+        with self._transaction(now, snapshot) as db:
+            require(type(snapshot) is Snapshot, "missing allowance")
+            label(reflected)
             row = db.execute(
                 "SELECT * FROM attempts WHERE issue=? AND generation=?",
                 (integer(issue), integer(generation)),
@@ -411,7 +410,6 @@ class Ledger:
                 and all(w.resets_at > now for w in snapshot.windows.values()),
                 "unsettled charge needs fresh evidence",
             )
-            _observe(db, snapshot)
             db.execute(
                 "UPDATE attempts SET settled=? WHERE issue=? AND generation=?",
                 (reflected, issue, generation),
