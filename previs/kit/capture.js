@@ -1,6 +1,6 @@
 // The pose of a captured move at any moment. lib/bvh.mjs makes moves from BVH files; moves/ holds
 // a few. A figure plays them with perform() and follow() in things.js.
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { MOVE_BONES } from '../lib/bvh.mjs';
 import { clamp } from './ease.js';
 import { hash } from './random.js';
@@ -128,16 +128,59 @@ export function loops(moves, heights, seed = 0) {
   throw new Error('too many mixed strides to follow');
 }
 
+// Linear interpolation collapses an arm when the two directions are opposites.
+// For that small cone rotate through a deterministic arc and keep the original scale.
+function crossPose(a, b, u) {
+  const row = a.map((n, k) => n + (b[k] - n) * u);
+  for (let k = 3; k < a.length; k += 3) {
+    const x = new Vector3().fromArray(a, k);
+    const y = new Vector3().fromArray(b, k);
+    const left = x.length(), right = y.length();
+    if (x.dot(y) >= -0.98 * left * right) continue;
+    x.divideScalar(left);
+    y.divideScalar(right);
+    const turn = new Quaternion().setFromUnitVectors(x, y);
+    x.applyQuaternion(new Quaternion().slerp(turn, u)).multiplyScalar(left + (right - left) * u);
+    x.toArray(row, k);
+  }
+  return row;
+}
+
 // One movement made of pieces of others: splice([[wait, 0, 1.2], [haul, 0.5, 2]]) stands for 1.2
 // seconds and then pulls. Each piece passes into the next within `over` seconds, on the same spot.
 export function splice(pieces, over = 0.3) {
   const rate = 60; // frames a second of every move, see FORMATS.md
+  if (!Array.isArray(pieces) || !pieces.length) throw new Error('splice needs a piece');
+  if (!Number.isFinite(over) || over < 0) throw new Error('invalid splice overlap');
   const wide = Math.round(over * rate);
   const cut = pieces.map(([move, from = 0, to = move.seconds]) => {
     if (move.loop) throw new Error(`splice joins movements that do not repeat, and "${move.name}" does`);
-    const some = move.frames.slice(Math.round(from * rate), Math.round(to * rate) + 1);
-    if (some.length < 2 * wide) throw new Error(`the piece of "${move.name}" from ${from} to ${to} s is too short to pass into another in ${over} s`);
-    return some;
+    checkBones(move);
+    if (![from, to, move.seconds].every(Number.isFinite) || from < 0 || to <= from || to > move.seconds) {
+      throw new Error(`invalid interval for "${move.name}"`);
+    }
+    // The exporter rounds seconds to four decimals after resampling. That rounding
+    // can cross a half-frame (e.g. 3.3917 s, 204 frames including frame zero).
+    if (!Array.isArray(move.frames) || Math.abs(move.seconds * rate - (move.frames.length - 1)) > 0.504) {
+      throw new Error(`interval exceeds the recording for "${move.name}"`);
+    }
+    const first = Math.round(from * rate);
+    const last = Math.min(Math.round(to * rate), move.frames.length - 1);
+    if (last - first + 1 < Math.max(2, 2 * wide)) {
+      throw new Error(`the piece of "${move.name}" from ${from} to ${to} s is too short to pass into another in ${over} s`);
+    }
+    // The coordinate triples follow this recording's own editable bone list.
+    const offsets = pieces[0][0].bones.map((name) => 3 + 3 * move.bones.indexOf(name));
+    return Array.from({ length: last - first + 1 }, (_, i) => {
+      const source = read(move, first + i);
+      const row = source.slice(0, 3);
+      for (const k of offsets) {
+        const n = Math.hypot(source[k], source[k + 1], source[k + 2]);
+        if (!n || !Number.isFinite(n)) throw new Error('invalid captured direction in splice');
+        row.push(source[k], source[k + 1], source[k + 2]);
+      }
+      return row;
+    });
   });
   const frames = cut.reduce((done, next) => {
     const [a, b] = [done.at(-1 - Math.floor(wide / 2)), next[Math.floor(wide / 2)]];
@@ -146,11 +189,12 @@ export function splice(pieces, over = 0.3) {
     const join = Array.from({ length: wide }, (_, i) => {
       const x = (i + 1) / (wide + 1);
       const u = x * x * (3 - 2 * x);
-      return done[last + i].map((n, k) => n + (here[i][k] - n) * u);
+      return crossPose(done[last + i], here[i], u);
     });
     return [...done.slice(0, last), ...join, ...here.slice(wide)];
   });
   const moves = pieces.map(([move]) => move);
-  return { ...moves[0], name: moves.map((m) => m.name).join('+'), credit: [...new Set(moves.map((m) => m.credit))].join('; '),
+  return { ...moves[0], bones: [...moves[0].bones], name: moves.map((m) => m.name).join('+'),
+    credit: [...new Set(moves.map((m) => m.credit))].join('; '),
     seconds: (frames.length - 1) / rate, frames };
 }

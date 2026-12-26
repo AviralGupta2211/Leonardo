@@ -13,6 +13,13 @@ export const GAUGE = 36;
 export const vec = (p) => (Array.isArray(p) ? new Vector3(...p) : p.clone());
 const value = (x, ...args) => (typeof x === 'function' ? x(...args) : x);
 
+// A held frame needs the world at the start of the shot. Carry that requirement through
+// composed rigs, but keep the actual position in the shot's own cache. Stages can share rigs.
+function withStart(needed, rig) {
+  if (needed) rig.needsStart = true;
+  return rig;
+}
+
 // The used part of the sensor in millimetres. The long side is always 36 mm.
 export const sensor = (aspect) =>
   (aspect >= 1 ? { w: GAUGE, h: GAUGE / aspect } : { w: GAUGE * aspect, h: GAUGE });
@@ -111,7 +118,7 @@ export function through(keys, options = {}) {
 export function between(a, b, options = {}) {
   only('cam.between', options, ['ease', 'from', 'to']);
   const { ease = 'smooth', from = 0, to } = options;
-  return (t, w, s) => {
+  return withStart(a.needsStart || b.needsStart, (t, w, s) => {
     const p = a(t, w, s);
     const q = b(t, w, s);
     const u = easing(ease)((t - from) / ((to ?? s.seconds) - from));
@@ -122,7 +129,7 @@ export function between(a, b, options = {}) {
     const pos = p.pos.lerp(q.pos, u);
     return { pos, look: aim.add(pos), lens: p.lens * (q.lens / p.lens) ** u,
       roll: lerp(p.roll, q.roll, u) };
-  };
+  });
 }
 
 // Compose a shot the way a director asks for it. The rig works out where the camera must stand.
@@ -158,21 +165,21 @@ export function frame(subject, options = {}) {
     const y = options.y ?? (preset && who.skull ? preset.eyes : 0.5);
     return { pos, target, x, y, mm };
   };
-  return (t, w, s) => {
+  return withStart(options.hold, (t, w, s) => {
     const p = options.hold ? s.once(`frame/${options.hold}`, () => place(0, w, s)) : place(t, w, s);
     return { pos: p.pos.clone(), roll, lens: p.mm,
       look: aimed(p.pos, p.target, p.x, p.y, p.mm, s.aspect) };
-  };
+  });
 }
 
 // Keep a rig's position but turn it so the subject stays at (x, y) of the frame.
 export function aim(rig, subject, options = {}) {
   only('cam.aim', options, ['x', 'y']);
   const { x = 0.5, y = 0.45 } = options;
-  return (t, w, s) => {
+  return withStart(rig.needsStart, (t, w, s) => {
     const p = rig(t, w, s);
     return { ...p, look: aimed(p.pos, pointOf(subject, t, w), value(x, t), value(y, t), p.lens, s.aspect) };
-  };
+  });
 }
 
 // Circle a point or a thing. Angles are compass degrees seen from above, 0 being +Z.
@@ -214,15 +221,17 @@ export function ride(subject, options = {}) {
 export function move(rig, options) {
   only('cam.move', options, ['by', 'from', 'to', 'ease', 'carry']);
   const { by, from = 0, to, ease = 'smooth', carry = true } = options;
-  return (t, w, s) => {
+  return withStart(rig.needsStart, (t, w, s) => {
     const p = rig(t, w, s);
     const step = vec(by).multiplyScalar(easing(ease)((t - from) / ((to ?? s.seconds) - from)));
     return { ...p, pos: p.pos.add(step), look: carry ? p.look.add(step) : p.look };
-  };
+  });
 }
 
 // Change the lens during the shot: zoom(rig, [[0, 35], [4, 70]]).
-export const zoom = (rig, keys, ease = 'smooth') => (t, w, s) => ({ ...rig(t, w, s), lens: keyed(t, keys, ease) });
+export const zoom = (rig, keys, ease = 'smooth') => withStart(rig.needsStart, (t, w, s) => ({
+  ...rig(t, w, s), lens: keyed(t, keys, ease),
+}));
 
 // Hold the camera in the hand. `amount` is the shake in degrees (root mean square) on each axis:
 // 0.2 is a calm operator, 0.6 someone walking, 1.5 a search. `steps` adds footfalls per second.
@@ -248,5 +257,5 @@ export function handheld(rig, options = {}) {
   };
   held.smooth = rig.smooth ?? rig; // the intended path, which the shot spec describes
   held.shake = amount;
-  return held;
+  return withStart(rig.needsStart, held);
 }

@@ -7,6 +7,8 @@ import { Animal, Assembly, Person, Thing } from './things.js';
 import { layout } from './film.js';
 
 export class Stage {
+  #started = new WeakSet();
+
   constructor(film) {
     this.film = layout(film);
     this.scene = new THREE.Scene();
@@ -80,6 +82,11 @@ export class Stage {
 
   // Set the world to `t` seconds into a shot. The result depends on nothing but the two arguments.
   at(shot, t) {
+    // The same shot may come from another stage's layout. Use this world's cache.
+    const local = this.film.shots[shot.index - 1] ?? shot;
+    // A held camera reads the live subject when it first frames it. On a cold seek,
+    // pose the opening once, keeping the same shot.once cache for the requested time.
+    if (t !== 0 && shot.camera.needsStart && !this.#started.has(local)) this.at(shot, 0);
     for (const r of this.rest) {
       r.node.position.copy(r.position);
       r.node.quaternion.copy(r.quaternion);
@@ -88,7 +95,7 @@ export class Stage {
     }
     for (const thing of this.things) thing.reset();
     const story = shot.story + t * shot.speed;
-    const s = { ...shot, t, u: t / shot.seconds, story, sensor: this.sensor };
+    const s = { ...shot, once: local.once, t, u: t / shot.seconds, story, sensor: this.sensor };
     this.scene.updateMatrixWorld(true);
     this.film.act?.(story, this.world, s);
     this.scene.updateMatrixWorld(true);
@@ -96,6 +103,7 @@ export class Stage {
     this.scene.updateMatrixWorld(true);
     const pose = shot.camera(t, this.world, s);
     this.point(pose);
+    if (t === 0 && shot.camera.needsStart) this.#started.add(local);
     return { shot, t, story, pose };
   }
 
