@@ -353,21 +353,25 @@ class Scene:
         if not 0 <= slot < len(shown.material_slots):
             return False
         material = shown.material_slots[slot].material
-        if not material or not material.node_tree:
+        if not material or not material.use_nodes or not material.node_tree:
             return False
         # The kit's glass flag captures authoring time. A keyframe can subsequently
         # open or close the pane. Use the active output and its evaluated socket.
         output = material.node_tree.get_output_node("CYCLES")
-        surface = output.inputs.get("Surface") if output else None
+        surface = output.inputs.get("Surface") if output and not output.mute else None
         if not surface or len(surface.links) != 1:
             return False
-        node = surface.links[0].from_node
+        link = surface.links[0]
+        if not link.is_valid or link.is_muted:
+            return False
+        node = link.from_node
         if node.type != "BSDF_PRINCIPLED" or node.mute:
             return False
         transmission = node.inputs.get("Transmission Weight")
-        return bool(
-            transmission and not transmission.is_linked and transmission.default_value > 0.5
-        )
+        metallic = node.inputs.get("Metallic")
+        if not transmission or not metallic or transmission.is_linked or metallic.is_linked:
+            return False
+        return transmission.default_value * (1.0 - metallic.default_value) > 0.5
 
     @contextmanager
     def meshes(self, objects):

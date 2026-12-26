@@ -28,6 +28,7 @@ inside on frame 1. This percentage describes vertices, not visible screen area.
 | Orthographic origins and closely spaced surfaces | 2 / 2 | 0 / 2 |
 | Mixed face materials, then a translated pane and a thin blocker | 2 / 2 | 0 / 2 |
 | A close-up and a card behind panes opening and closing in opposite directions | 1 / 1 | 0 / 1 |
+| Disabled nodes, muted links, muted outputs and shaders, metal and active glass | 1 / 1 | 0 / 1 |
 | Intentional close-up, moving dense panel and inconclusive bounds | 0 / 2 | 0 / 2 |
 
 The candidate checks every required integer frame until a counterexample or witness settles the
@@ -38,7 +39,9 @@ cameras. The current visibility test still samples faces and screen rays, with a
 glass rule. A glass face can transmit a ray. A glass material assigned elsewhere on the same
 mesh cannot make an opaque face transparent. For the active Principled shader, a keyframed
 transmission value takes precedence over the original material settings. The test only
-looks through direct, unmuted Principled shaders with unlinked transmission above 0.5.
+looks through active direct Principled shaders with unlinked transmission and metallic
+values. It requires transmission times the nonmetallic fraction to exceed 0.5. A muted
+shader, disabled node tree, muted output or inactive surface link is an occluder.
 After a glass hit the ray advances by a small
 step based on the crossing axis. Moving the scene sideways no longer enlarges that gap for
 an axis-aligned pane. Linked shaders, refraction and very thin layers near the limits of
@@ -75,7 +78,7 @@ PYTHONPATH=src python -m pytest -q tests/test_create_*.py
 
 On the Mac, the replay used `--blender /path/to/Blender` and tests used the equivalent native
 Blender command with factory startup and automatic script execution disabled. To run only the
-19 added tests against the base, use the following from the candidate checkout. Expect 17
+20 added tests against the base, use the following from the candidate checkout. Expect 18
 failures and two passes. The two mixed-material tests also failed on the first repair at
 `7265ff9`. Independent review then found that `0f02d7d` let a closing shutter pass at
 the opaque endpoint. The new test requires opposite answers at the two endpoints and

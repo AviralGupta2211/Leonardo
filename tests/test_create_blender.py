@@ -494,3 +494,28 @@ def test_animated_glass_follows_the_evaluated_transmission_in_both_directions(tm
     for name, expected in (("Opening", "end"), ("Closing", "start")):
         for when in ("start", "end", "always"):
             assert rows["visible", name, when]["passed"] is (when == expected), (name, when, rows)
+
+
+def test_only_active_transmitting_surface_can_reveal_a_close_up(tmp_path):
+    names = ("Disabled", "Muted link", "Muted output", "Muted shader", "Metal", "Active")
+    source = f"""
+    def strip(name, x, w, y, top, mat):
+        corners = [(x-w,y,-0.6),(x+w,y,-0.6),(x+w,y,top),(x-w,y,top)]
+        return kit.mesh(name, corners, [(0,1,2,3)], mat)
+    for i, name in enumerate({names!r}):
+        x = (i - 2.5) * 0.55
+        strip(name, x, 0.2, 0, 4, paint)
+        mat = kit.material(name+" glass", "white", glass=1, metal=float(name=="Metal"))
+        output = mat.node_tree.get_output_node("CYCLES")
+        if i == 0:
+            mat.use_nodes = False
+        elif i == 1:
+            output.inputs["Surface"].links[0].is_muted = True
+        elif i == 2:
+            output.mute = True
+        elif i == 3:
+            mat.node_tree.nodes["Principled BSDF"].mute = True
+        strip(name+" cover", x, 0.24, -0.04, 1.4, mat)
+"""
+    rows, _ = measure(tmp_path, source, [("visible", name, "start") for name in names])
+    assert [name for name in names if rows["visible", name, "start"]["passed"]] == ["Active"]
