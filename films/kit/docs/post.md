@@ -157,6 +157,17 @@ more than the noise measured from the two halves. Missing buffers are skipped.
 deviations; higher smooths more), `sigma_z` 1, `firefly` 4 (0 keeps all), `albedo_floor` 0.02.
 For other settings set `film.denoise` to a function that calls `lk::post::denoise(frame, params)`.
 
+Two repairs are off by default, so existing films render as before:
+
+- `keep_motion` (pixels, try 3): what travels further than this during the exposure is found from
+  `Frame::motion`, kept out of the averages of what stands still, and given back its unfiltered
+  samples. It stops the filter from stair-stepping the outline of a motion-blurred object. Give
+  those frames more samples, because the streak is no longer cleaned.
+- `defocus` (share of a pixel's blur circle, try 0.5): out-of-focus pixels are averaged over that
+  share of their own circle of confusion as a last step, which removes the speckle sixteen lens
+  samples leave in a large blur. It needs the camera: `lk::post::denoise(frame, params, &cam)`,
+  with `ctx.cam` from the `PostCtx`.
+
 The test holds it to this on a synthetic render with 25% noise: error falls 7 times, pixel-fine
 texture survives, edges of geometry and shadow keep 96% of their contrast, fireflies go.
 
@@ -170,6 +181,7 @@ texture survives, edges of geometry and shadow keep 96% of their contrast, firef
 - `ColorPipe(look).apply(c)`: steps 3 and 4 for one colour.
 - `fade_in_out(ctx.f, in_seconds, out_seconds)`: the value for `Look::fade` across a shot.
 - `grain_field(w, h, size, seed, frame)`: noise with mean 0 and deviation 1.
+- `apply_grain(display, look, ctx)`: step 6 on its own, for a film that composes its finish itself.
 - `Lut3D`: `load`, `save`, `bake(n, fn)`, `identity(n)`, `apply(c)` for 3D `.cube` tables.
 - `histogram(display, bins)`, `waveform(display, w, h)`: scopes.
 
@@ -222,6 +234,10 @@ cores (1.7 to 3.8 s on busy ones). Default look: 0.9 s of processor time, 0.3 to
   `film.grade`.
 - `custom` and `custom_display` run on several threads and must not share state.
   `custom_display` gets display values: a table built for log or linear input is wrong here.
-- `ColorPipe` leaves exposure out and keeps a pointer to the look's `custom`: the `Look` must
-  outlive it.
+- `ColorPipe` leaves exposure out. It holds its own copy of the look's `custom`, so it may outlive
+  the `Look` it was built from.
+- **Titles belong in `Look::overlay`**, a function that draws on the display image after sharpening
+  and before grain, fade and letterbox, so the type carries the picture's grain and fades with it:
+  `look.overlay = [card](const lk::PostCtx& c, lk::Image& display) { ... };`. A title drawn after
+  `grade_frame` sits on top of the grain. The overlay is never called in guide mode.
 - Distortion crops the picture slightly. Output is sRGB only: no HDR, no 1D tables.

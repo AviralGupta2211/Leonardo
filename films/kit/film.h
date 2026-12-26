@@ -480,8 +480,11 @@ inline bool save_pass(const std::string& path, const Image& img, const Json* met
 }
 
 inline bool load_pass(const std::string& path, Image& img, Json& meta, int w, int h) {
-  using File = std::unique_ptr<FILE, decltype(&std::fclose)>;
-  File f(std::fopen(path.c_str(), "rb"), std::fclose);
+  struct Close {
+    void operator()(FILE* fp) const { std::fclose(fp); }
+  };
+  using File = std::unique_ptr<FILE, Close>;
+  File f(std::fopen(path.c_str(), "rb"));
   int32_t head[4];
   if (!f || std::fread(head, sizeof(head), 1, f.get()) != 1 ||
       (head[0] != lkf1 && head[0] != lkf2) || !valid_image(head[1], head[2], head[3]))

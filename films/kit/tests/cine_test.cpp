@@ -77,6 +77,9 @@ static void test_framing() {
           "%s: subject height on screen %.4f, want %.4f (1%%), top of framed part at (%.3f, %.3f)", sp.name, got, want, ft.x, ft.y);
     if (sp.lo == 0)
       near(cn::measured_height(cam, who, ASPECT), want, 0.01 * want, strf("%s: whole figure as a share of frame height", sp.name).c_str());
+    // Every size, tight ones included: the measured height is the size's own figure, although the
+    // feet are far outside the frame and deeper than the head.
+    near(cn::measured_height(cam, who, ASPECT), want, 0.002 * want, strf("%s: measured_height equals screen_height", sp.name).c_str());
     float dist = distance(cam.pos, who.eyes());
     check(dist < last_dist, "%s: camera at %.2f m, closer than the size before", sp.name, dist);
     last_dist = dist;
@@ -90,6 +93,8 @@ static void test_framing() {
           sp.name, b.y - a.y, span);
     check(vis && std::fabs(a.x - cn::left_third) < 0.002 && std::fabs(a.y - sp.top) < 0.004,
           "%s angled: top of framed part at (%.4f, %.4f), want (%.4f, %.4f)", sp.name, a.x, a.y, cn::left_third, sp.top);
+    near(cn::measured_height(cam, who, ASPECT), cn::screen_height(size), 0.002 * cn::screen_height(size),
+         strf("%s angled: measured_height equals screen_height", sp.name).c_str());
     Vec3 to_cam = cam.pos - who.eyes();
     double az = radians(wrap_deg(degrees(cn::azimuth_of(to_cam) - cn::azimuth_of(who.facing)))), el = cn::elevation_of(to_cam);
     check(std::fabs(degrees((float)az) - 30) < 0.05 && std::fabs(degrees((float)el) - 10) < 0.05,
@@ -109,6 +114,35 @@ static void test_framing() {
   cam.project(who.top(), ASPECT, s);
   check(std::fabs(s.y - 0.15) < 0.004 && std::fabs(s.x - cn::right_third) < 0.003 && cam.roll == 0.2f,
         "dutch angle 0.2 rad keeps the head at (%.4f, %.4f)", s.x, s.y);
+  // A dutch angle does not shorten the measured height, and nor does a shifted lens.
+  fr.size = cn::ShotSize::MediumCloseUp;
+  cam = cn::frame(who, fr, cn::lens(28), ASPECT);
+  {
+    cn::Framing level = fr;
+    level.roll = 0;
+    Camera flat = cn::frame(who, level, cn::lens(28), ASPECT);
+    near(cn::measured_height(cam, who, ASPECT), cn::measured_height(flat, who, ASPECT), 0.01 * cn::screen_height(fr.size),
+         "dutch medium close-up with 0.15 headroom: measured height equals the level frame's");
+  }
+  // The reported case: the page's quick start, a medium close-up on the left third from 30 degrees
+  // round. The plain projection of feet and head reads 3.07; the picture shows 3.32.
+  {
+    cn::Subject hero = cn::Subject::person_at(Vec3(0, 0, 0), 1.75f);
+    cn::Framing q;
+    q.size = cn::ShotSize::MediumCloseUp; q.screen_x = cn::left_third; q.azimuth = radians(-30.0f);
+    Camera qc = cn::frame(hero, q, cn::lens(50, 2.8f));
+    near(cn::projected_height(qc, hero, ASPECT), 3.07, 0.01, "quick-start medium close-up: plain projection of the whole axis");
+    near(cn::measured_height(qc, hero, ASPECT), cn::screen_height(q.size), 0.002 * cn::screen_height(q.size), "quick-start medium close-up: measured_height");
+    near(cn::screen_height(q.size), 3.3214, 1e-3, "medium close-up: nominal height of the figure in frame heights");
+    // A figure wholly in frame: the two measures are the same thing.
+    q.size = cn::ShotSize::Full; q.elevation = radians(15.0f);
+    qc = cn::frame(hero, q, cn::lens(35));
+    near(cn::measured_height(qc, hero, ASPECT), cn::projected_height(qc, hero, ASPECT), 1e-5, "full figure, camera 15 deg above: measured equals projected");
+    // Behind the camera, and partly behind it.
+    Camera away = qc;
+    away.target = qc.pos + (qc.pos - qc.target);
+    check(cn::measured_height(away, hero, ASPECT) == 0 && cn::projected_height(away, hero, ASPECT) == 0, "a subject behind the camera measures 0");
+  }
   // Shifted lens.
   Camera sh = cn::lens(35);
   sh.shift = Vec2(0.05f, -0.1f);
@@ -117,6 +151,9 @@ static void test_framing() {
   cam = cn::frame(who, fr, sh, ASPECT);
   cam.project(who.top(), ASPECT, s);
   check(std::fabs(s.x - 0.4) < 0.002 && std::fabs(s.y - 0.08) < 0.003, "shifted lens: head at (%.4f, %.4f), want (0.4, 0.08)", s.x, s.y);
+  fr.size = cn::ShotSize::CloseUp;
+  near(cn::measured_height(cn::frame(who, fr, sh, ASPECT), who, ASPECT), cn::screen_height(fr.size), 0.002 * cn::screen_height(fr.size),
+       "shifted lens, close-up: measured height");
   // Scale: 1.25 looser shows a quarter more.
   fr = cn::Framing();
   fr.size = cn::ShotSize::Wide;
@@ -239,6 +276,8 @@ static void test_moves() {
       {"crane", [&](float u) { return cn::crane(c0, 2.0f, u); }},
       {"push_in", [&](float u) { return cn::push_in(c0, 1.0f, u); }},
       {"pull_out", [&](float u) { return cn::pull_out(c0, 1.0f, u); }},
+      {"push_in_on", [&](float u) { return cn::push_in_on(c0, Vec3(1.5f, 1.2f, 0.5f), 1.0f, u); }},
+      {"pull_out_from", [&](float u) { return cn::pull_out_from(c0, Vec3(1.5f, 1.2f, 0.5f), 1.0f, u); }},
       {"pan", [&](float u) { return cn::pan(c0, radians(30.0f), u); }},
       {"tilt", [&](float u) { return cn::tilt(c0, radians(10.0f), u); }},
       {"arc", [&](float u) { return cn::arc(c0, centre, radians(90.0f), u); }},
@@ -268,6 +307,46 @@ static void test_moves() {
   near(distance(e.pos, c0.target), d0 + 1.0, 1e-5, "pull-out end: distance to target");
   e = cn::push_in(c0, 100.0f, 1.0f);
   near(distance(e.pos, c0.target), 0.05, 1e-4, "push-in stops 5 cm short of the target");
+  // Push in on a subject composed off centre: the page's quick start, eyes on the left third.
+  {
+    cn::Subject hero = cn::Subject::person_at(Vec3(0, 0, 0), 1.75f);
+    cn::Framing q;
+    q.size = cn::ShotSize::MediumCloseUp; q.screen_x = cn::left_third; q.azimuth = radians(-30.0f);
+    const Camera start = cn::frame(hero, q, cn::lens(50, 2.8f));
+    Vec2 s0, s1, s2;
+    start.project(hero.eyes(), ASPECT, s0);
+    cn::push_in(start, 0.4f, 1.0f).project(hero.eyes(), ASPECT, s1);
+    check(std::fabs(s0.x - 0.335) < 0.002 && std::fabs(s1.x - 0.260) < 0.003,
+          "push_in along the lens axis: eyes framed at x = %.3f slide to %.3f over 0.4 m (reported 0.335 to 0.260)", s0.x, s1.x);
+    double drift = 0, turn = 0;
+    for (int i = 0; i <= 20; ++i) {
+      Camera c = cn::push_in_on(start, hero.eyes(), 0.4f, (float)i / 20.0f);
+      c.project(hero.eyes(), ASPECT, s2);
+      drift = std::max(drift, (double)std::max(std::fabs(s2.x - s0.x), std::fabs(s2.y - s0.y)));
+      turn = std::max(turn, (double)length(normalize(c.target - c.pos) - normalize(start.target - start.pos)));
+    }
+    check(drift < 1e-4 && turn < 1e-6, "push_in_on: eyes stay at (%.3f, %.3f) all the way, largest drift %.6f; the view does not turn", s0.x, s0.y, drift);
+    Camera end = cn::push_in_on(start, hero, 0.4f, 1.0f);
+    float before = distance(start.pos, hero.eyes());
+    near(distance(end.pos, hero.eyes()), before - 0.4, 1e-5, "push_in_on end: 0.4 m closer to the eyes");
+    near(distance(end.pos, end.target), dot(hero.eyes() - end.pos, normalize(end.target - end.pos)), 1e-4,
+         "push_in_on end: the target is still at the depth of the eyes, so they stay in focus");
+    near(cn::measured_height(end, hero, ASPECT) / cn::measured_height(start, hero, ASPECT), 1.38, 0.08, "push_in_on end: the figure is larger by about the ratio of the distances");
+    Camera fixed = start;
+    fixed.focus = 1.2f;
+    near(cn::push_in_on(fixed, hero, 0.4f, 1.0f).focus, 1.2 - dot(end.pos - start.pos, normalize(start.target - start.pos)), 1e-5,
+         "push_in_on: a set focus distance shortens by the depth the camera gained");
+    near(distance(cn::push_in_on(start, hero, 100.0f, 1.0f).pos, hero.eyes()), 0.05, 1e-4, "push_in_on stops 5 cm short of the point");
+    Camera back = cn::pull_out_from(start, hero, 0.4f, 1.0f);
+    back.project(hero.eyes(), ASPECT, s2);
+    check(std::fabs(distance(back.pos, hero.eyes()) - (before + 0.4f)) < 1e-5f && std::fabs(s2.x - s0.x) < 1e-4f && std::fabs(s2.y - s0.y) < 1e-4f,
+          "pull_out_from end: 0.4 m further from the eyes, which stay at (%.3f, %.3f)", s2.x, s2.y);
+    // A subject on the lens axis: the two moves are the same move.
+    Camera centred = cn::lens(35);
+    centred.pos = Vec3(0, 1.6f, 4); centred.target = Vec3(0, 1.6f, 0);
+    Camera a = cn::push_in(centred, 1.0f, 0.7f), b = cn::push_in_on(centred, centred.target, 1.0f, 0.7f);
+    check(length(a.pos - b.pos) < 1e-6f && length(a.target - b.target) < 1e-5f, "push_in_on a point on the lens axis is push_in");
+  }
   e = cn::pan(c0, radians(30.0f), 1.0f);
   Vec3 f1 = normalize(e.target - e.pos);
   float turned = wrap_deg(degrees(cn::azimuth_of(f0) - cn::azimuth_of(f1)));

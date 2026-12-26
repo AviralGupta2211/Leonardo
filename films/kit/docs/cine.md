@@ -132,6 +132,7 @@ Each move takes the start camera, an amount, progress `u` from 0 to 1 and an opt
 | `truck(cam, metres, u)` | m, positive right | Sideways. |
 | `crane(cam, metres, u, e, hold_target = true)` | m, positive up | Rises and keeps aiming at the target; `false` lifts the target too. |
 | `push_in`, `pull_out(cam, metres, u)` | m | Along the view axis; stops 5 cm short of the target; focus follows. |
+| `push_in_on`, `pull_out_from(cam, point_or_subject, metres, u)` | m | Straight at a point, holding it at the same place on screen; the camera does not turn. Use it for a subject composed off centre. |
 | `pan(cam, angle, u)` | rad, positive right | Turns about the camera. |
 | `tilt(cam, angle, u)` | rad, positive up | Stops 1° short of vertical. |
 | `whip_pan(cam, angle, u)` | rad | A pan with `ease::in_out_expo`. |
@@ -279,9 +280,10 @@ quick start took 18 to 25 s for 48 preview frames at 640x360 on four shared core
 
 ## Limits and traps
 
-- `push_in` moves along the view axis, so a subject that is off centre slides outward: in the
-  quick start the eyes go from x = 0.335 to 0.260. To hold the composition, blend two framings
-  (first recipe); that kept x at 0.335.
+- `push_in` moves along the view axis, as a dolly on a straight track does, so a subject that is
+  off centre slides outward: in the quick start the eyes go from x = 0.335 to 0.260. To hold the
+  composition use `push_in_on(start, who, 0.4f, u)`, which travels along the line of sight to the
+  subject, or blend two framings (first recipe).
 - Moves are functions of the start camera. Pass the same start every frame; do not feed a move
   its own result from the frame before.
 - Assigning a solved camera to `cam` replaces everything the driver set, including the focal
@@ -292,9 +294,10 @@ quick start took 18 to 25 s for 48 preview frames at 640x360 on four shared core
 - `over_shoulder` and `reverse_pair` lengthen the lens when the one you gave would put the camera
   in front of the near person, unless `fit_lens` is false: a 50 mm request came back as 73 mm and
   78 mm for two people 1.2 m apart.
-- `measured_height` projects the feet and the top of the head. In tight shots the camera tilts
-  down from eye height, the feet are deeper than the head, and it reads low: 3.07 for a medium
-  close-up whose nominal figure is 3.32.
+- `measured_height` gives the size the picture shows: when the frame cuts the subject it measures
+  the part of the axis inside the frame and scales it up, so a medium close-up reads 3.32 whatever
+  the tilt or roll. `projected_height` is the plain projection of feet and head, which reads low
+  in tight shots (3.07 for the same framing) because the feet are deeper than the head.
 - Use the `dolly_zoom` that takes a subject. The form without one drifted 21.7% in the module's
   test when the camera looked down 20°.
 - A `Subject` is a description. Nothing checks that the scene has anything there, or that a wall

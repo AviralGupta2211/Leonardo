@@ -5,7 +5,7 @@
 // film say what it wants in a film maker's words and get numbers that are right:
 //
 //   framing   frame(subject, {MediumCloseUp, left third, 30 degrees round, a little above}, lens)
-//   moves     dolly, truck, crane, push_in, pan, tilt, arc, dolly_zoom, rack_focus, whip_pan, handheld
+//   moves     dolly, truck, crane, push_in, push_in_on, pan, tilt, arc, dolly_zoom, rack_focus, whip_pan, handheld
 //   focus     depth of field, hyperfocal distance, the f-stop for a wanted background blur, EV
 //   motion    the fastest pan that does not judder, motion blur in pixels, frames per beat
 //   light     three-point rig, rim, overhead soft box, product sweep, practicals, sun and sky presets
@@ -365,11 +365,50 @@ inline ScreenBox screen_box(const Camera& cam, const Aabb& box, float aspect) {
 }
 inline ScreenBox screen_box(const Camera& cam, const Subject& s, float aspect) { return screen_box(cam, s.box(), aspect); }
 
-// Height on screen of a subject's vertical axis, as a fraction of frame height. 0 if behind the camera.
-inline float measured_height(const Camera& cam, const Subject& s, float aspect) {
+// The plain projection of a subject's vertical axis: the distance down the screen between its top
+// and its base, as a fraction of frame height. 0 if either end is behind the camera. In a tight
+// shot the base is far outside the picture and deeper than the head, so this is less than the size
+// the picture shows; measured_height is the one to compare with screen_height().
+inline float projected_height(const Camera& cam, const Subject& s, float aspect) {
   Vec2 a, b;
   if (!cam.project(s.top(), aspect, a) || !cam.project(s.base, aspect, b)) return 0;
   return std::fabs(b.y - a.y);
+}
+
+// Height on screen of a subject's whole vertical axis, base to top, as a fraction of frame height,
+// at the size the picture shows it. When the frame cuts the subject, the stretch of the axis
+// between the top and bottom edges of the frame is measured and scaled up to the whole height, so
+// a medium close-up reads 3.32, the figure screen_height() gives for it, whatever the camera's
+// tilt. When the whole axis is in the frame this is its projection. Measured in a level frame, so
+// a dutch angle does not shorten it. 0 if all of the axis is behind the camera.
+inline float measured_height(const Camera& cam, const Subject& s, float aspect) {
+  Vec3 r, u, f;
+  cam.basis(r, u, f);
+  float half_h = cam.sensor_mm / (2.0f * cam.focal_mm * aspect);
+  Vec3 e0 = s.base - cam.pos, e1 = s.top() - cam.pos;
+  // Along the axis, point(t) = base + t (top - base), depth and the film numerators are linear in t.
+  float z0 = dot(e0, f), z1 = dot(e1, f);
+  float y0 = dot(e0, u), y1 = dot(e1, u);                     // upward on the film, in the frame as it is rolled
+  Vec3 level_up = u * std::cos(cam.roll) + r * std::sin(cam.roll);
+  float l0 = dot(e0, level_up), l1 = dot(e1, level_up);       // upward in a level frame
+  // Keeps the part of [ta, tb] on which g, linear from g0 at the base to g1 at the top, is not negative.
+  float ta = 0, tb = 1;
+  auto keep = [&](float g0, float g1) {
+    if (g0 < 0 && g1 < 0) tb = ta - 1;
+    else if (g0 < 0) ta = std::max(ta, g0 / (g0 - g1));
+    else if (g1 < 0) tb = std::min(tb, g0 / (g0 - g1));
+  };
+  const float near_z = 1e-3f;
+  keep(z0 - near_z, z1 - near_z);
+  if (tb <= ta) return 0;
+  float front_a = ta, front_b = tb;
+  // Film height is y / z: at most `top` to be under the top edge, at least -`bottom` to be over the bottom edge.
+  float top = half_h * (1.0f - 2.0f * cam.shift.y), bottom = half_h * (1.0f + 2.0f * cam.shift.y);
+  keep(z0 * top - y0, z1 * top - y1);
+  keep(y0 + z0 * bottom, y1 + z1 * bottom);
+  if (tb - ta < 1e-5f) { ta = front_a; tb = front_b; }        // none of it is in the frame: measure what is in front
+  auto film_y = [&](float t) { return (l0 + (l1 - l0) * t) / (z0 + (z1 - z0) * t); };
+  return std::fabs(film_y(tb) - film_y(ta)) / (2.0f * half_h * (tb - ta));
 }
 
 namespace detail {
@@ -584,6 +623,8 @@ inline Camera crane(const Camera& cam, float metres, float u, EaseFn e = ease::s
   return c;
 }
 // Push in: straight at the target, which stays put and stays in focus. Stops 5 cm short of it.
+// The move is along the lens axis, as a dolly on a straight track makes it, so only what is at the
+// centre of the frame stays where it was; for a subject composed off centre use push_in_on.
 inline Camera push_in(const Camera& cam, float metres, float u, EaseFn e = ease::smooth) {
   float k = e ? e(u) : u;
   if (k == 0) return cam;
@@ -598,6 +639,39 @@ inline Camera push_in(const Camera& cam, float metres, float u, EaseFn e = ease:
 }
 inline Camera pull_out(const Camera& cam, float metres, float u, EaseFn e = ease::smooth) {
   return push_in(cam, -metres, u, e);
+}
+// Push in on a point: straight at `point`, wherever it is in the frame, holding it at the same place
+// on screen. push_in travels along the lens axis, and as the camera nears, everything off that axis
+// slides outward, so a subject framed on a third drifts toward the edge of the frame. Here the
+// camera travels along its line of sight to the point and does not turn, which keeps the point
+// exactly where it was while the rest of the picture grows around it. The target comes nearer by
+// as much as the point does in depth, so a camera focused at the point's depth stays so. Stops
+// 5 cm short of the point.
+//   cam = cine::push_in_on(start, who.eyes(), 0.4f, (float)f.u);
+inline Camera push_in_on(const Camera& cam, Vec3 point, float metres, float u, EaseFn e = ease::smooth) {
+  float k = e ? e(u) : u;
+  if (k == 0) return cam;
+  Vec3 d = point - cam.pos, view = cam.target - cam.pos;
+  float len = length(d), view_len = length(view);
+  if (len <= 0 || view_len <= 0) return cam;
+  float go = std::min(metres * k, len - 0.05f);
+  Vec3 by = d * (go / len), fwd = view / view_len;
+  float nearer = dot(by, fwd);
+  Camera c = cam;
+  c.pos = cam.pos + by;
+  c.target = c.pos + fwd * std::max(0.05f, view_len - nearer);
+  if (cam.focus > 0) c.focus = std::max(0.01f, cam.focus - nearer);
+  return c;
+}
+// The same on a subject: its eyes if it is a person, its middle if it is a thing.
+inline Camera push_in_on(const Camera& cam, const Subject& s, float metres, float u, EaseFn e = ease::smooth) {
+  return push_in_on(cam, s.eyes(), metres, u, e);
+}
+inline Camera pull_out_from(const Camera& cam, Vec3 point, float metres, float u, EaseFn e = ease::smooth) {
+  return push_in_on(cam, point, -metres, u, e);
+}
+inline Camera pull_out_from(const Camera& cam, const Subject& s, float metres, float u, EaseFn e = ease::smooth) {
+  return push_in_on(cam, s.eyes(), -metres, u, e);
 }
 // Pan: the camera turns about its own position, to the right for a positive angle.
 inline Camera pan(const Camera& cam, float angle, float u, EaseFn e = ease::smooth) {

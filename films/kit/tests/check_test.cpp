@@ -125,6 +125,58 @@ static void write_by_hand(lk::Film& film, const std::string& dir, int width = 16
   }
 }
 
+// One frame record written by hand in the driver's current format, with the fields added after the
+// first version: depth_min, cam.sensor_mm, cam.roll and each object's dist (left out when negative).
+struct HandObj { const char* name; double x0, y0, x1, y1, area, dist; };
+static std::string hand_row(int frame, int shot, int local, const lk::Camera& cam, double depth_min, double luma, const std::vector<HandObj>& objs) {
+  std::string s = lk::strf("{\"frame\": %d, \"shot\": %d, \"local\": %d, \"story\": 0, \"render_s\": 0.001, \"luma_mean\": %.4f, \"luma_p01\": %.4f, "
+                           "\"luma_p50\": %.4f, \"luma_p99\": %.4f, \"clip_low\": %.5f, \"clip_high\": 0, \"depth_min\": %.4f, "
+                           "\"cam\": {\"pos\": [%.6f, %.6f, %.6f], \"target\": [%.6f, %.6f, %.6f], \"focal_mm\": %.3f, \"sensor_mm\": %.3f, "
+                           "\"roll\": %.5f, \"fstop\": 0, \"focus\": 1}, \"objects\": {",
+                           frame, shot, local, luma, luma * 0.4, luma, luma * 1.6, luma > 0 ? 0.0 : 1.0, depth_min, cam.pos.x, cam.pos.y, cam.pos.z,
+                           cam.target.x, cam.target.y, cam.target.z, cam.focal_mm, cam.sensor_mm, cam.roll);
+  bool first = true;
+  for (const HandObj& o : objs) {
+    s += lk::strf("%s\"%s\": {\"area\": %.5f, \"box\": [%.4f, %.4f, %.4f, %.4f]", first ? "" : ", ", o.name, o.area, o.x0, o.y0, o.x1, o.y1);
+    if (o.dist >= 0) s += lk::strf(", \"dist\": %.4f", o.dist);
+    s += "}";
+    first = false;
+  }
+  return s + "}}\n";
+}
+
+// Two shots of 12 frames with a figure made of two named parts, as a mannequin is made of many.
+//   1 pass:  locked camera; the robot walks from x = -3 to -1, so it moves right on screen.
+//   2 track: the camera travels beside the robot from x = -1 to 1 and keeps it in the middle.
+static void make_track(lk::Film& film) {
+  film.render = lk::sketch::render;
+  film.preview_q.scale = 1;
+  film.preview_q.spp = 1;
+  film.preview_q.motion_blur = false;
+  film.build = [](lk::Scene& s) {
+    s.add("ground", lk::shape::plane(60, 60), lk::Material::diffuse(lk::Vec3(0.45f)));
+    s.add("robot.body", lk::shape::box(0.3f, 0.5f, 0.2f), lk::Material::diffuse(lk::Vec3(0.8f, 0.5f, 0.1f)));
+    s.add("robot.head", lk::shape::sphere(0.25f, 24, 12), lk::Material::diffuse(lk::Vec3(0.9f, 0.8f, 0.2f)));
+    s.add("post", lk::shape::box(0.1f, 1.0f, 0.1f), lk::Material::diffuse(lk::Vec3(0.2f, 0.3f, 0.8f)), lk::Mat4::translate(lk::Vec3(3.0f, 1.0f, -2.0f)));
+    s.add_light(lk::Light::sun(lk::Vec3(-0.4f, -1.0f, -0.5f), lk::Vec3(1), 3.0f));
+  };
+  auto place = [](lk::Scene& s, float x) {
+    s["robot.body"].xf = lk::Mat4::translate(lk::Vec3(x, 0.5f, 0));
+    s["robot.head"].xf = lk::Mat4::translate(lk::Vec3(x, 1.25f, 0));
+  };
+  film.shot("pass", 0.5, [place](const lk::FrameCtx& f, lk::Scene& s, lk::Camera& cam) {
+    place(s, -3.0f + 2.0f * (float)f.u);
+    cam.pos = lk::Vec3(0, 1.2f, 9.0f);
+    cam.target = lk::Vec3(0, 0.8f, 0);
+  }).lens(35);
+  film.shot("track", 0.5, [place](const lk::FrameCtx& f, lk::Scene& s, lk::Camera& cam) {
+    float x = -1.0f + 2.0f * (float)f.u;
+    place(s, x);
+    cam.pos = lk::Vec3(x, 1.2f, 6.0f);
+    cam.target = lk::Vec3(x, 0.8f, 0);
+  }).lens(35);
+}
+
 static std::string slurp(const std::string& path) {
   std::string text;
   lk::Json::read_text(path, text);
@@ -679,6 +731,202 @@ int main(int argc, char** argv) {
     check(near(br.results[4].fix_value("camera_distance_m"), 20 / (0.2 * 1.05 / 0.1), 1e-6) && br.results[4].hint.find("assume") == std::string::npos &&
               br.results[4].fix_value("lens_mm", -1) == -1,
           "a recorded object distance is used for the advice, and no lens is suggested when none was recorded");
+
+    // ---------------------------------------------------------------- a figure made of named parts
+    // Shot 1: a mannequin's parts under one prefix, a name that only starts the same way, and a
+    // second figure. Shot 2: the camera travels with the figure; one frame has the lens inside an
+    // object and one shows only sky. Shot 3 keeps its rows in the first format, without the new fields.
+    d = copy_to("parts");
+    {
+      lk::Camera cam;
+      cam.pos = lk::Vec3(0, 1.5f, 8); cam.target = lk::Vec3(0, 0.8f, 0); cam.focal_mm = 35;
+      std::vector<HandObj> cast = {{"hero.head", 0.45, 0.10, 0.55, 0.25, 0.012, 4.0},  {"hero.chest", 0.40, 0.25, 0.60, 0.55, 0.050, 4.2},
+                                   {"hero.foot.L", 0.42, 0.85, 0.50, 0.90, 0.003, 4.1}, {"hero.foot.R", 0.52, 0.86, 0.60, 0.90, 0.003, -1},
+                                   {"heron", 0.80, 0.05, 0.95, 0.20, 0.020, 9.0},       {"villain.head", 0.10, 0.40, 0.20, 0.50, 0.008, 6.0}};
+      std::string one, two;
+      for (int i = 0; i < 12; ++i) {
+        one += hand_row(i, 1, i, cam, 3.5, 0.5, cast);
+        lk::Camera moving = cam;
+        moving.pos.x = moving.target.x = 0.25f * (float)i;
+        two += hand_row(12 + i, 2, i, moving, i == 6 ? 0.004 : i == 7 ? -1.0 : 2.0, i == 6 ? 0.0 : 0.5, cast);
+      }
+      spit(d + "/metrics-shot-01.jsonl", one);
+      spit(d + "/metrics-shot-02.jsonl", two);
+    }
+    lk::check::Run parts = lk::check::load(d);
+    const lk::check::Seen* whole = parts.ok() && parts.shots[0].measured ? parts.shots[0].rows[0].find("hero.*") : nullptr;
+    check(whole && whole->parts == 4 && near(whole->box.x0, 0.40, 1e-9) && near(whole->box.y0, 0.10, 1e-9) && near(whole->box.x1, 0.60, 1e-9) &&
+              near(whole->box.y1, 0.90, 1e-9) && near(whole->area, 0.068, 1e-9),
+          "\"hero.*\" is the four parts of hero as one: the box around their boxes and their areas added; \"heron\" is not one of them");
+    check(whole && near(whole->dist, (0.012 * 4.0 + 0.050 * 4.2 + 0.003 * 4.1) / 0.065, 1e-9),
+          lk::strf("the distance of the whole is the mean of its parts' distances weighted by area (%.4f m); a part without one is left out", whole ? whole->dist : 0.0));
+    check(parts.ok() && parts.shots[0].rows[0].find("hero") == nullptr && parts.shots[0].rows[0].find("nobody.*") == nullptr &&
+              parts.shots[0].rows[0].find("heron") && parts.shots[0].rows[0].find("heron")->parts == 1,
+          "a plain name still matches exactly, and a pattern that matches nothing is not seen");
+    Expect pe;
+    pe.shot(1).object("hero.*").height(0.79, 0.81).width(0.19, 0.21).area(0.067, 0.069).in_frame().x(0.49, 0.51).y(0.49, 0.51).still().distance(4.1, 4.2);
+    pe.shot(1).object("hero.foot.?").width(0.17, 0.19);            // the two feet
+    pe.shot(1).object("*.head").left_of("heron").above("hero.foot.*");
+    pe.cut(1).keeps_sides("villain.*", "hero.*");
+    pe.shot(1).object("hero").visible();                            // fails: says to write "hero.*"
+    pe.shot(1).object("nobody.*").visible();                        // fails: nothing matches
+    pe.shot(1).object("hero.*").height(0.90, 1.00);                 // fails: too small, and the advice uses the distance of the whole
+    pe.shot(1).object("hero.*").distance(5.0, 6.0);                 // fails: 4.16 m
+    pe.shot(1).object("hero.foot.R").distance(1.0, 9.0);            // skipped: that object has no distance
+    pe.shot(3).object("ball").distance(1.0, 99.0);                  // skipped: the first format has none
+    pe.shot(3).camera().clear_of(0.5);                              // skipped likewise
+    pe.shot(1).camera().clear_of(3.0);
+    pe.shot(2).camera().clear_of(0.5);                              // fails on shot frame 6
+    pe.shot(2).exposure().no_black_frames();                        // fails on shot frame 6, and says why
+    pe.cut(1).keeps_direction("hero.*");                            // fails: still on both sides, tracked after the cut
+    Report pr = lk::check::evaluate(pe, parts);
+    if (show) pr.print(stderr);
+    const Result& ph = res(pr, 1, "hero.*", "height as a share");
+    check(passed(ph) && near(ph.measured, 0.80, 1e-9) && passed(res(pr, 1, "hero.*", "width as a share")) && passed(res(pr, 1, "hero.*", "area as a share")) &&
+              passed(res(pr, 1, "hero.*", "inside the frame")) && passed(res(pr, 1, "hero.*", "centre x")) && passed(res(pr, 1, "hero.*", "centre y")) &&
+              passed(res(pr, 1, "hero.*", "stays still")),
+          "a figure of many parts is checked as a whole: height 0.80, width, area, in frame, centre, still");
+    check(passed(res(pr, 1, "hero.foot.?", "width as a share")) && near(res(pr, 1, "hero.foot.?", "width as a share").measured, 0.18, 1e-9) &&
+              passed(res(pr, 1, "*.head", "left of heron")) && passed(res(pr, 1, "*.head", "above hero.foot.*")) && passed(res(pr, 1, "villain.* and hero.*", "keep their sides")),
+          "'?' matches one character; patterns work for the other object of a comparison and across a cut");
+    const Result& pn = res(pr, 1, "hero", "visible");
+    check(pn.failed() && pn.hint.find("no object is named \"hero\" itself, but 4 are named like \"hero.<part>\"") != std::string::npos &&
+              pn.hint.find("object(\"hero.*\")") != std::string::npos,
+          "naming the figure itself fails and says to write object(\"hero.*\")");
+    check(res(pr, 1, "nobody.*", "visible").failed() && res(pr, 1, "nobody.*", "visible").hint.find("no object with a name like \"nobody.*\"") != std::string::npos,
+          "a pattern that matches nothing fails and says so");
+    const Result& pb = res(pr, 1, "hero.*", "height as a share of the frame on all frames");
+    const Result* small = nullptr;
+    for (const Result& r : pr.results)
+      if (r.shot == 1 && r.subject == "hero.*" && r.failed() && r.what.find("height") == 0) small = &r;
+    double k_size = std::min(0.9 / 0.8 * 1.05, std::sqrt((0.9 / 0.8) * (1.0 / 0.8)));
+    check(passed(pb) && small && near(small->fix_value("camera_distance_m"), whole->dist / k_size, 1e-6) && small->hint.find("assume") == std::string::npos &&
+              small->hint.find("from 4.16 m") != std::string::npos,
+          "a figure that is too small: the camera move is worked out from the figure's own distance, 4.16 m, not from the camera's target");
+
+    // The distance of an object and the nearest surface.
+    const Result& pd = res(pr, 1, "hero.*", "distance from the camera");
+    const Result* far_r = nullptr;
+    for (const Result& r : pr.results)
+      if (r.shot == 1 && r.subject == "hero.*" && r.failed() && r.what.find("distance from the camera") == 0) far_r = &r;
+    check(passed(pd) && near(pd.measured, whole->dist, 1e-9) && far_r && near(far_r->measured, whole->dist, 1e-9) &&
+              near(far_r->fix_value("camera_distance_m"), 5.05, 1e-9) && near(far_r->fix_value("move_closer_m"), whole->dist - 5.05, 1e-9) &&
+              far_r->hint.find("further from it") != std::string::npos,
+          "object distance: 4.16 m lies in 4.1..4.2; asking for 5..6 fails and says to move the camera 0.89 m further away");
+    int no_dist = 0;
+    for (const Result& r : pr.results)
+      no_dist += r.status == Status::Skip && (r.note.find("objects.<name>.dist") != std::string::npos || r.note.find("no depth_min") != std::string::npos) ? 1 : 0;
+    check(no_dist == 3 && pr.skipped() == 3 && parts.shots[2].measured && std::isnan(parts.shots[2].rows[0].depth_min) &&
+              std::isnan(parts.shots[2].rows[0].roll) && std::isnan(parts.shots[2].rows[0].find("ball")->dist),
+          "rows in the first format still load; distance and clear_of are skipped there, with the missing field named");
+    const Result& c1 = res(pr, 1, "camera", "nearest surface");
+    const Result& c2 = res(pr, 2, "camera", "nearest surface");
+    check(passed(c1) && near(c1.measured, 3.5, 1e-9) && c2.failed() && c2.local == 6 && c2.frame == 18 && c2.bad_frames == 1 && near(c2.measured, 0.004, 1e-9) &&
+              near(c2.fix_value("move_away_m"), 0.496, 1e-9) && c2.hint.find("inside an object") != std::string::npos,
+          "clear_of: 3.5 m clears 3 m; a surface 4 mm from the lens on one frame fails there, and the frame with only sky is clear");
+    const Result& bk = res(pr, 2, "exposure", "no black frame");
+    check(bk.failed() && bk.local == 6 && bk.hint.find("the nearest surface is 0.004 m from the lens") != std::string::npos,
+          "a black frame with a surface against the lens is blamed on that, not on the lights");
+
+    // A cut into a tracking shot.
+    const Result& kd = res(pr, 1, "hero.*", "keeps its screen direction");
+    check(kd.failed() && kd.measured_text == "no clear motion" && kd.hint.find("on either side of the cut") != std::string::npos &&
+              kd.hint.find("in shot 2 the camera is tracking it") != std::string::npos && kd.hint.find("ex.shot(2).object(\"hero.*\").still()") != std::string::npos &&
+              kd.hint.find("in shot 1 the camera") == std::string::npos && kd.fix_value("tracking_shot") == 2 && near(kd.fix_value("camera_travel_m"), 2.75, 1e-6),
+          "keeps_direction into a shot whose camera travels 2.75 m with the object says the camera is tracking it and suggests still(); the locked shot gets no such remark");
+
+    // A rolled camera with a Super 35 sensor: the pan and tilt suggested for an object outside the
+    // safe area are applied to the camera, and the object lands where the advice aimed.
+    {
+      const double aspect = 160.0 / 90.0;
+      lk::Camera cam;
+      cam.pos = lk::Vec3(0, 1.5f, 8); cam.target = lk::Vec3(0, 0.8f, 0); cam.focal_mm = 35; cam.sensor_mm = 24.89f; cam.roll = 0.35f;
+      lk::Vec3 lamp(2.4f, 1.6f, 0.0f);
+      lk::Vec2 at;
+      cam.project(lamp, (float)aspect, at);
+      std::string rows;
+      for (int i = 0; i < 12; ++i) rows += hand_row(i, 1, i, cam, 3.0, 0.5, {{"lamp", at.x - 0.02, at.y - 0.02, at.x + 0.02, at.y + 0.02, 0.001, 8.2}});
+      d = copy_to("rolled");
+      spit(d + "/metrics-shot-01.jsonl", rows);
+      Expect re;
+      re.shot(1).object("lamp").in_safe_area(0.1);
+      Report rr = lk::check::evaluate(re, d);
+      const Result& lr = rr.results[0];
+      double pan = lr.fix_value("pan_right_deg", 0), tilt = lr.fix_value("tilt_up_deg", 0);
+      lk::Vec3 view = lk::xf_dir(lk::Mat4::rotate_y(-lk::radians((float)pan)), cam.target - cam.pos);
+      lk::Vec3 fwd = lk::normalize(view), right = lk::normalize(lk::cross(fwd, lk::Vec3(0, 1, 0))), up = lk::cross(right, fwd);
+      lk::Camera turned = cam;
+      turned.target = cam.pos + (fwd * std::cos(lk::radians((float)tilt)) + up * std::sin(lk::radians((float)tilt))) * lk::length(view);
+      lk::Vec2 now;
+      turned.project(lamp, (float)aspect, now);
+      check(lr.failed() && at.x > 0.9 && std::fabs(at.y - 0.5) < 0.3 && pan > 1 && tilt != 0 && lr.hint.find("36 mm sensor assumed") == std::string::npos &&
+                lr.hint.find("rolled 20.1 deg") != std::string::npos && now.x + 0.02 < 0.9 && now.x + 0.02 > 0.86 && std::fabs(now.y - at.y) < 0.012,
+            lk::strf("rolled 20 deg on a 24.89 mm sensor: lamp at (%.3f, %.3f) is outside the safe area; pan %.2f and tilt %.2f deg put it at (%.3f, %.3f), "
+                     "inside and at the same height", at.x, at.y, pan, tilt, now.x, now.y));
+    }
+  }
+
+  // ------------------------------------------------------------------ the fields the driver records now, and a tracking shot rendered
+  if (real) {
+    // Shot 1 frame 0: camera at (0, 1.5, 8) aimed at (0, 0.8, 0), ball centre at (-2, 0.5, 0). The
+    // nearest surface is the ground along the bottom edge of the frame.
+    double pitch = std::atan(0.7 / 8.0), half_v = std::atan(36.0 / (2 * 35.0 * 160.0 / 90.0));
+    double ground = 1.5 / std::sin(pitch + half_v);
+    check(run.render_width == 160 && run.render_height == 90 && near(r0.sensor_mm, 36, 1e-6) && near(r0.roll, 0, 1e-6) &&
+              near(r0.find("ball")->dist, std::sqrt(69.0), 2e-3) && near(r0.depth_min, ground, 0.08),
+          lk::strf("the driver records render size, sensor, roll, the ball %.3f m away (geometry %.3f) and the nearest surface %.2f m away (ground at the "
+                   "frame's bottom edge %.2f)", r0.find("ball")->dist, std::sqrt(69.0), r0.depth_min, ground));
+    Expect fe;
+    fe.shot(1).object("ball").distance(8.0, 8.4);    // it rolls from 8.31 m to 8.06 m
+    fe.shot(1).object("ball").distance(8.2, 9.0);    // fails at the end of the shot
+    fe.shot(1).camera().clear_of(3.5);
+    fe.shot(1).camera().clear_of(5.0);               // fails: the ground is 4.2 m away at the bottom of the frame
+    fe.shot(1).object("ball").height(0.30, 0.45);    // too small; the advice starts from the ball's own distance
+    Report fr = lk::check::evaluate(fe, run);
+    check(fr.results.size() == 5 && passed(fr.results[0]) && near(fr.results[0].seen_max, std::sqrt(69.0), 2e-3) && near(fr.results[0].seen_min, std::sqrt(65.0), 2e-3) &&
+              fr.results[1].failed() && fr.results[1].local > 0 && passed(fr.results[2]) && fr.results[3].failed() &&
+              near(fr.results[3].fix_value("move_away_m"), 5.0 - ground, 0.08) && fr.results[4].hint.find("assume") == std::string::npos,
+          "on rendered frames: the ball's distance follows the geometry, clear_of measures the ground, and size advice no longer assumes the camera's aim");
+  }
+  {
+    lk::Film film("check-track", 160, 90, 24);
+    make_track(film);
+    std::string out = tmp + "/track";
+    if (real) {
+      lk::Options o;
+      o.out = out; o.quiet = true; o.threads = 2;
+      check(film.run(o) == 0, "render the two-shot tracking film");
+    } else {
+      fs::create_directories(out + "/preview");
+      write_by_hand(film, out + "/preview");
+    }
+    lk::check::Run tr_run = lk::check::load(out + "/preview");
+    Expect te;
+    te.shot(1).object("robot.*").height(0.2, 0.4).moves_right().in_frame();
+    te.shot(2).object("robot.*").still().x(0.45, 0.55);
+    te.shot(2).camera().travels(1.9);
+    te.cut(1).keeps_direction("robot.*");            // fails: the camera tracks the robot after the cut
+    te.cut(1).keeps_direction("robot");              // fails: no object has that name
+    Report tr = lk::check::evaluate(te, tr_run);
+    if (show) tr.print(stderr);
+    bool loaded = tr_run.ok() && tr_run.shots.size() == 2 && tr_run.shots[0].measured && tr_run.shots[1].measured;
+    const lk::check::Seen* body = loaded ? tr_run.shots[0].rows[0].find("robot.body") : nullptr;
+    const lk::check::Seen* head = loaded ? tr_run.shots[0].rows[0].find("robot.head") : nullptr;
+    const lk::check::Seen* robot = loaded ? tr_run.shots[0].rows[0].find("robot.*") : nullptr;
+    // A 1.5 m figure about 9 m along the lens axis, through 35 mm on a 20.25 mm tall frame.
+    check(body && head && robot && robot->parts == 2 && robot->box.y0 == head->box.y0 && robot->box.y1 == body->box.y1 &&
+              near(robot->area, body->area + head->area, 1e-12) && near(robot->box.height(), 1.5 / 9.0 * 35.0 / 20.25, 0.03) &&
+              robot->box.height() > body->box.height() + 0.05,
+          lk::strf("a rendered figure of two parts measures %.3f of the frame height as a whole (pinhole %.3f); its body alone %.3f", robot ? robot->box.height() : 0.0,
+                   1.5 / 9.0 * 35.0 / 20.25, body ? body->box.height() : 0.0));
+    check(tr.results.size() == 8 && tr.passed() == 6, lk::strf("the whole robot is the right size, moves right, stays in frame, and holds still while tracked (%d of 6 pass)", tr.passed()));
+    const Result& tk = tr.results.size() == 8 ? tr.results[6] : Result();
+    check(tk.failed() && tk.measured_text == "no clear motion" && tk.hint.find("after the cut") != std::string::npos &&
+              tk.hint.find("in shot 2 the camera is tracking it (the camera travels 2 m") != std::string::npos &&
+              tk.hint.find("ex.shot(2).object(\"robot.*\").still()") != std::string::npos && tk.fix_value("tracking_shot") == 2,
+          "keeps_direction into the tracking shot: the hint says the camera is tracking the robot and suggests still() for shot 2");
+    const Result& tn = tr.results.size() == 8 ? tr.results[7] : Result();
+    check(tn.failed() && tn.hint.find("object(\"robot.*\")") != std::string::npos, "keeps_direction on the figure's bare name says to write \"robot.*\"");
   }
 
   // ------------------------------------------------------------------ small pieces
@@ -694,6 +942,10 @@ int main(int argc, char** argv) {
     lk::check::expect().shot(1).object("ball").visible();
     check(&lk::check::expect() == &lk::check::expect() && lk::check::expect().size() == 1, "expect() is one list for the whole program");
     lk::check::expect().clear();
+    check(lk::check::detail::wild_match("hero.*", "hero.foot.L") && !lk::check::detail::wild_match("hero.*", "heron") &&
+              lk::check::detail::wild_match("*.wheel.?L", "car.wheel.FL") && !lk::check::detail::wild_match("*.wheel.?L", "car.wheel.FR") &&
+              lk::check::detail::wild_match("*", "") && !lk::check::detail::wild_match("a?c", "ac") && lk::check::detail::wild_match("a*b*c", "a-b-b-c"),
+          "wildcards: * is any run of characters, ? is any one");
     check(lk::check::detail::num(0.2134) == "0.213" && lk::check::detail::num(12.34) == "12.3" && lk::check::detail::num(1234.5) == "1234" &&
               lk::check::detail::num(0.5) == "0.5" && lk::check::detail::num(3) == "3" && lk::check::detail::range_text(0.2, 0.4) == "0.2..0.4" &&
               lk::check::detail::range_text(0.2, lk::check::Inf) == ">= 0.2",

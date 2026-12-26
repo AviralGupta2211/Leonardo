@@ -12,6 +12,7 @@
 //   ex.shot("tower").object("tower").in_safe_area();       // by shot name
 //   ex.all().exposure().no_clipping(0.01).no_flicker();    // every shot
 //   ex.shot(3).object("ball").moves_right();
+//   ex.shot(3).object("hero.*").height(0.5, 0.8);          // every object whose name matches, as one
 //   ex.all().camera().step_max(0.05).above_ground();       // metres between frames; stays above y = 0
 //   ex.cut(1, 2).keeps_direction("car");
 //   lk::check::Report rep = lk::check::evaluate(ex, "renders/demo/preview");
@@ -83,6 +84,20 @@ inline std::string base_name(const std::string& p) {
   return p.substr(k == std::string::npos ? 0 : k + 1, end - (k == std::string::npos ? 0 : k + 1) + 1);
 }
 
+// Object names as patterns: `*` stands for any run of characters and `?` for any one character.
+inline bool is_wild(const std::string& name) { return name.find_first_of("*?") != std::string::npos; }
+inline bool wild_match(const std::string& pattern, const std::string& text) {
+  size_t p = 0, i = 0, star = std::string::npos, mark = 0;
+  while (i < text.size()) {
+    if (p < pattern.size() && (pattern[p] == '?' || pattern[p] == text[i])) { ++p; ++i; }
+    else if (p < pattern.size() && pattern[p] == '*') { star = p++; mark = i; }
+    else if (star != std::string::npos) { p = star + 1; i = ++mark; }
+    else return false;
+  }
+  while (p < pattern.size() && pattern[p] == '*') ++p;
+  return p == pattern.size();
+}
+
 // Display luma back to linear light, ignoring the look's tone curve. Only for rough exposure advice.
 inline double to_linear(double v) {
   v = std::max(0.0, std::min(1.0, v));
@@ -109,7 +124,8 @@ struct Box {
 struct Seen {
   double area = 0;    // visible pixels as a share of the frame; hidden parts do not count
   Box box;            // around the visible pixels
-  double dist = NaN;  // metres from the camera, if the driver recorded it (it does not yet)
+  double dist = NaN;  // metres from the camera to the centre of its bounds; NaN where the driver did not record it
+  int parts = 1;      // how many objects this stands for: more than one for a name with a wildcard
 };
 
 struct FrameRow {
@@ -119,15 +135,54 @@ struct FrameRow {
   double story = NaN, render_s = NaN;
   double luma_mean = NaN, luma_p01 = NaN, luma_p50 = NaN, luma_p99 = NaN;  // display values 0..1
   double clip_low = NaN, clip_high = NaN;                                  // share of pixels at the limits
+  // Nearest surface in the frame, metres along the ray from the camera: -1 when the frame shows no
+  // surface at all (only sky), NaN when the file is from a driver that did not record it.
+  double depth_min = NaN;
   bool has_cam = false;
   double pos[3] = {0, 0, 0}, target[3] = {0, 0, 0};
   double focal_mm = NaN, fstop = NaN, focus = NaN;
-  double sensor_mm = NaN;  // not recorded yet; 36 is assumed where an angle is needed
+  double sensor_mm = NaN;  // NaN in older files; 36 is assumed where an angle is needed
+  double roll = NaN;       // radians, positive tips the horizon clockwise; NaN in older files, taken as level
   std::map<std::string, Seen> objects;
+  mutable std::map<std::string, Seen> groups;  // what find() has already worked out for names with a wildcard
 
+  // The object of that name on this frame, or null when it covers no pixel. A name that no object
+  // has and that holds `*` (any run of characters) or `?` (any one character) stands for every
+  // object it matches, measured as one: "hero.*" is the whole of a mannequin called hero. The
+  // answer is kept in `groups`, so do not judge one loaded Run from two threads at once.
   const Seen* find(const std::string& name) const {
     auto it = objects.find(name);
-    return it == objects.end() ? nullptr : &it->second;
+    if (it != objects.end()) return &it->second;
+    if (!detail::is_wild(name)) return nullptr;
+    auto g = groups.find(name);
+    if (g == groups.end()) g = groups.emplace(name, together(name)).first;
+    return g->second.parts > 0 ? &g->second : nullptr;
+  }
+  // Every object whose name matches the pattern, as one: the box around all their boxes, their
+  // areas added (no pixel belongs to two objects), and the mean of their distances weighted by
+  // area. `parts` is how many matched; 0 means none did.
+  Seen together(const std::string& pattern) const {
+    Seen all;
+    all.parts = 0;
+    double weight = 0, sum = 0, plain = 0;
+    int with_dist = 0;
+    for (const auto& kv : objects) {
+      if (!detail::wild_match(pattern, kv.first)) continue;
+      const Seen& o = kv.second;
+      if (all.parts == 0) all.box = o.box;
+      else {
+        all.box.x0 = std::min(all.box.x0, o.box.x0); all.box.y0 = std::min(all.box.y0, o.box.y0);
+        all.box.x1 = std::max(all.box.x1, o.box.x1); all.box.y1 = std::max(all.box.y1, o.box.y1);
+      }
+      all.area += o.area;
+      ++all.parts;
+      if (std::isfinite(o.dist)) {
+        weight += o.area; sum += o.area * o.dist; plain += o.dist;
+        ++with_dist;
+      }
+    }
+    if (with_dist > 0) all.dist = weight > 0 ? sum / weight : plain / with_dist;
+    return all;
   }
   double target_distance() const {
     double d = 0;
@@ -165,6 +220,9 @@ struct Run {
   std::string mode;  // "guide", "preview", "final", or empty when it cannot be told
   double fps = 24;
   int width = 0, height = 0, frames = 0;
+  // The size the frames were measured at: a preview renders smaller than the film and is enlarged.
+  // The film's own size when the timeline does not say.
+  int render_width = 0, render_height = 0;
   double seconds = 0;
   std::vector<ShotData> shots;
   std::vector<int> cuts;
@@ -173,6 +231,9 @@ struct Run {
 
   bool ok() const { return errors.empty(); }
   double aspect() const { return height > 0 ? (double)width / height : 16.0 / 9.0; }
+  // One measured pixel as a share of the frame width or height; 0 when the size is unknown.
+  double pixel_x() const { return render_width > 0 ? 1.0 / render_width : 0.0; }
+  double pixel_y() const { return render_height > 0 ? 1.0 / render_height : 0.0; }
   const ShotData* shot(int number) const {
     return number >= 1 && number <= (int)shots.size() ? &shots[(size_t)number - 1] : nullptr;
   }
@@ -244,12 +305,14 @@ inline void load_metrics(ShotData& s) {
     r.luma_p99 = j["luma_p99"].number(NaN);
     r.clip_low = j["clip_low"].number(NaN);
     r.clip_high = j["clip_high"].number(NaN);
+    r.depth_min = j["depth_min"].number(NaN);
     const Json& cam = j["cam"];
     r.has_cam = vec3(cam["pos"], r.pos) && vec3(cam["target"], r.target);
     r.focal_mm = cam["focal_mm"].number(NaN);
     r.fstop = cam["fstop"].number(NaN);
     r.focus = cam["focus"].number(NaN);
     r.sensor_mm = cam["sensor_mm"].number(NaN);
+    r.roll = cam["roll"].number(NaN);
     for (const Json::Member& m : j["objects"].members()) {
       Seen o;
       o.area = m.second["area"].number(0);
@@ -312,6 +375,9 @@ inline Run load(const std::string& dir_in) {
   run.fps = t["fps"].number(0);
   run.width = t["width"].integer(0);
   run.height = t["height"].integer(0);
+  run.render_width = t["render_width"].integer(run.width);
+  run.render_height = t["render_height"].integer(run.height);
+  if (run.render_width <= 0 || run.render_height <= 0) { run.render_width = run.width; run.render_height = run.height; }
   run.frames = t["frames"].integer(0);
   run.seconds = t["seconds"].number(0);
   run.mode = t["mode"].string("");
@@ -411,6 +477,7 @@ struct Report {
   std::string dir, film, mode;
   double fps = 0;
   int width = 0, height = 0, frames = 0, shots = 0;
+  int render_width = 0, render_height = 0;  // the size the frames were measured at
   std::vector<Result> results;
   std::vector<std::string> errors, warnings;
   std::string program = "./film";
@@ -487,6 +554,7 @@ struct Report {
   Json json() const {
     Json j = Json::object();
     j.set("film", film).set("dir", dir).set("mode", mode).set("fps", fps).set("width", width).set("height", height);
+    j.set("render_width", render_width).set("render_height", render_height);
     j.set("frames", frames).set("shots", shots).set("ok", ok());
     j.set("passed", passed()).set("failed", failed()).set("skipped", skipped());
     Json errs = Json::array(), warns = Json::array(), rows = Json::array();
@@ -522,7 +590,9 @@ struct Report {
       return s.empty() ? std::string("-") : s;
     };
     std::string md = "# Check report: " + film + (mode.empty() ? "" : " (" + mode + ")") + "\n\n";
-    md += sf("`%s`: %d shots, %d frames, %s fps, %dx%d\n\n", dir.c_str(), shots, frames, detail::num(fps).c_str(), width, height);
+    md += sf("`%s`: %d shots, %d frames, %s fps, %dx%d", dir.c_str(), shots, frames, detail::num(fps).c_str(), width, height);
+    if (render_width > 0 && (render_width != width || render_height != height)) md += sf(", measured at %dx%d", render_width, render_height);
+    md += "\n\n";
     if (!errors.empty()) {
       md += "**The folder could not be checked.**\n\n";
       for (const std::string& e : errors) md += "- " + e + "\n";
@@ -818,8 +888,22 @@ inline std::string unseen_hint(const Ctx& c, const std::string& name) {
       if (r.find(name)) { anywhere = true; break; }
   std::vector<std::string> names = c.shot->names();
   std::string here = names.empty() ? "no named object was measured in this shot" : "objects measured in this shot: " + join(names);
-  if (!anywhere)
+  if (!anywhere && is_wild(name))
+    return "no object with a name like \"" + name + "\" was measured in any shot: check the pattern against Object::name (" + here + ")";
+  if (!anywhere) {
+    // A figure made of named parts ("hero.head", "hero.hips", ...) has no object called "hero".
+    std::map<std::string, int> parts;
+    for (const ShotData& s : c.run->shots)
+      for (const std::string& n : s.names())
+        if (n.size() > name.size() + 1 && n.compare(0, name.size(), name) == 0 && n[name.size()] == '.') parts[n] = 1;
+    if (!parts.empty()) {
+      std::vector<std::string> list;
+      for (const auto& kv : parts) list.push_back(kv.first);
+      return sf("no object is named \"%s\" itself, but %d %s named like \"%s.<part>\" (%s): write object(\"%s.*\") to measure them as one",
+                name.c_str(), (int)list.size(), list.size() == 1 ? "is" : "are", name.c_str(), join(list, 4).c_str(), name.c_str());
+    }
     return "no object named \"" + name + "\" was measured in any shot: check the spelling against Object::name (" + here + ")";
+  }
   return "\"" + name + "\" covers no pixel here: it is outside the frame, hidden behind something, switched off, or smaller than a pixel (" + here + ")";
 }
 
@@ -892,6 +976,11 @@ inline HintFn size_hint(std::string name, Size kind, double lo, double hi) {
     scale_advice(row, o, k, r);
     if (k > 1 && o && o->box.clearance() < 5e-5)
       r.hint += sf("; on shot frame %d it is cut by the frame edge, so it is really larger than measured: reframe first", at);
+    // A box edge sits on a pixel boundary, so a size moves in steps of one measured pixel.
+    double px = kind == Size::Height ? c.run->pixel_y() : kind == Size::Width ? c.run->pixel_x() : 0;
+    if (px > 0 && std::isfinite(hi) && hi - lo < 2 * px)
+      r.hint += sf("; the range is %s wide and one pixel of this %dx%d render is %s, so a size can step over it: allow at least %s", num(hi - lo).c_str(),
+                   c.run->render_width, c.run->render_height, num(px).c_str(), num(2 * px).c_str());
   };
 }
 
@@ -923,17 +1012,22 @@ inline HintFn frame_hint(std::string name, double margin) {
       std::string turn;
       if (std::isfinite(row.focal_mm) && row.focal_mm > 0) {
         const double deg = 180.0 / 3.14159265358979323846;
-        double pan = std::atan(std::fabs(sx) * sensor / row.focal_mm) * deg;
-        double tilt = std::atan(std::fabs(sy) * sensor / (c.run->aspect() * row.focal_mm)) * deg;
+        // The shift on the film, to the right and upward, in the frame as it is and then in a level
+        // frame: a pan and a tilt turn about level axes, whatever the camera's roll.
+        double fx = sx * sensor / row.focal_mm, fy = -sy * sensor / (c.run->aspect() * row.focal_mm);
+        double roll = std::isfinite(row.roll) ? row.roll : 0.0;
+        double lx = fx * std::cos(roll) - fy * std::sin(roll), ly = fx * std::sin(roll) + fy * std::cos(roll);
+        double pan = std::atan(std::fabs(lx)) * deg, tilt = std::atan(std::fabs(ly)) * deg;
         // Margins a little larger than needed, so the fix does not land exactly on the limit.
-        if (sx != 0) {
-          turn += sf("pan %s by about %s deg", sx > 0 ? "left" : "right", num(pan * 1.1 + 0.1).c_str());
-          r.fix.emplace_back("pan_right_deg", (sx > 0 ? -1 : 1) * (pan * 1.1 + 0.1));
+        if (lx != 0) {
+          turn += sf("pan %s by about %s deg", lx > 0 ? "left" : "right", num(pan * 1.1 + 0.1).c_str());
+          r.fix.emplace_back("pan_right_deg", (lx > 0 ? -1 : 1) * (pan * 1.1 + 0.1));
         }
-        if (sy != 0) {
-          turn += sf("%stilt %s by about %s deg", turn.empty() ? "" : " and ", sy > 0 ? "up" : "down", num(tilt * 1.1 + 0.1).c_str());
-          r.fix.emplace_back("tilt_up_deg", (sy > 0 ? 1 : -1) * (tilt * 1.1 + 0.1));
+        if (ly != 0) {
+          turn += sf("%stilt %s by about %s deg", turn.empty() ? "" : " and ", ly < 0 ? "up" : "down", num(tilt * 1.1 + 0.1).c_str());
+          r.fix.emplace_back("tilt_up_deg", (ly < 0 ? 1 : -1) * (tilt * 1.1 + 0.1));
         }
+        if (std::fabs(roll) * deg > 0.5) turn += sf(" (the camera is rolled %s deg, which is allowed for)", num(roll * deg).c_str());
       }
       r.hint = sf("on shot frame %d its box is x %s..%s, y %s..%s%s", at, num(b.x0).c_str(), num(b.x1).c_str(), num(b.y0).c_str(), num(b.y1).c_str(),
                   touches ? " and is cut by the frame edge" : "");
@@ -981,6 +1075,15 @@ inline bool visible_span(const ShotData& s, const std::string& name, int i0, int
 
 inline double sub3(const double* a, const double* b, int k) { return a[k] - b[k]; }
 
+// The step in which a shot's camera positions are stored, in metres: 1e-4 in files from the first
+// driver, which wrote four decimals, and 1e-6 since. Told from the numbers themselves.
+inline double position_step(const ShotData& s) {
+  for (const FrameRow& r : s.rows)
+    for (int k = 0; r.has_cam && k < 3; ++k)
+      if (std::fabs(r.pos[k] * 1e4 - std::round(r.pos[k] * 1e4)) > 1e-3) return 1e-6;
+  return 1e-4;
+}
+
 // Camera measures. order 1: distance moved since the previous frame times `scale`; 2 and 3: the
 // second and third differences, which are acceleration and jerk once scaled by fps^2 and fps^3.
 inline FrameFn cam_motion_fn(int order, double scale_fps_power) {
@@ -1006,6 +1109,24 @@ inline bool view_dir(const FrameRow& r, double* d) {
   double len = r.target_distance();
   if (!(len > 0)) return false;
   for (int k = 0; k < 3; ++k) d[k] = (r.target[k] - r.pos[k]) / len;
+  return true;
+}
+
+// How far the camera went (metres, straight line) and how far its view turned (degrees) between two
+// frames of a shot. False when either frame has no camera record.
+inline bool camera_change(const ShotData& s, int i0, int i1, double& moved_m, double& turned_deg) {
+  if (i0 < 0 || i1 < 0 || i0 >= (int)s.rows.size() || i1 >= (int)s.rows.size()) return false;
+  const FrameRow& a = s.rows[(size_t)i0];
+  const FrameRow& b = s.rows[(size_t)i1];
+  double da[3], db[3];
+  if (!view_dir(a, da) || !view_dir(b, db)) return false;
+  double d2 = 0, dot = 0;
+  for (int k = 0; k < 3; ++k) {
+    d2 += (b.pos[k] - a.pos[k]) * (b.pos[k] - a.pos[k]);
+    dot += da[k] * db[k];
+  }
+  moved_m = std::sqrt(d2);
+  turned_deg = std::acos(std::max(-1.0, std::min(1.0, dot))) * 180.0 / 3.14159265358979323846;
   return true;
 }
 
@@ -1245,6 +1366,38 @@ class Expect::Object : public Timed<Expect::Object> {
                                  detail::num(o->box.y0).c_str(), detail::num(o->box.y1).c_str()) + r.hint;
     };
     return push(fr);
+  }
+  // Metres from the camera to the centre of its bounds, between lo and hi. A frame on which it is
+  // not visible fails; measurements without the distance (an older file, or an object that is not
+  // a mesh) are skipped.
+  Object& distance(double lo, double hi = Inf) {
+    detail::FramesRule fr = base("distance from the camera", "m", lo, hi);
+    std::string name = name_;
+    fr.field = "distance for this object (objects.<name>.dist, which the driver writes for mesh objects: render the shot again if the file is older)";
+    fr.fn = [name](const Ctx& c, int i, double& v) {
+      const Seen* o = c.shot->rows[(size_t)i].find(name);
+      if (!o) return Got::Missing;
+      if (!std::isfinite(o->dist)) return Got::NoField;
+      v = o->dist;
+      return Got::Value;
+    };
+    fr.hint = [name, lo, hi](const Ctx& c, const Tally& t, Result& r) {
+      if (t.worst < 0) { r.hint = detail::unseen_hint(c, name); return; }
+      // Aim a little inside the limit that was broken, so the fix does not land exactly on it.
+      double room = std::isfinite(lo) && std::isfinite(hi) ? 0.05 * (hi - lo) : 0.02 * std::fabs(t.worst_v < lo ? lo : hi);
+      double want = t.worst_v < lo ? lo + room : hi - room;
+      r.hint = detail::sf("on shot frame %d it is %s m from the camera: move the camera %s m %s it there (to %s m)", t.worst, detail::num(t.worst_v).c_str(),
+                          detail::num(std::fabs(t.worst_v - want)).c_str(), want < t.worst_v ? "closer to" : "further from", detail::num(want).c_str());
+      if (t.min_at >= 0 && t.max - t.min > hi - lo)
+        r.hint += detail::sf("; its distance runs from %s to %s m in these frames, more than the range allows, so the camera also has to keep pace with it",
+                             detail::num(t.min).c_str(), detail::num(t.max).c_str());
+      r.fix.emplace_back("camera_distance_m", want);
+      r.fix.emplace_back("move_closer_m", t.worst_v - want);
+    };
+    Rule rule = make_rule();
+    rule.eval = detail::frames_eval(std::move(fr));
+    e_->add(std::move(rule));
+    return *this;
   }
   // Wholly inside the frame: its box keeps at least `margin` (a fraction of the frame) from every
   // edge. With margin 0 it must simply not touch an edge. An object that is not visible fails.
@@ -1525,6 +1678,27 @@ class Expect::Camera : public Timed<Expect::Camera> {
                  r.fix.emplace_back("raise_camera_m", clearance - t.min);
                });
   }
+  // Nothing is nearer to the lens than this many metres: the nearest surface in the frame, along
+  // its ray from the camera. Fails when the camera passes through a wall or something brushes the
+  // lens. A frame that shows only sky is clear. Skipped for files without `depth_min`.
+  Camera& clear_of(double metres) {
+    return add("nearest surface to the lens", "m", metres, Inf,
+               [](const Ctx& c, int i, double& v) {
+                 const FrameRow& row = c.shot->rows[(size_t)i];
+                 if (std::isnan(row.depth_min)) return Got::NoField;
+                 v = row.depth_min < 0 ? Inf : row.depth_min;
+                 return Got::Value;
+               },
+               [metres](const Ctx&, const Tally& t, Result& r) {
+                 if (t.worst < 0) return;
+                 double short_by = metres - t.min;
+                 r.hint = detail::sf("on shot frame %d the nearest surface is %s m from the lens%s: move the camera at least %s m away from it there, or move "
+                                     "what is in front of it; --frame with --aov depth shows what it is", t.min_at, detail::num(t.min).c_str(),
+                                     t.min < 0.01 ? ", so the camera is inside an object or against it" : "", detail::num(short_by).c_str());
+                 r.fix.emplace_back("move_away_m", short_by);
+               },
+               "depth_min (the nearest surface, which the driver writes now: render the shot again)");
+  }
   // The camera's height (world y) stays between lo and hi metres.
   Camera& height(double lo, double hi) { return add("camera height", "m", lo, hi, detail::cam_field_fn(0, 0), nullptr); }
   // Distance from the camera to its target stays between lo and hi metres.
@@ -1544,10 +1718,11 @@ class Expect::Camera : public Timed<Expect::Camera> {
     rule.scope = scope_; rule.a = ref_; rule.subject = "camera";
     return rule;
   }
-  Camera& add(const std::string& what, const std::string& unit, double lo, double hi, FrameFn fn, HintFn hint) {
+  Camera& add(const std::string& what, const std::string& unit, double lo, double hi, FrameFn fn, HintFn hint,
+              const std::string& field = "camera record (cam.pos, cam.target, cam.focal_mm)") {
     detail::FramesRule fr;
     fr.what = what; fr.unit = unit; fr.win = win_; fr.lo = lo; fr.hi = hi; fr.fn = std::move(fn); fr.hint = std::move(hint);
-    fr.missing_word = "no camera"; fr.field = "camera record (cam.pos, cam.target, cam.focal_mm)";
+    fr.missing_word = "no camera"; fr.field = field;
     Rule rule = make_rule();
     rule.eval = detail::frames_eval(std::move(fr));
     e_->add(std::move(rule));
@@ -1574,8 +1749,9 @@ class Expect::Camera : public Timed<Expect::Camera> {
       std::sort(sorted.begin(), sorted.end());
       double median = sorted.empty() ? 0 : sorted[sorted.size() / 2];
       double over = t.worst_v / r.hi;
-      // Positions are written with four decimals, which puts a floor under what differences can show.
-      double floor = (order == 1 ? 1.8e-4 : order == 2 ? 3.5e-4 : 7e-4) * std::pow(fps, unit == "m per frame" ? 0 : order);
+      // Positions are written with a fixed number of decimals, which puts a floor under what differences can show.
+      double step = position_step(*c.shot);
+      double floor = (order == 1 ? 1.8 : order == 2 ? 3.5 : 7.0) * step * std::pow(fps, unit == "m per frame" ? 0 : order);
       // One step far larger than the rest is a break in the path, not a move that is too quick. The
       // step into frame j shows in the differences at frames j to j + order - 1.
       size_t big = 0;
@@ -1599,8 +1775,8 @@ class Expect::Camera : public Timed<Expect::Camera> {
                     t.worst, at_edge ? ", where the move starts or stops abruptly" : "", num(stretch).c_str());
         r.fix.emplace_back("stretch_move", stretch);
       }
-      if (r.hi < floor) r.hint += sf("; note that camera positions are stored to 0.1 mm, so values under about %s %s cannot be told from rounding",
-                                     num(floor).c_str(), unit.c_str());
+      if (r.hi < floor) r.hint += sf("; note that camera positions are stored to %s mm, so values under about %s %s cannot be told from rounding",
+                                     num(step * 1000).c_str(), num(floor).c_str(), unit.c_str());
     };
   }
   static HintFn turn_hint() {
@@ -1675,9 +1851,19 @@ class Expect::Exposure : public Timed<Expect::Exposure> {
   // No frame is black: the 99th percentile stays above `level`.
   Exposure& no_black_frames(double level = 0.06) {
     return add("no black frame, 99th percentile luma", "display value", level, Inf, detail::luma_fn(3, 0), "luma_p99",
-               [](const Ctx&, const Tally& t, Result& r) {
-                 r.hint = detail::sf("shot frame %d is black (its 99th percentile luma is %s): check that the lights and sky are on, that the camera is "
-                                     "not inside an object, and that nothing covers the lens", t.worst, detail::num(t.worst_v).c_str());
+               [](const Ctx& c, const Tally& t, Result& r) {
+                 r.hint = detail::sf("shot frame %d is black (its 99th percentile luma is %s): ", t.worst, detail::num(t.worst_v).c_str());
+                 double nearest = t.worst >= 0 ? c.shot->rows[(size_t)t.worst].depth_min : NaN;
+                 if (nearest >= 0 && nearest < 0.05)
+                   r.hint += detail::sf("the nearest surface is %s m from the lens, so the camera is inside an object or something covers the lens: move "
+                                        "the camera clear of it", detail::num(nearest).c_str());
+                 else if (nearest >= 0.05)
+                   r.hint += detail::sf("nothing covers the lens (the nearest surface is %s m away), so check that the lights and sky are on",
+                                        detail::num(nearest).c_str());
+                 else if (nearest < 0)
+                   r.hint += "the frame shows no surface at all, so check that the camera points at the scene and that the sky is on";
+                 else
+                   r.hint += "check that the lights and sky are on, that the camera is not inside an object, and that nothing covers the lens";
                });
   }
   // No frame is blown out: the median stays below `level`.
@@ -1740,7 +1926,10 @@ class Expect::Exposure : public Timed<Expect::Exposure> {
 class Expect::Shot {
  public:
   Shot(Expect* e, Rule::Scope scope, ShotRef ref) : e_(e), scope_(scope), ref_(std::move(ref)) {}
-  // A named object as the driver measured it: objects need a name, and objects that share one are measured together.
+  // A named object as the driver measured it: objects need a name, and objects that share one are
+  // measured together. A name with `*` or `?` takes every object it matches as one thing, with the
+  // box around all of them and their areas added: object("hero.*") is a whole mannequin, whose
+  // parts are named hero.head, hero.hips and so on.
   Object object(const std::string& name) { return Object(e_, scope_, ref_, name); }
   Camera camera() { return Camera(e_, scope_, ref_); }
   Exposure exposure() { return Exposure(e_, scope_, ref_); }
@@ -1835,8 +2024,24 @@ class Expect::Cut {
         r.status = Status::Fail;
         r.measured = std::min(std::fabs(da), std::fabs(db));
         r.measured_text = "no clear motion";
-        r.hint = sf("its direction cannot be read %s the cut: it travels less than %s of the frame width there", std::fabs(da) < min_travel ? "before" : "after",
-                    num(min_travel).c_str());
+        bool before = std::fabs(da) < min_travel, after = std::fabs(db) < min_travel;
+        r.hint = sf("its direction cannot be read %s the cut: it travels less than %s of the frame width there",
+                    before && after ? "on either side of" : before ? "before" : "after", num(min_travel).c_str());
+        // A camera that travels or turns with the object holds it in place on screen. That is a
+        // tracking shot, and what can be expected of it is that the object stays put.
+        for (int side = 0; side < 2; ++side) {
+          if (side == 0 ? !before : !after) continue;
+          const ShotData& s = side == 0 ? a : b;
+          double moved = 0, turned = 0;
+          if (!camera_change(s, side == 0 ? fa : fb, side == 0 ? la : lb, moved, turned)) continue;
+          if (moved < 0.02 && turned < 1.0) continue;
+          std::string how = moved >= 0.02 ? sf("travels %s m", num(moved).c_str()) : sf("turns %s deg", num(turned).c_str());
+          r.hint += sf("; in shot %d the camera is tracking it (the camera %s over shot frames %d to %d while \"%s\" stays where it is on screen), and a "
+                       "tracked object has no screen direction to keep: say so with ex.shot(%d).object(\"%s\").still() and drop keeps_direction for "
+                       "this cut", s.index, how.c_str(), side == 0 ? fa : fb, side == 0 ? la : lb, name.c_str(), s.index, name.c_str());
+          r.fix.emplace_back("tracking_shot", s.index);
+          r.fix.emplace_back(moved >= 0.02 ? "camera_travel_m" : "camera_turn_deg", moved >= 0.02 ? moved : turned);
+        }
         return;
       }
       r.measured = db * (da > 0 ? 1 : -1);
@@ -1949,6 +2154,7 @@ inline Report evaluate(const Expect& ex, const Run& run, const Options& opt = Op
   Report rep;
   rep.dir = run.dir; rep.film = run.name; rep.mode = run.mode; rep.fps = run.fps;
   rep.width = run.width; rep.height = run.height; rep.frames = run.frames; rep.shots = (int)run.shots.size();
+  rep.render_width = run.render_width; rep.render_height = run.render_height;
   rep.errors = run.errors; rep.warnings = run.warnings; rep.program = opt.program;
   if (!run.ok()) return rep;
 
@@ -2087,7 +2293,7 @@ inline bool take_flag(int& argc, char** argv, const char* flag = "--check") {
   return found;
 }
 
-// Checks what a run of `film` with driver options `o` just wrote. For lk::run in kit.h, after
+// Checks what a run of `film` with driver options `o` just wrote. lk::run in kit.h calls it after
 // film.run(o) has returned 0. FilmT is lk::Film and OptionsT is lk::Options; they are template
 // parameters only so that this header does not have to include the film driver.
 template <class FilmT, class OptionsT>
@@ -2098,8 +2304,9 @@ inline int after_run(const FilmT& film, const OptionsT& o, const Expect& ex = ex
   return run(ex, film.out_dir(o), opt);
 }
 
-// A film's whole main(): parses the command line, renders, and checks when --check was given.
-// Until kit.h does this itself, a film can end with
+// A film's whole main() without kit.h: parses the command line, renders, and checks when --check
+// was given. lk::run in kit.h does the same and is the usual way; this is for a program that
+// includes only the driver and this header, and it leaves film.render and the rest as they are:
 //   return lk::check::run_film(film, lk::Options(), argc, argv);
 template <class FilmT, class OptionsT>
 inline int run_film(FilmT& film, OptionsT o, int argc, char** argv, const Expect& ex = expect(), Options opt = Options()) {
