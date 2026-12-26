@@ -46,6 +46,13 @@ def run(command: list[str], *, data: bytes | None = None) -> subprocess.Complete
     return done
 
 
+def frame_rate(fps: float | Fraction) -> Fraction:
+    """Recover a timeline's rational rate from its JSON number, keeping literal 29.97 distinct."""
+    if isinstance(fps, Fraction):
+        return fps
+    return Fraction(fps).limit_denominator(1_000_000)
+
+
 @dataclass(frozen=True)
 class Clip:
     """What ffprobe says about a video file."""
@@ -60,6 +67,22 @@ class Clip:
     audio_rate: int
     codec: str
     colour: dict
+    stream_rate: Fraction | None = None
+
+    @property
+    def rate(self) -> Fraction:
+        """Keep ffprobe's exact ratio when available, including unusual source rates."""
+        return self.stream_rate if self.stream_rate is not None else frame_rate(self.fps)
+
+    def frames_at(self, fps: float) -> int:
+        """The edit's file limit, rounding the full video duration to nearest, ties to even."""
+        return round(self.frames * frame_rate(fps) / self.rate)
+
+    def edit_range(self, first: int, last: int, fps: float) -> tuple[int, int]:
+        """Convert both source boundaries as FFmpeg fps does, then enforce the file limit."""
+        scale = frame_rate(fps) / self.rate
+        half = Fraction(1, 2)
+        return int(first * scale + half), min(int(last * scale + half), self.frames_at(fps))
 
 
 def probe(path: str | Path) -> Clip:
@@ -74,19 +97,20 @@ def probe(path: str | Path) -> Clip:
     if video is None:
         raise ToolError(f"{path} has no picture")
     audio = next((s for s in info["streams"] if s["codec_type"] == "audio"), None)
-    fps = float(Fraction(video.get("avg_frame_rate") or "0/1") or Fraction(video["r_frame_rate"]))
+    rate = Fraction(video.get("avg_frame_rate") or "0/1") or Fraction(video["r_frame_rate"])
     frames = int(video.get("nb_read_packets") or video.get("nb_frames") or 0)
-    seconds = frames / fps if fps else float(info["format"].get("duration", 0))
+    seconds = float(frames / rate) if rate else float(info["format"].get("duration", 0))
     turned = any(abs(int(d.get("rotation", 0))) % 180 == 90 for d in video.get("side_data_list", []))
     size = (video["height"], video["width"]) if turned else (video["width"], video["height"])
     keys = ("color_range", "color_space", "color_primaries", "color_transfer")
-    return Clip(path, size[0], size[1], fps, frames, seconds, audio is not None,
+    return Clip(path, size[0], size[1], float(rate), frames, seconds, audio is not None,
                 int(audio["sample_rate"]) if audio else 0, video["codec_name"],
-                {k: video.get(k, "unknown") for k in keys})
+                {k: video.get(k, "unknown") for k in keys}, stream_rate=rate)
 
 
 def read_frames(path: str | Path, *, width: int | None = None, height: int | None = None,
-                start: float = 0.0, seconds: float | None = None, fps: float | None = None,
+                start: float = 0.0, seconds: float | None = None,
+                fps: float | Fraction | None = None,
                 grey: bool = False) -> Iterator[np.ndarray]:
     """Yield decoded frames in order. Give a width or a height to shrink, an fps to resample."""
     clip = probe(path)
@@ -97,7 +121,7 @@ def read_frames(path: str | Path, *, width: int | None = None, height: int | Non
     width, height = width or clip.width, height or clip.height
     filters = []
     if fps:
-        filters.append(f"fps={fps}")
+        filters.append(f"fps={clip.rate if fps == clip.fps else frame_rate(fps)}")
     if (width, height) != (clip.width, clip.height):
         filters.append(f"scale={width}:{height}:flags=area")
     command = FFMPEG[:-1] + (["-ss", f"{start:.6f}"] if start else []) + ["-i", str(path)]
@@ -145,7 +169,7 @@ class Writer:
         self.path, self.shape = Path(path), (height, width, 3)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         command = [*FFMPEG, "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
-                   "-r", f"{fps:g}", "-i", "-"]
+                   "-r", str(frame_rate(fps)), "-i", "-"]
         if audio:
             command += ["-i", str(audio), "-map", "0:v", "-map", "1:a?", "-c:a", "aac",
                         "-b:a", "256k", "-shortest"]
@@ -321,7 +345,7 @@ def pick_frames(path: str | Path, numbers: list[int], *, width: int | None = Non
         width = max(2, round(height * clip.width / clip.height))
     width, height = width or clip.width, height or clip.height
     chosen = "+".join(f"eq(n,{n})" for n in wanted)
-    filters = f"fps={clip.fps},select='{chosen}',scale={width}:{height}:flags=area"
+    filters = f"fps={clip.rate},select='{chosen}',scale={width}:{height}:flags=area"
     command = [*FFMPEG[:-1], "-i", str(path), "-vf", filters, "-fps_mode", "passthrough",
                "-frames:v", str(len(wanted)), "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     size = width * height * 3

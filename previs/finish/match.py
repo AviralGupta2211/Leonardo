@@ -1694,6 +1694,12 @@ def _pick(draft: media.Draft, shots: tuple[int, int] | None) -> list[dict]:
 def match(folder: str | Path, film: str | Path, *, shots: tuple[int, int] | None = None,
           out: str | Path | None = None) -> dict:
     """Check one take against its draft. With `out`, also write the report and the sheets."""
+    return _match_with_bounds(folder, film, shots, out)[0]
+
+
+def _match_with_bounds(folder: str | Path, film: str | Path, shots: tuple[int, int] | None,
+                       out: str | Path | None) -> tuple[dict, dict[int, tuple[int, int]]]:
+    """Keep integer edit boundaries alongside the report, which gives times in seconds."""
     draft, take = media.Draft.open(folder), Take(film)
     try:
         passes = draft.passes()
@@ -1711,7 +1717,6 @@ def match(folder: str | Path, film: str | Path, *, shots: tuple[int, int] | None
         checks, sights, shares = check_shot(span, take, rows, clocks, sound, draft.video, ends)
         verdict, action, why = judge(checks)
         shot = span.shot
-        # These endpoints feed the edit. Rounding to milliseconds can move a half-frame tie.
         entries.append({"index": shot.index, "id": shot.id,
                         "film_s": [span.first / take.fps, span.last / take.fps],
                         "verdict": verdict, "action": action, "why": why,
@@ -1731,7 +1736,10 @@ def match(folder: str | Path, film: str | Path, *, shots: tuple[int, int] | None
               "verdict": verdict, "notes": notes, "cuts": rows, "shots": entries}
     if out is not None:
         write(report, pages, draft, take, Path(out))
-    return report
+    # The last checked span may end inside the take. Only the clip determines file length.
+    bounds = {span.shot.index: take.clip.edit_range(span.first, span.last, draft.fps)
+              for span in spans}
+    return report, bounds
 
 
 def _notes(draft: media.Draft, take: Take, clocks: tuple, spans: list[Span]) -> list[str]:
@@ -2018,15 +2026,13 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
     here adds 1 to the distance.
     """
     root = None if out is None else Path(out)
-    reports = [match(draft, take, shots=shots,
-                     out=None if root is None else root / f"take-{k}-{Path(take).stem}")
-               for k, take in enumerate(takes, 1)]
+    reports, bounds = [], {}
+    for k, take in enumerate(takes, 1):
+        dest = None if root is None else root / f"take-{k}-{Path(take).stem}"
+        report, bounds[str(take)] = _match_with_bounds(draft, take, shots, dest)
+        reports.append(report)
     timeline = media.Draft.open(draft).timeline
-    fps, results, edits = timeline["fps"], [], []
-    # splice.read_edit uses round() for the available length. The last checked span may
-    # also end before the file does, when the take has an unused tail.
-    available = {str(take): round(report["shots"][-1]["film_s"][1] * fps)
-                 for take, report in zip(takes, reports, strict=True)}
+    results, edits = [], []
     for entries in zip(*(r["shots"] for r in reports), strict=True):
         measured = {c["name"] for e in entries for c in e["checks"]
                     if c["result"] != "not measured"}
@@ -2045,10 +2051,7 @@ def compare_takes(draft: str | Path, takes: list, *, shots: tuple[int, int] | No
         shot = timeline["shots"][entries[0]["index"] - 1]
         every = set.intersection(*(set(r["fails"]) for r in ranking))
         best = ranking[0]
-        # The fps filter in splice.conform rounds half-frame cuts up. Converting via seconds
-        # can land one float below a tie (123 / 60 * 30), so advance by one representable step.
-        first, end = (int(np.nextafter(t * fps, np.inf) + 0.5) for t in best["film_s"])
-        end = min(end, available[best["film"]])
+        first, end = bounds[best["film"]][shot["index"]]
         frames = min(shot["frames"], end - first)
         results.append({"index": shot["index"], "id": shot["id"], "use": best["film"],
                         "in": best["film_s"][0], "frames": frames,

@@ -2,6 +2,7 @@
 
 import json
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -16,10 +17,11 @@ import sound
 import splice
 
 
-def two_shots(tmp_path: Path, fps: int) -> Path:
-    shots = [{"index": 1, "id": "a", "start": 0, "frames": 2 * fps},
-             {"index": 2, "id": "b", "start": 2 * fps, "frames": 2 * fps}]
-    timeline = {"name": "two", "fps": fps, "frames": 4 * fps, "width": 160, "height": 90,
+def two_shots(tmp_path: Path, fps: float, lengths: tuple[int, int] | None = None) -> Path:
+    first, second = lengths or (round(2 * fps), round(2 * fps))
+    shots = [{"index": 1, "id": "a", "start": 0, "frames": first},
+             {"index": 2, "id": "b", "start": first, "frames": second}]
+    timeline = {"name": "two", "fps": fps, "frames": first + second, "width": 160, "height": 90,
                 "shots": shots}
     (tmp_path / "timeline.json").write_text(json.dumps(timeline))
     return tmp_path
@@ -30,7 +32,7 @@ def draft(tmp_path):
     return two_shots(tmp_path, 24)
 
 
-def take(path: Path, cut: int | None, frames: int = 96, fps: int = 24) -> Path:
+def take(path: Path, cut: int | None, frames: int = 96, fps: float = 24) -> Path:
     """Two different still backgrounds, or the first held for the entire take."""
     rng = np.random.default_rng(158)
     pictures = rng.integers(32, 224, (2, 9, 16, 3), dtype=np.uint8)
@@ -97,6 +99,86 @@ def test_ranked_edit_uses_the_two_source_boundaries(tmp_path, target, fps, cut, 
     expected = media.frame_at(film, (cut + 0.5) / fps)
     actual = media.frame_at(conformed, 0)
     assert np.abs(actual.astype(int) - expected).mean() < 10
+
+
+def colour_take(path: Path, rate: str, lengths: tuple[int, ...]) -> Path:
+    """Write textured red, green and optional blue runs at an explicit FFmpeg input rate."""
+    rng = np.random.default_rng(158)
+    pictures = rng.integers(16, 144, (3, 9, 16, 3), dtype=np.uint8)
+    for i in range(3):
+        pictures[i, ..., i] += 104
+    pictures = pictures.repeat(10, axis=1).repeat(10, axis=2)
+    data = b"".join(pictures[i].tobytes() * n for i, n in enumerate(lengths))
+    media.run([*media.FFMPEG, "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "160x90",
+               "-r", rate, "-i", "-", "-c:v", "libx264", *media.BT709, str(path)], data=data)
+    return path
+
+
+def colours(path: Path, fps: Fraction | None = None) -> str:
+    """Identify every decoded frame by its dominant channel, without trusting packet counts."""
+    return "".join("rgb"[frame.mean(axis=(0, 1)).argmax()]
+                   for frame in media.read_frames(path, fps=fps))
+
+
+def joined_colours(shots: list[splice.Shot], edit: dict, out: Path, rate: Fraction) -> str:
+    parts = [splice.conform(s, edit, None, out) for s in shots]
+    joined = out / "joined.mp4"
+    splice.join(parts, joined)
+    assert media.probe(joined).rate == rate
+    return colours(joined)
+
+
+def test_fractional_writer_and_exact_half_frame_file_limit(tmp_path):
+    # In binary floats, 251 / (60000 / 1001) * (30000 / 1001) falls just below 125.5.
+    rate = 30000 / 1001
+    film = take(tmp_path / "take.mp4", None, 251, 60000 / 1001)
+    clip = media.probe(film)
+    assert clip.rate == Fraction(60000, 1001)
+    assert clip.frames_at(rate) == sum(1 for _ in media.read_frames(film, fps=rate)) == 126
+    assert clip.edit_range(249, 251, rate) == (125, 126)
+
+
+@pytest.mark.parametrize(("total", "green"), [(239, 60), (238, 59)])
+def test_fractional_rate_conform_and_file_limit(tmp_path, total, green):
+    rate = Fraction(30000, 1001)
+    draft = two_shots(tmp_path, float(rate), (60, 60))
+    film = colour_take(tmp_path / "take.mp4", "60000/1001", (120, total - 120))
+    assert colours(film, rate) == "r" * 60 + "g" * green
+    out = draft / "ranked"
+    second = match.compare_takes(draft, [film], out=out)["shots"][1]
+    assert second["frames"] == green
+    if total == 239:
+        assert second["action"] == "keep"
+    path = out / "edit.json"
+    edit, shots = splice.read_edit(path, draft, media.Draft.open(draft))
+    assert [(s.first, s.frames) for s in shots] == [(0, 60), (60, green)]
+    assert joined_colours(shots, edit, out, rate) == "r" * 60 + "g" * green
+
+    if total == 239:
+        assert colours(film, Fraction("29.97")) == "r" * 60 + "g" * 59
+        path.write_text(json.dumps({**edit, "fps": 29.97}))
+        with pytest.raises(media.ToolError, match="which has 119"):
+            splice.read_edit(path, draft, media.Draft.open(draft))
+
+    edit["shots"][1]["frames"] += 1
+    path.write_text(json.dumps(edit))
+    with pytest.raises(media.ToolError, match=f"which has {60 + green}"):
+        splice.read_edit(path, draft, media.Draft.open(draft))
+
+
+@pytest.mark.parametrize(("cut", "first"), [(24, 25), (25, 26)])
+def test_checked_half_frame_before_unused_tail(tmp_path, cut, first):
+    draft = two_shots(tmp_path, 25, (25, 38))
+    film = colour_take(tmp_path / "take.mp4", "24", (cut, 60 - cut, 36))
+    green = 63 - first
+    assert colours(film, Fraction(25)) == "r" * first + "g" * green + "b" * 37
+    out = draft / "ranked"
+    second = match.compare_takes(draft, [film], out=out)["shots"][1]
+    assert second["ranking"][0]["film_s"] == [cut / 24, 60 / 24]
+    assert second["frames"] == green
+    edit, shots = splice.read_edit(out / "edit.json", draft, media.Draft.open(draft))
+    assert [(s.first, s.frames) for s in shots] == [(0, 25), (first, green)]
+    assert joined_colours(shots, edit, out, Fraction(25)) == "r" * 25 + "g" * green
 
 
 @pytest.mark.parametrize("carry", [0.0, sound.CROSS / 2, 0.8])

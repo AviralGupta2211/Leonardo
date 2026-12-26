@@ -33,7 +33,7 @@ import sound
 from PIL import Image, ImageDraw, ImageFont, features
 
 CODEC = ["-c:v", "libx264", "-preset", "slow", "-crf", "14", "-g", "48", "-sc_threshold", "0",
-         "-x264-params", "open-gop=0", "-video_track_timescale", "24000"]
+         "-x264-params", "open-gop=0"]
 LOUDNESS = {"lufs": -14.0, "peak_db": -1.0}
 LEAST_TEXT = 0.04  # of the frame's height: the size a label can be read at on a phone
 STEP = 3.0  # dB: a bigger jump in level at a cut is worth a listen
@@ -138,7 +138,7 @@ def read_edit(path: Path, takes: Path, draft: media.Draft | None) -> tuple[dict,
         if not frames:
             raise media.ToolError(f"shot {number} has no length: give its frames, or the draft")
         clip = media.probe(take)
-        have = round(clip.seconds * fps)
+        have = clip.frames_at(fps)
         if first < 0 or first + frames > have:
             raise media.ToolError(f"shot {number} needs frames {first} to {first + frames - 1} of "
                                   f"{take.name}, which has {have}")
@@ -216,11 +216,15 @@ def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
     old = "bt601" if clip.colour["color_space"] in OLD_MATRIX or (
         clip.colour["color_space"] == "unknown" and clip.height < 720) else "bt709"
     size = f"{edit['width']}:{edit['height']}"
-    picture = (f"fps={edit['fps']:g},trim=start_frame={shot.first}:"
+    rate = media.frame_rate(edit["fps"])
+    # Each frame needs an integral number of MP4 ticks, including at 30000/1001.
+    ticks = 24000 if 24000 % rate.numerator == 0 else rate.numerator
+    codec = [*CODEC, "-video_track_timescale", str(ticks)]
+    picture = (f"fps={rate},trim=start_frame={shot.first}:"
                f"end_frame={shot.first + shot.frames},setpts=PTS-STARTPTS,"
                f"scale={size}:flags=lanczos+accurate_rnd:in_color_matrix={old}:"
                "out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p")
-    recipe = json.dumps([media.file_hash(shot.take), picture, CODEC,
+    recipe = json.dumps([media.file_hash(shot.take), picture, codec,
                          media.file_hash(label) if label else None])
     path = folder / f"shot-{shot.index:02d}-{hashlib.sha256(recipe.encode()).hexdigest()[:10]}.mp4"
     if path.exists():
@@ -229,11 +233,15 @@ def conform(shot: Shot, edit: dict, label: Path | None, folder: Path) -> Path:
     inputs = ["-i", str(shot.take)] + (["-i", str(label)] if label else [])
     chain = f"[0:v]{picture}[v]" + (";[v][1:v]overlay=format=yuv420[out]" if label else "")
     media.run([*media.FFMPEG, *inputs, "-filter_complex", chain, "-map",
-               "[out]" if label else "[v]", "-an", *CODEC, *media.BT709, str(part)])
-    got = media.probe(part).frames
-    if got != shot.frames:
+               "[out]" if label else "[v]", "-an", *codec, *media.BT709, str(part)])
+    got = media.probe(part)
+    if got.frames != shot.frames:
         part.unlink()
-        raise media.ToolError(f"shot {shot.index} came out {got} frames long, not {shot.frames}")
+        raise media.ToolError(f"shot {shot.index} came out {got.frames} frames long, "
+                              f"not {shot.frames}")
+    if got.rate != rate:
+        part.unlink()
+        raise media.ToolError(f"shot {shot.index} came out at {got.rate} fps, not {rate}")
     part.rename(path)
     return path
 
