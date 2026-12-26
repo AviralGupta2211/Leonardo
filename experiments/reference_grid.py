@@ -22,6 +22,7 @@ def _gates(row):
             gates[name] = None
         else:
             require(type(v) in (int, float) and math.isfinite(v), "Nonfinite measurement")
+            require((-1 if name.startswith("min_") else 0) <= v <= 1, "Invalid measurement range")
             gates[name] = v >= LIMITS[name] if name.startswith("min_") else v <= LIMITS[name]
     passed = False not in gates.values()
     require(
@@ -44,6 +45,19 @@ def schedule(report):
         if level == 4096:
             require(report["required_4096"] == required, "Wrong escalation selection")
             require((panel is not None) == (requested and bool(required)), "Missing or extra panel")
+            planned = {
+                (s, seed): frames
+                for s, frames in required.items()
+                for seed in SEEDS[4096]
+                if requested
+            }
+            supplied = [r for r in report["runs"] if r["samples"] == 4096]
+            require(
+                len(supplied) == len(planned)
+                and {(r["shot"], r["seed"]): [w["frame"] for w in r["writes"]] for r in supplied}
+                == planned,
+                "Wrong follow-up receipts",
+            )
             if panel is None:
                 continue
         require(panel is not None, "Missing primary")

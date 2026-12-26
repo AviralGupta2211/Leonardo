@@ -98,3 +98,24 @@ def test_removed_followup_and_false_spatial_pass():
         list(schedule(panel))
     with pytest.raises(ValueError, match="gate"):
         replay(doc, hashes, pair)
+
+
+def test_control_ranges_and_removed_panel_receipts():
+    panel = read(PANEL)
+    doc = {**panel, "escalation_requested": False, "escalation": None}
+    with pytest.raises(ValueError, match="receipts"):
+        list(schedule(doc))
+    doc["runs"] = [r for r in panel["runs"] if r["samples"] != 4096]
+    assert len(list(schedule(doc))) == 6
+    pair = doc["primary"]["poses"][0]["within"]["2048"]
+    for k, value in (
+        ("rgb_mae", -0.1),
+        ("luma_mae", 1.01),
+        ("ssim", -1.1),
+        ("min_block_ssim", 1.01),
+    ):
+        old = pair[k]
+        pair[k] = value
+        with pytest.raises(ValueError, match="range"):
+            list(schedule(doc))
+        pair[k] = old
