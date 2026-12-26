@@ -671,7 +671,11 @@ def test_requested_take_requires_audio_but_allows_a_wave_file(tmp_path, take):
     assert np.max(np.abs(polish._take_audio(wav))) > 0.01
 
 
-def test_retimed_piece_or_mux_never_passes_by_picture_hash(tmp_path, take, monkeypatch):
+@pytest.mark.parametrize("change", [
+    "setts=pts='PTS+500*eq(N,3)':dts='DTS+500*eq(N,3)'",
+    "setts=pts='PTS+1000*eq(N,3)-1000*eq(N,4)':dts='DTS-1000'",
+])
+def test_retimed_piece_or_mux_never_passes_by_picture_hash(tmp_path, take, monkeypatch, change):
     path = plan(tmp_path)
     polished = tmp_path / "film.mp4"
     polish.polish(path, take.parent, tmp_path, jobs=1)
@@ -682,7 +686,7 @@ def test_retimed_piece_or_mux_never_passes_by_picture_hash(tmp_path, take, monke
         changed = tmp_path / "retimed.mp4"
         media.run([
             *media.FFMPEG, "-i", str(source), "-map", "0:v", "-c:v", "copy",
-            "-bsf:v", "setts=pts='PTS+500*eq(N,3)':dts='DTS+500*eq(N,3)'",
+            "-bsf:v", change,
             "-video_track_timescale", "8000", str(changed),
         ])
         changed.replace(source)

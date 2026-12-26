@@ -454,7 +454,7 @@ def _source_frames(path: Path, fps: float, *, exact=False) -> int:
         raise media.ToolError(f"no such take: {path}")
     info = json.loads(media.run([
         "ffprobe", "-v", "error", "-select_streams", "v",
-        "-show_entries", "stream=avg_frame_rate,time_base:packet=pts", "-of", "json", str(path),
+        "-show_entries", "stream=avg_frame_rate,time_base:packet=pts,dts,duration", "-of", "json", str(path),
     ]).stdout)
     if len(info["streams"]) != 1:
         raise media.ToolError(f"{path} needs exactly one video stream")
@@ -463,7 +463,14 @@ def _source_frames(path: Path, fps: float, *, exact=False) -> int:
     try:
         actual = Fraction(stream["avg_frame_rate"])
         ticks = 1 / (rate * Fraction(stream["time_base"]))
-        pts = sorted(int(p["pts"]) for p in info["packets"])
+        pts = [int(p["pts"]) for p in info["packets"]]
+        if exact:
+            # Our internal writer disables B frames. Validate decode order as recorded.
+            if any(int(p["dts"]) != pts[i] or int(p["duration"]) != ticks
+                   for i, p in enumerate(info["packets"])):
+                raise media.ToolError(f"uneven frame times in {path}: invalid decode clock")
+        else:
+            pts.sort()
     except (KeyError, ValueError, ZeroDivisionError) as error:
         raise media.ToolError(f"could not read the frame times of {path}") from error
     # A container may round a timestamp to either adjacent tick. Sorting presentation
