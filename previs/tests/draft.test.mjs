@@ -6,6 +6,7 @@ import { cam, distance, keyed, path, ramp } from '../kit/index.js';
 import { Stage } from '../kit/stage.js';
 import { collect, measure } from '../kit/measure.js';
 import { check } from '../lib/check.mjs';
+import { codeOf } from '../lib/drawn.mjs';
 import { brief, factsOf, study } from '../lib/facts.mjs';
 import { planOf } from '../lib/plan.mjs';
 import { compile, keyPrompt, lint, pieces, sheetPrompt } from '../lib/prompt.mjs';
@@ -43,8 +44,45 @@ test('mistakes in a film file are named', () => {
     [withShot(1, { id: 'stop' }), /same id/],
     [small({ places: { crate: { is: 'a crate' } } }), /"crate" is a place and also in the cast/],
     [small({ places: { yard: { is: 'a yard', shapes: { roof: 'tiles' } } } }), /there is no k.set\('roof'\)/],
+    [withShot(1, { place: 'yrad' }), /no place called "yrad"/],
+    [withShot(1, { action: [{ does: 'She turns' }] }), /each action needs does, and at/],
+    [withShot(1, { unseen: ['lid'] }, { cast: { lid: { colour: '#ffffff' } } }), /"lid" is unseen but never built/],
+    [small({ sheets: [{ id: 'x', of: 'mya', kind: 'person' }] }), /"mya", which is neither in the cast nor a place/],
+    [small({ sheets: [{ id: 'x', of: 'maya', kind: 'poster' }] }), /kind must be one of person/],
   ];
   for (const [film, message] of wrong) assert.throws(() => new Stage(film), message);
+});
+
+test('an option that does not exist is refused, not ignored', () => {
+  const built = (make) => () => new Stage(small({ build(k) { small().build(k); make(k); }, cast: { lid: { colour: '#ffffff' } } }));
+  const wrong = [
+    [() => cam.frame('maya', { distance: 3 }), /cam.frame has no option "distance"/],
+    [() => cam.frame('maya', { size: 'medium shot' }), /no shot size called "medium shot"/],
+    [() => cam.frame('maya', { looks: 'camera' }), /looks is 'left' or 'right'/],
+    [() => cam.still({ pos: [0, 1, 2] }), /cam.still needs look/],
+    [() => cam.orbit('maya', { radius: 3 }), /cam.orbit needs from/],
+    [() => cam.handheld(cam.still({ pos: [0, 1, 2], look: [0, 0, 0] }), { shake: 1 }), /no option "shake"/],
+    [built((k) => k.set('bench').box({ size: [1, 1, 1], color: '#ff0000' })), /a box has no option "color": it takes at, turn, colour/],
+    [built((k) => k.set('bench').box({ at: [1, 1, 1] })), /a box needs size/],
+    [built((k) => k.set('bench').bar({ from: [0, 0, 0], to: [0, 1, 0], at: [1, 0, 0] })), /a bar has no option "at"/],
+    [built((k) => k.thing('lid', { height: 2 })), /the thing "lid" has no option "height"/],
+  ];
+  for (const [make, message] of wrong) assert.throws(make, message);
+  const [, door] = new Stage(small({ build(k) { small().build(k); return { door: k.set('house').part({ name: 'door', tone: 0 }) }; } })).sets;
+  assert.equal(door.node.children[0].name, 'door');
+});
+
+test('a shot gets a new code when what it shows changes, and only then', () => {
+  const codes = (film) => { const stage = new Stage(film); return stage.film.shots.map((s) => codeOf(stage, s)); };
+  const [walk, stop] = codes(small());
+  assert.deepEqual(codes(small()), [walk, stop]);
+  assert.deepEqual(codes(withShot(2, { action: [{ at: 0, does: 'She waits' }] })), [walk, stop], 'words are not drawn');
+  const [one, two] = codes(withShot(2, { camera: cam.frame('maya', { size: 'medium close-up', lens: 50, looks: 'right', turn: 26 }) }));
+  assert.ok(one === walk && two !== stop, 'only the second camera moved');
+  const box = (at) => small({ build(k) { small().build(k); k.set('box').box({ size: [1, 1, 1], at }); } });
+  assert.deepEqual(codes(box([0, 0.5, 30])), [walk, stop], 'it stands behind both cameras');
+  assert.notEqual(codes(box([-2, 0.5, -3]))[0], walk);
+  assert.notEqual(codes(small({ cast: { maya: { label: 'Maya', class: 'person', colour: '#c83131' } } }))[0], walk);
 });
 
 test('any frame can be asked for in any order and is always the same', () => {
@@ -79,6 +117,27 @@ test('facts are read from the scene', () => {
   assert.ok(one.subjects.find((s) => s.main).travel > 0.2, 'she walks to the right');
   assert.deepEqual(two.subjects.find((s) => s.main).size, ['medium close-up', 'medium close-up']);
   near(two.subjects.find((s) => s.main).facing[0], 25, 3);
+});
+
+test('a frame is composed the same on a hill, and around a thing as around a person', () => {
+  const lifted = (y) => read(small({
+    build(k) { small().build(k); k.set('hill').box({ size: [30, 0.2, 30], at: [0, y - 0.1, 0] }); },
+    shots: ([walk]) => [{ ...walk, act(t, w) { w.maya.at([0, y, 0], 90); w.crate.at([2.6, y, -1.5]); }, camera: cam.frame('maya', { size: 'full', lens: 50, height: 1.2 }) }] })).facts[0];
+  assert.deepEqual([0, 20].map((y) => lifted(y).camera.height), [[1.2, 1.2], [1.2, 1.2]]);
+  assert.deepEqual(lifted(20).subjects[0].height, lifted(0).subjects[0].height);
+  const { subjects } = read(withShot(1, { main: 'crate', act(t, w) { w.maya.at([-6, 0, -4], 90); w.crate.at([0, 0, 0], 20); }, camera: cam.frame('crate', { size: 'full', lens: 50 }) })).facts[0];
+  const crate = subjects.find((s) => s.main);
+  assert.equal(crate.size[0], 'full shot');
+  near(crate.y[0], 0.5, 0.02);
+});
+
+test('a roll that is part of the move is not a shaking hand', () => {
+  const held = (camera) => read(withShot(1, { camera })).facts[0].camera;
+  const roll = cam.through([{ at: 0, pos: [0, 1.5, 9], look: [0, 1.1, 0] }, { at: 4, pos: [0, 1.5, 9], look: [0, 1.1, 0], roll: 12 }]);
+  assert.deepEqual([held(roll).steadiness, held(roll).moves[0].name], ['locked', 'roll clockwise']);
+  assert.equal(held(cam.handheld(roll, { amount: 0.2 })).steadiness, 'subtle handheld');
+  const own = cam.handheld(cam.still({ pos: [0, 1.5, 9], look: [0, 1.1, 0] }), { amount: 1, steps: 2 });
+  assert.equal(held((t, w, s) => own(t, w, s)).steadiness, 'handheld, walking', 'a rig that somebody wrote shakes too');
 });
 
 test('camera moves get their names', () => {
@@ -147,7 +206,10 @@ test('a film without a fault has none', () => assert.deepEqual(faults(small()), 
 
 const planted = [
   ['1 stands on nothing', withShot(1, { act(t, w) { w.maya.at([0, 1.5, 0], 90); w.crate.at([2.6, 0, -1.5]); } })],
+  ['1 stands on nothing', withShot(1, { act(t, w) { w.maya.at([0, 0.2, 0], 90); w.crate.at([2.6, 0, -1.5]); } })],
   ['1 camera in something', withShot(1, { camera: cam.still({ pos: [0, 1.5, -8.7], look: [0, 1.1, 0], lens: 20 }) })],
+  ['1 camera in something', small({ build(k) { small().build(k); k.set('house').box({ size: [8, 6, 6], at: [0, 3, 9] }); } })],
+  ['1 camera in something', small({ build(k) { small().build(k); k.set('dune').terrain({ width: 20, depth: 8, height: () => 1.9, at: [0, 0, 9] }); } })],
   ['1 view blocked', withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 0); w.crate.at([0, 1.1, 1.5]); } })],
   ['1 too short', withShot(1, { seconds: 0.5 })],
   ['1 too long', withShot(1, { seconds: 11 })],
@@ -160,7 +222,13 @@ const planted = [
   ['2 crossed line', withShot(2, { camera: cam.frame('maya', { size: 'medium close-up', lens: 50, looks: 'left', turn: 40 }) })],
   ['2 twin cut', small({ shots: ([, stop]) => [{ ...stop, id: 'first', says: [] }, { ...stop, camera: cam.frame('maya', { size: 'medium close-up', lens: 50, looks: 'right', turn: 30 }) }] })],
 ];
-for (const [fault, film] of planted) test(`the draft checker finds "${fault.slice(2)}"`, () => assert.ok(faults(film).includes(fault), `found only: ${faults(film).join(', ') || 'nothing'}`));
+for (const [i, [fault, film]] of planted.entries()) test(`the draft checker finds "${fault.slice(2)}" (${i + 1})`, () => assert.ok(faults(film).includes(fault), `found only: ${faults(film).join(', ') || 'nothing'}`));
+
+test('what is hidden is in nobody\'s way', () => {
+  const film = withShot(1, { act(t, w) { w.maya.at([0, 0, 0], 90 + 10 * t); w.crate.at([0, 0, 0]).show(false); w.lid.at([0, 1.45, 9]).show(false); } }, {
+    build(k) { small().build(k); k.thing('lid').box({ size: [1, 0.1, 1] }); }, cast: { lid: { label: 'the lid', colour: '#ffffff' } } });
+  assert.deepEqual(faults(film).filter((f) => f.startsWith('1') && !/named/.test(f)), []);
+});
 
 test('a fault can be allowed on purpose', () => {
   const film = withShot(1, { seconds: 0.5, allow: ['too short'] });
@@ -221,6 +289,24 @@ test('a key picture is asked for with the draft frame first and the light last',
   assert.match(text, /Maya (looks|faces|is seen)/);
 });
 
+test('a shot with a light of its own asks for it in its picture', () => {
+  const lamp = 'One oil lamp on the ground, the yard around it black';
+  const { film, facts } = read(withShot(2, { light: lamp }));
+  const { text } = keyPrompt(film, facts, 2, { like: 1 });
+  assert.match(text, /The colours and the materials come from Image 3, which is another frame of the same film\. The light is different here\. One oil lamp/);
+  assert.doesNotMatch(text, /darkness of the whole picture/);
+  // The other way round, the first picture has the odd light and the second must not take it.
+  const { film: turned, facts: seen } = read(withShot(1, { light: lamp }));
+  assert.match(keyPrompt(turned, seen, 1).text, /One oil lamp/);
+  assert.doesNotMatch(keyPrompt(turned, seen, 1).text, /Low evening sun/);
+  assert.match(keyPrompt(turned, seen, 2, { like: 1 }).text, /The light is different here\. Low evening sun/);
+});
+
+test('the sound of an action is asked for, once', () => {
+  const { film, facts } = read(withShot(1, { action: [{ at: 0, does: 'Maya drops a cup', sound: 'a cup breaking' }], sound: ['wind', 'a cup breaking'] }));
+  for (const form of ['draft', 'words']) assert.match(compile(film, facts, { shots: [1], form }).text, /Sound: a light wind, wind, a cup breaking\. No music/);
+});
+
 test('which way somebody looks is said from the picture\'s point of view', () => {
   assert.deepEqual([0, -45, 90, 130, 178, -178, 190].map((f) => gaze(f).replace(/ (to|towards) the (left|right) .*/, ' $2')),
     ['faces the camera and looks just past it', 'looks left', 'looks right', 'looks away from the camera, towards the right', 'is seen from behind', 'is seen from behind', 'is seen from behind']);
@@ -279,7 +365,11 @@ test('every kind of sheet has a prompt, and an unknown kind is refused', () => {
   const { film } = read(small());
   for (const kind of ['person', 'face', 'prop', 'vehicle', 'animal']) assert.match(sheetPrompt(film, { id: 'x', of: 'maya', kind }), /woman of thirty/);
   assert.match(sheetPrompt(film, { id: 'x', of: 'yard', kind: 'place' }), /walled stone yard/);
-  assert.throws(() => sheetPrompt(film, { id: 'x', of: 'maya', kind: 'poster' }), /kind must be one of/);
+  for (const kind of ['person', 'vehicle', 'place']) {
+    const text = sheetPrompt(film, { id: 'x', of: kind === 'place' ? 'yard' : 'maya', kind, light: 'grey rain light' });
+    assert.match(text, /Grey rain light\./);
+    assert.doesNotMatch(text, /soft even light|overcast/i);
+  }
 });
 
 test('words that harm a prompt are reported', () => {
@@ -290,6 +380,17 @@ test('words that harm a prompt are reported', () => {
   assert.deepEqual(words('Maya walks to the left'), ['to the left']);
   const twins = lint(small({ cast: { crate: { label: 'the crate', class: 'person', colour: '#c02828' } } }));
   assert.match(twins[0].why, /also describes maya/);
+  const where = (film) => lint(film).map((f) => `${f.where}: ${f.word}`);
+  assert.deepEqual(where(small({ places: { yard: { is: 'a beautiful yard', shapes: { yard: 'the 3D walls' } } }, sound: { bed: 'soft music' } })), ['places.yard: beautiful', 'places.yard: 3D', 'sound: music']);
+  assert.deepEqual(where(small({ sheets: [{ id: 'maya', of: 'maya', kind: 'person', also: 'cinematic' }] })), ['sheet maya: cinematic']);
+});
+
+test('a field that nothing reads is reported', () => {
+  const where = (film) => lint(film).map((f) => `${f.where}: ${f.word}`);
+  assert.deepEqual(where(withShot(2, { dialogue: 'Who is there?' })), ['shot 2: dialogue']);
+  assert.deepEqual(where(withShot(1, { action: [{ at: 0, does: 'She walks', sounds: 'steps' }] })), ['shot 1 action: sounds']);
+  assert.deepEqual(where(small({ look: { lighting: 'dawn' } })), ['look: lighting']);
+  assert.deepEqual(lint(read(small()).film), [], 'what the tool adds itself is known');
 });
 
 test('shots put together stay under the limit and ask for whole seconds', () => {

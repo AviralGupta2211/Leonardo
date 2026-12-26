@@ -6,6 +6,12 @@ export const lerp = (a, b, u) => a + (b - a) * u;
 export const rad = (degrees) => (degrees * Math.PI) / 180;
 export const deg = (radians) => (radians * 180) / Math.PI;
 
+// A mistyped option would be ignored without a word, so whatever takes options knows them by name.
+export function only(what, given, names) {
+  const wrong = Object.keys(given ?? {}).find((name) => !names.includes(name));
+  if (wrong !== undefined) throw new Error(`${what} has no option "${wrong}": it takes ${names.join(', ')}`);
+}
+
 export const EASES = {
   linear: (u) => clamp(u),
   // Starts and ends at rest, with no jolt at either end. The default for camera moves.
@@ -14,7 +20,11 @@ export const EASES = {
   out: (u) => 1 - (1 - clamp(u)) ** 2,
 };
 
-export const easing = (ease) => (typeof ease === 'function' ? ease : EASES[ease ?? 'smooth']);
+export function easing(ease = 'smooth') {
+  const found = typeof ease === 'function' ? ease : EASES[ease];
+  if (!found) throw new Error(`no ease called "${ease}": there are ${Object.keys(EASES).join(', ')}`);
+  return found;
+}
 
 // 0 before `from` seconds, 1 after `to` seconds, eased between.
 export const ramp = (t, from, to, ease = 'smooth') =>

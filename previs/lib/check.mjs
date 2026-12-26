@@ -5,11 +5,13 @@
 import * as THREE from 'three';
 import { viewAngle } from '../kit/camera.js';
 import { CLIP_MOST } from '../kit/film.js';
-import { collect } from '../kit/measure.js';
+import { collect, visible } from '../kit/measure.js';
 
 const { Raycaster, Vector3 } = THREE;
 const pc = (x) => `${Math.round(100 * x)}%`;
 const size = (o) => (o.head ? o.head[3] - o.head[1] : o.full[3] - o.full[1]);
+// What a shape belongs to, by the name that the film file gives it. "box-31" was never written there.
+const nameOf = (mesh) => { for (let n = mesh; n; n = n.parent) if (n.name && !/^[a-z]+-\d+$/.test(n.name)) return n.name; return 'scenery'; };
 
 // Every rule returns a list of { level, text, at } for one shot. `at` is seconds into the shot.
 const RULES = {
@@ -49,18 +51,34 @@ const RULES = {
     return [];
   }).slice(0, 1),
   'camera in something': ({ shot, stage, path, fps }) => {
-    const solid = collect(stage.scene);
-    const ray = new Raycaster();
-    const ways = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((d) => new Vector3(...d));
-    for (let i = 0; i < path.length; i += 6) {
-      stage.at(shot, i / fps);
-      for (const way of ways) {
-        ray.set(path[i].pos, way);
-        ray.far = 0.2;
-        const hit = ray.intersectObjects(solid, false)[0];
-        if (hit) return [{ level: 'fail', text: `the camera is ${Math.round(hit.distance * 100)} cm from ${hit.object.name || 'scenery'}`, at: i / fps }];
+    const everything = collect(stage.scene);
+    const paints = [...stage.paints.values()];
+    const cast = (pos, way, far) => {
+      const ray = new Raycaster(pos, new Vector3(...way).normalize(), 0, far);
+      return ray.intersectObjects(everything.filter(visible), false)
+        .map((h) => ({ ...h, out: h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(ray.ray.direction) > 0 }));
+    };
+    // A ray leaves a closed shape as often as it enters it, unless it starts inside. The picture shows
+    // no face from behind, so nothing on it tells that the camera is in a house or under the ground.
+    const around = (pos, up) => {
+      const count = new Map();
+      for (const { object, out } of cast(pos, [0.0123, up, 0.0231], Infinity)) count.set(object, (count.get(object) ?? 0) + (out ? 1 : -1));
+      return [...count].find(([, n]) => n > 0)?.[0];
+    };
+    for (const paint of paints) paint.side = THREE.DoubleSide;
+    try {
+      for (let i = 0; i < path.length; i += 6) {
+        const last = path[i - 6];
+        stage.at(shot, i / fps);
+        const { pos } = path[i];
+        const over = last && last.pos.distanceTo(pos) < 0.01 ? null : around(pos, 1);
+        if (over) return [{ level: 'fail', text: around(pos, -1) === over ? `the camera is inside ${nameOf(over)}, which cannot be seen from in there` : `the camera is under ${nameOf(over)}, which can only be seen from above`, at: i / fps }];
+        for (const way of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+          const [hit] = cast(pos, way, 0.2);
+          if (hit) return [{ level: 'fail', text: `the camera is ${Math.round(hit.distance * 100)} cm from ${nameOf(hit.object)}`, at: i / fps }];
+        }
       }
-    }
+    } finally { for (const paint of paints) paint.side = THREE.FrontSide; }
     return [];
   },
   'view blocked': ({ shot, stage, frames, main, fps }) => {
@@ -78,9 +96,9 @@ const RULES = {
       const dir = goal.clone().sub(pose.pos);
       ray.set(pose.pos, dir.clone().normalize());
       ray.far = dir.length() * 0.98;
-      const hit = ray.intersectObjects(others, false).find((h) => { for (let n = h.object; n; n = n.parent) if (!n.visible) return false; return true; });
+      const hit = ray.intersectObjects(others, false).find((h) => visible(h.object));
       tried += 1;
-      if (hit) { hidden += 1; who = hit.object.name; }
+      if (hit) { hidden += 1; who = nameOf(hit.object); }
     }
     return tried && hidden / tried > 0.2 ? [{ level: 'warn', text: `${main}'s ${thing.skull ? 'face' : 'middle'} is hidden for ${pc(hidden / tried)} of the shot, behind ${who}` }] : [];
   },
@@ -88,18 +106,21 @@ const RULES = {
     const inside = (mesh, thing) => { for (let n = mesh; n; n = n.parent) if (n === thing.node) return true; return false; };
     const ray = new Raycaster();
     const found = [];
+    const everything = collect(stage.scene);
     for (const one of stage.things.filter((t) => t.skull)) {
+      const others = everything.filter((m) => !inside(m, one));
       for (let i = 0; i < frames.length; i += 6) {
         if (!frames[i].objects[one.name]) continue;
         stage.at(shot, i / fps);
         // What bears them: the ground under their feet, or the seat under somebody who sits.
         const seat = one.seated?.seat ?? null;
-        const [part, does, low, above, deep] = seat === null ? ['feet', 'stands', 0, 0.6, 1.1] : ['hips', 'sits', seat, 0.3, 0.45];
+        const [part, does, low, above] = seat === null ? ['feet', 'stands', 0, 0.6] : ['hips', 'sits', seat, 0.3];
         ray.set(one.point([0, low + above, 0]), new Vector3(0, -1, 0));
-        ray.far = deep;
-        const hit = ray.intersectObjects(collect(stage.scene).filter((m) => !inside(m, one)), false)[0];
-        if (hit && hit.distance > above / 2) continue;
-        found.push({ level: 'warn', text: hit ? `${one.name}'s ${part} are ${Math.round(100 * (above - hit.distance))} cm inside ${hit.object.name || 'the ground'}` : `${one.name} ${does} on nothing`, at: i / fps });
+        ray.far = 1.2;
+        const [hit] = ray.intersectObjects(others.filter(visible), false);
+        const gap = hit ? hit.distance - above : Infinity; // metres of air under them
+        if (Math.abs(gap) <= 0.15) continue;
+        found.push({ level: 'warn', text: hit ? `${one.name}'s ${part} are ${Math.round(100 * Math.abs(gap))} cm ${gap > 0 ? 'above' : 'inside'} ${nameOf(hit.object)}` : `${one.name} ${does} on nothing`, at: i / fps });
         break;
       }
     }

@@ -5,7 +5,7 @@
 // `t` is seconds since the start of the shot. Rigs combine: handheld(between(a, b)) and so on.
 // Angles are degrees. Positive roll tips the horizon clockwise on screen.
 import { Vector3 } from 'three';
-import { clamp, deg, easing, keyed, lerp, rad } from './ease.js';
+import { clamp, deg, easing, keyed, lerp, only, rad } from './ease.js';
 import { fractal } from './random.js';
 
 export const GAUGE = 36;
@@ -18,7 +18,8 @@ export const sensor = (aspect) =>
   (aspect >= 1 ? { w: GAUGE, h: GAUGE / aspect } : { w: GAUGE * aspect, h: GAUGE });
 export const viewAngle = (millimetres, lens) => deg(2 * Math.atan(millimetres / (2 * lens)));
 
-// Shot sizes as head height over frame height, and how far down the picture the eyes sit.
+// Shot sizes as head height over frame height, and how far down the picture the eyes sit. A thing
+// without a head is framed around its middle, as large as a person of its height would be.
 export const SIZES = {
   'extreme close-up': { head: 1.35, eyes: 0.42 },
   'close-up': { head: 0.66, eyes: 0.36 },
@@ -58,13 +59,26 @@ const pointOf = (subject, t, w) => {
   return found.focus ? found.focus() : vec(found);
 };
 
+// A place and what it looks at. Both are needed, and a mistake is best found where it was made.
+function viewpoint(what, given, names) {
+  only(what, given, [...names, 'pos', 'look', 'lens', 'roll']);
+  for (const name of ['pos', 'look']) if (!given[name]) throw new Error(`${what} needs ${name}: [x, y, z]`);
+}
+
 // A camera that does not move.
-export const still = ({ pos, look, lens = 35, roll = 0 }) => () =>
-  ({ pos: vec(pos), look: vec(look), lens, roll });
+export function still(options) {
+  viewpoint('cam.still', options, []);
+  const { pos, look, lens = 35, roll = 0 } = options;
+  return () => ({ pos: vec(pos), look: vec(look), lens, roll });
+}
 
 // A camera through keys [{ at: seconds, pos, look, lens, roll }, ...]. With more than two keys the
 // path bends smoothly through the middle ones.
-export function through(keys, { ease } = {}) {
+export function through(keys, options = {}) {
+  only('cam.through', options, ['ease']);
+  if (keys.length < 2) throw new Error('cam.through needs two keys or more');
+  for (const key of keys) viewpoint('a key of cam.through', key, ['at']);
+  const { ease } = options;
   const at = keys.map((k) => k.at);
   const curve = (pick) => (u, i) => {
     const p = (j) => vec(keys[clamp(j, 0, keys.length - 1)][pick]);
@@ -94,7 +108,9 @@ export function through(keys, { ease } = {}) {
 }
 
 // Go from one rig to another over the shot, or between `from` and `to` seconds.
-export function between(a, b, { ease = 'smooth', from = 0, to } = {}) {
+export function between(a, b, options = {}) {
+  only('cam.between', options, ['ease', 'from', 'to']);
+  const { ease = 'smooth', from = 0, to } = options;
   return (t, w, s) => {
     const p = a(t, w, s);
     const q = b(t, w, s);
@@ -117,26 +133,29 @@ export function between(a, b, { ease = 'smooth', from = 0, to } = {}) {
 //   looks   'left' or 'right': which way the subject's body faces on screen
 //   turn    degrees between their front and the camera: 0 straight on, 90 profile, 180 from behind
 //   x, y    where the eyes (or the middle of a thing) sit in the frame; x leaves room to look into
-//   height  camera height in metres above the ground, or `rise`: degrees above the subject's eyes
+//   height  camera height in metres above the ground they stand on, or `rise`: degrees above their eyes
 //   hold    true keeps the camera where it stood at the start of the shot
 export function frame(subject, options = {}) {
+  only('cam.frame', options, ['size', 'lens', 'looks', 'turn', 'x', 'y', 'height', 'rise', 'hold', 'roll']);
   const { size = 'medium', lens = 50, looks = 'right', turn = 30, roll = 0 } = options;
+  if (typeof size === 'string' && !SIZES[size]) throw new Error(`no shot size called "${size}": there are ${Object.keys(SIZES).join(', ')}`);
+  if (!['left', 'right'].includes(looks)) throw new Error(`cam.frame: looks is 'left' or 'right', not "${looks}"`);
   const place = (t, w, s) => {
     const who = subjectOf(subject, t, w);
+    if (!who.focus) throw new Error('cam.frame frames a person, an animal or a thing by its name');
     const mm = value(lens, t);
     const preset = typeof size === 'string' ? SIZES[size] : null;
-    if (typeof size === 'string' && !preset) throw new Error(`no shot size called "${size}"`);
     const target = preset || size.share === undefined || !who.middle ? who.focus() : who.middle();
     const measure = preset ? who.headHeight * mm / preset.head : who.tall * mm / size.share;
     const far = measure / sensor(s.aspect).h;
     const facing = rad(who.body() + (looks === 'left' ? 1 : -1) * value(turn, t));
     const rise = options.height === undefined ? rad(options.rise ?? 0)
-      : Math.asin(clamp((value(options.height, t) - target.y) / far, -0.99, 0.99));
+      : Math.asin(clamp((who.ground().y + value(options.height, t) - target.y) / far, -0.99, 0.99));
     const pos = new Vector3(Math.sin(facing) * Math.cos(rise), Math.sin(rise),
       Math.cos(facing) * Math.cos(rise)).multiplyScalar(far).add(target);
     const roomy = Math.abs(Math.sin(rad(value(turn, t)))) * 0.13;
     const x = options.x ?? 0.5 + (looks === 'left' ? 1 : -1) * roomy;
-    const y = options.y ?? (preset ? preset.eyes : 0.5);
+    const y = options.y ?? (preset && who.skull ? preset.eyes : 0.5);
     return { pos, target, x, y, mm };
   };
   return (t, w, s) => {
@@ -147,15 +166,20 @@ export function frame(subject, options = {}) {
 }
 
 // Keep a rig's position but turn it so the subject stays at (x, y) of the frame.
-export const aim = (rig, subject, { x = 0.5, y = 0.45 } = {}) => (t, w, s) => {
-  const p = rig(t, w, s);
-  const to = (v) => value(v, t);
-  return { ...p, look: aimed(p.pos, pointOf(subject, t, w), to(x), to(y), p.lens, s.aspect) };
-};
+export function aim(rig, subject, options = {}) {
+  only('cam.aim', options, ['x', 'y']);
+  const { x = 0.5, y = 0.45 } = options;
+  return (t, w, s) => {
+    const p = rig(t, w, s);
+    return { ...p, look: aimed(p.pos, pointOf(subject, t, w), value(x, t), value(y, t), p.lens, s.aspect) };
+  };
+}
 
 // Circle a point or a thing. Angles are compass degrees seen from above, 0 being +Z.
-export function orbit(centre, { radius, from, to, height = 0, lens = 35, ease = 'smooth',
-  x = 0.5, y = 0.5, start = 0, end } = {}) {
+export function orbit(centre, options = {}) {
+  only('cam.orbit', options, ['radius', 'from', 'to', 'height', 'lens', 'ease', 'x', 'y', 'start', 'end']);
+  for (const name of ['radius', 'from', 'to']) if (options[name] === undefined) throw new Error(`cam.orbit needs ${name}`);
+  const { radius, from, to, height = 0, lens = 35, ease = 'smooth', x = 0.5, y = 0.5, start = 0, end } = options;
   return (t, w, s) => {
     const u = easing(ease)((t - start) / ((end ?? s.seconds) - start));
     const mid = pointOf(centre, t, w);
@@ -170,8 +194,9 @@ export function orbit(centre, { radius, from, to, height = 0, lens = 35, ease = 
 
 // Ride along with a subject, at an offset in the subject's own directions: `ahead` of it (negative
 // is behind), to its `left` (negative is its right), and `up` from the ground under it.
-export function ride(subject, { ahead = 0, left = 0, up = 1.6, lens = 35, x = 0.5, y = 0.42,
-  look, heading } = {}) {
+export function ride(subject, options = {}) {
+  only('cam.ride', options, ['ahead', 'left', 'up', 'lens', 'x', 'y', 'look', 'heading']);
+  const { ahead = 0, left = 0, up = 1.6, lens = 35, x = 0.5, y = 0.42, look, heading } = options;
   return (t, w, s) => {
     const who = subjectOf(subject, t, w);
     const yaw = rad(heading ?? who.body());
@@ -186,7 +211,9 @@ export function ride(subject, { ahead = 0, left = 0, up = 1.6, lens = 35, x = 0.
 }
 
 // Move a rig by [x, y, z] metres in the world over the shot. `carry` moves the look point too.
-export function move(rig, { by, from = 0, to, ease = 'smooth', carry = true }) {
+export function move(rig, options) {
+  only('cam.move', options, ['by', 'from', 'to', 'ease', 'carry']);
+  const { by, from = 0, to, ease = 'smooth', carry = true } = options;
   return (t, w, s) => {
     const p = rig(t, w, s);
     const step = vec(by).multiplyScalar(easing(ease)((t - from) / ((to ?? s.seconds) - from)));
@@ -199,7 +226,9 @@ export const zoom = (rig, keys, ease = 'smooth') => (t, w, s) => ({ ...rig(t, w,
 
 // Hold the camera in the hand. `amount` is the shake in degrees (root mean square) on each axis:
 // 0.2 is a calm operator, 0.6 someone walking, 1.5 a search. `steps` adds footfalls per second.
-export function handheld(rig, { amount = 0.2, steps = 0, seed = 0 } = {}) {
+export function handheld(rig, options = {}) {
+  only('cam.handheld', options, ['amount', 'steps', 'seed']);
+  const { amount = 0.2, steps = 0, seed = 0 } = options;
   // This recipe's noise has a root mean square of 0.30 before scaling.
   const wobble = (t, name) => (amount / 0.304) * fractal(t, `${seed}/${name}`);
   const held = (t, w, s) => {

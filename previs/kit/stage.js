@@ -1,6 +1,6 @@
 // Puts a film on its feet: builds the world once, then sets it to any moment of any shot.
 import * as THREE from 'three';
-import { rad } from './ease.js';
+import { only, rad } from './ease.js';
 import { rng } from './random.js';
 import { sensor } from './camera.js';
 import { Animal, Assembly, Person, Thing } from './things.js';
@@ -20,6 +20,10 @@ export class Stage {
     for (const [name, { shapes }] of Object.entries(this.film.places ?? {})) {
       const missing = typeof shapes === 'object' && Object.keys(shapes).find((set) => !this.sets.some((s) => s.node.name === set));
       if (missing) throw new Error(`the place "${name}" says what "${missing}" is, but there is no k.set('${missing}')`);
+    }
+    for (const shot of this.film.shots) {
+      const missing = shot.unseen?.find((name) => !this.things.some((t) => t.name === name));
+      if (missing) throw new Error(`shot ${shot.index} (${shot.id}): "${missing}" is unseen but never built, so nobody knows on which side of the picture it is`);
     }
     this.scene.updateMatrixWorld(true);
     this.rest = [];
@@ -59,7 +63,9 @@ export class Stage {
       animal: (name, options) => add(new Animal(this, name, colourOf(name), options)),
       thing: (name, options) => add(new Thing(this, name, colourOf(name), options)),
       // Scenery: unnamed, grey, and hidden from the list of subjects.
-      set: (name = 'set', { tone = 0.55 } = {}) => {
+      set: (name = 'set', options = {}) => {
+        only(`k.set('${name}')`, options, ['tone']);
+        const { tone = 0.55 } = options;
         const node = new THREE.Group();
         node.name = name;
         this.scene.add(node);

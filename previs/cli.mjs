@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // previs: draft a film in 3D, check it, draw it and compile it for a video model.
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -13,7 +14,8 @@ const HELP = `usage: node previs/cli.mjs <command> <film.js> [options]
   plan      write timeline, spec, plan and prompts, without drawing
   still     draw single frames into one sheet
             --at 1:0.5,2:1 (shot:seconds)  --width 960  --review adds the measuring lines
-  render    draw everything: clean and review films, passes, measurements, board  --no-review
+  render    the same as plan, and draw everything: clean and review films, passes, measurements,
+            board  --no-review  --no-passes  --pages 2 (browser pages drawing at once)
   pieces    make the clip of each shot that a video model gets, at least 4 s long
             --most 10 puts shots together into clips of up to 10 s instead
   sheets    print the prompts for the reference sheets
@@ -21,8 +23,13 @@ const HELP = `usage: node previs/cli.mjs <command> <film.js> [options]
 
   --shots 2,4-6 only these shots, for render, pieces and keys
   --out DIR     where to write (default previs/output/<film>)
-  --pages N     browser pages drawing at once (default 2)
   --form draft|words   which prompts to write (default both)`;
+
+// What each command listens to. Anything else is refused, because a setting that does nothing looks
+// the same as one that works.
+const TEXT = ['out', 'form', 'most'];
+const TAKES = { check: [], sheets: [], plan: TEXT, still: ['out', 'at', 'width', 'review'],
+  render: [...TEXT, 'shots', 'pages', 'review', 'passes'], pieces: [...TEXT, 'shots'], keys: [...TEXT, 'shots'] };
 
 // A film can live anywhere: "previs" and "three" always mean this toolkit's copies.
 registerHooks({
@@ -33,10 +40,29 @@ registerHooks({
   },
 });
 
-const shotList = (text) => text?.split(',').flatMap((part) => {
-  const [a, b = a] = part.split('-').map(Number);
-  return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+// "2,4-6" as numbers, all of them shots of the film.
+function shotList(text, film) {
+  if (text === undefined) return film.shots.map((s) => s.index);
+  return text.split(',').flatMap((part) => {
+    const [, a, b = a] = /^(\d+)(?:-(\d+))?$/.exec(part.trim()) ?? [];
+    if (!film.shots[a - 1] || !film.shots[b - 1] || Number(a) > Number(b)) throw new Error(`--shots ${text}: the film has shots 1 to ${film.shots.length}, written like 2,4-6`);
+    return Array.from({ length: b - a + 1 }, (_, i) => Number(a) + i);
+  });
+}
+
+// "1:0.5,2:1" as pairs of a shot and a second in it.
+const momentList = (text, film) => text.split(',').map((part) => {
+  const [index, t] = part.split(':').map(Number);
+  const shot = film.shots[index - 1];
+  if (!shot || !(t >= 0 && t <= shot.seconds)) throw new Error(`--at ${part}: ${shot ? `shot ${index} lasts ${shot.seconds} s` : `the film has shots 1 to ${film.shots.length}`}, and a moment is written like 2:1.5`);
+  return [index, t];
 });
+
+function number(name, text, fallback, least) {
+  if (text === undefined) return fallback;
+  if (!(Number(text) >= least)) throw new Error(`--${name} ${text}: give a number, ${least} or more`);
+  return Number(text);
+}
 
 async function load(path) {
   if (!path || !existsSync(path)) throw new Error(`no such film: ${path ?? '(none given)'}`);
@@ -105,7 +131,7 @@ async function writeText({ stage, film, studies, facts }, out, { form, most }) {
 }
 
 // The clips to ask a video model for: one for each shot, or runs of shots up to `most` seconds long.
-const clips = (film, most, pieces) => (most
+const clips = (film, most, pieces) => (most !== undefined
   ? pieces(film, { most }).map((p, i) => ({ ...p, name: `piece-${i + 1}` }))
   : film.shots.map((s) => ({ name: `shot-${String(s.index).padStart(2, '0')}`, shots: [s.index], seconds: s.seconds, ask: s.seconds + s.tail / film.fps })));
 
@@ -120,14 +146,21 @@ function show({ report, lint: words }) {
 }
 
 async function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, allowNegative: true, options: { out: { type: 'string' }, at: { type: 'string' }, shots: { type: 'string' }, pages: { type: 'string', default: '2' },
-    form: { type: 'string' }, most: { type: 'string' }, review: { type: 'boolean' }, passes: { type: 'boolean', default: true }, width: { type: 'string', default: '960' }, help: { type: 'boolean', short: 'h' } } });
-  const [command, path] = positionals;
+  const text = { type: 'string' };
+  const flag = { type: 'boolean' };
+  const { values, positionals } = parseArgs({ allowPositionals: true, allowNegative: true,
+    options: { out: text, at: text, shots: text, pages: text, form: text, most: text, width: text, review: flag, passes: flag, help: { ...flag, short: 'h' } } });
+  const [command, path, ...rest] = positionals;
   if (values.help || !command) { console.log(HELP); return 0; }
+  if (!TAKES[command]) throw new Error(`no command called "${command}"\n\n${HELP}`);
+  const deaf = Object.keys(values).find((name) => !TAKES[command].includes(name));
+  if (deaf || rest.length) throw new Error(`${command} takes no ${deaf ? `--${deaf}` : `"${rest[0]}"`}${TAKES[command].length ? `, only ${TAKES[command].map((name) => `--${name}`).join(' ')}` : ''}`);
+  if (values.form && !['draft', 'words'].includes(values.form)) throw new Error(`--form ${values.form}: it is draft or words`);
   const loaded = await load(path);
   const { film, facts } = loaded;
   const out = resolve(values.out ?? join(HOME, 'output', film.name));
-  const most = Number(values.most);
+  const most = number('most', values.most, undefined, 4);
+  const wanted = shotList(values.shots, film);
   if (command === 'check') {
     const { check } = await import('./lib/check.mjs');
     const { lint } = await import('./lib/prompt.mjs');
@@ -143,7 +176,7 @@ async function main() {
     if (command === 'render') {
       const { render } = await import('./lib/render.mjs');
       const about = { ...film, names: loaded.stage.things.map((t) => t.name) };
-      const { seconds } = await render(path, about, { shots: facts }, out, { shots: shotList(values.shots), pages: Number(values.pages), review: values.review ?? true, passes: values.passes, log: console.log });
+      const { seconds } = await render(path, about, { shots: facts }, out, { shots: wanted, pages: number('pages', values.pages, 2, 1), review: values.review, passes: values.passes, log: console.log });
       console.log(`drawn in ${seconds.toFixed(0)} s`);
     }
     console.log(out);
@@ -151,10 +184,11 @@ async function main() {
   }
   if (command === 'still') {
     const { stills } = await import('./lib/render.mjs');
-    const at = values.at ? values.at.split(',').map((x) => x.split(':').map(Number)) : film.shots.map((s) => [s.index, s.seconds / 2]);
+    const at = values.at ? momentList(values.at, film) : film.shots.map((s) => [s.index, s.seconds / 2]);
     mkdirSync(out, { recursive: true });
     const { ffmpeg } = await import('./lib/video.mjs');
-    const pictures = await stills(path, film, { shots: facts }, at, { width: Number(values.width), review: values.review });
+    const pictures = await stills(path, film, { shots: facts }, at, { width: number('width', values.width, 960, 16), review: values.review });
+    for (const old of readdirSync(out)) if (/^still-\d+\.png$/.test(old)) rmSync(join(out, old)); // or they would get onto this sheet
     pictures.forEach((p, i) => writeFileSync(join(out, `still-${i + 1}.png`), p));
     const across = Math.ceil(Math.sqrt(pictures.length));
     await ffmpeg(['-framerate', '1', '-i', join(out, 'still-%d.png'), '-frames:v', '1', '-vf', `tile=${across}x${Math.ceil(pictures.length / across)}:padding=6:margin=6:color=0x15191d`, join(out, 'stills.png')]).done;
@@ -163,13 +197,14 @@ async function main() {
   }
   if (command === 'pieces') {
     const { pieces } = await import('./lib/prompt.mjs');
+    const { outdated } = await import('./lib/drawn.mjs');
     const { shotFile, tailFile } = await import('./lib/render.mjs');
     const { join709 } = await import('./lib/video.mjs');
-    const wanted = shotList(values.shots);
-    const runs = clips(film, most, pieces).filter((c) => !wanted || c.shots.some((i) => wanted.includes(i)))
+    const runs = clips(film, most, pieces).filter((c) => c.shots.some((i) => wanted.includes(i)))
       .map((c) => ({ ...c, files: [...c.shots.map((i) => shotFile(out, i)), ...(c.shots.length === 1 && film.shots[c.shots[0] - 1].tail ? [tailFile(out, c.shots[0])] : [])] }));
-    const missing = runs.flatMap((c) => c.files).filter((file) => !existsSync(file));
-    if (missing.length) throw new Error(`${missing.length > 1 ? 'these files are' : 'this file is'} not drawn yet, so run "render" first: ${missing.map((file) => basename(file)).join(', ')}`);
+    const old = outdated(out, facts).filter((i) => runs.some((c) => c.shots.includes(i)));
+    if (old.length) throw new Error(`shot ${old.join(', ')}: not drawn yet, or changed since it was drawn. Run render with --shots ${old.join(',')} first`);
+    await writeText(loaded, out, { form: values.form, most }); // so that every clip has its request beside it
     for (const { name, shots, seconds, ask, files } of runs) {
       const file = join(out, 'pieces', `${name}.mp4`);
       await join709(files, file);
@@ -180,15 +215,19 @@ async function main() {
   if (command === 'keys') {
     const { stills } = await import('./lib/render.mjs');
     const { keyPrompt } = await import('./lib/prompt.mjs');
+    const { outdated } = await import('./lib/drawn.mjs');
     mkdirSync(join(out, 'keys'), { recursive: true });
-    const wanted = facts.filter((f) => !values.shots || shotList(values.shots).includes(f.index));
-    const drawn = await stills(path, film, { shots: facts }, wanted.map((f) => [f.index, f.key]), { width: film.width });
-    wanted.forEach((f, i) => {
+    await writeText(loaded, out, { form: values.form, most });
+    const chosen = wanted.map((i) => facts[i - 1]);
+    const drawn = await stills(path, film, { shots: facts }, chosen.map((f) => [f.index, f.key]), { width: film.width });
+    chosen.forEach((f, i) => {
       const file = join(out, 'keys', `key-${String(f.index).padStart(2, '0')}.draft.png`);
       writeFileSync(file, drawn[i]);
       const { text, pictures } = keyPrompt(film, facts, f.index, { like: f.index === 1 ? null : 1 });
       console.log(`${file}\nshot ${f.index} at ${f.key} s. Attach: ${pictures.map((p) => (p.kind === 'draft' ? 'this frame' : p.kind === 'key' ? `the finished picture of shot ${p.shot}` : `sheet ${p.id}`)).join(', ')}\n\n${text}`);
     });
+    const old = outdated(out, facts).filter((i) => wanted.includes(i));
+    if (old.length) console.log(`The clip and the measurements of shot ${old.join(', ')} are missing or older than this: run render with --shots ${old.join(',')} before checking a picture or making a take.`);
     return 0;
   }
   if (command === 'sheets') {
@@ -196,7 +235,21 @@ async function main() {
     for (const sheet of film.sheets ?? []) console.log(`${sheet.id}\n${sheetPrompt(film, sheet)}\n`);
     return 0;
   }
-  throw new Error(`no command called "${command}"\n\n${HELP}`);
+  return 0;
 }
 
-main().then((code) => { process.exitCode = code; }, (error) => { console.error(`previs: ${error.message}`); process.exitCode = 2; });
+// Where in the film file, or in a file that it loads, a mistake was met.
+function placeIn(error, path) {
+  if (error instanceof SyntaxError) { // Node keeps the line of these to itself, unless it is asked to check
+    const { stderr } = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: readFileSync(path), encoding: 'utf8' });
+    const line = /^\[stdin\]:(\d+)/.exec(stderr)?.[1];
+    return line ? ` (${basename(path)}, line ${line})` : '';
+  }
+  for (const [, url, line] of (error.stack ?? '').matchAll(/(file:\/\/[^\s():]+):(\d+)/g)) {
+    const from = relative(HOME, fileURLToPath(url));
+    if (!/^(?:cli\.mjs|(?:kit|lib|node_modules)\/)/.test(from)) return ` (${basename(from)}, line ${line})`;
+  }
+  return '';
+}
+
+main().then((code) => { process.exitCode = code; }, (error) => { console.error(`previs: ${error.message}${placeIn(error, process.argv[3])}`); process.exitCode = 2; });

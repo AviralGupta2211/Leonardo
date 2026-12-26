@@ -1,10 +1,11 @@
 // Draws a draft: one clean and one review file for each shot, the passes and the measurements.
 import { once } from 'node:events';
-import { createReadStream, createWriteStream, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { finished, pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 import { openFilm } from './browser.mjs';
+import { note, outdated } from './drawn.mjs';
 import { encoder, join709 } from './video.mjs';
 
 const two = (n) => String(n).padStart(2, '0');
@@ -24,6 +25,7 @@ async function append(files, target) {
 
 export const shotFile = (out, index, kind = 'shots') => join(out, kind, `shot-${two(index)}.mp4`);
 export const tailFile = (out, index) => join(out, 'shots', `tail-${two(index)}.mp4`);
+const passFile = (out, index, name) => join(out, 'passes', `${name}-${two(index)}.gz`);
 
 // Draw the given shots (all by default) into `out`. Several pages share the shots between them.
 export async function render(filmPath, film, facts, out, { shots, pages = 2, review = true, passes = true, log = () => {} } = {}) {
@@ -37,10 +39,12 @@ export async function render(filmPath, film, facts, out, { shots, pages = 2, rev
     await Promise.all(opened.pages.map(async (page) => {
       for (let shot = queue.shift(); shot; shot = queue.shift()) {
         const key = two(shot.index);
+        note(out, shot.index, null); // if this run is stopped, nobody takes half a file for a whole one
+        for (const file of [shotFile(out, shot.index, 'review'), passFile(out, shot.index, 'id'), passFile(out, shot.index, 'depth'), tailFile(out, shot.index)]) rmSync(file, { force: true });
         const clean = encoder(shotFile(out, shot.index), { ...film, flip: true });
         const notes = review ? encoder(shotFile(out, shot.index, 'review'), { width: 1920, height: 1080, fps: film.fps, crf: 20 }) : null;
-        const ids = passes ? gzipped(join(out, 'passes', `id-${key}.gz`)) : null;
-        const depth = passes ? gzipped(join(out, 'passes', `depth-${key}.gz`)) : null;
+        const ids = passes ? gzipped(passFile(out, shot.index, 'id')) : null;
+        const depth = passes ? gzipped(passFile(out, shot.index, 'depth')) : null;
         const streams = { [`clean-${key}`]: clean, [`review-${key}`]: notes, [`id-${key}`]: ids, [`depth-${key}`]: depth };
         for (const [name, stream] of Object.entries(streams)) if (stream) opened.sinks.set(name, (data) => stream.write(data));
         const records = await page.call('run', { from: shot.start, to: shot.end, clean: `clean-${key}`, review: review && `review-${key}`,
@@ -53,27 +57,33 @@ export async function render(filmPath, film, facts, out, { shots, pages = 2, rev
           await tail.close();
         }
         writeFileSync(join(out, `metrics-shot-${key}.jsonl`), records.map((r) => `${JSON.stringify(r)}\n`).join(''));
+        note(out, shot.index, facts.shots[shot.index - 1].code);
         log(`shot ${shot.index} of ${film.shots.length}: ${shot.frames} frames, ${((Date.now() - started) / 1000).toFixed(0)} s since the start`);
       }
     }));
     const board = await opened.pages[0].call('board', facts);
     writeFileSync(join(out, 'board.png'), Buffer.from(board.split(',')[1], 'base64'));
   } finally { await opened.close(); }
-  const every = film.shots.map((s) => s.index);
-  if (chosen.length === every.length) {
-    await join709(every.map((i) => shotFile(out, i)), join(out, 'clean.mp4'));
-    if (review) { await join709(every.map((i) => shotFile(out, i, 'review')), join(out, 'review.mp4')); rmSync(join(out, 'review'), { recursive: true }); }
-    if (passes) await joinPasses(out, film, small);
-  }
+  await joinAll(out, film, facts, small, log);
   return { seconds: (Date.now() - started) / 1000 };
+}
+
+// The files that show the whole film are joined again after every drawing. While a shot is missing or
+// older than the film file there are none, because nothing in them would say which shot is wrong.
+async function joinAll(out, film, facts, small, log) {
+  for (const name of ['clean.mp4', 'review.mp4', 'passes/passes.json', 'passes/id.u8.gz', 'passes/depth.u16.gz']) rmSync(join(out, name), { force: true });
+  const old = outdated(out, facts.shots);
+  if (old.length) { log(`clean.mp4, review.mp4 and the passes wait for shot ${old.join(', ')}: missing, or changed since it was drawn. Draw it with --shots ${old.join(',')}`); return; }
+  const every = (file) => film.shots.map((s) => file(s.index));
+  await join709(every((i) => shotFile(out, i)), join(out, 'clean.mp4'));
+  if (every((i) => shotFile(out, i, 'review')).every(existsSync)) await join709(every((i) => shotFile(out, i, 'review')), join(out, 'review.mp4'));
+  if (every((i) => passFile(out, i, 'depth')).every(existsSync)) await joinPasses(out, film, small);
 }
 
 // Gzip files can be joined end to end and still read as one, so no pass is unpacked here.
 async function joinPasses(out, film, { width, height }) {
   for (const [name, file] of [['id', 'id.u8.gz'], ['depth', 'depth.u16.gz']]) {
-    const parts = film.shots.map((shot) => join(out, 'passes', `${name}-${two(shot.index)}.gz`));
-    await append(parts, createWriteStream(join(out, 'passes', file)));
-    for (const part of parts) rmSync(part);
+    await append(film.shots.map((shot) => passFile(out, shot.index, name)), createWriteStream(join(out, 'passes', file)));
   }
   const names = Object.fromEntries(film.names.map((n, i) => [i + 1, n]));
   writeFileSync(join(out, 'passes/passes.json'), `${JSON.stringify({ width, height, frames: film.frames, fps: film.fps,

@@ -139,21 +139,51 @@ const TRAPS = [
   [/\b(?:at|after|for) \d+(?:\.\d+)? ?(?:s|sec|seconds?)\b/i, 'names a time; use `at` on the action'],
   [/\b(cinematic|epic|stunning|breathtaking|beautiful|masterpiece|award-winning|8k|4k|hyper-?realistic)\b/i, 'is praise, not a picture; say what can be seen'],
 ];
+const MUSIC = [/\b(music|songs?|soundtrack|melody|theme tune)\b/i, 'is refused by every request ("no music"); lay it under the film when it is joined'];
+// Every field that something here reads, with those that layout() adds.
+const FIELDS = Object.fromEntries(Object.entries({
+  film: 'name title logline size fps seed look places cast sheets sound draft build act shots width height aspect frames seconds',
+  shot: 'id name seconds main place act camera action says sound key ends unseen light story speed allow index frames tail start end startSeconds aspect fps once',
+  look: 'medium light palette texture', draft: 'sky key strength fog shadow', place: 'is shapes', sheet: 'id of kind is also light shots',
+  'member of the cast': 'label is class colour one count reads part glow height still many', line: 'who line language at to manner', action: 'at does sound contact',
+}).map(([kind, names]) => [kind, names.split(' ')]));
+
 export function lint(film) {
   const found = [];
-  const read = (where, text) => { for (const [pattern, why] of TRAPS) { const hit = pattern.exec(text ?? ''); if (hit) found.push({ where, word: hit[0], why }); } };
+  const read = (where, text, traps = TRAPS) => { for (const [pattern, why] of traps) { const hit = pattern.exec(text ?? ''); if (hit) found.push({ where, word: hit[0], why }); } };
+  const fields = (where, kind, given) => {
+    for (const name of Object.keys(given ?? {})) if (!FIELDS[kind].includes(name)) found.push({ where, word: name, why: `is no field of a ${kind}, so nothing but your own act() can use it` });
+  };
+  fields('film', 'film', film);
+  fields('look', 'look', film.look);
+  fields('draft', 'draft', film.draft);
   for (const [name, entry] of Object.entries(film.look)) read(`look.${name}`, entry);
+  for (const [name, entry] of Object.entries(film.places ?? {})) {
+    if (typeof entry === 'string') { read(`places.${name}`, entry); continue; }
+    fields(`places.${name}`, 'place', entry);
+    for (const text of [entry.is, ...(typeof entry.shapes === 'object' ? Object.values(entry.shapes) : [entry.shapes])]) read(`places.${name}`, text);
+  }
+  for (const sheet of film.sheets ?? []) {
+    fields(`sheet ${sheet.id}`, 'sheet', sheet);
+    for (const text of [sheet.is, sheet.also, sheet.light]) read(`sheet ${sheet.id}`, text);
+  }
+  read('sound', film.sound?.bed, [MUSIC]);
   const looks = {};
   for (const [name, entry] of Object.entries(film.cast)) {
-    read(`cast.${name}`, entry.is);
+    fields(`cast.${name}`, 'member of the cast', entry);
+    for (const text of [entry.is, entry.glow]) read(`cast.${name}`, text);
     const seen = standIn(entry);
     if (looks[seen]) found.push({ where: `cast.${name}`, word: seen, why: `also describes ${looks[seen]}; give one of them another colour, or say how it \`reads\`` });
     looks[seen] = name;
   }
-  for (const shot of film.shots) {
-    for (const beat of shot.action) read(`shot ${shot.index} action`, beat.does);
-    read(`shot ${shot.index} light`, shot.light);
-    read(`shot ${shot.index} ends`, shot.ends);
-  }
+  film.shots.forEach((shot, i) => {
+    const at = `shot ${i + 1}`;
+    fields(at, 'shot', shot);
+    for (const beat of shot.action ?? []) { fields(`${at} action`, 'action', beat); read(`${at} action`, beat.does); read(`${at} sound`, beat.sound, [MUSIC]); }
+    for (const line of shot.says ?? []) { fields(`${at} says`, 'line', line); read(`${at} says`, line.manner); }
+    for (const text of shot.sound ?? []) read(`${at} sound`, text, [MUSIC]);
+    read(`${at} light`, shot.light);
+    read(`${at} ends`, shot.ends);
+  });
   return found;
 }

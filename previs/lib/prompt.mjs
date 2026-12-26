@@ -61,7 +61,7 @@ const speechWords = (film, line, timed) => {
 };
 
 const soundWords = (film, shots, facts) => {
-  const all = [film.sound?.bed, ...shots.flatMap((i) => facts[i - 1].sound)].filter(Boolean);
+  const all = [film.sound?.bed, ...shots.flatMap((i) => [...facts[i - 1].sound, ...facts[i - 1].events.map((e) => e.sound)])].filter(Boolean);
   const heard = [...new Set(all)];
   const talk = shots.some((i) => facts[i - 1].speech.length);
   return `Sound: ${heard.length ? `${heard.join(', ')}.` : 'only what the action makes.'} No music, no narration${talk ? ', no other voices' : ', no speech'}, no subtitles.`;
@@ -71,7 +71,7 @@ const exactly = (film, names) => {
   const only = names.map((n) => film.cast[n]).filter((c) => c.count !== false).map((c) => c.one ?? `one ${c.label.replace(/^(the|a|an) /, '')}`);
   return only.length ? `In the whole scene there is exactly ${andList(only)}.` : '';
 };
-const lookWords = (film) => [film.look.light, film.look.palette, film.look.texture].map(sentence).filter(Boolean).join(' ');
+const lookWords = (film, light = film.look.light) => [light, film.look.palette, film.look.texture].map(sentence).filter(Boolean).join(' ');
 const medium = (film) => sentence(film.look.medium ?? 'Photorealistic live-action footage');
 const partOf = (facts) => (facts.key < 0.34 * facts.seconds ? 'the start' : facts.key > 0.66 * facts.seconds ? 'the end' : 'the middle');
 
@@ -153,7 +153,8 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
 
 // Text for an image model that turns one draft frame into a real picture with the same framing.
 // Attach, in this order: the draft frame, a sheet for everyone in it, a sheet of the place unless
-// `like`, the first finished picture, was taken there, and that picture, which fixes the light.
+// `like`, the first finished picture, was taken there, and that picture. It fixes the light, except
+// for a shot that has a light of its own.
 export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null } = {}) {
   const f = facts[index - 1];
   const names = f.subjects.filter((s) => (s.enters ?? 0) <= f.key && (s.leaves ?? f.seconds + 1) > f.key).map((s) => s.name);
@@ -175,6 +176,7 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
   if (place?.shapes) what.push(place.shapes);
   const moment = f.events.filter((e) => e.at <= f.key + 1e-6).at(-1) ?? f.events[0];
   const from = tagsOf((p) => p.of === f.place);
+  const [light, other] = [f, facts[(like ?? index) - 1]].map((x) => x.light ?? film.look.light);
   const lines = [
     `Make a real photograph, a frame from a live-action film, with exactly the framing, camera height, camera angle and lens of ${draft}, and with everything in the same position, at the same size and in the same pose as in ${draft}.`,
     `What the plain shapes in ${draft} are: ${what.join('; ')}.`,
@@ -182,7 +184,8 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
     looking.length ? `${looking.join(' ')} ${sentence(`in ${draft} ${EYES}`)}` : '',
     place ? `${sentence(`the place${from.length ? ` is the one in ${andList(from)}` : ''}: ${place.is}`)}${from.length ? ` Take only its materials and its weather from there. What stands where is only in ${draft}.` : ''}` : '',
     moment ? `The moment: ${sentence(moment.does)} ${unseenWords(f, film.cast)}`.trim() : '',
-    like === null ? `${medium(film)} ${lookWords(film)}` : `The light, the colours and the darkness of the whole picture come from ${tags.image(pictures.length)}, which is another frame of the same film. ${medium(film)}`,
+    like === null ? `${medium(film)} ${lookWords(film, light)}`
+      : `${light === other ? 'The light, the colours and the darkness of the whole picture' : 'The colours and the materials'} come from ${tags.image(pictures.length)}, which is another frame of the same film.${light === other ? '' : ` The light is different here. ${sentence(light)}`} ${medium(film)}`,
     `${exactly(film, names)} No text.`,
   ];
   return { text: `${lines.filter(Boolean).join('\n\n')}\n`, pictures };
@@ -192,18 +195,18 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
 const SKIN = 'Matte natural skin with pores, fine hairs and uneven tone. Real fabric weave and wear.';
 const STUDIO = 'Plain light grey studio wall, soft even light from all sides, no strong shadows, neutral white balance, no text, no labels.';
 export function sheetPrompt(film, sheet) {
+  const studio = sheet.light ? `Plain light grey studio wall, no text, no labels. ${sentence(sheet.light)}` : STUDIO;
   const entry = film.cast[sheet.of];
   const what = sheet.is ?? entry?.is ?? placeOf(film, sheet.of).is;
   const by = {
-    person: `Casting photographs of one and the same person on one sheet, two rows. Top row, four head-and-shoulders views at the same distance with the eyes level with the lens: front, three-quarter, side profile, back of the head. Bottom row, three full-length standing views from head to boots, arms relaxed, hands empty: front, side, back. The person: ${what}. The same face, hair, clothes and proportions in every view. ${SKIN} ${STUDIO}`,
-    face: `One front portrait of one invented adult: ${what}. Head and shoulders, whole head and hair in the picture, eyes level with the lens, mouth closed, calm. ${SKIN} ${STUDIO}`,
-    prop: `Product photographs of one object on one sheet: front, side, back and top at the same scale, and one close view of its most detailed part. The object: ${what}. Real materials with wear, dust and small scratches. ${STUDIO}`,
-    vehicle: `Reference photographs of one vehicle on one sheet: three-quarter front, side, straight front and three-quarter rear, all at the same scale. The vehicle: ${what}. Real metal, paint, rust, oil and dust. Overcast daylight, plain light grey ground and background, no people, no text.`,
-    animal: `Reference photographs of one animal on one sheet: side view, front view, three-quarter rear view, and a close view of the head, at the same scale. The animal: ${what}. Real fur or hide, dry and uneven. ${STUDIO}`,
+    person: `Casting photographs of one and the same person on one sheet, two rows. Top row, four head-and-shoulders views at the same distance with the eyes level with the lens: front, three-quarter, side profile, back of the head. Bottom row, three full-length standing views from head to boots, arms relaxed, hands empty: front, side, back. The person: ${what}. The same face, hair, clothes and proportions in every view. ${SKIN} ${studio}`,
+    face: `One front portrait of one invented adult: ${what}. Head and shoulders, whole head and hair in the picture, eyes level with the lens, mouth closed, calm. ${SKIN} ${studio}`,
+    prop: `Product photographs of one object on one sheet: front, side, back and top at the same scale, and one close view of its most detailed part. The object: ${what}. Real materials with wear, dust and small scratches. ${studio}`,
+    vehicle: `Reference photographs of one vehicle on one sheet: three-quarter front, side, straight front and three-quarter rear, all at the same scale. The vehicle: ${what}. Real metal, paint, rust, oil and dust. ${sheet.light ? `${sentence(sheet.light)} Plain` : 'Overcast daylight, plain'} light grey ground and background, no people, no text.`,
+    animal: `Reference photographs of one animal on one sheet: side view, front view, three-quarter rear view, and a close view of the head, at the same scale. The animal: ${what}. Real fur or hide, dry and uneven. ${studio}`,
     // A place is photographed empty, so its light leaves out lamps and vehicles that belong to the story.
     place: `Photograph of an empty place with no people, no animals and no vehicles, and with no signs and no writing anywhere: ${what}. ${sheet.light ? sentence(sheet.light) : `${sentence(film.look.light)} ${sentence(film.look.palette)}`} Level horizon, everything in focus, real wear and weather.`,
   };
-  if (!by[sheet.kind]) throw new Error(`sheet "${sheet.id}": kind must be one of ${Object.keys(by).join(', ')}`);
   return `${by[sheet.kind]}${sheet.also ? ` ${sentence(sheet.also)}` : ''}`;
 }
 

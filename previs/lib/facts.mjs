@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { sensor, viewAngle } from '../kit/camera.js';
 import { deg } from '../kit/ease.js';
 import { collect, measure, sceneryIn } from '../kit/measure.js';
+import { codeOf } from './drawn.mjs';
 
 const HEAD_SIZES = [[1.0, 'extreme close-up'], [0.52, 'close-up'], [0.36, 'medium close-up'], [0.24, 'medium shot'],
   [0.14, 'medium wide shot'], [0.08, 'full shot'], [0.033, 'wide shot'], [0, 'extreme wide shot']];
@@ -108,8 +109,12 @@ export function moves(path, subject, fps, aspect) {
   return found.sort((x, y) => y.percent - x.percent).slice(0, 2);
 }
 
-const steadiness = (rolls, fps) => {
-  const rate = rms(rolls.slice(1).map((r, i) => (r - rolls[i]) * fps));
+// How the camera is held, read from the roll that nobody asked for. A rig that is not known to shake
+// may roll on purpose: that turns round once or never, and a hand does it several times a second.
+export const steadiness = (rolls, fps, shaken = false) => {
+  const steps = rolls.slice(1).map((r, i) => (r - rolls[i]) * fps);
+  const turns = steps.filter((s, i) => i > 0 && s * steps[i - 1] < 0).length;
+  const rate = shaken || turns > 1 + steps.length / fps ? rms(steps) : 0;
   return rate < 0.1 ? 'locked' : rate < 1 ? 'subtle handheld' : rate < 6 ? 'handheld, walking' : 'violent shake';
 };
 const num = (x, n = 2) => Number(x.toFixed(n));
@@ -144,7 +149,7 @@ export function study(stage) {
       return p ? { x: p[0], y: p[1] + thing.tall / 2, z: p[2] } : (stage.at(shot, i / film.fps), { x: thing.ground().x, y: thing.middle().y, z: thing.ground().z });
     }) : null;
     return { shot, frames, path, poses, main, subject,
-      moves: moves(path, subject, film.fps, film.aspect), steadiness: steadiness(poses.map((p) => p.roll), film.fps) };
+      moves: moves(path, subject, film.fps, film.aspect), steadiness: steadiness(poses.map((p, i) => (path[i] === p ? p.roll : p.roll - path[i].roll)), film.fps, shot.camera.shake > 0) };
   });
 }
 
@@ -243,7 +248,7 @@ export function factsOf(stage, study) {
     speech: shot.says.map((s) => ({ who: s.who, line: s.line, language: s.language ?? 'English', start: s.at, end: s.to, manner: s.manner ?? null })),
     events: shot.action.map((b) => ({ at: b.at, does: b.does, sound: b.sound ?? null, contact: Boolean(b.contact) })),
     sound: shot.sound, light: shot.light ?? null, ends: shot.ends ?? null, place: shot.place ?? null, key,
-    unseen: unseenOf(stage, study) };
+    unseen: unseenOf(stage, study), code: codeOf(stage, shot) };
 }
 
 // One line a person can read: lens, height, size, move, steadiness.

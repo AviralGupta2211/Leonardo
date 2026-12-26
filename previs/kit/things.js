@@ -6,9 +6,10 @@
 // (research/08-threejs-drafts-and-practice.md).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { clamp, deg, lerp, rad } from './ease.js';
+import { clamp, deg, lerp, only, rad } from './ease.js';
 
 const { Vector3, Quaternion } = THREE;
+const HEAD = 0.134; // the share of a person's height that is head
 const grey = (tone) => new THREE.Color().setRGB(tone, tone, tone, THREE.SRGBColorSpace);
 const vector = (point) => (Array.isArray(point) ? new Vector3(...point) : point.clone());
 const euler = (turn) => {
@@ -26,6 +27,12 @@ const GEOMETRY = {
   cone: ({ radius, height }) => new THREE.ConeGeometry(radius, height, 16),
 };
 
+function geometryOf(type, sizes) {
+  const lacks = Object.keys(sizes).find((name) => name !== 'fine' && ![sizes[name]].flat().every(Number.isFinite));
+  if (lacks) throw new Error(`a ${type} needs ${lacks}, in metres`);
+  return GEOMETRY[type](sizes);
+}
+
 // A group of shapes. Every method adds a shape and returns its mesh. Options they share:
 // `at` [x, y, z], `turn` degrees about Y or [x, y, z], `colour` or a grey `tone` from 0 to 1.
 export class Assembly {
@@ -36,9 +43,12 @@ export class Assembly {
     this.count = 0;
   }
 
-  put(geometry, shape, { at = [0, 0, 0], turn, colour, tone, name } = {}) {
-    const paint = colour ? new THREE.Color(colour) : tone === undefined ? new THREE.Color(this.colour) : grey(tone);
-    const mesh = new THREE.Mesh(geometry, this.stage.material(paint));
+  paint({ colour, tone }) { return colour ? new THREE.Color(colour) : tone === undefined ? new THREE.Color(this.colour) : grey(tone); }
+
+  put(geometry, shape, options = {}) {
+    only(`a ${shape.type}`, options, ['at', 'turn', 'colour', 'tone', 'name']);
+    const { at = [0, 0, 0], turn, name } = options;
+    const mesh = new THREE.Mesh(geometry, this.stage.material(this.paint(options)));
     mesh.position.set(...at);
     mesh.quaternion.setFromEuler(euler(turn));
     this.count += 1;
@@ -48,7 +58,7 @@ export class Assembly {
     return mesh;
   }
 
-  shape(type, sizes, options) { return this.put(GEOMETRY[type](sizes), { type, ...sizes }, options); }
+  shape(type, sizes, options) { return this.put(geometryOf(type, sizes), { type, ...sizes }, options); }
   box({ size, ...rest }) { return this.shape('box', { size }, rest); }
   sphere({ radius, fine, ...rest }) { return this.shape('sphere', { radius, fine }, rest); }
   ellipsoid({ radii, fine, ...rest }) { return this.shape('ellipsoid', { radii, fine }, rest); }
@@ -59,6 +69,7 @@ export class Assembly {
 
   // A bar of any section between two points, such as a rail, a beam or a rope.
   bar({ from, to, width = 0.1, depth = width, ...rest }) {
+    only('a bar', rest, ['colour', 'tone', 'name']); // its two ends say where it is
     const a = new Vector3(...from);
     const b = new Vector3(...to);
     const mesh = this.box({ size: [width, depth, a.distanceTo(b)], ...rest });
@@ -72,8 +83,10 @@ export class Assembly {
   // Many copies of one shape as a single mesh: sleepers, trees, windows. `places` is a list of
   // { at, turn, scale }.
   many(type, sizes, places, options) {
-    const one = GEOMETRY[type]({ fine: 9, ...sizes }); // hundreds of smooth spheres would slow every check
-    const copies = places.map(({ at, turn, scale = 1 }) => {
+    const one = geometryOf(type, { fine: 9, ...sizes }); // hundreds of smooth spheres would slow every check
+    const copies = places.map((place) => {
+      only(`a copy of the ${type}`, place, ['at', 'turn', 'scale']);
+      const { at, turn, scale = 1 } = place;
       const s = Array.isArray(scale) ? scale : [scale, scale, scale];
       return one.clone().applyMatrix4(new THREE.Matrix4().compose(new Vector3(...at),
         new Quaternion().setFromEuler(euler(turn)), new Vector3(...s)));
@@ -114,19 +127,24 @@ export class Assembly {
   }
 
   // A part that moves on its own, such as a door or a lamp: a group inside this one.
-  part({ at = [0, 0, 0], turn, colour } = {}) {
+  part(options = {}) {
+    only('a part', options, ['at', 'turn', 'colour', 'tone', 'name']);
+    const { at = [0, 0, 0], turn, name = '' } = options;
     const node = new THREE.Group();
+    node.name = name;
     node.position.set(...at);
     node.quaternion.setFromEuler(euler(turn));
     this.node.add(node);
-    return new Assembly(this.stage, node, colour ?? this.colour);
+    return new Assembly(this.stage, node, this.paint(options));
   }
 }
 
 // Anything with a name: it has a colour of its own, it is measured in every frame, and the camera
 // and the prompt can refer to it.
 export class Thing extends Assembly {
-  constructor(stage, name, colour, { tall = 1, focus, front = 0 } = {}) {
+  constructor(stage, name, colour, options = {}) {
+    only(`the thing "${name}"`, options, ['tall', 'focus', 'front']);
+    const { tall = 1, focus, front = 0 } = options;
     const node = new THREE.Group();
     node.name = name;
     super(stage, node, colour);
@@ -169,15 +187,16 @@ export class Thing extends Assembly {
   // The way the body points, which is what a camera is placed against. A figure's heading() is the
   // way it looks, so turning a head does not swing the camera round.
   body() { return Thing.prototype.heading.call(this); }
-  get headHeight() { return this.tall; }
+  get headHeight() { return HEAD * this.tall; }
   reset() {}
 }
 
 // A person about `height` metres tall. Without options: a coat-like body, a head and a dark visor
 // that shows where they look. `arms` and `legs` add limbs: sitting needs legs.
 export class Person extends Thing {
-  constructor(stage, name, colour, { height = 1.7, build = 1, arms = false, legs = false,
-    head, visor = '#20242a', hat } = {}) {
+  constructor(stage, name, colour, options = {}) {
+    only(`the person "${name}"`, options, ['height', 'build', 'arms', 'legs', 'head', 'visor', 'hat']);
+    const { height = 1.7, build = 1, arms = false, legs = false, head, visor = '#20242a', hat } = options;
     super(stage, name, colour, { tall: height, focus: [0, 0.935 * height, 0] });
     const h = height;
     this.h = h;
@@ -211,7 +230,7 @@ export class Person extends Thing {
       b: this.trunk.capsule({ radius: thin, height: lower - thin, name: 'lower' }) };
   }
 
-  get headHeight() { return 0.134 * this.h; }
+  get headHeight() { return HEAD * this.h; }
   middle() { return this.point([0, this.seated ? this.seated.hips : this.tall / 2, 0]); }
   focus() { this.neck.node.updateWorldMatrix(true, false); return new Vector3(0, 0.07 * this.h, 0).applyMatrix4(this.neck.node.matrixWorld); }
   // The way they look, which is the body's heading plus the turn of the head.
@@ -366,8 +385,9 @@ export class Person extends Thing {
 
 // A four-legged animal: box body, neck, head and tail, `height` metres at the shoulder.
 export class Animal extends Thing {
-  constructor(stage, name, colour, { height = 1.4, length = height * 1.15, bulk = 1, neck = 0.45,
-    snout = 0.2, dark = '#20242a' } = {}) {
+  constructor(stage, name, colour, options = {}) {
+    only(`the animal "${name}"`, options, ['height', 'length', 'bulk', 'neck', 'snout', 'dark']);
+    const { height = 1.4, length = height * 1.15, bulk = 1, neck = 0.45, snout = 0.2, dark = '#20242a' } = options;
     super(stage, name, colour, { tall: height * (1 + neck * 0.7), focus: [0, height * (1 + neck * 0.55), length * 0.62] });
     const h = height;
     this.h = h;

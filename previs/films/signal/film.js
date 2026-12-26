@@ -305,8 +305,8 @@ export default {
         run(w, -118 + distance(t, [[0, 13], [4, 12]]));
       },
       camera: cam.handheld(cam.between(
-        cam.frame('keeper', { size: 'medium wide', lens: 40, looks: 'left', turn: 32, height: 1.35, x: 0.47, y: 0.46 }),
-        cam.frame('keeper', { size: 'medium', lens: 40, looks: 'left', turn: 26, height: 1.45, x: 0.44, y: 0.5 })), { amount: 0.25 }),
+        cam.frame('keeper', { size: 'medium wide', lens: 40, looks: 'left', turn: 32, height: 1.21, x: 0.47, y: 0.46 }),
+        cam.frame('keeper', { size: 'medium', lens: 40, looks: 'left', turn: 26, height: 1.31, x: 0.44, y: 0.5 })), { amount: 0.25 }),
       action: [
         { at: 0, does: 'The signalman stands with his feet planted beside the track and swings the red lantern in wide arcs at the end of his raised left arm, squinting into the glare, red light sweeping across his wet face. Behind him the line runs away empty into the dark' },
         { at: 1.5, does: 'He shouts with all his strength, his eyes fixed on what is coming' },
@@ -356,6 +356,7 @@ export default {
       ],
       sound: ['screaming brakes that die away', 'stones falling a long way down', 'a long sigh of steam', 'then quiet'],
       ends: 'the engine standing still at the edge of the drop with the small red light beside it',
+      allow: ['stands on nothing'], // he runs a hand's breadth above the deck, which no model copied
     },
   ],
 };

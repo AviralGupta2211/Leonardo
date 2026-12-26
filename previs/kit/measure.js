@@ -23,7 +23,7 @@ function pointsOf(geometry) {
   return samples.get(geometry);
 }
 
-const visible = (node) => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
+export const visible = (node) => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
 
 // The box around some meshes as fractions of the frame, whether or not it fits inside it.
 function boxOf(meshes, camera) {

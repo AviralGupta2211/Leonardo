@@ -8,6 +8,8 @@ export const CLIP_LEAST = 4;
 export const CLIP_MOST = 10;
 export const clipSeconds = (seconds) => Math.max(CLIP_LEAST, Math.ceil(seconds - 1e-6));
 
+const SHEETS = ['person', 'face', 'prop', 'vehicle', 'animal', 'place'];
+
 // Fill in defaults, give every shot its frames and its stretch of story time. Mistakes an author
 // can make are reported here, by name, before anything is drawn.
 export function layout(film) {
@@ -25,6 +27,11 @@ export function layout(film) {
     if (film.places?.[name]) wrong(`"${name}" is a place and also in the cast: give one of them another name, or their sheets get mixed up`);
     cast[name] = { label: name, class: null, ...entry };
   }
+  for (const sheet of film.sheets ?? []) {
+    if (!SHOT_WORDS.test(sheet.id ?? '')) wrong(`a sheet needs an id of small letters, digits and dashes, not "${sheet.id}"`);
+    if (!cast[sheet.of] && !film.places?.[sheet.of]) wrong(`sheet "${sheet.id}" is of "${sheet.of}", which is neither in the cast nor a place`);
+    if (!SHEETS.includes(sheet.kind)) wrong(`sheet "${sheet.id}": its kind must be one of ${SHEETS.join(', ')}`);
+  }
   let start = 0;
   let story = 0;
   const shots = film.shots.map((given, i) => {
@@ -35,11 +42,15 @@ export function layout(film) {
     const frames = given.seconds * fps;
     if (Math.abs(frames - Math.round(frames)) > 1e-6) wrong(`${at}: ${given.seconds} s is not a whole number of frames`);
     if (typeof given.camera !== 'function') wrong(`${at} needs a camera, such as cam.frame(...)`);
+    if (film.places && given.place && !film.places[given.place] && !/\s/.test(given.place)) wrong(`${at}: there is no place called "${given.place}"`);
     for (const line of given.says ?? []) {
       if (!cast[line.who] && line.who !== 'voice') wrong(`${at}: "${line.who}" speaks but is not in the cast`);
       if (!(line.to > line.at) || line.to > given.seconds + 1e-6) wrong(`${at}: a line must end after it starts and inside the shot`);
     }
-    for (const beat of given.action ?? []) if (beat.at < 0 || beat.at > given.seconds) wrong(`${at}: "${beat.does}" is outside the shot`);
+    for (const beat of given.action ?? []) {
+      if (!beat.does || !Number.isFinite(beat.at)) wrong(`${at}: each action needs does, and at: the second it begins`);
+      if (beat.at < 0 || beat.at > given.seconds) wrong(`${at}: "${beat.does}" is outside the shot`);
+    }
     if (given.main && !cast[given.main]) wrong(`${at}: main "${given.main}" is not in the cast`);
     for (const name of given.unseen ?? []) if (!cast[name]) wrong(`${at}: unseen "${name}" is not in the cast`);
     if (given.key !== undefined && !(given.key >= 0 && given.key <= given.seconds)) wrong(`${at}: its key moment must be inside the shot`);
