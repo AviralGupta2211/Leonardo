@@ -669,3 +669,39 @@ def test_requested_take_requires_audio_but_allows_a_wave_file(tmp_path, take):
     wav = tmp_path / "tone.wav"
     media.run([*media.FFMPEG, "-f", "lavfi", "-i", "sine=r=48000:d=0.125", str(wav)])
     assert np.max(np.abs(polish._take_audio(wav))) > 0.01
+
+
+def test_retimed_piece_or_mux_never_passes_by_picture_hash(tmp_path, take, monkeypatch):
+    path = plan(tmp_path)
+    polished = tmp_path / "film.mp4"
+    polish.polish(path, take.parent, tmp_path, jobs=1)
+    before = polished.read_bytes()
+    piece = next((tmp_path / "pieces").glob("*.mp4"))
+
+    def retime(source):
+        changed = tmp_path / "retimed.mp4"
+        media.run([
+            *media.FFMPEG, "-i", str(source), "-map", "0:v", "-c:v", "copy",
+            "-bsf:v", "setts=pts='PTS+500*eq(N,3)':dts='DTS+500*eq(N,3)'",
+            "-video_track_timescale", "8000", str(changed),
+        ])
+        changed.replace(source)
+        assert media.probe(source).fps == FPS
+
+    retime(piece)
+    piece.with_suffix(".sha256").write_bytes(polish._stamp(piece))
+    with pytest.raises(media.ToolError, match="uneven frame times"):
+        polish._check_video(piece, 8, SIZE, FPS)
+    polish.polish(path, take.parent, tmp_path, jobs=1)
+    assert polish._source_frames(piece, FPS, exact=True) == 8
+
+    join = polish.splice.join
+
+    def bad_clock(files, silent):
+        join(files, silent)
+        retime(silent)
+
+    monkeypatch.setattr(polish.splice, "join", bad_clock)
+    with pytest.raises(media.ToolError, match="uneven frame times"):
+        polish.polish(path, take.parent, tmp_path, jobs=1)
+    assert polished.read_bytes() == before

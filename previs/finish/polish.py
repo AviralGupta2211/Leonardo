@@ -448,7 +448,7 @@ def title_light(piece: Piece, size: tuple[int, int], n: int, fps: float, cache: 
 # ------------------------------------------------------------------------------------------------
 # The pieces
 # ------------------------------------------------------------------------------------------------
-def _source_frames(path: Path, fps: float) -> int:
+def _source_frames(path: Path, fps: float, *, exact=False) -> int:
     """One picture stream on the film's clock. A speed cue is not a rate conversion."""
     if not path.is_file():
         raise media.ToolError(f"no such take: {path}")
@@ -472,6 +472,9 @@ def _source_frames(path: Path, fps: float) -> int:
         raise media.ToolError(f"conform {path} to a constant {rate} fps before polishing")
     for i, t in enumerate(pts):
         error = abs((t - pts[0]) * ticks.denominator - i * ticks.numerator)
+        # An internal piece and its mux have an exact zero-based presentation grid.
+        if exact and t * ticks.denominator != i * ticks.numerator:
+            raise media.ToolError(f"uneven frame times in {path} at frame {i}")
         if (i and t == pts[i - 1]) or error >= ticks.denominator:
             raise media.ToolError(f"uneven frame times in {path}: conform to {rate} fps")
     return len(pts)
@@ -539,6 +542,8 @@ def _check_video(path: Path, frames: int, size: tuple, fps: float, *, audio=Fals
         or clip.codec != "h264" or clip.has_audio != audio
     ):
         raise media.ToolError(f"{path} must be {frames} frames at {size} and {fps} fps, {audio=}")
+    if _source_frames(path, fps, exact=True) != frames:
+        raise media.ToolError(f"wrong presentation count in {path}")
     # Packet counts include damaged pictures. Decode strictly without rate conversion,
     # so neither error concealment nor a duplicated frame can fill a hole in the cut.
     result = media.run([
