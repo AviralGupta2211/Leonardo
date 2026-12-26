@@ -23,7 +23,7 @@ import warnings
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, datetime
 from itertools import pairwise
 from pathlib import Path
 
@@ -1030,7 +1030,7 @@ def gather(name: str, reels: list[Reel], *, source: str = "", rights: str = "") 
               "width": reel.clip.width, "height": reel.clip.height, "fps": round(reel.clip.fps, 3),
               "source": source, "rights": rights, "shots": len(reel.shots),
               "cuts_checked_by_a_person": reel.reviewed} for reel in reels]
-    return {"format": "previs-style/1", "name": name, "measured_on": date.today().isoformat(),
+    return {"format": "previs-style/1", "name": name, "measured_on": datetime.now(UTC).date().isoformat(),
             "clips": clips, "shots": len(shots), **book.out, "not_measured": book.missing,
             "order": order}
 
