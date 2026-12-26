@@ -85,6 +85,10 @@ const gazesOf = (film, f) => f.subjects.filter((s) => alive(film.cast[s.name]) &
   return sentence(Math.abs(turned) > 40 ? `at the start ${label} ${gaze(a)}, and at the end ${gaze(b)}` : `${label} ${gaze(there?.facing ?? a + turned / 2)}`);
 }).join(' ');
 
+// A clip of a camera that stands still shows a video model nothing about the camera, so it is said.
+const STILL = 'the camera stands on a tripod: it does not move, tilt or zoom at any time';
+const isStill = (f) => !f.camera.moves.length && f.camera.steadiness === 'locked';
+
 export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, keys = shots }) {
   const pictures = picturesFor(film, facts, shots, keys);
   const tagsOf = (test) => pictures.map((p, i) => (test(p) ? tags.image(i + 1) : null)).filter(Boolean);
@@ -115,11 +119,11 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
       return `${standIn(entry)} ${be(entry)} ${entry.label}${from.length ? ` from ${andList(from)}` : ''}${entry.is ? `, ${entry.is}` : ''}`;
     });
     lines.push(medium(film));
-    lines.push(`${tags.video(1)} sets the camera, the framing${many ? ', every position and movement, and the moment of each cut. Follow it exactly.' : ' and every position and movement. Follow it exactly, in one continuous shot with no cuts.'} Its plain shapes stand for real things: ${key.join('; ')}.${names.some((name) => film.cast[name].class === 'person') ? ` ${sentence(EYES)}` : ''}`);
+    lines.push(`${tags.video(1)} sets the camera, the framing${many ? ', every position and movement, and the moment of each cut. Follow it exactly.' : ' and every position and movement. Follow it exactly, in one continuous shot with no cuts.'}${!many && isStill(chosen[0]) ? ` ${sentence(STILL)}` : ''} Its plain shapes stand for real things: ${key.join('; ')}.${names.some((name) => film.cast[name].class === 'person') ? ` ${sentence(EYES)}` : ''}`);
     lines.push(keyText, where, opening);
     chosen.forEach((f, i) => {
       const action = f.events.map((e) => sentence(e.does)).join(' ');
-      lines.push([many ? `Shot ${i + 1}.` : '', action, gazesOf(film, f), unseenWords(f, film.cast), sentence(f.light), ...f.speech.map((s) => speechWords(film, s, false))].filter(Boolean).join(' '));
+      lines.push([many ? `Shot ${i + 1}.` : '', many && isStill(f) ? sentence(STILL) : '', action, gazesOf(film, f), unseenWords(f, film.cast), sentence(f.light), ...f.speech.map((s) => speechWords(film, s, false))].filter(Boolean).join(' '));
     });
   } else {
     const start = chosen[0].start;

@@ -236,6 +236,14 @@ test('which way somebody looks is said from the picture\'s point of view', () =>
   assert.match(compile(done, facts, { shots: [1] }).text, /Maya looks towards the right edge of the picture, in profile\./);
 });
 
+test('a camera that stands still is said to, because a clip of it shows nothing about the camera', () => {
+  const text = (film, shots) => { const { film: done, facts } = read(film); return compile(done, facts, { shots }).text; };
+  const pushing = withShot(1, { camera: cam.between(cam.still({ pos: [0, 1.5, 9], look: [0, 1.1, 0] }), cam.still({ pos: [0, 1.5, 6], look: [0, 1.1, 0] })) });
+  assert.match(text(small(), [1]), /with no cuts\. The camera stands on a tripod/);
+  assert.doesNotMatch(text(pushing, [1]), /tripod/);
+  assert.match(text(pushing, [1, 2]), /Shot 2\. The camera stands on a tripod/);
+});
+
 test('only scenery that is in the picture is named', () => {
   const build = (k) => { small().build(k); k.set('tower').box({ size: [2, 9, 2], at: [0, 4.5, 12] }); };
   const places = { yard: { is: 'a walled stone yard', shapes: { yard: 'the grey walls are old stone', tower: 'the tall box is a water tower' } } };
