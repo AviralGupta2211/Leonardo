@@ -470,3 +470,27 @@ def test_glass_uses_face_materials_and_is_invariant_under_translation(tmp_path, 
     for name, passed in (("Open card", True), ("Hidden card", False), ("Banner", False)):
         for when in ("start", "end"):
             assert rows["visible", name, when]["passed"] is passed, (name, when, rows)
+
+
+def test_animated_glass_follows_the_evaluated_transmission_in_both_directions(tmp_path):
+    source = """
+    def pane(name, left, right, y, material):
+        vertices = [(left,y,-1), (right,y,-1), (right,y,1), (left,y,1)]
+        return kit.mesh(name, vertices, [(0,1,2,3)], material)
+    for name, left, right, first in (("Closing", -7, -0.15, 1), ("Opening", 0.2, 0.8, 0)):
+        pane(name, left, right, 0, paint)
+        mat = kit.material(name+" glass", "white", glass=first, rough=0.01)
+        weight = mat.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"]
+        kit.value(weight, "default_value", 0, first)
+        kit.value(weight, "default_value", 0.5, 1-first)
+        pane(name+" pane", left-0.09, right+0.09, -0.04, mat)
+"""
+    checks = [
+        ("visible", name, when)
+        for name in ("Opening", "Closing")
+        for when in ("start", "end", "always")
+    ]
+    rows, _ = measure(tmp_path, source, checks)
+    for name, expected in (("Opening", "end"), ("Closing", "start")):
+        for when in ("start", "end", "always"):
+            assert rows["visible", name, when]["passed"] is (when == expected), (name, when, rows)

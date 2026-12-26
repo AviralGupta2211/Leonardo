@@ -4,7 +4,7 @@
     "source": "890b7c79b33eaedac9eb45a95bea245b4746e59816af1ef2c8923f0e9956e63c",
     "blender": "4.5.18 LTS",
     "timeline_frames": 96,
-    "measure_s": 13.877,
+    "measure_s": 1.55,
     "probe_rgb_sha256": {
       "1": "cf491bc38f5c47a540321d56a9b5fc89897ad56bd594c73e90ca80f29c0e5609",
       "32": "cf491bc38f5c47a540321d56a9b5fc89897ad56bd594c73e90ca80f29c0e5609",
@@ -35,7 +35,7 @@
     "source": "65d989878ceef74cd97c9eff206b03dc451bcad84b6c36b9d467ed895eb6dbfc",
     "blender": "4.5.18 LTS",
     "timeline_frames": 96,
-    "measure_s": 17.908,
+    "measure_s": 1.6,
     "probe_rgb_sha256": {
       "1": "6880c123e96df74cdac44dd123203203585eb05fc2aafd375b5651ca07ab2c65",
       "32": "6880c123e96df74cdac44dd123203203585eb05fc2aafd375b5651ca07ab2c65",
