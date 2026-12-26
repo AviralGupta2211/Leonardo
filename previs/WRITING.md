@@ -141,7 +141,12 @@ The recording has the whole body in it. Only `look`, `lookAt` and `reach` can ch
 where a hand is, for a lantern or a bag. Drive the thing in the hand from the same distance, a little
 later than the arm.
 
-`moves/run.js` holds four strides by two people. To make your own from a BVH file:
+[moves/](moves/README.md) holds running, walking, stopping short, hauling on something heavy, waving with
+both arms, looking round and straightening up. What does not repeat is played by the clock:
+`w.asha.at(place, heading).perform(haul, t)`. One movement can pass into another:
+`splice([[startle[0], 3.9, 4.6], [haul[0], 1.45, 3.35]], 0.3)` looks up for 0.7 s and then pulls.
+
+To make your own from a BVH file:
 
 ```
 node cli.mjs move walk-1.bvh walk-2.bvh --loop --out moves/walk.js --credit "whose recording it is"
@@ -150,8 +155,8 @@ node cli.mjs move lever.bvh --from 1.2 --to 4.6 --out moves/lever.js --credit ".
 
 `--loop` finds the stretch that repeats best and closes it. The skeleton needs the joint names that most
 programs write, `Hips`, `LeftUpLeg`, `LeftForeArm` and so on, with or without a prefix. The library of
-Carnegie Mellon University has more than 2,400 recordings that may be used in any film; [moves/](moves/README.md)
-says where they are and what has to be written next to them.
+Carnegie Mellon University has more than 2,400 recordings that may be used in any film; the page of
+[moves/](moves/README.md) says where they are and what has to be written next to them.
 
 Without a recording leave arms and legs off, unless a hand does something or somebody sits or bends: a
 model then has no stiff limbs to copy.

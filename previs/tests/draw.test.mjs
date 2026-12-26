@@ -40,6 +40,12 @@ test('a frame is the same on every page and in every order', async (t) => {
   } finally { await opened.close(); }
 });
 
+test('a film of the toolkit can build on the film next door', async (t) => {
+  if (trouble) return t.skip(trouble);
+  const opened = await openFilm(fileURLToPath(new URL('../films/signal-2/film.js', import.meta.url)));
+  try { assert.ok(await opened.pages[0].call('code', 0)); } finally { await opened.close(); }
+});
+
 test('a render writes every file, and the picture agrees with the measurements', async (t) => {
   if (trouble) return t.skip(trouble);
   const stage = new Stage(film);
