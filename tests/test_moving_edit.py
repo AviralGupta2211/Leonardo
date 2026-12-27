@@ -544,6 +544,102 @@ def test_a_frame_list_cannot_share_its_only_store_with_the_output_cache(tmp_path
     assert not (out / "film.mp4").exists()
 
 
+def test_recut_refuses_a_take_as_its_output_and_preserves_explicit_in_place_edits(tmp_path):
+    store = reuse.Store(tmp_path / "layers", packed=True)
+    picture = np.zeros((32, 48, 3), np.uint8)
+    name = "43" * 32
+    store.put(name, picture)
+    clip, plan = tmp_path / "close.json", tmp_path / "shots.json"
+    clip.write_text(json.dumps({"format": "previs-frames/1", "store": "layers", "fps": 24,
+                                "size": [48, 32], "frames": [[name, reuse.digest_array(picture)]] * 3}))
+    recut.write({"format": "previs-polish/1", "pieces": [{"take": clip.name, "frames": 1}]}, plan)
+    source = clip.read_bytes()
+    args = ["longer", str(plan), "1", "1", "--out"]
+    assert recut.main([*args, str(clip)]) == media.EXIT_ERROR
+    with pytest.raises(media.ToolError):
+        recut.write(recut.convert(plan), clip)
+    assert clip.read_bytes() == source
+    take, _ = parts.open_take(clip, 24, store)
+    assert np.array_equal(next(take.read([0])), picture)
+    target = tmp_path / "later.json"
+    assert recut.main([*args, str(target)]) == media.EXIT_OK
+    assert polish.read_plan(target)[1][0].frames == 2
+    assert recut.main([*args, str(plan)]) == media.EXIT_OK
+    assert polish.read_plan(plan)[1][0].frames == 2
+    assert recut.main(["convert", str(plan), str(plan)]) == media.EXIT_ERROR
+    assert polish.read_plan(plan)[0]["format"] == "previs-polish/1"
+
+
+@pytest.mark.parametrize("kind", ["file", "link", "dangling", "hardlink", "plan"])
+def test_recut_never_replaces_a_different_destination(tmp_path, kind):
+    plan, out, other = (tmp_path / n for n in ("current.json", "renamed.json", "other"))
+    recut.write(old_plan(), plan)
+    if kind == "plan":
+        recut.write(old_plan(seed=1), out)
+    elif kind == "file":
+        out.write_bytes(b"original")
+    elif kind == "hardlink":
+        out.hardlink_to(plan)
+    else:
+        if kind == "link":
+            other.write_bytes(b"keep")
+        out.symlink_to(other)
+    before = {p.name: (p.lstat().st_ino, p.read_bytes() if p.exists() else None) for p in tmp_path.iterdir()}
+    assert recut.main(["longer", str(plan), "1", "1", "--out", str(out)]) == media.EXIT_ERROR
+    assert {p.name: (p.lstat().st_ino, p.read_bytes() if p.exists() else None) for p in tmp_path.iterdir()} == before
+
+
+@pytest.mark.parametrize("kind", ["link", "hardlink", "discarded", "foreign"])
+def test_example_builder_refuses_unowned_destinations_before_writing(tmp_path, kind):
+    builder = script("219-moving-edit/build.py")
+    shot = tmp_path / "shot"
+    shot.mkdir()
+    other, plan = tmp_path / "other", shot / "plan.json"
+    other.write_bytes(b"not part of this project")
+    if kind == "foreign":
+        plan.write_bytes(b"existing file")
+    elif kind == "hardlink":
+        plan.hardlink_to(other)
+    else:
+        plan.symlink_to(other if kind == "link" else tmp_path / "missing")
+    old = plan.lstat().st_ino
+    recipe = builder.scene.recipe()
+    with pytest.raises(FileExistsError):
+        builder.describe(shot, recipe, (320, 136), 16, ".mp4")
+    with pytest.raises(FileExistsError):
+        builder.build(shot, recipe, (320, 136))
+    assert list(shot.iterdir()) == [plan] and plan.lstat().st_ino == old
+    assert other.read_bytes() == b"not part of this project" and not (tmp_path / "missing").exists()
+
+
+def test_example_builder_only_refreshes_private_files_and_keeps_last_good_take(tmp_path, monkeypatch):
+    builder = script("219-moving-edit/build.py")
+    given, size = builder.scene.recipe(), (320, 136)
+    builder.describe(tmp_path, given, size, 16, ".mp4")
+    builder.describe(tmp_path, given, size, 12, ".mp4", refresh=True)
+    assert polish.read_plan(tmp_path / "plan.json")[0]["crf"] == 12
+    sentinel = tmp_path / "source"
+    sentinel.write_bytes(b"approved")
+    linked = tmp_path / "wide.mp4"
+    linked.symlink_to(sentinel)
+    with pytest.raises(FileExistsError):
+        builder.build(tmp_path, given, size, refresh=True)
+    assert linked.is_symlink() and not (tmp_path / "hum.wav").exists()
+    assert sentinel.read_bytes() == b"approved"
+    sound = tmp_path / "hum.wav"
+    sound.write_bytes(b"prior sound")
+
+    def fail(cmd, **kwargs):
+        Path(cmd[-1]).write_bytes(b"cut short")
+        raise subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(builder.subprocess, "run", fail)
+    with pytest.raises(subprocess.CalledProcessError):
+        builder.write_sound(sound, np.zeros(24), refresh=True)
+    assert sound.read_bytes() == b"prior sound"
+    assert not list(tmp_path.glob(".shot-*"))
+
+
 def test_a_full_disk_costs_what_is_kept_and_not_the_film(tmp_path, monkeypatch):
     folder, write = tmp_path / "shot", reuse.Store._write
     shot.make(folder, "watch", (320, 136))

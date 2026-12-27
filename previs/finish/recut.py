@@ -9,7 +9,7 @@
 `convert` turns a previs-polish/1 plan into previs-polish/2. The film stays the same to the bit, and from
 then on its cameras belong to its shots: see camera.py. Rolling a cut keeps the length of the film. It
 gives frames to one shot and takes them from the other. Every change is undone by its opposite, and
-nothing is written over the plan it came from unless --out says so.
+--out must be new unless it names the input plan itself. Conversion always needs a new file.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import stat
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -179,7 +180,7 @@ def again(plan: dict, number: int, name: str) -> dict:
     return new
 
 
-def write(plan: dict, path: Path) -> None:
+def write(plan: dict, path: Path, *, fresh: bool = False) -> None:
     """One line for each camera, piece, jolt and sound, as people write these files. Written whole or not at all."""
     parts = []
     for key, value in plan.items():
@@ -197,7 +198,20 @@ def write(plan: dict, path: Path) -> None:
         part = Path(folder) / path.name
         part.write_text("{" + ",\n ".join(parts) + "}\n", encoding="utf-8")
         polish.read_plan(part)  # a plan that cannot be read back is never handed out
-        part.replace(path)
+        # A destination might itself be the only copy of a take, even when it ends in .json.
+        # Library callers can revise an existing plan. Only an explicit in-place edit can do so on the CLI.
+        try:
+            prior = path.lstat()
+        except FileNotFoundError:
+            try:
+                path.hardlink_to(part)  # Atomic publication without replacing a new arrival or a dangling link.
+            except FileExistsError as error:
+                raise media.ToolError(f"{path} exists: choose a new name") from error
+        else:
+            if fresh or not stat.S_ISREG(prior.st_mode) or prior.st_nlink != 1:
+                raise media.ToolError(f"{path} exists: choose a new name")
+            polish.read_plan(path)
+            part.replace(path)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -216,14 +230,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.what == "convert":
-            if args.out.exists():
-                raise media.ToolError(f"{args.out} exists: choose a new name")
-            write(convert(args.plan), args.out)
+            write(convert(args.plan), args.out, fresh=True)
         else:
             plan, _ = polish.read_plan(args.plan)
             change = {"roll": roll, "longer": longer, "split": split, "again": again}[args.what]
-            write(change(plan, args.number, args.value), args.out)
-    except media.ToolError as error:
+            write(change(plan, args.number, args.value), args.out, fresh=args.out.absolute() != args.plan.absolute())
+    except (OSError, media.ToolError) as error:
         print(f"recut: {error}", file=sys.stderr)
         return media.EXIT_ERROR
     print(args.out)
