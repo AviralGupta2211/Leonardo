@@ -22,6 +22,8 @@ if [ "${2:-}" = speed ]; then
   gear speed "$out/approved" "$out/revision" "$out/speed/trials" --frames 64,77,90,102 \
     --fewer 45 --crop lettering:90:300:420 --crop bearing:77:1150:700
   gear speed "$out/approved" "$out/revision" "$out/speed/kept" --frames 57-108 --kept
+  gear speed "$out/approved" "$out/revision" "$out/speed/made" --frames 58-61,77-79 --made
+  gear speed "$out/revision" "$out/approved" "$out/speed/undone" --frames 58-61 --made
   # Another machine, light and camera, fixed before anything here was tuned.
   for name in second second-revision; do
     mkdir -p "$out/speed/$name"

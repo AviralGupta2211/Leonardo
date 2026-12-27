@@ -286,6 +286,28 @@ def test_small_changes_of_the_light_are_found():
     assert paths.changed(before, glare, shown).all()
 
 
+def test_errors_of_old_light_and_their_flicker_are_counted(tmp_path):
+    np = pytest.importorskip("numpy")
+    from experiments.gear_reveal.changes import save
+    from experiments.gear_reveal.speed import likeness
+
+    slow, fast = tmp_path / "slow", tmp_path / "fast"
+    for folder in (slow, fast / "masks"):
+        folder.mkdir(parents=True)
+    whole, mask = np.full((40, 64, 3), 100.0), np.zeros((40, 64, 3))
+    mask[20:] = 255  # The lower half has fresh samples.
+    for frame, step in ((7, 0), (8, 12)):
+        made = whole.copy()
+        made[10, 10:13, 1] += step
+        made[30, 30] += 3
+        for path, x in ((slow, whole), (fast, made), (fast / "masks", mask)):
+            save(path / f"{frame:04d}.png", x)
+    first, second = likeness(slow, fast, [7, 8])
+    assert first["kept"]["largest"] == 0 and first["rendered_again"]["over_1"] == 1
+    assert second["kept"]["over_8"] == 3 and second["kept"]["pixels"] == 20 * 64
+    assert "flicker" not in first and second["flicker"]["over_8"] == 3
+
+
 def test_stencils_let_every_needed_ray_through():
     np = pytest.importorskip("numpy")
     from experiments.gear_reveal import paths

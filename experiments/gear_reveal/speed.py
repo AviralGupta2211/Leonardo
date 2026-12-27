@@ -15,6 +15,7 @@ python -m experiments.gear_reveal.speed APPROVED_DIR REVISED_DIR OUT --frames 62
 With --profile the first of the frames is timed with one thing left out at a time instead.
 With --curve 16,24,32,48 each crop is rendered with that many samples, to see how many it takes.
 With --kept both finished films show how wrong the pixels with old light would be, frame by frame.
+With --made the frames are really made with old light and compared with the finished whole ones.
 """
 
 import argparse
@@ -114,17 +115,31 @@ def count(apart):
 
 
 def likeness(slow, fast, wanted):
-    """How far the frames made with old light paths are from the whole ones, in every pixel."""
-    rows = []
+    """How far the frames made with old light paths are from the whole ones, in every pixel.
+
+    Between neighbouring frames, flicker is what this distance changes by.
+    """
+    rows, last = [], {}
     for frame in wanted:
         name = f"{frame:04d}.png"
-        apart = np.abs(picture(slow / name) - picture(fast / name)).max(-1)
-        mask = fast / "masks" / name
+        wrong = picture(slow / name) - picture(fast / name)
+        apart, mask = np.abs(wrong).max(-1), fast / "masks" / name
         new = picture(mask)[..., 0] > 128 if mask.exists() else np.zeros(apart.shape, bool)
-        rows.append(
-            {"frame": frame, "kept": count(apart[~new]), "rendered_again": count(apart[new])}
-        )
+        row = {"frame": frame, "kept": count(apart[~new]), "rendered_again": count(apart[new])}
+        if frame - 1 in last:
+            row["flicker"] = count(np.abs(wrong - last[frame - 1]).max(-1))
+        last = {frame: wrong}
+        rows.append(row)
     return rows
+
+
+def made(before, after, out, wanted, scale):
+    """Make frames of the second take from the light of the first. The whole ones are at hand."""
+    _step("notes", before / "take.blend", wanted, out / "notes", scale)
+    _step("revise", after / "take.blend", wanted, out / "made", scale, "--notes", out / "notes")
+    rows = likeness(after / "frames", out / "made", wanted)
+    (out / "made.json").write_text(json.dumps(rows, indent=1) + "\n")
+    print(json.dumps(rows, indent=1))
 
 
 def largest_group(spots):
@@ -173,7 +188,8 @@ def kept(before, after, out, wanted, scale):
 
 def study(before, after, out, wanted, rounds, arms, scale, fewer):
     """Alternate the ways. Returns the trials, their middle times and the setup."""
-    how = {name: ("--own",) if name in ("usual", "paths") else ("--fewer", fewer) for name in ARMS}
+    less = ("--fewer", fewer) if fewer else ()
+    how = {name: ("--own",) if name in ("usual", "paths") else less for name in ARMS}
     setup = {}
     for arm in ("paths", "both"):
         folder = out / "notes" / arm
@@ -229,7 +245,7 @@ def main():
     p.add_argument("out", type=Path)
     p.add_argument("--frames", type=frames, default=[62, 78, 96])
     p.add_argument("--rounds", type=int, default=3)
-    p.add_argument("--fewer", type=int, default=40, help="samples when the marks help")
+    p.add_argument("--fewer", type=int, help="samples when the marks help, not all of them")
     p.add_argument("--arms", default=",".join(ARMS))
     p.add_argument("--crop", type=spots, action="extend", default=[], metavar="NAME:FRAMES:X:Y")
     p.add_argument("--samples", type=int, default=512, help="samples of each reference")
@@ -237,6 +253,7 @@ def main():
     p.add_argument("--profile", action="store_true", help="time the parts of one frame")
     p.add_argument("--curve", type=frames, help="sample counts to compare on the crops")
     p.add_argument("--kept", action="store_true", help="check what old light would keep")
+    p.add_argument("--made", action="store_true", help="compare frames made with old light")
     p.add_argument("--notes", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--own", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--inside", choices=("whole", "notes", "revise"), help=argparse.SUPPRESS)
@@ -255,6 +272,8 @@ def main():
         return curve(a.after / "take.blend", a.crop, a.out, a.curve, a.samples)
     if a.kept:
         return kept(a.before, a.after, a.out, a.frames, a.scale)
+    if a.made:
+        return made(a.before, a.after, a.out, a.frames, a.scale)
     arms = a.arms.split(",")
     report = study(a.before, a.after, a.out, a.frames, a.rounds, arms, a.scale, a.fewer)
     first = a.out / "round-1"
