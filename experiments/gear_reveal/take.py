@@ -100,11 +100,11 @@ def make(source, out, store, changes=None, workers=1, threads=0):
 
     sound.make(shot, plan_for(shot), out / "sound")
     lap("sound")
-    name = _name([f["sha256"] for f in frames], shot["finish"], film.VIDEO, film.COLOR)
-    track = store.root / f"track-{name}.mp4"
-    coded = not track.exists()
-    if coded:
+    name = _name([f["sha256"] for f in frames], shot["finish"], code["film.py"], film.maker())
+    track, coded = store.track(name)
+    if not coded:
         film.picture_track(folder, shot, track)
+        store.keep_track(name)
     film.join(track, out / "sound" / "mix.wav", out / "film.mp4")
     lap("film")
     record = {
@@ -114,7 +114,8 @@ def make(source, out, store, changes=None, workers=1, threads=0):
         "film_sha256": sha256(out / "film.mp4"),
         "rendered": missing,
         "reused": len(frames) - len(missing),
-        "picture_track_reused": not coded,
+        "picture_track": name,
+        "picture_track_reused": coded,
         "seconds": times,
         "code": code,
         "frames": frames,

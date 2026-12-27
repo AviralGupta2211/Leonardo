@@ -135,6 +135,19 @@ def test_store_refuses_pictures_that_are_not_its_own(tmp_path):
     assert store.get("b" * 64, 8)
 
 
+def test_store_refuses_a_changed_picture_track(tmp_path):
+    store = Store(tmp_path)
+    path, coded = store.track("x")
+    assert not coded
+    path.write_bytes(b"film")
+    assert store.track("x") == (path, False)
+    store.keep_track("x")
+    assert store.track("x") == (path, True)
+    path.write_bytes(b"another film")
+    with pytest.raises(Mismatch, match="picture track"):
+        store.track("x")
+
+
 def test_frame_lists_and_changed_parts():
     assert frames("3,7-9") == [3, 7, 8, 9]
     a = [{"frame": 1, "key": "x", "parts": {"wheel": "1", "arm": "1"}}]
@@ -198,9 +211,9 @@ def test_judge_hears_a_shifted_knock_and_a_moved_part():
 
     calm = np.full((270, 480, 3), 90, "u1")
     spot = calm.copy()
-    spot[100:124, 200:224] += 40
+    spot[96:136, 200:240] += 60
     assert judge.blocks(calm, calm) == 0
-    assert judge.blocks(calm, spot) > 30
+    assert judge.blocks(calm, spot) > judge.WRONG
 
 
 def _step(module, *args):

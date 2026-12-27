@@ -67,7 +67,7 @@ def helpers(take, out, wanted):
         scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
         c = scene.cycles
         c.use_denoising = c.use_adaptive_sampling = False
-        c.samples = 16 if kind == "parts" else 32
+        c.samples = 64 if kind == "parts" else 32
         if kind == "parts":
             c.max_bounces = 0
         scene.view_settings.view_transform, scene.view_settings.look = "Raw", "None"
@@ -128,7 +128,7 @@ def compare(before, after, folder, wanted):
         light = picture(folder / f"wheel-light-{frame:04d}.png").max(-1) / 255
         delta = np.abs(a - b).max(-1)
         moved = delta > STEP
-        arm = parts[..., 0] > 0.98
+        arm = parts[..., 0] > 0.999
         lit = grow(light > 0.002, 12)
         on_arm = moved & arm
         rows.append(

@@ -1,7 +1,8 @@
 """Decide whether a finished take is right, without trusting the tools that made it.
 
 It opens the saved project again, renders again from it, and decodes the delivered film.
-Every new frame gets a quick small render. A few get a full render that must match exactly.
+Every new frame and some old ones get a quick small render. A few get a full render that
+must match exactly.
 
 python -m experiments.gear_reveal.judge TAKE_DIR REPORT.json [--against APPROVED_DIR] [--exact 6]
 
@@ -22,7 +23,8 @@ from pathlib import Path
 
 import numpy as np
 
-# Worst 8 by 8 block of a small picture, in steps of 255. Good frames stay under 30.
+# Quick looks compare small, noisy pictures. Their worst hundredth differs by 25 steps of 255
+# or less when all is well, and by 100 or more in a neighbouring frame or a stale reflection.
 WRONG = 45
 
 
@@ -69,10 +71,11 @@ def soften(x):
 
 
 def blocks(a, b, side=8):
-    """Mean difference of the worst block of two small pictures, in steps of 255."""
+    """Mean difference of the worst hundredth of all 8 by 8 blocks, in steps of 255."""
     d = np.abs(soften(a) - soften(b)).mean(-1)
     h, w = (n // side * side for n in d.shape)
-    return float(d[:h, :w].reshape(h // side, side, w // side, side).mean((1, 3)).max())
+    d = np.sort(d[:h, :w].reshape(h // side, side, w // side, side).mean((1, 3)), None)
+    return float(d[-max(1, round(len(d) / 100)) :].mean())
 
 
 def container(film, shot):
@@ -306,17 +309,17 @@ def judge(take, against=None, exact=6, quick=True, keep=None):
         if not _module("keys", take / "take.blend", work / "keys.json"):
             raise ValueError("The project cannot be named")
         keys = json.loads((work / "keys.json").read_text())
-        changed = list(range(1, shot["frames"] + 1))
+        changed, untouched = list(range(1, shot["frames"] + 1)), []
         if against:
             against = Path(against)
             if not _module("keys", against / "take.blend", work / "before.json"):
                 raise ValueError("The approved project cannot be named")
             before = json.loads((work / "before.json").read_text())
             changed = [b["frame"] for a, b in zip(before, keys) if a["key"] != b["key"]]
-            same = [f for f in range(1, shot["frames"] + 1) if f not in changed]
+            untouched = [f for f in range(1, shot["frames"] + 1) if f not in changed]
             differ = [
                 f
-                for f in same
+                for f in untouched
                 if _picture_hash(against / "frames", f) != _picture_hash(take / "frames", f)
             ]
             scope = shot.get("scope", {})
@@ -329,18 +332,24 @@ def judge(take, against=None, exact=6, quick=True, keep=None):
             facts |= {"changed_frames": changed, "differ": differ}
             facts |= {"changes_outside_plan": extra[:20], "sound_outside_plan": loud[:20]}
 
+        # The names could miss something, so a few frames that count as untouched are rendered
+        # too. The film decides which ones, so the maker cannot know them beforehand.
+        luck = random.Random(hashlib.sha256((take / "film.mp4").read_bytes()).hexdigest())
+        luck.shuffle(untouched)
+        worst = []
         if quick:
-            looks = quick_look(take, shot, changed, work)
+            looks = quick_look(take, shot, sorted(changed + untouched[:8]), work)
             bad = [f for f, v in looks.items() if v > WRONG]
             tests["every frame looks like its project"] = not bad
             facts |= {"small_difference": looks, "frames_that_look_wrong": bad}
+            worst = [max(looks, key=looks.get)]
         if exact:
             swap = shot["swap_frame"]
             must = [swap - 1, swap, swap + 3, round(audit["contact"]["frame"] or swap)]
-            seed = hashlib.sha256((take / "film.mp4").read_bytes()).hexdigest()
+            must += worst + untouched[:1]
             rest = [f for f in changed if f not in must]
-            random.Random(seed).shuffle(rest)
-            numbers = sorted(set((must + rest)[:exact]))
+            luck.shuffle(rest)
+            numbers = sorted(list(dict.fromkeys(must + rest))[:exact])
             error = exact_look(take, shot, numbers, work)
             tests["full renders match"] = not any(error.values())
             facts["full_render_difference"] = error

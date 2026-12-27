@@ -47,7 +47,24 @@ class Store:
         os.replace(part, self.note(key))
         return record
 
-    def drop(self, key):
-        """Forget one entry so that it is rendered again."""
-        for path in (self.note(key), self.picture(key)):
+    def film(self, name):
+        return self.root / f"track-{name}.mp4", self.root / f"track-{name}.sha256"
+
+    def track(self, name):
+        """Where a coded picture track is kept and whether it is there, checked."""
+        path, note = self.film(name)
+        if not note.exists():
+            return path, False
+        if not path.exists() or sha256(path) != note.read_text().strip():
+            raise Mismatch("The stored picture track changed after it was coded")
+        return path, True
+
+    def keep_track(self, name):
+        """Note the checksum of a finished track. Without it the track is coded again."""
+        path, note = self.film(name)
+        note.write_text(sha256(path) + "\n")
+
+    def drop(self, name):
+        """Forget a picture or a track so that it is made again."""
+        for path in (self.note(name), self.picture(name), *self.film(name)):
             path.unlink(missing_ok=True)

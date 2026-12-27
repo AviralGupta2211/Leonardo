@@ -1,8 +1,9 @@
 """Test the edit tools on a small copy of the film: edits, undo, faults and repair.
 
-Every edit is made twice, once with reuse and once from nothing. Both must agree in every
-picture, every sound sample and every byte of the film. Then a finished take is broken in
-several ways. The judge must refuse each one and accept the clean take again.
+Every edit is made twice, once with all that earlier edits left behind and once apart, with
+pictures rendered for it alone. Both must agree in every picture, every sound sample and
+every byte of the film. Then a finished take is broken in several ways. The judge must
+refuse each one and accept the clean take again.
 
 python -m experiments.gear_reveal.proof OUT [--size 320x180] [--samples 4]
 """
@@ -22,7 +23,8 @@ LATER = {
     "arm.contact_frame": 80,
     "scope": {"Arm *": [40, 86], "sound": [39, 108]},
 }
-# Shot file, changes and the store for the second run, which holds nothing from the first.
+# Shot file, changes and the store of the run apart. It never holds a picture from the first
+# run. An edit of the sound and an undo change no picture, so they use the store of their take.
 EDITS = {
     "approved": ("shot.json", {}, "approved"),
     "revision": ("revision.json", {}, "revision"),
@@ -64,10 +66,15 @@ def edits(out, small, threads, names=EDITS):
             "rendered": len(fast["rendered"]),
             "reused": fast["reused"],
             "picture_track_reused": fast["picture_track_reused"],
-            "seconds_with_reuse": round(sum(fast["seconds"].values()), 1),
-            "seconds_from_nothing": round(sum(full["seconds"].values()), 1),
-            "same_as_from_nothing": same(fast, full),
+            "seconds": round(sum(fast["seconds"].values()), 1),
+            "rendered_apart": len(full["rendered"]),
+            "seconds_apart": round(sum(full["seconds"].values()), 1),
+            "same_as_apart": same(fast, full),
         }
+        if "scope" in changes:
+            # Does the edit touch only what its own plan names, seen from the first revision?
+            verdict = judge(folder, out / "revision", exact=0, quick=False)
+            rows[name] |= {"judge_passed": verdict["passed"], "failed_tests": _failed(verdict)}
     if "undo" in takes and "approved" in takes:
         rows["undo"]["same_as_approved"] = same(takes["undo"], takes["approved"])
     return rows
@@ -92,42 +99,54 @@ def _failed(verdict):
     return [name for name, ok in verdict["tests"].items() if not ok]
 
 
+def spoil(store, kind, revised, approved):
+    """Put a wrong picture or film track in the store. Returns the name it is filed under."""
+    if kind.endswith("track"):
+        right = revised["picture_track"]
+        shutil.copyfile(store.film(approved["picture_track"])[0], store.film(right)[0])
+        if kind == "forged track":
+            store.keep_track(right)
+        return right
+    name = {f["frame"]: f["key"] for f in revised["frames"]}
+    wrong, right = name[63], name[62]
+    shutil.copyfile(store.picture(wrong), store.picture(right))
+    if kind == "picture of another frame":
+        shutil.copyfile(store.note(wrong), store.note(right))
+    if kind == "forged picture":
+        record = json.loads(store.note(wrong).read_text())
+        store.note(right).write_text(json.dumps(record | {"key": right, "frame": 62}))
+    return right
+
+
+SPOILED = ("changed picture", "picture of another frame", "changed track")
+SPOILED += ("forged picture", "forged track")
+
+
 def spoiled_store(out, small, threads, exact):
-    """Three wrong entries. The store sees two. The third looks right and needs the judge."""
-    first = json.loads((out / "revision" / "take.json").read_text())
-    name = {f["frame"]: f["key"] for f in first["frames"]}
+    """Wrong entries. The store sees three. The forged ones look right and need the judge."""
+    revised, approved = (
+        json.loads((out / name / "take.json").read_text()) for name in ("revision", "approved")
+    )
     rows = {}
-
-    def again(folder, store):
-        return make(HERE / "revision.json", out / folder, store, small, threads=threads)
-
-    for kind in ("changed picture", "entry of another frame", "forged entry"):
-        folder = out / ("store-" + kind.replace(" ", "-"))
-        if folder.exists():
-            shutil.rmtree(folder)
+    for kind in SPOILED:
+        folder, take = (out / (p + kind.replace(" ", "-")) for p in ("store-", "take-"))
+        for old in (folder, take):
+            if old.exists():
+                shutil.rmtree(old)
         shutil.copytree(out / "store", folder)
-        store = Store(folder)
-        wrong, right = name[63], name[62]
-        shutil.copyfile(store.picture(wrong), store.picture(right))
-        if kind == "entry of another frame":
-            shutil.copyfile(store.note(wrong), store.note(right))
-        if kind == "forged entry":
-            record = json.loads(store.note(wrong).read_text())
-            store.note(right).write_text(json.dumps(record | {"key": right, "frame": 62}))
-        take = "take-" + folder.name
-        if (out / take).exists():
-            shutil.rmtree(out / take)
+        name = spoil(Store(folder), kind, revised, approved)
         try:
-            again(take, folder)
-            verdict = judge(out / take, out / "approved", exact, keep=out / "judge")
+            make(HERE / "revision.json", take, folder, small, threads=threads)
+            verdict = judge(take, out / "approved", exact, keep=out / "judge")
             rows[kind] = {"refused_by": "judge" if not verdict["passed"] else None}
             rows[kind]["failed_tests"] = _failed(verdict)
         except Mismatch as error:
             rows[kind] = {"refused_by": "store", "message": str(error)}
-        store.drop(right)
-        shutil.rmtree(out / take, ignore_errors=True)
-        mended = again(take, folder)
-        rows[kind]["repair"] = {"rendered": mended["rendered"], **same(mended, first)}
+        Store(folder).drop(name)
+        shutil.rmtree(take)
+        mended = make(HERE / "revision.json", take, folder, small, threads=threads)
+        rows[kind]["repair"] = {"rendered": mended["rendered"], **same(mended, revised)}
+        shutil.rmtree(folder)
     return rows
 
 
@@ -146,7 +165,8 @@ def main():
     report["faults"], clean = refusals(a.out, a.exact)
     report["store"] = spoiled_store(a.out, small, a.threads, a.exact)
     report["clean_take"] = clean
-    passed = all(all(r["same_as_from_nothing"].values()) for r in report["edits"].values())
+    passed = all(all(r["same_as_apart"].values()) for r in report["edits"].values())
+    passed &= all(r.get("judge_passed", True) for r in report["edits"].values())
     passed &= all(report["edits"]["undo"]["same_as_approved"].values())
     passed &= clean["passed"] and not any(
         r["passed"] for k, r in report["faults"].items() if k != "clean"

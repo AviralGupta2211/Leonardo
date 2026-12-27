@@ -16,6 +16,12 @@ COLOR = ["-color_range", "tv", "-color_primaries", "bt709", "-color_trc", "bt709
 COLOR += ["-colorspace", "bt709"]
 
 
+def maker():
+    """Which ffmpeg codes the film. Another version can give other bytes."""
+    said = subprocess.run(["ffmpeg", "-version"], check=True, capture_output=True, text=True)
+    return said.stdout.splitlines()[0]
+
+
 def grain(shape, amount, seed):
     """Fine grain, mostly shared by the three colors. Neighbouring pixels share a little."""
     x = np.random.default_rng(seed).standard_normal((shape[0] + 1, shape[1] + 1, 4), np.float32)
