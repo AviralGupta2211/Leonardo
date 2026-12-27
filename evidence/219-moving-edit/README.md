@@ -48,7 +48,7 @@ films with ffmpeg and with OpenCV, reads the WAV by hand, and checks when every 
 | Another wheel while covered | 53 / 53 | 59 / 59 | stays |
 | Another wheel for the whole shot | 126 / 126 | 130 / 130 | stays |
 | A colder lamp | 123 / 123 | 135 / 135 | stays |
-| Strike 4 dB quieter | 0 / 0 and 2 sound layers | 0 / 0 and 2 sound layers | stays |
+| Strike 4 dB quieter | 0 / 0, strike and mix remade | 0 / 0, strike and mix remade | stays |
 | Undo | 0 / 0 | 0 / 0 | stays |
 
 The numbers of the second scene were written down before anything was made faster, and nothing was tuned on it.
@@ -102,7 +102,7 @@ before lossy encoding. A matching compressed film alone cannot establish source 
 
 In every round, parts made three pictures for the trim and coded a 12-picture segment.
 The moved contact and the wheel change each made 52 pictures and coded 60. Undo made and coded zero.
-The trim and wheel change reused all audio. The changed contact remade two sound layers.
+The trim and wheel change reused all audio. Moving the contact rebuilt the strike and the levelled mix.
 
 After all five directions, median finishing storage fell from 1320.0 MB with reuse to 595.1 MB with parts
 (54.9% less). Including takes and layers, totals were 1552.0 and 1256.9 MB (19.0% less).
