@@ -602,9 +602,13 @@ static void test_driver() {
   check((int)alone.rendered.size() == 5, "driver: a lone frame renders its two neighbours on each side", buf);
   check(same_bytes(lone.color, in_order[3].color) && same_bytes(lone.half_a, in_order[3].half_a) && same_bytes(lone.half_b, in_order[3].half_b),
         "driver: a frame made alone equals the frame made while the shot is walked");
-  // The scene is left where the frame itself has it, not where the last neighbour put it.
+  // The scene is left where the frame itself has it, not where the last neighbour put it: at
+  // shutter open and, half a frame later with the 180 degree shutter, at shutter close.
   Mat4 want = Mat4::translate({-0.3f + 2.4f * 3.0f / 24.0f, 0, -4});
+  Mat4 want_end = Mat4::translate({-0.3f + 2.4f * (float)(3.5 / 24.0), 0, -4});
   check(alone.film.scene["ball"].xf == want, "driver: the scene is put back at the frame that was asked for");
+  std::snprintf(buf, sizeof buf, "x at shutter close %.4f, wanted %.4f", alone.film.scene["ball"].xf_end.m[0][3], want_end.m[0][3]);
+  check(alone.film.scene["ball"].xf_end == want_end, "driver: and so is every object's place at shutter close", buf);
 
   Driven first;
   first.film.temporal.radius = 2;
@@ -662,6 +666,92 @@ static void test_driver() {
   }
 }
 
+// A film whose renderer writes one number, so that a frame says which state of the film made it.
+struct Stub {
+  Film film{"temporal-identity", 2, 2, 24};
+  float value = 0.125f;
+  int renders = 0;
+  Stub() {
+    film.build = [](Scene& s) { s.add("card", shape::plane(1, 1), lambert(Vec3(0.5f))); };
+    film.shot("one", 0.5, [](const FrameCtx&, Scene&, Camera& cam) { cam.pos = {0, 0, 3}; cam.target = {0, 0, 0}; });
+    film.layout();
+    film.final_q.scale = 1; film.final_q.spp = 4;
+    film.temporal.radius = 3;
+    film.render = [this](const RenderJob& job, Frame& out) {
+      ++renders;
+      out.color.fill(value); out.half_a.fill(value); out.half_b.fill(value);
+      out.depth.fill(3.0f); out.id.fill(1); out.normal.fill(0); out.albedo.fill(0.5f); out.motion.fill(0);
+      (void)job;
+    };
+  }
+  // Renders the first frame, lets `change` alter the film, walks the first eight of the shot's
+  // twelve frames and returns how many of them carry the value the film has after the change.
+  int after(const std::function<void(Stub&)>& change) {
+    Frame f;
+    film.render_with_neighbours(0, 0, Mode::Final, film.final_q, 2, 2, f);
+    change(*this);
+    value = 0.75f;
+    int right = 0;
+    for (int i = 0; i < 8; ++i) {
+      film.render_with_neighbours(0, i, Mode::Final, film.final_q, 2, 2, f);
+      right += std::fabs(f.color.d[0] - 0.75f) < 1e-4f ? 1 : 0;
+    }
+    return right;
+  }
+};
+
+// Frames kept for their neighbours belong to one state of the film. When anything that decides a
+// sample changes between two calls, none of them may be handed on.
+static void test_identity() {
+  char buf[200];
+  struct Case { const char* what; std::function<void(Stub&)> change; };
+  const Case cases[] = {
+      {"the scene revision", [](Stub& s) { s.film.scene_revision = "second"; }},
+      {"the seed", [](Stub& s) { s.film.seed = 77; }},
+      {"the ray depth", [](Stub& s) { s.film.final_q.max_depth = 3; }},
+      {"the shutter", [](Stub& s) { s.film.shutter_deg = 90; }},
+      {"the lens of the shot", [](Stub& s) { s.film.shots[0].lens(85); }},
+      {"what a neighbour may differ by", [](Stub& s) { s.film.temporal.tolerance = 1.0f; }},
+      {"the kit's own revision", [](Stub& s) { s.film.kit = kit_revision + 1; }},
+  };
+  for (const Case& c : cases) {
+    Stub s;
+    int right = s.after(c.change);
+    std::snprintf(buf, sizeof buf, "%d of 8 frames from the changed film, %d renders", right, s.renders);
+    // Four renders for the first frame, then frames 0 to 10 for the eight that are walked.
+    check(right == 8 && s.renders == 4 + 11, (std::string("identity: kept neighbours are dropped with ") + c.what).c_str(), buf);
+  }
+  Stub same;
+  int right = same.after([](Stub&) {});
+  std::snprintf(buf, sizeof buf, "%d renders for frames 0 to 10, %d of 8 frames still from the first state", same.renders, 8 - right);
+  check(same.renders == 11 && right < 8, "identity: and kept while nothing that decides a sample changes", buf);
+
+  // A revision, a frame of it, and back: the film is then where one that never left would be.
+  auto walk = [](Stub& s, float value, int frames) {
+    std::vector<float> seen;
+    s.value = value;
+    Frame f;
+    for (int i = 0; i < frames; ++i) {
+      s.film.render_with_neighbours(0, i, Mode::Final, s.film.final_q, 2, 2, f);
+      seen.push_back(f.color.d[0]);
+    }
+    return seen;
+  };
+  Stub round, never_left;
+  walk(round, 0.125f, 8);
+  round.film.scene_revision = "second";
+  const std::vector<float> redo = walk(round, 0.75f, 1);  // leaves frames 0 to 3 of the second state behind
+  round.film.scene_revision = "";
+  const std::vector<float> undo = walk(round, 0.125f, 8);
+  const std::vector<float> clean = walk(never_left, 0.125f, 8);
+  int differ = 0;
+  for (size_t i = 0; i < undo.size(); ++i) differ += undo[i] != clean[i] ? 1 : 0;
+  std::snprintf(buf, sizeof buf, "redo reads %.3f, %d of 8 frames differ after the undo, %d renders against %d + 4 + %d", redo[0], differ,
+                round.renders, never_left.renders, never_left.renders);
+  check(std::fabs(redo[0] - 0.75f) < 1e-4f && differ == 0 && round.renders == 2 * never_left.renders + 4 && never_left.renders == 11,
+        "identity: after a revision and its undo the frames are those of a film that never left", buf);
+}
+
 int main() {
   set_threads(2);
   Timer t;
@@ -674,6 +764,7 @@ int main() {
   test_pan_and_truck();
   test_lens();
   test_driver();
+  test_identity();
   std::printf("%s: %d failed, %.1f s\n", g_fail ? "FAILED" : "all passed", g_fail, t.seconds());
   return g_fail ? 1 : 0;
 }

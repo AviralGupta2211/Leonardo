@@ -504,6 +504,7 @@ struct World {
   std::vector<ContactEvent> events;  // every impact so far
   int steps = 0;
   double time = 0;
+  int kit = kit_revision;  // which kit simulates: part of the fingerprint, so that a bake written by another is made again
 
   Body& operator[](int i) { return bodies[(size_t)i]; }
   const Body& operator[](int i) const { return bodies[(size_t)i]; }
@@ -560,6 +561,7 @@ struct World {
   // scheduled pushes, and kinematic paths sampled over `seconds`. Stored in the bake.
   uint64_t fingerprint(double seconds) const {
     uint64_t h = 1469598103934665603ULL;
+    detail::hash_value(h, kit);  // a bake written by another kit is simulated again (core.h)
     detail::hash_value(h, seconds);
     detail::hash_value(h, cfg.dt); detail::hash_vec(h, cfg.gravity); detail::hash_value(h, cfg.iterations);
     detail::hash_value(h, cfg.relax_iterations); detail::hash_value(h, cfg.settle_iterations); detail::hash_value(h, (int)cfg.shock); detail::hash_value(h, cfg.shock_iterations); detail::hash_value(h, cfg.shock_speed); detail::hash_value(h, cfg.shock_relax_iterations);
@@ -2017,7 +2019,9 @@ struct Masonry {
     b.save(path);
     return b;
   }
-  // A number that changes with anything the masonry adds to the world's own fingerprint.
+  // A number that changes with anything the masonry adds to the world's own fingerprint: its
+  // spec, and its units and joints as they stand when it is asked, so before the simulation.
+  // A joint broken beforehand or a unit set loose beforehand makes another bake.
   uint64_t fingerprint() const {
     uint64_t h = 1469598103934665603ULL;
     detail::hash_value(h, spec.frame); detail::hash_value(h, spec.ground_y); detail::hash_value(h, spec.join);
@@ -2029,11 +2033,17 @@ struct Masonry {
     detail::hash_value(h, spec.scatter); detail::hash_value(h, spec.strike_break); detail::hash_value(h, spec.topple);
     detail::hash_value(h, spec.loosen); detail::hash_value(h, spec.clump);
     detail::hash_vec(h, spec.park); detail::hash_vec(h, spec.park_step);
-    for (const Bond& b : bonds) { detail::hash_value(h, b.a); detail::hash_value(h, b.b); detail::hash_value(h, b.strength); }
+    for (const Bond& b : bonds) {
+      detail::hash_value(h, b.a); detail::hash_value(h, b.b); detail::hash_value(h, b.axis);
+      detail::hash_value(h, b.area); detail::hash_value(h, b.strength); detail::hash_vec(h, b.at);
+      detail::hash_value(h, (int)b.broken);
+    }
     for (const Unit& u : units) {
       detail::hash_value(h, u.body); detail::hash_value(h, u.pieces); detail::hash_value(h, (int)u.anchor);
       detail::hash_value(h, u.need); detail::hash_value(h, u.tough); detail::hash_value(h, u.delay);
       detail::hash_value(h, u.scatter); detail::hash_value(h, (int)u.holds);
+      detail::hash_value(h, (int)u.state); detail::hash_value(h, (int)u.founded);
+      detail::hash_value(h, (int)u.carried); detail::hash_value(h, (int)u.held); detail::hash_value(h, u.hang_at);
     }
     for (const Piece& p : pieces) { detail::hash_value(h, p.body); detail::hash_value(h, p.local); }
     return h;

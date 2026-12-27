@@ -2087,6 +2087,13 @@ bool score(const std::string& wav) {
 
 int main(int argc, char** argv) {
   Film film("break", 1920, 804, 24);
+  // What a saved frame of this film is. Raise the number with any change to this file that can
+  // alter a rendered frame: frames saved before are then rendered again and never taken for
+  // current. Every BREAK_ variable alters the picture too, so each one that is set becomes part of
+  // the identity; the three that are read by the grade alone leave the saved passes usable.
+  film.scene_revision = "3";
+  film.grade_revision = "1";
+  film.revise_from_env("BREAK_", {"BREAK_TEMP", "BREAK_SAT", "BREAK_EV"});
   film.build = build;
   film.animate = animate;
 

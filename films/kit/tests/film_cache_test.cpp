@@ -294,6 +294,55 @@ void driver(const std::string& root) {
   std::puts("ok  resume, cache integrity, regrade, geometry, and assembly");
 }
 
+// A film made by another kit keeps its files, and none of them counts as current. The older kit
+// is stood in for by its revision number; everything else about the two films is the same.
+void builds(const std::string& root) {
+  Demo d;
+  lk::Options o;
+  o.out = root + "/builds";
+  o.mode = lk::Mode::Final;
+  o.quiet = true;
+  const std::string dir = d.film.out_dir(o);
+  const std::string master = d.film.film_file(o);
+  d.film.kit = lk::kit_revision - 1;
+  expect(d.run(o) == 0 && d.renders == 4 && delivery(dir)["complete"].boolean(),
+         "a complete film from the older kit");
+  const std::string old_master = read(master), old_timeline = read(dir + "/timeline.json");
+  d.film.kit = lk::kit_revision;
+  o.regrade = true;
+  expect(d.run(o) != 0 && !d.renders && read(master) == old_master &&
+             read(dir + "/timeline.json") == old_timeline,
+         "passes saved by the older kit cannot be graded as the current film");
+  o.regrade = false;
+  o.resume = true;
+  o.shots = {0};
+  expect(d.run(o) == 0 && d.renders == 2 && read(master) == old_master &&
+             !delivery(dir)["complete"].boolean(),
+         "one shot rendered again beside a shot from the older kit is not a complete film");
+  o.shots.clear();
+  expect(d.run(o) == 0 && d.renders == 2 && delivery(dir)["complete"].boolean(),
+         "resume renders what the older kit left, and only that");
+  expect(d.run(o) == 0 && !d.renders, "and then has nothing left to do");
+
+  // A film that reads the environment makes what it read part of what its files are.
+  setenv("LKDEMO_DUST", "3", 1);
+  setenv("LKDEMO_AIR", "1", 1);
+  setenv("LKDEMO_EV", "0.5", 1);
+  setenv("LKOTHER_X", "9", 1);
+  Demo e;
+  e.film.scene_revision = "7";
+  e.film.grade_revision = "2";
+  e.film.revise_from_env("LKDEMO_", {"LKDEMO_EV"});
+  expect(e.film.scene_revision == "7 LKDEMO_AIR=1 LKDEMO_DUST=3" && e.film.grade_revision == "2 LKDEMO_EV=0.5",
+         "set variables join the revisions in name order: " + e.film.scene_revision + " | " + e.film.grade_revision);
+  for (const char* v : {"LKDEMO_DUST", "LKDEMO_AIR", "LKDEMO_EV", "LKOTHER_X"}) unsetenv(v);
+  Demo plain;
+  plain.film.scene_revision = "7";
+  plain.film.revise_from_env("LKDEMO_", {"LKDEMO_EV"});
+  expect(plain.film.scene_revision == "7" && plain.film.grade_revision.empty(), "and nothing is added when none is set");
+  std::puts("ok  files from another kit revision are never taken for current");
+}
+
 void failed_install(const std::string& root) {
   auto dir = root + "/rollback";
   fs::create_directory(dir);
@@ -673,6 +722,7 @@ int main(int argc, char** argv) {
     if (lk::have_ffmpeg()) {
       resume_handoff(root, argv[0]);
       driver(root);
+      builds(root);
       late_failures(root);
       raw_passes(root);
       ranges(root);

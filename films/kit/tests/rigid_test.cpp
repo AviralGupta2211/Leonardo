@@ -668,6 +668,39 @@ static int run(const std::string& scratch) {
                 m3.released == 1,
             "a joint that holds keeps it up, and a joint broken beforehand drops it at once",
             strf("holding: %d freed; cut: let go at %.3f s", m2.released, m3.units[(size_t)arm].release_time));
+
+      // A joint broken beforehand is part of what a bake is. The two corbels differ in nothing
+      // else, so the one with the cut joint must not be handed the bake of the one that holds.
+      std::string f = scratch + "/corbel.bake";
+      rigid::World wa, wb, wc;
+      Masonry ma, mb, mc;
+      corbel(0, false, ma, wa);
+      corbel(0, true, mb, wb);
+      corbel(0, true, mc, wc);
+      rigid::Bake whole = ma.bake_cached(wa, 0.25, f);
+      rigid::Bake cut = mb.bake_cached(wb, 0.25, f);
+      rigid::Bake fresh = mc.simulate(wc, 0.25);
+      int body = ma.units[(size_t)arm].body;
+      float y_whole = whole.sample(body, 0.25).p.y, y_cut = cut.sample(body, 0.25).p.y, y_fresh = fresh.sample(body, 0.25).p.y;
+      check(y_cut == y_fresh && y_cut < y_whole - 0.01f && wb.time > 0.2 && cut.fingerprint != whole.fingerprint,
+            "a joint broken beforehand is part of a bake's identity",
+            strf("arm after 0.25 s: %.4f m with the joint whole, %.4f m from bake_cached with it cut, %.4f m simulated fresh", y_whole, y_cut, y_fresh));
+
+      // So is the kit that simulated it: the file now holds the cut corbel's bake, and the same
+      // corbel under another revision of the kit must be simulated again. Under that revision
+      // the new file is then read back and nothing is simulated.
+      rigid::World wd, we;
+      Masonry md, me;
+      corbel(0, true, md, wd);
+      corbel(0, true, me, we);
+      wd.kit = we.kit = kit_revision + 1;
+      rigid::Bake other = md.bake_cached(wd, 0.25, f);
+      rigid::Bake again = me.bake_cached(we, 0.25, f);
+      check(wd.time > 0.2 && other.fingerprint != cut.fingerprint && other.sample(body, 0.25).p.y == y_cut && we.time == 0.0 &&
+                again.fingerprint == other.fingerprint,
+            "the kit's revision is part of a bake's identity",
+            strf("under another revision the world ran to %.2f s, and a second world of that revision read the bake back without running (%.2f s)",
+                 wd.time, we.time));
     }
 
     // 24. clump: a pier of six units with four more stacked beside it over nothing, each due to let go later

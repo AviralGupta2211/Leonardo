@@ -39,6 +39,9 @@
 #define LK_POPEN popen
 #define LK_PCLOSE pclose
 #define LK_MKDIR(p) mkdir(p, 0755)
+extern "C" {
+extern char** environ;  // the process's environment, for Film::revise_from_env
+}
 #endif
 
 namespace lk {
@@ -711,9 +714,38 @@ class Film {
   Scene scene;
   std::vector<Shot> shots;
 
-  // Bump these when changing inputs the driver cannot inspect (callbacks, assets or looks).
+  // Bump these when changing inputs the driver cannot inspect (callbacks, assets or looks): a
+  // film sets scene_revision and raises it with any change to its source that can alter a rendered
+  // frame, so that frames saved before are rendered again and never taken for current.
   // A grade-only revision invalidates encoded clips but keeps their linear passes reusable.
   std::string scene_revision, grade_revision;
+  // The kit's own part of what a saved pass and an encoded clip are (core.h). Members so that a
+  // test can stand in for a film built with another kit; a film leaves them alone.
+  int kit = kit_revision, kit_look = kit_look_revision;
+  // For a film that reads environment variables: call it once, after setting the two revisions and
+  // before run(). Every variable that is set and whose name begins with `prefix` goes into the
+  // scene revision with its value, in name order, so a run with one of them set saves passes of
+  // its own and is never resumed as the film. The names in `grade_only` change the picture only
+  // after the saved pass, and go into the grade revision.
+  void revise_from_env(const std::string& prefix, const std::vector<std::string>& grade_only = {}) {
+#ifdef _WIN32
+    char** env = _environ;
+#else
+    char** env = environ;
+#endif
+    std::vector<std::string> scene_set, grade_set;
+    for (; env && *env; ++env) {
+      const std::string entry(*env);
+      if (prefix.empty() || entry.compare(0, prefix.size(), prefix) != 0) continue;
+      const std::string var = entry.substr(0, entry.find('='));
+      const bool grade = std::find(grade_only.begin(), grade_only.end(), var) != grade_only.end();
+      (grade ? grade_set : scene_set).push_back(entry);
+    }
+    std::sort(scene_set.begin(), scene_set.end());
+    std::sort(grade_set.begin(), grade_set.end());
+    for (const std::string& e : scene_set) scene_revision += " " + e;
+    for (const std::string& e : grade_set) grade_revision += " " + e;
+  }
 
   // Called once before the first frame: build meshes, materials, lights. Bake simulations here.
   std::function<void(Scene&)> build;
@@ -806,13 +838,14 @@ class Film {
     return cam;
   }
 
-  // Renders one frame of one shot into `frame` (scene-linear, at the mode's render size).
-  void render_frame(int shot_i, int local, Mode mode, const Quality& q, int out_w, int out_h, Frame& frame, Camera* cam_out = nullptr) {
+  // Puts the scene where the renderer needs it for one frame: every Object::xf at shutter open and
+  // every Object::xf_end at shutter close (the same place when nothing is blurred). Fills the job's
+  // two cameras and its exposure time.
+  void pose(int shot_i, int local, Mode mode, const Quality& q, RenderJob& job) {
     ensure_built();
     const Shot& s = shots[(size_t)shot_i];
     float sh_deg = s.shutter_deg >= 0 ? s.shutter_deg : shutter_deg;
     bool blur = q.motion_blur && mode != Mode::Guide && sh_deg > 0;
-    RenderJob job;
     std::vector<Mat4> end_xf;
     if (blur) {
       job.cam_end = evaluate(shot_i, local, sh_deg / 360.0, mode);
@@ -827,6 +860,13 @@ class Film {
       for (Object& o : scene.objects) o.xf_end = o.xf;
       job.cam_end = job.cam;
     }
+  }
+
+  // Renders one frame of one shot into `frame` (scene-linear, at the mode's render size).
+  void render_frame(int shot_i, int local, Mode mode, const Quality& q, int out_w, int out_h, Frame& frame, Camera* cam_out = nullptr) {
+    const Shot& s = shots[(size_t)shot_i];
+    RenderJob job;
+    pose(shot_i, local, mode, q, job);
     job.scene = &scene;
     // Even sizes only: 4:2:0 video needs them, and a scale such as 0.667 would otherwise give 1281.
     job.width = render_size(out_w, q.scale);
@@ -862,9 +902,13 @@ class Film {
     }
     const Shot& s = shots[(size_t)shot_i];
     const int rw = render_size(out_w, q.scale), rh = render_size(out_h, q.scale);
-    if (near_shot_ != shot_i || near_w_ != rw || near_h_ != rh || near_spp_ != q.spp) {
+    // Kept neighbours belong to one state of the film: what identifies a saved pass, at this
+    // render size. When the scene revision, the seed, the shot or any setting that decides a
+    // sample has changed since they were rendered, none of them is handed on.
+    const std::string id = strf("%dx%d ", rw, rh) + pass_key(shot_i, mode, q).dump();
+    if (near_id_ != id) {
       near_.clear();
-      near_shot_ = shot_i; near_w_ = rw; near_h_ = rh; near_spp_ = q.spp;
+      near_id_ = id;
     }
     const int lo = std::max(0, local - R), hi = std::min(s.frames - 1, local + R);
     for (auto it = near_.begin(); it != near_.end();)
@@ -896,8 +940,10 @@ class Film {
     frame.seconds = seconds + timer.seconds();
     frame.rays = rays;
     if (cam_out) *cam_out = centre.cam;
-    // The neighbours moved the scene; put it back at this frame for whoever measures it next.
-    evaluate(shot_i, local, 0.0, mode);
+    // The neighbours moved the scene; put it back at this frame, shutter open and shutter close,
+    // for whoever measures it next.
+    RenderJob here;
+    pose(shot_i, local, mode, q, here);
   }
 
   // Denoise, grade and bring to the output size. Guide frames skip the look entirely.
@@ -1398,14 +1444,14 @@ class Film {
   bool built_ = false;
   // Rendered neighbours of the frame in hand, by frame number inside the shot (render_with_neighbours).
   std::map<int, std::unique_ptr<temporal::Source>> near_;
-  int near_shot_ = -1, near_w_ = 0, near_h_ = 0, near_spp_ = 0;
+  std::string near_id_;  // what they were rendered as: render size and pass_key
   static int render_size(int size, float scale) {
     return std::max(2, 2 * (int)std::lround(size * scale * 0.5));
   }
   Json pass_key(int si, Mode mode, const Quality& q) const {
     const Shot& s = shots[(size_t)si];
     Json key = Json::object();
-    key.set("film", name).set("scene", scene_revision).set("mode", mode_name(mode));
+    key.set("film", name).set("kit", kit).set("scene", scene_revision).set("mode", mode_name(mode));
     key.set("width", width).set("height", height).set("fps", fps).set("seed", seed);
     key.set("shot", si + 1).set("name", s.name).set("start", s.start).set("frames", s.frames);
     key.set("story", s.story_start).set("speed", s.speed).set("lens", s.lens_mm);
@@ -1425,7 +1471,7 @@ class Film {
   }
   Json clip_key(const Json& pass, const Encode& enc, int lo, int hi) const {
     Json key = Json::object();
-    key.set("pass", pass).set("lo", lo).set("hi", hi).set("grade", grade_revision);
+    key.set("pass", pass).set("lo", lo).set("hi", hi).set("look", kit_look).set("grade", grade_revision);
     key.set("codec", enc.codec).set("crf", enc.crf).set("preset", enc.preset);
     key.set("pix_fmt", enc.pix_fmt).set("extra", enc.extra).set("colour", "bt709-tv");
     return key;

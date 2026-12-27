@@ -580,6 +580,9 @@ int main(int argc, char** argv) {
   // endgame --score-only out.wav   writes the soundtrack alone, for checking the mix
   if (argc == 3 && std::string(argv[1]) == "--score-only") return score(argv[2]) ? 0 : 1;
   Film film("endgame", 1920, 804, 24);
+  // What a saved frame of this film is. Raise it with any change to this file that can alter a
+  // rendered frame: frames saved before are then rendered again and never taken for current.
+  film.scene_revision = "2";
   film.build = build;
   film.animate = [](const FrameCtx& f, Scene& s) {
     s["king"].xf = king_xf(f.story);

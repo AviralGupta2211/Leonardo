@@ -31,6 +31,9 @@ bool score(const std::string& wav) {
 
 int main(int argc, char** argv) {
   Film film("reel", 1920, 804, 24);
+  // What a saved frame of this film is: raise it with any change to this file that can alter a
+  // rendered frame, so that frames saved before are rendered again and never taken for current.
+  film.scene_revision = "1";
   film.build = [](Scene& s) {
     s.sky.kind = Sky::Uniform;
     s.sky.zenith = Vec3(0.012f, 0.011f, 0.010f);

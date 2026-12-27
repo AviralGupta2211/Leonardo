@@ -132,6 +132,10 @@ int main(int argc, char** argv) {
   film.preview_q.spp = 8;
   film.final_q.spp = 32;
   film.final_q.max_depth = 6;
+  // What a saved frame of this film is. Raise it with any change to this file that can alter a
+  // rendered frame: frames saved before are then rendered again and never taken for current.
+  // (A change to the look below needs grade_revision instead, and no frame is rendered again.)
+  film.scene_revision = "1";
 
   // 8. One look for the whole film.
   Look look;

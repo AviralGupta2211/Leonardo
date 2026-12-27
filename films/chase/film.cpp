@@ -201,6 +201,9 @@ void build(Scene& s) {
 
 int main(int argc, char** argv) {
   Film film("chase", 1920, 804, 24);  // 2.39:1 at 24 frames a second
+  // What a saved frame of this film is: raise it with any change to this file that can alter a
+  // rendered frame, so that frames saved before are rendered again and never taken for current.
+  film.scene_revision = "1";
   film.build = build;
   film.animate = [](const FrameCtx& f, Scene& s) {
     static const rig::Gait gait = rig::run_gait(runner, RUN_SPEED);
