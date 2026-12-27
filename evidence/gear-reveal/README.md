@@ -1,6 +1,6 @@
 # Gear reveal • a hidden design change behind a passing arm
 
-[Moving proof, 1.2 seconds](proof.mp4) · [Scene and tools](../../experiments/gear_reveal) · [Issue 229](https://github.com/AviralGupta2211/Leonardo/issues/229)
+[Approved cut, 4.5 seconds](approved.mp4) · [Scene and tools](../../experiments/gear_reveal) · [Issue 229](https://github.com/AviralGupta2211/Leonardo/issues/229)
 
 ![Approved cut, frame 1](wide.jpg)
 
@@ -14,9 +14,10 @@ that moment the focus goes to the ball.
 swept ones. The opening also lasts three frames longer. The teeth, their pitch and phase, the
 close camera with its focus pull, the arm and the sound stay as approved.
 
-> **First checkpoint.** Both films are still rendering. The proof shows frames 52 to 79 of the
-> approved cut with their own sound. The look needs an outside visual review before anybody calls it
-> approved, and nobody has listened to the sound.
+> **The approved cut is complete, the revised one is still rendering.** The judge passed the approved
+> cut: [report](approved-judge.json), [checksums of every frame](approved-take.json). Four frames were
+> rendered again in full, in a new process, and match bit for bit. The look needs an outside visual
+> review in motion before anybody calls it approved. Nobody has judged the sound as a whole.
 
 ![Frame 78, the ball meets the pin](contact.jpg)
 
@@ -30,10 +31,8 @@ close camera with its focus pull, the arm and the sound stay as approved.
 
 [Forge](../44-forge/README.md) is the picture to beat. Its frame 48 was reproduced first from the
 public scripts (mean difference 0.87 of 255). The crops are 480 × 270 pixels, neither enlarged nor
-sharpened. Forge is on the left. From the top: tooth flanks and hub on frame 1, where both are about
-as large as Forge's, and the bearing in the close-up on frame 78. Forge is a still. This shot is in
-motion, with motion blur and lens blur. The bearing is larger here and out of focus, so that pair
-does not settle which one is sharper. A crop of the same size follows with the approach frames.
+sharpened. Forge is on the left. From the top: tooth flanks and hub on frame 1, bearing on frame 52. Forge is
+a still. This shot is in motion, with motion blur and lens blur.
 
 ![Native crops, Forge left, this shot right](forge-crops.png)
 

@@ -2,8 +2,8 @@
  "passed": true,
  "failures": [],
  "blender": "4.5.18 LTS",
- "blend_sha256": "5d5a4ee4d6e975a0921863c9e730af7fde5645e5958ba30649f39227e8d8a7c5",
- "plan": "024351de8c792edaa0be169422d18d066cb8d33664ffae2c2069a0e843b99d23",
+ "blend_sha256": "605d147f5e019694384ce09648f9b0fed0d8b8af5e6578ca4241bf12ec9e9641",
+ "plan": "1e8110150a73f9293c50aff555ef4ed45ae518e599cf07320b14b88dfbd235b9",
  "shutter_samples": 324,
  "gear_check": {
   "passed": true,
