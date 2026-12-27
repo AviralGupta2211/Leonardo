@@ -376,6 +376,297 @@ def in_parts(folder: Path, out: Path, **more) -> dict:
     return parts.make(folder / "polish.json", folder, out, wav=True, **more)["reuse"]
 
 
+def test_rolling_a_split_cannot_cut_off_either_end_of_a_fade(tmp_path):
+    plan = moving()
+    plan["pieces"][0].update(frames=24, fade=[8, 5])
+    first = recut.split(plan, 1, 12)
+
+    def levels(edit):
+        return [polish.dimmed(p, n) for p in read(edit, tmp_path)[1] for n in range(p.frames)]
+
+    for by in (-8, -5, 8, 10):
+        with pytest.raises(media.ToolError, match="fade"):
+            recut.roll(first, 1, by)
+    for by in (-4, 7):
+        rolled = recut.roll(first, 1, by)
+        assert levels(rolled) == levels(plan)
+        assert recut.roll(rolled, 1, -by) == first
+    assert levels(recut.split(plan, 1, 19)) == levels(plan)
+    with pytest.raises(media.ToolError, match="fade"):
+        recut.longer(first, 1, -6)
+
+
+def test_moved_plans_keep_the_original_sound_font_and_take_root(tmp_path):
+    source, moves = tmp_path / "source", tmp_path / "elsewhere"
+    for folder, pulse in ((source, 1500), (moves, 4800)):
+        folder.mkdir()
+        x = np.zeros(6000)
+        x[pulse] = 0.75
+        shot.write_sound(folder / "impact.wav", x)
+        (folder / "title.ttf").write_bytes(folder.name.encode())
+    (tmp_path / "alias").symlink_to(moves, target_is_directory=True)
+    source_plan, moved = source / "original.json", tmp_path / "alias/new.json"
+    rolled, undo = tmp_path / "roll.json", source / "undo.json"
+    plan = {"format": "previs-polish/1", "pieces": [{"take": "image.mp4", "frames": 12},
+            {"title": "TEST", "frames": 12, "font": "title.ttf"}],
+            "sound": [{"file": "impact.wav", "fade": [0, 0]}, {"take": "audio.mov"},
+                      {"file": str((source / "impact.wav").resolve())}]}
+    recut.write(plan, source_plan)
+    assert recut.main(["convert", str(source_plan), str(moved)]) == media.EXIT_OK
+    assert recut.main(["roll", str(moved), "1", "2", "--out", str(rolled)]) == media.EXIT_OK
+    assert recut.main(["roll", str(rolled), "1", "-2", "--out", str(undo)]) == media.EXIT_OK
+    for path in (source_plan, moved, rolled, undo):
+        new, pieces = polish.read_plan(path)
+        assert Path(pieces[1].font).samefile(source / "title.ttf")
+        assert pieces[0].take == "image.mp4" and new["sound"][1:] == plan["sound"][1:]
+        layer = new["sound"][0]
+        assert not Path(layer["file"]).is_absolute()
+        heard = polish.layer(layer, path.parent, tmp_path / "takes", 6000)
+        assert np.argmax(np.abs(heard[:, 0])) == 1500
+    assert polish.read_plan(undo)[0] == recut.convert(source_plan)
+
+
+def test_cross_directory_split_keeps_a_piece_file_through_reuse_and_undo(tmp_path):
+    source, other, out = tmp_path / "source", tmp_path / "edits", tmp_path / "film"
+    shot.make(source, "watch", (320, 136))
+    other.mkdir()
+    for parent, pulse in ((source, 12_000), (other, 30_000)):
+        samples = np.zeros(48_000)
+        samples[pulse:pulse+128] = np.random.default_rng(234).uniform(-0.7, 0.7, 128)
+        shot.write_sound(parent / "effect.wav", samples)
+    original, moved = source / "original.json", other / "moved.json"
+    split, back = tmp_path / "split.json", source / "restored.json"
+    recut.write({"format": "previs-polish/1", "size": [320, 136], "pieces": [
+        {"take": "plate.mp4", "frames": 24, "own": {"file": "effect.wav"}}]}, original)
+    assert recut.main(["convert", str(original), str(moved)]) == media.EXIT_OK
+    assert recut.main(["split", str(moved), "1", "12", "--out", str(split)]) == media.EXIT_OK
+    assert recut.main(["roll", str(split), "1", "3", "--out", str(back)]) == media.EXIT_OK
+    assert recut.main(["roll", str(back), "1", "-3", "--out", str(back)]) == media.EXIT_OK
+    expected = None
+    for path in (original, moved, split, back):
+        plan, pieces = polish.read_plan(path)
+        assert (path.parent / plan["pieces"][0]["own"]["file"]).samefile(source / "effect.wav")
+        assert pieces[0].take == "plate.mp4"
+        parts.make(path, source, out, wav=True)
+        audio = (out / "sound.wav").read_bytes(), compare.samples(out / "film.mp4")
+        if expected is None:
+            expected = audio
+            assert 12_000 <= np.argmax(np.abs(audio[1]).max(axis=1)) < 12_128
+        assert audio[0] == expected[0] and np.array_equal(audio[1], expected[1])
+
+
+def test_repeated_shots_sharing_an_effect_are_rebased_only_once(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    for parent, pulse in ((source, 12_000), (tmp_path, 30_000)):
+        samples = np.zeros(48_000)
+        samples[pulse:pulse + 128] = np.random.default_rng(234).uniform(-0.7, 0.7, 128)
+        shot.write_sound(parent / "effect.wav", samples)
+    original, saved = source / "original.json", source / "edits/repeat.json"
+    recut.write({"format": "previs-polish/1", "pieces": [
+        {"take": "plate.mp4", "frames": 24, "own": {"file": "effect.wav"}}]}, original)
+    plan = recut.convert(original)
+    plan["pieces"].append(dict(plan["pieces"][0]))
+    repeated = recut.again(plan, 2, "other")
+    recut.write(repeated, saved, source=original)
+    new, pieces = polish.read_plan(saved)
+    assert all(p["own"]["file"] == "effect.wav" for p in repeated["pieces"])
+    assert all((saved.parent / p["own"]["file"]).samefile(source / "effect.wav") for p in new["pieces"])
+    track, _ = polish.mix(new, pieces, saved.parent, source)
+    for segment in np.split(track, 2):
+        assert 12_000 <= np.argmax(np.abs(segment[:, 0])) < 12_128
+
+
+def _picture_take(folder, size=(320, 136)):
+    source = np.random.default_rng(234).integers(0, 256, (136, 320, 3), np.uint8)
+    store = reuse.Store(folder / "pictures", packed=True)
+    name = "42" * 32
+    store.put(name, source)
+    (folder / "clip.json").write_text(json.dumps({
+        "format": "previs-frames/1", "size": size, "fps": 24, "store": "pictures",
+        "frames": [[name, reuse.digest_array(source)]]}))
+    plan = {"format": "previs-polish/1", "size": [160, 68], "fps": 24,
+            "pieces": [{"take": "clip.json", "frames": 1}]}
+    recut.write(plan, folder / "polish.json")
+    return store.folder / name[:2] / name
+
+
+@pytest.mark.parametrize("target", ["film.mp4", "sound.wav", "report.json", "reuse.json"])
+@pytest.mark.parametrize("linked", [False, True])
+def test_a_referenced_picture_may_not_be_a_delivery_file(tmp_path, target, linked):
+    p = _picture_take(tmp_path)
+    out = tmp_path / "film"
+    out.mkdir()
+    before, final = p.read_bytes(), out / target
+    if linked:
+        final.hardlink_to(p)
+    else:
+        p.rename(final)
+        p.symlink_to(final)
+    with pytest.raises(media.ToolError, match="unsafe output"):
+        in_parts(tmp_path, out)
+    assert list(out.iterdir()) == [final]
+    assert p.read_bytes() == before == final.read_bytes()
+
+
+def test_a_bad_frame_size_cannot_poison_the_camera_cache(tmp_path):
+    out = tmp_path / "film"
+    _picture_take(tmp_path, (160, 68))
+    with pytest.raises(media.ToolError, match="declared size"):
+        in_parts(tmp_path, out)
+    assert not (out / "film.mp4").exists()
+    _picture_take(tmp_path)
+    plan, _ = polish.read_plan(tmp_path / "polish.json")
+    plan["pieces"][0]["view"] = [[2, 0.25, 0.25]]
+    recut.write(plan, tmp_path / "polish.json")
+    assert in_parts(tmp_path, out)["pictures"]["made"] == 1
+    in_parts(tmp_path, tmp_path / "clean")
+    assert (out / "film.mp4").read_bytes() == (tmp_path / "clean/film.mp4").read_bytes()
+    _picture_take(tmp_path, (160, 68))
+    with pytest.raises(media.ToolError, match="declared size"):
+        in_parts(tmp_path, out)
+
+
+OUTPUTS = ["sound.wav", "film.mp4", "reuse.json", "report.json"]
+
+
+@pytest.mark.parametrize("fail", OUTPUTS)
+@pytest.mark.parametrize("existing", [False, True])
+@pytest.mark.parametrize("after", [False, True])
+def test_every_failed_publication_preserves_the_previous_delivery(tmp_path, monkeypatch, fail, existing, after):
+    out = tmp_path / "result"
+    stage = tmp_path / "stage"
+    out.mkdir()
+    stage.mkdir()
+    for name in OUTPUTS:
+        (stage / name).write_bytes(b"new")
+        if existing:
+            (out / name).write_text(name)
+            (tmp_path / name).hardlink_to(out / name)
+    replace = Path.replace
+
+    def interrupt(self, target):
+        if self == stage / fail:
+            if after:
+                replace(self, target)
+                raise KeyboardInterrupt
+            raise OSError(errno.ENOSPC, "disk full")
+        return replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", interrupt)
+    with pytest.raises(KeyboardInterrupt if after else OSError):
+        parts._publish(stage, out, OUTPUTS)
+    assert {p.name for p in out.iterdir()} == (set(OUTPUTS) if existing else set())
+    if existing:
+        for name in OUTPUTS:
+            assert (out / name).samefile(tmp_path / name) and (out / name).read_text() == name
+
+
+def test_publish_makes_no_replacements_without_a_complete_set_and_recovery_links(tmp_path, monkeypatch):
+    out, stage = tmp_path / "film", tmp_path / "stage"
+    out.mkdir()
+    stage.mkdir()
+    for name in OUTPUTS:
+        (out / name).write_text(name)
+    (stage / "sound.wav").write_bytes(b"new")
+    with pytest.raises(media.ToolError, match="incomplete"):
+        parts._publish(stage, out, OUTPUTS)
+    for name in OUTPUTS[1:]:
+        (stage / name).write_bytes(b"new")
+    link = Path.hardlink_to
+
+    def full(self, source):
+        if self.name == "film.mp4":
+            raise OSError(errno.ENOSPC, "no room for recovery links")
+        link(self, source)
+
+    monkeypatch.setattr(Path, "hardlink_to", full)
+    with pytest.raises(OSError, match="recovery links"):
+        parts._publish(stage, out, OUTPUTS)
+    assert {p.name for p in out.iterdir()} == set(OUTPUTS)
+    assert all((out / name).read_text() == name and (stage / name).read_bytes() == b"new" for name in OUTPUTS)
+
+
+def test_publication_does_not_copy_over_a_backup_and_preserves_recovery_links(tmp_path, monkeypatch):
+    out = tmp_path / "result"
+    stage = tmp_path / "stage"
+    out.mkdir()
+    stage.mkdir()
+    for name in OUTPUTS:
+        (stage / name).write_bytes(b"new")
+        (out / name).write_text(name)
+    backup = tmp_path / "old.wav"
+    backup.hardlink_to(out / "sound.wav")
+    replace = Path.replace
+
+    def two_errors(self, target):
+        if self == stage / "film.mp4" or self.parent.name.startswith(".previous-"):
+            raise OSError(errno.EIO, "device unavailable")
+        return replace(self, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "replace", two_errors)
+        with pytest.raises(media.ToolError, match="could not restore"):
+            parts._publish(stage, out, OUTPUTS)
+    previous, = out.glob(".previous-*")
+    assert (previous / "sound.wav").samefile(backup)
+    assert backup.read_text() == "sound.wav"
+    assert (out / "film.mp4").read_text() == "film.mp4"
+
+
+@pytest.mark.parametrize("interrupt", [False, True])
+@pytest.mark.parametrize("folder", [".previous-", ".polish-"])
+def test_publication_is_complete_if_cleanup_fails(tmp_path, monkeypatch, capsys, folder, interrupt):
+    remove = parts.shutil.rmtree
+
+    def fail_cleanup(path):
+        if path.name.startswith(folder):
+            for file in sorted(path.iterdir())[:2]:
+                file.unlink()
+            if interrupt:
+                raise KeyboardInterrupt
+            raise OSError(errno.EIO, "cannot remove temporary files")
+        remove(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(parts.shutil, "rmtree", fail_cleanup)
+        with parts._workspace(tmp_path) as scratch:
+            for name in OUTPUTS:
+                (tmp_path / name).write_text("old")
+                (scratch / name).write_text("current")
+            parts._publish(scratch, tmp_path, OUTPUTS)
+    leftover, = tmp_path.glob(".*")
+    assert leftover.name.startswith(folder) and str(leftover) in capsys.readouterr().err
+    assert all((tmp_path / name).read_text() == "current" for name in OUTPUTS)
+
+
+def test_failed_movie_rename_does_not_mix_two_real_edit_deliveries(tmp_path, monkeypatch):
+    folder, out = tmp_path / "shot", tmp_path / "film"
+    shot.make(folder, "watch", (320, 136))
+    in_parts(folder, out)
+    prior = {name: (out / name).read_bytes() for name in OUTPUTS}
+    backup = tmp_path / "approved.wav"
+    backup.hardlink_to(out / "sound.wav")
+    shot.make(folder, "watch", (320, 136), contact=51)
+    replace = Path.replace
+
+    def full(self, target):
+        if target == out / "film.mp4":
+            raise OSError(errno.ENOSPC, "no room to deliver")
+        return replace(self, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "replace", full)
+        with pytest.raises(OSError, match="no room to deliver"):
+            in_parts(folder, out)
+    assert prior == {name: (out / name).read_bytes() for name in OUTPUTS}
+    assert (out / "sound.wav").samefile(backup)
+    in_parts(folder, out)
+    assert backup.read_bytes() == prior["sound.wav"] != (out / "sound.wav").read_bytes()
+    assert (out / "film.mp4").read_bytes() != prior["film.mp4"]
+    assert not list(out.glob(".*"))
+
+
 def test_the_control_of_issue_217_makes_six_pictures_and_equals_a_plain_rebuild(tmp_path):
     folder, out = tmp_path / "shot", tmp_path / "parts"
     for direction, pictures, sounds, click in (({}, 96, 3, 96_000), ({"cut_offset": 3}, 6, 0, 96_000), ({}, 0, 0, 96_000),
@@ -713,10 +1004,11 @@ def test_a_direction_in_the_withheld_scene_makes_what_changes_and_nothing_else(t
 
 def test_every_planted_fault_is_refused_and_repaired(tmp_path):
     told = study.faults(tmp_path, study.scene.RECIPE, (320, 136))
-    assert len(told) == 17
+    assert len(told) == 18
+    assert any("picture" in f for f in told["one picture two fifths late"]["faults"])
     assert all(one["refused"] and one["right_after_repair"] for one in told.values()), told
     # Faults of the finished file: the last check of the tool would not have let them out either.
-    assert [one["tool_refuses_too"] for one in told.values() if "tool_refuses_too" in one] == [True] * 7
+    assert [one["tool_refuses_too"] for one in told.values() if "tool_refuses_too" in one] == [True] * 8
     hurt = told["damaged entries"]
     assert hurt["noticed"] == hurt["damaged"] > 100 and hurt["as_before_after_one_run"] >= 2
     late = told["the same late sound twice"]["faults"]

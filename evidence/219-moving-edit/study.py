@@ -363,6 +363,7 @@ def faults(folder: Path, base: dict, size: tuple) -> dict:
     mute = by_ffmpeg("-c:v", "copy", "-af", "volume=0", silent=True)
     for name, spoil in {
             "pictures half a frame late": by_ffmpeg("-c", "copy", "-bsf:v", "setts=ts=TS+if(gte(N\\,70)\\,DURATION/2\\,0)"),
+            "one picture two fifths late": by_ffmpeg("-c", "copy", "-bsf:v", "setts=pts=PTS+if(eq(N\\,48)\\,400\\,0)"),
             "no sound": by_ffmpeg("-map", "0:v", "-c", "copy"),
             "no pictures": by_ffmpeg("-map", "0:a", "-c", "copy"),
             "one picture missing": by_ffmpeg("-c", "copy", "-frames:v", str(frames - 1)),

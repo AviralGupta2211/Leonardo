@@ -23,14 +23,16 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import sys
 from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 from functools import cached_property
 from itertools import pairwise
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 from threading import Lock
 from time import perf_counter
 
@@ -69,6 +71,8 @@ class Take:
         for n, one in zip(numbers, found, strict=False):
             if one is None or reuse.digest_array(one) != self.holds[n]:
                 raise media.ToolError(f"{self.path}: picture {n} is damaged or was replaced while polishing")
+            if one.dtype != np.uint8 or one.shape != (*reversed(self.size), 3):
+                raise media.ToolError(f"{self.path}: picture {n} does not match the declared size and RGB format")
             yield one
 
     def _decode(self, numbers: list[int]) -> Iterator[np.ndarray]:
@@ -103,8 +107,12 @@ def open_take(path: Path, fps: float, kept: reuse.Store) -> tuple[Take, str]:
             if told["format"] != "previs-frames/1" or polish._rate(told["fps"]) != polish._rate(fps):
                 raise ValueError
             names, holds = zip(*told["frames"], strict=True)
+            size = told["size"]
+            if (not isinstance(size, list) or len(size) != 2 or any(type(v) is not int or v <= 0 for v in size)
+                    or not all(re.fullmatch("[0-9a-f]{64}", v) for row in (names, holds) for v in row)):
+                raise ValueError
             store = reuse.Store(path.parent / told["store"], packed=True)
-            return Take(path, tuple(told["size"]), list(holds), store, list(names), fps), content
+            return Take(path, tuple(size), list(holds), store, list(names), fps), content
         except (ValueError, KeyError, TypeError) as error:
             raise media.ToolError(f"{path} is not a list of pictures at {fps} fps") from error
     name = kept.name("pictures of a take", {"file": content, "fps": str(polish._rate(fps))})
@@ -168,12 +176,18 @@ class Room:
             scale *= 1000
         return [*CODEC, "-r", str(self.rate), "-video_track_timescale", str(scale)]
 
-    def open(self, jobs: int) -> None:
+    def open(self, jobs: int) -> list[Path]:
         paths = list(dict.fromkeys(p.take for p in self.pieces if p.take))
+        # Check the images behind every list before indexing a movie can modify the output cache.
+        lists = {name: open_take(self.takes / name, self.fps, self.kept)
+                 for name in paths if Path(name).suffix == ".json"}
+        images = [take.store.folder / key[:2] / key for take, _ in lists.values() for key in take.names]
+        protect_inputs(self, images)
         with ThreadPoolExecutor(jobs) as pool:
-            found = list(pool.map(lambda name: open_take(self.takes / name, self.fps, self.kept), paths))
+            found = list(pool.map(lambda name: lists.get(name) or open_take(self.takes / name, self.fps, self.kept), paths))
         self.sources = {name: take for name, (take, _) in zip(paths, found, strict=True)}
         self.pins = {self.takes / name: pin for name, (_, pin) in zip(paths, found, strict=True)}
+        return images
 
     def _letters(self, piece: polish.Piece) -> list:
         """The words of a title and the content of the font that they are written in."""
@@ -198,7 +212,7 @@ class Room:
                              "size": list(self.size)}
                     if take:
                         stand = polish.stands(piece, jolts, n, self.fps, take.size, self.size)
-                        parts |= {"source picture": take.holds[piece.source_frame(n)],
+                        parts |= {"source picture": take.holds[piece.source_frame(n)], "source size": list(take.size),
                                   "camera": reuse.digest_array(stand)}
                     else:
                         parts |= {"title": letters, "second": n / self.fps}
@@ -316,7 +330,7 @@ def check(path: Path, frames: int, size: tuple, rate: Fraction, samples: int | N
     if ((video["codec_name"], video["width"], video["height"], video["pix_fmt"], video.get("color_space"))
             != ("h264", *size, "yuv420p", "bt709") or Fraction(video["avg_frame_rate"]) != rate):
         raise media.ToolError(f"{path} must be {size} at {rate} fps")
-    done = media.run([*media.FFMPEG[:-1], "-xerror", "-err_detect", "explode", "-i", str(path), "-map", "0:v",
+    done = media.run([*media.FFMPEG[:-1], "-xerror", "-err_detect", "explode", "-copyts", "-i", str(path), "-map", "0:v",
                       *(["-map", "0:a"] if samples is not None else []), "-fps_mode", "passthrough", "-enc_time_base:v",
                       "demux", "-f", "framehash", "-"])
     if done.stderr.strip():
@@ -478,10 +492,10 @@ def make(path: Path, takes: Path, out: Path, *, jobs: int = 4, wav: bool = False
     threads = cv2.getNumThreads()
     cv2.setNumThreads(1)  # the work is shared out by picture
     try:
-        room.open(jobs)
-        # A list can point through linked buckets or individual linked frames.
-        protect_inputs(room, (take.store.folder / name[:2] / name
-                              for take in room.sources.values() if take.store for name in take.names))
+        images = room.open(jobs)
+        if images:
+            sources.extend(images)
+            polish._protect(sources, targets)
         parts = room.plan_parts()
         polish._protect(sources, [room.folder / f"{key}{end}" for key in dict.fromkeys(p.key for p in parts)
                                   for end in (".mp4", ".json")])
@@ -491,11 +505,69 @@ def make(path: Path, takes: Path, out: Path, *, jobs: int = 4, wav: bool = False
         cv2.setNumThreads(threads)
 
 
+def _discard(folder: Path) -> None:
+    """Cleanup cannot undo a committed delivery or mask an earlier failure."""
+    try:
+        shutil.rmtree(folder)
+    except (OSError, KeyboardInterrupt) as error:
+        with suppress(OSError, ValueError):
+            print(f"polish: cleanup incomplete in {folder} ({type(error).__name__})", file=sys.stderr)
+
+
+@contextmanager
+def _workspace(out: Path) -> Iterator[Path]:
+    scratch = Path(mkdtemp(dir=out, prefix=".polish-"))
+    try:
+        yield scratch
+    finally:
+        _discard(scratch)
+
+
+def _publish(scratch: Path, out: Path, names: list[str]) -> None:
+    """Replace whole files on one filesystem. Roll back the set if any rename fails."""
+    polish._protect([], [out / name for name in names])
+    if any((scratch / name).is_symlink() or not (scratch / name).is_file() for name in names):
+        raise media.ToolError("the delivery is incomplete")
+    # No copying over a live file or a linked backup, even on ENOSPC. Keep recovery
+    # links outside the scratch tree so a second failure during rollback cannot erase them.
+    previous = Path(mkdtemp(dir=out, prefix=".previous-"))
+    keep = False
+    try:
+        for name in names:
+            if (out / name).exists():
+                (previous / name).hardlink_to(out / name)
+        attempted = []
+        try:
+            for name in names:
+                attempted.append(name)
+                (scratch / name).replace(out / name)
+            # All requested files are installed. Only housekeeping remains.
+        except BaseException:
+            keep = True
+            failed = []
+            for name in reversed(attempted):
+                try:
+                    if (scratch / name).exists():  # this rename did not happen
+                        continue
+                    if (previous / name).exists():
+                        (previous / name).replace(out / name)
+                    else:
+                        (out / name).unlink(missing_ok=True)
+                except OSError:
+                    failed.append(name)
+            if failed:
+                raise media.ToolError(f"could not restore {failed}. Check the previous files in {previous}") from None
+            keep = False
+            raise
+    finally:
+        if not keep:
+            _discard(previous)
+
+
 def _make(room: Room, parts: list[Part], path: Path, jobs: int, wav: bool, limit: int, began: float) -> dict:
     pieces, out, kept = room.pieces, room.out, room.kept
     heard = []
-    with TemporaryDirectory(dir=out, prefix=".polish-") as directory:
-        scratch = Path(directory)
+    with _workspace(out) as scratch:
         with ThreadPoolExecutor(jobs + 1) as pool:
             # The sound does not wait for the pictures.
             loud = pool.submit(_sound, room, path, scratch, heard)
@@ -533,11 +605,8 @@ def _make(room: Room, parts: list[Part], path: Path, jobs: int, wav: bool, limit
             "removed": gone, "not_kept_for_lack_of_room": kept.full, "run_seconds": round(perf_counter() - began, 2)}}
         (scratch / "reuse.json").write_text(json.dumps(told), encoding="utf-8")
         (scratch / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
-        if wav and coded:
-            shutil.move(scratch / "sound.wav", out / "sound.wav")
-        film.replace(out / "film.mp4")
-        for name in ("reuse.json", "report.json"):
-            (scratch / name).replace(out / name)
+        files = ["sound.wav"] if wav and coded else []
+        _publish(scratch, out, [*files, "film.mp4", "reuse.json", "report.json"])
     return report
 
 
