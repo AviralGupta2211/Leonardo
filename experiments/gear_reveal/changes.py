@@ -110,14 +110,13 @@ def save(path, x):
 
 def grow(mask, reach):
     """Widen a mask. The denoiser spreads a change by a few pixels."""
-    out = mask.copy()
-    for axis in (0, 1):
-        near = out.copy()
+    for _ in (0, 1):  # Along the columns, then along the rows.
+        near = mask.copy()
         for k in range(1, reach + 1):
-            for way in (k, -k):
-                near |= np.roll(out, way, axis)
-        out = near
-    return out
+            near[k:] |= mask[:-k]
+            near[:-k] |= mask[k:]
+        mask = near.T
+    return mask
 
 
 def compare(before, after, folder, wanted):

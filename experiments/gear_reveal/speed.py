@@ -3,8 +3,8 @@
 usual     the changed frames, whole, with Blender's own denoiser
 marks     whole frames with fewer samples. The denoiser gets the tool marks and needs fewer
 patch     the usual quality, but only where the change can be seen. Small previews of both
-          projects find these places. A card in the lens's view stops all other camera rays.
-          There the old frame stays, plus the faint change that the previews show
+          projects find these places. A card in the lens's view stops all other camera rays,
+          and there the old frame stays
 both      patches with fewer samples and the tool marks
 
 All ways use every core. The order turns around after each round. The error is measured
@@ -34,9 +34,10 @@ from experiments.gear_reveal.render import frames
 
 ARMS = ("usual", "marks", "patch", "both")
 PREVIEW = 4  # The previews are this many times smaller.
-PLAIN = 5.0  # Above this many steps of 255 a change gets fresh pixels.
-MARGIN = 32  # Full pixels rendered around such a change for the denoiser and the soft edge.
-CARD = 0.7  # The card stands at this part of the distance to the sharp plane.
+PLAIN = 2.0  # Above this many steps of 255 a change gets fresh pixels.
+MARGIN = 8  # Full pixels rendered around such a change for the soft edge.
+FACES = 0.1525  # The card lies just above the faces of the wheels.
+WHOLE = 0.9  # With more than this part open the whole frame is rendered.
 
 
 def _open(take, scale, samples=None, own=False):
@@ -103,15 +104,13 @@ def profile(take, frame, out, scale):
 
 
 def curve(take, crops, out, counts, samples):
-    """Error by number of samples: Blender's own way, with the tool marks, and with blue noise."""
+    """Error by number of samples, with Blender's own denoiser and with the tool marks."""
     rows = []
     for crop in crops:
         one, two = pair(take, crop, out, samples)
-        for way in ("own", "marks", "blue noise"):
+        for way in ("own", "marks"):
             for count in counts:
                 bpy, scene = _open(take, 100, count, own=way == "own")
-                if way == "blue noise":
-                    scene.cycles.sampling_pattern = "BLUE_NOISE"
                 border(scene, crop)
                 clock = perf_counter()
                 _shoot(bpy, scene, crop[1], out)
@@ -123,18 +122,26 @@ def curve(take, crops, out, counts, samples):
     (out / "curve.json").write_text(json.dumps(rows, indent=1) + "\n")
 
 
-def _card(bpy, scene):
-    """A card that fills the view at distance 1. Only camera rays see it."""
-    eye = scene.camera
-    corners = [v / -v.z for v in eye.data.view_frame(scene=scene)]
+def _card(bpy, scene, cells=32):
+    """A card that fills the view. Only camera rays see it.
+
+    It shows the old frame, so the denoiser meets a whole picture and no black edge.
+    """
+    corners = [v / -v.z for v in scene.camera.data.view_frame(scene=scene)]
+    (left, low), (right, high) = ((f(v[i] for v in corners) for i in (0, 1)) for f in (min, max))
+    places = [(x / cells, y / cells) for y in range(cells + 1) for x in range(cells + 1)]
+    rays = [(left + (right - left) * u, low + (high - low) * v) for u, v in places]
+    first = [y * (cells + 1) + x for y in range(cells) for x in range(cells)]
     mesh = bpy.data.meshes.new("Card")
-    mesh.from_pydata([tuple(v) for v in corners], [], [(0, 1, 2, 3)])
+    mesh.from_pydata(
+        [(x, y, -1) for x, y in rays], [], [(n, n + 1, n + cells + 2, n + cells + 1) for n in first]
+    )
     layer = mesh.uv_layers.new()
-    for loop, uv in zip(layer.data, ((1, 1), (1, 0), (0, 0), (0, 1))):
-        loop.uv = uv
+    for loop, spot in zip(mesh.loops, layer.data, strict=True):
+        spot.uv = places[loop.vertex_index]
     card = bpy.data.objects.new("Card", mesh)
     scene.collection.objects.link(card)
-    card.parent = eye
+    card.parent = scene.camera
     card.visible_diffuse = card.visible_glossy = card.visible_shadow = False
     card.visible_transmission = card.visible_volume_scatter = False
     material = bpy.data.materials.new("Card")
@@ -142,16 +149,33 @@ def _card(bpy, scene):
     nodes, link = material.node_tree.nodes, material.node_tree.links.new
     nodes.clear()
     mix, out = nodes.new("ShaderNodeMixShader"), nodes.new("ShaderNodeOutputMaterial")
-    black, clear = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeBsdfTransparent")
-    black.inputs[0].default_value = (0, 0, 0, 1)
-    image = nodes.new("ShaderNodeTexImage")
-    image.interpolation, image.extension = "Closest", "EXTEND"
-    for a, b in ((image.outputs[0], mix.inputs[0]), (black.outputs[0], mix.inputs[1])):
-        link(a, b)
+    glow, clear = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeBsdfTransparent")
+    opening, old = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeTexImage")
+    opening.interpolation, opening.extension = "Closest", "EXTEND"
+    old.extension = "EXTEND"
+    link(opening.outputs[0], mix.inputs[0])
+    link(old.outputs[0], glow.inputs[0])
+    link(glow.outputs[0], mix.inputs[1])
     link(clear.outputs[0], mix.inputs[2])
     link(mix.outputs[0], out.inputs[0])
     mesh.materials.append(material)
-    return card, image
+    return mesh, rays, opening, old
+
+
+def nearness(scene):
+    """One over the distance to the faces of the wheels: a plane a * x + b * y + c in the view."""
+    m = scene.camera.matrix_world
+    drop = FACES - m.translation.z
+    return m[2][0] / drop, m[2][1] / drop, -m[2][2] / drop
+
+
+def _show(bpy, node, path, space):
+    """Put another picture into a texture and forget the last one."""
+    last = node.image
+    node.image = bpy.data.images.load(str(Path(path).resolve()))
+    node.image.colorspace_settings.name = space
+    if last:
+        bpy.data.images.remove(last)
 
 
 def sharp(scene):
@@ -160,31 +184,40 @@ def sharp(scene):
     return -(scene.camera.matrix_world.inverted() @ focus).z
 
 
-def patches(take, wanted, out, masks, scale, samples, own):
+def patches(take, wanted, out, masks, before, scale, samples, own):
     """Render the new project behind the card."""
     bpy, scene = _open(take, scale, samples, own)
-    card, image = _card(bpy, scene)
+    mesh, rays, opening, old = _card(bpy, scene)
     for frame in wanted:
-        old = image.image
-        image.image = bpy.data.images.load(str((masks / f"open-{frame:04d}.png").resolve()))
-        image.image.colorspace_settings.name = "Non-Color"
-        if old:
-            bpy.data.images.remove(old)
+        _show(bpy, opening, masks / f"open-{frame:04d}.png", "Non-Color")
+        # Close enough to the light in the scene. These pixels only guide the denoiser.
+        _show(bpy, old, before / f"{frame:04d}.png", "AgX Base sRGB")
         scene.frame_set(frame)
-        card.scale = [CARD * sharp(scene)] * 3
+        a, b, c = nearness(scene)
+        for vertex, (x, y) in zip(mesh.vertices, rays):
+            far = 1 / max(a * x + b * y + c, 0.02)
+            vertex.co = (x * far, y * far, -far)
+        mesh.update()
         _shoot(bpy, scene, frame, out)
 
 
 def lens_blur(take, wanted):
-    """Blur radius of the card's edges in parts of the picture width, by frame."""
+    """How far the lens blurs the edges on the card, by frame.
+
+    In parts of the picture width the radius is the size of a plane p * u + q * v + r, with u
+    and v from 0 to 1 across the picture, from the left and from the top.
+    """
     _, scene = _open(take, 100)
     lens, out = scene.camera.data, {}
-    f = lens.lens / 1000
     for frame in wanted:
         scene.frame_set(frame)
-        far = sharp(scene)
-        opening = f / lens.dof.aperture_fstop
-        out[frame] = opening / 2 * f / far * (1 - CARD) / CARD / (lens.sensor_width / 1000)
+        far, (a, b, c) = sharp(scene), nearness(scene)
+        opening = lens.lens / 1000 / lens.dof.aperture_fstop
+        most = opening / 2 * lens.lens / far / lens.sensor_width
+        wide = lens.sensor_width / lens.lens
+        high = wide * scene.render.resolution_y / scene.render.resolution_x
+        a, b, c = a * wide, -b * high, c - a * wide / 2 + b * high / 2
+        out[frame] = [most * far * a, most * far * b, most * (far * c - 1)]
     return out
 
 
@@ -204,13 +237,20 @@ def find(before, after, folder, reach, step):
     a, b = (picture(p) for p in (before, after))
     seen = blur(np.abs(a - b).max(-1), 1) > PLAIN
     margin = int(np.ceil(MARGIN / step))
-    paste = grow(seen, margin // 2)
-    opening = grow(seen, margin + int(np.ceil(reach * seen.shape[1])) + 1)
+    paste, needed = grow(seen, margin // 2), grow(seen, margin)
+    height, width = seen.shape
+    v, u = (np.indices(seen.shape) + 0.5) / np.array([height, width])[:, None, None]
+    spread = np.ceil(np.abs(reach[0] * u + reach[1] * v + reach[2]) * width).astype(int)
+    opening = np.zeros_like(seen)
+    for n in np.unique(spread[needed]):
+        opening |= grow(needed & (spread == n), n + 1)
+    if opening.mean() > WHOLE:
+        paste[:] = opening[:] = True
     command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray"]
     command += ["-s", f"{opening.shape[1]}x{opening.shape[0]}", "-i", "-"]
     data = (opening * 255).astype("u1").tobytes()
     subprocess.run([*command, str(folder / f"open-{after.name}")], input=data, check=True)
-    return b - a, paste, float(opening.mean())
+    return paste, float(opening.mean())
 
 
 def enlarge(x, shape):
@@ -279,14 +319,18 @@ def _patched(before, take, wanted, out, scale, how):
         name = f"{frame:04d}.png"
         pictures = (folders["old"] / name, folders["new"] / name)
         found[frame] = find(*pictures, folders["masks"], reach[str(frame)], PREVIEW)
-    more = ("--masks", folders["masks"], *how)
-    peaks.append(_step("patches", take, wanted, folders["patches"], scale, *more))
-    for frame, (faint, paste, _) in found.items():
+    more = ("--masks", folders["masks"], "--old", before / "frames", *how)
+    touched = [frame for frame, (paste, _) in found.items() if paste.any()]
+    if touched:
+        peaks.append(_step("patches", take, touched, folders["patches"], scale, *more))
+    for frame, (paste, _) in found.items():
         name = f"{frame:04d}.png"
+        if frame not in touched:
+            shutil.copy(before / "frames" / name, out / name)
+            continue
         old, new = picture(before / "frames" / name), picture(folders["patches"] / name)
         soft = enlarge(blur(paste.astype(np.float32), 1), old.shape[:2])[..., None]
-        held = old + enlarge(faint, old.shape[:2])
-        write(out / name, held + (new - held) * soft)
+        write(out / name, old + (new - old) * soft)
     return peaks, [opening for *_, opening in found.values()]
 
 
@@ -305,6 +349,7 @@ def main():
     p.add_argument("--profile", action="store_true", help="time the parts of one frame")
     p.add_argument("--curve", type=frames, help="sample counts to compare on the crops")
     p.add_argument("--masks", type=Path, help=argparse.SUPPRESS)
+    p.add_argument("--old", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--own", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--inside", choices=("whole", "preview", "patches"), help=argparse.SUPPRESS)
     a = p.parse_args()
@@ -315,7 +360,7 @@ def main():
     if a.inside == "preview":
         return preview(a.after, wanted, a.out, a.scale)
     if a.inside == "patches":
-        return patches(a.after, wanted, a.out, a.masks, a.scale, samples, a.own)
+        return patches(a.after, wanted, a.out, a.masks, a.old, a.scale, samples, a.own)
 
     a.out.mkdir(parents=True, exist_ok=True)
     if a.profile:
