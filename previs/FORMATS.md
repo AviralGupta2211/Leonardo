@@ -388,8 +388,11 @@ layers whose numbers are new are drawn. What the foreground covers completely is
  "frames": [["name in the store", "sha256 of what the picture holds"]]}
 ```
 
-Such a take has no sound and works only with `--parts`. The declared size must match every decoded
-RGB frame. Keep the list and the frames it references separate from all outputs, including reports.
+Such a take has no sound and works only with `--parts`. Keep the list and the frames it references
+separate from all outputs, including reports. For every frame used in the cut, the editor checks
+the stored bytes again even when it reuses the entire picture track. A receipt in `kept/` ties
+those bytes to a successful check of the RGB size and pixel hash. Missing receipts cost a decode.
+Missing or mismatched source pictures stop publication. Keep inputs stable during the export.
 
 Use a dedicated output folder with one writer on a filesystem that supports hard links. The editor
 stages the movie, reports and requested WAV there, then replaces each file by rename. It links the
@@ -399,6 +402,12 @@ affected files from it before continuing. The final successful rename commits th
 cleanup warning after that point identifies leftover temporary files and leaves the complete new
 version in place. Concurrent readers can observe the short interval between
 renames. A process kill or power loss during that interval requires inspection before delivery.
+
+The folder reserves `sound.wav`. With audio and `--wav`, `reuse.json` records the checksum of the
+delivered mix. Removing the last layer or dropping `--wav` retires the old WAV in the same
+transaction as the movie. If the WAV was changed, is linked to an input, or comes from an older
+export without a matching record, publication stops. Preserve it elsewhere or choose a fresh
+output folder before exporting again.
 
 [How all of this was tested](../evidence/219-moving-edit/README.md).
 

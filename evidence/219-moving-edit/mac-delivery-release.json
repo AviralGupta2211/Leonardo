@@ -20,7 +20,7 @@
   {
    "edit": "first film",
    "way": "clean",
-   "seconds": 45.79173762500068,
+   "seconds": 46.620451999999204,
    "sha256": {
     "film.mp4": "3e5f922452f56b1f372c4274b095ffa8796f445936babf4226ea6f3682fc13b5",
     "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
@@ -29,7 +29,7 @@
   {
    "edit": "first film",
    "way": "parts",
-   "seconds": 27.910976500003017,
+   "seconds": 27.64920941699893,
    "sha256": {
     "film.mp4": "368d265ac1954e88921adbf9d538e46a757d02ecc192a725e270091744e6a459",
     "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
@@ -38,7 +38,7 @@
   {
    "edit": "cut +3",
    "way": "clean",
-   "seconds": 45.169066208000004,
+   "seconds": 48.07296649999989,
    "sha256": {
     "film.mp4": "64ebdd44b2d92eee8385928b83c050998b91beb9a477a5b5655b2ec0bf70a6e2",
     "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
@@ -47,7 +47,7 @@
   {
    "edit": "cut +3",
    "way": "parts",
-   "seconds": 28.618398958002217,
+   "seconds": 28.639999749997514,
    "sha256": {
     "film.mp4": "bd9b8580d054188cab17038bd2e9b14a0522afd4234a34534b0a8ee89d77658b",
     "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
@@ -56,7 +56,7 @@
   {
    "edit": "undo",
    "way": "clean",
-   "seconds": 45.2297653750029,
+   "seconds": 45.98751424999864,
    "sha256": {
     "film.mp4": "3e5f922452f56b1f372c4274b095ffa8796f445936babf4226ea6f3682fc13b5",
     "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
@@ -65,7 +65,7 @@
   {
    "edit": "undo",
    "way": "parts",
-   "seconds": 27.240889500000776,
+   "seconds": 27.193654791997687,
    "sha256": {
     "film.mp4": "368d265ac1954e88921adbf9d538e46a757d02ecc192a725e270091744e6a459",
     "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
@@ -74,7 +74,7 @@
   {
    "edit": "contact +3",
    "way": "clean",
-   "seconds": 45.37674154200067,
+   "seconds": 46.55888070899891,
    "sha256": {
     "film.mp4": "b24f4833423e3919fa6bc5e51afb3c92ae0d15c0d1318d5c7bd82818ae472e45",
     "sound.wav": "09356bff65b2dfa8e0e3a04cd2d760b15ed6d09a64d2eacddbe99c2c1002066c"
@@ -83,7 +83,7 @@
   {
    "edit": "contact +3",
    "way": "parts",
-   "seconds": 27.728507708001416,
+   "seconds": 27.63544204199934,
    "sha256": {
     "film.mp4": "92ad545999cc280c174fce9b498cb4d3397607d69a860809dd8b245bd89176e9",
     "sound.wav": "09356bff65b2dfa8e0e3a04cd2d760b15ed6d09a64d2eacddbe99c2c1002066c"
@@ -92,7 +92,7 @@
   {
    "edit": "another wheel behind the hand",
    "way": "clean",
-   "seconds": 46.008385041997826,
+   "seconds": 46.306589583997265,
    "sha256": {
     "film.mp4": "c034c92d3811b21a9d3e008dd84af260ccdae9aa8cc2b377f4fcd8eb57f6489e",
     "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
@@ -101,7 +101,7 @@
   {
    "edit": "another wheel behind the hand",
    "way": "parts",
-   "seconds": 27.188883124999847,
+   "seconds": 27.28125179199924,
    "sha256": {
     "film.mp4": "3d5c5396ce47e89ad49cf21c39d10becec5812c5d4a604ac231ec911ecd8286a",
     "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
@@ -113,10 +113,10 @@
    "round": 1,
    "edit": "first film",
    "way": "clean",
-   "seconds": 52.139176290998876,
-   "editor_seconds": 46.156102583001484,
-   "judge_seconds": 5.9830737079973915,
-   "memory": 9148628992,
+   "seconds": 53.03775654199853,
+   "editor_seconds": 47.03059574999861,
+   "judge_seconds": 6.007160791999922,
+   "memory": 8991252480,
    "verification": {
     "right": true,
     "faults": [],
@@ -136,10 +136,10 @@
    "round": 1,
    "edit": "first film",
    "way": "pieces",
-   "seconds": 52.62499341700095,
-   "editor_seconds": 46.62907975000053,
-   "judge_seconds": 5.995913667000423,
-   "memory": 8693043200,
+   "seconds": 52.19810658300048,
+   "editor_seconds": 46.19524708300014,
+   "judge_seconds": 6.002859500000341,
+   "memory": 8892588032,
    "verification": {
     "right": true,
     "faults": [],
@@ -161,10 +161,10 @@
    "way": "reuse",
    "pictures_made": 144,
    "sounds_made": 4,
-   "seconds": 55.05298529200081,
-   "editor_seconds": 49.01799595800185,
-   "judge_seconds": 6.034989333998965,
-   "memory": 8812306432,
+   "seconds": 54.78816900000311,
+   "editor_seconds": 48.774457291001454,
+   "judge_seconds": 6.0137117090016545,
+   "memory": 8789417984,
    "verification": {
     "right": true,
     "faults": [],
@@ -188,10 +188,10 @@
    "pictures_made": 144,
    "sounds_made": 4,
    "pictures_coded": 144,
-   "seconds": 33.73682304199974,
-   "editor_seconds": 27.702637334001338,
-   "judge_seconds": 6.034185707998404,
-   "memory": 4796715008,
+   "seconds": 33.510282041999744,
+   "editor_seconds": 27.480918167002528,
+   "judge_seconds": 6.029363874997216,
+   "memory": 4694802432,
    "verification": {
     "right": true,
     "faults": [],
@@ -206,17 +206,17 @@
     "shot": 1546771,
     "layers": 464079570,
     "film/parts": 37495411,
-    "film/kept": 300642647
+    "film/kept": 300658487
    }
   },
   {
    "round": 1,
    "edit": "cut +3",
    "way": "clean",
-   "seconds": 52.383830250000756,
-   "editor_seconds": 46.380933374999586,
-   "judge_seconds": 6.00289687500117,
-   "memory": 8679194624,
+   "seconds": 52.7225808339972,
+   "editor_seconds": 46.73085624999658,
+   "judge_seconds": 5.991724584000622,
+   "memory": 8535597056,
    "verification": {
     "right": true,
     "faults": [],
@@ -236,10 +236,10 @@
    "round": 1,
    "edit": "cut +3",
    "way": "pieces",
-   "seconds": 40.31396608399882,
-   "editor_seconds": 34.276699166999606,
-   "judge_seconds": 6.037266916999215,
-   "memory": 3065155584,
+   "seconds": 40.50533595899833,
+   "editor_seconds": 34.483402709000075,
+   "judge_seconds": 6.021933249998256,
+   "memory": 3017805824,
    "verification": {
     "right": true,
     "faults": [],
@@ -261,10 +261,10 @@
    "way": "reuse",
    "pictures_made": 3,
    "sounds_made": 0,
-   "seconds": 21.46733666700311,
-   "editor_seconds": 15.446014292003383,
-   "judge_seconds": 6.021322374999727,
-   "memory": 2954420224,
+   "seconds": 21.627087459000904,
+   "editor_seconds": 15.565134624997881,
+   "judge_seconds": 6.061952834003023,
+   "memory": 2930987008,
    "verification": {
     "right": true,
     "faults": [],
@@ -288,10 +288,10 @@
    "pictures_made": 3,
    "sounds_made": 0,
    "pictures_coded": 12,
-   "seconds": 10.151796082998771,
-   "editor_seconds": 4.129152249999606,
-   "judge_seconds": 6.022643832999165,
-   "memory": 995643392,
+   "seconds": 10.285603750002338,
+   "editor_seconds": 4.245605833002628,
+   "judge_seconds": 6.03999791699971,
+   "memory": 1061584896,
    "verification": {
     "right": true,
     "faults": [],
@@ -306,17 +306,17 @@
     "shot": 1546772,
     "layers": 464079570,
     "film/parts": 40641303,
-    "film/kept": 306830999
+    "film/kept": 306847169
    }
   },
   {
    "round": 1,
    "edit": "undo",
    "way": "clean",
-   "seconds": 53.43707016600092,
-   "editor_seconds": 47.44633425000211,
-   "judge_seconds": 5.990735915998812,
-   "memory": 8629399552,
+   "seconds": 54.822345000000496,
+   "editor_seconds": 48.819894791999104,
+   "judge_seconds": 6.002450208001392,
+   "memory": 8784048128,
    "verification": {
     "right": true,
     "faults": [],
@@ -336,10 +336,10 @@
    "round": 1,
    "edit": "undo",
    "way": "pieces",
-   "seconds": 14.900794583998504,
-   "editor_seconds": 8.897921667001356,
-   "judge_seconds": 6.002872916997148,
-   "memory": 711970816,
+   "seconds": 14.963447874997655,
+   "editor_seconds": 8.927341750000778,
+   "judge_seconds": 6.036106124996877,
+   "memory": 738832384,
    "verification": {
     "right": true,
     "faults": [],
@@ -361,10 +361,10 @@
    "way": "reuse",
    "pictures_made": 0,
    "sounds_made": 0,
-   "seconds": 14.034786042000633,
-   "editor_seconds": 7.9676983749996,
-   "judge_seconds": 6.067087667001033,
-   "memory": 751554560,
+   "seconds": 14.073786707998806,
+   "editor_seconds": 7.97773266600052,
+   "judge_seconds": 6.096054041998286,
+   "memory": 771280896,
    "verification": {
     "right": true,
     "faults": [],
@@ -388,10 +388,10 @@
    "pictures_made": 0,
    "sounds_made": 0,
    "pictures_coded": 0,
-   "seconds": 8.144019708000997,
-   "editor_seconds": 2.1048622080015775,
-   "judge_seconds": 6.039157499999419,
-   "memory": 566370304,
+   "seconds": 8.25244095800008,
+   "editor_seconds": 2.179693332996976,
+   "judge_seconds": 6.072747625003103,
+   "memory": 582537216,
    "verification": {
     "right": true,
     "faults": [],
@@ -406,17 +406,17 @@
     "shot": 1546771,
     "layers": 464079570,
     "film/parts": 40641303,
-    "film/kept": 306830999
+    "film/kept": 306847169
    }
   },
   {
    "round": 1,
    "edit": "contact +3",
    "way": "clean",
-   "seconds": 53.56681191700045,
-   "editor_seconds": 47.54721495800186,
-   "judge_seconds": 6.019596958998591,
-   "memory": 8496619520,
+   "seconds": 52.960554083001625,
+   "editor_seconds": 46.966159708001214,
+   "judge_seconds": 5.994394375000411,
+   "memory": 8943206400,
    "verification": {
     "right": true,
     "faults": [],
@@ -436,10 +436,10 @@
    "round": 1,
    "edit": "contact +3",
    "way": "pieces",
-   "seconds": 52.51660450000054,
-   "editor_seconds": 46.49083662499834,
-   "judge_seconds": 6.025767875002202,
-   "memory": 8418959360,
+   "seconds": 51.51702758299871,
+   "editor_seconds": 45.52972633299942,
+   "judge_seconds": 5.987301249999291,
+   "memory": 8551624704,
    "verification": {
     "right": true,
     "faults": [],
@@ -461,10 +461,10 @@
    "way": "reuse",
    "pictures_made": 52,
    "sounds_made": 2,
-   "seconds": 46.175341999998636,
-   "editor_seconds": 40.195600832998025,
-   "judge_seconds": 5.979741167000611,
-   "memory": 8015384576,
+   "seconds": 44.210339417000796,
+   "editor_seconds": 38.16983975000039,
+   "judge_seconds": 6.040499667000404,
+   "memory": 8732565504,
    "verification": {
     "right": true,
     "faults": [],
@@ -488,10 +488,10 @@
    "pictures_made": 52,
    "sounds_made": 2,
    "pictures_coded": 60,
-   "seconds": 18.35158145799869,
-   "editor_seconds": 12.288216749999265,
-   "judge_seconds": 6.063364707999426,
-   "memory": 2463232000,
+   "seconds": 18.64914816700184,
+   "editor_seconds": 12.595428500000708,
+   "judge_seconds": 6.053719667001133,
+   "memory": 2445344768,
    "verification": {
     "right": true,
     "faults": [],
@@ -506,17 +506,17 @@
     "shot": 1546773,
     "layers": 570174866,
     "film/parts": 55984167,
-    "film/kept": 416206397
+    "film/kept": 416230157
    }
   },
   {
    "round": 1,
    "edit": "another wheel behind the hand",
    "way": "clean",
-   "seconds": 55.13281733400072,
-   "editor_seconds": 49.12512791699919,
-   "judge_seconds": 6.007689417001529,
-   "memory": 7618375680,
+   "seconds": 53.44224070799828,
+   "editor_seconds": 47.43130483300047,
+   "judge_seconds": 6.010935874997813,
+   "memory": 8408473600,
    "verification": {
     "right": true,
     "faults": [],
@@ -536,10 +536,10 @@
    "round": 1,
    "edit": "another wheel behind the hand",
    "way": "pieces",
-   "seconds": 53.87199858299937,
-   "editor_seconds": 47.839324083000974,
-   "judge_seconds": 6.032674499998393,
-   "memory": 7645442048,
+   "seconds": 52.335388750001584,
+   "editor_seconds": 46.32690270800231,
+   "judge_seconds": 6.0084860419992765,
+   "memory": 8664645632,
    "verification": {
     "right": true,
     "faults": [],
@@ -561,10 +561,10 @@
    "way": "reuse",
    "pictures_made": 52,
    "sounds_made": 0,
-   "seconds": 48.87988641600168,
-   "editor_seconds": 42.87373791600112,
-   "judge_seconds": 6.006148500000563,
-   "memory": 7318937600,
+   "seconds": 43.70765895799923,
+   "editor_seconds": 37.687217791000876,
+   "judge_seconds": 6.020441166998353,
+   "memory": 8493645824,
    "verification": {
     "right": true,
     "faults": [],
@@ -588,10 +588,10 @@
    "pictures_made": 52,
    "sounds_made": 0,
    "pictures_coded": 60,
-   "seconds": 17.238809334001417,
-   "editor_seconds": 11.184782833999634,
-   "judge_seconds": 6.0540265000017826,
-   "memory": 2424025088,
+   "seconds": 17.689608290998876,
+   "editor_seconds": 11.669226332996914,
+   "judge_seconds": 6.020381958001963,
+   "memory": 2422513664,
    "verification": {
     "right": true,
     "faults": [],
@@ -606,17 +606,17 @@
     "shot": 1546812,
     "layers": 660230201,
     "film/parts": 71401640,
-    "film/kept": 523684358
+    "film/kept": 523714168
    }
   },
   {
    "round": 2,
    "edit": "first film",
    "way": "pieces",
-   "seconds": 56.03892654199808,
-   "editor_seconds": 50.03155779199733,
-   "judge_seconds": 6.007368750000751,
-   "memory": 7368646656,
+   "seconds": 53.07748237499982,
+   "editor_seconds": 47.056720207998296,
+   "judge_seconds": 6.0207621670015214,
+   "memory": 8474247168,
    "verification": {
     "right": true,
     "faults": [],
@@ -638,10 +638,10 @@
    "way": "reuse",
    "pictures_made": 144,
    "sounds_made": 4,
-   "seconds": 60.65531791600006,
-   "editor_seconds": 54.64423587499914,
-   "judge_seconds": 6.011082041000918,
-   "memory": 7177895936,
+   "seconds": 55.453642542001035,
+   "editor_seconds": 49.42524987499928,
+   "judge_seconds": 6.028392667001754,
+   "memory": 8580763648,
    "verification": {
     "right": true,
     "faults": [],
@@ -665,10 +665,10 @@
    "pictures_made": 144,
    "sounds_made": 4,
    "pictures_coded": 144,
-   "seconds": 34.12516416699873,
-   "editor_seconds": 28.11208991699823,
-   "judge_seconds": 6.0130742500005,
-   "memory": 4616216576,
+   "seconds": 33.76126004100297,
+   "editor_seconds": 27.711062375001347,
+   "judge_seconds": 6.050197666001623,
+   "memory": 4683436032,
    "verification": {
     "right": true,
     "faults": [],
@@ -683,17 +683,17 @@
     "shot": 1546771,
     "layers": 464079570,
     "film/parts": 37495411,
-    "film/kept": 300642647
+    "film/kept": 300658487
    }
   },
   {
    "round": 2,
    "edit": "first film",
    "way": "clean",
-   "seconds": 58.9991145410022,
-   "editor_seconds": 52.99295225000242,
-   "judge_seconds": 6.006162290999782,
-   "memory": 7238426624,
+   "seconds": 54.63714462500138,
+   "editor_seconds": 48.61399812500167,
+   "judge_seconds": 6.0231464999997115,
+   "memory": 7728287744,
    "verification": {
     "right": true,
     "faults": [],
@@ -713,10 +713,10 @@
    "round": 2,
    "edit": "cut +3",
    "way": "pieces",
-   "seconds": 40.369707333000406,
-   "editor_seconds": 34.333521000000474,
-   "judge_seconds": 6.036186332999932,
-   "memory": 3058937856,
+   "seconds": 40.10805258400069,
+   "editor_seconds": 34.098730583998986,
+   "judge_seconds": 6.009322000001703,
+   "memory": 3029184512,
    "verification": {
     "right": true,
     "faults": [],
@@ -738,10 +738,10 @@
    "way": "reuse",
    "pictures_made": 3,
    "sounds_made": 0,
-   "seconds": 21.44695149999825,
-   "editor_seconds": 15.397735208000086,
-   "judge_seconds": 6.049216291998164,
-   "memory": 2883465216,
+   "seconds": 21.56999233299939,
+   "editor_seconds": 15.527908915999433,
+   "judge_seconds": 6.042083416999958,
+   "memory": 2875641856,
    "verification": {
     "right": true,
     "faults": [],
@@ -765,10 +765,10 @@
    "pictures_made": 3,
    "sounds_made": 0,
    "pictures_coded": 12,
-   "seconds": 10.287642291998054,
-   "editor_seconds": 4.247333624996827,
-   "judge_seconds": 6.040308667001227,
-   "memory": 994783232,
+   "seconds": 10.244520124997507,
+   "editor_seconds": 4.189158582998061,
+   "judge_seconds": 6.055361541999446,
+   "memory": 988598272,
    "verification": {
     "right": true,
     "faults": [],
@@ -783,17 +783,17 @@
     "shot": 1546772,
     "layers": 464079570,
     "film/parts": 40641303,
-    "film/kept": 306830999
+    "film/kept": 306847169
    }
   },
   {
    "round": 2,
    "edit": "cut +3",
    "way": "clean",
-   "seconds": 55.690350917000615,
-   "editor_seconds": 49.69547579199934,
-   "judge_seconds": 5.994875125001272,
-   "memory": 7436976128,
+   "seconds": 53.25815199999852,
+   "editor_seconds": 47.26167374999932,
+   "judge_seconds": 5.9964782499992,
+   "memory": 8499638272,
    "verification": {
     "right": true,
     "faults": [],
@@ -813,10 +813,10 @@
    "round": 2,
    "edit": "undo",
    "way": "pieces",
-   "seconds": 14.946998792001978,
-   "editor_seconds": 8.908101959001215,
-   "judge_seconds": 6.038896833000763,
-   "memory": 718819328,
+   "seconds": 14.914718500000163,
+   "editor_seconds": 8.905570708000596,
+   "judge_seconds": 6.009147791999567,
+   "memory": 714534912,
    "verification": {
     "right": true,
     "faults": [],
@@ -838,10 +838,10 @@
    "way": "reuse",
    "pictures_made": 0,
    "sounds_made": 0,
-   "seconds": 14.081470375000208,
-   "editor_seconds": 7.98698979099936,
-   "judge_seconds": 6.0944805840008485,
-   "memory": 757567488,
+   "seconds": 14.043848332999914,
+   "editor_seconds": 7.995482500002254,
+   "judge_seconds": 6.048365832997661,
+   "memory": 750551040,
    "verification": {
     "right": true,
     "faults": [],
@@ -865,10 +865,10 @@
    "pictures_made": 0,
    "sounds_made": 0,
    "pictures_coded": 0,
-   "seconds": 8.154467166998074,
-   "editor_seconds": 2.094455624999682,
-   "judge_seconds": 6.060011541998392,
-   "memory": 576331776,
+   "seconds": 8.20752800000264,
+   "editor_seconds": 2.174422666001192,
+   "judge_seconds": 6.033105334001448,
+   "memory": 554553344,
    "verification": {
     "right": true,
     "faults": [],
@@ -883,17 +883,17 @@
     "shot": 1546771,
     "layers": 464079570,
     "film/parts": 40641303,
-    "film/kept": 306830999
+    "film/kept": 306847169
    }
   },
   {
    "round": 2,
    "edit": "undo",
    "way": "clean",
-   "seconds": 55.98348720799913,
-   "editor_seconds": 49.957088625000324,
-   "judge_seconds": 6.026398582998809,
-   "memory": 7207227392,
+   "seconds": 55.540412082998955,
+   "editor_seconds": 49.48920029099827,
+   "judge_seconds": 6.051211792000686,
+   "memory": 8328871936,
    "verification": {
     "right": true,
     "faults": [],
@@ -913,10 +913,10 @@
    "round": 2,
    "edit": "contact +3",
    "way": "pieces",
-   "seconds": 54.02550775000054,
-   "editor_seconds": 47.97533454099903,
-   "judge_seconds": 6.050173209001514,
-   "memory": 7546560512,
+   "seconds": 53.164211041999806,
+   "editor_seconds": 47.14502241700029,
+   "judge_seconds": 6.019188624999515,
+   "memory": 8397484032,
    "verification": {
     "right": true,
     "faults": [],
@@ -938,10 +938,10 @@
    "way": "reuse",
    "pictures_made": 52,
    "sounds_made": 2,
-   "seconds": 46.67917545900127,
-   "editor_seconds": 40.677589459002775,
-   "judge_seconds": 6.001585999998497,
-   "memory": 7351824384,
+   "seconds": 46.441515708000225,
+   "editor_seconds": 40.45561095800076,
+   "judge_seconds": 5.985904749999463,
+   "memory": 8334430208,
    "verification": {
     "right": true,
     "faults": [],
@@ -965,10 +965,10 @@
    "pictures_made": 52,
    "sounds_made": 2,
    "pictures_coded": 60,
-   "seconds": 18.28770000000077,
-   "editor_seconds": 12.265675792001275,
-   "judge_seconds": 6.022024207999493,
-   "memory": 2429317120,
+   "seconds": 18.50095804100056,
+   "editor_seconds": 12.46418516599806,
+   "judge_seconds": 6.036772875002498,
+   "memory": 2461765632,
    "verification": {
     "right": true,
     "faults": [],
@@ -983,17 +983,17 @@
     "shot": 1546773,
     "layers": 570174866,
     "film/parts": 55984167,
-    "film/kept": 416206397
+    "film/kept": 416230157
    }
   },
   {
    "round": 2,
    "edit": "contact +3",
    "way": "clean",
-   "seconds": 55.08574737500021,
-   "editor_seconds": 49.04700850000154,
-   "judge_seconds": 6.038738874998671,
-   "memory": 7765098496,
+   "seconds": 53.544654041998,
+   "editor_seconds": 47.516524083999684,
+   "judge_seconds": 6.028129957998317,
+   "memory": 8419508224,
    "verification": {
     "right": true,
     "faults": [],
@@ -1013,10 +1013,10 @@
    "round": 2,
    "edit": "another wheel behind the hand",
    "way": "pieces",
-   "seconds": 53.98806958299974,
-   "editor_seconds": 47.96815920800145,
-   "judge_seconds": 6.01991037499829,
-   "memory": 7679156224,
+   "seconds": 52.156655417002185,
+   "editor_seconds": 46.137004375003016,
+   "judge_seconds": 6.019651041999168,
+   "memory": 8360259584,
    "verification": {
     "right": true,
     "faults": [],
@@ -1038,10 +1038,10 @@
    "way": "reuse",
    "pictures_made": 52,
    "sounds_made": 0,
-   "seconds": 46.39046199999939,
-   "editor_seconds": 40.382348958002694,
-   "judge_seconds": 6.008113041996694,
-   "memory": 7424282624,
+   "seconds": 44.168611791999865,
+   "editor_seconds": 38.125775542001065,
+   "judge_seconds": 6.0428362499988,
+   "memory": 8277479424,
    "verification": {
     "right": true,
     "faults": [],
@@ -1065,10 +1065,10 @@
    "pictures_made": 52,
    "sounds_made": 0,
    "pictures_coded": 60,
-   "seconds": 17.26982374999716,
-   "editor_seconds": 11.20939924999766,
-   "judge_seconds": 6.060424499999499,
-   "memory": 2387931136,
+   "seconds": 17.316750374997355,
+   "editor_seconds": 11.300835290996474,
+   "judge_seconds": 6.015915084000881,
+   "memory": 2436018176,
    "verification": {
     "right": true,
     "faults": [],
@@ -1083,17 +1083,17 @@
     "shot": 1546812,
     "layers": 660230201,
     "film/parts": 71401640,
-    "film/kept": 523684358
+    "film/kept": 523714168
    }
   },
   {
    "round": 2,
    "edit": "another wheel behind the hand",
    "way": "clean",
-   "seconds": 57.50699741700009,
-   "editor_seconds": 51.45128254199881,
-   "judge_seconds": 6.055714875001286,
-   "memory": 7392460800,
+   "seconds": 55.09390962499674,
+   "editor_seconds": 49.078642749998835,
+   "judge_seconds": 6.015266874997906,
+   "memory": 7685656576,
    "verification": {
     "right": true,
     "faults": [],
@@ -1115,10 +1115,10 @@
    "way": "reuse",
    "pictures_made": 144,
    "sounds_made": 4,
-   "seconds": 58.7694757499994,
-   "editor_seconds": 52.771272040998156,
-   "judge_seconds": 5.998203709001245,
-   "memory": 7523168256,
+   "seconds": 56.84999945800155,
+   "editor_seconds": 50.84381029200085,
+   "judge_seconds": 6.006189166000695,
+   "memory": 8308604928,
    "verification": {
     "right": true,
     "faults": [],
@@ -1142,10 +1142,10 @@
    "pictures_made": 144,
    "sounds_made": 4,
    "pictures_coded": 144,
-   "seconds": 33.86854408299769,
-   "editor_seconds": 27.806621749998158,
-   "judge_seconds": 6.061922332999529,
-   "memory": 4714233856,
+   "seconds": 33.902534958000615,
+   "editor_seconds": 27.84696350000013,
+   "judge_seconds": 6.055571458000486,
+   "memory": 4750581760,
    "verification": {
     "right": true,
     "faults": [],
@@ -1160,17 +1160,17 @@
     "shot": 1546771,
     "layers": 464079570,
     "film/parts": 37495411,
-    "film/kept": 300642647
+    "film/kept": 300658487
    }
   },
   {
    "round": 3,
    "edit": "first film",
    "way": "clean",
-   "seconds": 58.939820042000065,
-   "editor_seconds": 52.93485220900038,
-   "judge_seconds": 6.004967832999682,
-   "memory": 7271067648,
+   "seconds": 54.712118540999654,
+   "editor_seconds": 48.695222625003225,
+   "judge_seconds": 6.016895915996429,
+   "memory": 7478710272,
    "verification": {
     "right": true,
     "faults": [],
@@ -1190,10 +1190,10 @@
    "round": 3,
    "edit": "first film",
    "way": "pieces",
-   "seconds": 55.77486016699913,
-   "editor_seconds": 49.767347708999296,
-   "judge_seconds": 6.007512457999837,
-   "memory": 7764582400,
+   "seconds": 53.34940595799708,
+   "editor_seconds": 47.35433266600012,
+   "judge_seconds": 5.99507329199696,
+   "memory": 8365101056,
    "verification": {
     "right": true,
     "faults": [],
@@ -1215,10 +1215,10 @@
    "way": "reuse",
    "pictures_made": 3,
    "sounds_made": 0,
-   "seconds": 21.48667604199727,
-   "editor_seconds": 15.4649083339973,
-   "judge_seconds": 6.02176770799997,
-   "memory": 2914140160,
+   "seconds": 21.499827083000127,
+   "editor_seconds": 15.477800124997884,
+   "judge_seconds": 6.022026958002243,
+   "memory": 2881441792,
    "verification": {
     "right": true,
     "faults": [],
@@ -1242,10 +1242,10 @@
    "pictures_made": 3,
    "sounds_made": 0,
    "pictures_coded": 12,
-   "seconds": 10.140525500002695,
-   "editor_seconds": 4.129516375000094,
-   "judge_seconds": 6.011009125002602,
-   "memory": 945762304,
+   "seconds": 10.292881541998213,
+   "editor_seconds": 4.237103749997914,
+   "judge_seconds": 6.055777792000299,
+   "memory": 981630976,
    "verification": {
     "right": true,
     "faults": [],
@@ -1260,17 +1260,17 @@
     "shot": 1546772,
     "layers": 464079570,
     "film/parts": 40641303,
-    "film/kept": 306830999
+    "film/kept": 306847169
    }
   },
   {
    "round": 3,
    "edit": "cut +3",
    "way": "clean",
-   "seconds": 58.720915082998545,
-   "editor_seconds": 52.706799957999465,
-   "judge_seconds": 6.01411512499908,
-   "memory": 7021740032,
+   "seconds": 54.311337499999354,
+   "editor_seconds": 48.316911750000145,
+   "judge_seconds": 5.994425749999209,
+   "memory": 8117313536,
    "verification": {
     "right": true,
     "faults": [],
@@ -1290,10 +1290,10 @@
    "round": 3,
    "edit": "cut +3",
    "way": "pieces",
-   "seconds": 40.381699749999825,
-   "editor_seconds": 34.35746454100081,
-   "judge_seconds": 6.024235208999016,
-   "memory": 3100704768,
+   "seconds": 42.69468637499813,
+   "editor_seconds": 36.63417537499845,
+   "judge_seconds": 6.0605109999996785,
+   "memory": 2924859392,
    "verification": {
     "right": true,
     "faults": [],
@@ -1315,10 +1315,10 @@
    "way": "reuse",
    "pictures_made": 0,
    "sounds_made": 0,
-   "seconds": 13.966500083999563,
-   "editor_seconds": 7.934567416999926,
-   "judge_seconds": 6.031932666999637,
-   "memory": 747208704,
+   "seconds": 14.000908250000066,
+   "editor_seconds": 7.964568790997873,
+   "judge_seconds": 6.036339459002193,
+   "memory": 767770624,
    "verification": {
     "right": true,
     "faults": [],
@@ -1342,10 +1342,10 @@
    "pictures_made": 0,
    "sounds_made": 0,
    "pictures_coded": 0,
-   "seconds": 8.144553833000828,
-   "editor_seconds": 2.09820233299979,
-   "judge_seconds": 6.0463515000010375,
-   "memory": 550330368,
+   "seconds": 8.227855875000387,
+   "editor_seconds": 2.1905989590013633,
+   "judge_seconds": 6.0372569159990235,
+   "memory": 578310144,
    "verification": {
     "right": true,
     "faults": [],
@@ -1360,17 +1360,17 @@
     "shot": 1546771,
     "layers": 464079570,
     "film/parts": 40641303,
-    "film/kept": 306830999
+    "film/kept": 306847169
    }
   },
   {
    "round": 3,
    "edit": "undo",
    "way": "clean",
-   "seconds": 54.93235941700186,
-   "editor_seconds": 48.91763058300057,
-   "judge_seconds": 6.014728834001289,
-   "memory": 7660470272,
+   "seconds": 55.35249362500326,
+   "editor_seconds": 49.35784437500115,
+   "judge_seconds": 5.994649250002112,
+   "memory": 7754055680,
    "verification": {
     "right": true,
     "faults": [],
@@ -1390,10 +1390,10 @@
    "round": 3,
    "edit": "undo",
    "way": "pieces",
-   "seconds": 14.940657957999065,
-   "editor_seconds": 8.93306224999833,
-   "judge_seconds": 6.007595708000736,
-   "memory": 729989120,
+   "seconds": 14.950051166000776,
+   "editor_seconds": 8.866809708000801,
+   "judge_seconds": 6.083241457999975,
+   "memory": 718553088,
    "verification": {
     "right": true,
     "faults": [],
@@ -1415,10 +1415,10 @@
    "way": "reuse",
    "pictures_made": 52,
    "sounds_made": 2,
-   "seconds": 49.71890529200027,
-   "editor_seconds": 43.70807195799716,
-   "judge_seconds": 6.0108333340031095,
-   "memory": 7450689536,
+   "seconds": 47.4622619590009,
+   "editor_seconds": 41.43486800000028,
+   "judge_seconds": 6.027393959000619,
+   "memory": 8151461888,
    "verification": {
     "right": true,
     "faults": [],
@@ -1442,10 +1442,10 @@
    "pictures_made": 52,
    "sounds_made": 2,
    "pictures_coded": 60,
-   "seconds": 18.405214791000617,
-   "editor_seconds": 12.381877125000756,
-   "judge_seconds": 6.023337665999861,
-   "memory": 2428997632,
+   "seconds": 18.300940749999427,
+   "editor_seconds": 12.270314666999184,
+   "judge_seconds": 6.030626083000243,
+   "memory": 2479509504,
    "verification": {
     "right": true,
     "faults": [],
@@ -1460,17 +1460,17 @@
     "shot": 1546773,
     "layers": 570174866,
     "film/parts": 55984167,
-    "film/kept": 416206397
+    "film/kept": 416230157
    }
   },
   {
    "round": 3,
    "edit": "contact +3",
    "way": "clean",
-   "seconds": 56.00159116700161,
-   "editor_seconds": 49.97249550000197,
-   "judge_seconds": 6.029095666999638,
-   "memory": 7509258240,
+   "seconds": 54.640607458000886,
+   "editor_seconds": 48.64909116700073,
+   "judge_seconds": 5.991516291000153,
+   "memory": 8036466688,
    "verification": {
     "right": true,
     "faults": [],
@@ -1490,10 +1490,10 @@
    "round": 3,
    "edit": "contact +3",
    "way": "pieces",
-   "seconds": 55.42285283300225,
-   "editor_seconds": 49.43931720800174,
-   "judge_seconds": 5.983535625000513,
-   "memory": 7439822848,
+   "seconds": 53.00901720800175,
+   "editor_seconds": 47.01672458300163,
+   "judge_seconds": 5.992292625000118,
+   "memory": 8415326208,
    "verification": {
     "right": true,
     "faults": [],
@@ -1515,10 +1515,10 @@
    "way": "reuse",
    "pictures_made": 52,
    "sounds_made": 0,
-   "seconds": 46.81760466600099,
-   "editor_seconds": 40.81254229099795,
-   "judge_seconds": 6.005062375003035,
-   "memory": 7251988480,
+   "seconds": 45.08075079199989,
+   "editor_seconds": 39.06964545899973,
+   "judge_seconds": 6.01110533300016,
+   "memory": 8261914624,
    "verification": {
     "right": true,
     "faults": [],
@@ -1542,10 +1542,10 @@
    "pictures_made": 52,
    "sounds_made": 0,
    "pictures_coded": 60,
-   "seconds": 17.301712083000893,
-   "editor_seconds": 11.292670082999393,
-   "judge_seconds": 6.0090420000015,
-   "memory": 2426269696,
+   "seconds": 17.469932208998216,
+   "editor_seconds": 11.437509499999578,
+   "judge_seconds": 6.032422708998638,
+   "memory": 2423533568,
    "verification": {
     "right": true,
     "faults": [],
@@ -1560,17 +1560,17 @@
     "shot": 1546812,
     "layers": 660230201,
     "film/parts": 71401640,
-    "film/kept": 523684358
+    "film/kept": 523714168
    }
   },
   {
    "round": 3,
    "edit": "another wheel behind the hand",
    "way": "clean",
-   "seconds": 56.51042104199951,
-   "editor_seconds": 50.48164129199722,
-   "judge_seconds": 6.028779750002286,
-   "memory": 7304241152,
+   "seconds": 57.26895712500118,
+   "editor_seconds": 51.267050709000614,
+   "judge_seconds": 6.0019064160005655,
+   "memory": 8292302848,
    "verification": {
     "right": true,
     "faults": [],
@@ -1590,10 +1590,10 @@
    "round": 3,
    "edit": "another wheel behind the hand",
    "way": "pieces",
-   "seconds": 55.80422679200274,
-   "editor_seconds": 49.78106354200281,
-   "judge_seconds": 6.023163249999925,
-   "memory": 7360782336,
+   "seconds": 55.121828833998734,
+   "editor_seconds": 49.1322742500015,
+   "judge_seconds": 5.989554583997233,
+   "memory": 7602053120,
    "verification": {
     "right": true,
     "faults": [],
@@ -1614,17 +1614,17 @@
   "first film": {
    "clean": {
     "seconds": {
-     "median": 58.9,
+     "median": 54.6,
      "range": [
-      52.1,
-      59.0
+      53.0,
+      54.7
      ]
     },
     "editor_seconds": {
-     "median": 52.9,
+     "median": 48.6,
      "range": [
-      46.2,
-      53.0
+      47.0,
+      48.7
      ]
     },
     "judge_seconds": {
@@ -1634,21 +1634,21 @@
       6.0
      ]
     },
-    "peak_memory_mb": 9149
+    "peak_memory_mb": 8991
    },
    "pieces": {
     "seconds": {
-     "median": 55.8,
+     "median": 53.1,
      "range": [
-      52.6,
-      56.0
+      52.2,
+      53.3
      ]
     },
     "editor_seconds": {
-     "median": 49.8,
+     "median": 47.1,
      "range": [
-      46.6,
-      50.0
+      46.2,
+      47.4
      ]
     },
     "judge_seconds": {
@@ -1658,21 +1658,21 @@
       6.0
      ]
     },
-    "peak_memory_mb": 8693
+    "peak_memory_mb": 8893
    },
    "reuse": {
     "seconds": {
-     "median": 58.8,
+     "median": 55.5,
      "range": [
-      55.1,
-      60.7
+      54.8,
+      56.8
      ]
     },
     "editor_seconds": {
-     "median": 52.8,
+     "median": 49.4,
      "range": [
-      49.0,
-      54.6
+      48.8,
+      50.8
      ]
     },
     "judge_seconds": {
@@ -1682,21 +1682,76 @@
       6.0
      ]
     },
-    "peak_memory_mb": 8812
+    "peak_memory_mb": 8789
    },
    "parts": {
     "seconds": {
-     "median": 33.9,
+     "median": 33.8,
      "range": [
-      33.7,
-      34.1
+      33.5,
+      33.9
      ]
     },
     "editor_seconds": {
-     "median": 27.8,
+     "median": 27.7,
      "range": [
-      27.7,
-      28.1
+      27.5,
+      27.8
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.0,
+      6.1
+     ]
+    },
+    "peak_memory_mb": 4751
+   },
+   "faster_than_reuse": [
+    1.63,
+    1.64,
+    1.68
+   ]
+  },
+  "cut +3": {
+   "clean": {
+    "seconds": {
+     "median": 53.3,
+     "range": [
+      52.7,
+      54.3
+     ]
+    },
+    "editor_seconds": {
+     "median": 47.3,
+     "range": [
+      46.7,
+      48.3
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.0,
+     "range": [
+      6.0,
+      6.0
+     ]
+    },
+    "peak_memory_mb": 8536
+   },
+   "pieces": {
+    "seconds": {
+     "median": 40.5,
+     "range": [
+      40.1,
+      42.7
+     ]
+    },
+    "editor_seconds": {
+     "median": 34.5,
+     "range": [
+      34.1,
+      36.6
      ]
     },
     "judge_seconds": {
@@ -1706,148 +1761,93 @@
       6.1
      ]
     },
-    "peak_memory_mb": 4797
-   },
-   "faster_than_reuse": [
-    1.63,
-    1.78,
-    1.74
-   ]
-  },
-  "cut +3": {
-   "clean": {
-    "seconds": {
-     "median": 55.7,
-     "range": [
-      52.4,
-      58.7
-     ]
-    },
-    "editor_seconds": {
-     "median": 49.7,
-     "range": [
-      46.4,
-      52.7
-     ]
-    },
-    "judge_seconds": {
-     "median": 6.0,
-     "range": [
-      6.0,
-      6.0
-     ]
-    },
-    "peak_memory_mb": 8679
-   },
-   "pieces": {
-    "seconds": {
-     "median": 40.4,
-     "range": [
-      40.3,
-      40.4
-     ]
-    },
-    "editor_seconds": {
-     "median": 34.3,
-     "range": [
-      34.3,
-      34.4
-     ]
-    },
-    "judge_seconds": {
-     "median": 6.0,
-     "range": [
-      6.0,
-      6.0
-     ]
-    },
-    "peak_memory_mb": 3101
+    "peak_memory_mb": 3029
    },
    "reuse": {
     "seconds": {
-     "median": 21.5,
+     "median": 21.6,
      "range": [
-      21.4,
-      21.5
+      21.5,
+      21.6
      ]
     },
     "editor_seconds": {
-     "median": 15.4,
+     "median": 15.5,
      "range": [
-      15.4,
-      15.5
+      15.5,
+      15.6
      ]
     },
     "judge_seconds": {
      "median": 6.0,
      "range": [
       6.0,
-      6.0
+      6.1
      ]
     },
-    "peak_memory_mb": 2954
+    "peak_memory_mb": 2931
    },
    "parts": {
     "seconds": {
-     "median": 10.2,
+     "median": 10.3,
      "range": [
-      10.1,
+      10.2,
       10.3
      ]
     },
     "editor_seconds": {
-     "median": 4.1,
+     "median": 4.2,
      "range": [
-      4.1,
+      4.2,
       4.2
      ]
     },
     "judge_seconds": {
-     "median": 6.0,
+     "median": 6.1,
      "range": [
       6.0,
-      6.0
+      6.1
      ]
     },
-    "peak_memory_mb": 996
+    "peak_memory_mb": 1062
    },
    "faster_than_reuse": [
+    2.1,
     2.11,
-    2.08,
-    2.12
+    2.09
    ]
   },
   "undo": {
    "clean": {
     "seconds": {
-     "median": 54.9,
+     "median": 55.4,
      "range": [
-      53.4,
-      56.0
+      54.8,
+      55.5
      ]
     },
     "editor_seconds": {
-     "median": 48.9,
+     "median": 49.4,
      "range": [
-      47.4,
-      50.0
+      48.8,
+      49.5
      ]
     },
     "judge_seconds": {
      "median": 6.0,
      "range": [
       6.0,
-      6.0
+      6.1
      ]
     },
-    "peak_memory_mb": 8629
+    "peak_memory_mb": 8784
    },
    "pieces": {
     "seconds": {
-     "median": 14.9,
+     "median": 15.0,
      "range": [
       14.9,
-      14.9
+      15.0
      ]
     },
     "editor_seconds": {
@@ -1861,10 +1861,10 @@
      "median": 6.0,
      "range": [
       6.0,
-      6.0
+      6.1
      ]
     },
-    "peak_memory_mb": 730
+    "peak_memory_mb": 739
    },
    "reuse": {
     "seconds": {
@@ -1877,32 +1877,8 @@
     "editor_seconds": {
      "median": 8.0,
      "range": [
-      7.9,
+      8.0,
       8.0
-     ]
-    },
-    "judge_seconds": {
-     "median": 6.1,
-     "range": [
-      6.0,
-      6.1
-     ]
-    },
-    "peak_memory_mb": 758
-   },
-   "parts": {
-    "seconds": {
-     "median": 8.1,
-     "range": [
-      8.1,
-      8.2
-     ]
-    },
-    "editor_seconds": {
-     "median": 2.1,
-     "range": [
-      2.1,
-      2.1
      ]
     },
     "judge_seconds": {
@@ -1912,28 +1888,52 @@
       6.1
      ]
     },
-    "peak_memory_mb": 576
+    "peak_memory_mb": 771
+   },
+   "parts": {
+    "seconds": {
+     "median": 8.2,
+     "range": [
+      8.2,
+      8.3
+     ]
+    },
+    "editor_seconds": {
+     "median": 2.2,
+     "range": [
+      2.2,
+      2.2
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.0,
+     "range": [
+      6.0,
+      6.1
+     ]
+    },
+    "peak_memory_mb": 583
    },
    "faster_than_reuse": [
-    1.72,
-    1.73,
-    1.71
+    1.71,
+    1.71,
+    1.7
    ]
   },
   "contact +3": {
    "clean": {
     "seconds": {
-     "median": 55.1,
+     "median": 53.5,
      "range": [
-      53.6,
-      56.0
+      53.0,
+      54.6
      ]
     },
     "editor_seconds": {
-     "median": 49.0,
+     "median": 47.5,
      "range": [
-      47.5,
-      50.0
+      47.0,
+      48.6
      ]
     },
     "judge_seconds": {
@@ -1943,45 +1943,21 @@
       6.0
      ]
     },
-    "peak_memory_mb": 8497
+    "peak_memory_mb": 8943
    },
    "pieces": {
     "seconds": {
-     "median": 54.0,
+     "median": 53.0,
      "range": [
-      52.5,
-      55.4
+      51.5,
+      53.2
      ]
     },
     "editor_seconds": {
-     "median": 48.0,
+     "median": 47.0,
      "range": [
-      46.5,
-      49.4
-     ]
-    },
-    "judge_seconds": {
-     "median": 6.0,
-     "range": [
-      6.0,
-      6.1
-     ]
-    },
-    "peak_memory_mb": 8419
-   },
-   "reuse": {
-    "seconds": {
-     "median": 46.7,
-     "range": [
-      46.2,
-      49.7
-     ]
-    },
-    "editor_seconds": {
-     "median": 40.7,
-     "range": [
-      40.2,
-      43.7
+      45.5,
+      47.1
      ]
     },
     "judge_seconds": {
@@ -1991,21 +1967,45 @@
       6.0
      ]
     },
-    "peak_memory_mb": 8015
+    "peak_memory_mb": 8552
    },
-   "parts": {
+   "reuse": {
     "seconds": {
-     "median": 18.4,
+     "median": 46.4,
      "range": [
-      18.3,
-      18.4
+      44.2,
+      47.5
      ]
     },
     "editor_seconds": {
-     "median": 12.3,
+     "median": 40.5,
+     "range": [
+      38.2,
+      41.4
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.0,
+     "range": [
+      6.0,
+      6.0
+     ]
+    },
+    "peak_memory_mb": 8733
+   },
+   "parts": {
+    "seconds": {
+     "median": 18.5,
+     "range": [
+      18.3,
+      18.6
+     ]
+    },
+    "editor_seconds": {
+     "median": 12.5,
      "range": [
       12.3,
-      12.4
+      12.6
      ]
     },
     "judge_seconds": {
@@ -2015,52 +2015,52 @@
       6.1
      ]
     },
-    "peak_memory_mb": 2463
+    "peak_memory_mb": 2480
    },
    "faster_than_reuse": [
-    2.52,
-    2.55,
-    2.7
+    2.37,
+    2.51,
+    2.59
    ]
   },
   "another wheel behind the hand": {
    "clean": {
     "seconds": {
-     "median": 56.5,
+     "median": 55.1,
      "range": [
-      55.1,
-      57.5
+      53.4,
+      57.3
      ]
     },
     "editor_seconds": {
-     "median": 50.5,
+     "median": 49.1,
      "range": [
-      49.1,
-      51.5
+      47.4,
+      51.3
      ]
     },
     "judge_seconds": {
      "median": 6.0,
      "range": [
       6.0,
-      6.1
+      6.0
      ]
     },
-    "peak_memory_mb": 7618
+    "peak_memory_mb": 8408
    },
    "pieces": {
     "seconds": {
-     "median": 54.0,
+     "median": 52.3,
      "range": [
-      53.9,
-      55.8
+      52.2,
+      55.1
      ]
     },
     "editor_seconds": {
-     "median": 48.0,
+     "median": 46.3,
      "range": [
-      47.8,
-      49.8
+      46.1,
+      49.1
      ]
     },
     "judge_seconds": {
@@ -2070,21 +2070,21 @@
       6.0
      ]
     },
-    "peak_memory_mb": 7679
+    "peak_memory_mb": 8665
    },
    "reuse": {
     "seconds": {
-     "median": 46.8,
+     "median": 44.2,
      "range": [
-      46.4,
-      48.9
+      43.7,
+      45.1
      ]
     },
     "editor_seconds": {
-     "median": 40.8,
+     "median": 38.1,
      "range": [
-      40.4,
-      42.9
+      37.7,
+      39.1
      ]
     },
     "judge_seconds": {
@@ -2094,36 +2094,36 @@
       6.0
      ]
     },
-    "peak_memory_mb": 7424
+    "peak_memory_mb": 8494
    },
    "parts": {
     "seconds": {
-     "median": 17.3,
+     "median": 17.5,
      "range": [
-      17.2,
-      17.3
+      17.3,
+      17.7
      ]
     },
     "editor_seconds": {
-     "median": 11.2,
+     "median": 11.4,
      "range": [
-      11.2,
-      11.3
+      11.3,
+      11.7
      ]
     },
     "judge_seconds": {
-     "median": 6.1,
+     "median": 6.0,
      "range": [
       6.0,
-      6.1
+      6.0
      ]
     },
-    "peak_memory_mb": 2426
+    "peak_memory_mb": 2436
    },
    "faster_than_reuse": [
-    2.84,
-    2.69,
-    2.71
+    2.47,
+    2.55,
+    2.58
    ]
   }
  },

@@ -252,9 +252,9 @@
    "damaged entries": {
     "refused": true,
     "refused_by": "seals",
-    "damaged": 140,
-    "noticed": 140,
-    "as_before_after_one_run": 55,
+    "damaged": 156,
+    "noticed": 156,
+    "as_before_after_one_run": 79,
     "right_after_repair": true
    },
    "a part in the place of another": {
@@ -628,9 +628,9 @@
    "damaged entries": {
     "refused": true,
     "refused_by": "seals",
-    "damaged": 139,
-    "noticed": 139,
-    "as_before_after_one_run": 55,
+    "damaged": 155,
+    "noticed": 155,
+    "as_before_after_one_run": 79,
     "right_after_repair": true
    },
    "a part in the place of another": {
