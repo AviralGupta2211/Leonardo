@@ -61,8 +61,12 @@ def test_focus_follows_the_contact_and_nothing_else_moves(shot):
     hit = shot["arm"]["contact_frame"]
     start, _, _, back = (hit + f for f in shot["camera"]["pull"]["around_contact"])
     still, pulled, moved = (motion.camera(s) for s in (plain, shot, later))
-    for t in (1, start, back, shot["frames"]):
+    for t in (1, start):
         assert pulled.at(t) == still.at(t)
+    for t in (back, shot["frames"]):
+        assert pulled.at(t) == still.at(t) | {
+            "fstop": pytest.approx(shot["camera"]["pull"]["settle"])
+        }
     at, was = pulled.at(hit), still.at(hit)
     assert (at["eye"], at["aim"]) == (was["eye"], was["aim"])
     assert at["fstop"] == shot["camera"]["pull"]["fstop"] > was["fstop"]

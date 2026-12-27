@@ -105,22 +105,24 @@ class Camera:
     def pulled(self, now, t):
         """Share is how far the focus goes toward the spot, counted in one over distance.
 
-        Eye and aim stay. The lens closes to the f-stop of the pull, so the wheels stay clear.
+        Eye and aim stay. The iris closes on the way, so the wheels stay clear, and settles
+        at its own f-stop when the focus is back.
         """
         start, there, leave, back = self.pull["frames"]
-        level = ease((t - start) / (there - start)) - ease((t - leave) / (back - leave))
-        if not level:
+        go, home = ease((t - start) / (there - start)), ease((t - leave) / (back - leave))
+        if not go:
             return now
+        closed, settled = self.pull["fstop"], self.pull["settle"]
+        fstop = now["fstop"] + (closed - now["fstop"]) * go + (settled - closed) * home
         ahead = [a - e for a, e in zip(now["aim"], now["eye"])]
         long = hypot(*ahead)
         near, far = (
             sum((p - e) * a for p, e, a in zip(point, now["eye"], ahead)) / long
             for point in (now["focus"], self.pull["spot"])
         )
-        share = self.pull["share"] * level
+        share = self.pull["share"] * (go - home)
         step = 1 / ((1 - share) / near + share / far) - near
         focus = [p + step * a / long for p, a in zip(now["focus"], ahead)]
-        fstop = now["fstop"] + (self.pull["fstop"] - now["fstop"]) * level
         return now | {"focus": focus, "fstop": fstop}
 
     def at(self, t):
