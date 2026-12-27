@@ -346,7 +346,13 @@ movement stands under `cameras`, and `view`, `hand` and `rumble` are no longer s
 `finish/recut.py` makes these changes on the file. `convert` gives an old plan its cameras, and the film stays
 the same to the bit. Do that before the first trim. `roll` moves a cut, `longer` changes the length of a piece
 and of the film, `split` cuts one in two, `again` gives a second use its own camera. Rolling back by as much gives
-the plan that was there before.
+the plan that was there before. Use a new filename for each revision to keep both plans. For an intentional
+in-place edit give `--out` the input plan's own path. Other existing files, links and in-place conversions
+are refused. Saving in another directory keeps relative sound files (including those attached
+to a piece) and title fonts attached to the original assets. Continue to pass the same take root
+to `--takes`. Python callers moving a
+plan should supply `source=original_path` to `recut.write`. A cut that would truncate a fade
+is refused, including after splitting a shot.
 
 ```sh
 python previs/finish/recut.py convert polish.json shots.json
@@ -382,7 +388,28 @@ layers whose numbers are new are drawn. What the foreground covers completely is
  "frames": [["name in the store", "sha256 of what the picture holds"]]}
 ```
 
-Such a take has no sound and works only with `--parts`. [How all of this was tested](../evidence/219-moving-edit/README.md).
+Such a take has no sound and works only with `--parts`. Keep the list and the frames it references
+separate from all outputs, including reports. For every frame used in the cut, the editor checks
+the stored bytes again even when it reuses the entire picture track. A receipt in `kept/` ties
+those bytes to a successful check of the RGB size and pixel hash. Missing receipts cost a decode.
+Missing or mismatched source pictures stop publication. Keep inputs stable during the export.
+
+Use a dedicated output folder with one writer on a filesystem that supports hard links. The editor
+stages the movie, reports and requested WAV there, then replaces each file by rename. It links the
+previous versions into a private folder first and rolls back on an exception or keyboard interrupt.
+If a second error prevents recovery, preserve the reported `.previous-*` directory and restore the
+affected files from it before continuing. The final successful rename commits the delivery. A
+cleanup warning after that point identifies leftover temporary files and leaves the complete new
+version in place. Concurrent readers can observe the short interval between
+renames. A process kill or power loss during that interval requires inspection before delivery.
+
+The folder reserves `sound.wav`. With audio and `--wav`, `reuse.json` records the checksum of the
+delivered mix. Removing the last layer or dropping `--wav` retires the old WAV in the same
+transaction as the movie. If the WAV was changed, is linked to an input, or comes from an older
+export without a matching record, publication stops. Preserve it elsewhere or choose a fresh
+output folder before exporting again.
+
+[How all of this was tested](../evidence/219-moving-edit/README.md).
 
 ## match.json
 

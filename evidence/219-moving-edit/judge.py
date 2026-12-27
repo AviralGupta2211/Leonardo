@@ -2,8 +2,8 @@
 
     python evidence/219-moving-edit/judge.py clean/film.mp4 clean/sound.wav new/film.mp4 new/sound.wav 144 216000
 
-Frozen before anything was made faster, and made stricter once since: a review found that it read the samples of
-the coded sound without the time each of them is played at. It imports nothing from the finishing tools. Pictures are read twice,
+Frozen before timing and strengthened after review to check the native audio and video clocks.
+It imports nothing from the finishing tools. Pictures are read twice,
 by the ffmpeg program and by the decoder that OpenCV brings along, a build of its own. The WAV file is taken apart here by
 hand. Every picture, its place in time, every sample and the strike are compared with a film made from
 nothing. A stream that is missing, empty, short or late is a fault in either film, also in both at once: two
@@ -59,14 +59,17 @@ def strike(sound: np.ndarray) -> int | None:
 
 def pictures(film: Path) -> tuple[list[str], list[str], list[Fraction]]:
     """A hash of every picture by each decoder, and its time in frames."""
-    done = subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-err_detect", "explode", "-i", str(film), "-map", "0:v",
-                           "-fps_mode", "passthrough", "-f", "framehash", "-hash", "sha256", "-"], capture_output=True,
-                          check=False)
+    # Keep the start offset and the demuxer's ticks. The default encoder time base rounds small delays away.
+    done = subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-err_detect", "explode", "-copyts", "-i", str(film),
+                           "-map", "0:v", "-fps_mode", "passthrough", "-enc_time_base:v", "demux", "-f", "framehash",
+                           "-hash", "sha256", "-"], capture_output=True, check=False)
     if done.returncode or done.stderr.strip():
         raise ValueError(f"does not decode: {done.stderr.decode('utf-8', 'replace')[-200:]}")
     rows = done.stdout.decode().splitlines()
     base = next((Fraction(r.split(": ")[1]) for r in rows if r.startswith("#tb 0")), None)
     rows = [[c.strip() for c in r.split(",")] for r in rows if r[:1].isdigit()]
+    if not base or any(int(row[3]) * base * FPS != 1 for row in rows):
+        raise ValueError("a picture has the wrong duration")
     other, reader = [], cv2.VideoCapture(str(film))
     while True:
         good, one = reader.read()

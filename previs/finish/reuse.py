@@ -99,40 +99,47 @@ class Store:
     def whole(self, name: str) -> bool:
         """Whether an entry is there and as it was written, without unpacking it."""
         self.used.add(name)
-        return self._sealed(name)
+        return self.seal(name) is not None
 
-    def _sealed(self, name: str) -> bool:
+    def seal(self, name: str) -> str | None:
+        """The checksum of the actual stored bytes, only if they match the header and key."""
         # An unrelated file can be arbitrarily large. Check the header first and
         # stream the remainder so eviction never needs a full copy in memory.
         try:
             with (self.folder / name[:2] / name).open("rb") as file:
                 seal = file.read(65)
                 if not re.fullmatch(rb"[0-9a-f]{64}\n", seal):
-                    return False
+                    return None
                 content = hashlib.file_digest(file, lambda: hashlib.sha256(name.encode()))
-                return seal[:-1] == content.hexdigest().encode()
+                checksum = content.hexdigest()
+                return checksum if seal[:-1] == checksum.encode() else None
         except OSError:
-            return False
+            return None
 
     def get(self, name: str) -> tuple[np.ndarray | None, dict, str]:
         """The array, its record and what was found: "kept", "new" or "damaged"."""
+        return self.get_sealed(name)[:3]
+
+    def get_sealed(self, name: str) -> tuple[np.ndarray | None, dict, str, str | None]:
+        """Like get, with the seal from the same read as the decoded array."""
         self.used.add(name)
         try:
             raw = (self.folder / name[:2] / name).read_bytes()
         except FileNotFoundError:
-            return None, {}, "new"
+            return None, {}, "new", None
         except OSError:
-            return None, {}, "damaged"
+            return None, {}, "damaged", None
         try:
             seal, head, body = raw.split(b"\n", 2)
-            if seal.decode("ascii") != digest(name.encode(), head, b"\n", body):
-                return None, {}, "damaged"
+            checksum = digest(name.encode(), head, b"\n", body)
+            if seal != checksum.encode():
+                return None, {}, "damaged", None
             told = json.loads(head)
             data = unpack(body, told["shape"]) if told.get("packed") else \
                 np.frombuffer(body, told["dtype"]).reshape(told["shape"])
-        except (ValueError, KeyError, TypeError, zlib.error):
-            return None, {}, "damaged"
-        return data, told["record"], "kept"
+            return data, told["record"], "kept", checksum
+        except (ValueError, KeyError, TypeError, AttributeError, zlib.error):
+            return None, {}, "damaged", None
 
     def put(self, name: str, data: np.ndarray, record: dict | None = None) -> None:
         data = np.ascontiguousarray(data)
@@ -187,7 +194,7 @@ class Store:
         for _, _, size, file in sorted(found, key=lambda e: e[:2]):
             if total <= limit:
                 break
-            if not self._sealed(file.name):
+            if self.seal(file.name) is None:
                 continue
             file.unlink(missing_ok=True)
             total, gone = total - size, gone + 1
