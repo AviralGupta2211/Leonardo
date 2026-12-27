@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import stat
 import sys
 from fractions import Fraction
@@ -87,26 +88,30 @@ def _step(piece: dict, frames: int) -> int:
     return int(steps)
 
 
+def _length(piece: dict, count: int) -> None:
+    if count < 1:
+        raise media.ToolError("nothing would be left of the piece")
+    if count < piece["frames"] and max(piece.get("fade", [0, 0])) > count:
+        raise media.ToolError("the cut would fall into a fade")
+    piece["frames"] = count
+
+
 def _shift(piece: dict, frames: int) -> None:
     """Begin a piece later, or earlier for a negative number, with the rest of it where it was."""
-    if piece["frames"] - frames < 1:
-        raise media.ToolError("nothing would be left of the piece")
+    _length(piece, piece["frames"] - frames)
     if piece.get("take"):
         first = piece.get("from", 0) + _step(piece, frames)
         if first < 0:
             raise media.ToolError(f"{piece['take']} has no {-first} frames before its beginning")
         piece["from"] = first
-    piece["frames"] -= frames
 
 
 def roll(plan: dict, cut: int, frames: int) -> dict:
     """Move the cut after piece `cut`. The film stays as long as it is, and all else where it is."""
     new = copy.deepcopy(plan)
     left, right = _piece(new, cut), _piece(new, cut + 1)
-    if left["frames"] + frames < 1:
-        raise media.ToolError("nothing would be left of the piece")
+    _length(left, left["frames"] + frames)
     _shift(right, frames)
-    left["frames"] += frames
     return new
 
 
@@ -114,9 +119,7 @@ def longer(plan: dict, number: int, frames: int) -> dict:
     """Make a piece longer or shorter at its end. The film changes by as much, and all after it moves."""
     new = copy.deepcopy(plan)
     piece = _piece(new, number)
-    if piece["frames"] + frames < 1:
-        raise media.ToolError("nothing would be left of the piece")
-    piece["frames"] += frames
+    _length(piece, piece["frames"] + frames)
     return new
 
 
@@ -135,10 +138,10 @@ def split(plan: dict, number: int, at: int) -> dict:
     rise, fall = first.get("fade", [0, 0])
     if rise > at or fall > first["frames"] - at:
         raise media.ToolError("the cut would fall into a fade")
-    _shift(second, at)
-    first["frames"] = at
     if rise or fall:
         first["fade"], second["fade"] = [rise, 0], [0, fall]
+    _shift(second, at)
+    first["frames"] = at
     if second.get("own") is not None:
         # Mix once across the entire take, even when this internal cut moves again.
         second["own"] = {"continue": True}
@@ -180,8 +183,29 @@ def again(plan: dict, number: int, name: str) -> dict:
     return new
 
 
-def write(plan: dict, path: Path, *, fresh: bool = False) -> None:
+def _relocated(plan: dict, source: Path, path: Path) -> dict:
+    """Only fonts and file-based sound are relative to the plan. Takes have their own root."""
+    here, there = source.parent.resolve(), path.parent.resolve()
+    if here == there:
+        return plan
+    moved = copy.deepcopy(plan)
+    for rows, key in ((moved["pieces"], "font"), (moved.get("sound", []), "file")):
+        if not isinstance(rows, list):
+            raise media.ToolError("expected a list of pieces or sounds")
+        for row in rows:
+            if not isinstance(row, dict) or (key in row and not isinstance(row[key], str)):
+                raise media.ToolError(f"expected a filename for {key}")
+            if row.get(key) and not Path(row[key]).is_absolute():
+                asset = here / row[key]
+                # Resolve parent links before '..', and preserve the filename itself, even a link.
+                row[key] = os.path.relpath(asset.parent.resolve() / asset.name, there)
+    return moved
+
+
+def write(plan: dict, path: Path, *, fresh: bool = False, source: Path | None = None) -> None:
     """One line for each camera, piece, jolt and sound, as people write these files. Written whole or not at all."""
+    if source is not None:
+        plan = _relocated(plan, source, path)
     parts = []
     for key, value in plan.items():
         if key in ("pieces", "jolts", "sound") and value:
@@ -230,11 +254,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.what == "convert":
-            write(convert(args.plan), args.out, fresh=True)
+            write(convert(args.plan), args.out, fresh=True, source=args.plan)
         else:
             plan, _ = polish.read_plan(args.plan)
             change = {"roll": roll, "longer": longer, "split": split, "again": again}[args.what]
-            write(change(plan, args.number, args.value), args.out, fresh=args.out.absolute() != args.plan.absolute())
+            write(change(plan, args.number, args.value), args.out, fresh=args.out.absolute() != args.plan.absolute(),
+                  source=args.plan)
     except (OSError, media.ToolError) as error:
         print(f"recut: {error}", file=sys.stderr)
         return media.EXIT_ERROR
