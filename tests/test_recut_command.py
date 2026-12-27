@@ -3,6 +3,7 @@
 import hashlib
 import json
 import shutil
+import struct
 import sys
 import wave
 
@@ -79,6 +80,50 @@ def execute(monkeypatch, capsys):
     return call
 
 
+@pytest.mark.parametrize("order", [("locked", "loose"), ("loose", "locked")])
+def test_directions_never_replace_each_other(package, execute, order):
+    root, _ = package
+    paths = {k: root.parent / f"{k}.json" for k in order}
+    paths["locked"].write_text('{"lock":[6]}')
+    paths["loose"].write_text('{"start":[[2,7]]}')
+    dest = root.parent / "dropped-lock"
+    result = execute(
+        package,
+        "--direction",
+        paths[order[0]],
+        "--repair",
+        f"--direction={paths[order[1]]}",
+        "--out",
+        dest,
+        refuse=True,
+    )
+    assert "--direction may be supplied only once" in result and not dest.exists()
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["--sha256", "a" * 64],
+        ["--out", "A", "--out", "B"],
+        ["--undo", "A", "a", "--undo", "B", "b"],
+        ["--verify", "A", "a", "--verify", "B", "b"],
+    ],
+)
+def test_single_use_flags(package, execute, args):
+    assert "only once" in execute(package, *args, refuse=True)
+
+
+def test_case_alias_keeps_source_intact(package, execute):
+    root, _ = package
+    alias = root.with_name(root.name.swapcase())
+    if alias.exists() and not alias.samefile(root):
+        pytest.skip("An unrelated path occupies the case alias")
+    target = alias / "Shots/01/New"
+    execute(package, "--out", target, refuse=True)
+    assert not target.exists()
+    assert execute(package)["changed_frames"] == 0
+
+
 def test_roll_reopen_and_undo(package, execute):
     root, h = package
     out = root.parent / "Recut"
@@ -105,6 +150,10 @@ def test_roll_reopen_and_undo(package, execute):
         assert (sha(out / "Pictures" / picture) != approved) == (6 <= frame <= 7)
     assert sha(undo / "Mix.wav") == sha(out / "Mix.wav") == sha(root / "Sound/Mix.wav")
     assert sha(root / "Manifest.json") == h
+    for target in (out / "Restored", out / "Pictures" / "Nested"):
+        execute(package, "--undo", out / "Recut.json", key, "--out", target, refuse=True)
+        assert not target.exists()
+    assert execute(package, "--verify", out, key)["verified"] == key
     (out / "Pictures/0001.png").write_bytes(b"damage")
     assert "Picture changed" in execute(package, "--verify", out, key, refuse=True)
 
@@ -158,10 +207,24 @@ def test_refuse_to_write_over_sources_or_omit_a_condition(package, execute):
 @pytest.mark.skipif(
     not shutil.which("ffmpeg") or not shutil.which("ffprobe"), reason="requires FFmpeg"
 )
-def test_review_movie_round_trip(package, execute):
+@pytest.mark.parametrize("cues", [False, True])
+def test_review_movie_round_trip(package, execute, cues):
+    if cues:
+        wav = package[0] / "Sound/Mix.wav"
+        data = wav.read_bytes()
+        point = struct.pack("<II4sIII", 1, 0, b"data", 0, 0, 6000)
+        chunk = struct.pack("<4sII", b"cue ", 28, 1) + point
+        name = b"REEL_MARKER\x00"
+        label = struct.pack("<4sII", b"labl", 4 + len(name), 1) + name
+        chunk += struct.pack("<4sI4s", b"LIST", 4 + len(label), b"adtl") + label
+        wav.write_bytes(b"RIFF" + struct.pack("<I", len(data) + len(chunk) - 8) + data[8:] + chunk)
+        package = (package[0], seal(package[0]))
     out = package[0].parent / "New 2% reel"
     receipt = execute(package, "--out", out, "--review")
     assert (out / "Review.mp4").stat().st_size > 0
+    if cues:
+        assert name in (out / "Mix.wav").read_bytes()
+        assert name not in (out / "Review.mp4").read_bytes()
     key = receipt["receipt"]
     assert execute(package, "--verify", out, key)["verified"] == key
     (out / "Review.mp4").write_bytes(b"altered")

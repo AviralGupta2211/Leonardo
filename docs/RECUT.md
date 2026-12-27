@@ -32,7 +32,9 @@ camera and bring shot 2 in as near as possible to a mechanism click. In `directi
 {"cue":[[2,73071]],"lock":[35],"min_hold":12}
 ```
 
-Each key is optional. Frames and shots start at 1. Ranges include both ends.
+Each key is optional. Use one direction document per decision. Repeated `--direction`,
+`--sha256`, `--out`, `--undo` and `--verify` options are errors. Frames and shots start
+at 1. Ranges include both ends.
 
 | Key | Value | Effect |
 | --- | --- | --- |
@@ -68,9 +70,11 @@ leonardo recut Reel --sha256 "$HASH" --undo Take2/Recut.json "$RECEIPT" --out Re
   recompressed without preserving ancillary PNG metadata. `Mix.wav` stays byte-identical.
 - `Review.mp4` uses H.264 4:2:0, limited-range BT.709 code mapping, AAC and a 48 kHz movie
   clock. The checks cover decoding, stream format, track spans and every picture timestamp.
-  Use the PNGs and PCM for mastering. Retain the original overlay and muted stems in Reel.
+  WAV metadata and chapters stay with the lossless mix and are excluded from the viewing
+  copy. Use the PNGs and PCM for mastering. Retain the original overlay and muted stems in Reel.
 - Conflicting hard direction stops the export. A failure after writing starts may leave
-  a partial folder. Require a successful exit and verified receipt. Retry in a new folder.
+  a partial folder. Require a successful exit and verified receipt. Retry in a new folder
+  outside the source and all previous deliveries.
   Undo reconstructs the approved cut from the sealed inputs, even if a revision is damaged.
   On a deliberately faulty source, undo also restores the fault.
 

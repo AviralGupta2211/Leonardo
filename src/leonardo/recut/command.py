@@ -1,5 +1,6 @@
 """Make an edit decision first. Package a new sequence only on request."""
 
+import argparse
 import hashlib
 import json
 import re
@@ -200,7 +201,17 @@ def _run(args):
         return stats | {"dry_run": True}
     output = args.out.absolute()
     parent = _guarded(output.parent)
-    _require(not parent.is_relative_to(root), "Write outside the source package")
+    # Compare identities, including differently capitalized names on a Mac.
+    for ancestor in (parent, *parent.parents):
+        _require(not ancestor.samefile(root), "Write outside the source package")
+        _require(
+            not (
+                (ancestor / "Recut.json").is_file()
+                and (ancestor / "Pictures").is_dir()
+                and (ancestor / "Mix.wav").is_file()
+            ),
+            "Write outside saved edits",
+        )
     output = parent / output.name
     output.mkdir(mode=0o700)
     record["pictures"] = pictures.render(root, plan, starts, output / "Pictures", expected=hashes)
@@ -228,11 +239,24 @@ def run(args):
     return 0
 
 
+class _Once(argparse.Action):
+    """A second value could silently override direction or the expected receipt."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(f"{self.option_strings[0]} may be supplied only once")
+        setattr(namespace, self.dest, values)
+
+
 def add_command(commands):
-    p = commands.add_parser("recut", help="Find a legal edit across overlapping 24 fps shots")
+    p = commands.add_parser(
+        "recut", allow_abbrev=False, help="Find a legal edit across overlapping 24 fps shots"
+    )
     p.add_argument("package", type=Path)
-    p.add_argument("--sha256", required=True, help="Trusted SHA-256 of Manifest.json")
-    p.add_argument("--direction", type=Path, help="Timing constraints in a JSON document")
+    p.add_argument("--sha256", action=_Once, required=True, help="Trusted SHA-256 of Manifest.json")
+    p.add_argument(
+        "--direction", action=_Once, type=Path, help="Timing constraints in a JSON document"
+    )
     p.add_argument("--repair", action="store_true", help="Exclude black and exact repeated plates")
     p.add_argument(
         "--allow",
@@ -243,10 +267,25 @@ def add_command(commands):
         metavar=("SHOT", "FIRST", "LAST"),
         help="Allow intentional black or held plates",
     )
-    p.add_argument("--out", type=Path, help="New directory for the edit. Omit to preview decisions")
+    p.add_argument(
+        "--out",
+        action=_Once,
+        type=Path,
+        help="New directory for the edit. Omit to preview decisions",
+    )
     p.add_argument("--review", action="store_true", help="Also export a 24 fps viewing copy")
     p.add_argument(
-        "--undo", nargs=2, metavar=("RECEIPT", "SHA256"), help="Restore the approved cut"
+        "--undo",
+        action=_Once,
+        nargs=2,
+        metavar=("RECEIPT", "SHA256"),
+        help="Restore the approved cut",
     )
-    p.add_argument("--verify", nargs=2, metavar=("DIRECTORY", "SHA256"), help="Reopen a saved edit")
+    p.add_argument(
+        "--verify",
+        action=_Once,
+        nargs=2,
+        metavar=("DIRECTORY", "SHA256"),
+        help="Reopen a saved edit",
+    )
     p.set_defaults(func=run)

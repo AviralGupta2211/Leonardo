@@ -47,6 +47,15 @@ the earlier shoot, the package and fault preparation, and the independent compar
 Use a shot with different motion, titles and more than one movable boundary before
 generalizing. Exact repeats cannot detect near-freezes, poor performances or bad lighting.
 
+Independent review of the first candidate found four additional failure paths. Two
+directions could silently replace one another. The filesystem could accept another
+capitalization of a source path, and an undo inside a saved take invalidated that
+take. WAV cue markers could also introduce an unexpected chapter track in a viewing
+file. The command now rejects duplicate options, checks physical parent directories,
+keeps new output outside earlier deliveries and excludes chapters from the MP4.
+The table records the original frozen run. The planner and its requested direction
+are unchanged.
+
 ## Reproduce
 
 Use a clean checkout and [the editor setup](../../docs/RECUT.md). Set `FORGE` to a trusted
