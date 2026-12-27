@@ -190,16 +190,19 @@ def _relocated(plan: dict, source: Path, path: Path) -> dict:
         return plan
     moved = copy.deepcopy(plan)
     attached = [p["own"] for p in moved["pieces"] if isinstance(p.get("own"), dict)]
+    # Repeated shots may share their sound mapping, even after deepcopy.
+    rebased = set()
     for rows, key in ((moved["pieces"], "font"), (moved.get("sound", []), "file"), (attached, "file")):
         if not isinstance(rows, list):
             raise media.ToolError("expected a list of pieces or sounds")
         for row in rows:
             if not isinstance(row, dict) or (key in row and not isinstance(row[key], str)):
                 raise media.ToolError(f"expected a filename for {key}")
-            if row.get(key) and not Path(row[key]).is_absolute():
+            if (id(row), key) not in rebased and row.get(key) and not Path(row[key]).is_absolute():
                 asset = here / row[key]
                 # Resolve parent links before '..', and preserve the filename itself, even a link.
                 row[key] = os.path.relpath(asset.parent.resolve() / asset.name, there)
+                rebased.add((id(row), key))
     return moved
 
 

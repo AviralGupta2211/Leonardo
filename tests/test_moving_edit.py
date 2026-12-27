@@ -455,6 +455,28 @@ def test_cross_directory_split_keeps_a_piece_file_through_reuse_and_undo(tmp_pat
         assert audio[0] == expected[0] and np.array_equal(audio[1], expected[1])
 
 
+def test_repeated_shots_sharing_an_effect_are_rebased_only_once(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    for parent, pulse in ((source, 12_000), (tmp_path, 30_000)):
+        samples = np.zeros(48_000)
+        samples[pulse:pulse + 128] = np.random.default_rng(234).uniform(-0.7, 0.7, 128)
+        shot.write_sound(parent / "effect.wav", samples)
+    original, saved = source / "original.json", source / "edits/repeat.json"
+    recut.write({"format": "previs-polish/1", "pieces": [
+        {"take": "plate.mp4", "frames": 24, "own": {"file": "effect.wav"}}]}, original)
+    plan = recut.convert(original)
+    plan["pieces"].append(dict(plan["pieces"][0]))
+    repeated = recut.again(plan, 2, "other")
+    recut.write(repeated, saved, source=original)
+    new, pieces = polish.read_plan(saved)
+    assert all(p["own"]["file"] == "effect.wav" for p in repeated["pieces"])
+    assert all((saved.parent / p["own"]["file"]).samefile(source / "effect.wav") for p in new["pieces"])
+    track, _ = polish.mix(new, pieces, saved.parent, source)
+    for segment in np.split(track, 2):
+        assert 12_000 <= np.argmax(np.abs(segment[:, 0])) < 12_128
+
+
 def _picture_take(folder, size=(320, 136)):
     source = np.random.default_rng(234).integers(0, 256, (136, 320, 3), np.uint8)
     store = reuse.Store(folder / "pictures", packed=True)
