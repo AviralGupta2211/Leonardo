@@ -10,7 +10,8 @@ behind the queen), so the move means what the picture says it means.
 Build and run from the repository root:
 
     g++ -std=c++17 -O3 -march=native -ffp-contract=off -pthread -I films films/endgame/film.cpp -o films/build/endgame
-    ./films/build/endgame --mode final
+    ./films/build/endgame --mode final --resume --keep-cache
+    ./films/build/endgame --mode final --frame 150 --png f.png --temporal 0     one frame, quickly
     ./films/build/endgame --score-only out.wav        the soundtrack alone
     EG_STATS=1 ./films/build/endgame --mode final --frame 40 --png f.png     rays and seconds for a frame
 
@@ -46,10 +47,13 @@ light stays behind the pieces in every shot and the cuts keep screen direction.
   against. The lamps are one mesh whose shader emits: the renderer shows, refracts and reflects
   them, but spends no light samples on them.
 - **Grade.** AgX, +0.35 stop, slight warmth, 7% bloom, a little halation and vignette, fine grain.
-- **Noise.** Out-of-focus areas are where 16 samples fall short, so `film.denoise` runs the
-  kit's denoiser and then `defocus_smooth`: each pixel is averaged over a small ellipse that is a
-  share of its own circle of confusion, counting only samples whose own blur reaches it, with the
-  radius tapering to zero at anything in focus. Sharp pixels are never touched.
+- **Noise.** Every final frame also uses the samples of three frames on each side
+  (`film.temporal.radius = 3`, `kit/docs/temporal.md`), so glass and brass that hold still carry
+  112 samples and change far less from frame to frame. Out-of-focus areas are where even that
+  falls short, so `film.denoise` runs the kit's denoiser and then `defocus_smooth`: each pixel is
+  averaged over a small ellipse that is a share of its own circle of confusion, counting only
+  samples whose own blur reaches it, with the radius tapering to zero at anything in focus. Sharp
+  pixels are never touched.
 - **Motion.** The king's fall is simulated once (`fall()`): a slow push to the tipping angle, an
   inverted pendulum, three rebounds. The same table gives the picture its angle and the sound
   its impact times. The piece is dropped to contact at every angle, so it never floats or sinks.
@@ -86,46 +90,75 @@ the slide, the rack and the fall are continuous, with no popping.
 The preview was rendered one shot at a time (`--shot N`, to stay under four minutes a command)
 and joined with `--mode preview --resume`.
 
+Round 4 was the first viewing by someone else, and the verdict was that the film had too much
+shimmer and noise and that its quality was degraded a lot. Both were true and neither showed in
+the three rounds above, which judged stills at 960 px and a shimmer figure averaged over the
+whole frame (2.1 against a limit of 3). At full size, frame against frame, the glass pieces
+changed by 7 to 11 8-bit steps, and the picture was soft because it was rendered at 1280x536 and
+enlarged. What changed: the film is rendered at full size, every frame uses its six neighbours,
+and the grain went from 0.018 to 0.010.
+
+Two more faults showed when that second version was looked at in full size, three frames in a
+row. The falling king was speckled for eight frames, because blur is the one thing frames cannot
+share; the kit now finds those pixels, draws them again and smooths the blur (`temporal.h`). And
+a band along the front of the board, about 60 pixels high, sparkled in every shot. The board's
+inlay ends in triangles a thousand times longer than wide, on which the renderer worked out a
+false motion: 45 pixels of a board that stands still reported up to 27 pixels of it, and
+`keep_moving_raw` gave everything within reach of them its unfiltered samples back. The renderer
+now takes the motion of such triangles from the ray (`render.h`, with a test). Nothing in the
+film's source changed for either repair.
+
+Mean change of the picture from one frame to the next, in 8-bit steps of luma, inside five boxes
+over frames 20 to 60 of each delivered file. That is shot 1, where the camera creeps and nothing
+else moves, so part of what is left is the picture itself and its grain:
+
+| Box, in pixels of the frame | First version | Second | Now |
+|---|---|---|---|
+| Glass king, head and neck (640,150 to 720,440) | 9.2 | 4.3 | 4.3 |
+| Glass pawn on the left (290,420 to 370,620) | 9.8 | 2.7 | 2.9 |
+| Glass pawn right of the king (885,410 to 960,590) | 6.9 | 1.5 | 1.6 |
+| The king's base (600,560 to 760,640) | 10.7 | 3.9 | 3.9 |
+| Front of the board (880,640 to 1140,715) | 11.8 | 4.3 | 3.0 |
+
+The second version brought the large step. Between it and this one only the front of the board
+moved, which is where the false motion had put the unfiltered samples back. The worst patch of
+the picture shimmers 1.66, 1.58 and 1.07 steps in the three shots against 4.66, 4.64 and 2.85 in
+the first version (limit 4, `tools/flicker.py`). `review.py renders/endgame --mode final`
+reports no measured fault (`evidence/80-cpp-films/reviews/endgame-review.md`).
+
 Why not higher than 7: the light is handsome but safe; shot 1 has a busy background (five brass
 shapes and a dozen lamps behind one glass king); the fall has no cause and its fastest frames are
 rough; the brass has no visible machining.
 
 ## Render time
 
-Final mode: 1280x536 (two thirds) resampled to 1920x804, 16 spp, depth 10, denoised.
+Final mode: 1920x804, 16 spp, depth 10, three frames on each side, denoised.
 
-Measured at full size with `--threads 4` and `EG_STATS=1`, with the delivered source, after the
-renderer header last changed (17:34 UTC). The machine was still shared (load average 7 to 9 on 4
-cores), so free cores should do no worse.
+The whole film was rendered on four cores in 63.2 minutes (26.2, 17.7 and 19.2 for the three
+shots), 57.3 of them in the renderer. A frame takes 9 to 22 seconds, and the seven frames in
+which the king falls fastest (190 to 195 and 197) take 37 to 44, because the film gives them
+three times the samples. Other work shared the machine for the first ten minutes of shot 1. A
+lone still renders its six neighbours too and takes about four minutes, so look development uses
+`--temporal 0`.
 
-| Frame | Rays | Wall, render only | Wall, whole run | CPU seconds, whole run |
-|---|---|---|---|---|
-| 40 (shot 1) | 29.1 M | 4.8 s | 5.8 s | 22.3 |
-| 150 (shot 2) | 28.9 M | 8.1 s | 9.3 s | 22.2 |
-| 222 (shot 3) | 28.1 M | 4.8 s | 6.2 s | 20.3 |
-| 192 (shot 3, three times the samples) | 83.3 M | 18.3 s | 19.7 s | 51.7 |
+| Version | Setting | Minutes | Shots |
+|---|---|---|---|
+| First, turned down | 1280x536 enlarged to 1920x804, 16 samples | 25.6 | 9.0, 7.7, 8.8 |
+| Second | full size, three frames on each side | 47.6 | 16.5, 14.0, 17.0 |
+| Now | the same, with blurred pixels drawn again and smoothed | 63.2 | 26.2, 17.7, 19.2 |
 
-The film is 240 frames; 7 of them (190 to 195 and 197, the fast part of the fall) take three
-times the samples. Three ways to count, all inside the 40-minute budget:
+At 16 samples a frame traces about 29 million rays at 1280x536 (`EG_STATS=1`), whatever else
+the machine is doing.
 
-- by CPU time: 233 x 21.6 + 7 x 51.7 = 5395 CPU-seconds, **22 minutes** on four cores;
-- by the two runs that had the cores mostly to themselves: 233 x 6.0 s + 7 x 19.7 s = **26 minutes**;
-- by the mean of all three ordinary runs (7.1 s): **30 minutes**.
+## Kit problems met
 
-I expect about 26 minutes. A single-frame run also pays for the scene build and the marble bake
-(about a second, once a shot in a film run) and not for the video encoding. Earlier, at load
-average 11 to 15, the same frames took 25 to 37 s of wall time each (two hours for the film), so
-run it when the cores are free. If it must be cheaper, `film.final_q.spp = 12` takes a quarter
-off and the defocus filter hides most of the difference. I did not run the whole film in final
-mode.
-
-The look stills in `renders/endgame/look/` were rendered in final mode at 960x402 with
-`--scale 1` (the film itself renders at 1280x536 and is resampled to 1920x804). All nine were
-rendered again after the renderer header changed at 17:34 UTC: the pictures match the earlier
-ones to within one 8-bit step and the ray counts are the same, so the change did not move the
-look or the cost of this film.
-
-## Kit problems met (nothing in the kit was edited)
+Nothing in the kit was edited while the film was made. Since then items 1 and 2 are handled in
+the kit, by `temporal.h`: it marks the pixels that blur mixed from two surfaces, has the renderer
+draw them again and smooths the blur. The film's two workarounds are also in `post.h` as options
+of the denoiser (`keep_motion`, `defocus`); the film still uses its own. Item 5 is repaired:
+render sizes are rounded to even numbers. A ninth problem was found on the second full-size
+version and repaired in the kit: the motion buffer on sliver triangles (see round 4 under
+"Review rounds").
 
 1. **`post.h` `lk::denoise_frame` with motion blur** (with the buffers `render.h` `rt::centre_ray`
    fills). The outline of an object that moves during the exposure comes out in ragged steps
@@ -161,12 +194,19 @@ look or the cost of this film.
 
 ## Still wrong
 
-- The falling king is the weakest picture: in the six fastest frames its streak shows comb-like
-  ghosts (48 time samples, undenoised). It lasts a quarter of a second.
+- The falling king is still the weakest picture. From frame 185 to 195 a line of gold grain runs
+  along one edge of its head and the blur of its collar breaks into comb-like ribs, and in the
+  three fastest frames (193 to 195) thin dark lines are drawn along the glass where a smooth
+  streak belongs. It lasts under half a second. Before the kit's blur repair the whole piece was
+  speckled in those frames (`evidence/80-cpp-films/before-now.jpg`, middle row).
 - Out-of-focus glass is a little waxy, and bokeh rims are softer than a real lens gives, because
   the defocus filter averages what 16 samples left speckled. More samples would be the honest fix.
 - No caustics: the glass casts only pale, even shadows and focuses no light onto the stone.
-- The turning marks on the brass are too fine to read at 1280 wide; it reads as satin brass.
+- The turning marks on the brass are too fine to read; it reads as satin brass.
+- Beside the queen's foot in shot 2 the soft box's reflection on the board, seen through glass
+  that is out of focus, keeps a fine sparkle at full size.
+- In shot 2 a dotted line stays where the king's base meets the board, and a few gold specks sit
+  on the dark area at the upper left. Both hold still from frame to frame.
 - At these low camera angles the far half of the board washes into beige; the chequer pattern
   only reads in the near two ranks.
 - The king is tipped by nobody. A hand was out of scope.
@@ -175,6 +215,4 @@ look or the cost of this film.
 - In shot 2 the base of the nearest pawn (h7) is cut by the bottom edge of the frame, and the
   king's own base ends 2.5% above it: the shot is tight at the bottom.
 - The limiter takes about 6 dB off the bell and glass transients to reach -14 LUFS.
-- Timing was measured on a shared machine (load average 7 to 9), four frames only; the 26-minute
-  figure is an estimate, not a clean run of the film.
 - The preview (480x201, 10 spp) is much noisier than the final-mode stills.
