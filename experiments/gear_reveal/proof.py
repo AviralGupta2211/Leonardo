@@ -15,6 +15,7 @@ from pathlib import Path
 
 from experiments.gear_reveal import faults
 from experiments.gear_reveal.judge import judge
+from experiments.gear_reveal.stage import load
 from experiments.gear_reveal.store import Mismatch, Store
 from experiments.gear_reveal.take import make
 
@@ -159,9 +160,11 @@ def main():
     p.add_argument("--threads", type=int, default=0)
     p.add_argument("--exact", type=int, default=6)
     a = p.parse_args()
-    small = {"size": [int(v) for v in a.size.split("x")], "render.samples": a.samples}
+    steps = load(HERE / "shot.json")["render"]["samples"]
+    few = [[frame, count * a.samples // steps[0][1]] for frame, count in steps]
+    small = {"size": [int(v) for v in a.size.split("x")], "render.samples": few}
     a.out.mkdir(parents=True, exist_ok=True)
-    report = {"size": small["size"], "samples": a.samples}
+    report = {"size": small["size"], "samples": few}
     report["edits"] = edits(a.out, small, a.threads)
     report["faults"], clean = refusals(a.out, a.exact)
     report["store"] = spoiled_store(a.out, small, a.threads, a.exact)

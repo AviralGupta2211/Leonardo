@@ -216,7 +216,12 @@ def settings(scene, shot):
     render.dither_intensity = 0
     render.use_persistent_data = True
     c.device = "CPU"
-    c.samples = shot["render"]["samples"]
+    # One number, or steps of [first frame, samples] where a fast move needs more.
+    steps = shot["render"]["samples"]
+    for frame, count in [[1, steps]] if isinstance(steps, int) else steps:
+        c.samples = count
+        c.keyframe_insert("samples", frame=frame)
+    _between(scene, "CONSTANT")
     c.use_adaptive_sampling = True
     c.adaptive_min_samples = 12
     c.adaptive_threshold = shot["render"]["threshold"]

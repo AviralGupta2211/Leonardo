@@ -50,8 +50,7 @@ def profile(take, frame, out, scale):
     }
     seconds = {}
     for name, way in ways.items():
-        # Blender keeps the number of samples of its first render, so each way starts afresh.
-        bpy, scene = paths.open_take(take, scale)
+        bpy, scene = paths.open_take(take, scale, way.pop("samples", None))
         for key, value in way.items():
             setattr(scene if key == "use_nodes" else scene.cycles, key, value)
         paths.shoot(bpy, scene, frame - 1, out)  # The first render also loads and compiles.

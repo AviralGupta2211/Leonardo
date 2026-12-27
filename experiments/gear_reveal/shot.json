@@ -97,5 +97,5 @@
   },
   "sound": {"machine": 1.0, "teeth": 1.0, "arm": 1.0, "click": 1.0},
   "finish": {"grain": 1.6, "seed": 229, "crf": 17},
-  "render": {"samples": 48, "threshold": 0.02, "seed": 37}
+  "render": {"samples": [[1, 48], [41, 96], [45, 48]], "threshold": 0.02, "seed": 37}
 }

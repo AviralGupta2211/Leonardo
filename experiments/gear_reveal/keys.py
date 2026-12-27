@@ -114,11 +114,8 @@ def take_keys(path):
     deps = bpy.context.evaluated_depsgraph_get()
     r, view, layer = scene.render, scene.view_settings, scene.view_layers[0]
     machine = [bpy.app.version_string, bpy.app.build_hash.decode(), platform.machine()]
-    settings = digest(
-        [machine, facts(r), facts(r.image_settings), facts(scene.cycles), facts(view)]
-        + [facts(scene.display_settings), facts(layer), facts(layer.cycles)]
-        + [[[a.name, a.type] for a in layer.aovs], tree(scene.node_tree)]
-    )
+    rules = [r, r.image_settings, scene.cycles, view, scene.display_settings, layer, layer.cycles]
+    layers = [[[a.name, a.type] for a in layer.aovs], tree(scene.node_tree)]
     materials = {m.name: digest([tree(m.node_tree), facts(m)]) for m in bpy.data.materials}
     shapes = {}
     for obj in scene.objects:
@@ -141,6 +138,8 @@ def take_keys(path):
         for s in moments:
             t = frame + s
             scene.frame_set(int(t // 1), subframe=t - t // 1)
+            if s == 0:
+                settings = digest([machine, *map(facts, rules), *layers])
             for obj in scene.objects:
                 now = obj.evaluated_get(deps)
                 if now.hide_render or obj.type not in ("MESH", "LIGHT", "CAMERA"):

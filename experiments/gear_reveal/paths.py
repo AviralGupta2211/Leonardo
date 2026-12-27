@@ -22,7 +22,7 @@ from time import perf_counter
 import numpy as np
 
 from experiments.gear_reveal.changes import grow, picture
-from experiments.gear_reveal.render import frames
+from experiments.gear_reveal.render import frames, go_to, hold
 
 PILOT = 2  # Samples in every pixel that look for a change.
 # A pixel is rendered again when a square around it changes by more than so many steps of 255.
@@ -43,7 +43,7 @@ def open_take(take, scale=100, samples=None, own=False):
     scene.render.resolution_percentage = scale
     c = scene.cycles
     if samples:
-        c.samples = samples
+        hold(scene, samples)
     if own:
         scene.use_nodes = False
         layer = scene.view_layers[0]
@@ -55,7 +55,7 @@ def open_take(take, scale=100, samples=None, own=False):
 
 
 def shoot(bpy, scene, frame, out):
-    scene.frame_set(frame)
+    go_to(scene, frame)
     scene.render.filepath = str((Path(out) / f"{frame:04d}.png").resolve())
     bpy.ops.render.render(write_still=True)
 
@@ -321,7 +321,7 @@ def revise(take, wanted, out, held, scale=100, samples=None, own=False):
         if not mask.any():
             shutil.copy(held / f"{frame:04d}.png", out / f"{frame:04d}.png")
             continue
-        scene.frame_set(frame)
+        go_to(scene, frame)
         opened = [openings(mask), openings(mask, lens_blur(scene))]
         if opened[0].mean() > WHOLE:
             mask[:] = opened[0][:] = opened[1][:] = True

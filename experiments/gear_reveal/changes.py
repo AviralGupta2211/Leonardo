@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 
 from experiments.gear_reveal.render import frames as numbers
+from experiments.gear_reveal.render import hold
 
 STEP = 2.0
 
@@ -67,7 +68,7 @@ def helpers(take, out, wanted):
         scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
         c = scene.cycles
         scene.use_nodes = c.use_adaptive_sampling = False
-        c.samples = 64 if kind == "parts" else 32
+        hold(scene, 64 if kind == "parts" else 32)
         if kind == "parts":
             c.max_bounces = 0
         scene.view_settings.view_transform, scene.view_settings.look = "Raw", "None"

@@ -19,6 +19,22 @@ def frames(text):
     return list(dict.fromkeys(out))
 
 
+def hold(scene, samples):
+    """Give every frame this many samples, also where the plan has another number."""
+    scene.animation_data_clear()
+    scene.cycles.samples = samples
+
+
+def go_to(scene, frame):
+    """Go to a frame. One with a new number of samples starts from scratch.
+
+    Blender would keep some of the old sampling, and pixels would depend on the frames before.
+    """
+    last = scene.cycles.samples
+    scene.frame_set(frame)
+    scene.render.use_persistent_data = scene.cycles.samples == last
+
+
 def render(take, wanted, folder, keep, scale=100, samples=None, threads=0):
     """Render frames one by one. keep(frame, picture, seconds) files each result."""
     import bpy
@@ -27,13 +43,13 @@ def render(take, wanted, folder, keep, scale=100, samples=None, threads=0):
     scene = bpy.context.scene
     scene.render.resolution_percentage = scale
     if samples:
-        scene.cycles.samples = samples
+        hold(scene, samples)
     if threads:
         scene.render.threads_mode, scene.render.threads = "FIXED", threads
     part = Path(folder).resolve() / f"part-{os.getpid()}.png"
     for frame in wanted:
         start = perf_counter()
-        scene.frame_set(frame)
+        go_to(scene, frame)
         scene.render.filepath = str(part)
         bpy.ops.render.render(write_still=True)
         keep(frame, part, round(perf_counter() - start, 2))

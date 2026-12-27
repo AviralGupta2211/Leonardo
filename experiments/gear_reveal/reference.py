@@ -16,7 +16,7 @@ from time import perf_counter
 import numpy as np
 
 from experiments.gear_reveal.keys import digest
-from experiments.gear_reveal.render import frames
+from experiments.gear_reveal.render import frames, hold
 from experiments.gear_reveal.store import Store, sha256
 
 SIZE = (480, 270)
@@ -38,7 +38,8 @@ def render(take, crop, out, samples, seed):
     bpy.ops.wm.open_mainfile(filepath=str(Path(take).resolve()), use_scripts=False)
     scene, c = bpy.context.scene, bpy.context.scene.cycles
     border(scene, crop)
-    c.samples, c.seed, c.use_adaptive_sampling = samples, seed, False
+    hold(scene, samples)
+    c.seed, c.use_adaptive_sampling = seed, False
     scene.use_nodes = False  # No denoiser.
     scene.frame_set(crop[1])
     scene.render.filepath = str(Path(out).resolve())
