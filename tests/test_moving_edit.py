@@ -360,6 +360,105 @@ def test_the_store_keeps_its_limit_and_touches_nothing_of_anybody_else(tmp_path)
     assert compare.compare(tmp_path / "plain", out, 96_000)["same"], "with nothing kept the film is right too"
 
 
+def test_a_take_in_the_parts_folder_is_refused_before_eviction(tmp_path):
+    folder, out = tmp_path / "shot", tmp_path / "film"
+    shot.make(folder, "watch", (320, 136))
+    take = out / "parts" / ("ef" * 32 + ".mp4")
+    take.parent.mkdir(parents=True)
+    (folder / "plate.mp4").rename(take)
+    before = take.read_bytes()
+    # Even if a take is reached through an alias, it must never enter the eviction pool.
+    (folder / "plate.mp4").symlink_to(take)
+    with pytest.raises(media.ToolError, match="cache"):
+        in_parts(folder, out, limit=0)
+    assert take.read_bytes() == before and not (out / "film.mp4").exists()
+
+
+def test_eviction_requires_intact_entries_and_part_pairs(tmp_path):
+    folder, out = tmp_path / "shot", tmp_path / "film"
+    shot.make(folder, "watch", (320, 136))
+    in_parts(folder, out)
+    file = out / "parts" / ("ab" * 32 + ".mp4")
+    entry = out / "kept/cd" / ("cd" * 32)
+    entry.parent.mkdir(exist_ok=True)
+    for path in (entry, file, file.with_suffix(".json")):
+        path.write_bytes(b"artist data")
+    # Replacing just the clip breaks the bond with a genuine, previously written note.
+    replaced = next(p for p in (out / "parts").glob("*.mp4") if p != file)
+    replaced.write_bytes(b"another film")
+    before = {p: p.read_bytes() for p in (entry, file, file.with_suffix(".json"),
+                                           replaced, replaced.with_suffix(".json"))}
+    # A different encoding makes all the old parts eligible for eviction.
+    plan = json.loads((folder / "polish.json").read_text())
+    plan["crf"] = 12
+    (folder / "polish.json").write_text(json.dumps(plan))
+    told = in_parts(folder, out, limit=0)
+    assert told["removed"]["parts"] and told["removed"]["entries"]
+    assert all(p.is_file() and p.read_bytes() == data for p, data in before.items())
+    in_parts(folder, tmp_path / "fresh")
+    assert compare.compare(out, tmp_path / "fresh", 96_000)["same"]
+
+
+def test_an_output_cache_must_not_follow_a_linked_bucket(tmp_path):
+    folder, out = tmp_path / "shot", tmp_path / "film"
+    shot.make(folder, "watch", (320, 136))
+    other = tmp_path / "other project"
+    store = reuse.Store(other)
+    name = "cd" * 32
+    store.put(name, np.arange(8))
+    (out / "kept").mkdir(parents=True)
+    (out / "kept/cd").symlink_to(other / "cd", target_is_directory=True)
+    with pytest.raises(media.ToolError, match="cache"):
+        in_parts(folder, out, limit=0)
+    assert store.whole(name) and len(list((other / "cd").iterdir())) == 1
+
+
+def test_a_referenced_part_is_safe_under_different_directory_spelling(tmp_path):
+    out = tmp_path / "Film"
+    out.mkdir()
+    alias = tmp_path / "film"
+    if not alias.exists() or not alias.samefile(out):
+        pytest.skip("requires a case-insensitive volume")
+    folder = tmp_path / "shot"
+    shot.make(folder, "watch", (320, 136))
+    in_parts(folder, out)
+    original = next((out / "parts").glob("*.mp4"))
+    note = original.with_suffix(".json")
+    before = original.read_bytes(), note.read_bytes()
+    plan = {"format": "previs-polish/1", "size": [320, 136], "fps": 24, "crf": 12,
+            "pieces": [{"take": str(alias / "parts" / original.name), "frames": 1}]}
+    (folder / "polish.json").write_text(json.dumps(plan))
+    with pytest.raises(media.ToolError, match="cache"):
+        in_parts(folder, out, limit=0)
+    assert (original.read_bytes(), note.read_bytes()) == before
+
+
+@pytest.mark.parametrize("via", ["store", "bucket", "frame"])
+def test_a_frame_list_cannot_share_its_only_store_with_the_output_cache(tmp_path, via):
+    out = tmp_path / "film"
+    store = reuse.Store(out / "kept")
+    picture = np.zeros((136, 320, 3), np.uint8)
+    name = "21" * 32
+    store.put(name, picture)
+    folder = store.folder
+    if via != "store":
+        folder = tmp_path / "layers"
+        relative = Path("21") if via == "bucket" else Path("21") / name
+        link = folder / relative
+        link.parent.mkdir(parents=True)
+        link.symlink_to(store.folder / relative, target_is_directory=via == "bucket")
+    (tmp_path / "clip.json").write_text(json.dumps({
+        "format": "previs-frames/1", "size": [320, 136], "fps": 24, "store": str(folder.relative_to(tmp_path)),
+        "frames": [[name, reuse.digest_array(picture)]]}))
+    (tmp_path / "polish.json").write_text(json.dumps({
+        "format": "previs-polish/1", "size": [320, 136], "fps": 24,
+        "pieces": [{"take": "clip.json", "frames": 1}]}))
+    with pytest.raises(media.ToolError, match="cache"):
+        in_parts(tmp_path, out, limit=0)
+    assert np.array_equal(reuse.Store(folder).get(name)[0], picture)
+    assert not (out / "film.mp4").exists()
+
+
 def test_a_full_disk_costs_what_is_kept_and_not_the_film(tmp_path, monkeypatch):
     folder, write = tmp_path / "shot", reuse.Store._write
     shot.make(folder, "watch", (320, 136))
