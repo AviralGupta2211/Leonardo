@@ -22,21 +22,26 @@ from experiments.gear_reveal.store import Store, sha256
 SIZE = (480, 270)
 
 
-def render(take, crop, out, samples, seed):
-    import bpy
-
-    _, frame, x, y = crop
-    bpy.ops.wm.open_mainfile(filepath=str(Path(take).resolve()), use_scripts=False)
-    scene = bpy.context.scene
-    r, c = scene.render, scene.cycles
+def border(scene, crop):
+    """Render nothing but the crop."""
+    _, _, x, y = crop
+    r = scene.render
     width, height = r.resolution_x, r.resolution_y
     r.use_border = r.use_crop_to_border = True
     r.border_min_x, r.border_max_x = x / width, (x + SIZE[0]) / width
     r.border_min_y, r.border_max_y = 1 - (y + SIZE[1]) / height, 1 - y / height
+
+
+def render(take, crop, out, samples, seed):
+    import bpy
+
+    bpy.ops.wm.open_mainfile(filepath=str(Path(take).resolve()), use_scripts=False)
+    scene, c = bpy.context.scene, bpy.context.scene.cycles
+    border(scene, crop)
     c.samples, c.seed, c.use_adaptive_sampling = samples, seed, False
     scene.use_nodes = False  # No denoiser.
-    scene.frame_set(frame)
-    r.filepath = str(Path(out).resolve())
+    scene.frame_set(crop[1])
+    scene.render.filepath = str(Path(out).resolve())
     bpy.ops.render.render(write_still=True)
 
 

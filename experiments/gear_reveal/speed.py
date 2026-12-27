@@ -14,6 +14,7 @@ python -m experiments.gear_reveal.speed APPROVED_DIR REVISED_DIR OUT --frames 62
     --crop teeth:96:300:420
 
 With --profile the first of the frames is timed with one thing left out at a time instead.
+With --curve 16,24,32,48 each crop is rendered with that many samples, to see how many it takes.
 """
 
 import argparse
@@ -28,7 +29,8 @@ from time import perf_counter
 import numpy as np
 
 from experiments.gear_reveal.changes import grow, picture
-from experiments.gear_reveal.reference import SIZE, cut, error, pair, spots
+from experiments.gear_reveal.reference import SIZE, border, cut, error, pair, spots
+from experiments.gear_reveal.render import frames
 
 ARMS = ("usual", "marks", "patch", "both")
 PREVIEW = 4  # The previews are this many times smaller.
@@ -98,6 +100,27 @@ def profile(take, frame, out, scale):
     report = {"frame": frame, "scale": scale, "samples": full, "seconds": seconds}
     (out / "profile.json").write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps(report))
+
+
+def curve(take, crops, out, counts, samples):
+    """Error by number of samples: Blender's own way, with the tool marks, and with blue noise."""
+    rows = []
+    for crop in crops:
+        one, two = pair(take, crop, out, samples)
+        for way in ("own", "marks", "blue noise"):
+            for count in counts:
+                bpy, scene = _open(take, 100, count, own=way == "own")
+                if way == "blue noise":
+                    scene.cycles.sampling_pattern = "BLUE_NOISE"
+                border(scene, crop)
+                clock = perf_counter()
+                _shoot(bpy, scene, crop[1], out)
+                seconds = round(perf_counter() - clock, 2)
+                made = picture(out / f"{crop[1]:04d}.png")
+                row = {"crop": crop[0], "frame": crop[1], "way": way, "samples": count}
+                rows.append(row | {"error": round(error(made, one, two), 3), "seconds": seconds})
+                print(json.dumps(rows[-1]), flush=True)
+    (out / "curve.json").write_text(json.dumps(rows, indent=1) + "\n")
 
 
 def _card(bpy, scene):
@@ -209,25 +232,46 @@ def write(path, x):
 
 
 def _step(name, take, wanted, out, scale, *more):
+    """Run one part in a process of its own. Returns its peak memory in MB."""
     command = [sys.executable, "-m", "experiments.gear_reveal.speed", "--inside", name]
     command += [take, take, out, "--frames", ",".join(map(str, wanted)), "--scale", scale, *more]
-    subprocess.run(list(map(str, command)), check=True, stdout=subprocess.DEVNULL)
+    command = list(map(str, command))
+    step = subprocess.Popen(command, stdout=subprocess.DEVNULL)
+    _, status, used = os.wait4(step.pid, 0)
+    step.returncode = os.waitstatus_to_exitcode(status)
+    if step.returncode:
+        raise subprocess.CalledProcessError(step.returncode, command)
+    return used.ru_maxrss / 1024
 
 
 def run(arm, before, after, wanted, out, scale, fewer):
-    """Make the changed frames in one of four ways. Returns the seconds and the open share."""
+    """Make the changed frames in one of four ways. Returns what it took."""
     out.mkdir(parents=True)
     how = ("--fewer", fewer) if arm in ("marks", "both") else ("--own",)
-    take = after / "take.blend"
+    take, opening = after / "take.blend", [1.0]
     clock = perf_counter()
     if arm in ("usual", "marks"):
-        _step("whole", take, wanted, out, scale, *how)
-        return perf_counter() - clock, 1.0
+        peaks = [_step("whole", take, wanted, out, scale, *how)]
+    else:
+        peaks, opening = _patched(before, take, wanted, out, scale, how)
+    seconds = perf_counter() - clock
+    files = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
+    return {
+        "seconds": round(seconds, 2),
+        "open": round(float(np.mean(opening)), 3),
+        "peak_memory_mb": round(max(peaks)),
+        "files_mb": round(files / 1e6, 1),
+    }
+
+
+def _patched(before, take, wanted, out, scale, how):
     folders = {name: out / name for name in ("old", "new", "masks", "patches")}
     for folder in folders.values():
         folder.mkdir()
-    for name, source in (("old", before / "take.blend"), ("new", take)):
+    peaks = [
         _step("preview", source, wanted, folders[name], scale)
+        for name, source in (("old", before / "take.blend"), ("new", take))
+    ]
     # The blur of the card follows from the lens alone, so it needs no measuring in the picture.
     reach = json.loads((out.parents[1] / "lens.json").read_text())
     found = {}
@@ -235,15 +279,15 @@ def run(arm, before, after, wanted, out, scale, fewer):
         name = f"{frame:04d}.png"
         pictures = (folders["old"] / name, folders["new"] / name)
         found[frame] = find(*pictures, folders["masks"], reach[str(frame)], PREVIEW)
-    _step("patches", take, wanted, folders["patches"], scale, "--masks", folders["masks"], *how)
+    more = ("--masks", folders["masks"], *how)
+    peaks.append(_step("patches", take, wanted, folders["patches"], scale, *more))
     for frame, (faint, paste, _) in found.items():
         name = f"{frame:04d}.png"
         old, new = picture(before / "frames" / name), picture(folders["patches"] / name)
         soft = enlarge(blur(paste.astype(np.float32), 1), old.shape[:2])[..., None]
         held = old + enlarge(faint, old.shape[:2])
         write(out / name, held + (new - held) * soft)
-    seconds = perf_counter() - clock
-    return seconds, float(np.mean([opening for *_, opening in found.values()]))
+    return peaks, [opening for *_, opening in found.values()]
 
 
 def main():
@@ -259,6 +303,7 @@ def main():
     p.add_argument("--samples", type=int, default=512, help="samples of each reference")
     p.add_argument("--scale", type=int, default=100)
     p.add_argument("--profile", action="store_true", help="time the parts of one frame")
+    p.add_argument("--curve", type=frames, help="sample counts to compare on the crops")
     p.add_argument("--masks", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--own", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--inside", choices=("whole", "preview", "patches"), help=argparse.SUPPRESS)
@@ -275,6 +320,8 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     if a.profile:
         return profile(a.after / "take.blend", wanted[0], a.out, a.scale)
+    if a.curve:
+        return curve(a.after / "take.blend", a.crop, a.out, a.curve, a.samples)
     before = a.before
     if a.scale != 100:
         # Trials at another size need old frames of that size.
@@ -291,9 +338,8 @@ def main():
         for arm in arms if number % 2 else arms[::-1]:
             load = os.getloadavg()[0]
             out = a.out / f"round-{number}" / arm
-            seconds, opening = run(arm, before, a.after, wanted, out, a.scale, a.fewer)
-            rows.append({"round": number, "arm": arm, "seconds": round(seconds, 2)})
-            rows[-1] |= {"open": round(opening, 3), "load_before": round(load, 2)}
+            row = run(arm, before, a.after, wanted, out, a.scale, a.fewer)
+            rows.append({"round": number, "arm": arm, **row, "load_before": round(load, 2)})
             print(json.dumps(rows[-1]), flush=True)
     middle = {
         arm: float(np.median([r["seconds"] for r in rows if r["arm"] == arm])) for arm in arms
