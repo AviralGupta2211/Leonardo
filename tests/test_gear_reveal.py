@@ -226,6 +226,31 @@ def test_references_are_filed_under_all_that_shapes_them(tmp_path, monkeypatch):
                 reference.pair(take, crop, folder, samples)
 
 
+def test_error_and_flicker_leave_the_noise_of_the_reference_out():
+    np = pytest.importorskip("numpy")
+    from experiments.gear_reveal import reference
+
+    assert reference.spots("teeth:92-93:300:420") == [
+        ("teeth", 92, 300, 420),
+        ("teeth", 93, 300, 420),
+    ]
+    rng = np.random.default_rng(1)
+    truth = [rng.uniform(0, 255, (270, 480, 3)) for _ in range(2)]
+    noisy = [[t + rng.normal(0, 6, t.shape) for _ in range(2)] for t in truth]
+    rough = [rng.normal(0, 3, truth[0].shape) for _ in range(2)]
+    crop = ("teeth", 93, 300, 420)
+    # The same fault on both frames is an error, but it does not flicker.
+    for faults, flickers in ((rough, 3 * 2**0.5), (rough[:1] * 2, 0)):
+        before, now = ([t + f, *n] for t, f, n in zip(truth, faults, noisy))
+        row = reference.compare(crop, *now, 512)
+        assert row["delivered_error"] == pytest.approx(3, abs=0.1)
+        assert row["reference_noise"] == pytest.approx(6 / 2**0.5, abs=0.1)
+        move = reference.flicker(crop, before, now)
+        assert move["frames"] == [92, 93]
+        assert move["flicker"] == pytest.approx(flickers, abs=0.5)
+        assert move["real_change"] == pytest.approx(255 / 6**0.5, rel=0.02)
+
+
 def test_frame_lists_and_changed_parts():
     assert frames("3,7-9") == [3, 7, 8, 9]
     a = [{"frame": 1, "key": "x", "parts": {"wheel": "1", "arm": "1"}}]

@@ -12,6 +12,8 @@ against raw references with many samples, so a faster way cannot hide a worse pi
 
 python -m experiments.gear_reveal.speed APPROVED_DIR REVISED_DIR OUT --frames 62,78,96 \\
     --crop teeth:96:300:420
+
+With --profile the first of the frames is timed with one thing left out at a time instead.
 """
 
 import argparse
@@ -26,7 +28,7 @@ from time import perf_counter
 import numpy as np
 
 from experiments.gear_reveal.changes import grow, picture
-from experiments.gear_reveal.reference import SIZE, cut, error, pair, spot
+from experiments.gear_reveal.reference import SIZE, cut, error, pair, spots
 
 ARMS = ("usual", "marks", "patch", "both")
 PREVIEW = 4  # The previews are this many times smaller.
@@ -73,6 +75,29 @@ def preview(take, wanted, out, scale):
     scene.cycles.use_adaptive_sampling = False
     for frame in wanted:
         _shoot(bpy, scene, frame, out)
+
+
+def profile(take, frame, out, scale):
+    """Seconds for one whole frame, then with one thing left out at a time."""
+    bpy, scene = _open(take, scale)
+    c = scene.cycles
+    full, bounces = c.samples, c.max_bounces
+    ways = {
+        "everything": (full, bounces, True),
+        "without the denoiser": (full, bounces, False),
+        "one sample": (1, bounces, False),
+        "no second bounce": (full, 1, False),
+    }
+    seconds = {}
+    _shoot(bpy, scene, frame, out)  # The first render also loads and compiles.
+    for name, way in ways.items():
+        c.samples, c.max_bounces, scene.use_nodes = way
+        clock = perf_counter()
+        _shoot(bpy, scene, frame, out)
+        seconds[name] = round(perf_counter() - clock, 2)
+    report = {"frame": frame, "scale": scale, "samples": full, "seconds": seconds}
+    (out / "profile.json").write_text(json.dumps(report, indent=1) + "\n")
+    print(json.dumps(report))
 
 
 def _card(bpy, scene):
@@ -230,9 +255,10 @@ def main():
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--fewer", type=int, default=32, help="samples when the marks help")
     p.add_argument("--arms", default=",".join(ARMS))
-    p.add_argument("--crop", type=spot, action="append", default=[], metavar="NAME:FRAME:X:Y")
+    p.add_argument("--crop", type=spots, action="extend", default=[], metavar="NAME:FRAMES:X:Y")
     p.add_argument("--samples", type=int, default=512, help="samples of each reference")
     p.add_argument("--scale", type=int, default=100)
+    p.add_argument("--profile", action="store_true", help="time the parts of one frame")
     p.add_argument("--masks", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--own", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--inside", choices=("whole", "preview", "patches"), help=argparse.SUPPRESS)
@@ -247,6 +273,8 @@ def main():
         return patches(a.after, wanted, a.out, a.masks, a.scale, samples, a.own)
 
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.profile:
+        return profile(a.after / "take.blend", wanted[0], a.out, a.scale)
     before = a.before
     if a.scale != 100:
         # Trials at another size need old frames of that size.

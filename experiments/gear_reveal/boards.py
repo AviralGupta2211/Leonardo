@@ -16,7 +16,7 @@ CLOSE = {
     "hub": ((1130, 480), (1, 1110, 400)),
     "bearing": ((1090, 600), (78, 830, 700)),
 }
-COVER = range(53, 62)
+COVER = range(52, 61)
 
 
 def board(rows, dest, size):

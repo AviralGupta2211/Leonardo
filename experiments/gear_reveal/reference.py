@@ -2,9 +2,10 @@
 
 Each crop is rendered again without a denoiser, twice, with two independent seeds. Their
 own noise is independent too, so it drops out of the error. Their difference shows the
-floor: what is left of noise in the mean of both.
+floor: what is left of noise in the mean of both. Neighbouring frames of one crop also show
+flicker: how far the change from one to the next is from the change without noise.
 
-python -m experiments.gear_reveal.reference TAKE_DIR OUT --crop teeth:96:300:420 [--samples 512]
+python -m experiments.gear_reveal.reference TAKE_DIR OUT --crop teeth:92-96:300:420 [--samples 512]
 """
 
 import argparse
@@ -15,6 +16,7 @@ from time import perf_counter
 import numpy as np
 
 from experiments.gear_reveal.keys import digest
+from experiments.gear_reveal.render import frames
 from experiments.gear_reveal.store import Store, sha256
 
 SIZE = (480, 270)
@@ -75,10 +77,35 @@ def cut(whole, crop):
     return whole[y : y + SIZE[1], x : x + SIZE[0]]
 
 
-def spot(text):
-    """NAME:FRAME:X:Y with the left upper corner in pixels."""
-    name, *numbers = text.split(":")
-    return name, *map(int, numbers)
+def spots(text):
+    """NAME:FRAMES:X:Y with the left upper corner in pixels, one crop for each frame."""
+    name, wanted, x, y = text.split(":")
+    return [(name, frame, int(x), int(y)) for frame in frames(wanted)]
+
+
+def compare(crop, given, one, two, samples):
+    name, frame, x, y = crop
+    return {
+        "crop": name,
+        "frame": frame,
+        "at": [x, y],
+        "size": SIZE,
+        "reference_samples": 2 * samples,
+        "delivered_error": error(given, one, two),
+        "reference_noise": float(np.sqrt(np.mean((one - two) ** 2))) / 2,
+        "mean_error": float((given - (one + two) / 2).mean()),
+    }
+
+
+def flicker(crop, before, after):
+    """What moves between two neighbouring frames although nothing in the scene does."""
+    given, one, two = (b - a for a, b in zip(before, after, strict=True))
+    return {
+        "crop": crop[0],
+        "frames": [crop[1] - 1, crop[1]],
+        "real_change": error(np.zeros_like(one), one, two),
+        "flicker": error(given, one, two),
+    }
 
 
 def main():
@@ -87,29 +114,22 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("take", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument("--crop", type=spot, action="append", required=True, metavar="NAME:FRAME:X:Y")
+    p.add_argument("--crop", type=spots, action="extend", required=True, metavar="NAME:FRAMES:X:Y")
     p.add_argument("--samples", type=int, default=512)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for crop in a.crop:
-        name, frame, x, y = crop
-        one, two = pair(a.take / "take.blend", crop, a.out, a.samples)
-        given = cut(picture(a.take / "frames" / f"{frame:04d}.png"), crop)
-        rows.append(
-            {
-                "crop": name,
-                "frame": frame,
-                "at": [x, y],
-                "size": SIZE,
-                "reference_samples": 2 * a.samples,
-                "delivered_error": error(given, one, two),
-                "reference_noise": float(np.sqrt(np.mean((one - two) ** 2))) / 2,
-                "mean_error": float((given - (one + two) / 2).mean()),
-            }
-        )
-    (a.out / "reference.json").write_text(json.dumps(rows, indent=1) + "\n")
-    print(json.dumps(rows, indent=1))
+    rows, moves, last = [], [], {}
+    for crop in sorted(a.crop, key=lambda c: (c[0], c[2:], c[1])):
+        whole = picture(a.take / "frames" / f"{crop[1]:04d}.png")
+        now = (cut(whole, crop), *pair(a.take / "take.blend", crop, a.out, a.samples))
+        rows.append(compare(crop, *now, a.samples))
+        place = (crop[0], *crop[2:])
+        if (*place, crop[1] - 1) in last:
+            moves.append(flicker(crop, last[(*place, crop[1] - 1)], now))
+        last = {(*place, crop[1]): now}
+    report = {"crops": rows, "neighbours": moves}
+    (a.out / "reference.json").write_text(json.dumps(report, indent=1) + "\n")
+    print(json.dumps(report, indent=1))
 
 
 if __name__ == "__main__":
