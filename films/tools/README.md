@@ -322,6 +322,24 @@ so time grows with frames and pixels.
   6.33) under a camera that tilts 7 to 10 pixels a frame; with three frames lined up by hand, flat
   brick faces changed by 2.3 steps, against 1.5 to 1.8 in the shot where the camera stands still.
   The figure for a shot with a moving camera is an upper bound: settle it on crops at full size.
+  A control with a known answer shows the same: a card of fine grain, 240 by 268 pixels and 11
+  steps either way, on a flat frame of 1920 by 804. Standing still it reads 0. Sliding one row or
+  one column a frame, and otherwise the same in every frame, its patch reads 6.7 and the film
+  fails.
+- `flicker.py` looks at one pixel in sixteen of a film 1920 pixels across. It reads frames 480
+  pixels across by taking single pixels, so that a pixel's wobble keeps its true size, and the
+  pixel it takes is the third of every four, across and down. Render noise lies on every pixel
+  and is sampled fairly. A wobble locked to the pixels in between is not seen at all: the same
+  card standing still, with the first two columns of every four going 28 steps up and down
+  against each other from frame to frame, reads 0 and passes.
+- An area that flickers as a whole is not shimmer to `flicker.py`. Where the blurred picture
+  changes, the pixels count as moving and are left out, so the card going up and down by 28
+  steps on every pixel reads shimmer 0. Only the pump figure sees it, through the frame's mean
+  brightness: the card at 4 % of the frame fails on pumping (0.0092 against a limit of 0.004),
+  at 2 % it still fails (0.0045), and at 1 % it passes every check (0.0023).
+- These three were measured after a review of the tool with two controls of its own (pull
+  request 220). The limits stand as they are: a figure over the limit is settled on crops at full
+  size, never by raising the limit, and a clean figure is no proof that nothing flickers.
 - A contact sheet is a tenth of the picture's size and averages noise away. Shimmer and speckle
   are judged on crops at full size, three frames in a row.
 - `contact_sheet.py --cuts` on a film without cuts exits 2 with `there are no frames to show`.

@@ -15,6 +15,14 @@ Three things are measured on every frame:
               subject that boils in front of a quiet background (glass, hair, a blurred rim)
               fills a patch or two and hardly moves the frame's own average.
 
+What the shimmer figures cannot tell (the controls are in README.md under "Limits and traps"):
+  - Fine texture that slides, as under a slow pan or tilt, reads as shimmer though nothing is wrong.
+  - Frames are read 480 pixels across by taking single source pixels, so of a film 1920 across
+    one pixel in sixteen is looked at. Noise lies on all of them and is sampled fairly. A wobble
+    that sits only on the pixels in between is not seen.
+  - An area whose pixels brighten and darken together counts as moving and is left out. Only the
+    pump figure sees it, and only when the area is large enough to move the frame's mean.
+
 Cuts come from timeline.json when there is one, otherwise they are detected. Exit code 0: steady.
 1: a luma jump inside a shot, a shot that pumps, shimmer above --max-shimmer or a patch above
 --max-patch. 2: could not run.
