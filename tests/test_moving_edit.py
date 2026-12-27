@@ -441,3 +441,40 @@ def test_every_planted_fault_is_refused_and_repaired(tmp_path):
     assert hurt["noticed"] == hurt["damaged"] > 100 and hurt["as_before_after_one_run"] >= 2
     late = told["the same late sound twice"]["faults"]
     assert sum("blocks of sound are not on their place in time" in f for f in late) == 2
+
+
+def test_verification_is_charged_to_every_delivery_and_a_late_fault_fails(tmp_path, monkeypatch):
+    bench = script("219-moving-edit/bench.py")
+    clock, compared = [0], []
+    monkeypatch.setattr(bench, "EDITS", {"contact": ({"part__contact": 111}, 0)})
+    monkeypatch.setattr(bench, "memory", lambda pid: 123)
+    monkeypatch.setattr(bench.time, "perf_counter", lambda: clock[0])
+
+    def make(way, folder, given, by, size, crf, draw):
+        clock[0] += 2
+        (folder / "film").mkdir(parents=True)
+        for file in (folder / "film/film.mp4", folder / "film/sound.wav"):
+            file.write_text(way)
+        return {"seconds": 2, "memory": 123}
+
+    def check(good, actual, count, cue):
+        clock[0] += 3
+        way = actual[0].read_text()
+        assert good != actual and (count, cue) == (144, 222000)
+        assert all(f.read_text() == ("parts" if way == "parts" else "clean") for f in good)
+        compared.append(way)
+        late = way == "parts" and len(compared) > 8
+        return {"right": not late, "faults": ["late"] if late else []}
+
+    monkeypatch.setattr(bench, "run", make)
+    monkeypatch.setattr(bench, "judge", check)
+    out = tmp_path / "trial"
+    monkeypatch.setattr(sys, "argv", ["bench.py", str(out)])
+    assert bench.main() == 1
+    result = json.loads((out / "result.json").read_text())
+    assert compared == [w for i in range(3) for w in bench.WAYS[i:] + bench.WAYS[:i]]
+    assert len(result["faults"]) == 1 and "late" in str(result["faults"])
+    assert [r["seconds"] for r in result["runs"]] == [5] * 12
+    assert all(r["editor_seconds"] == 2 and r["judge_seconds"] == 3 for r in result["runs"])
+    assert "faster_than_reuse" not in result["edits"]["contact"]
+    assert all(r["seconds"] == 2 for r in result["references"])
