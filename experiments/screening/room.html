@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Leonardo · Screening room</title>
+<style>
+:root { color-scheme:dark; --bg:#101113; --paper:#1a1c20; --line:#32353a; --ink:#f4f2ec; --low:#b2b6bf; --mute:#9298a2; --hot:#ffbc76; --cool:#90d5cc; font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg);color:var(--ink) }
+* {box-sizing:border-box}
+body {margin:0}
+header,main,footer {width:min(1680px,94vw); margin:0 auto}
+header,footer,.row,.switch,.group {display:flex;align-items:center;gap:.65rem}
+header,footer,.apart {justify-content:space-between}
+header {padding:1.15rem 0; border-bottom:1px solid var(--line)}
+.brand,.caps {letter-spacing:.18em;font-size:.76rem;font-weight:700;text-transform:uppercase}
+.brand {letter-spacing:.24em;font-size:.9rem}
+.mark {display:block;color:var(--hot);width:30px;height:30px}
+main {display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,420px);gap:clamp(1rem,2.5vw,3rem);margin-top:clamp(1rem,2vw,2.1rem)}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(1.45rem,2vw,2rem);letter-spacing:-.04em;line-height:1.1;font-weight:570}
+h2 {font-size:1.22rem;letter-spacing:-.025em; font-weight:570}
+label {font-size:.91rem;color:var(--low)}
+button,textarea,select,input {font:inherit}
+button,select {color:inherit;background:#27292f;border:1px solid #393c42; border-radius:7px;padding:.54rem .82rem;cursor:pointer;font-weight:550}
+button:hover,select:hover{background:#373a41}
+button:active {transform:translateY(1px)}
+button[aria-pressed=true],button.strong {color:#231b14;background:var(--hot);border-color:var(--hot)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible {outline:2px solid var(--cool);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+button.clear {background:none;border-color:transparent;color:var(--low);padding:.46rem .55rem}
+button.clear:hover {background:#292b30;color:var(--ink)}
+.switch {background:#090a0c;border:1px solid var(--line);border-radius:10px;padding:4px;gap:3px}
+.switch button {border:0;padding:.53rem 1.35rem;min-width:78px}
+.switch button[aria-pressed=false]{color:var(--low);background:none}
+.switch button[aria-pressed=false]:hover {background:#282a30;color:var(--ink)}
+.low,small,footer,.caps {color:var(--low)}
+.fine,small,footer {font-size:.83rem}
+strong {font-weight:600}
+.mono,.time,kbd {font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.tag {color:var(--cool);background:#17302e;padding:.28rem .58rem;border-radius:4px;font-size:.76rem;font-weight:530}
+.dot {height:6px;width:6px;border-radius:50%;background:currentColor;display:inline-block;margin-right:.28rem;vertical-align:middle}
+.screen {position:relative;aspect-ratio:16/9;margin-top:1.1rem;background:#060708;overflow:hidden;border:1px solid #303236;border-radius:9px;display:grid;place-items:center}
+.screen video,.screen img {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+[hidden]{display:none!important}
+.transport {padding-top:1rem}
+input[type=range] {display:block;width:100%;accent-color:var(--hot);cursor:pointer;margin:0;height:20px}
+.ticks {position:relative;height:8px;margin:0 9px}
+.ticks i {position:absolute;width:2px;top:1px;height:6px;background:var(--hot)}
+#play {min-width:82px}
+.settings {flex-wrap:wrap;margin-top:.7rem}
+.settings button {font-size:.84rem;padding:.38rem .65rem}
+#span {font-size:.81rem}
+.group {gap:.32rem}
+.time {font-size:.97rem;letter-spacing:.02em}
+#clock {color:var(--hot)}
+.readout {display:flex;flex-wrap:wrap;justify-content:end;column-gap:.6rem}
+.inspection {margin-top:1.35rem;padding-top:1.25rem;border-top:1px solid var(--line)}
+#focus {display:flex;flex-wrap:wrap;gap:.54rem;margin:.8rem 0}
+#focus button {position:relative;display:flex; align-items:center; gap:8px; font-size:.86rem;text-align:left;padding:.3rem .6rem .3rem .3rem}
+#focus img {width:64px;height:36px;object-fit:cover;border-radius:3px;background:#060708}
+#focus button[aria-pressed=true]{color:var(--hot);background:#27231e;border-color:var(--hot)}
+aside {padding:1.25rem;background:var(--paper);border:1px solid var(--line);border-radius:12px;align-self:start}
+aside section+section {margin-top:1.2rem;border-top:1px solid #3a3d42;padding-top:1.15rem}
+.stack {display:grid;gap:.73rem;min-width:0}
+textarea, select {padding:.66rem .74rem;border:1px solid #41444b;border-radius:7px;background:#101115;width:100%;color:var(--ink);font-size:.93rem;display:block}
+textarea {min-height:72px;resize:vertical}
+textarea::placeholder {color:#9a9da5}
+select {width:auto}
+#location {font-size:.84rem;color:var(--hot)}
+#marks {max-height:13rem;overflow:auto;display:grid;gap:.48rem}
+#marks:empty {display:none}
+.note {display:grid;grid-template-columns:1fr auto;gap:.5rem;background:#24272c;padding:.5rem;border-radius:8px}
+.note .link {background:none;border:0;text-align:left;padding:.2rem;min-width:0;overflow-wrap:anywhere;font-size:.88rem;white-space:pre-wrap;font-weight:400}
+.note small {display:block;color:var(--cool);margin-bottom:.15rem}
+.note .clear {align-self:start}
+.choices {display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.choices button {font-size:.93rem}
+input[type=checkbox] {accent-color:var(--hot);width:18px;height:18px;margin:0}
+#status:empty {display:none}
+#status,#failure {font-size:.9rem;color:var(--hot);overflow-wrap:anywhere}
+#failure {margin-top:1rem}
+footer {border-top:1px solid var(--line);padding:1rem 0 2rem;margin-top:1.4rem;flex-wrap:wrap}
+kbd {padding:.08rem .29rem;border-radius:4px;border:1px solid #494c52;color:var(--ink);font-size:.8rem}
+@media (max-width:990px){main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}aside section+section{margin:0;padding:0;border:0}.screen{max-height:64vh;margin-inline:auto}}
+@media (max-width:650px){:root{font-size:14px}header,main,footer{width:92vw}.optional{display:none}aside{display:block}aside section+section{margin-top:1.1rem;border-top:1px solid var(--line);padding-top:1rem}.switch button{min-width:0;padding:.5rem .68rem}.transport .row.apart{flex-wrap:wrap}.readout{width:100%;justify-content:space-between}.transport .group{width:100%;justify-content:space-between}.tag{font-size:.72rem}#focus img{width:43px;height:26px}.time{font-size:.94rem}h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<header>
+ <div class="row">
+  <svg aria-hidden="true" class="mark" viewBox="0 0 32 32" fill="currentColor"><path d="M4 5h5v18h16v4H4zM12 5h4v15h-4zM19 5h4v11h-4zM26 5h3v7h-3z"/></svg>
+  <span class="brand">Leonardo</span><span class="low optional">/ &nbsp;Screening room</span>
+ </div>
+ <div class="row"><span class="low fine optional" id="format"></span><span class="tag"><i class="dot"></i>Local review</span></div>
+</header>
+<main>
+ <section aria-label="Screening">
+  <div class="row apart">
+   <h1>Compare the cuts</h1>
+   <div class="switch" role="group" aria-label="Active version">
+    <button data-take="A" aria-pressed="true">Cut A</button>
+    <button data-take="B" aria-pressed="false">Cut B</button>
+   </div>
+  </div>
+  <p id="failure" role="alert"></p>
+  <div class="screen" id="stage">
+   <video id="A" preload="auto" src="A.mp4" playsinline aria-label="Cut A"></video>
+   <video id="B" preload="auto" src="B.mp4" playsinline aria-label="Cut B" hidden></video>
+   <img id="still" alt="Selected decoded frame" hidden>
+  </div>
+  <div class="transport">
+   <div class="ticks" aria-hidden="true" id="ticks"></div>
+   <input id="track" type="range" min="1" value="1" step="1" aria-label="Frame">
+   <div class="row apart">
+    <div class="group">
+     <button id="play" class="strong">Play</button>
+     <button class="clear" id="back" aria-label="Previous frame" title="Previous frame">◀︎ 1</button>
+     <button class="clear" id="next" aria-label="Next frame" title="Next frame">1 ▶︎</button>
+     <button class="clear" id="sound">Mute</button>
+    </div>
+    <div class="readout"><span class="time" id="clock"></span><span class="low fine" id="frame"></span></div>
+   </div>
+   <div class="row settings">
+    <button id="repeat" aria-pressed="false">Loop 1 s</button>
+    <button id="rate" title="Cycle through normal, half and quarter speed">Speed 1×</button>
+    <span id="span" class="low"></span>
+   </div>
+  </div>
+  <div class="inspection">
+   <div class="row apart"><span class="caps">Focus frames</span><span id="mode" class="low fine"></span></div>
+   <div id="focus" aria-label="Decoded stills"></div>
+   <p class="low fine">Select a still to inspect the exact decoded picture. Switch between cuts at the same frame. Movie seeks use your browser’s player.</p>
+  </div>
+ </section>
+ <aside aria-label="Review notes">
+  <section class="stack">
+   <div class="row apart"><h2>Mark a moment</h2><span class="tag" id="number">0 notes</span></div>
+   <div class="row apart">
+    <span class="mono" id="location"></span>
+    <select id="category" aria-label="Note category">
+     <option value="cut">Cut</option><option value="look">Look</option>
+     <option value="motion">Motion</option><option value="sound">Sound</option><option value="other">Other</option>
+    </select>
+   </div>
+   <textarea id="note" rows="2" maxlength="500" aria-label="Direction for this frame" placeholder="What should change at this moment?"></textarea>
+   <button id="mark">Add note</button>
+   <div id="marks" aria-label="Saved notes"></div>
+  </section>
+  <section class="stack">
+   <div class="row apart"><h2>Your call</h2><select id="reviewer" aria-label="Reviewer"><option value="person">Person</option><option value="agent">Agent</option></select></div>
+   <div class="choices" role="group" aria-label="Preference">
+    <button data-choice="A" aria-pressed="false">Cut A</button><button data-choice="B" aria-pressed="false">Cut B</button>
+    <button data-choice="tie" aria-pressed="false">Tie</button><button data-choice="neither" aria-pressed="false">Neither</button>
+   </div>
+   <textarea id="reason" maxlength="1000" aria-label="Reason for decision" placeholder="What makes the difference?"></textarea>
+   <label class="row"><input type="checkbox" id="viewed">I watched both cuts with sound.</label>
+   <button class="strong" id="save">Save review</button>
+   <p role="status" id="status"></p>
+   <small>Notes stay in this tab until you save a review. Save before closing. Your decision stays separate from the version key.</small>
+  </section>
+ </aside>
+</main>
+<footer><span><kbd>Space</kbd> Play &nbsp; <kbd>A</kbd> <kbd>B</kbd> Switch &nbsp; <kbd>←</kbd> <kbd>→</kbd> Step &nbsp; <kbd>N</kbd> Note</span><span id="ref"></span></footer>
+<script>
+"use strict";
+const session = %%SESSION%%;
+const $ = id => document.getElementById(id);
+const letters = ["A","B"];
+const all = sel => Array.from(document.querySelectorAll(sel));
+const pad = n => String(n).padStart(2,"0");
+const f4 = n => String(n).padStart(4,"0");
+const count = session.frames;
+let take = "A", at = 1, pinned = false, muted = false, choice = "", draft = null;
+let dirty = false, failed = false, generation = 0;
+let repeat = null, speed = 1;
+const notes = [];
+const buttons = [];
+const say = text => { $("status").textContent = text; };
+const dirtyNow = () => {dirty = true; say("");};
+function error(text) {
+  failed = true;
+  letters.forEach(k => $(k).pause());
+  $("failure").textContent = text;
+  $("save").disabled = true;
+}
+function stamp(n) {
+  const i = n - 1;
+  return [0, Math.floor(i/1440), Math.floor(i/24)%60, i%24].map(pad).join(":");
+}
+function elapsed() {
+  return Math.max(1,Math.min(count, 1 + Math.floor($(take).currentTime * 24 + 1e-6)));
+}
+function locate() {
+  const point = draft || {take, frame:at};
+  $("location").textContent = point.take + " / " + f4(point.frame) + (draft ? " · pinned" : "");
+}
+function display() {
+  $("track").value = at;
+  $("clock").textContent = stamp(at);
+  $("frame").textContent = "Frame " + at + " / " + count;
+  $("play").textContent = $(take).paused ? ($(take).ended ? "Replay" : "Play") : "Pause";
+  $("mode").textContent = pinned ? "Decoded still" : "Movie";
+  $("back").disabled = at === 1;
+  $("next").disabled = at === count;
+  locate();
+  buttons.forEach((b,i) => b.setAttribute("aria-pressed", String(pinned && session.focus[i]===at)));
+}
+function tick() {
+  if (!pinned && !$(take).paused && $(take).readyState >= 2) {
+    if (repeat && $(take).currentTime >= repeat.last/24) {
+      $(take).currentTime = (repeat.first-1)/24;
+    }
+    const n = elapsed();
+    if (n !== at) {at = n; display();}
+  }
+  requestAnimationFrame(tick);
+}
+function setLoop(value) {
+  if (!value) repeat = null;
+  else {
+    const first = Math.max(1,Math.min(at-12,count-23));
+    repeat = {first,last:Math.min(count,first+23)};
+  }
+  $("repeat").setAttribute("aria-pressed",String(Boolean(repeat)));
+  $("span").textContent = repeat ? "Frames "+f4(repeat.first)+" – "+f4(repeat.last) : "";
+}
+function pause() {
+  generation++;
+  const v = $(take);
+  if (!v.paused && !pinned) at = elapsed();
+  v.pause();
+  display();
+}
+function place(n, which = take, exact = true) {
+  pause();
+  at = Math.min(count, Math.max(1, n));
+  if (repeat && (at < repeat.first || at > repeat.last)) setLoop(false);
+  take = which;
+  const i = session.focus.indexOf(at);
+  pinned = exact && i >= 0;
+  $("still").hidden = true;
+  for (const k of letters) {
+    $(k).hidden = (k !== take) || pinned;
+    $(k).muted = (k !== take) || muted;
+  }
+  $(take).currentTime = (at - 1 + 0.12) / 24;
+  if (pinned) {
+    $("still").src = take + "-" + pad(i+1) + ".png";
+    $("still").hidden = false;
+  }
+  all("[data-take]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.take===take)));
+  buttons.forEach((b,j) => {b.firstElementChild.src = take + "-" + pad(j+1) + ".png";});
+  display();
+}
+function play() {
+  if (failed) return;
+  const v = $(take);
+  if (!v.paused) {pause(); return;}
+  if (v.ended || pinned) {
+    const first = v.ended ? (repeat ? repeat.first : 1) : at;
+    place(first, take, false);
+    v.currentTime = (first - 1) / 24;
+  }
+  const ticket = ++generation;
+  v.playbackRate = speed;
+  v.play().then(() => {
+    if (ticket === generation) display();
+  }).catch(() => {
+    if (ticket === generation) say("Playback paused. Try Play in a browser with H.264 and AAC.");
+  });
+}
+function activate(k) {
+  if (take === k) return;
+  const v = $(take);
+  const moving = !v.paused;
+  const position = v.currentTime;
+  const goal = moving ? elapsed() : at;
+  place(goal,k,!moving);
+  if (moving) {$(k).currentTime = position; play();}
+}
+function step(by) {
+  pause();
+  place(at+by);
+}
+function focusNote() {
+  pause();
+  $("note").focus();
+}
+function noteList() {
+  $("marks").replaceChildren();
+  $("number").textContent = notes.length + (notes.length===1 ? " note" : " notes");
+  notes.forEach((n,i) => {
+    const row = document.createElement("div");
+    row.className = "note";
+    const link = document.createElement("button");
+    link.className = "link";
+    const label = document.createElement("small");
+    label.textContent = n.take + " / " + f4(n.frame) + " · " + n.category;
+    link.append(label, document.createTextNode(n.text));
+    link.onclick = () => place(n.frame,n.take);
+    const remove = document.createElement("button");
+    remove.className = "clear";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label","Delete note " + (i+1));
+    remove.onclick = () => {notes.splice(i,1); dirtyNow(); noteList();};
+    row.append(link,remove);
+    $("marks").append(row);
+  });
+}
+function supported(text) {
+  return text.trim() && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ud800-\udfff]/u.test(text);
+}
+function mark() {
+  const text = $("note").value.trim();
+  if (!supported(text)) {say("Enter a note using readable text."); return;}
+  if (notes.length === 100) {say("This review already has 100 notes."); return;}
+  const point = draft || {take, frame:at};
+  notes.push({...point, sample:(point.frame-1)*2000, category:$("category").value, text});
+  $("note").value = "";
+  draft = null;
+  dirtyNow(); locate(); noteList();
+  $("marks").scrollTop = $("marks").scrollHeight;
+}
+function save() {
+  if (failed) return;
+  if ($("note").value.trim()) {say("Add or clear your unfinished note first."); return;}
+  if (!choice) {say("Choose a cut, Tie or Neither."); return;}
+  const reason = $("reason").value.trim();
+  if (!supported(reason)) {say("Add a brief reason for your choice."); return;}
+  if (!$("viewed").checked) {say("Watch both cuts with sound and check the box."); return;}
+  const answer = {id:session.id,commitment:session.commitment,frames:count,
+     reviewer:$("reviewer").value,viewed:["A","B"],choice,reason,notes};
+  const blob = new Blob([JSON.stringify(answer,null,2)],{type:"application/json"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "Review-" + session.id.slice(0,8) + ".json";
+  document.body.append(link);
+  link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+  dirty = false;
+  say("Requested " + link.download + ". Check your downloads before closing.");
+}
+$("format").textContent = session.width+" × "+session.height+"  ·  24 fps  ·  48 kHz";
+$("ref").textContent = "Review " + session.id.slice(0,8);
+$("stage").style.aspectRatio = session.width + "/" + session.height;
+$("track").max = count;
+$("track").oninput = () => place(Number($("track").value));
+$("play").onclick = play;
+$("repeat").textContent = count < 24 ? "Loop clip" : "Loop 1 s";
+$("repeat").onclick = () => {
+  if (!$(take).paused) at = elapsed();
+  setLoop(!repeat);
+  if (repeat) {
+    place(repeat.first,take,false);
+    $(take).currentTime = (repeat.first-1)/24;
+    play();
+  }
+};
+$("rate").onclick = () => {
+  speed = speed===1 ? .5 : speed===.5 ? .25 : 1;
+  $(take).playbackRate = speed;
+  $("rate").textContent = "Speed "+speed+"×";
+};
+$("back").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("sound").onclick = () => {
+  muted = !muted;
+  $(take).muted = muted;
+  $("sound").textContent = muted ? "Unmute" : "Mute";
+};
+$("note").onfocus = pause;
+$("note").oninput = () => {
+  if (!$("note").value.trim()) draft = null;
+  else if (!draft) {pause(); draft = {take,frame:at};}
+  dirtyNow(); locate();
+};
+$("reason").oninput = dirtyNow;
+$("reason").onfocus = pause;
+$("viewed").onchange = dirtyNow;
+$("reviewer").onchange = dirtyNow;
+$("mark").onclick = mark;
+$("save").onclick = save;
+$("still").onerror = () => error("A focus frame is missing. Recheck this screening.");
+all("[data-take]").forEach(b => b.onclick = () => activate(b.dataset.take));
+all("[data-choice]").forEach(b => b.onclick = () => {
+  choice = b.dataset.choice;
+  all("[data-choice]").forEach(k => k.setAttribute("aria-pressed", String(b===k)));
+  dirtyNow();
+});
+letters.forEach(k => {
+  const v = $(k);
+  v.muted = k !== take;
+  v.onended = () => {
+    if (k!==take || pinned || !v.ended) return;
+    if (repeat) play();
+    else {at=count;display();}
+  };
+  v.onerror = () => error("Movie unavailable. Check both files and H.264/AAC playback.");
+  v.onpause = v.onplay = display;
+  if (v.error) v.onerror();
+});
+session.focus.forEach((n,i) => {
+  const tick = document.createElement("i");
+  tick.style.left = ((n-1)/(count-1)*100) + "%";
+  $("ticks").append(tick);
+  const b = document.createElement("button");
+  const img = document.createElement("img"); img.alt = "";
+  img.onerror = $("still").onerror;
+  img.src = take + "-" + pad(i+1) + ".png";
+  b.append(img, document.createTextNode(f4(n)));
+  b.setAttribute("aria-label","Inspect frame "+n);
+  b.className = "mono"; b.onclick = () => place(n);
+  buttons.push(b); $("focus").append(b);
+});
+document.addEventListener("keydown",e => {
+  const target = e.target instanceof Element ? e.target : document.body;
+  if (e.metaKey || e.altKey || e.ctrlKey || target.closest("input,textarea,select")) return;
+  if (e.key === " " && target.closest("button")) return;
+  const handlers = {" ":play, a:()=>activate("A"), b:()=>activate("B"),
+     arrowright:()=>step(1),arrowleft:()=>step(-1),n:focusNote};
+  const key = e.key.toLowerCase();
+  if (Object.hasOwn(handlers,key)) {e.preventDefault();handlers[key]();}
+});
+window.addEventListener("beforeunload", e => {if (dirty) {e.preventDefault();e.returnValue = true;}});
+display(); tick();
+</script>
+</body>
+</html>
