@@ -1,6 +1,6 @@
 """Put native crops and single frames side by side for review.
 
-python -m experiments.gear_reveal.boards APPROVED_DIR REVISED_DIR OUT
+python -m experiments.gear_reveal.boards APPROVED_DIR REVISED_DIR OUT [--changes CHANGES_DIR]
 """
 
 import argparse
@@ -33,7 +33,7 @@ def board(rows, dest, size):
     joined = "".join(f"[p{n}]" for n in range(len(places)))
     chains.append(f"{joined}xstack=inputs={len(places)}:layout={'|'.join(places)}")
     command = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains)]
-    subprocess.run([*command, "-frames:v", "1", str(dest)], check=True)
+    subprocess.run([*command, "-frames:v", "1", "-q:v", "2", str(dest)], check=True)
 
 
 if __name__ == "__main__":
@@ -41,6 +41,7 @@ if __name__ == "__main__":
     p.add_argument("approved", type=Path)
     p.add_argument("revised", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument("--changes", type=Path, help="also stack the maps that changes.py made")
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -50,4 +51,7 @@ if __name__ == "__main__":
     pairs = [[(FORGE, *old), (frame(a.approved, new[0]), *new[1:])] for old, new in CLOSE.values()]
     board(pairs, a.out / "forge-crops.png", (480, 270))
     steps = [[(frame(take, n),) for n in COVER] for take in (a.approved, a.revised)]
-    board(steps, a.out / "cover-steps.png", (320, 180))
+    board(steps, a.out / "cover-steps.jpg", (320, 180))
+    if a.changes:
+        maps = [[(path,)] for path in sorted(a.changes.glob("change-*.png"))]
+        board(maps, a.out / "change-map.jpg", (1920, 360))

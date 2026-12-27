@@ -572,3 +572,10 @@ def test_old_light_gives_the_picture_of_a_whole_new_frame(saved, tmp_path):
     assert (fast[:, ~new] == 0).all(0).mean() > 0.3
     names = [tmp_path / name / "0062.png" for name in ("whole", "fast")]
     assert np.abs(np.subtract(*map(picture, names))).mean() < 0.2
+
+    # Notes that changed, or that were made with other settings, are refused.
+    held, spoiled = tmp_path / "old", tmp_path / "old" / "raw" / "normal-0062.exr"
+    ask = ("revise", saved / "revision.blend", tmp_path / "again", "--notes", held, *small)
+    assert "other settings" in _step("paths", *ask[:-1], "4").stderr
+    shutil.copyfile(tmp_path / "whole" / "raw" / spoiled.name, spoiled)
+    assert "is not the one that the notes name" in _step("paths", *ask).stderr

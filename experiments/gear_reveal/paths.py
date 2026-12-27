@@ -23,6 +23,7 @@ import numpy as np
 
 from experiments.gear_reveal.changes import grow, picture
 from experiments.gear_reveal.render import frames, go_to, hold
+from experiments.gear_reveal.store import Mismatch, sha256
 
 PILOT = 2  # Samples in every pixel that look for a change.
 # A pixel is rendered again when a square around it changes by more than so many steps of 255.
@@ -117,6 +118,21 @@ def notes(take, wanted, out, scale=100, samples=None, own=False):
     for frame in wanted:
         shoot(bpy, scene, frame, out)
     _pilot(take, wanted, out / "pilot", scale)
+    files = {str(p.relative_to(out)): sha256(p) for p in sorted(out.rglob("*.*"))}
+    record = {"project": sha256(take), "how": [scale, samples, own], "files": files}
+    (out / "notes.json").write_text(json.dumps(record, indent=1) + "\n")
+
+
+def trusted(held, wanted, how):
+    """Refuse notes with other settings, and files that changed since they were made."""
+    record = json.loads((held / "notes.json").read_text())
+    if record["how"] != how:
+        raise Mismatch("The notes were made with other settings")
+    for frame in wanted:
+        kinds = (f"raw/{kind}-{frame:04d}.exr" for kind in KINDS)
+        for name in (f"{frame:04d}.png", f"pilot/color-{frame:04d}.exr", *kinds):
+            if record["files"].get(name) != sha256(held / name):
+                raise Mismatch(f"{name} is not the one that the notes name")
 
 
 def light(path):
@@ -301,6 +317,7 @@ def _join(take, wanted, held, fresh, masks, out, scale):
 def revise(take, wanted, out, held, scale=100, samples=None, own=False):
     """Make revised frames from the notes of the approved ones. Returns the open parts."""
     out, held, share, clock = Path(out), Path(held), {}, [perf_counter()]
+    trusted(held, wanted, [scale, samples, own])
     for name in ("pilot", "masks", "raw"):
         (out / name).mkdir(parents=True, exist_ok=True)
 
