@@ -83,7 +83,9 @@ def memory(pid: int) -> int | None:
             line = next(x for x in Path(f"/proc/{one}/smaps_rollup").read_text().splitlines() if x.startswith("Pss:"))
             total += int(line.split()[1]) * 1024
         except (OSError, StopIteration):
-            pass
+            if Path(f"/proc/{one}").exists():
+                return None  # permissions or missing PSS for a live descendant
+            # A short-lived process exited between ps and the read.
     return total or None
 
 
@@ -120,7 +122,8 @@ def hashes(folder: Path) -> dict:
     return {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in film(folder)}
 
 
-def measure(way: str, folder: Path, given: dict, by: int, size: tuple, draw: bool, reference: Path) -> dict:
+def measure(way: str, folder: Path, given: dict, by: int, size: tuple, draw: bool, reference: Path,
+            active: dict) -> dict:
     done, samples = threading.Event(), []
 
     def watch() -> None:
@@ -138,11 +141,13 @@ def measure(way: str, folder: Path, given: dict, by: int, size: tuple, draw: boo
         began = time.perf_counter()
         work = run(way, folder, given, by, size, 16, draw)
         edited = time.perf_counter()
+        active["stage"] = "judge"
         check = judge(film(reference), film(folder), scene.FRAMES, given["part"]["contact"] * 2000)
         end = time.perf_counter()
     finally:
         done.set()
         watcher.join()
+    active["stage"] = "accounting"
     return {**work, "seconds": end - began, "editor_seconds": edited - began,
             "judge_seconds": end - edited, "memory": max(samples, default=None),
             "verification": check, "disk": disk(folder)}
@@ -160,6 +165,13 @@ def summary(rows: list[dict]) -> dict:
         entry["faster_than_reuse"] = [round(a["seconds"] / b["seconds"], 2)
                                       for a, b in zip(ways["reuse"], ways["parts"], strict=True)]
     return entry
+
+
+def checkpoint(out: Path, result: dict) -> None:
+    """Keep the last complete record if a write is interrupted."""
+    pending = out / "result.tmp"
+    pending.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    pending.replace(out / "result.json")
 
 
 def main() -> int:
@@ -180,14 +192,33 @@ def main() -> int:
                                                    check=True).stdout.split()[2]},
               "size": size, "crf": 16, "rounds": args.rounds, "faults": [], "steps_by_hand": 0,
               "seconds_include_judge": True, "memory_method": "summed RSS" if DARWIN else "summed PSS",
-              "references": [], "runs": [], "edits": {}}
+              "references": [], "runs": [], "edits": {}, "status": "incomplete"}
+    try:
+        compare(args.out, result, size)
+    except (Exception, KeyboardInterrupt) as error:
+        # Keep actionable failure evidence, never an exception message containing local paths.
+        fault = {**result.pop("active", {}), "error": type(error).__name__}
+        if isinstance(error, subprocess.CalledProcessError):
+            fault["exit_code"] = error.returncode
+        result["faults"].append(fault)
+        result.update(status="failed", edits={})
+        checkpoint(args.out, result)
+        raise
+    del result["active"]
+    result["status"] = "rejected" if result["faults"] else "verified"
+    checkpoint(args.out, result)
+    return 1 if result["faults"] else 0
 
+
+def compare(out: Path, result: dict, size: tuple) -> None:
     # Freeze both kinds of encoding from empty directories before touching any of the measured stores.
     for name, (changes, by) in EDITS.items():
         for way in ("clean", "parts"):
-            target = args.out / "references" / name / way
+            result["active"] = {"stage": "reference", "edit": name, "way": way}
+            checkpoint(out, result)
+            target = out / "references" / name / way
             (target / "film").mkdir(parents=True)
-            with tempfile.TemporaryDirectory(dir=args.out) as scratch:
+            with tempfile.TemporaryDirectory(dir=out) as scratch:
                 began = time.perf_counter()
                 run(way, Path(scratch), scene.recipe(**changes), by, size, 16, True)
                 seconds = time.perf_counter() - began
@@ -196,15 +227,18 @@ def main() -> int:
             result["references"].append({"edit": name, "way": way, "seconds": seconds, "sha256": hashes(target)})
             print(f"Reference {name:30} {way:7} {seconds:6.1f} s", flush=True)
 
-    for turn in range(args.rounds):
-        with tempfile.TemporaryDirectory(dir=args.out) as scratch:
+    for turn in range(result["rounds"]):
+        with tempfile.TemporaryDirectory(dir=out) as scratch:
             drawn = None
             for name, (changes, by) in EDITS.items():
                 given = scene.recipe(**changes)
                 for way in WAYS[turn % 4:] + WAYS[:turn % 4]:
                     place = Path(scratch) / (f"clean {name}" if way == "clean" else way)
-                    reference = args.out / "references" / name / ("parts" if way == "parts" else "clean")
-                    one = measure(way, place, given, by, size, way == "clean" or drawn != changes, reference)
+                    reference = out / "references" / name / ("parts" if way == "parts" else "clean")
+                    active = {"stage": "editor", "round": turn + 1, "edit": name, "way": way}
+                    result["active"] = active
+                    checkpoint(out, result)
+                    one = measure(way, place, given, by, size, way == "clean" or drawn != changes, reference, active)
                     result["runs"].append({"round": turn + 1, "edit": name, "way": way, **one})
                     check = one["verification"]
                     if not check["right"]:
@@ -213,13 +247,14 @@ def main() -> int:
                           f"{one['judge_seconds']:.1f} s judge, right={check['right']}", flush=True)
                 drawn = changes
 
+    result["active"] = {"stage": "reference verification"}
+    checkpoint(out, result)
     for ref in result["references"]:
-        if hashes(args.out / "references" / ref["edit"] / ref["way"]) != ref["sha256"]:
+        if hashes(out / "references" / ref["edit"] / ref["way"]) != ref["sha256"]:
             raise RuntimeError("a reference changed during the benchmark")
+    result["active"] = {"stage": "summary"}
     for name in EDITS:
         result["edits"][name] = summary([r for r in result["runs"] if r["edit"] == name])
-    (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
-    return 1 if result["faults"] else 0
 
 
 if __name__ == "__main__":

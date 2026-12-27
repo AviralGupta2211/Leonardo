@@ -495,3 +495,51 @@ def test_verification_is_charged_to_every_delivery_and_a_late_fault_fails(tmp_pa
     assert all(r["editor_seconds"] == 2 and r["judge_seconds"] == 3 for r in result["runs"])
     assert result["edits"]["contact"].get("faster_than_reuse") == (None if damaged else [1, 1, 1])
     assert all(r["seconds"] == 2 for r in result["references"])
+
+
+@pytest.mark.parametrize("failure", ["missing report", "editor exit", "judge crash", "reference"])
+def test_timing_driver_keeps_a_failed_delivery_and_the_completed_work(tmp_path, monkeypatch, failure):
+    import subprocess
+
+    bench = script("219-moving-edit/bench.py")
+    monkeypatch.setattr(bench, "EDITS", {"first": ({}, 0)})
+    out = tmp_path / "trial"
+    monkeypatch.setattr(sys, "argv", ["bench.py", str(out)])
+    attempts = []
+
+    def make(way, folder, *args):
+        attempts.append(way)
+        if failure == "reference":
+            raise RuntimeError("no reference")
+        if way == "pieces" and failure == "editor exit":
+            raise subprocess.CalledProcessError(7, ["simulate"])
+        if way == "pieces" and failure == "missing report":
+            raise FileNotFoundError("private path")
+        (folder / "film").mkdir(parents=True)
+        for file in bench.film(folder):
+            file.write_text(way)
+        return {}
+
+    def check(*args):
+        if attempts[-1] == "pieces":
+            raise ValueError("judge crash")
+        return {"right": True, "faults": []}
+
+    monkeypatch.setattr(bench, "run", make)
+    monkeypatch.setattr(bench, "judge", check)
+    with pytest.raises((FileNotFoundError, subprocess.CalledProcessError, ValueError, RuntimeError)):
+        bench.main()
+    record = (out / "result.json").read_text()
+    assert "private path" not in record
+    result = json.loads(record)
+    assert result["status"] == "failed" and not result["edits"]
+    step = result["faults"][-1]
+    assert step["stage"] == {"reference": "reference", "judge crash": "judge"}.get(failure, "editor")
+    assert step["edit"] == "first"
+    if failure == "reference":
+        assert not result["runs"] and step["way"] == "clean"
+    else:
+        assert [r["way"] for r in result["runs"]] == ["clean"]
+        assert (step["round"], step["way"]) == (1, "pieces")
+    if failure == "editor exit":
+        assert step["exit_code"] == 7
