@@ -23,7 +23,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from fractions import Fraction
@@ -443,16 +443,26 @@ def tidy(room: Room, parts: list[Part], limit: int) -> dict:
     return {"parts": gone, "entries": room.kept.trim(max(0, limit - mine), worth) if mine + size > limit else 0}
 
 
-def protect_inputs(room: Room, sources: list[Path]) -> None:
+def protect_inputs(room: Room, sources: Iterable[Path]) -> None:
     """Keep even a valid part used as a source outside the output cache."""
     folders = room.folder, room.kept.folder
     if any(folder.is_symlink() for folder in folders) or any(p.is_symlink() for p in room.kept.folder.glob("??")):
         raise media.ToolError("output cache directories must not be symlinks")
     roots = tuple(folder.resolve() for folder in folders)
+    # Path.resolve can preserve different spellings of the same directory on macOS.
+    # Check physical parents too, at most once per directory in this batch.
+    existing = [root for root in roots if root.exists()]
+    checked = set()
     for source in sources:
         path = source.resolve()
         if any(path.is_relative_to(root) for root in roots):
             raise media.ToolError(f"{source} is in the output cache: choose a separate output folder")
+        for parent in path.parents:
+            if parent in checked:
+                break
+            if parent.exists() and any(parent.samefile(root) for root in existing):
+                raise media.ToolError(f"{source} is in the output cache: choose a separate output folder")
+            checked.add(parent)
 
 
 def make(path: Path, takes: Path, out: Path, *, jobs: int = 4, wav: bool = False, limit: int = 2_000_000_000) -> dict:
@@ -469,7 +479,9 @@ def make(path: Path, takes: Path, out: Path, *, jobs: int = 4, wav: bool = False
     cv2.setNumThreads(1)  # the work is shared out by picture
     try:
         room.open(jobs)
-        protect_inputs(room, [take.store.folder for take in room.sources.values() if take.store])
+        # A list can point through linked buckets or individual linked frames.
+        protect_inputs(room, (take.store.folder / name[:2] / name
+                              for take in room.sources.values() if take.store for name in take.names))
         parts = room.plan_parts()
         polish._protect(sources, [room.folder / f"{key}{end}" for key in dict.fromkeys(p.key for p in parts)
                                   for end in (".mp4", ".json")])

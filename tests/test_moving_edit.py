@@ -413,21 +413,50 @@ def test_an_output_cache_must_not_follow_a_linked_bucket(tmp_path):
     assert store.whole(name) and len(list((other / "cd").iterdir())) == 1
 
 
-def test_a_frame_list_cannot_share_its_only_store_with_the_output_cache(tmp_path):
+def test_a_referenced_part_is_safe_under_different_directory_spelling(tmp_path):
+    out = tmp_path / "Film"
+    out.mkdir()
+    alias = tmp_path / "film"
+    if not alias.exists() or not alias.samefile(out):
+        pytest.skip("requires a case-insensitive volume")
+    folder = tmp_path / "shot"
+    shot.make(folder, "watch", (320, 136))
+    in_parts(folder, out)
+    original = next((out / "parts").glob("*.mp4"))
+    note = original.with_suffix(".json")
+    before = original.read_bytes(), note.read_bytes()
+    plan = {"format": "previs-polish/1", "size": [320, 136], "fps": 24, "crf": 12,
+            "pieces": [{"take": str(alias / "parts" / original.name), "frames": 1}]}
+    (folder / "polish.json").write_text(json.dumps(plan))
+    with pytest.raises(media.ToolError, match="cache"):
+        in_parts(folder, out, limit=0)
+    assert (original.read_bytes(), note.read_bytes()) == before
+
+
+@pytest.mark.parametrize("via", ["store", "bucket", "frame"])
+def test_a_frame_list_cannot_share_its_only_store_with_the_output_cache(tmp_path, via):
     out = tmp_path / "film"
     store = reuse.Store(out / "kept")
     picture = np.zeros((136, 320, 3), np.uint8)
     name = "21" * 32
     store.put(name, picture)
+    folder = store.folder
+    if via != "store":
+        folder = tmp_path / "layers"
+        relative = Path("21") if via == "bucket" else Path("21") / name
+        link = folder / relative
+        link.parent.mkdir(parents=True)
+        link.symlink_to(store.folder / relative, target_is_directory=via == "bucket")
     (tmp_path / "clip.json").write_text(json.dumps({
-        "format": "previs-frames/1", "size": [320, 136], "fps": 24, "store": "film/kept",
+        "format": "previs-frames/1", "size": [320, 136], "fps": 24, "store": str(folder.relative_to(tmp_path)),
         "frames": [[name, reuse.digest_array(picture)]]}))
     (tmp_path / "polish.json").write_text(json.dumps({
         "format": "previs-polish/1", "size": [320, 136], "fps": 24,
         "pieces": [{"take": "clip.json", "frames": 1}]}))
     with pytest.raises(media.ToolError, match="cache"):
         in_parts(tmp_path, out, limit=0)
-    assert store.whole(name) and not (out / "film.mp4").exists()
+    assert np.array_equal(reuse.Store(folder).get(name)[0], picture)
+    assert not (out / "film.mp4").exists()
 
 
 def test_a_full_disk_costs_what_is_kept_and_not_the_film(tmp_path, monkeypatch):
