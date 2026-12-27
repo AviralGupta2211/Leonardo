@@ -346,7 +346,9 @@ movement stands under `cameras`, and `view`, `hand` and `rumble` are no longer s
 `finish/recut.py` makes these changes on the file. `convert` gives an old plan its cameras, and the film stays
 the same to the bit. Do that before the first trim. `roll` moves a cut, `longer` changes the length of a piece
 and of the film, `split` cuts one in two, `again` gives a second use its own camera. Rolling back by as much gives
-the plan that was there before.
+the plan that was there before. Use a new filename for each revision to keep both plans. For an intentional
+in-place edit give `--out` the input plan's own path. Other existing files, links and in-place conversions
+are refused.
 
 ```sh
 python previs/finish/recut.py convert polish.json shots.json

@@ -46,11 +46,11 @@ if __name__ == '__main__':
     way, folder, given, by, size, crf, draw = {args!r}
     folder = Path(folder)
     if way == 'parts':
-        build.build_kept(folder / 'shot', given, folder / 'layers', tuple(size), crf, study.JOBS)
+        build.build_kept(folder / 'shot', given, folder / 'layers', tuple(size), crf, study.JOBS, refresh=True)
     elif draw:
-        build.build(folder / 'shot', given, tuple(size), crf, study.JOBS)
+        build.build(folder / 'shot', given, tuple(size), crf, study.JOBS, refresh=True)
     else:
-        build.describe(folder / 'shot', given, tuple(size), crf, '.mp4')
+        build.describe(folder / 'shot', given, tuple(size), crf, '.mp4', refresh=True)
     study.direct(folder / 'shot', by, 0.0)
     given = (folder / 'shot/plan.json', folder / 'shot', folder / 'film')
     if way == 'parts':
