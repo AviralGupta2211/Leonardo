@@ -9,7 +9,7 @@ foreground and compare every picture with a fresh build. The shot falls short of
 [The next film](https://github.com/AviralGupta2211/Leonardo/issues/229) needs real geometry and a separate visual review.
 
 Moving 22 cuts in the Signal 2 plan preserved **1,638 of 1,704** picture comparisons with camera motion tied
-to the take, up from 412. The release replay on Mac measured **2.11× for the trim** and **2.54× for a moved contact**
+to the take, up from 412. The release replay on Mac measured **2.10× for the trim** and **2.51× for a moved contact**
 including the separate judge. These numbers concern this synthetic shot on one machine. They give no speed estimate for Cycles.
 
 ![Seven pictures before and after, and what differs, three times as bright](before-after.jpg)
@@ -78,54 +78,64 @@ in 71,896,440 and 58,710,201 comparisons respectively.
 
 ## Release verification on the Mac
 
-[Full-size edit and defect results](mac-study-release.json) · [Verified delivery timings](mac-delivery-release.json) · [Repair review](https://github.com/AviralGupta2211/Leonardo/pull/235)
+[Lossless edits and fault controls](mac-study-release.json) · [Delivery timings and checks](mac-delivery-release.json) · [Release review](https://github.com/AviralGupta2211/Leonardo/issues/236)
 
-The independent release review found six failure modes that the preceding tests missed. A frame
-list could refer to a file that the export overwrote. A false input size could make a different
-camera reuse the wrong image. A cut could run into a fade. A plan saved elsewhere could silently
-use a different sound. A failed rename could separate an earlier movie from its audio. The judge
-could also round a small video delay down to zero.
+A director should be able to undo the last sound layer and trust the movie and the mix beside it.
+The [reviewed editor](https://github.com/AviralGupta2211/Leonardo/commit/cb7331815af3e23fde0f9d84e3363a633b9c824d) retires a previous WAV only when it still
+matches its delivery record. It rolls that change back with the rest of the delivery on failure.
+It also checks the bytes behind every source frame the edit needs, even on an audio-only change.
+A stored receipt connects those bytes to the decoded RGB size and pixel hash. A cold seek in
+synchronized MOV footage preserves the native frame sequence, including genuine holds.
 
-The [repair](https://github.com/AviralGupta2211/Leonardo/commit/cf99c87e9915ea14948838430ea5bf796b3c4bd5) checks linked frames and geometry, keeps
-relative assets attached to edits and repeated shots, refuses cuts inside fades, restores the previous
-delivery on a failed rename and checks the video clock in the stream’s own ticks. The [format notes](../../previs/FORMATS.md)
-explain the single-writer and filesystem assumptions. The reviewers checked the combined code against
-main at [41f3913](https://github.com/AviralGupta2211/Leonardo/commit/41f39135f0a0970cec5346a54ec8888065c08a99). The measured tree was
-`59631ba9f56fe09ccedbe5e6b720870787274024`.
+Five regression cases failed on the [preceding revision](https://github.com/AviralGupta2211/Leonardo/commit/a74825c27842c12d3380a40307ce187955616d71).
+The [tests](../../tests/test_moving_edit.py) cover 24 and 24000/1001 fps, missing and replaced
+inputs with and without coded parts, WAV removal and undo, and interruptions during publication.
+The [format notes](../../previs/FORMATS.md) explain the output directory and recovery rules.
 
-Both 1920 × 822 scenes reproduced all eight previous lossless edit outcomes. Neither the hand nor
-its protected shadow changed in the concealed wheel edits. All 18 planted defects per scene were
-rejected and all 36 repairs passed. The new defect delayed one picture by 400 ticks on a clock
-running at 24,000 ticks per second. Both the editor and the independent judge also rejected a
-one-tick delay in a separate probe. The store flagged all 140 corrupt entries in the first scene
-and all 139 in the second. The first repair rebuilt 55 entries per scene. Other entries stay
-damaged until requested.
+Both 1920 × 822 scenes reproduced all eight lossless edit results. The study now fails if a
+protected pixel, the foreground or its shadow changes, a wheel is revealed at the wrong boundary,
+or either check misses one of the eight timing and stream faults. Across both scenes all 36
+faults were rejected and all repairs passed. The stores detected 156 and 155 corrupt
+entries, including verification receipts. The first repair restored 79 entries in each
+scene. Other entries wait until an edit needs them.
 
-All 60 deliveries passed in three rounds in rotated order. Each time includes a separate decode and
-check of the delivered movie, its cues, timestamps, uncompressed samples and coded audio. The table
-shows median seconds and ranges at CRF 16. The comparison uses unrounded times for the fastest
-successful earlier method for that edit.
+The 1920 × 822 lossless and fault trials ran on tree
+`cf3ddd2c42eaab00707387671c2905fab393e1ec`. Review caught a problem with the first acceptance rule.
+At 958 × 410, three shadow pixels can change on frame 91 while the hand still covers the wheel.
+The corrected check redraws the hand and compares composites without the wheel to identify
+visible shadows or reflections. Only the post-check and its tests changed. The final check
+re-evaluated the full-size observations and reproduced the same result file byte for byte.
+A fresh 958 × 410 run also passed both scenes and the shadow case.
+
+The timed integration with [main](https://github.com/AviralGupta2211/Leonardo/commit/41f39135f0a0970cec5346a54ec8888065c08a99) had tree
+`68a70edfe2c69128c7cd328c43f5cba94d51c3f9`. All 60 deliveries passed in three rounds with rotated order.
+Times include an independent decode of the delivered movie and checks of the pictures, cues,
+timestamps, PCM samples and coded audio. Each cell gives median seconds and range at CRF 16.
+Speedups use the unrounded medians of the fastest correct earlier method and the new method.
 
 | Edit | Clean | Pieces | Reuse | Parts | Speedup |
 |---|---|---|---|---|---|
-| Initial film | 58.9 (52.1–59.0) | 55.8 (52.6–56.0) | 58.8 (55.1–60.7) | 33.9 (33.7–34.1) | 1.65× vs pieces |
-| Cut +3 | 55.7 (52.4–58.7) | 40.4 (40.3–40.4) | 21.5 (21.4–21.5) | 10.2 (10.1–10.3) | 2.11× vs reuse |
-| Undo | 54.9 (53.4–56.0) | 14.9 (14.9–14.9) | 14.0 (14.0–14.1) | 8.1 (8.1–8.2) | 1.72× vs reuse |
-| Contact +3 | 55.1 (53.6–56.0) | 54.0 (52.5–55.4) | 46.7 (46.2–49.7) | 18.4 (18.3–18.4) | 2.54× vs reuse |
-| Wheel behind hand | 56.5 (55.1–57.5) | 54.0 (53.9–55.8) | 46.8 (46.4–48.9) | 17.3 (17.2–17.3) | 2.71× vs reuse |
+| Initial film | 54.6 (53.0–54.7) | 53.1 (52.2–53.3) | 55.5 (54.8–56.8) | 33.8 (33.5–33.9) | 1.57× vs pieces |
+| Cut +3 | 53.3 (52.7–54.3) | 40.5 (40.1–42.7) | 21.6 (21.5–21.6) | 10.3 (10.2–10.3) | 2.10× vs reuse |
+| Undo | 55.4 (54.8–55.5) | 15.0 (14.9–15.0) | 14.0 (14.0–14.1) | 8.2 (8.2–8.3) | 1.71× vs reuse |
+| Contact +3 | 53.5 (53.0–54.6) | 53.0 (51.5–53.2) | 46.4 (44.2–47.5) | 18.5 (18.3–18.6) | 2.51× vs reuse |
+| Wheel behind hand | 55.1 (53.4–57.3) | 52.3 (52.2–55.1) | 44.2 (43.7–45.1) | 17.5 (17.3–17.7) | 2.53× vs reuse |
 
-The 60 trials took 2,320.2 s. Verification cost a median of 6.0 s per export.
-Preparing ten frozen references took another 366.3 s before the trials.
-All ten movie hashes and all ten WAV hashes matched the preceding protected-save trial. No edit
-needed manual intervention. The same Mac, Python, FFmpeg, timing boundaries, rotation and memory
-sampling method described below apply here.
+The 60 trials took 2,269.0 s, including a median of 6.0 s per verification.
+Preparing the ten references took a separate 371.9 s. All ten movie hashes and all ten
+WAV hashes matched the protected-save trial below. No edit needed manual intervention.
+The same machine, software, rotation and measurement methods apply to both trials.
 
-After all five directions, median finishing storage fell from 1,320.0 MB with reuse to
-595.1 MB with parts (54.9% less). Including source takes and layers, the totals were
-1,552.0 and 1,256.9 MB (19.0% less). Only the finishing store met the 50% target.
-Sampled peak memory for the trim was 2,954 MB with reuse and 996 MB with parts.
-These results apply to the synthetic study on this machine. Measure a production shot
-separately before choosing the fastest method.
+After five deliveries the median finishing footprint fell from 1,320.0 to 595.1 MB
+(54.9% less). Counting the source takes and layers gives 1,552.0 and 1,256.9 MB
+(19.0% less). Sampled peak memory for the trim was 2,931 MB with reuse and
+1,062 MB with parts. Measure a production shot separately before choosing a method.
+
+The [previous release review](https://github.com/AviralGupta2211/Leonardo/pull/235) repaired source aliasing, invalid picture sizes,
+fades, rebased audio paths, interrupted publication and fractional video delays. Its
+[lossless study](https://github.com/AviralGupta2211/Leonardo/blob/a74825c27842c12d3380a40307ce187955616d71/evidence/219-moving-edit/mac-study-release.json) and [timings](https://github.com/AviralGupta2211/Leonardo/blob/a74825c27842c12d3380a40307ce187955616d71/evidence/219-moving-edit/mac-delivery-release.json)
+measured 2.11× for the trim, 2.54× for moved contact and 2.71× for the concealed replacement.
+Those measurements predate the final source checks and WAV retirement.
 
 ## Earlier verified delivery on the Mac
 
