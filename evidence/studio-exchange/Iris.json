@@ -1,0 +1,561 @@
+{
+  "result_sha256": "667d2a5d7aeed8cfb003787e526dacf0d001a06be4f0ca90f6545d6fa8b9c50f",
+  "card_sha256": "a74429ea0b9437cd8528553320d1d14b2cda71d9a78cd8089c5547c049d3b624",
+  "replay": {
+    "scope": "Blender, offline projection, mock layer decisions and local composites",
+    "scene": {
+      "blender": "4.5.18 LTS",
+      "usd": [
+        0,
+        25,
+        2
+      ],
+      "passed": true,
+      "limits": {
+        "world_m": 0.00002,
+        "matrix": 0.00002,
+        "screen_px": 0.1,
+        "lens_mm": 0.001,
+        "shift": 0.00001
+      },
+      "scope": "self-authored Blender to USDA to Blender",
+      "film": "Iris",
+      "source": "8eb2e88c718c04e356daafe0d348542eb571860e93eeefb9a6924e086cf2d1df",
+      "frames": 360,
+      "cuts": [
+        1,
+        61,
+        133,
+        205,
+        277
+      ],
+      "parts": 174,
+      "cameras": [
+        "Signature",
+        "Focus",
+        "Pupil",
+        "Lock",
+        "Portrait"
+      ],
+      "vertices": 462191,
+      "usd_sha256": "1ce50feb3b64dd9b9ff0fa41e475ca9a9dcb6527bec13fe1062143c3958af16a",
+      "rigid_mesh_checks": 125280,
+      "edits": {
+        "Original": {
+          "world_m": 2.058904064270402e-8,
+          "screen_px": 0.0019519211616920152,
+          "matrix": 5.662441253662109e-7,
+          "lens_mm": 0.00000762939453125,
+          "shift": 0,
+          "worst": [
+            210,
+            "Part123",
+            1075
+          ],
+          "in_frame": 695897,
+          "min_landmarks": 358,
+          "passed": true
+        },
+        "Revision": {
+          "world_m": 2.058904064270402e-8,
+          "screen_px": 0.0019519211616920152,
+          "matrix": 5.662441253662109e-7,
+          "lens_mm": 0.00000762939453125,
+          "shift": 0,
+          "worst": [
+            210,
+            "Part123",
+            1075
+          ],
+          "in_frame": 691371,
+          "min_landmarks": 358,
+          "passed": true
+        }
+      },
+      "OriginalPoses_sha256": "609aa39eab94b89278b67aee1417c145ef590b02f8abf12c56f310335d8a2ad7",
+      "ReopenedPoses_sha256": "cb595d0b801ec5d699b528a7055b0a4e5e2cd887d849cb77d5070a3527f50459",
+      "poses": {
+        "passed": true,
+        "rows": 62640,
+        "max_matrix": 1.1175870896e-8,
+        "max_translation_m": 1.1330028121716132e-8,
+        "worst": {
+          "frame": 108,
+          "part": "Part016"
+        }
+      },
+      "OriginalScene_sha256": "602e4881734ab5207f7212ebe39d297e988eba04860dfaf9d861f30763ff64aa",
+      "ReopenedScene_sha256": "7b978f4d73efa6eb74d328d4e5cb3da6cc5d08930d2f9251f6a8de20fe886469",
+      "reference_sha256": "0d2b0c5f4dd0a5f77d804a35e16246c94d1696fc3c1c66a93237ded80a67baf9"
+    },
+    "stage_receipt": "d608b41b9fe4dea40913f921205854dbc844a4ed21c26d461d178b15ddc39956",
+    "cameras": {
+      "film": "Iris",
+      "sha256": "e073540536d028284310c1a837903482a782a3d171a45b8fa4cc7496f4526941",
+      "optics": {
+        "passed": true,
+        "keys": 720,
+        "focal_mm": 0,
+        "width_mm": 0,
+        "height_mm": 0,
+        "principal_px": 1.04e-14,
+        "failures": [],
+        "worst": {
+          "principal_px": {
+            "edit": "Original",
+            "frame": 277,
+            "lens": "Lens05"
+          }
+        }
+      },
+      "source": {
+        "passed": true,
+        "rows": 5760,
+        "screen_px": 0.0007924766618481881,
+        "worst": {
+          "edit": "Original",
+          "frame": 210,
+          "part": "Part067",
+          "vertex": 3783
+        }
+      },
+      "reopened": {
+        "passed": true,
+        "rows": 5760,
+        "screen_px": 0.0016325598837218108,
+        "worst": {
+          "edit": "Original",
+          "frame": 210,
+          "part": "Part060",
+          "vertex": 2225
+        }
+      },
+      "if_centered": {
+        "passed": false,
+        "rows": 5760,
+        "screen_px": 366.7202728302219,
+        "worst": {
+          "edit": "Original",
+          "frame": 287,
+          "part": "Part154",
+          "vertex": 222
+        }
+      },
+      "passed": true
+    },
+    "fallback": {
+      "OriginalScene": {
+        "film": "Iris",
+        "keys": "e073540536d028284310c1a837903482a782a3d171a45b8fa4cc7496f4526941",
+        "points": "602e4881734ab5207f7212ebe39d297e988eba04860dfaf9d861f30763ff64aa",
+        "apertures": {
+          "Lens01": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens02": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens03": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens04": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens05": {
+            "width_px": 2660,
+            "height_px": 1080,
+            "width_mm": 49.875,
+            "height_mm": 20.25,
+            "left_px": 736.7199993133545,
+            "top_px": 0
+          }
+        },
+        "rows": 5760,
+        "max_px": 0.002305315569268055,
+        "rounded_max_px": 0.2802831542605198,
+        "worst": [
+          "Original",
+          210,
+          "Lens04",
+          "Part141",
+          "3561"
+        ],
+        "raster_ratio": 1.0899305555555556,
+        "passed": true
+      },
+      "ReopenedScene": {
+        "film": "Iris",
+        "keys": "e073540536d028284310c1a837903482a782a3d171a45b8fa4cc7496f4526941",
+        "points": "7b978f4d73efa6eb74d328d4e5cb3da6cc5d08930d2f9251f6a8de20fe886469",
+        "apertures": {
+          "Lens01": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens02": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens03": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens04": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens05": {
+            "width_px": 2660,
+            "height_px": 1080,
+            "width_mm": 49.875,
+            "height_mm": 20.25,
+            "left_px": 736.7199993133545,
+            "top_px": 0
+          }
+        },
+        "rows": 5760,
+        "max_px": 0.0017791003797279108,
+        "rounded_max_px": 0.28021476115122035,
+        "worst": [
+          "Original",
+          65,
+          "Lens02",
+          "Part096",
+          "2670"
+        ],
+        "raster_ratio": 1.0899305555555556,
+        "passed": true
+      }
+    },
+    "chart": {
+      "pixels": 57600,
+      "max_abs": {
+        "Card.exr": 0.0002929687499999556,
+        "Black.exr": 0.0002929687499999556,
+        "White.exr": 0.0002929687499999556
+      },
+      "passed": true
+    },
+    "bundle": {
+      "film": "Iris",
+      "source": "8eb2e88c718c04e356daafe0d348542eb571860e93eeefb9a6924e086cf2d1df",
+      "files": 492,
+      "media": 482,
+      "manifest_sha256": "31549497f1ca13a88e6df2eb963e3faaa0fba117e8741ddffd5716bc14c9f3c6",
+      "layers_sha256": "d1269df0d2cd209da695dda7c4a6afdead5a5d4ae09a07e93eb15a77332883d7",
+      "passed": true
+    },
+    "edits": {
+      "Original": {
+        "scope": "display-referred PNG/WAV comparison only",
+        "film": "Iris",
+        "cut": "Original",
+        "frames": 360,
+        "samples_per_channel": 720000,
+        "max_rgb_error": 1,
+        "worst_frame": 1,
+        "worst_pixel": {
+          "x": 0,
+          "y": 0,
+          "channel": "G"
+        },
+        "max_pcm_error": 0,
+        "worst_sample": null,
+        "worst_channel": null,
+        "passed": true
+      },
+      "Revision": {
+        "scope": "display-referred PNG/WAV comparison only",
+        "film": "Iris",
+        "cut": "Revision",
+        "frames": 360,
+        "samples_per_channel": 720000,
+        "max_rgb_error": 1,
+        "worst_frame": 1,
+        "worst_pixel": {
+          "x": 0,
+          "y": 0,
+          "channel": "G"
+        },
+        "max_pcm_error": 0,
+        "worst_sample": null,
+        "worst_channel": null,
+        "passed": true
+      },
+      "wrong_cut": {
+        "scope": "display-referred PNG/WAV comparison only",
+        "film": "Iris",
+        "cut": "Original",
+        "frames": 360,
+        "samples_per_channel": 720000,
+        "max_rgb_error": 248,
+        "worst_frame": 62,
+        "worst_pixel": {
+          "x": 1887,
+          "y": 42,
+          "channel": "R"
+        },
+        "max_pcm_error": 0,
+        "worst_sample": null,
+        "worst_channel": null,
+        "passed": false
+      },
+      "one_sample_late": {
+        "scope": "display-referred PNG/WAV comparison only",
+        "film": "Iris",
+        "cut": "Original",
+        "frames": 360,
+        "samples_per_channel": 720000,
+        "max_rgb_error": 1,
+        "worst_frame": 1,
+        "worst_pixel": {
+          "x": 0,
+          "y": 0,
+          "channel": "G"
+        },
+        "max_pcm_error": 24307,
+        "worst_sample": 214000,
+        "worst_channel": "R",
+        "passed": false
+      }
+    },
+    "seconds": {
+      "stage_and_keys": 151.674,
+      "centered_projection": 1.658,
+      "chart": 1.236,
+      "bundle_and_verify": 78.651,
+      "rehearsal_and_faults": 443.348,
+      "recheck": 35.042
+    },
+    "passed": true
+  },
+  "relocation": {
+    "verified_manifest_sha256": "31549497f1ca13a88e6df2eb963e3faaa0fba117e8741ddffd5716bc14c9f3c6",
+    "verified_keys_sha256": "e073540536d028284310c1a837903482a782a3d171a45b8fa4cc7496f4526941",
+    "landmarks": {
+      "rows": 5760,
+      "world_m": 1.3320533490266914e-8,
+      "screen_px": 0.0019025943386936698,
+      "passed": true,
+      "worst": {
+        "screen_px": {
+          "edit": "Original",
+          "frame": 210,
+          "lens": "Lens04",
+          "part": "Part060",
+          "vertex": 2225
+        },
+        "world_m": {
+          "edit": "Original",
+          "frame": 146,
+          "lens": "Lens03",
+          "part": "Part124",
+          "vertex": 977
+        }
+      }
+    },
+    "original": {
+      "scope": "display-referred PNG/WAV comparison only",
+      "film": "Iris",
+      "cut": "Original",
+      "frames": 360,
+      "samples_per_channel": 720000,
+      "max_rgb_error": 1,
+      "worst_frame": 1,
+      "worst_pixel": {
+        "x": 0,
+        "y": 0,
+        "channel": "G"
+      },
+      "max_pcm_error": 0,
+      "worst_sample": null,
+      "worst_channel": null,
+      "passed": true
+    },
+    "revision": {
+      "scope": "display-referred PNG/WAV comparison only",
+      "film": "Iris",
+      "cut": "Revision",
+      "frames": 360,
+      "samples_per_channel": 720000,
+      "max_rgb_error": 1,
+      "worst_frame": 1,
+      "worst_pixel": {
+        "x": 0,
+        "y": 0,
+        "channel": "G"
+      },
+      "max_pcm_error": 0,
+      "worst_sample": null,
+      "worst_channel": null,
+      "passed": true
+    }
+  },
+  "usd": {
+    "tested": "Apple USD Tools (0.25.11)",
+    "load_only": true,
+    "strict": true,
+    "scope": "Self-generated ASCII file from the local job"
+  },
+  "renders": {
+    "keys": "e073540536d028284310c1a837903482a782a3d171a45b8fa4cc7496f4526941",
+    "reference": "602e4881734ab5207f7212ebe39d297e988eba04860dfaf9d861f30763ff64aa",
+    "observations": {
+      "Lens05": {
+        "frame": 285,
+        "markers": 8,
+        "native_shift_px": 0.019261702136908348,
+        "fractional_px": 0.014882293106279974,
+        "rounded_px": 0.2941868936429841,
+        "max_alpha_difference": 0.2799928998992982,
+        "absolute_difference_over_coverage": 0.011229792234532963
+      }
+    },
+    "passed": true
+  },
+  "controls": {
+    "passed": true,
+    "wrong_optics": {
+      "film": "Iris",
+      "sha256": "50b6b79bf375803445409873c2f3d7e5bdbacd23244d4d7df717fe96da56057e",
+      "optics": {
+        "passed": false,
+        "keys": 720,
+        "focal_mm": 100.1102523803711,
+        "width_mm": 36,
+        "height_mm": 20.25,
+        "principal_px": 1.04e-14,
+        "failures": [
+          "focal_mm",
+          "width_mm",
+          "height_mm"
+        ],
+        "worst": {
+          "focal_mm": {
+            "edit": "Original",
+            "frame": 1,
+            "lens": "Lens01"
+          },
+          "width_mm": {
+            "edit": "Original",
+            "frame": 1,
+            "lens": "Lens01"
+          },
+          "height_mm": {
+            "edit": "Original",
+            "frame": 1,
+            "lens": "Lens01"
+          },
+          "principal_px": {
+            "edit": "Original",
+            "frame": 277,
+            "lens": "Lens05"
+          }
+        }
+      },
+      "source": {
+        "passed": true,
+        "rows": 5760,
+        "screen_px": 0.0007924766618481881,
+        "worst": {
+          "edit": "Original",
+          "frame": 210,
+          "part": "Part067",
+          "vertex": 3783
+        }
+      },
+      "reopened": {
+        "passed": true,
+        "rows": 5760,
+        "screen_px": 0.0016325598837218108,
+        "worst": {
+          "edit": "Original",
+          "frame": 210,
+          "part": "Part060",
+          "vertex": 2225
+        }
+      },
+      "if_centered": {
+        "passed": false,
+        "rows": 5760,
+        "screen_px": 366.7202728302219,
+        "worst": {
+          "edit": "Original",
+          "frame": 287,
+          "part": "Part154",
+          "vertex": 222
+        }
+      },
+      "passed": false
+    },
+    "offset_one_mm": {
+      "passed": false,
+      "rows": 62640,
+      "max_matrix": 0.001,
+      "max_translation_m": 0.001,
+      "worst": {
+        "frame": 360,
+        "part": "Part001"
+      }
+    },
+    "layers": {
+      "swapped": [
+        "Sound/Air.wav",
+        "Sound/Focus.wav"
+      ],
+      "title_hold_rejected": true
+    },
+    "half_float_return": {
+      "pixels": 57600,
+      "max_abs": {
+        "Card.exr": 0.0002929687499999556,
+        "Black.exr": 0.0002929687499999556,
+        "White.exr": 0.0002929687499999556
+      },
+      "passed": false,
+      "scope": "EXR comparison only. Producing application unverified.",
+      "card_sha256": "a74429ea0b9437cd8528553320d1d14b2cda71d9a78cd8089c5547c049d3b624",
+      "channel_bits": {
+        "Card.exr": 16,
+        "Black.exr": 16,
+        "White.exr": 16
+      }
+    }
+  }
+}
