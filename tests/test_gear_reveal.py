@@ -2,8 +2,10 @@
 
 import itertools
 import json
+import shutil
 import subprocess
 import sys
+import wave
 from math import atan2, degrees, hypot, pi
 from pathlib import Path
 
@@ -317,6 +319,52 @@ def test_judge_hears_a_shifted_knock_and_a_moved_part():
     spot[96:136, 200:240] += 60
     assert judge.blocks(calm, calm) == 0
     assert judge.blocks(calm, spot) > judge.WRONG
+
+
+def test_judge_finds_lost_lights_and_shadows(monkeypatch):
+    np = pytest.importorskip("numpy")
+    from experiments.gear_reveal import judge
+
+    shot = {"frames": 3, "size": [100, 100]}
+    film = np.full((3, 100, 100, 3), 90, "u1")
+    monkeypatch.setattr(judge, "pictures", lambda path, size: film[int(path.stem) - 1][None])
+    assert all(judge.tones(Path("frames"), shot)[0].values())
+    film[1, :1, :30] = (255, 200, 90)
+    film[2, :12] = 0
+    tests, facts = judge.tones(Path("frames"), shot)
+    assert not any(tests.values())
+    assert facts["most_blown_out"] == {"frame": 2, "share": 0.003}
+    assert facts["most_black"] == {"frame": 3, "share": 0.12}
+
+
+@pytest.mark.parametrize("count", [28, 108])
+def test_sound_ends_with_the_last_picture(count, tmp_path):
+    np = pytest.importorskip("numpy")
+    if not shutil.which("ffmpeg"):
+        pytest.skip("FFmpeg codes the film")
+    from experiments.gear_reveal import faults, film, judge
+
+    shot = {"size": [64, 36], "fps": 24, "frames": count}
+    shot["finish"] = {"grain": 1.0, "seed": 1, "crf": 30}
+    (tmp_path / "frames").mkdir()
+    command = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=64x36:rate=24"]
+    command += ["-frames:v", str(count), "-pix_fmt", "rgb48be", tmp_path / "frames" / "%04d.png"]
+    subprocess.run(command, check=True)
+    noise = np.random.default_rng(1).standard_normal((count * 2000, 2)) * 3000
+    with wave.open(str(tmp_path / "mix.wav"), "wb") as f:
+        f.setparams((2, 2, 48000, 0, "NONE", ""))
+        f.writeframes(noise.astype("<i2").tobytes())
+    made = tmp_path / "film.mp4"
+    film.picture_track(tmp_path / "frames", shot, tmp_path / "track.mp4")
+    film.join(tmp_path / "track.mp4", tmp_path / "mix.wav", made)
+    assert all(judge.container(made, shot)[0].values())
+    heard, gaps, start = judge.played(made)
+    assert (len(heard), any(gaps), start) == (count * 2000, False, 0)
+
+    faults.shorten(made, 32)
+    refused = [name for name, ok in judge.container(made, shot)[0].items() if not ok]
+    assert refused == ["sound ends with the picture"]
+    assert len(judge.played(made)[0]) == count * 2000 - 32
 
 
 def test_judge_sees_a_change_in_the_approved_take(tmp_path):

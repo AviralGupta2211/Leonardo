@@ -69,7 +69,19 @@ def _shift(source, dest, samples):
     os.replace(part, dest)
 
 
-KINDS = ("stale", "old-frame", "repeat", "drift", "unchanged", "click", "click-film")
+def shorten(path, samples):
+    """Let the film stop its sound early. All coded data stays as it was."""
+    data = bytearray(path.read_bytes())
+    # The sound is the last track. Its edit list holds how long it plays, after 12 bytes.
+    at = data.rindex(b"elst", 0, data.index(b"mdat")) + 12
+    length = int.from_bytes(data[at : at + 4], "big")
+    data[at : at + 4] = (length - samples).to_bytes(4, "big")
+    part = path.with_name("part-" + path.name)
+    part.write_bytes(data)
+    os.replace(part, path)
+
+
+KINDS = ("stale", "old-frame", "repeat", "drift", "unchanged", "click", "click-film", "short-sound")
 
 
 def plant(kind, take, out, approved=None, frame=62):
@@ -101,11 +113,13 @@ def plant(kind, take, out, approved=None, frame=62):
             _shift(sound, work / "late.wav", 480)
             if kind == "click":
                 _place(work / "late.wav", sound)
-        else:
+        elif kind != "short-sound":
             raise ValueError("Unknown fault")
         film.picture_track(out / "frames", shot, work / "picture.mp4")
         heard = work / "late.wav" if kind == "click-film" else sound
         film.join(work / "picture.mp4", heard, out / "film.mp4")
+        if kind == "short-sound":
+            shorten(out / "film.mp4", 32)
 
 
 if __name__ == "__main__":

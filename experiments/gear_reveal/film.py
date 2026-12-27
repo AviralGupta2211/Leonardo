@@ -91,7 +91,9 @@ def join(track, sound, dest):
     part = dest.with_name("part-" + dest.name)
     command = ["ffmpeg", "-v", "error", "-y", "-i", str(track), "-i", str(sound)]
     command += ["-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k"]
-    subprocess.run([*command, "-movflags", "+faststart", str(part)], check=True)
+    # The movie's clock must count whole samples, or a player may stop the sound too early.
+    command += ["-movie_timescale", "48000", "-movflags", "+faststart", str(part)]
+    subprocess.run(command, check=True)
     os.replace(part, dest)
 
 

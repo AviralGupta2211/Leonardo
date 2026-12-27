@@ -112,6 +112,8 @@ def container(film, shot):
         == {"bt709"},
         "sound format": (sound["codec_name"], sound["sample_rate"], sound["channels"])
         == ("aac", "48000", 2),
+        "sound ends with the picture": sound["time_base"] == "1/48000"
+        and sound["duration_ts"] * shot["fps"] == shot["frames"] * 48000,
         "starts while loading": boxes.index("moov") < boxes.index("mdat"),
     }
     return tests, {
@@ -155,8 +157,28 @@ def order(film, folder, shot):
     }
 
 
+def tones(folder, shot):
+    """The most blown out and the most black that any picture holds, as shares of its pixels."""
+    white, black = {}, {}
+    for f in range(1, shot["frames"] + 1):
+        brightest = pictures(Path(folder) / f"{f:04d}.png", shot["size"]).max(-1)
+        white[f], black[f] = float((brightest == 255).mean()), float((brightest <= 1).mean())
+    tests = {
+        "lights keep their detail": max(white.values()) < 0.002,
+        "shadows keep their detail": max(black.values()) < 0.1,
+    }
+    worst = {"blown_out": white, "black": black}
+    return tests, {
+        "most_" + name: {"frame": max(x, key=x.get), "share": max(x.values())}
+        for name, x in worst.items()
+    }
+
+
 def played(film):
-    """The film's sound placed by the time at which each block is played."""
+    """The film's sound placed by the time at which each block is played.
+
+    Some versions of FFmpeg also decode what follows the end of the film. It is left out.
+    """
     rows = _tool(
         *("ffprobe", "-v", "error", "-select_streams", "a", "-show_entries"),
         *("frame=pts_time,nb_samples", "-of", "csv=p=0", film),
@@ -168,7 +190,11 @@ def played(film):
     ).reshape(-1, 2)
     gaps = [q[0] - p[0] - p[1] for p, q in itertools.pairwise(rows)]
     start = max(rows[0][0], 0)
-    return np.concatenate([np.zeros((start, 2), np.float32), data]), gaps, start
+    end = _tool(
+        *("ffprobe", "-v", "error", "-select_streams", "a"),
+        *("-show_entries", "stream=duration_ts", "-of", "csv=p=0", film),
+    )
+    return np.concatenate([np.zeros((start, 2), np.float32), data])[: int(end)], gaps, start
 
 
 def onset(x, around, span=0.06):
@@ -208,7 +234,7 @@ def hearing(film, wav, shot, contact):
         "master is 48 kHz and as long as the picture": form
         == (48000, 2, 2, round(shot["frames"] * 48000 / shot["fps"])),
         "no clipping": float(np.abs(master).max()) < 0.99 and float(np.abs(heard).max()) < 1,
-        "no gap in the film's sound": not any(gaps) and start == 0 and len(heard) >= len(master),
+        "no gap in the film's sound": not any(gaps) and start == 0 and len(heard) == len(master),
         "film sound is the master": max(map(abs, shifts)) <= 1 and fidelity > 12,
         "knock is on the contact": all(t is not None and abs(t) < 3 for t in late.values()),
     }
@@ -319,6 +345,7 @@ def judge(take, against=None, exact=6, quick=True, keep=None):
         facts["contact_second"] = contact
         add(container(take / "film.mp4", shot))
         add(order(take / "film.mp4", take / "frames", shot))
+        add(tones(take / "frames", shot))
         if contact is not None:
             add(hearing(take / "film.mp4", take / "sound" / "mix.wav", shot, contact))
 
