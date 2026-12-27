@@ -156,20 +156,31 @@ def contact_angle(arm):
 
 
 def arm_angle(shot, t):
-    """Leave the stop, swing out, come back over the lens and knock home on the contact frame."""
+    """Leave the stop, swing out, pass the lens at full speed, brake and knock on the contact frame.
+
+    Pass says when the arm crosses the lens, at which angle and how fast, so the picture is
+    covered at the same time and for as long wherever the contact goes.
+    """
     arm = shot["arm"]
-    hit = contact_angle(arm)
-    away = radians(arm["out"]) - hit
+    hit, out = contact_angle(arm), radians(arm["out"])
     leave, turn, end = arm["leave_frame"], arm["turn_frame"], arm["contact_frame"]
     if t <= leave:
         return hit
     if t < turn:
-        return hit + away * ease((t - leave) / (turn - leave))
+        return hit + (out - hit) * ease((t - leave) / (turn - leave))
     if t < end:
-        u = (t - turn) / (end - turn)
-        # Some speed is left at u = 1, so the ball arrives with a real knock.
-        carry = arm["carry"]
-        return hit + away * (1 - (3 - carry) * u * u - (carry - 2) * u**3)
+        cross, there, speed = (arm["pass"][n] for n in ("frame", "angle", "speed"))
+        there, speed = radians(there), -radians(speed)
+        # From rest to full speed the arm covers half of what it would at full speed.
+        start = cross + 2 * (out - there) / speed
+        if not turn <= start < cross < end:
+            raise ValueError("The arm cannot turn, pass the lens and knock in this order")
+        if t < start:
+            return out
+        if t < cross:
+            return blend(start, (out, 0, 0), cross, (there, speed, 0))(t)
+        # Some speed is left at the end, so the ball arrives with a real knock.
+        return blend(cross, (there, speed, 0), end, (hit, -radians(arm["knock"]), 0))(t)
     s = t - end
     hop, life = radians(arm["rebound"]), arm["rebound_frames"]
     return hit + (hop * sin(pi * s / life) if s < life else 0.0)

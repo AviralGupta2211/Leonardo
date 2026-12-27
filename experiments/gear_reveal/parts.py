@@ -433,6 +433,16 @@ def arm(shot, finishes):
         count=48,
         parent=dial,
     )
+    # A domed glass. Its highlight travels while the head passes, a flat one would stand still.
+    edge, steps = big - 0.047, 24
+    dome = [(edge * i / steps, 0.084 + 0.03 * (1 - (i / steps) ** 2)) for i in range(1, steps + 1)]
+    lathe(
+        "Arm | Glass",
+        finishes,
+        [(0.002, 0.114, None), *((r, z, "glass") for r, z in [*dome, (edge, 0.07)])],
+        count=192,
+        parent=dial,
+    )
     drop = a["ball_height"] - height
     stem = lathe(
         "Arm | Stem",

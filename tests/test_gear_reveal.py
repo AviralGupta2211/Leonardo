@@ -4,7 +4,7 @@ import itertools
 import json
 import subprocess
 import sys
-from math import atan2, hypot, pi
+from math import atan2, degrees, hypot, pi
 from pathlib import Path
 
 import pytest
@@ -89,6 +89,27 @@ def test_ball_meets_the_stop_on_the_contact_frame(shot):
     assert min(gap(1 + i / 16) for i in range(shot["frames"] * 16)) > -1e-9
     # The stop is hard. The arm arrives with speed left and does not coast in.
     assert gap(contact - 1) > 0.01
+
+
+def test_arm_passes_the_lens_on_time_wherever_the_contact_goes(shot):
+    arm = shot["arm"]
+    cross, hit = arm["pass"], arm["contact_frame"]
+    for contact in range(hit - 8, hit + 12, 2):
+        moved = json.loads(json.dumps(shot))
+        moved["arm"]["contact_frame"] = contact
+        for t in (1, 20, cross["frame"] - 4.5, cross["frame"]):
+            assert motion.arm_angle(moved, t) == motion.arm_angle(shot, t)
+        # One swing to the pin, without a turn on the way.
+        count = 8 * (contact - arm["turn_frame"])
+        way = [motion.arm_angle(moved, contact - i / 8) for i in range(count)]
+        assert all(near <= far for near, far in itertools.pairwise(way))
+    at = [degrees(motion.arm_angle(shot, cross["frame"] + s)) for s in (-0.01, 0, 0.01)]
+    assert at[1] == pytest.approx(cross["angle"])
+    assert (at[0] - at[2]) / 0.02 == pytest.approx(cross["speed"], rel=1e-3)
+    late = json.loads(json.dumps(shot))
+    late["arm"]["pass"]["speed"] = 1.0
+    with pytest.raises(ValueError, match="in this order"):
+        motion.arm_angle(late, cross["frame"])
 
 
 def test_workshop_light_goes_down_once(shot):
@@ -231,7 +252,7 @@ def test_sound_edits_stay_in_their_own_stem():
     pair = [x["click"][s : s + 9000] for x, s in zip((a, b), start)]
     assert np.abs(pair[0] - pair[1]).max() < 1e-9
     first = int(np.flatnonzero(np.abs(a["arm"] - b["arm"]).sum(1))[0])
-    assert first >= (shot["arm"]["turn_frame"] - 1) * 2000 - 1000
+    assert first >= (shot["arm"]["pass"]["frame"] - 1) * 2000 - 1000
     assert 0.4 < np.abs(sound.mix(a, shot)).max() < 0.9
 
 
@@ -387,7 +408,8 @@ import sys, bpy
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
 for material in bpy.data.materials:
     guides = [n for n in material.node_tree.nodes if n.type == "OUTPUT_AOV"]
-    assert sorted(n.aov_name for n in guides) == ["Surface color", "Surface normal"]
+    names = [] if material.name == "Dial glass" else ["Surface color", "Surface normal"]
+    assert sorted(n.aov_name for n in guides) == names
 clean = bpy.context.scene.node_tree.nodes["Denoise"]
 assert all(clean.inputs[name].is_linked for name in ("Image", "Albedo", "Normal"))
 clean.prefilter = "NONE"

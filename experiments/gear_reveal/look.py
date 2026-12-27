@@ -140,6 +140,31 @@ def metal(
     return material
 
 
+def glass(name, ior=1.5):
+    """A thin clear pane. Both faces mirror a little, more at a flat angle, the rest goes through."""
+    import bpy
+
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    nodes, link = material.node_tree.nodes, material.node_tree.links.new
+    nodes.clear()
+    # Blender turns the ratio around behind the surface, which a thin pane does not do.
+    behind = nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"]
+    fresnel = nodes.new("ShaderNodeFresnel")
+    link(_math(nodes, link, "MULTIPLY_ADD", behind, 1 / ior - ior, ior), fresnel.inputs["IOR"])
+    mirror = nodes.new("ShaderNodeBsdfGlossy")
+    mirror.inputs["Roughness"].default_value = 0.03
+    mix = nodes.new("ShaderNodeMixShader")
+    link(
+        _math(nodes, link, "MINIMUM", _math(nodes, link, "MULTIPLY", fresnel.outputs[0], 1.9), 1),
+        mix.inputs[0],
+    )
+    link(nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
+    link(mirror.outputs[0], mix.inputs[2])
+    link(mix.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    return material
+
+
 def finishes(metals):
     """Material tables by finish name: shared parts, then one set per wheel."""
     steel = metals["driver"]["face"]
@@ -157,7 +182,7 @@ def finishes(metals):
             "Turned brass", (0.80, 0.52, 0.20), 0.20, lay="turned", stretch=0.5, groove=0.0002
         ),
         "knurl": metal("Knurled ring", (0.12, 0.125, 0.135), 0.30, metallic=0.95),
-        "dial": metal("Dial enamel", (0.012, 0.013, 0.016), 0.12, metallic=0.0, wear=0.02),
+        "dial": metal("Dial enamel", (0.012, 0.013, 0.016), 0.36, metallic=0.0, wear=0.02),
         "mark": metal("Ivory marking", (0.72, 0.68, 0.58), 0.45, metallic=0.0, wear=0.0),
         "etch": metal("Laser etching", (0.035, 0.036, 0.040), 0.55, metallic=0.3, wear=0.0),
     }
@@ -166,6 +191,7 @@ def finishes(metals):
     shader.inputs["Coat Weight"].default_value = 1.0
     shader.inputs["Coat Roughness"].default_value = 0.02
     shared["ruby"] = ruby
+    shared["glass"] = glass("Dial glass")
 
     def wheel(label, table):
         """Three colors. Feed, grime, stretch and polish are optional, see metal()."""
@@ -248,13 +274,16 @@ def show_marks(bpy, scene):
 
     Cycles describes a polished surface to the denoiser by what it mirrors. Fine marks on
     the steel then look like noise and get smeared. Here every material hands over its own
-    color and normal, and the compositor denoises with those.
+    color and normal, and the compositor denoises with those. Clear glass has neither, so
+    the surface behind it counts.
     """
     guides = ("Surface color", "Surface normal")
     for name in guides:
         aov = scene.view_layers[0].aovs.add()
         aov.name, aov.type = name, "COLOR"
     for material in bpy.data.materials:
+        if any(n.type == "BSDF_TRANSPARENT" for n in material.node_tree.nodes):
+            continue
         nodes, link, shader = _nodes(material)
         plain = nodes.new("ShaderNodeNewGeometry").outputs["Normal"]
         for name, source in zip(guides, (shader.inputs["Base Color"], shader.inputs["Normal"])):

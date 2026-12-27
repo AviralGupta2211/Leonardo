@@ -59,13 +59,14 @@
     "ball_height": 0.215,
     "head": 2.2,
     "head_radius": 0.35,
-    "contact_frame": 78,
-    "carry": 0.5,
-    "rebound": 0.35,
-    "rebound_frames": 5,
     "leave_frame": 5,
     "out": 244,
-    "turn_frame": 40
+    "turn_frame": 40,
+    "pass": {"frame": 56, "angle": 221.6, "speed": 3.6},
+    "contact_frame": 78,
+    "knock": 0.93,
+    "rebound": 0.35,
+    "rebound_frames": 5
   },
   "light": {
     "strip": [

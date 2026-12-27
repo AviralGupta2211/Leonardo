@@ -204,7 +204,9 @@ def audit(path):
     solid = [o for o in scene.objects if o.type == "MESH" and o.name != "Studio tabletop"]
     trees = {o.name: BVHTree.FromObject(o, deps, epsilon=0.0) for o in _shown(scene, deps, solid)}
     nearest = (1e9, None, None)
-    arm = [o for o in solid if o.name.startswith("Arm |") and o.name != "Arm | Column"]
+    # The column never passes the lens, and the glass hides nothing.
+    clear = ("Arm | Column", "Arm | Glass")
+    arm = [o for o in solid if o.name.startswith("Arm |") and o.name not in clear]
     for t in times:
         _set(scene, t)
         shown = []
@@ -287,12 +289,23 @@ def audit(path):
     swaps = [f for f in range(first + 1, last + 1) if visible[f] != visible[f - 1]]
     swap = shot["swap_frame"]
     changed = bodies["output"]
-    cover = [
-        hidden(scene, deps, f, arm, trees, changed[0], [trees[o.name] for o in changed])
-        for f in (swap - 1, swap, swap + 1)
-    ]
+
+    def covered(f):
+        return hidden(scene, deps, f, arm, trees, changed[0], [trees[o.name] for o in changed])
+
+    cover = {f: covered(f) for f in (swap - 1, swap)}
+    # Follow the cover both ways until the picture shows something else again.
+    for step, f in ((-1, swap - 2), (1, swap + 1)):
+        while first <= f <= last and cover[f - step]["picture_hidden"] == 1:
+            cover[f] = covered(f)
+            f += step
+    cover = [cover[f] for f in sorted(cover)]
     # The last old frame and the first new frame must both show no trace of the wheel.
-    if any(c["rays_to_changed_wheel"] or c["picture_hidden"] < 1 for c in cover[:2]):
+    if any(
+        c["rays_to_changed_wheel"] or c["picture_hidden"] < 1
+        for c in cover
+        if c["frame"] in (swap - 1, swap)
+    ):
         failures.append("the swap is not covered")
     after = shot.get("web_after", {})
     if swaps != ([swap] if after else []):

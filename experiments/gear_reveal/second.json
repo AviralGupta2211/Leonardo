@@ -31,6 +31,7 @@
     "arm.leave_frame": 4,
     "arm.out": 246,
     "arm.turn_frame": 36,
+    "arm.pass": {"frame": 49, "angle": 226, "speed": 3.8},
     "arm.contact_frame": 70,
     "light.world": 0.75,
     "light.room.fade": [21, 46],
