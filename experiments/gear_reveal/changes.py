@@ -157,7 +157,7 @@ if __name__ == "__main__":
     p.add_argument("before", type=Path)
     p.add_argument("after", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument("--frames", default="58,60,62,70,78,96")
+    p.add_argument("--frames", default="57,58,60,62,78,96")
     p.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
