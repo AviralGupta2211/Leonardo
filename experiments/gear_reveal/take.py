@@ -16,6 +16,7 @@ from pathlib import Path
 from time import perf_counter
 
 from experiments.gear_reveal import film, sound
+from experiments.gear_reveal.keys import digest
 from experiments.gear_reveal.stage import load, plan_for
 from experiments.gear_reveal.store import Store, sha256
 
@@ -79,6 +80,9 @@ def make(source, out, store, changes=None, workers=1, threads=0):
         os.replace(out / "part.blend", out / "take.blend")
     lap("project")
     _must("audit", out / "take.blend", out / "audit.json")
+    # An interrupted take goes on with its saved project. Another plan's project is refused.
+    if json.loads((out / "audit.json").read_text())["plan"] != digest(shot):
+        raise ValueError(f"The project in {out} was built from another plan")
     lap("audit")
     _must("keys", out / "take.blend", out / "keys.json")
     keys = json.loads((out / "keys.json").read_text())

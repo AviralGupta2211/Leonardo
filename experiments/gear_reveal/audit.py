@@ -1,5 +1,5 @@
-"""Reopen a saved take and measure it. Nothing here reads the shot file's promises
-for geometry or motion. It reads the evaluated meshes and transforms.
+"""Reopen a saved take and measure it. Geometry and motion come from the evaluated
+meshes and transforms. The plan inside the project says only what they should be.
 
 python -m experiments.gear_reveal.audit TAKE.blend REPORT.json
 """
@@ -10,6 +10,8 @@ import itertools
 import json
 from math import atan2, cos, hypot, sin, tau
 from pathlib import Path
+
+from experiments.gear_reveal.keys import digest
 
 SECTION = 0.0751
 OFFSETS = (-0.25, 0.0, 0.25)
@@ -69,7 +71,15 @@ def measure_wheel(mesh):
     area = sum(
         abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(o, o[1:] + o[:1]))) / 2 for o in ports
     )
-    return outer, len(ports), area, min(hypot(*p) for p in bores[0])
+    return outer, ports, area, min(hypot(*p) for p in bores[0])
+
+
+def stray(ports, planned):
+    """Largest distance from a measured opening to the planned outlines, or None."""
+    if len(ports) != len(planned):
+        return None
+    goal = [p for loop in planned for p in loop]
+    return max(min(hypot(x - a, y - b) for a, b in goal) for loop in ports for x, y in loop)
 
 
 def _set(scene, t):
@@ -99,6 +109,13 @@ def lens(scene, deps):
     focus = abs((target - start).dot(back))
     slope = data.sensor_width / 2 / data.lens
     return start, right, up, -back, focus, slope, data.lens / 1000 / (2 * data.dof.aperture_fstop)
+
+
+def blur(scene, deps, point):
+    """Diameter in pixels to which the lens spreads one point."""
+    start, _, _, ahead, focus, slope, radius = lens(scene, deps)
+    depth = (point - start).dot(ahead)
+    return radius * abs(depth - focus) / depth / (slope * focus) * scene.render.resolution_x
 
 
 def hidden(scene, deps, frame, arm, trees, wheel, wheel_trees, grid=(41, 23)):
@@ -136,9 +153,11 @@ def hidden(scene, deps, frame, arm, trees, wheel, wheel_trees, grid=(41, 23)):
 
 def audit(path):
     import bpy
+    from mathutils import Vector
     from mathutils.bvhtree import BVHTree
 
     from experiments.gear_clearance import certify
+    from experiments.gear_reveal.parts import openings
     from leonardo.gear_check import inspect
 
     bpy.ops.wm.open_mainfile(filepath=str(Path(path).resolve()), use_scripts=False)
@@ -155,10 +174,11 @@ def audit(path):
     for obj in scene.objects:
         if "leo_wheel" in obj:
             bodies.setdefault(obj["leo_wheel"], []).append(obj)
-    measured, webs, cuts = [], {}, {}
+    measured, webs, cuts, found = [], {}, {}, {}
     for obj in _shown(scene, deps, [o for row in bodies.values() for o in row]):
-        cuts[obj.name], openings, area, bore = measure_wheel(obj.evaluated_get(deps).to_mesh())
-        webs[obj.name] = {"openings": openings, "open_area": area, "bore": bore}
+        mesh = obj.evaluated_get(deps).to_mesh()
+        cuts[obj.name], found[obj.name], area, bore = measure_wheel(mesh)
+        webs[obj.name] = {"openings": len(found[obj.name]), "open_area": area, "bore": bore}
     for spec in plan["wheels"]:
         rows = [cuts[o.name] for o in bodies[spec["id"]]]
         gap = max(
@@ -245,8 +265,13 @@ def audit(path):
 
     left = next((i for i, g in enumerate(gaps) if g > 1e-3), None)
     touch = next((times[i] for i in range(left or 0, len(gaps)) if gaps[i] < 1e-5), None)
+    soft = None
     if left is None or touch is None:
         failures.append("the ball never leaves or never returns")
+    else:
+        _set(scene, touch)
+        at = ball.evaluated_get(deps).matrix_world.translation
+        soft = blur(scene, deps, Vector((at.x, at.y, level)))
     if min(gaps) < -2e-6:
         failures.append("the ball enters the stop")
     low = min(ball_z) + bpy.data.objects["Arm | Swing"].location.z
@@ -269,13 +294,22 @@ def audit(path):
     # The last old frame and the first new frame must both show no trace of the wheel.
     if any(c["rays_to_changed_wheel"] or c["picture_hidden"] < 1 for c in cover[:2]):
         failures.append("the swap is not covered")
-    if swaps not in ([], [swap]):
-        failures.append("the web changes outside the cover")
+    after = shot.get("web_after", {})
+    if swaps != ([swap] if after else []):
+        failures.append("the web does not change on the planned frame")
+    for i, spec in enumerate(plan["wheels"]):
+        for frame, designs in ((first, shot["web"]), (last, shot["web"] | after)):
+            name = visible[frame][i]
+            off = stray(found[name], openings(spec, designs[spec["id"]]))
+            webs[name]["off_plan"] = off
+            if off is None or off > 1e-5:
+                failures.append(f"frame {frame} does not show the planned web of {spec['id']}")
     return {
         "passed": not failures,
         "failures": failures,
         "blender": bpy.app.version_string,
         "blend_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
+        "plan": digest(shot),
         "shutter_samples": len(times),
         "gear_check": geometry,
         "clearance": clearance,
@@ -291,6 +325,7 @@ def audit(path):
             "ball_radius": ball_r,
             "stop_radius": pin_r,
             "ball_above_wheel_faces": low - 0.15,
+            "ball_blur_pixels": soft,
         },
         "camera": {
             "closest": nearest[0],

@@ -21,7 +21,8 @@ from experiments.gear_reveal.take import make
 HERE = Path(__file__).resolve().parent
 LATER = {
     "arm.contact_frame": 80,
-    "scope": {"Arm *": [40, 86], "sound": [39, 108]},
+    # The focus follows the contact.
+    "scope": {"Arm *": [40, 86], "Camera": [67, 94], "sound": [39, 108]},
 }
 # Shot file, changes and the store of the run apart. It never holds a picture from the first
 # run. An edit of the sound and an undo change no picture, so they use the store of their take.

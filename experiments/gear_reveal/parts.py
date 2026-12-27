@@ -75,6 +75,13 @@ def cut(mesh, outer_row, inner_row, holes, z, ease, faces, wall):
             mesh.strip(wall, b, a)
 
 
+def openings(spec, design):
+    """The planned outlines of a web's openings, between hub and rim."""
+    root = min(hypot(x, y) for x, y in spec["profile"])
+    hub, rim = 0.138 + root * 0.09, root * 0.82
+    return ports(design, hub + 0.030, rim - 0.030)
+
+
 def wheel_mesh(spec, design):
     """Forge's hub, rim and involute teeth around a new web."""
     root = min(hypot(x, y) for x, y in spec["profile"])
@@ -83,7 +90,7 @@ def wheel_mesh(spec, design):
     hub, rim = 0.138 + root * 0.09, root * 0.82
     foot, back = mesh.ring(hub, TOP), mesh.ring(hub, BOTTOM)
     lip, under = mesh.ring(rim, TOP), mesh.ring(rim, BOTTOM)
-    holes = ports(design, hub + 0.030, rim - 0.030)
+    holes = openings(spec, design)
     cut(mesh, (lip, under), (foot, back), holes, (TOP, BOTTOM), 0.008, "web", "wall")
     end = mesh.turn(
         back,

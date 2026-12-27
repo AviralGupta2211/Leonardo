@@ -14,6 +14,9 @@ import numpy as np
 VIDEO = ["-c:v", "libx264", "-preset", "slow", "-profile:v", "high", "-bf", "2", "-g", "24"]
 COLOR = ["-color_range", "tv", "-color_primaries", "bt709", "-color_trc", "bt709"]
 COLOR += ["-colorspace", "bt709"]
+# Newer versions of FFmpeg leave two of the color tags out of the coded picture. Write them there.
+TAGS = "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1"
+TAGS += ":video_full_range_flag=0"
 
 
 def maker():
@@ -71,7 +74,7 @@ def picture_track(folder, shot, dest):
         "-x264-params",
         "aq-mode=3:open-gop=0:chroma-qp-offset=-6",
     ]
-    command += [*COLOR, "-video_track_timescale", "24000", str(part)]
+    command += [*COLOR, "-bsf:v", TAGS, "-video_track_timescale", "24000", str(part)]
     with subprocess.Popen(command, stdin=subprocess.PIPE) as run:
         for number, x in enumerate(read(folder, shot["frames"], shot["size"]), 1):
             run.stdin.write(finish(x, number, look).tobytes())

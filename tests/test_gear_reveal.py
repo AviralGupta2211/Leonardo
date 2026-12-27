@@ -53,6 +53,24 @@ def test_longer_wide_leaves_the_macro_alone(shot):
     )
 
 
+def test_focus_follows_the_contact_and_nothing_else_moves(shot):
+    plain = json.loads(json.dumps(shot))
+    del plain["camera"]["pull"]
+    later = json.loads(json.dumps(shot))
+    later["arm"]["contact_frame"] += 2
+    hit = shot["arm"]["contact_frame"]
+    start, _, _, back = (hit + f for f in shot["camera"]["pull"]["around_contact"])
+    still, pulled, moved = (motion.camera(s) for s in (plain, shot, later))
+    for t in (1, start, back, shot["frames"]):
+        assert pulled.at(t) == still.at(t)
+    at, was = pulled.at(hit), still.at(hit)
+    assert (at["eye"], at["aim"]) == (was["eye"], was["aim"])
+    assert at["fstop"] == shot["camera"]["pull"]["fstop"] > was["fstop"]
+    far = [hypot(*(a - b for a, b in zip(s["focus"], s["eye"]))) for s in (was, at)]
+    assert far[1] > far[0] + 0.1
+    assert moved.at(hit + 2)["fstop"] == at["fstop"] and moved.at(start + 1) == still.at(start + 1)
+
+
 def test_ball_meets_the_stop_on_the_contact_frame(shot):
     arm = shot["arm"]
     reach = arm["stop_radius"] + arm["ball_radius"]
@@ -146,6 +164,41 @@ def test_store_refuses_a_changed_picture_track(tmp_path):
     path.write_bytes(b"another film")
     with pytest.raises(Mismatch, match="picture track"):
         store.track("x")
+
+
+def test_references_are_filed_under_all_that_shapes_them(tmp_path, monkeypatch):
+    pytest.importorskip("numpy")
+    from experiments.gear_reveal import changes, reference
+
+    take, made = tmp_path / "take.blend", []
+    take.write_text("project")
+
+    def render(take, crop, out, samples, seed):
+        made.append((take.read_text(), crop[1:], samples, seed))
+        out.write_text(repr(made[-1]))
+
+    monkeypatch.setattr(reference, "render", render)
+    monkeypatch.setattr(reference, "_blender", lambda: ["4.5"])
+    monkeypatch.setattr(changes, "picture", lambda path: path.read_text())
+    folder = tmp_path / "references"
+    # One label for all of them, as a careless second run would have it.
+    asked = [(("teeth", 12, 300, 420), 32), (("teeth", 96, 300, 420), 512)]
+    asked += [(("teeth", 96, 300, 420), 32), (("teeth", 96, 301, 420), 512)]
+    for crop, samples in asked:
+        pair = reference.pair(take, crop, folder, samples)
+        assert pair == [repr(("project", crop[1:], samples, seed)) for seed in (1001, 2002)]
+    assert len(made) == len(set(made)) == 8
+    reference.pair(take, ("other label", 96, 300, 420), folder, 512)
+    assert len(made) == 8
+    take.write_text("another project")
+    assert "another" in reference.pair(take, *asked[1][:1], folder, 512)[0]
+    pictures = sorted(folder.glob("*.png"))
+    pictures[0].write_text(pictures[1].read_text())
+    with pytest.raises(Mismatch):
+        for text in ("project", "another project"):
+            take.write_text(text)
+            for crop, samples in asked:
+                reference.pair(take, crop, folder, samples)
 
 
 def test_frame_lists_and_changed_parts():
@@ -264,6 +317,7 @@ def saved(tmp_path_factory):
         (folder / f"{name}.json").write_text(json.dumps(shot))
         done = _step("stage", folder / f"{name}.json", folder / f"{name}.blend")
         assert done.returncode == 0, done.stderr
+        (folder / f"{name}-plan.json").write_text(json.dumps(load(folder / f"{name}.json")))
     return folder
 
 
@@ -287,6 +341,29 @@ def test_saved_projects_pass_the_audit(saved):
 def test_audit_refuses_a_change_in_plain_sight(saved, name):
     code, report = _audit(saved, name)
     assert code == 1 and "the swap is not covered" in report["failures"]
+
+
+def test_audit_wants_the_planned_web_on_screen(saved):
+    """The approved project claims to be the revision."""
+    from experiments.gear_reveal import faults
+
+    good = json.loads((saved / "revision-plan.json").read_text())
+    (saved / "claims.json").write_text(json.dumps(good))
+    faults._blender("unchanged", saved / "approved.blend", saved / "claims.blend", 62)
+    code, report = _audit(saved, "claims")
+    assert code == 1 and "the web does not change on the planned frame" in report["failures"]
+    assert "frame 108 does not show the planned web of output" in report["failures"]
+
+
+def test_take_does_not_go_on_with_another_project(saved, tmp_path):
+    from experiments.gear_reveal import take
+
+    plan = load(saved / "revision.json")
+    (tmp_path / "shot.json").write_text(json.dumps(plan))
+    (tmp_path / "take.blend").write_bytes((saved / "approved.blend").read_bytes())
+    with pytest.raises(ValueError, match="another plan"):
+        take.make(saved / "revision.json", tmp_path, tmp_path / "store")
+    assert not list((tmp_path / "store").glob("*.png"))
 
 
 def test_keys_find_the_frames_that_change(saved):

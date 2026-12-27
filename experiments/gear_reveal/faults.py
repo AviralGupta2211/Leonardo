@@ -29,6 +29,11 @@ def _inside(kind, take, out, frame):
 
     bpy.ops.wm.open_mainfile(filepath=str(Path(take).resolve()), use_scripts=False)
     scene = bpy.context.scene
+    if kind == "unchanged":
+        # The approved project claims to be the revision.
+        scene["leo_shot"] = json.dumps(json.loads(Path(out).with_suffix(".json").read_text()))
+        bpy.ops.wm.save_as_mainfile(filepath=str(Path(out).resolve()), compress=True)
+        return
     old, new = (bpy.data.objects["output | " + name] for name in ("before", "after"))
     if kind == "drift":
         new.rotation_euler.z += 0.004
@@ -64,7 +69,7 @@ def _shift(source, dest, samples):
     os.replace(part, dest)
 
 
-KINDS = ("stale", "old-frame", "repeat", "drift", "click", "click-film")
+KINDS = ("stale", "old-frame", "repeat", "drift", "unchanged", "click", "click-film")
 
 
 def plant(kind, take, out, approved=None, frame=62):
@@ -86,6 +91,12 @@ def plant(kind, take, out, approved=None, frame=62):
         elif kind == "drift":
             _blender(kind, take / "take.blend", work / "bad.blend", frame)
             _place(work / "bad.blend", out / "take.blend")
+        elif kind == "unchanged":
+            (work / "bad.json").write_text(json.dumps(shot))
+            _blender(kind, Path(approved) / "take.blend", work / "bad.blend", frame)
+            _place(work / "bad.blend", out / "take.blend")
+            for old in sorted((Path(approved) / "frames").glob("*.png")):
+                _place(old, out / "frames" / old.name)
         elif kind in ("click", "click-film"):
             _shift(sound, work / "late.wav", 480)
             if kind == "click":

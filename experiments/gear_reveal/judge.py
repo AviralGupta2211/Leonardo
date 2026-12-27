@@ -23,6 +23,8 @@ from pathlib import Path
 
 import numpy as np
 
+from experiments.gear_reveal.keys import digest
+
 # Quick looks compare small, noisy pictures. Their worst hundredth differs by 25 steps of 255
 # or less when all is well, and by 100 or more in a neighbouring frame or a stale reflection.
 WRONG = 45
@@ -312,6 +314,7 @@ def judge(take, against=None, exact=6, quick=True, keep=None):
             "audit", take / "take.blend", work / "audit.json"
         )
         audit = json.loads((work / "audit.json").read_text())
+        tests["project holds the plan"] = audit["plan"] == digest(shot)
         contact = audit["contact"]["second"]
         facts["contact_second"] = contact
         add(container(take / "film.mp4", shot))

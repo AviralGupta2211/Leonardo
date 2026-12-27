@@ -78,14 +78,21 @@ class Path:
         return {n: v if self.shape[n] else v[0] for n, v in out.items()}
 
 
+def ease(u):
+    """From 0 to 1 without a jump in speed or acceleration."""
+    u = min(max(u, 0.0), 1.0)
+    return u**3 * (10 - 15 * u + 6 * u * u)
+
+
 class Camera:
     """A steady wide drift, a push, then macro keys that never depend on the other two.
 
     Hold keeps the wide drifting for that many extra frames. The push gives them up.
+    Pull takes the focus from the wheels toward one spot and back, see pulled().
     """
 
-    def __init__(self, wide, macro, hold=0):
-        self.wide, self.macro = Path(wide), Path(macro)
+    def __init__(self, wide, macro, hold=0, pull=None):
+        self.wide, self.macro, self.pull = Path(wide), Path(macro), pull
         self.leave, self.join = wide[-1]["frame"] + hold, macro[0]["frame"]
         if len(wide) != 2 or self.leave >= self.join:
             raise ValueError("The wide drift has two keys and ends before the macro")
@@ -95,18 +102,46 @@ class Camera:
             for n in a
         }
 
+    def pulled(self, now, t):
+        """Share is how far the focus goes toward the spot, counted in one over distance.
+
+        Eye and aim stay. The lens closes to the f-stop of the pull, so the wheels stay clear.
+        """
+        start, there, leave, back = self.pull["frames"]
+        level = ease((t - start) / (there - start)) - ease((t - leave) / (back - leave))
+        if not level:
+            return now
+        ahead = [a - e for a, e in zip(now["aim"], now["eye"])]
+        long = hypot(*ahead)
+        near, far = (
+            sum((p - e) * a for p, e, a in zip(point, now["eye"], ahead)) / long
+            for point in (now["focus"], self.pull["spot"])
+        )
+        share = self.pull["share"] * level
+        step = 1 / ((1 - share) / near + share / far) - near
+        focus = [p + step * a / long for p, a in zip(now["focus"], ahead)]
+        fstop = now["fstop"] + (self.pull["fstop"] - now["fstop"]) * level
+        return now | {"focus": focus, "fstop": fstop}
+
     def at(self, t):
         if t <= self.leave:
             return self.wide.at(t)
         if t >= self.join:
-            return self.macro.at(t)
+            now = self.macro.at(t)
+            return self.pulled(now, t) if self.pull else now
         out = {n: [f(t) for f in fs] for n, fs in self.push.items()}
         return {n: v if self.wide.shape[n] else v[0] for n, v in out.items()}
 
 
 def camera(shot):
-    cam = shot["camera"]
-    return Camera(cam["wide"], cam["macro"], cam.get("wide_hold", 0))
+    """The camera of a shot. A pull is timed from the contact and aims at the ball there."""
+    cam, arm = shot["camera"], shot["arm"]
+    pull = cam.get("pull")
+    if pull:
+        spot = (*tip(arm, contact_angle(arm)), arm["ball_height"])
+        frames = [arm["contact_frame"] + f for f in pull["around_contact"]]
+        pull = pull | {"spot": spot, "frames": frames}
+    return Camera(cam["wide"], cam["macro"], cam.get("wide_hold", 0), pull)
 
 
 def contact_angle(arm):
@@ -127,8 +162,7 @@ def arm_angle(shot, t):
     if t <= leave:
         return hit
     if t < turn:
-        u = (t - leave) / (turn - leave)
-        return hit + away * u**3 * (10 - 15 * u + 6 * u * u)
+        return hit + away * ease((t - leave) / (turn - leave))
     if t < end:
         u = (t - turn) / (end - turn)
         # Some speed is left at u = 1, so the ball arrives with a real knock.
@@ -143,8 +177,7 @@ def room_level(shot, t):
     """The workshop light goes down while the inspection strip comes across."""
     room = shot["light"]["room"]
     a, b = room["fade"]
-    u = min(max((t - a) / (b - a), 0.0), 1.0)
-    return 1 + (room["dim"] - 1) * u**3 * (10 - 15 * u + 6 * u * u)
+    return 1 + (room["dim"] - 1) * ease((t - a) / (b - a))
 
 
 def tip(arm, angle):
