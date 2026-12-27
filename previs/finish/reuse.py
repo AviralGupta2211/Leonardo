@@ -99,11 +99,20 @@ class Store:
     def whole(self, name: str) -> bool:
         """Whether an entry is there and as it was written, without unpacking it."""
         self.used.add(name)
+        return self._sealed(name)
+
+    def _sealed(self, name: str) -> bool:
+        # An unrelated file can be arbitrarily large. Check the header first and
+        # stream the remainder so eviction never needs a full copy in memory.
         try:
-            seal, rest = (self.folder / name[:2] / name).read_bytes().split(b"\n", 1)
-        except (OSError, ValueError):
+            with (self.folder / name[:2] / name).open("rb") as file:
+                seal = file.read(65)
+                if not re.fullmatch(rb"[0-9a-f]{64}\n", seal):
+                    return False
+                content = hashlib.file_digest(file, lambda: hashlib.sha256(name.encode()))
+                return seal[:-1] == content.hexdigest().encode()
+        except OSError:
             return False
-        return seal == digest(name.encode(), rest).encode()
 
     def get(self, name: str) -> tuple[np.ndarray | None, dict, str]:
         """The array, its record and what was found: "kept", "new" or "damaged"."""
@@ -164,13 +173,13 @@ class Store:
         """Remove entries until the store fits into `limit` bytes. Gives back how many went.
 
         First goes what this run did not use, the oldest first, then the rest by its `worth`, the lowest first.
-        What is not in there goes last. Only files that the store wrote can go: a name of 64 hex digits in
-        the folder of its first two. Anything else in there is left alone and not counted.
+        What is not in there goes last. A plausible name alone cannot establish ownership.
+        Leave unverified files alone even if that means the directory stays over budget.
         """
         worth, found = worth or {}, []
         for file in self.folder.glob("??/*"):
             if (re.fullmatch("[0-9a-f]{64}", file.name) and file.parent.name == file.name[:2]
-                    and file.is_file() and not file.is_symlink()):
+                    and not file.parent.is_symlink() and not file.is_symlink() and file.is_file()):
                 info, name = file.stat(), file.name
                 rank = worth.get(name, 1 << 30) if name in self.used or name in worth else -1
                 found.append((rank, info.st_mtime_ns, info.st_size, file))
@@ -178,6 +187,8 @@ class Store:
         for _, _, size, file in sorted(found, key=lambda e: e[:2]):
             if total <= limit:
                 break
+            if not self._sealed(file.name):
+                continue
             file.unlink(missing_ok=True)
             total, gone = total - size, gone + 1
         return gone

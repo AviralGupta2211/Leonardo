@@ -134,19 +134,13 @@ def split(plan: dict, number: int, at: int) -> dict:
     rise, fall = first.get("fade", [0, 0])
     if rise > at or fall > first["frames"] - at:
         raise media.ToolError("the cut would fall into a fade")
-    rest = first["frames"] - at
     _shift(second, at)
     first["frames"] = at
     if rise or fall:
         first["fade"], second["fade"] = [rise, 0], [0, fall]
-    own = second.pop("own", None)
-    if own is not None:
-        # The sound stays in one, under both halves, or the cut would be heard.
-        fps = Fraction(str(new.get("fps", 24)))
-        own = dict(own) if isinstance(own, dict) else {"gain": own}
-        carry = own.get("carry", 0)
-        own.setdefault("fade", [max(own.get("lead", 0), 0.04), max(carry, 0.04)])
-        first["own"] = {**own, "carry": max(carry, 0.02) + float(rest / fps)}
+    if second.get("own") is not None:
+        # Mix once across the entire take, even when this internal cut moves again.
+        second["own"] = {"continue": True}
     new["pieces"].insert(number, second)
     return new
 
@@ -163,10 +157,24 @@ def again(plan: dict, number: int, name: str) -> dict:
     # A new name would draw another path for the hand where none was written down.
     seed = camera.read_camera(old, new["cameras"][old]).seed
     new["cameras"][name] = {**copy.deepcopy(new["cameras"][old]), "seed": seed}
-    new["jolts"] = [j for one in new.get("jolts", []) for j in (
-        [one, {**one, "id": f"{one['id']} {name}", "camera": name}] if one.get("camera") == old else [one])]
-    if not new["jolts"]:
-        del new["jolts"]
+    overrides = new["cameras"][name].get("jolts", {})
+    used = {j["id"] for j in new.get("jolts", [])}
+    jolts = []
+    for one in new.get("jolts", []):
+        jolts.append(one)
+        if one.get("camera") != old:
+            continue
+        label = f"{one['id']} {name}"
+        identity, number = label, 2
+        while identity in used:
+            identity, number = f"{label} {number}", number + 1
+        used.add(identity)
+        # Preserve the order in which overlapping impulses are summed.
+        jolts.append({**one, "id": identity, "camera": name})
+        if one["id"] in overrides:
+            overrides[identity] = overrides.pop(one["id"])
+    if jolts:
+        new["jolts"] = jolts
     piece["camera"] = name
     return new
 

@@ -333,6 +333,10 @@ movement stands under `cameras`, and `view`, `hand` and `rumble` are no longer s
 
 - **Two pieces with one camera** are one shot, before and after a split. Two uses that should be directed
   apart need two cameras. A camera belongs to one take.
+- When a take has its own sound, `split` keeps the mix settings on the first piece and writes
+  `"own": {"continue": true}` on the following piece. Moving the internal cut keeps the original
+  sound, lead and fade across both parts. A continuation needs consecutive frames of the same
+  take at the same speed. To edit their sound independently, give each piece its own mix settings.
 - **A slower, faster or held piece** slows, speeds up or holds its camera too.
 - **On the clock of the film** stay grain, rain, fades, `rumble` and a jolt with `at`. A jolt with `camera` and
   `frame` stays on that frame of the take. Every jolt needs an `id`. `side` is 1 or -1, `reach` is how many
@@ -361,9 +365,11 @@ in full. The same plan gives the same file, whatever was in the folder before.
 
 - **The coded film is not the one that polish.py makes without it.** The pictures before coding are the same. Each part
   starts with a whole picture, which costs a little size.
-- `kept/` holds finished pictures, packed without loss, and sounds. `parts/` holds the coded parts. Together they stay
-  within `--keep-mb`, 2000 unless given. Older films go first, then the pictures far from every cut. The
-  parts of the newest film always stay. On a full disk the film is still made, and less is kept.
+- `kept/` holds finished pictures, packed without loss, and sounds. `parts/` holds the coded parts. Use separate
+  directories for inputs. These two cache folders and their storage buckets must be real directories.
+  The retention target `--keep-mb` defaults to 2000. Older films go first, then the pictures far from every cut.
+  Eviction verifies entries and paired files before removal. The newest parts, unrelated files and unverifiable
+  entries stay even when the folders exceed the target. A failed optional cache write need not stop the export.
 - Titles are kept too, under the content of their font.
 - `--only` and `--still` work without it.
 
