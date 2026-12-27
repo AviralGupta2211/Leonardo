@@ -315,6 +315,13 @@ so time grows with frames and pixels.
 - Noise above about 15 steps moves even the blurred picture that `flicker.py` uses to tell what
   holds still, so it is taken for movement and left out of the shimmer. A picture that noisy
   fails by eye first; the number is for the range where the eye is unsure.
+- A camera that pans or tilts slowly over fine texture reads as shimmer. `flicker.py` counts a
+  pixel as still when the blurred picture around it changes by no more than 2 steps. Brick or
+  gravel that slides a pixel or two a frame passes that test on its flat faces, and its grain
+  sliding underneath is then counted as wobble. The wall film's third shot read 4.28 (worst patch
+  6.33) under a camera that tilts 7 to 10 pixels a frame; with three frames lined up by hand, flat
+  brick faces changed by 2.3 steps, against 1.5 to 1.8 in the shot where the camera stands still.
+  The figure for a shot with a moving camera is an upper bound: settle it on crops at full size.
 - A contact sheet is a tenth of the picture's size and averages noise away. Shimmer and speckle
   are judged on crops at full size, three frames in a row.
 - `contact_sheet.py --cuts` on a film without cuts exits 2 with `there are no frames to show`.

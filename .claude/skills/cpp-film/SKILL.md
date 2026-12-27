@@ -6,7 +6,8 @@ description: Make a film, shot, title sequence, simulation or motion guide by wr
 # Films written in C++
 
 `films/` holds a film kit: a header-only C++17 library (`films/kit`, namespace `lk`) with a path
-tracer, a denoiser, a lens and grade, rigid bodies, water, a black hole, procedural worlds,
+tracer, frames that share their samples, a denoiser, a lens and grade, rigid bodies and masonry,
+water, a black hole, procedural worlds,
 mannequins, camera craft, 2D type and synthesized sound. A film is one program,
 `films/<name>/film.cpp`. It needs a C++ compiler and the `ffmpeg` command, nothing else. There is
 no GPU in the loop: everything runs on the CPU, so budget is the constraint that shapes every
@@ -61,13 +62,20 @@ they cost least.
 7. **Guide pass.** `--mode guide --check`. Look at a contact sheet. Fix timing, framing and screen
    direction here, where a frame costs a fraction of a second.
 8. **Stills for the look.** `--stills 2` renders two full-quality frames per shot. Judge light,
-   material, exposure and focus on these, at full size. Change one thing at a time.
+   material, exposure and focus on these, at full size. Change one thing at a time. Add
+   `--temporal 0` while the look is still moving: once frames share samples (step 10) a lone
+   still renders its neighbours too and costs seven frames.
 9. **Preview with sound.** `--mode preview --check` (quarter-size render, full-size file, sound on).
    Then `python3 films/tools/review.py renders/<name> --mode preview`.
-10. **Final.** `--mode final --resume --keep-cache`, in the background, logged to a file. Redo one
-    shot with `--shot N`; change only the look with `--regrade` (no rendering).
-11. **Review the final as a stranger would.** Contact sheet, cut sheet (`--cuts 3`), native-size
-    crops, the sound report. Then give stills to a reviewer that has not seen the code or the shot
+10. **Final.** Render at full size and set `film.temporal.radius = 3`: every final frame then also
+    uses the samples of the three frames on each side of it. That removes the boiling a denoiser
+    leaves when it sees one frame at a time, and over a shot it costs no extra renders
+    (`films/kit/docs/temporal.md`). Then `--mode final --resume --keep-cache`, in the background,
+    logged to a file. Redo one shot with `--shot N`; change only the look with `--regrade` (no
+    rendering).
+11. **Review the final as a stranger would.** Contact sheet, cut sheet (`--cuts 3`), the sound
+    report, and native-size crops of the subject in three frames in a row. `review.py` must pass,
+    and its stability table must show no patch over the limit. Then give stills to a reviewer that has not seen the code or the shot
     list and ask for a list of defects, not a score. Fix the worst first. Stop when a round finds
     nothing a viewer would notice in motion, or when two rounds in a row change nothing measurable.
 12. **Hand over** the video, the contact sheet, and a README beside the film with the shot list,
@@ -81,6 +89,15 @@ they cost least.
 - **Look at native-size crops.** A contact sheet shows composition and continuity. Noise,
   stair-stepped edges, speckles and banding only show at one screen pixel per image pixel:
   `contact_sheet.py --at N --crop X,Y,W,H`.
+- **Judge noise in motion, on the subject.** Take the same native-size crop from three frames in
+  a row and flip between them. Noise that looks like fine grain in one frame boils when it
+  changes every frame, and a shimmer figure averaged over the whole frame hides it behind a
+  quiet background. Two films here passed a review made of contact sheets and a frame mean and
+  were turned down on first viewing for exactly this. `flicker.py` reports the worst patch of
+  the picture for that reason.
+- **Render the final at full size.** Rendering at two thirds and enlarging softens every edge
+  and every texture, and it is the first thing a viewer sees. Save time with shared samples and
+  a lower sample count, not with fewer pixels.
 - **Exposure convention.** A white diffuse surface facing the key renders as about 1.0; mid grey is
   0.18. `cine::sun_sky`, `cine::three_point` and `cine::set_irradiance` set lights to that level.
   Ride exposure per shot with `Look::exposure`, in stops, as an operator would.
@@ -136,11 +153,12 @@ numbers and a list of limits. Read the page before using the module.
 | Meshes, materials, lights, camera | `scene.h` | `lk`, `lk::shape` | `films/ARCHITECTURE.md` |
 | Easing, tracks, splines | `anim.h` | `lk`, `lk::ease` | header comments |
 | Path tracing, sky, fog, volumes | `render.h` | `lk::rt` | `render.md` |
+| Frames that share their samples | `temporal.h` | `lk::temporal` | `temporal.md` |
 | Denoise, lens, grade, grain | `post.h` | `lk::post`, `lk::Look` | `post.md` |
 | Framing, lenses, moves, light rigs | `cine.h` | `lk::cine` | `cine.md` |
 | Expectations on measured frames | `check.h` | `lk::check` | `check.md` |
 | Synthesized sound and mixing | `audio.h` | `lk::audio` | `audio.md` |
-| Rigid bodies, stacking, breaking | `rigid.h` | `lk::rigid` | `rigid.md` |
+| Rigid bodies, stacking, breaking, bonded masonry | `rigid.h` | `lk::rigid` | `rigid.md` |
 | Ocean, particles, smoke | `fluid.h` | `lk::fluid` | `fluid.md` |
 | Black hole with bent light | `blackhole.h` | `lk::bh` | `blackhole.md` |
 | Noise, terrain, scatter, clouds, stars | `proc.h` | `lk::noise`, `lk::sdf`, `lk::proc` | `proc.md` |
@@ -165,6 +183,7 @@ make -C films test                  build and run every kit test
                      --stills K                  K full-quality stills per shot
                      --resume                    keep what is already on disk
                      --regrade                   new look from cached frames, no rendering
+                     --temporal N                frames on each side that share samples (0 is off)
                      --res WxH --scale S --spp N --threads N --out DIR --no-audio
 
 python3 films/tools/review.py renders/<name> --mode preview    probe, cuts, flicker, sound, one report
@@ -201,12 +220,15 @@ A guide is read by a video model, not by a person.
 | What you see | Cause | What to do |
 |---|---|---|
 | Single bright pixels that change every frame | A small bright light found only by reflection | Leave `rt::settings().firefly` on, set `final_q.clamp_indirect`, enlarge the light, or raise samples on those frames |
-| Stair-stepped or smeared edges on fast objects | The denoiser cannot tell blur from noise | `post::DenoiseParams::keep_motion = 3` keeps what moves from the raw render; give those frames three times the samples |
-| Speckled or waxy out-of-focus areas | Too few lens samples for a large blur | `post::DenoiseParams::defocus = 0.5`, or stop down a little |
+| The subject boils or crawls in motion though each still looks clean | Each frame was denoised alone, so what the denoiser could not resolve changes every frame | `film.temporal.radius = 3`, then `flicker.py`: the worst patch must be under 4 |
+| Stair-stepped, ragged or speckled edges on fast objects | Too few samples where blur mixes two surfaces, and the denoiser cannot tell blur from noise | With `film.temporal.radius` set the kit finds those pixels, draws them again (`film.temporal.streak` times the samples) and smooths the blur. Without it: `post::DenoiseParams::keep_motion = 3` and three times the samples on those frames |
+| Speckled or waxy out-of-focus areas | Too few lens samples for a large blur | `post::DenoiseParams::defocus = 0.5`, or stop down a little. What moves while out of focus is covered by the row above |
 | The sun lights the scene but is not in the picture | `cine::sun_sky` uses a gradient sky with no disc | Put fog between the lens and the sun, or add a small visible light where the sun should be |
 | Stars or fine sparkle dimmed | Denoiser on a render that had no noise | Set `film.denoise` to a function that does nothing |
 | Flicker report fails on a preview | Eight-sample grain reads as shimmer | Judge flicker on the final or on stills, not on previews |
 | Shimmer over the limit at the same level in every shot of a final | The look's grain, not the render: 0.02 is heavy on a bright picture | Build with the grain at 0, `--regrade`, measure again. If that is steady, lower the grain (0.009 to 0.012 on bright pictures) and `--regrade`; more samples will not help |
+| Shimmer over the limit only in a shot whose camera pans or tilts over brick, gravel or foliage | Fine texture sliding a pixel or two a frame: `flicker.py` takes slow movement for stillness and counts the sliding grain as wobble | Take the worst patch from three frames in a row at full size. If the surface is the same in all three, say so in the film's README with the numbers and leave the review failing; do not raise the limit. If it crawls, it is noise: see the rows above |
+| `review.py` reports a true peak over -1 dBTP although the score's own line says -1.07 | The film file carries AAC, and the encoder adds a fraction of a decibel where the limiter works hard | `mix.master.ceiling_db = -1.5f` in `film.score`, then run the final again with `--resume`: the shots are kept and only the sound and the join are redone |
 | A particle fluid renders as a white blob | Splashing particles without a meshed surface | Use the ocean surface for open water; keep particle water for spray |
 | A check fails with "no clear motion" | The camera tracks the object, so it is still on screen | Check `still()` in that shot and direction in the shots around it |
 | The first or last frame is dead in a reel | A fade that reaches black | Fade from and to a dim picture, not to black |
@@ -228,6 +250,7 @@ Each ends with what it means for the kit. Open the one that matches the problem 
 
 `films/event-horizon` (a black hole, four shots, a title), `films/endgame` (a chess endgame in
 glass and brass, rack focus, a falling king), `films/flood` (an ocean at dawn), `films/break` (a
-wrecking ball through a brick wall, with two shots in slow motion) and `films/chase` (a motion
+wrecking ball through a bonded brick wall that fails along its joints, with dust and two shots in
+slow motion) and `films/chase` (a motion
 guide: a runner, a car, a corner). Each README gives the shot list, the look and why, the costs
 and what is still wrong. Read one before directing your own.
