@@ -93,9 +93,15 @@ def run(way: str, folder: Path, given: dict, by: int, size: tuple, crf: int, dra
     folder.mkdir(parents=True, exist_ok=True)
     script = folder / "step.py"
     script.write_text(STEP.format(path=MODULES, args=(way, str(folder), given, by, size, crf, draw)))
+    # Only in this benchmark's private scratch folder. A warm edit keeps reuse.json
+    # and all cache entries, but must produce its own counters.
+    counters = folder / "film/report.json"
+    counters.unlink(missing_ok=True)
     subprocess.run([sys.executable, str(script)], stdout=subprocess.DEVNULL, check=True)
     out = {}
-    report = json.loads((folder / "film/report.json").read_text("utf-8")).get("reuse")
+    report = json.loads(counters.read_text("utf-8")).get("reuse")
+    if way in ("reuse", "parts") and not report:
+        raise ValueError("missing work counts")
     if report:
         out |= {"pictures_made": report["pictures"]["made"], "sounds_made": report["sound"]["made"]}
         out |= {"pictures_coded": report["coded_again"]} if way == "parts" else {}

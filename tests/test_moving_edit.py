@@ -543,3 +543,27 @@ def test_timing_driver_keeps_a_failed_delivery_and_the_completed_work(tmp_path, 
         assert (step["round"], step["way"]) == (1, "pieces")
     if failure == "editor exit":
         assert step["exit_code"] == 7
+
+
+@pytest.mark.parametrize("omit", ["file", "counts"])
+def test_timing_driver_refuses_a_stale_report_on_the_second_edit(tmp_path, monkeypatch, omit):
+    bench = script("219-moving-edit/bench.py")
+    folder = tmp_path / "film"
+    folder.mkdir()
+    previous = folder / "reuse.json"
+    previous.write_text("cache index")
+    calls = []
+
+    def deliver(args, **options):
+        if not calls:
+            work = {"pictures": {"made": 144}, "sound": {"made": 3}}
+            (folder / "report.json").write_text(json.dumps({"reuse": work}))
+        elif omit == "counts":
+            (folder / "report.json").write_text("{}")
+        calls.append(args)
+
+    monkeypatch.setattr(bench.subprocess, "run", deliver)
+    assert bench.run("reuse", tmp_path, {}, 0, (320, 136), 16, True)["pictures_made"] == 144
+    with pytest.raises((FileNotFoundError, ValueError)):
+        bench.run("reuse", tmp_path, {}, 3, (320, 136), 16, False)
+    assert len(calls) == 2 and previous.read_text() == "cache index"
