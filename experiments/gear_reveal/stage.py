@@ -126,6 +126,9 @@ def build(bpy, shot):
         _between(carrier)
         wheels[name] = carrier
 
+    specs = {w["id"]: w for w in plan["wheels"]}
+    parts.bench(shot.get("bench", []), specs, sets, shared)
+
     pivot = parts.arm(shot, shared)
     parts.stop(shot, shared)
     for frame in range(last + 2):
@@ -216,6 +219,8 @@ def settings(scene, shot):
     c.use_adaptive_sampling = True
     c.adaptive_min_samples = 12
     c.adaptive_threshold = shot["render"]["threshold"]
+    # With a dozen lamps the light tree costs a quarter more time and saves no noise.
+    c.use_light_tree = False
     c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
     c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
     c.denoising_prefilter = "ACCURATE"

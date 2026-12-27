@@ -30,13 +30,35 @@ def _noise(nodes, link, vector, scale, detail=3.0, dims="3D", rough=0.55):
     return node.outputs["Fac"]
 
 
+def _tint(nodes, link, shader, color, shade):
+    """Darken the base color by a texture. The denoiser sees color, so the texture survives."""
+    tone = nodes.new("ShaderNodeMix")
+    tone.data_type, tone.blend_type = "RGBA", "MULTIPLY"
+    tone.inputs[0].default_value = 1.0
+    tone.inputs[6].default_value = (*color, 1)
+    link(shade, tone.inputs[7])
+    link(tone.outputs[2], shader.inputs["Base Color"])
+
+
 def metal(
-    name, color, rough, *, metallic=1.0, lay=None, stretch=0.0, groove=0.0, wear=0.07, film=0.0
+    name,
+    color,
+    rough,
+    *,
+    metallic=1.0,
+    lay=None,
+    stretch=0.0,
+    groove=0.0,
+    wear=0.07,
+    film=0.0,
+    feed=105,
+    grime=1.1,
 ):
     """Lay is the tool direction: turned, ground (along Z), brushed (along X) or None.
 
     Stretch lengthens highlights across the tool marks. Groove tilts the surface by
-    those marks. Wear varies the polish in soft patches, as handling does.
+    those marks. Wear varies the polish in soft patches, as handling does. Feed is the
+    number of marks per scene unit. Grime is how much darker the deep marks are.
     """
     import bpy
 
@@ -71,8 +93,8 @@ def metal(
             across = _math(nodes, link, "ADD", y, z)
         else:
             across = z
-        coarse = _noise(nodes, link, across, 105, 1, "1D", 0.7)
-        fine = _noise(nodes, link, across, 420, 0, "1D")
+        coarse = _noise(nodes, link, across, feed, 1, "1D", 0.7)
+        fine = _noise(nodes, link, across, 4 * feed, 0, "1D")
         # From far away the fine marks are thinner than a pixel. Fade them to their mean.
         near = nodes.new("ShaderNodeMapRange")
         for i, v in zip(range(1, 5), (1.5, 3.2, 0.35, 0.0)):
@@ -87,14 +109,9 @@ def metal(
         polish = _math(
             nodes, link, "ADD", polish, _math(nodes, link, "MULTIPLY_ADD", lines, 0.14, -0.07)
         )
-        # Tool marks also hold a little grime. The denoiser sees color, so they survive it.
-        tone = nodes.new("ShaderNodeMix")
-        tone.data_type, tone.blend_type = "RGBA", "MULTIPLY"
-        tone.inputs[0].default_value = 1.0
-        tone.inputs[6].default_value = (*color, 1)
-        shade = _math(nodes, link, "MULTIPLY_ADD", lines, 1.1, 0.42)
-        link(_math(nodes, link, "MINIMUM", shade, 1.12), tone.inputs[7])
-        link(tone.outputs[2], shader.inputs["Base Color"])
+        # Tool marks also hold a little grime.
+        shade = _math(nodes, link, "MULTIPLY_ADD", lines, grime, 1 - 0.527 * grime)
+        _tint(nodes, link, shader, color, _math(nodes, link, "MINIMUM", shade, 1.12))
         if groove:
             bump = nodes.new("ShaderNodeBump")
             bump.inputs["Strength"].default_value = 1.0
@@ -140,7 +157,7 @@ def finishes(metals):
             "Turned brass", (0.80, 0.52, 0.20), 0.20, lay="turned", stretch=0.5, groove=0.0002
         ),
         "knurl": metal("Knurled ring", (0.12, 0.125, 0.135), 0.30, metallic=0.95),
-        "dial": metal("Dial enamel", (0.012, 0.013, 0.016), 0.32, metallic=0.0, wear=0.02),
+        "dial": metal("Dial enamel", (0.012, 0.013, 0.016), 0.12, metallic=0.0, wear=0.02),
         "mark": metal("Ivory marking", (0.72, 0.68, 0.58), 0.45, metallic=0.0, wear=0.0),
         "etch": metal("Laser etching", (0.035, 0.036, 0.040), 0.55, metallic=0.3, wear=0.0),
     }
@@ -150,24 +167,20 @@ def finishes(metals):
     shader.inputs["Coat Roughness"].default_value = 0.02
     shared["ruby"] = ruby
 
-    def wheel(label, colors):
-        color, web, flank = colors["face"], colors["web"], colors["flank"]
+    def wheel(label, table):
+        """Three colors. Feed, grime, stretch and polish are optional, see metal()."""
+        marks = {k: table[k] for k in ("feed", "grime") if k in table}
+        turned = marks | {"lay": "turned", "stretch": table.get("stretch", 0.85), "film": 0.25}
+        ground = marks | {"lay": "ground"}
+        shine = table.get("polish", 0.0)
         return shared | {
             "face": metal(
-                label + " turned face",
-                color,
-                0.20,
-                lay="turned",
-                stretch=0.85,
-                groove=0.00035,
-                film=0.25,
+                label + " turned face", table["face"], 0.20 - shine, groove=0.00035, **turned
             ),
-            "web": metal(
-                label + " web", web, 0.23, lay="turned", stretch=0.85, groove=0.0004, film=0.25
-            ),
-            "wall": metal(label + " milled wall", web, 0.24, lay="ground", groove=0.0003),
+            "web": metal(label + " web", table["web"], 0.23 - shine / 2, groove=0.0004, **turned),
+            "wall": metal(label + " milled wall", table["web"], 0.24, groove=0.0003, **ground),
             "flank": metal(
-                label + " ground flank", flank, 0.19, lay="ground", groove=0.0002, film=0.35
+                label + " ground flank", table["flank"], 0.19, groove=0.0002, film=0.35, **ground
             ),
             "bush": shared["brass"],
         }
@@ -203,9 +216,21 @@ def housing_materials(bpy, table):
         if material is None:
             continue
         nodes, link, shader = _nodes(material)
-        if finish == "Studio slate":
-            shader.inputs["Base Color"].default_value = (*table, 1)
         place = nodes.new("ShaderNodeTexCoord").outputs["Object"]
+        if finish == "Studio slate":
+            # Worn stone: soft clouds and fine specks.
+            clouds = _math(
+                nodes,
+                link,
+                "MULTIPLY_ADD",
+                _noise(nodes, link, place, 1.7, 6, rough=0.7),
+                0.9,
+                0.55,
+            )
+            specks = _math(
+                nodes, link, "MULTIPLY_ADD", _noise(nodes, link, place, 60, 3), 0.5, 0.75
+            )
+            _tint(nodes, link, shader, table, _math(nodes, link, "MULTIPLY", clouds, specks))
         patches = _noise(nodes, link, place, 2.6 if finish == "Studio slate" else 5.0, 2, rough=0.7)
         link(
             _math(nodes, link, "MULTIPLY_ADD", patches, 0.22, rough - 0.11),

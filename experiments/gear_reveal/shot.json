@@ -12,10 +12,29 @@
   },
   "metals": {
     "driver": {"face": [0.56, 0.57, 0.58], "web": [0.5, 0.51, 0.53], "flank": [0.6, 0.61, 0.63]},
-    "idler": {"face": [0.76, 0.47, 0.22], "web": [0.7, 0.42, 0.19], "flank": [0.82, 0.54, 0.28]},
+    "idler": {
+      "face": [0.78, 0.52, 0.2], "web": [0.74, 0.48, 0.18], "flank": [0.82, 0.57, 0.24],
+      "feed": 260, "grime": 0.25, "stretch": 0.7, "polish": 0.06
+    },
     "output": {"face": [0.56, 0.57, 0.58], "web": [0.5, 0.51, 0.53], "flank": [0.6, 0.61, 0.63]}
   },
   "table": [0.147, 0.157, 0.173],
+  "bench": [
+    {
+      "kind": "wheel", "like": "idler", "metal": "idler", "at": [-0.35, 2.65], "turn": 8,
+      "web": {"kind": "spokes", "count": 6, "sweep": 0.0, "width": [0.11, 0.09], "corner": 0.045}
+    },
+    {
+      "kind": "wheel", "like": "driver", "metal": "driver", "at": [0.75, 3.25], "turn": 4,
+      "web": {"kind": "spokes", "count": 5, "sweep": 0.0, "width": [0.12, 0.1], "corner": 0.045}
+    },
+    {
+      "kind": "wheel", "like": "driver", "metal": "driver", "at": [0.83, 3.19], "turn": 40, "level": 1,
+      "web": {"kind": "spokes", "count": 5, "sweep": 0.0, "width": [0.12, 0.1], "corner": 0.045}
+    },
+    {"kind": "pins", "at": [2.3, 2.75], "turn": -14, "count": 6},
+    {"kind": "gauges", "at": [-0.7, 4.3], "turn": 24, "sizes": [[1.3, 0.5, 0.2], [1.0, 0.5, 0.12]]}
+  ],
   "camera": {
     "lens": 50,
     "shutter": 0.5,
@@ -68,7 +87,7 @@
     "boxes": [
       {"name": "Sky card", "at": [-1.2, 3.4, 4.2], "target": [0.2, 0, 0], "power": 42, "size": [4.6, 1.0], "color": [0.72, 0.85, 1.0]},
       {"name": "Kicker", "at": [-3.6, 1.2, 0.75], "target": [0, 0, 0.05], "power": 34, "size": [0.3, 2.4], "color": [0.55, 0.74, 1.0]},
-      {"name": "Lamp", "at": [3.5, 1.7, 1.25], "target": [0.4, 0, 0.05], "power": 46, "size": [0.5, 1.8], "color": [1.0, 0.62, 0.32]},
+      {"name": "Lamp", "at": [3.5, 1.7, 1.25], "target": [0.4, 0, 0.05], "power": 46, "size": [0.5, 1.8], "color": [1.0, 0.78, 0.54]},
       {"name": "Front fill", "at": [0.6, -4.2, 3.4], "target": [0.2, 0, 0], "power": 14, "size": [3.4, 1.2], "color": [0.86, 0.92, 1.0]},
       {"name": "Case edge", "at": [-1.9, -3.3, 0.55], "target": [0.1, -0.4, -0.2], "power": 48, "size": [3.0, 0.16], "color": [0.66, 0.82, 1.0]},
       {"name": "Back glow", "at": [0.9, 3.6, 0.9], "target": [0.4, 0, -0.1], "power": 13, "size": [4.4, 0.5], "color": [1.0, 0.8, 0.6]}
@@ -76,5 +95,5 @@
   },
   "sound": {"machine": 1.0, "teeth": 1.0, "arm": 1.0, "click": 1.0},
   "finish": {"grain": 1.6, "seed": 229, "crf": 17},
-  "render": {"samples": 32, "threshold": 0.03, "seed": 37}
+  "render": {"samples": 48, "threshold": 0.02, "seed": 37}
 }

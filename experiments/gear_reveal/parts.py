@@ -1,7 +1,7 @@
 """Wheels, inspection arm and stop as editable Blender 4.5 meshes."""
 
 import itertools
-from math import cos, hypot, pi, sin, tau
+from math import cos, hypot, pi, radians, sin, tau
 
 from experiments import forge_wheels
 from experiments.gear_reveal.outlines import inside, offset, ports
@@ -486,3 +486,46 @@ def stop(shot, finishes, deck=-0.065):
     )
     obj.location = (*a["stop"], 0)
     return obj
+
+
+def bench(things, specs, sets, finishes, table=-0.42):
+    """Spare parts on the table behind the gearbox. They stay out of focus and never move."""
+
+    def put(obj, thing, x=0.0, y=0.0):
+        a = radians(thing.get("turn", 0))
+        obj.rotation_euler.z = a
+        obj.location.x = thing["at"][0] + x * cos(a) - y * sin(a)
+        obj.location.y = thing["at"][1] + x * sin(a) + y * cos(a)
+        return obj
+
+    for number, thing in enumerate(things, 1):
+        name = f"Bench | {number} "
+        if thing["kind"] == "wheel":
+            spec = specs[thing["like"]]
+            obj = finish_object(
+                wheel_mesh(spec, thing["web"]), name + "wheel", sets[thing["metal"]]
+            )
+            low, high = (f(corner[2] for corner in obj.bound_box) for f in (min, max))
+            put(obj, thing).location.z = table - low + thing.get("level", 0) * (high - low)
+        elif thing["kind"] == "pins":
+            half = 0.13 * (thing["count"] - 1) + 0.02
+            outer, z = _slot(-half, half, 0.15, 0.15), (table + 0.2, table + 0.0005)
+            put(plate(name + "block", finishes, outer, [], z, 0.012, "dark", "dark"), thing)
+            for i in range(thing["count"]):
+                r, top = 0.036 + 0.008 * i, table + 0.40 + 0.03 * i
+                profile = [(0.006, top, None), (r - 0.012, top, "face"), (r, top - 0.012, "land")]
+                profile.append((r, table + 0.19, "post"))
+                pin = lathe(f"{name}pin {i + 1}", finishes, profile, count=64)
+                put(pin, thing, x=0.26 * i - 0.13 * (thing["count"] - 1))
+        else:
+            for i, (long, deep, high) in enumerate(thing["sizes"]):
+                bottom = table + 0.0005 + sum(s[2] + 0.0005 for s in thing["sizes"][:i])
+                outer = [(-long, -deep), (long, -deep), (long, deep), (-long, deep)]
+                outer = [(x / 2, y / 2) for x, y in outer]
+                z = (bottom + high, bottom)
+                put(
+                    plate(
+                        f"{name}gauge {i + 1}", finishes, outer, [], z, 0.007, "brushed", "brushed"
+                    ),
+                    thing | {"turn": thing.get("turn", 0) + 7 * i},
+                )
