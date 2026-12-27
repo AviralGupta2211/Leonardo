@@ -298,3 +298,24 @@ def test_keys_find_the_frames_that_change(saved):
     assert [f for f, parts in found.items() if not parts] == [*range(1, 26), 55]
     assert {tuple(found[f]) for f in range(26, 55)} == {("Camera",)}
     assert {tuple(found[f]) for f in range(56, 109)} == {("output",)}
+
+
+def test_denoiser_gets_every_surface_and_counts_in_the_names(saved):
+    script = """
+import sys, bpy
+bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
+for material in bpy.data.materials:
+    guides = [n for n in material.node_tree.nodes if n.type == "OUTPUT_AOV"]
+    assert sorted(n.aov_name for n in guides) == ["Surface color", "Surface normal"]
+clean = bpy.context.scene.node_tree.nodes["Denoise"]
+assert all(clean.inputs[name].is_linked for name in ("Image", "Albedo", "Normal"))
+clean.prefilter = "NONE"
+bpy.ops.wm.save_as_mainfile(filepath=sys.argv[2])
+"""
+    files = [str(saved / name) for name in ("approved.blend", "blurry.blend")]
+    subprocess.run([sys.executable, "-c", script, *files], check=True, cwd=ROOT)
+    rows = []
+    for name in ("approved", "blurry"):
+        assert _step("keys", saved / f"{name}.blend", saved / f"{name}-keys.json").returncode == 0
+        rows.append(json.loads((saved / f"{name}-keys.json").read_text()))
+    assert {tuple(r["parts"]) for r in changed(*rows)} == {("settings",)}

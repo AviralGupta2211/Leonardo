@@ -243,6 +243,41 @@ def housing_materials(bpy, table):
             link(bump.outputs[0], shader.inputs["Normal"])
 
 
+def show_marks(bpy, scene):
+    """Let the denoiser see the tool marks.
+
+    Cycles describes a polished surface to the denoiser by what it mirrors. Fine marks on
+    the steel then look like noise and get smeared. Here every material hands over its own
+    color and normal, and the compositor denoises with those.
+    """
+    guides = ("Surface color", "Surface normal")
+    for name in guides:
+        aov = scene.view_layers[0].aovs.add()
+        aov.name, aov.type = name, "COLOR"
+    for material in bpy.data.materials:
+        nodes, link, shader = _nodes(material)
+        plain = nodes.new("ShaderNodeNewGeometry").outputs["Normal"]
+        for name, source in zip(guides, (shader.inputs["Base Color"], shader.inputs["Normal"])):
+            out = nodes.new("ShaderNodeOutputAOV")
+            out.aov_name = name
+            if source.is_linked:
+                link(source.links[0].from_socket, out.inputs["Color"])
+            elif name == guides[0]:
+                out.inputs["Color"].default_value = source.default_value
+            else:
+                link(plain, out.inputs["Color"])
+    scene.use_nodes = True
+    nodes, link = scene.node_tree.nodes, scene.node_tree.links.new
+    nodes.clear()
+    layers = nodes.new("CompositorNodeRLayers")
+    clean = nodes.new("CompositorNodeDenoise")
+    clean.prefilter, clean.use_hdr = "ACCURATE", True
+    link(layers.outputs["Image"], clean.inputs["Image"])
+    link(layers.outputs[guides[0]], clean.inputs["Albedo"])
+    link(layers.outputs[guides[1]], clean.inputs["Normal"])
+    link(clean.outputs[0], nodes.new("CompositorNodeComposite").inputs[0])
+
+
 def world(bpy, scene, level):
     """A dark room with a cool ceiling glow and a low warm horizon for the metal to reflect."""
     scene.world = bpy.data.worlds.new("Workshop dusk")

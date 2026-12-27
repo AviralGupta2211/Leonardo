@@ -66,7 +66,7 @@ def helpers(take, out, wanted):
                 _paint(obj, white)
         scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0
         c = scene.cycles
-        c.use_denoising = c.use_adaptive_sampling = False
+        scene.use_nodes = c.use_adaptive_sampling = False
         c.samples = 64 if kind == "parts" else 32
         if kind == "parts":
             c.max_bounces = 0

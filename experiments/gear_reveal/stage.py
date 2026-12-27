@@ -195,6 +195,7 @@ def build(bpy, shot):
         _between(owner)
 
     settings(scene, shot)
+    look.show_marks(bpy, scene)
     scene["leo_plan"] = json.dumps(plan, sort_keys=True)
     scene["leo_shot"] = json.dumps(shot, sort_keys=True)
     scene.frame_set(1)
@@ -221,9 +222,7 @@ def settings(scene, shot):
     c.adaptive_threshold = shot["render"]["threshold"]
     # With a dozen lamps the light tree costs a quarter more time and saves no noise.
     c.use_light_tree = False
-    c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
-    c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-    c.denoising_prefilter = "ACCURATE"
+    c.use_denoising = False  # The compositor does it, see look.show_marks.
     c.seed, c.use_animated_seed = shot["render"]["seed"], True
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces = 4, 1, 4
     c.sample_clamp_indirect = 6.0

@@ -112,11 +112,12 @@ def take_keys(path):
     bpy.ops.wm.open_mainfile(filepath=str(Path(path).resolve()), use_scripts=False)
     scene = bpy.context.scene
     deps = bpy.context.evaluated_depsgraph_get()
-    r, view = scene.render, scene.view_settings
+    r, view, layer = scene.render, scene.view_settings, scene.view_layers[0]
     machine = [bpy.app.version_string, bpy.app.build_hash.decode(), platform.machine()]
     settings = digest(
         [machine, facts(r), facts(r.image_settings), facts(scene.cycles), facts(view)]
-        + [facts(scene.display_settings)]
+        + [facts(scene.display_settings), facts(layer), facts(layer.cycles)]
+        + [[[a.name, a.type] for a in layer.aovs], tree(scene.node_tree)]
     )
     materials = {m.name: digest([tree(m.node_tree), facts(m)]) for m in bpy.data.materials}
     shapes = {}

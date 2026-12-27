@@ -15,7 +15,7 @@ import numpy as np
 SIZE = (480, 270)
 
 
-def render(take, crop, out, samples, seed, denoise):
+def render(take, crop, out, samples, seed):
     import bpy
 
     _, frame, x, y = crop
@@ -27,7 +27,7 @@ def render(take, crop, out, samples, seed, denoise):
     r.border_min_x, r.border_max_x = x / width, (x + SIZE[0]) / width
     r.border_min_y, r.border_max_y = 1 - (y + SIZE[1]) / height, 1 - y / height
     c.samples, c.seed, c.use_adaptive_sampling = samples, seed, False
-    c.use_denoising = denoise
+    scene.use_nodes = False  # No denoiser.
     scene.frame_set(frame)
     r.filepath = str(Path(out).resolve())
     bpy.ops.render.render(write_still=True)
@@ -56,7 +56,7 @@ def main():
         for seed in (1001, 2002):
             path = a.out / f"{name}-{seed}.png"
             if not path.exists():
-                render(a.take / "take.blend", crop, path, a.samples, seed, False)
+                render(a.take / "take.blend", crop, path, a.samples, seed)
             pair.append(picture(path))
         truth = (pair[0] + pair[1]) / 2
         whole = picture(a.take / "frames" / f"{frame:04d}.png")

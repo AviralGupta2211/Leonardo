@@ -16,7 +16,7 @@ def frames(text):
     for part in text.split(","):
         a, _, b = part.partition("-")
         out.extend(range(int(a), int(b or a) + 1))
-    return out
+    return list(dict.fromkeys(out))
 
 
 def render(take, wanted, folder, keep, scale=100, samples=None, threads=0):
