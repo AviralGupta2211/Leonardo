@@ -32,15 +32,15 @@ None. Every measured check passed. That says the file is sound, not that the fil
 | sound minus picture | +0.0000 s (picture 10.0000, sound 10.0000) | within 0.0417 s | ok |
 | sound start minus picture start | +0.0000 s | within 0.0417 s | ok |
 | length | 10.000 s |  |  |
-| file size | 39374864 bytes (31.50 Mbit/s overall) |  |  |
+| file size | 12326632 bytes (9.86 Mbit/s overall) |  |  |
 
 ### Shots
 
 | Shot | Frames | Seconds | Shot file | Luma mean (range), encoded | Clipped white, worst frame | Shimmer | Render s per frame | Largest on screen, at most | Shot note |
 |---|---|---|---|---|---|---|---|---|---|
-| 01 01-quiet | 0-77 | 3.25 | ok | 0.283 (0.127 to 0.295) | 0.00% | 2.10 | 6.10 | table 19.1%, frame 15.5%, tiles-dark 9.6%, tiles-light 8.9% | Close on the glass king, left third. Slow truck and push. Pawns, the far board and the lamps melt behind. |
-| 02 02-the-move | 78-155 | 3.25 | ok | 0.290 (0.288 to 0.295) | 0.06% | 2.17 | 5.26 | table 23.9%, tiles-dark 10.0%, frame 9.1%, tiles-light 9.1% | Along the back rank. The brass queen glides in behind the glass king and stops; focus racks from king to queen. |
-| 03 03-resign | 156-239 | 3.50 | ok | 0.188 (0.035 to 0.216) | 0.00% | 1.75 | 5.62 | table 26.8%, frame 16.5%, tiles-dark 6.5%, tiles-light 6.1% | King and queen on the same rank. The king is tipped, falls toward the corner, rocks and rests. Slow push-in. |
+| 01 01-quiet | 0-77 | 3.25 | ok | 0.294 (0.132 to 0.307) | 0.00% | 0.93 | 18.56 | table 19.2%, frame 15.6%, tiles-dark 9.6%, tiles-light 8.9% | Close on the glass king, left third. Slow truck and push. Pawns, the far board and the lamps melt behind. |
+| 02 02-the-move | 78-155 | 3.25 | ok | 0.302 (0.300 to 0.306) | 0.10% | 0.83 | 12.15 | table 23.9%, tiles-dark 10.0%, frame 9.1%, tiles-light 9.1% | Along the back rank. The brass queen glides in behind the glass king and stops; focus racks from king to queen. |
+| 03 03-resign | 156-239 | 3.50 | ok | 0.194 (0.036 to 0.218) | 0.00% | 0.69 | 12.42 | table 26.8%, frame 16.5%, tiles-dark 6.5%, tiles-light 6.1% | King and queen on the same rank. The king is tipped, falls toward the corner, rocks and rests. Slow push-in. |
 
 Luma is 0 to 1 on the encoded picture. Clipped white, render time and what is on screen come from the renderer's metrics files; a dash means there were none.
 
@@ -48,8 +48,8 @@ Luma is 0 to 1 on the encoded picture. Clipped white, render time and what is on
 
 | Listed on frame | Seconds | Into shot | Found on frame | Offset | Status | Change across it (0 to 1) |
 |---|---|---|---|---|---|---|
-| 78 | 3.250 | 02 02-the-move | 78 | +0 | found | 0.187 |
-| 156 | 6.500 | 03 03-resign | 156 | +0 | found | 0.219 |
+| 78 | 3.250 | 02 02-the-move | 78 | +0 | found | 0.193 |
+| 156 | 6.500 | 03 03-resign | 156 | +0 | found | 0.227 |
 
 - Abrupt changes the timeline does not list: none
 - Black frames: none
@@ -58,14 +58,15 @@ Luma is 0 to 1 on the encoded picture. Clipped white, render time and what is on
 
 ### Picture stability (flicker.py)
 
-| Shot | Mean luma range | Pump | Shimmer mean | Shimmer p95 | Worst frame | Area measured |
-|---|---|---|---|---|---|---|
-| 01 01-quiet | 0.127 to 0.295 | 0.0002 | 2.10 | 2.30 | 72 | 61% |
-| 02 02-the-move | 0.288 to 0.295 | 0.0004 | 2.17 | 2.23 | 122 | 72% |
-| 03 03-resign | 0.035 to 0.216 | 0.0005 | 1.75 | 2.00 | 192 | 73% |
+| Shot | Mean luma range | Pump | Shimmer mean | Shimmer p95 | Worst frame | Worst patch | Area measured |
+|---|---|---|---|---|---|---|---|
+| 01 01-quiet | 0.132 to 0.307 | 0.0002 | 0.93 | 1.04 | 64 | 1.66 (column 1, row 3) | 77% |
+| 02 02-the-move | 0.300 to 0.306 | 0.0003 | 0.83 | 0.88 | 130 | 1.58 (column 2, row 3) | 93% |
+| 03 03-resign | 0.036 to 0.218 | 0.0004 | 0.69 | 0.78 | 168 | 1.07 (column 8, row 3) | 87% |
 
 - Luma jumps inside a shot: none
 - Shimmer is in 8-bit steps, measured where the picture holds still; grain reads as shimmer too, so compare shots with each other.
+- Worst patch: the picture is cut into 8 columns and 3 rows, counted from the top left, and each patch is averaged over the shot. A subject that boils in front of a quiet background shows here and not in the mean. Open that part of a few frames at full size before trusting either number.
 
 ![flicker](flicker.png)
 

@@ -65,15 +65,16 @@ Luma is 0 to 1 on the encoded picture. Clipped white, render time and what is on
 
 ### Picture stability (flicker.py)
 
-| Shot | Mean luma range | Pump | Shimmer mean | Shimmer p95 | Worst frame | Area measured |
-|---|---|---|---|---|---|---|
-| 01 01-drift | 0.000 to 0.041 | 0.0001 | 0.98 | 1.15 | 85 | 98% |
-| 02 02-rise | 0.061 to 0.131 | 0.0003 | 0.94 | 1.27 | 214 | 94% |
-| 03 03-skim | 0.178 to 0.260 | 0.0002 | 1.95 | 2.14 | 328 | 81% |
-| 04 04-title | 0.000 to 0.120 | 0.0002 | 1.15 | 1.41 | 338 | 93% |
+| Shot | Mean luma range | Pump | Shimmer mean | Shimmer p95 | Worst frame | Worst patch | Area measured |
+|---|---|---|---|---|---|---|---|
+| 01 01-drift | 0.000 to 0.041 | 0.0001 | 0.98 | 1.15 | 85 | 1.40 (column 5, row 2) | 98% |
+| 02 02-rise | 0.061 to 0.131 | 0.0003 | 0.94 | 1.27 | 214 | 1.91 (column 3, row 2) | 94% |
+| 03 03-skim | 0.178 to 0.260 | 0.0002 | 1.95 | 2.14 | 328 | 3.68 (column 2, row 3) | 81% |
+| 04 04-title | 0.000 to 0.120 | 0.0002 | 1.15 | 1.41 | 338 | 1.82 (column 3, row 2) | 93% |
 
 - Luma jumps inside a shot: none
 - Shimmer is in 8-bit steps, measured where the picture holds still; grain reads as shimmer too, so compare shots with each other.
+- Worst patch: the picture is cut into 8 columns and 3 rows, counted from the top left, and each patch is averaged over the shot. A subject that boils in front of a quiet background shows here and not in the mean. Open that part of a few frames at full size before trusting either number.
 
 ![flicker](flicker.png)
 

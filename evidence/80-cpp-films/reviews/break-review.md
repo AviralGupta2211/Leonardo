@@ -4,7 +4,7 @@
 
 ## 1. Measured faults: fix these first
 
-None. Every measured check passed. That says the file is sound, not that the film is good.
+- **flicker: shot 03 03-fall: shimmer 4.28 8-bit steps on average, worst on frame 137 (limit 3)**
 
 ## 2. Measured facts
 
@@ -32,16 +32,16 @@ None. Every measured check passed. That says the file is sound, not that the fil
 | sound minus picture | +0.0000 s (picture 10.0000, sound 10.0000) | within 0.0417 s | ok |
 | sound start minus picture start | +0.0000 s | within 0.0417 s | ok |
 | length | 10.000 s |  |  |
-| file size | 34039254 bytes (27.23 Mbit/s overall) |  |  |
+| file size | 30975032 bytes (24.78 Mbit/s overall) |  |  |
 
 ### Shots
 
 | Shot | Frames | Seconds | Shot file | Luma mean (range), encoded | Clipped white, worst frame | Shimmer | Render s per frame | Largest on screen, at most | Shot note |
 |---|---|---|---|---|---|---|---|---|---|
-| 01 01-swing | 0-53 | 2.25 | ok | 0.556 (0.265 to 0.599) | 0.00% | 1.66 | 4.47 | ground 20.7%, bricks 12.1%, ball 1.3%, rigging 0.2% | Wide, low, backlit. The wall stands between us and the sun; the ball tops its back swing on the left and falls toward it. Slow push. |
-| 02 02-hit | 54-125 | 3.00 | ok | 0.298 (0.266 to 0.351) | 0.00% | 2.60 | 11.53 | bricks 70.7%, ball 8.9%, ground 8.0%, rigging 0.6% | Quarter speed, far side, low: six frames of a still sunlit wall, then the ball comes through it left to right. The camera creeps in and follows it out. |
-| 03 03-fall | 126-173 | 2.00 | ok | 0.208 (0.188 to 0.221) | 0.00% | 2.06 | 11.55 | ground 75.2%, bricks 25.8%, ball 5.1%, rigging 1.3% | Half speed, straight down from under the jib. Bricks fan across the slabs and land with their long shadows; the ball rises toward the lens. Slow descent, slow roll. |
-| 04 04-breach | 174-239 | 2.75 | ok | 0.597 (0.255 to 0.651) | 0.00% | 1.61 | 4.78 | bricks 21.3%, ground 13.3%, ball 4.6%, rigging 0.4% | Real time, the first axis again. The sun stands in the breach; the last bricks settle; the ball swings back through its own hole and up over us. |
+| 01 01-swing | 0-53 | 2.25 | ok | 0.421 (0.220 to 0.513) | 0.00% | 1.98 | 6.66 | wall 29.6%, ground 18.3%, mill 10.3%, loose 9.6% | Wide, low, into the light, from the wall's shadow. The camera finds the ball at the top of its back swing and follows it down onto the wall. Cut on the touch. |
+| 02 02-hit | 54-131 | 3.25 | ok | 0.263 (0.234 to 0.284) | 0.00% | 3.00 | 43.84 | loose 85.4%, wall 15.2%, ball 14.6%, mill 3.4% | One eighth speed, close and square to the sunlit face: ten frames of standing brickwork, then the joints open, it bursts and the ball comes through. Focus comes forward with the debris. |
+| 03 03-fall | 132-179 | 2.00 | ok | 0.298 (0.266 to 0.325) | 0.00% | 4.28 | 52.42 | loose 57.8%, wall 55.9%, ball 8.0%, chips 0.8% | Half speed, medium, from the ground on the rubble side with the sun behind us. The ball swings out overhead; what stood over the hole lets go and the camera tilts down with it into its own dust. |
+| 04 04-breach | 180-239 | 2.50 | ok | 0.268 (0.116 to 0.296) | 0.02% | 1.40 | 11.41 | wall 40.5%, mill 18.2%, ball 6.3%, loose 6.1% | Real time, wide, the first axis again. The sun stands in the breach and its light comes through the dust; the ball swings back through its own hole and across the sun. |
 
 Luma is 0 to 1 on the encoded picture. Clipped white, render time and what is on screen come from the renderer's metrics files; a dash means there were none.
 
@@ -49,9 +49,9 @@ Luma is 0 to 1 on the encoded picture. Clipped white, render time and what is on
 
 | Listed on frame | Seconds | Into shot | Found on frame | Offset | Status | Change across it (0 to 1) |
 |---|---|---|---|---|---|---|
-| 54 | 2.250 | 02 02-hit | 54 | +0 | found | 0.301 |
-| 126 | 5.250 | 03 03-fall | 126 | +0 | found | 0.141 |
-| 174 | 7.250 | 04 04-breach | 174 | +0 | found | 0.428 |
+| 54 | 2.250 | 02 02-hit | 54 | +0 | found | 0.237 |
+| 132 | 5.500 | 03 03-fall | 132 | +0 | found | 0.146 |
+| 180 | 7.500 | 04 04-breach | 180 | +0 | found | 0.165 |
 
 - Abrupt changes the timeline does not list: none
 - Black frames: none
@@ -60,15 +60,16 @@ Luma is 0 to 1 on the encoded picture. Clipped white, render time and what is on
 
 ### Picture stability (flicker.py)
 
-| Shot | Mean luma range | Pump | Shimmer mean | Shimmer p95 | Worst frame | Area measured |
-|---|---|---|---|---|---|---|
-| 01 01-swing | 0.265 to 0.599 | 0.0003 | 1.66 | 1.93 | 12 | 74% |
-| 02 02-hit | 0.266 to 0.351 | 0.0003 | 2.60 | 2.92 | 109 | 50% |
-| 03 03-fall | 0.188 to 0.221 | 0.0002 | 2.06 | 2.25 | 144 | 64% |
-| 04 04-breach | 0.255 to 0.651 | 0.0009 | 1.61 | 1.91 | 227 | 68% |
+| Shot | Mean luma range | Pump | Shimmer mean | Shimmer p95 | Worst frame | Worst patch | Area measured |
+|---|---|---|---|---|---|---|---|
+| 01 01-swing | 0.220 to 0.513 | 0.0008 | 1.98 | 2.32 | 50 | 2.37 (column 6, row 3) | 58% |
+| 02 02-hit | 0.234 to 0.284 | 0.0008 | 3.00 | 5.32 | 66 | 3.34 (column 8, row 1) | 36% |
+| 03 03-fall | 0.266 to 0.325 | 0.0010 | 4.28 | 5.45 | 137 | 6.33 (column 7, row 2) | 23% |
+| 04 04-breach | 0.116 to 0.296 | 0.0011 | 1.40 | 1.56 | 192 | 1.80 (column 2, row 2) | 80% |
 
 - Luma jumps inside a shot: none
 - Shimmer is in 8-bit steps, measured where the picture holds still; grain reads as shimmer too, so compare shots with each other.
+- Worst patch: the picture is cut into 8 columns and 3 rows, counted from the top left, and each patch is averaged over the shot. A subject that boils in front of a quiet background shows here and not in the mean. Open that part of a few frames at full size before trusting either number.
 
 ![flicker](flicker.png)
 
@@ -78,21 +79,21 @@ Luma is 0 to 1 on the encoded picture. Clipped white, render time and what is on
 |---|---|
 | Stream | aac, 48000 Hz, 2 channels |
 | Integrated loudness | -14.1 LUFS |
-| Loudness range | 5.2 LU |
-| True peak | -1.0 dBTP |
-| Silence at head / tail | 0.15 s / 0.12 s |
+| Loudness range | 2.5 LU |
+| True peak | -1.4 dBTP |
+| Silence at head / tail | 0.15 s / 0.11 s |
 | Clipped samples | 0 |
-| DC offset per channel | +0.00001, -0.00010 |
+| DC offset per channel | +0.00004, -0.00000 |
 
 Loudest moments. Check that each one sits on the picture event that causes it:
 
 | Seconds | Frame | Shot | Momentary LUFS | Nearest cut |
 |---|---|---|---|---|
-| 2.70 | 64 | 02 02-hit | -8.5 | +10 from the cut on 54 |
-| 3.50 | 84 | 02 02-hit | -10.1 | +30 from the cut on 54 |
-| 7.50 | 180 | 04 04-breach | -10.6 | +6 from the cut on 174 |
-| 8.70 | 208 | 04 04-breach | -14.4 | +34 from the cut on 174 |
-| 4.30 | 103 | 02 02-hit | -14.9 | -23 from the cut on 126 |
+| 3.10 | 74 | 02 02-hit | -9.7 | +20 from the cut on 54 |
+| 7.30 | 175 | 03 03-fall | -11.4 | -5 from the cut on 180 |
+| 6.50 | 156 | 03 03-fall | -12.0 | +24 from the cut on 132 |
+| 3.90 | 93 | 02 02-hit | -13.8 | +39 from the cut on 54 |
+| 5.70 | 136 | 03 03-fall | -14.3 | +4 from the cut on 132 |
 
 ![sound](sound.png)
 

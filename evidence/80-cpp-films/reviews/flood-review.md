@@ -4,7 +4,9 @@
 
 ## 1. Measured faults: fix these first
 
+- **flicker: shot 01 skim: one part of the picture shimmers 4.23 8-bit steps on average through the shot, column 2 of 8 and row 2 of 3 from the top left (limit 4); look at it at full size**
 - **flicker: shot 02 buoy: shimmer 3.48 8-bit steps on average, worst on frame 129 (limit 3)**
+- **flicker: shot 03 light: one part of the picture shimmers 5.87 8-bit steps on average through the shot, column 7 of 8 and row 3 of 3 from the top left (limit 4); look at it at full size**
 
 ## 2. Measured facts
 
@@ -58,14 +60,15 @@ Luma is 0 to 1 on the encoded picture. Clipped white, render time and what is on
 
 ### Picture stability (flicker.py)
 
-| Shot | Mean luma range | Pump | Shimmer mean | Shimmer p95 | Worst frame | Area measured |
-|---|---|---|---|---|---|---|
-| 01 skim | 0.415 to 0.467 | 0.0012 | 2.58 | 2.83 | 34 | 43% |
-| 02 buoy | 0.348 to 0.546 | 0.0005 | 3.48 | 4.95 | 129 | 24% |
-| 03 light | 0.517 to 0.535 | 0.0003 | 2.69 | 2.90 | 240 | 60% |
+| Shot | Mean luma range | Pump | Shimmer mean | Shimmer p95 | Worst frame | Worst patch | Area measured |
+|---|---|---|---|---|---|---|---|
+| 01 skim | 0.415 to 0.467 | 0.0012 | 2.58 | 2.83 | 34 | 4.23 (column 2, row 2) | 43% |
+| 02 buoy | 0.348 to 0.546 | 0.0005 | 3.48 | 4.95 | 129 | 4.79 (column 2, row 3) | 24% |
+| 03 light | 0.517 to 0.535 | 0.0003 | 2.69 | 2.90 | 240 | 5.87 (column 7, row 3) | 60% |
 
 - Luma jumps inside a shot: none
 - Shimmer is in 8-bit steps, measured where the picture holds still; grain reads as shimmer too, so compare shots with each other.
+- Worst patch: the picture is cut into 8 columns and 3 rows, counted from the top left, and each patch is averaged over the shot. A subject that boils in front of a quiet background shows here and not in the mean. Open that part of a few frames at full size before trusting either number.
 
 ![flicker](flicker.png)
 
