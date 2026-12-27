@@ -170,20 +170,22 @@ def mean(x, side):
             total.take(range(side, total.shape[axis]), axis)
             - total.take(range(total.shape[axis] - side), axis)
         ) / side
-    return x
+    return x.astype(np.float32)
 
 
 def changed(before, after, shown):
-    """Pixels where the film would show a change, and their neighbours."""
+    """Pixels where the film would show a change, and their neighbours. The undo finds the same."""
     level = np.maximum(mean(before, 9), mean(after, 9))
     dark = 2.0 ** shown[0][0]
 
     def show(light):
         return np.interp(np.log2(np.maximum(light, dark)), *shown)
 
-    seen, now, gain = np.zeros(before.shape[1:], bool), show(level), after - before
+    seen, now = np.zeros(before.shape[1:], bool), show(level)
     for side, most in LIMITS.items():
-        seen |= np.abs(show(level + mean(gain, side)) - now).max(0) > most
+        step = mean(after - before, side)
+        for new in (level + step, level - step):
+            seen |= np.abs(show(new) - now).max(0) > most
     return grow(seen, REACH)
 
 

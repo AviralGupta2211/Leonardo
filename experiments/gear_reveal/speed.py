@@ -14,9 +14,11 @@ python -m experiments.gear_reveal.speed APPROVED_DIR REVISED_DIR OUT --frames 62
 
 With --profile the first of the frames is timed with one thing left out at a time instead.
 With --curve 16,24,32,48 each crop is rendered with that many samples, to see how many it takes.
+With --kept both finished films show how wrong the pixels with old light would be, frame by frame.
 """
 
 import argparse
+import itertools
 import json
 import os
 import subprocess
@@ -101,24 +103,68 @@ def _step(name, take, wanted, out, scale, *more):
     }
 
 
+def count(apart):
+    """How many pixels are further off than so many steps of 255."""
+    over = {f"over_{n}": int((apart > n).sum()) for n in (1, 4, 8)}
+    return {"pixels": apart.size, "largest": round(float(apart.max(initial=0)), 2), **over}
+
+
 def likeness(slow, fast, wanted):
     """How far the frames made with old light paths are from the whole ones, in every pixel."""
     rows = []
     for frame in wanted:
         name = f"{frame:04d}.png"
         apart = np.abs(picture(slow / name) - picture(fast / name)).max(-1)
-        mask, row = fast / "masks" / name, {"frame": frame}
+        mask = fast / "masks" / name
         new = picture(mask)[..., 0] > 128 if mask.exists() else np.zeros(apart.shape, bool)
-        for part, pixels in (("kept", apart[~new]), ("rendered_again", apart[new])):
-            row[part] = {
-                "pixels": pixels.size,
-                "largest": round(float(pixels.max(initial=0)), 2),
-                "over_1": int((pixels > 1).sum()),
-                "over_4": int((pixels > 4).sum()),
-                "over_8": int((pixels > 8).sum()),
-            }
-        rows.append(row)
+        rows.append(
+            {"frame": frame, "kept": count(apart[~new]), "rendered_again": count(apart[new])}
+        )
     return rows
+
+
+def largest_group(spots):
+    """Size of the largest group of pixels that touch."""
+    left, most = set(zip(*(i.tolist() for i in np.nonzero(spots)), strict=True)), 0
+    while left:
+        edge, size = [left.pop()], 0
+        while edge:
+            y, x = edge.pop()
+            size += 1
+            near = left & set(itertools.product((y - 1, y, y + 1), (x - 1, x, x + 1)))
+            left -= near
+            edge += near
+        most = max(most, size)
+    return most
+
+
+def kept(before, after, out, wanted, scale):
+    """What the way with old light would keep on each frame, and how wrong that is.
+
+    Only the quick look for changes is rendered. The finished whole frames of both takes show
+    the error. Neighbouring frames show whether it would flicker.
+    """
+    looks = [out / "pilot" / name for name in ("before", "after")]
+    for take, look in zip((before, after), looks, strict=True):
+        paths._pilot(take / "take.blend", wanted, look, scale)
+    bpy, scene = paths.open_take(after / "take.blend", scale)
+    shown, rows, last = paths.tones(bpy, scene, out / "tones.png"), [], {}
+    for frame in wanted:
+        pair = [paths.light(look / f"color-{frame:04d}.exr") for look in looks]
+        new = paths.changed(*pair, shown)
+        same = bool((new == paths.changed(*pair[::-1], shown)).all())
+        one, two = (picture(d / "frames" / f"{frame:04d}.png") for d in (before, after))
+        wrong = np.where(new[..., None], 0, one - two)
+        apart = np.abs(wrong).max(-1)
+        row = {"frame": frame, "rendered_again": round(float(new.mean()), 4)}
+        row |= {"open": round(float(paths.openings(new).mean()), 4), "same_for_the_undo": same}
+        row |= {"kept": count(apart[~new]), "largest_group_over_4": largest_group(apart > 4)}
+        if frame - 1 in last:
+            row["flicker"] = count(np.abs(wrong - last[frame - 1]).max(-1))
+        last = {frame: wrong}
+        rows.append(row)
+        print(json.dumps(row), flush=True)
+    (out / "kept.json").write_text(json.dumps(rows, indent=1) + "\n")
 
 
 def study(before, after, out, wanted, rounds, arms, scale, fewer):
@@ -186,6 +232,7 @@ def main():
     p.add_argument("--scale", type=int, default=100)
     p.add_argument("--profile", action="store_true", help="time the parts of one frame")
     p.add_argument("--curve", type=frames, help="sample counts to compare on the crops")
+    p.add_argument("--kept", action="store_true", help="check what old light would keep")
     p.add_argument("--notes", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--own", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--inside", choices=("whole", "notes", "revise"), help=argparse.SUPPRESS)
@@ -202,6 +249,8 @@ def main():
         return profile(a.after / "take.blend", a.frames[0], a.out, a.scale)
     if a.curve:
         return curve(a.after / "take.blend", a.crop, a.out, a.curve, a.samples)
+    if a.kept:
+        return kept(a.before, a.after, a.out, a.frames, a.scale)
     arms = a.arms.split(",")
     report = study(a.before, a.after, a.out, a.frames, a.rounds, arms, a.scale, a.fewer)
     first = a.out / "round-1"

@@ -277,6 +277,9 @@ def test_small_changes_of_the_light_are_found():
     assert found[99:104, 199:205].all() and found.sum() < 600
     found = paths.changed(before, haze, shown)
     assert found[160:, :190].all() and not found[:130].any() and not found[:, 220:].any()
+    for after in (glint, haze):
+        there, back = (paths.changed(*pair, shown) for pair in ((before, after), (after, before)))
+        assert np.array_equal(there, back)
 
 
 def test_stencils_let_every_needed_ray_through():
