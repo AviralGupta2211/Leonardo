@@ -53,6 +53,10 @@ and motion. It can retry a framing or exposure fault. Exit code 3 means a fault 
 
 ## Stage and finish a film
 
+For numbered shots with overlapping handles, [direct an edit](docs/RECUT.md) with
+`leonardo recut`. Pin a camera, cut near a sound cue or cover a repeated frame. Preview
+the decision before writing a fresh sequence, then verify the result or undo the edit.
+
 A signalman sees a broken bridge. His lever snaps, the signal stays green and he runs
 toward the train with a red lamp. [Previs](previs/README.md) stages the action in Three.js.
 With Node 22.15 or newer, check every frame of the [draft](previs/films/signal-2/film.js)
