@@ -9,11 +9,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FORGE = ROOT / "evidence" / "44-forge" / "reference.png"
-# Crops of 480 by 270 pixels. The lens, the angle and the wheels differ, the surfaces compare.
+# Crops of 480 by 270 pixels. Flanks and hub come from the wide shot, where they are as large
+# as Forge's. The bearing only opens up in the close-up.
 CLOSE = {
-    "tooth flanks": ((930, 800), (96, 300, 420)),
-    "hub": ((1130, 480), (66, 1160, 400)),
-    "bearing": ((1090, 600), (96, 1100, 800)),
+    "tooth flanks": ((930, 800), (1, 1190, 590)),
+    "hub": ((1130, 480), (1, 1110, 400)),
+    "bearing": ((1090, 600), (78, 830, 700)),
 }
 COVER = range(53, 62)
 
