@@ -108,8 +108,9 @@ The owner's complaint about an earlier film was shimmer. Looked at pixel for pix
 full-quality stills of this one had it too: salt and pepper all through the dust, sparkle on the
 crane, speckled bands on the mills. Three causes were found, all in what the kit's denoiser is
 given to steer by, and all three are repaired in `film.cpp` just before the filter runs
-(`dust_guides`, `crane_as_sky`, `far_as_one`; `BREAK_GUIDES=0` switches them off, and the frame is
-then the old one byte for byte).
+(`dust_guides`, `crane_as_sky`, `far_as_one`; `BREAK_GUIDES=0` switches them off). A fourth was
+found on the finished film and is repaired the same way in the two shots that look into the
+light (the kit's `flat_normal`, added for this film; `BREAK_FLATN=0` switches it off).
 
 - **Dust.** A sample that scatters in a volume reports the volume's albedo and no normal
   (`render.h`, `trace_path`). Behind dust a pixel's albedo is therefore a chance mix of dust and
@@ -125,9 +126,21 @@ then the old one byte for byte).
 - **Beyond 30 m** a pierced wall seen at a slant changes depth and normal from pixel to pixel.
   Those three guides are replaced by their local averages there, so that far pixels are told apart
   by brightness alone. The skyline stays sharp because sky and not-sky never mix.
+- **Rough brick.** The normal the filter steers by is the shading normal, sandy relief included.
+  On a brick face two neighbouring pixels then rarely count as the same surface, and almost
+  nothing is averaged: on the dark wall of shot 1 the filter took the noise of one four-sample
+  frame down by half where it should take nearly all of it. That face has only bounced light,
+  and in the first finished film it was covered in bright specks: on frame 41, 4.5% of its pixels
+  stood more than 10 steps above their surroundings. Where a 7 x 7 neighbourhood agrees on a
+  direction, the pixel is now steered by that direction, and the count on that frame is 0 (on frame
+  207 in shot 4, 1.8% became 0.3% on the wall in shade and 5.2% became 2.7% where the sun
+  grazes it). The brick's texture is in its albedo, which the filter divides out, and stays: a
+  frame of the sunlit wall rendered both ways shows the same pits and the same clay. Shots 1
+  and 4 were rendered again with it. Shots 2 and 3 look at sunlit brick, where a trial frame
+  showed next to no difference, and were not; `BREAK_FLATN_ALL=1` applies the repair there too.
 
-Measured on twelve consecutive final-quality frames of a 480x300 window in shot 4 (frames 186 to
-197), as the mean change of a pixel from frame to frame beyond its steady drift, in 8-bit levels:
+The first three were measured on twelve consecutive final-quality frames of a 480x300 window in
+shot 4 (frames 186 to 197), as the mean change of a pixel from frame to frame beyond its steady drift, in 8-bit levels:
 3.26 before, 1.85 after, and what is left sits on edges that the handheld camera really moves.
 The same window in shot 2 went from 6.3 to 4.2. Against a 160-sample render of the same frames
 the repaired picture is the closer of the two. The three repairs together cost about a second a
@@ -144,12 +157,17 @@ pixel: **2 hours 3 minutes** for the 240 frames. 116 of the 123 minutes are rend
 filter, the grade and the encoder are the rest, and the score and the join take 2 s. The limit
 set for this film was 60 minutes. It is over by a factor of two.
 
+The film on disk is from two runs. Shots 2 and 3 are from the first full run. Shots 1 and 4
+were rendered again afterwards (`--shot 1,4`, 20.6 minutes) with the fourth denoiser repair and
+with the kit's corrected motion buffer, and the table gives those times; in the first run they
+took 6.1 and 14.2 minutes.
+
 | Shot | Frames | Minutes | Seconds of rendering a frame |
 |---|---|---|---|
-| 1, the swing | 54 | 6.1 | 4 to 9 |
+| 1, the swing | 54 | 7.2 | 5 to 10 |
 | 2, the hit at one eighth speed | 78 | 59.0 | 12 to 22 while the wall stands and opens, 28 to 40 as it bursts, 42 to 72 once bricks in flight fill the picture |
 | 3, the fall at half speed | 48 | 43.6 | 45 to 63 |
-| 4, the breach | 60 | 14.2 | 9 to 16 |
+| 4, the breach | 60 | 13.3 | 10 to 15 |
 
 The two slow-motion shots are 84% of the time. In them nearly every pixel holds something in
 flight or out of focus (loose bricks cover up to 85% of the picture in shot 2), and those are the
@@ -191,7 +209,9 @@ measures drift on the screen.
 
 The kit's review of the finished film (`tools/review.py renders/break --mode final`) **fails
 it on one count: shimmer in shot 3**, 4.28 steps against a limit of 3, with the worst patch at
-6.33 (column 7, row 2). Shots 1, 2 and 4 read 2.36, 3.00 and 1.68, so shot 2 sits on the limit.
+6.33 (column 7, row 2). Shots 1, 2 and 4 read 1.98, 3.00 and 1.40, so shot 2 sits on the limit.
+Before shots 1 and 4 were rendered again they read 2.36 and 1.68, and their worst patches 3.70
+and 2.65 where they now read 2.37 and 1.80.
 The failing patch is standing wall under a camera that tilts 7 to 10 pixels a frame. With three
 frames lined up on that patch, flat brick faces change by 2.3 steps from frame to frame, against
 1.5 to 1.8 on the wall of shot 2 while its camera holds still; with single-pixel grain averaged
@@ -213,11 +233,13 @@ in that second and is gathering speed; the others lie in the heap. One brick is 
 and two shiver where they lie, by 6 and 7 mm of path in the second. All of that is under a pixel
 in the wide last shot, but a longer film would have to show that patch come down or hold.
 
-The same inputs give the same bytes: the binary that made the film rendered frame 20 twice more
-as a full-quality still, and the two files are equal byte for byte; a full frame was the same on
-two threads and on four when that was last compared. The film's own frame 20, graded again from
-the cache with `--regrade`, differs from those stills by one step of 255 in 2.8% of the pixels
-and by nothing more, because the cache holds half floats.
+The same inputs give the same bytes: the binary that made shots 1 and 4 rendered frame 20 twice
+more as a full-quality still, once on four threads and once on two, and the two files are equal
+byte for byte. The film's own frame 20, graded again from the cache with `--regrade`, differs
+from those stills by one step of 255 in 2.8% of the pixels and by nothing more, because the
+cache holds half floats. Shots 2 and 3 were made by the binary before it, and the corrected
+motion buffer may change single pixels of them, so they are not claimed to repeat from this
+source to the byte.
 
 The masonry and the cut shapes have their own tests in `kit/tests/rigid_test.cpp` (17 checks) and
 `kit/tests/proc_test.cpp` (15 checks). Both pass.
@@ -262,7 +284,10 @@ has watched the film play.
    the hole shows haze and nothing that stands in it. It reads as a backdrop.
 9. **Against the light the wall is nearly black** (shots 1 and 4). That is the look, but it means
    half the film shows little brick texture. The foot of the breach in shot 4 is lost in the dark:
-   the heap that should lie there cannot be seen.
+   the heap that should lie there cannot be seen. In the first finished film that dark face was
+   also covered in fine bright specks; that is repaired (see "Rough brick" above), and what is
+   left is on the part of the wall the sun grazes, left of the breach in shot 4: 2.7% of its
+   pixels still stand more than 10 steps above their surroundings on frame 207.
 10. **The background is thin.** The mills are slabs with window openings and the crane a lattice
     of a few bars. The scaffold on the near mill is smoothed away by the far-distance repair. At
     native size the mills look painted: the filter leaves soft blotches where the haze was noisy

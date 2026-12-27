@@ -2152,13 +2152,28 @@ int main(int argc, char** argv) {
   // only the ball in the last frames before the hit is left as rendered.
   dn.keep_motion = envf("BREAK_KEEP", 100.0f);
   dn.defocus = 0.5f;
-  film.denoise = [dn](const PostCtx& c, Frame& f) {
+  // The normal the filter steers by is the shading normal, sandy relief included. On a brick face
+  // two neighbouring pixels then rarely count as the same surface, and almost nothing is averaged:
+  // the filter took the noise of one four-sample frame of the dark wall in shot 1 down by half
+  // where it should take nearly all of it. That face has only bounced light, the samples of seven
+  // frames do not settle it, and it came out covered in bright specks (4.5% of its pixels more than
+  // 10 steps above their surroundings on frame 41). With `flat_normal` the kit steers each pixel of
+  // a flat face by the mean normal of its neighbourhood, and the count is 0. Texture is not
+  // touched: it is in the albedo, which the filter divides out. Used in the two shots that look
+  // into the light, 1 and 4. Shots 2 and 3 look at sunlit brick, where a trial frame showed next
+  // to no difference, and were not rendered again; BREAK_FLATN_ALL=1 applies it everywhere,
+  // BREAK_FLATN=0 nowhere.
+  const float flat_agree = envf("BREAK_FLATN", 0.85f);
+  const bool flat_everywhere = envf("BREAK_FLATN_ALL", 0) > 0;
+  film.denoise = [dn, flat_agree, flat_everywhere](const PostCtx& c, Frame& f) {
     if (c.mode == Mode::Guide || !c.q.denoise || envf("BREAK_DN", 1) <= 0) return;
     const std::vector<float> depth = f.depth.d;   // two of the repairs change it; the true one goes back afterwards
     dust_guides(c, f);
     crane_as_sky(f);
     far_as_one(c, f);
-    post::denoise(c, f, dn);
+    post::DenoiseParams p = dn;
+    if (flat_everywhere || c.f.shot == 0 || c.f.shot == 3) p.flat_normal = flat_agree;
+    post::denoise(c, f, p);
     f.depth.d = depth;
   };
 
