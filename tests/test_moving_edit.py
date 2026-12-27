@@ -443,7 +443,22 @@ def test_every_planted_fault_is_refused_and_repaired(tmp_path):
     assert sum("blocks of sound are not on their place in time" in f for f in late) == 2
 
 
-def test_verification_is_charged_to_every_delivery_and_a_late_fault_fails(tmp_path, monkeypatch):
+def test_timing_driver_reads_the_finished_edit_report(tmp_path, monkeypatch):
+    bench = script("219-moving-edit/bench.py")
+
+    def finish(args, **options):
+        assert options["check"] and Path(args[1]).is_file()
+        old = {"pictures": {"made": 3}, "sound": {"made": 0}, "coded_again": 12}
+        (tmp_path / "film").mkdir()
+        (tmp_path / "film/report.json").write_text(json.dumps({"reuse": old}))
+
+    monkeypatch.setattr(bench.subprocess, "run", finish)
+    work = bench.run("parts", tmp_path, {}, 3, (320, 136), 16, False)
+    assert work == {"pictures_made": 3, "sounds_made": 0, "pictures_coded": 12}
+
+
+@pytest.mark.parametrize("damaged", (True, False))
+def test_verification_is_charged_to_every_delivery_and_a_late_fault_fails(tmp_path, monkeypatch, damaged):
     bench = script("219-moving-edit/bench.py")
     clock, compared = [0], []
     monkeypatch.setattr(bench, "EDITS", {"contact": ({"part__contact": 111}, 0)})
@@ -463,18 +478,20 @@ def test_verification_is_charged_to_every_delivery_and_a_late_fault_fails(tmp_pa
         assert good != actual and (count, cue) == (144, 222000)
         assert all(f.read_text() == ("parts" if way == "parts" else "clean") for f in good)
         compared.append(way)
-        late = way == "parts" and len(compared) > 8
+        late = damaged and way == "parts" and len(compared) > 8
         return {"right": not late, "faults": ["late"] if late else []}
 
     monkeypatch.setattr(bench, "run", make)
     monkeypatch.setattr(bench, "judge", check)
     out = tmp_path / "trial"
     monkeypatch.setattr(sys, "argv", ["bench.py", str(out)])
-    assert bench.main() == 1
+    assert bench.main() == int(damaged)
     result = json.loads((out / "result.json").read_text())
     assert compared == [w for i in range(3) for w in bench.WAYS[i:] + bench.WAYS[:i]]
-    assert len(result["faults"]) == 1 and "late" in str(result["faults"])
+    assert len(result["faults"]) == int(damaged)
+    if damaged:
+        assert result["faults"][0]["faults"] == ["late"]
     assert [r["seconds"] for r in result["runs"]] == [5] * 12
     assert all(r["editor_seconds"] == 2 and r["judge_seconds"] == 3 for r in result["runs"])
-    assert "faster_than_reuse" not in result["edits"]["contact"]
+    assert result["edits"]["contact"].get("faster_than_reuse") == (None if damaged else [1, 1, 1])
     assert all(r["seconds"] == 2 for r in result["references"])

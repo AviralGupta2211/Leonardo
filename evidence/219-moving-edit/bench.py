@@ -93,7 +93,7 @@ def run(way: str, folder: Path, given: dict, by: int, size: tuple, crf: int, dra
     script.write_text(STEP.format(path=MODULES, args=(way, str(folder), given, by, size, crf, draw)))
     subprocess.run([sys.executable, str(script)], stdout=subprocess.DEVNULL, check=True)
     out = {}
-    report = json.loads/((folder / "film/report.json").read_text("utf-8")).get("reuse")
+    report = json.loads((folder / "film/report.json").read_text("utf-8")).get("reuse")
     if report:
         out |= {"pictures_made": report["pictures"]["made"], "sounds_made": report["sound"]["made"]}
         out |= {"pictures_coded": report["coded_again"]} if way == "parts" else {}
