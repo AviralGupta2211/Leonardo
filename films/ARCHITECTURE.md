@@ -16,6 +16,7 @@ films/
     anim.h             easing, keyframe tracks, splines, smooth noise, camera move helpers
     film.h             shots, command line, frame loop, encoder, frame cache, measurements
     render.h           ray tracing: acceleration, materials, lights, path tracer, guide renderer
+    temporal.h         lets a final frame use the samples of the frames around it
     post.h             denoiser and the look: tone curve, bloom, lens, grain, resampling
     audio.h            synthesis, mixing, loudness, WAV
     rigid.h            rigid bodies, particles, destruction
@@ -63,7 +64,9 @@ films/
    `film.animate` and then the shot's own function. The first pass fills `Object::xf_end` and
    `RenderJob::cam_end`, which gives motion blur for everything that moves, the camera included.
 3. `film.render(job, frame)` fills a `Frame`: colour, two half-sample images, albedo, normal, depth,
-   object id and motion.
+   object id and motion. In final mode, with `film.temporal.radius` above 0, the frames around it
+   in the same shot are rendered too and kept while the shot is walked, and the samples they hold
+   of the same surfaces are added (`temporal.h`). The result is still an unfiltered `Frame`.
 4. `film.denoise` cleans `frame.color` in place. In final mode the result is cached as half floats.
 5. `film.grade` applies the look and returns display-encoded RGB.
 6. The driver measures the frame (exposure percentiles, clipping, each named object's area and box
@@ -110,6 +113,7 @@ collide. Only the entry points listed here sit directly in `lk`.
 | `json.h` | | `lk::Json` |
 | `sketch.h` | `lk::sketch` | |
 | `render.h` | `lk::rt` | `lk::render_frame` |
+| `temporal.h` | `lk::temporal` | |
 | `post.h` | `lk::post` | `lk::denoise_frame`, `lk::Look`, `lk::grade_frame` |
 | `audio.h` | `lk::audio` | |
 | `rigid.h` | `lk::rigid` | |

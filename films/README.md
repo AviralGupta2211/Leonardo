@@ -49,5 +49,8 @@ cut detection, loudness, flicker, a comparison of two renders, and `review.py` f
 
 - People drawn by code look like mannequins. Use them for guides, or keep them small.
 - One frame costs seconds, not milliseconds: a ten-second film is twenty to thirty minutes.
-- The denoiser works on one frame at a time, so flat areas can shimmer at low sample counts.
+- The denoiser works on one frame at a time, so a subject can shimmer at low sample counts. Set
+  `film.temporal.radius = 3` for a final and each frame also uses the samples of three frames on
+  each side ([kit/docs/temporal.md](kit/docs/temporal.md)). Judge the result on crops at full
+  size, three frames in a row, never on a contact sheet.
 - Each module page ends with its own "Limits and traps".

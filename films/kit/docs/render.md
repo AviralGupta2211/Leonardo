@@ -109,6 +109,13 @@ q.min_spp = 16; q.noise_target = 0.05f;`. The target is the error of a single pi
 denoising. With the default target of 0.02 nothing stopped early at 64 samples or fewer in the
 test scenes, so with `spp = 32` and the default target it saves nothing.
 
+**Samples where blur mixes two things.** `q.streak = 4` gives four times the samples to the
+pixels that motion blur or a lens out of focus mixed from two surfaces moving against each
+other, and to objects in flight; `q.streak_px` is the shortest streak that counts (2 pixels).
+`temporal::mark_trails` chooses the pixels, so read `temporal.md`. A film that sets
+`film.temporal.radius` gets this by itself. It needs `motion_blur`, and every other pixel keeps
+its bytes.
+
 **Choosing lights.** Key and fill from `Light::quad`, `disk`, `point`, `spot` or `sun`: these are
 sampled exactly. An emitting mesh is right for things seen in shot (a neon tube, a screen). As the
 only light it is noisier than a quad of the same size, because points on it are chosen by area

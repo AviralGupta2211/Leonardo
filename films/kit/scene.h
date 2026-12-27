@@ -674,6 +674,10 @@ struct Quality {
   bool adaptive = false;      // spend samples where the picture is still noisy
   float noise_target = 0.02f; // adaptive: stop a pixel when its estimated relative error falls below this
   int min_spp = 4;            // adaptive: samples every pixel gets
+  float streak = 1;           // multiplies the samples of the pixels that blur mixed from two surfaces and of
+                              // objects in flight (temporal::mark_trails); the film driver sets it when frames
+                              // share samples. Needs motion_blur
+  float streak_px = 2;        // the shortest streak, in pixels, that gets them
 };
 
 struct RenderJob {

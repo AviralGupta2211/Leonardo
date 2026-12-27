@@ -24,6 +24,7 @@
 #include "anim.h"
 #include "io.h"
 #include "scene.h"
+#include "temporal.h"
 
 #ifdef _WIN32
 #include <direct.h>
@@ -694,6 +695,7 @@ struct Options {
   int threads = 0;
   uint32_t seed = 0;
   int crf = -1;
+  int temporal = -1;             // override the film's temporal radius; 0 switches the step off
   bool list = false, help = false, resume = false, regrade = false, keep_cache = false, no_cache = false;
   bool no_audio = false, quiet = false;
   bool seed_set = false;  // distinguish --seed 0 from an unspecified override
@@ -728,6 +730,9 @@ class Film {
 
   Quality guide_q, preview_q, final_q;
   Encode encode;
+  // With a radius above 0, a final frame also uses the samples its neighbours in time hold of the
+  // same surfaces (temporal.h): radius 3 gives a still surface seven times the samples.
+  temporal::Params temporal;
 
   Film(const std::string& name_, int w = 1920, int h = 1080, double fps_ = 24) : name(name_), width(w), height(h), fps(fps_) {
     guide_q.scale = 1; guide_q.spp = 4; guide_q.max_depth = 1; guide_q.motion_blur = false;
@@ -828,6 +833,12 @@ class Film {
     job.height = render_size(out_h, q.scale);
     job.mode = mode;
     job.q = q;
+    // Frames that share samples cannot share them inside a motion-blur streak (temporal.h), so
+    // there the renderer draws as many as the frames around would have lent.
+    if (mode == Mode::Final && temporal.radius > 0 && temporal.trail > 0 && q.streak <= 1) {
+      job.q.streak = temporal.streak > 0 ? temporal.streak : (float)(2 * temporal.radius + 1);
+      job.q.streak_px = temporal.trail;
+    }
     job.seed = seed;
     job.frame = s.start + local;
     job.time = ctx(shot_i, local, 0.0, mode).story;
@@ -837,6 +848,56 @@ class Film {
     render(job, frame);
     frame.seconds = timer.seconds();
     if (cam_out) *cam_out = job.cam;
+  }
+
+  // render_frame, and in final mode with temporal.radius above 0 also the frames around it in the
+  // same shot, whose samples of the same surfaces are added (temporal.h). Rendered neighbours are
+  // kept while the shot is walked in order, so a film costs one render per frame either way; a
+  // single still costs 2 * radius + 1 renders. `frame` comes back unfiltered, as from render_frame.
+  void render_with_neighbours(int shot_i, int local, Mode mode, const Quality& q, int out_w, int out_h, Frame& frame, Camera* cam_out = nullptr) {
+    const int R = mode == Mode::Final ? std::max(0, temporal.radius) : 0;
+    if (R == 0) {
+      render_frame(shot_i, local, mode, q, out_w, out_h, frame, cam_out);
+      return;
+    }
+    const Shot& s = shots[(size_t)shot_i];
+    const int rw = render_size(out_w, q.scale), rh = render_size(out_h, q.scale);
+    if (near_shot_ != shot_i || near_w_ != rw || near_h_ != rh || near_spp_ != q.spp) {
+      near_.clear();
+      near_shot_ = shot_i; near_w_ = rw; near_h_ = rh; near_spp_ = q.spp;
+    }
+    const int lo = std::max(0, local - R), hi = std::min(s.frames - 1, local + R);
+    for (auto it = near_.begin(); it != near_.end();)
+      it = (it->first < lo || it->first > hi) ? near_.erase(it) : std::next(it);
+    double seconds = 0;
+    uint64_t rays = 0;
+    for (int m = lo; m <= hi; ++m) {
+      if (near_.count(m)) continue;
+      std::unique_ptr<temporal::Source> src(new temporal::Source());
+      render_frame(shot_i, m, mode, q, out_w, out_h, src->frame, &src->cam);
+      src->xf.reserve(scene.objects.size());
+      src->moving.reserve(scene.objects.size());
+      for (const Object& o : scene.objects) {
+        src->xf.push_back(o.xf);
+        src->moving.push_back(o.xf == o.xf_end ? 0 : 1);
+      }
+      src->lens = q.depth_of_field;
+      temporal::prepare(*src, temporal);
+      seconds += src->frame.seconds;
+      rays += src->frame.rays;
+      near_[m] = std::move(src);
+    }
+    Timer timer;
+    const temporal::Source& centre = *near_[local];
+    std::vector<const temporal::Source*> others;
+    for (const auto& kv : near_)
+      if (kv.first != local) others.push_back(kv.second.get());
+    temporal::accumulate(centre, others, temporal, frame);
+    frame.seconds = seconds + timer.seconds();
+    frame.rays = rays;
+    if (cam_out) *cam_out = centre.cam;
+    // The neighbours moved the scene; put it back at this frame for whoever measures it next.
+    evaluate(shot_i, local, 0.0, mode);
   }
 
   // Denoise, grade and bring to the output size. Guide frames skip the look entirely.
@@ -937,6 +998,7 @@ class Film {
         "  --stills K                   render K evenly spaced stills per shot in place of video\n"
         "  --aov NAME                   with --frame: also write albedo, normal, depth, id or motion\n"
         "  --res WxH  --scale S  --spp N  --seed N  --threads N  --crf N\n"
+        "  --temporal N                 final frames also use the samples of N frames on each side (0 is off)\n"
         "  --out DIR                    output folder (default renders/<film>)\n"
         "  --resume                     keep shots and frames that are already on disk\n"
         "  --regrade                    redo the look and the encode from cached frames, without rendering\n"
@@ -1018,6 +1080,12 @@ class Film {
         }
         o.seed_set = true;
       } else if (a == "--crf") o.crf = std::atoi(next().c_str());
+      else if (a == "--temporal") {
+        if (!number(next(), o.temporal) || o.temporal < 0 || o.temporal > 8) {
+          std::fprintf(stderr, "lk: --temporal wants a number of frames from 0 to 8\n");
+          return false;
+        }
+      }
       else if (a == "--resume") o.resume = true;
       else if (a == "--regrade") o.regrade = true;
       else if (a == "--keep-cache") o.keep_cache = true;
@@ -1050,6 +1118,7 @@ class Film {
     }
     if (o.threads > 0) set_threads(o.threads);
     if (o.seed || o.seed_set) seed = o.seed;
+    if (o.temporal >= 0) temporal.radius = o.temporal;
     if (o.width || o.height) {
       if (o.width < 2 || o.height < 2) return 2;
       width = o.width;
@@ -1189,7 +1258,7 @@ class Film {
             std::fprintf(stderr, "lk: --regrade needs a compatible, intact %s\n", cpath.c_str());
             return 1;
           }
-          render_frame(si, local, o.mode, q, width, height, frame, &pc.cam);
+          render_with_neighbours(si, local, o.mode, q, width, height, frame, &pc.cam);
           render_seconds += frame.seconds;
           if (o.mode != Mode::Guide && q.denoise && denoise) denoise(pc, frame);
         }
@@ -1327,6 +1396,9 @@ class Film {
 
  private:
   bool built_ = false;
+  // Rendered neighbours of the frame in hand, by frame number inside the shot (render_with_neighbours).
+  std::map<int, std::unique_ptr<temporal::Source>> near_;
+  int near_shot_ = -1, near_w_ = 0, near_h_ = 0, near_spp_ = 0;
   static int render_size(int size, float scale) {
     return std::max(2, 2 * (int)std::lround(size * scale * 0.5));
   }
@@ -1342,6 +1414,13 @@ class Film {
     key.set("motion_blur", q.motion_blur).set("depth_of_field", q.depth_of_field);
     key.set("denoise", q.denoise && bool(denoise)).set("clamp", q.clamp_indirect);
     key.set("adaptive", q.adaptive).set("noise", q.noise_target).set("min_spp", q.min_spp);
+    if (q.streak > 1) key.set("streak", q.streak).set("streak_px", q.streak_px);
+    // Only when the step is on, so that passes saved before it existed stay usable.
+    if (mode == Mode::Final && temporal.radius > 0) {
+      key.set("temporal", temporal.radius).set("temporal_tolerance", temporal.tolerance);
+      key.set("temporal_floor", temporal.floor).set("temporal_depth", temporal.depth_tolerance);
+      key.set("temporal_trail", temporal.trail).set("temporal_streak", temporal.streak).set("temporal_smooth", temporal.smooth);
+    }
     return key;
   }
   Json clip_key(const Json& pass, const Encode& enc, int lo, int hi) const {
@@ -1479,7 +1558,7 @@ class Film {
       }
       cam = evaluate(si, local, 0.0, o.mode);
     } else {
-      render_frame(si, local, o.mode, q, width, height, frame, &cam);
+      render_with_neighbours(si, local, o.mode, q, width, height, frame, &cam);
     }
     pc.mode = o.mode; pc.q = q; pc.out_w = width; pc.out_h = height; pc.cam = cam;
     pc.seed = hash_combine(seed, (uint32_t)(shots[(size_t)si].start + local));

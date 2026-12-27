@@ -33,6 +33,7 @@
 #include "rigid.h"
 #include "scene.h"
 #include "sketch.h"
+#include "temporal.h"
 
 namespace lk {
 

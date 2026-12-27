@@ -8,7 +8,7 @@ Needs `film.h` only.
 It takes the renderer's `Frame` to the picture on screen. `denoise_frame` cleans path-tracing noise
 out of `frame.color`; `grade_frame` applies a `Look` and returns the display image. Do not use it
 for titles or drawing (`gfx2d.h`), or to rescue a render with far too few samples: the denoiser
-sees one frame at a time.
+sees one frame at a time. What the frames around it know is added before it, by `temporal.h`.
 
 ## Quick start
 

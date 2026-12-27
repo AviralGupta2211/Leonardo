@@ -20,6 +20,7 @@
 
 #include "scene.h"
 #include "sketch.h"
+#include "temporal.h"
 
 namespace lk {
 namespace rt {
@@ -2037,8 +2038,8 @@ inline void render_paths(const Ctx& c, Frame& out) {
   Image over_a, over_b;
   if (share > 0) { over_a.resize(w, h, 3); over_b.resize(w, h, 3); }
   // Even samples collect in half_a and odd ones in half_b; they are divided at the end.
-  int from = 0, to = q.adaptive ? std::min(spp, std::max(2, q.min_spp + (q.min_spp & 1))) : spp;
-  while (from < spp) {
+  // One pass gives every active pixel its samples number `from` up to `to`.
+  auto pass = [&](int from, int to) {
     parallel_for(0, h, [&](int y, int) {
       uint64_t rays = 0;
       int batch = to - from;
@@ -2085,7 +2086,7 @@ inline void render_paths(const Ctx& c, Frame& out) {
               float ms = max_comp(soft[(size_t)k]);
               level += luminance(plain[(size_t)k]) + luminance(soft[(size_t)k]) * (ms > cap ? cap / ms : 1.0f);
             }
-            cap = share * (float)to * (level / (float)batch + 0.004f);
+            cap = share * (float)(count[pi] + batch) * (level / (float)batch + 0.004f);
           }
         for (int k = 0; k < batch; ++k) {
           Vec3 kept = soft[(size_t)k], over(0);
@@ -2097,10 +2098,14 @@ inline void render_paths(const Ctx& c, Frame& out) {
         if (max_comp(oa + ob) > 0) { over_a.add(x, y, oa); over_b.add(x, y, ob); }
         out.half_a.add(x, y, sa); out.half_b.add(x, y, sb);
         out.albedo.add(x, y, alb); out.normal.add(x, y, nrm);
-        count[pi] = to;
+        count[pi] += batch;
       }
       total += rays;
     }, 1);
+  };
+  int from = 0, to = q.adaptive ? std::min(spp, std::max(2, q.min_spp + (q.min_spp & 1))) : spp;
+  while (from < spp) {
+    pass(from, to);
     from = to;
     if (from >= spp) break;
     // Adaptive sampling: the two half images disagree where the pixel is still noisy. Half their
@@ -2132,6 +2137,25 @@ inline void render_paths(const Ctx& c, Frame& out) {
       }
     if (!any) break;
     to = std::min(spp, from * 2);
+  }
+  // Streaks. Where motion blur or a lens out of focus mixed two surfaces in a pixel, and on an
+  // object in flight, no neighbouring frame can lend its samples (temporal.h), and the mix is the
+  // noisiest thing in the picture: a pixel that the ball covered for a third of the exposure is
+  // black in a third of its samples. Those pixels go on to `streak` times the samples. Their
+  // numbers follow on from spp, so no sample is drawn twice and every other pixel keeps its bytes.
+  int streak_spp = c.blur && q.streak > 1 ? (int)std::lround((double)spp * (double)q.streak) : spp;
+  if (streak_spp > spp) {
+    Image trail;
+    std::vector<char> moving(c.sc->objects.size(), 0);
+    for (const Inst& in : c.insts)
+      if (in.object >= 0 && (size_t)in.object < moving.size() && !(in.o2w == in.o2w1)) moving[(size_t)in.object] = 1;
+    temporal::mark_trails(out, q.streak_px, trail, &c.cam0, &moving);
+    bool any = false;
+    for (size_t i = 0; i < np; ++i) {
+      active[i] = trail.d[i] > 0 ? 1 : 0;
+      any = any || active[i];
+    }
+    if (any) pass(spp, streak_spp);
   }
   parallel_for(0, h, [&](int y, int) {
     for (int x = 0; x < w; ++x) {
