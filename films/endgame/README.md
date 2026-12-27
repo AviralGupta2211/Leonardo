@@ -216,3 +216,7 @@ version and repaired in the kit: the motion buffer on sliver triangles (see roun
   king's own base ends 2.5% above it: the shot is tight at the bottom.
 - The limiter takes about 6 dB off the bell and glass transients to reach -14 LUFS.
 - The preview (480x201, 10 spp) is much noisier than the final-mode stills.
+- The film on disk was rendered before a saved frame could say what had made it. A build from
+  this revision renders the same bytes (frame 190 without shared samples and frame 31 with them
+  were compared with the build that rendered it), but it does not take the saved frames for
+  current and would render the film again, which takes 63 minutes.

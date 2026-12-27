@@ -12,10 +12,12 @@ command. Everything runs on the CPU.
     ./films/build/template --mode preview --check    quarter-size render with sound
     ./films/build/template --mode final              the film
     make -C films test                               every kit test
+    make -C films revisions                          is every source the one its REVISION records?
 
 Start with [the skill](../.claude/skills/cpp-film/SKILL.md), which is the method, and
 [the template](template/film.cpp), which is the method in 150 lines. [ARCHITECTURE.md](ARCHITECTURE.md)
-holds the conventions. Each module has a page in [kit/docs](kit/docs).
+holds the conventions, among them what makes a saved frame count as current ("What a saved file
+is"). Each module has a page in [kit/docs](kit/docs).
 
 ## The films
 

@@ -246,6 +246,12 @@ The masonry and the cut shapes have their own tests in `kit/tests/rigid_test.cpp
 
 ## What is still wrong
 
+The film on disk is not a current build. Its shots were rendered by two builds of the kit,
+before a saved frame could say what had made it. The film now declares `scene_revision`, and
+every `BREAK_` variable that is set becomes part of what its saved frames are (the three read by
+the grade alone, `BREAK_TEMP`, `BREAK_SAT` and `BREAK_EV`, of what its clips are). A build from
+this revision would render all four shots again, which takes about two hours.
+
 Worst first. Judged on the finished film, as three frames in a row at full size in each shot
 (frames 71 to 73, 86 to 88, 98 to 100, 104 to 108, 112 to 116, 122 to 131, 134 to 136, 144 to
 149, 154 to 179, 186 to 188, 206 to 208) and on whole frames. The judge here reads stills: nobody

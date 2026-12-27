@@ -59,7 +59,8 @@ bake.save("wall.bake");  bake.load("wall.bake");   // binary, little-endian; loa
 
 Poses are interpolated between the two steps around `t` (position linearly, rotation by slerp).
 A pose is stored only when it changed, so a sleeping wall costs a few bytes. `bake_cached` reuses a
-file only if `World::fingerprint` matches: bodies, settings, pushes and kinematic paths.
+file only if `World::fingerprint` matches: the kit's revision (`lk::kit_revision`), bodies,
+settings, pushes and kinematic paths.
 
 `bake.events` lists impacts in time order: `time`, `point`, `normal`, bodies `a` and `b`, `impulse`
 (newton seconds) and closing `speed` (m/s). One event is recorded when a contact first carries
@@ -317,8 +318,10 @@ bytes.
   makes separate units let go together, and they separate as soon as something touches them.
 - **Only a kinematic body with a path breaks mortar.** A dynamic body bounces off fixed units,
   and a striker passes through the fixed units it does not free, anchors included.
-- **A Masonry bake's fingerprint covers the spec, the units, the pieces and the joints, not the
-  code.** After changing how `Masonry` behaves, delete the cached bake.
+- **A Masonry bake's fingerprint covers the spec, the units, the pieces and every joint with its
+  state** (a joint broken or a unit set loose beforehand makes another bake), **and the code only
+  through `lk::kit_revision`.** After changing how `Masonry` behaves, raise that number in
+  `core.h`: `tests/revision_test.cpp` fails until it is decided.
 - A whole island wakes when any of it is touched, so after a strike the entire wall is simulated
   until all of it is slow again. This is most of the cost.
 - Contact points are matched to last step's by distance (2 cm), not by feature.

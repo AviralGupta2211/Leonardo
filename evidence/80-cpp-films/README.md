@@ -26,7 +26,7 @@ be computed on its own, and one shot can be rendered again without touching the 
 | Part | Where | Size |
 |---|---|---|
 | Film kit, header-only C++17 | `films/kit` | 20 headers: driver, scene, path tracer, frames that share samples, denoiser and look, sound, rigid bodies and bonded masonry, water, black hole, procedural worlds, mannequins, camera craft, 2D type, file formats, checks |
-| Tests | `films/kit/tests` | 15 programs, 1,143 checks, run by `make -C films test` and by CI |
+| Tests | `films/kit/tests` | 16 programs, 1,167 checks, run by `make -C films test` and by CI |
 | Reference pages | `films/kit/docs` | 13, each with a quick start, measured numbers and its limits |
 | Review tools | `films/tools` | 7 command-line tools and their tests |
 | Research | `films/research` | 14 sourced notes, about 68,000 words |
@@ -86,6 +86,35 @@ slowly tilting camera passes that test on its flat faces while its grain slides 
 three frames lined up by hand, flat brick faces change by 2.3 steps from frame to frame, against
 1.5 to 1.8 where the camera holds still, and three frames in a row at full size show nothing
 crawling. The review is left failing that shot: the number was not argued into a pass.
+
+## What a review of the code caught
+
+A second agent then read the code instead of the films and built small probes of its own. It
+found three ways in which a frame or a simulation made earlier could be handed on as current.
+Each was confirmed here by a test that fails on the code as it was, and repaired.
+
+| Fault | Shown by | Repair |
+|---|---|---|
+| The frames a final keeps in memory for their neighbours were told apart by shot, size and sample count alone. After a change of scene, seed or settings they were still used | A film of 2 by 2 pixels: 4 of the next 8 frames carried the old state, for each of seven kinds of change, and again after a change that was undone | They follow everything that identifies a saved pass, and are dropped when any of it differs |
+| A saved pass could not say which build of the kit, or which state of a film's source, had made it. A film resumed after a repair to the renderer kept its older shots and reported a complete delivery; the wall film here is such a mix | A film whose shots were saved under one kit revision and resumed under the next: left out of the description, the older shots are accepted | The kit and every film carry revisions that are part of what a saved pass, clip and bake is. A test fails while source differs from what was recorded with those revisions. Environment variables that alter a film join its description |
+| A baked simulation did not record which joints of a wall were already broken | A corbelled arm with one joint cut was handed the bake of the whole arm: 0.250 m where a fresh bake gives 0.065 m | Every joint and unit goes into the bake's fingerprint with its state |
+| After a frame that shares samples, the scene was left posed for the wrong instant at shutter close | An object read 0.25 m where 0.05 m was right | Both ends of the shutter are set again |
+
+None of the repairs changes what an unchanged film renders. Frame 190 of the chess film without
+shared samples and frame 31 with them come out with the same bytes from the build that rendered
+the delivered film and from this one.
+
+**What this means for the films on this page: none of them is a current build any more.** All
+were rendered before a saved file could say what had made it, the wall film by two builds. A
+build from this revision refuses to grade or check their saved frames and would render every
+shot again. The film files, stills and reviews here describe those earlier builds and are kept
+as that. They were not rendered again.
+
+The same review tried the shimmer measure on two controls with a known answer, and both read as
+it reported: a card of fine grain that only slides fails at 6.7, and a card that flickers on
+pixels the tool does not read passes at 0. A third came up on the way: an area of 1% of the
+frame that flickers as a whole passes every check. All three are written down with their
+controls in `films/tools/README.md`. No limit was changed.
 
 ## What was rendered
 
@@ -169,6 +198,14 @@ frames of the first one.
   wall films 7 to 7.5 out of 10.
 - The shimmer measure cannot tell a camera that moves over fine texture from noise (above). It
   should line frames up before it compares them. Until it does, a moving shot can fail clean.
+  It also looks at one pixel in sixteen, and leaves out an area that flickers as a whole, so a
+  clean reading does not prove a steady film.
+- No film here is a current build under the rule that a saved file must say what made it. Each
+  would have to be rendered again from this revision: about an hour for the chess film, two for
+  the wall film, half an hour each for the other two.
+- A shot that is rendered again replaces its saved frames. A film that has been accepted is
+  kept only if its folder is, and the compiler and the machine are not part of what a saved
+  file says about itself.
 - The chess film: the falling king still shows comb-like ribs and a line of grain for about ten
   frames, and in its three fastest frames thin dark lines where a smooth streak belongs.
 - The ocean film fails the tightened review and has not been rendered again or looked into. Its

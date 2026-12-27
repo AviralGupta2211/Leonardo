@@ -81,6 +81,44 @@ Three modes share the same scene code:
 | `preview` | Judge light, staging and timing quickly | Rendered at quarter size and enlarged to full size, few samples, full look, sound |
 | `final` | The finished film | Full size, full samples, cached linear frames, sound |
 
+## What a saved file is
+
+A final keeps its denoised linear frames (`cache/shot-NN/*.lkf`), a clip per shot and, where a
+film simulates, a bake. Each is saved with a description of what made it and is used again only
+while the present program describes it the same way. Otherwise it is made again, and until that
+is done `timeline.json` says the delivery is not complete (`delivery.complete` is false) while
+the film file from before stays where it is.
+
+| Saved | Described by | When the description differs |
+|---|---|---|
+| A shot's linear pass | film name, `lk::kit_revision`, `film.scene_revision`, mode, size, frame rate, seed, shot, story, lens, shutter, quality and the settings for sharing samples (`Film::pass_key`) | `--resume` renders the shot again; `--regrade` and `--check` refuse it |
+| A shot's clip | its pass, the frame range, `lk::kit_look_revision`, `film.grade_revision` and the encode settings (`Film::clip_key`) | graded and encoded again from the saved pass, nothing is rendered |
+| A bake (`rigid::bake_cached`) | `lk::kit_revision`, every body, setting, push and path (`World::fingerprint`); for `Masonry` also the spec and every unit and joint with its state | simulated again |
+
+The frames a final keeps in memory for their neighbours (`Film::render_with_neighbours`) follow
+the pass's description too, at the size they are rendered: when it changes between two frames,
+none of them is handed on.
+
+Code is not something the driver can read, so four revisions stand for it. `lk::kit_revision`
+(core.h) rises with any change to the kit that can alter a rendered, denoised or simulated number,
+`lk::kit_look_revision` with one that can alter only what is made of a saved pass. A film sets
+`film.scene_revision` and `film.grade_revision` the same way for its own source. A film that reads
+environment variables calls `film.revise_from_env("NAME_", {...})` once: every variable of that
+prefix that is set joins the scene revision with its value, and the ones named as read by the
+grade alone join the grade revision, so a run with a variable set never passes for the film.
+
+A revision helps only if somebody raises it, so the decision is forced:
+`kit/tests/revision_test.cpp` fails while the kit's headers differ from the ones recorded in
+`kit/REVISION`, or a film's source from the one recorded in its own `REVISION`.
+`make -C films revisions` prints what to decide and the line to record. Record before a final is
+rendered, not after.
+
+What this does not cover: the compiler, its flags and the machine are not part of any
+description, so saved files are for the machine that made them. A shot that is rendered again
+replaces its saved pass, so a film that has been accepted is kept by rendering the next version
+to another folder (`--out`) or by moving the old one aside; rendered again from the same source
+on the same machine it comes out with the same bytes.
+
 ## Contracts between modules
 
 - `render.h` provides `void lk::render_frame(const RenderJob&, Frame&)` and must fill every buffer

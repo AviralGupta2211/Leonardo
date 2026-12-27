@@ -70,9 +70,15 @@ they cost least.
 10. **Final.** Render at full size and set `film.temporal.radius = 3`: every final frame then also
     uses the samples of the three frames on each side of it. That removes the boiling a denoiser
     leaves when it sees one frame at a time, and over a shot it costs no extra renders
-    (`films/kit/docs/temporal.md`). Then `--mode final --resume --keep-cache`, in the background,
+    (`films/kit/docs/temporal.md`). Before it starts, say what this source is: raise
+    `film.scene_revision` if a rendered frame can differ from the last final (`film.grade_revision`
+    if only the look can), run `make -C films revisions`, and put the line it prints into
+    `films/<name>/REVISION`. Then `--mode final --resume --keep-cache`, in the background,
     logged to a file. Redo one shot with `--shot N`; change only the look with `--regrade` (no
-    rendering).
+    rendering). `--resume` keeps a shot only if this build would save it under the same
+    description (kit revision, scene revision, seed, lens, quality, set environment variables);
+    any other shot is rendered again and replaces its saved frames, so send a new version of an
+    accepted film to another folder with `--out`.
 11. **Review the final as a stranger would.** Contact sheet, cut sheet (`--cuts 3`), the sound
     report, and native-size crops of the subject in three frames in a row. `review.py` must pass,
     and its stability table must show no patch over the limit. Then give stills to a reviewer that has not seen the code or the shot
@@ -179,6 +185,7 @@ tracer, the denoiser, the look and `--check` into the film.
 ```text
 make -C films film NAME=<name>      build films/<name>/film.cpp into films/build/<name>
 make -C films test                  build and run every kit test
+make -C films revisions             is each film's source the one its REVISION file records?
 
 ./films/build/<name> --list                      the shot list
                      --mode guide|preview|final
@@ -186,7 +193,7 @@ make -C films test                  build and run every kit test
                      --shot 2 | 2,4-5 | name     only these shots (numbered from 1)
                      --frame N --png out.png     one film frame
                      --stills K                  K full-quality stills per shot
-                     --resume                    keep what is already on disk
+                     --resume                    keep the shots on disk that this build would make the same
                      --regrade                   new look from cached frames, no rendering
                      --temporal N                frames on each side that share samples (0 is off)
                      --res WxH --scale S --spp N --threads N --out DIR --no-audio
@@ -235,6 +242,9 @@ A guide is read by a video model, not by a person.
 | Shimmer over the limit only in a shot whose camera pans or tilts over brick, gravel or foliage | Fine texture sliding a pixel or two a frame: `flicker.py` takes slow movement for stillness and counts the sliding grain as wobble | Take the worst patch from three frames in a row at full size. If the surface is the same in all three, say so in the film's README with the numbers and leave the review failing; do not raise the limit. If it crawls, it is noise: see the rows above |
 | Fine bright speckle on a rough surface in shade, which the denoiser leaves | The filter steers by the shading normal: relief in `Surface::normal` gives every pixel its own direction, so few neighbours count as the same surface | `post::DenoiseParams::flat_normal = 0.85` in `film.denoise`: each pixel of a flat face is steered by the mean normal around it (`films/break` does it in two shots). Texture is in the albedo and stays |
 | Grain in a band or patch of a surface that is clean beside it, in a shot where nothing there moves | A step after the filter gave those pixels their unfiltered samples back, because something reported them as moving (`keep_motion`, the blur marking, or a film's own repair) | Save `f.color` before and after each step of `film.denoise` and compare one crop: the step after which the grain is back is the cause. Then count the pixels of `f.motion` longer than 3 px on that frame. The chess film's board had 45, on triangles a thousand times longer than wide (repaired in the kit, and the test is in `render_test.cpp`) |
+| `--regrade` or `--check` says it needs a compatible cache, or `--resume` renders a finished shot again | The saved frames were made by other code or settings than this build's: the kit's revision, the film's `scene_revision`, a set environment variable the film reads, the seed or a quality setting | That is the rule working (`films/ARCHITECTURE.md`, "What a saved file is"). Render the shot again, or go back to the source and settings that made it. Never copy frames from another build into `cache/` |
+| `make -C films test` fails in `revision_test` | The kit's headers or a film's source differ from what its `REVISION` file records | `make -C films revisions` shows what to decide: raise the revision if a rendered frame can differ, then record the line it prints. Do it before a final, not after |
+| The review passes and something still flickers by eye | `flicker.py` reads one pixel in sixteen, and an area that flickers as a whole counts as movement; under about 2% of the frame it also escapes the pump figure | Believe the eye: three frames in a row at full size. The controls are in `films/tools/README.md` under "Limits and traps" |
 | `review.py` reports a true peak over -1 dBTP although the score's own line says -1.07 | The film file carries AAC, and the encoder adds a fraction of a decibel where the limiter works hard | `mix.master.ceiling_db = -1.5f` in `film.score`, then run the final again with `--resume`: the shots are kept and only the sound and the join are redone |
 | A particle fluid renders as a white blob | Splashing particles without a meshed surface | Use the ocean surface for open water; keep particle water for spray |
 | A check fails with "no clear motion" | The camera tracks the object, so it is still on screen | Check `still()` in that shot and direction in the shots around it |

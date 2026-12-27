@@ -104,7 +104,10 @@ on from the frame's own, so no sample is drawn twice and every other pixel keeps
   neighbours' samples. `weight` receives, per pixel, how many frames' worth were used.
 - `temporal::mark_trails(frame, min_px, trail, cam, moving)` is the mask alone.
 - `Film::render_with_neighbours(...)` in `film.h` renders and keeps the frames a shot needs as it
-  is walked in order, so a film costs one render per frame either way.
+  is walked in order, so a film costs one render per frame either way. The kept frames belong to
+  one state of the film: they are dropped as soon as anything that identifies a saved pass
+  differs (scene revision, seed, lens, shutter, quality, these settings, the kit's revision), and
+  the scene is left posed for the frame that was asked for, at both ends of the shutter.
 
 ## What it costs and what it gives
 
