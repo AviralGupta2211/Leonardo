@@ -83,7 +83,7 @@ A film does not call this itself: `film.render` is set to `lk::render_frame` by 
 | `color` | Mean of all samples, scene-linear |
 | `half_a`, `half_b` | Means of the even and the odd samples; their mean is `color` |
 | `albedo`, `normal` | Base colour and shading normal at the first surface, averaged over the samples (so edges and motion blur are soft in them too). Sky pixels hold the sky colour and a zero normal |
-| `depth`, `id`, `motion` | From one ray through the pixel centre at shutter open. Depth is distance along that ray, INF for sky. Id is object index + 1, implicit surfaces after the objects, 0 for sky. Motion is where the surface point is at shutter open minus where it is at shutter close, in pixels |
+| `depth`, `id`, `motion` | From one ray through the pixel centre at shutter open. Depth is distance along that ray, INF for sky. Id is object index + 1, implicit surfaces after the objects, 0 for sky. Motion is where the surface point is at shutter open minus where it is at shutter close, in pixels. The point is taken from the ray wherever the hit's weights within its triangle disagree with it, as they do on slivers |
 | `seconds`, `rays` | Wall time and rays traced |
 
 ## Recipes
@@ -229,11 +229,14 @@ rebuilt every frame; its cost was not measured on its own.
 
 ## Tests
 
-`kit/tests/render_test.cpp`, 84 checks in about 2 seconds: tree traversal against brute force and
+`kit/tests/render_test.cpp`, 85 checks in about 3 seconds: tree traversal against brute force and
 against `lk::sketch`; the tree cache; a white furnace for 12 materials; every light kind against
 its closed form; every sky kind; byte equality on 1 and 4 threads with every feature switched on;
 Flat guide keys exact and Shaded guide equal to `lk::sketch`; id, depth, motion, albedo and normal
-on a known scene; fog transmittance, single scattering and anisotropy against the integral; smoke
+on a known scene; the motion of a floor cut into 20,000 slivers against the same floor as one
+triangle (the weights of a hit in a triangle a thousand times longer than wide put the point up to
+27 pixels off in the chess film, and everything that reads motion then took a still board for a
+moving one); fog transmittance, single scattering and anisotropy against the integral; smoke
 by delta tracking; an implicit sphere against a mesh sphere; opacity, thin and tinted glass;
 motion blur of an object and of the camera; depth of field, blades and squeeze; adaptive sampling;
 and that sharing bright samples keeps the frame's total light.

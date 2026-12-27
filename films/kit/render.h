@@ -1891,7 +1891,20 @@ inline void centre_ray(const Ctx& c, int x, int y, Frame& out, Hit& h, Ray& r) {
     const Inst& in = c.insts[(size_t)h.inst];
     const Mesh& m = *in.mesh;
     Vec3 a = m.p[m.idx[3 * (size_t)h.tri]], b = m.p[m.idx[3 * (size_t)h.tri + 1]], cc = m.p[m.idx[3 * (size_t)h.tri + 2]];
-    p1 = xf_point(in.o2w1, a + (b - a) * h.u + (cc - a) * h.v);
+    const Vec3 local = a + (b - a) * h.u + (cc - a) * h.v;
+    p1 = xf_point(in.o2w1, local);
+    // The weights of a hit within a triangle are badly conditioned on a sliver (the fan that caps a
+    // rounded strip is a thousand times longer than wide), and a point rebuilt from them can lie
+    // millimetres from where the ray met the surface. On a floor that stands still that read as up
+    // to 27 pixels of motion. The distance along the ray has no such trouble, so where the two
+    // disagree the point is taken from the ray. Where they agree nothing changes.
+    {
+      const Vec3 on_ray = r.at(h.t);
+      const bool rigid = in.o2w == in.o2w1;
+      const Vec3 from_weights = rigid ? p1 : xf_point(in.o2w, local);
+      if (length2(from_weights - on_ray) > 1e-10f * h.t * h.t)
+        p1 = rigid ? on_ray : xf_point(in.o2w1, xf_point(affine_inverse(in.o2w), on_ray));
+    }
     still = still && in.o2w == in.o2w1;
     out.id.at(x, y) = (float)(in.object + 1);
     out.depth.at(x, y) = h.t;
