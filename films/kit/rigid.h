@@ -1607,5 +1607,641 @@ inline void apply_particle_objects(Scene& scene, Group objects, const Particles&
   }
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Masonry: a structure that is bonded until it fails, built of bodies that can break into pieces.
+//
+// The builders above make dry-stacked walls: every brick is loose from the first step, so a blow
+// spills them like toy blocks. Mortar is different. A mortared wall is one solid until a joint
+// fails, and then only what the failure frees can move. Masonry models that on top of a World:
+//
+//   lk::rigid::Masonry wall;                        // settings in wall.spec
+//   int u = wall.add_unit(w, half, centre);         // a brick, or a block of several: fixed in place
+//   wall.add_piece(w, u, piece_half, local_centre); // optional: what the unit becomes if it breaks
+//   wall.units[u].anchor = true;                    // optional: this unit never comes loose
+//   wall.bond(w);                                   // mortar every pair of touching faces
+//   wall.bonds[k].strength *= 0.2f;                 // optional: a joint that is already cracked
+//   lk::rigid::Bake bake = wall.simulate(w, 6.0);   // or wall.bake_cached(w, 6.0, "cache/wall.bake")
+//   lk::Mat4 d = wall.motion(bake, u, piece, t);    // carries the standing unit to where it is at t
+//
+// A unit is a fixed body until one of three things frees it:
+//   a blow     a kinematic body (the striker) touches it, and everything in line behind it; the
+//              shock of the first touch breaks the joints around, weak ones farther out than
+//              strong ones, and what that leaves unattached is thrown outward a little
+//   a cut      its last unbroken path of joints to the ground or to an anchor is gone
+//   gravity    too little of its underside rests on units that are themselves carried: it hangs on
+//              its remaining joints for a moment and then lets go, alone or (spec.clump) with the
+//              clump of sound work it is part of
+// A freed unit is an ordinary dynamic body. If it has pieces and is then hit hard enough, it is
+// taken away and its pieces take its place, moving as it moved. Pieces wait far off until then.
+// Everything is decided by the spec's seed: the same inputs give the same bytes.
+// ---------------------------------------------------------------------------------------------
+namespace detail {
+// Smooth noise in [-1, 1] with one bump per unit: lays out the patches of good and poor mortar.
+inline float patch_noise(Vec3 p, uint32_t seed) {
+  Vec3 f(std::floor(p.x), std::floor(p.y), std::floor(p.z));
+  int ix = (int)f.x, iy = (int)f.y, iz = (int)f.z;
+  Vec3 t = p - f;
+  t = t * t * (Vec3(3.0f) - t * 2.0f);
+  float v = 0;
+  for (int k = 0; k < 8; ++k) {
+    int dx = k & 1, dy = (k >> 1) & 1, dz = (k >> 2) & 1;
+    float wt = (dx ? t.x : 1 - t.x) * (dy ? t.y : 1 - t.y) * (dz ? t.z : 1 - t.z);
+    v += wt * (2.0f * hash01((uint32_t)(ix + dx), (uint32_t)(iy + dy), (uint32_t)(iz + dz), seed) - 1.0f);
+  }
+  return v;
+}
+}  // namespace detail
+
+// World::simulate with a call before every step. `before(world)` may free bodies, move them or
+// change their kind; it must not add or remove any.
+template <class F> inline Bake simulate_each(World& w, double seconds, F&& before) {
+  Bake bake;
+  bake.dt = w.cfg.dt;
+  bake.fingerprint = w.fingerprint(seconds);
+  int n = w.size();
+  bake.info.resize((size_t)n); bake.key_step.resize((size_t)n); bake.key_pose.resize((size_t)n);
+  bake.object.assign((size_t)n, -1);
+  for (int i = 0; i < n; ++i) {
+    const Body& b = w[i];
+    Bake::Info& in = bake.info[(size_t)i];
+    in.shape = (int32_t)b.shape; in.motion = (int32_t)b.motion; in.half = b.half; in.tag = b.tag;
+    Pose p; p.p = b.pos; p.q = b.rot;
+    if (b.motion == Motion::Kinematic && b.path) { p = b.path(w.time); p.q = normalize(p.q); }
+    bake.key_step[(size_t)i].push_back(0); bake.key_pose[(size_t)i].push_back(p);
+  }
+  size_t first_event = w.events.size();
+  double t0 = w.time;
+  int total = std::max(0, (int)std::ceil(seconds / (double)w.cfg.dt - 1e-6));
+  for (int s = 1; s <= total; ++s) {
+    before(w);
+    w.step();
+    for (int i = 0; i < n; ++i) {
+      const Body& b = w[i];
+      Pose p; p.p = b.pos; p.q = b.rot;
+      if (!same_pose(p, bake.key_pose[(size_t)i].back())) {
+        bake.key_step[(size_t)i].push_back((uint32_t)s); bake.key_pose[(size_t)i].push_back(p);
+      }
+    }
+  }
+  bake.steps = total;
+  bake.events.assign(w.events.begin() + (long)first_event, w.events.end());
+  for (ContactEvent& e : bake.events) e.time -= (float)t0;
+  return bake;
+}
+
+struct MasonrySpec {
+  Quat frame{};                  // the structure's own axes; units are boxes that lie along them (any quarter turn)
+  float ground_y = 0;            // a unit that stands on this height is founded: it needs nothing under it
+  float join = 0.006f;           // faces nearer than this are mortared together, metres
+  uint32_t seed = 1;
+  // Mortar. Strength is relative; 1 is the average joint.
+  float spread = 0.5f;           // how far one joint may differ from the next: 0 none, 1 from nothing to double
+  float patch = 0.7f;            // metres across one patch of better or poorer mortar
+  float patch_depth = 0.6f;      // how much a patch changes the strength of its joints
+  // A blow.
+  float strike_speed = 1.0f;     // a kinematic body slower than this passes through fixed units without harm, m/s
+  float punch_depth = 0.25f;     // what lies within this distance behind a struck unit, along the blow, is freed with it
+  float shock_radius = 1.0f;     // average joints fail within this distance of the first touch, metres...
+  float shock_speed = 8.0f;      // ...for a blow at this speed; the distance grows in proportion
+  float bulge = 0.25f;           // units the shock leaves unattached start with this share of the striker's
+                                 // speed where it struck, falling to none at the edge of the shock
+  // Gravity.
+  float support_lo = 0.25f;      // the share of its underside a unit needs to have carried lies between these
+  float support_hi = 0.7f;       // two, by patch: in running bond a brick over a gap has half
+  float hang_seconds = 0.35f;    // an uncarried unit still joined to its neighbours hangs for about this long
+  float hang_forever = 0.05f;    // share of such units whose joint to a carried neighbour holds for good
+  float loosen = 0;              // metres taken off each upright side of a unit as it comes loose, and off its
+                                 // pieces as they part: the room its lost mortar leaves. Without it a row of
+                                 // loose bricks over a gap wedges between its neighbours and stands
+  float topple = 0;              // m/s: units freed by a cut or by gravity after a blow start with about this
+                                 // speed the way the blow went, so what stood over a hole falls out of the
+                                 // wall and does not wedge in it as a row of loose bricks
+  float clump = 0;               // metres across one clump of sound work. When a hanging unit lets go, the units
+                                 // of its clump that are joined to it and are not carried either let go in the
+                                 // same step and with the same push, so what overhangs comes away several courses
+                                 // at a time and parts where it lands. 0: every unit lets go on its own
+  // Breaking.
+  float break_lo = 3.5f;         // each unit with pieces breaks at an impact speed of its own between
+  float break_hi = 9.0f;         // these two, m/s
+  float scatter = 0.6f;          // m/s at which the pieces of a broken unit part
+  float strike_break = 0.5f;     // share of the units with pieces that break at once when the striker itself hits them
+  // Where pieces wait before their unit breaks, and where a broken unit goes: a row of places, one
+  // per body, far from the action. Run it along the structure's length so the broad phase is not misled.
+  Vec3 park{0, 0, 4000.0f};
+  Vec3 park_step{0, 0, 3.0f};
+};
+
+struct Masonry {
+  enum State : uint8_t { Fixed = 0, Loose = 1, Broken = 2 };
+  enum Cause : uint8_t { None = 0, Struck = 1, Shaken = 2, Cut = 3, Hung = 4 };
+  struct Unit {
+    int body = -1;
+    int first_piece = 0, pieces = 0;  // its pieces are pieces[first_piece .. first_piece + pieces)
+    bool anchor = false;         // never comes loose, and carries whatever is joined to it
+    Pose rest;                   // where it stands
+    Vec3 lo, hi;                 // its box along the structure's axes (set by bond)
+    // Set by bond() from the spec; change them afterwards to overrule it.
+    float need = 0.5f;           // share of the underside that must rest on carried units
+    float tough = 6.0f;          // impact speed that breaks it into its pieces, m/s
+    float delay = 0.3f;          // how long it hangs once nothing carries it, seconds
+    float scatter = 1.0f;        // multiplies MasonrySpec::scatter for this unit's pieces
+    bool holds = false;          // its joints hold it up for good, as long as one is to a carried unit
+    // State while simulating.
+    uint8_t state = Fixed, cause = None;
+    bool founded = false, carried = true, held = false;
+    double hang_at = -1;         // when it lets go, or -1
+    double release_time = -1, break_time = -1;
+  };
+  struct Piece {
+    int unit = -1, body = -1;
+    Pose local;                  // in the unit's own frame
+    Pose rest;                   // in the world, while the unit stands
+  };
+  struct Bond {
+    int a = -1, b = -1;          // units; for a bed joint a is the lower
+    int axis = 0;                // structure axis the joint faces along: 1 is a bed joint
+    float area = 0;              // square metres
+    float strength = 1;          // relative
+    Vec3 at{0, 0, 0};            // its middle, structure axes
+    bool broken = false;
+  };
+  struct Blow {
+    double time = 0;
+    Vec3 point{0, 0, 0};         // world
+    Vec3 velocity{0, 0, 0};      // of the striker
+    int striker = -1;
+  };
+
+  MasonrySpec spec;
+  std::vector<Unit> units;
+  std::vector<Piece> pieces;
+  std::vector<Bond> bonds;
+  std::vector<Blow> blows;          // every first touch of a striker, in time order
+  std::vector<int> unit_of;         // per world body: the unit it is, or -1
+  std::vector<int> piece_of;        // per world body: the piece it is, or -1
+  std::vector<int> move_step, break_step;  // per unit, after read(): the bake step it first moved at and broke at, or -1
+  int released = 0, broken = 0;     // counts so far
+
+  // A unit: a box fixed in place until the structure fails around it. Returns its number.
+  int add_unit(World& w, Vec3 half, Vec3 pos, Quat rot = Quat(), float density = 1800, float friction = 0.7f,
+               float restitution = 0.05f) {
+    int b = w.add_box(half, pos, rot, density);
+    w[b].motion = Motion::Static; w[b].friction = friction; w[b].restitution = restitution;
+    Unit u;
+    u.body = b; u.rest.p = pos; u.rest.q = normalize(rot); u.first_piece = (int)pieces.size();
+    units.push_back(u);
+    return (int)units.size() - 1;
+  }
+  // A piece of the unit added last: a box given in the unit's own frame. Add all of a unit's
+  // pieces before the next unit. Pieces should fill the unit without overlapping one another.
+  int add_piece(World& w, int unit, Vec3 half, Vec3 local_pos, Quat local_rot = Quat()) {
+    if (unit != (int)units.size() - 1) {
+      std::fprintf(stderr, "lk: Masonry::add_piece wants the pieces of a unit before the next unit is added\n");
+      std::abort();
+    }
+    Unit& u = units[(size_t)unit];
+    float density = w[u.body].density, friction = w[u.body].friction, restitution = w[u.body].restitution;
+    int b = w.add_box(half, spec.park + spec.park_step * (float)pieces.size(), Quat(), density);
+    w[b].motion = Motion::Static; w[b].friction = friction; w[b].restitution = restitution;
+    Piece p;
+    p.unit = unit; p.body = b; p.local.p = local_pos; p.local.q = normalize(local_rot);
+    p.rest.p = u.rest.p + rotate(u.rest.q, local_pos); p.rest.q = normalize(u.rest.q * p.local.q);
+    pieces.push_back(p);
+    ++u.pieces;
+    return (int)pieces.size() - 1;
+  }
+
+  // Mortars every pair of units whose faces touch and works out what each unit needs. Call once,
+  // after the last unit and before simulating.
+  void bond(World& w) {
+    const Quat inv = conjugate(normalize(spec.frame));
+    const int n = (int)units.size();
+    unit_of.assign((size_t)w.size(), -1); piece_of.assign((size_t)w.size(), -1);
+    for (size_t k = 0; k < pieces.size(); ++k) piece_of[(size_t)pieces[k].body] = (int)k;
+    const float cell = 1.0f / std::max(spec.patch, 1e-3f);
+    for (int i = 0; i < n; ++i) {
+      Unit& u = units[(size_t)i];
+      const Body& b = w[u.body];
+      unit_of[(size_t)u.body] = i;
+      Vec3 c = rotate(inv, b.pos), e(0);
+      for (int k = 0; k < 3; ++k) {
+        Vec3 axis(0);
+        axis[k] = 1;
+        e += vabs(rotate(inv, rotate(b.rot, axis))) * b.half[k];
+      }
+      u.lo = c - e; u.hi = c + e;
+      u.founded = u.lo.y <= spec.ground_y + spec.join;
+      float n1 = smoothstep(-0.45f, 0.45f, detail::patch_noise(c * cell, spec.seed + 11u));
+      u.need = lerp(spec.support_lo, spec.support_hi, saturate(n1 + 0.3f * (hash01(spec.seed, (uint32_t)i, 21u) - 0.5f)));
+      u.tough = lerp(spec.break_lo, spec.break_hi, hash01(spec.seed, (uint32_t)i, 22u));
+      float n2 = smoothstep(-0.45f, 0.45f, detail::patch_noise(c * (cell * 1.7f) + Vec3(31.7f, 5.1f, 13.3f), spec.seed + 12u));
+      u.delay = spec.hang_seconds * (0.1f + 2.4f * n2 * n2);
+      u.holds = hash01(spec.seed, (uint32_t)i, 23u) < spec.hang_forever;
+    }
+    // Clumps: each unit belongs to the nearest of a scatter of points, one to a cell of the clump's size.
+    clump_id.clear();
+    if (spec.clump > 0) {
+      clump_id.resize((size_t)n);
+      for (int i = 0; i < n; ++i) {
+        Vec3 c = (units[(size_t)i].lo + units[(size_t)i].hi) * (0.5f / spec.clump);
+        int cx = (int)std::floor(c.x), cy = (int)std::floor(c.y), cz = (int)std::floor(c.z);
+        float best = 1e30f;
+        for (int k = 0; k < 27; ++k) {
+          int x = cx + k % 3 - 1, y = cy + (k / 3) % 3 - 1, z = cz + k / 9 - 1;
+          Vec3 at((float)x + hash01((uint32_t)x, (uint32_t)y, (uint32_t)z, spec.seed + 51u),
+                  (float)y + hash01((uint32_t)x, (uint32_t)y, (uint32_t)z, spec.seed + 52u),
+                  (float)z + hash01((uint32_t)x, (uint32_t)y, (uint32_t)z, spec.seed + 53u));
+          float d = length2(at - c);
+          if (d < best) { best = d; clump_id[(size_t)i] = (uint32_t)(x * 73856093) ^ (uint32_t)(y * 19349663) ^ (uint32_t)(z * 83492791); }
+        }
+      }
+    }
+    // Sweep along the structure's first axis for pairs that touch on a face.
+    std::vector<int> order((size_t)n);
+    for (int i = 0; i < n; ++i) order[(size_t)i] = i;
+    std::sort(order.begin(), order.end(), [&](int x, int y) {
+      float lx = units[(size_t)x].lo.x, ly = units[(size_t)y].lo.x;
+      return lx < ly || (lx == ly && x < y);
+    });
+    bonds.clear();
+    const float j = spec.join;
+    for (int x = 0; x < n; ++x) {
+      const Unit& A = units[(size_t)order[(size_t)x]];
+      for (int y = x + 1; y < n; ++y) {
+        const Unit& B = units[(size_t)order[(size_t)y]];
+        if (B.lo.x > A.hi.x + j) break;
+        if (A.anchor && B.anchor) continue;
+        for (int k = 0; k < 3; ++k) {
+          bool a_over = std::fabs(A.lo[k] - B.hi[k]) <= j, b_over = std::fabs(B.lo[k] - A.hi[k]) <= j;
+          if (!a_over && !b_over) continue;
+          int k1 = (k + 1) % 3, k2 = (k + 2) % 3;
+          float o1 = std::min(A.hi[k1], B.hi[k1]) - std::max(A.lo[k1], B.lo[k1]);
+          float o2 = std::min(A.hi[k2], B.hi[k2]) - std::max(A.lo[k2], B.lo[k2]);
+          if (o1 <= 2 * j || o2 <= 2 * j) continue;
+          Bond bd;
+          bd.a = order[(size_t)(a_over ? y : x)]; bd.b = order[(size_t)(a_over ? x : y)];  // a is on the low side
+          bd.axis = k; bd.area = o1 * o2;
+          bd.at[k] = a_over ? A.lo[k] : A.hi[k];
+          bd.at[k1] = 0.5f * (std::min(A.hi[k1], B.hi[k1]) + std::max(A.lo[k1], B.lo[k1]));
+          bd.at[k2] = 0.5f * (std::min(A.hi[k2], B.hi[k2]) + std::max(A.lo[k2], B.lo[k2]));
+          uint32_t id = (uint32_t)bonds.size();
+          float s = 1.0f + spec.spread * (2.0f * hash01(spec.seed, id, 24u) - 1.0f);
+          s *= 1.0f + spec.patch_depth * detail::patch_noise(bd.at * cell + Vec3(7.3f, 19.1f, 3.7f), spec.seed + 13u);
+          bd.strength = std::max(s, 0.05f);
+          bonds.push_back(bd);
+          break;
+        }
+      }
+    }
+    adj_first.assign((size_t)n + 1, 0);
+    for (const Bond& b : bonds) { ++adj_first[(size_t)b.a + 1]; ++adj_first[(size_t)b.b + 1]; }
+    for (int i = 0; i < n; ++i) adj_first[(size_t)i + 1] += adj_first[(size_t)i];
+    adj.resize(bonds.size() * 2);
+    std::vector<int> fill(adj_first.begin(), adj_first.end() - 1);
+    for (size_t i = 0; i < bonds.size(); ++i) {
+      adj[(size_t)fill[(size_t)bonds[i].a]++] = (int)i;
+      adj[(size_t)fill[(size_t)bonds[i].b]++] = (int)i;
+    }
+    by_height = order;
+    std::sort(by_height.begin(), by_height.end(), [&](int x, int y) {
+      float lx = units[(size_t)x].lo.y, ly = units[(size_t)y].lo.y;
+      return lx < ly || (lx == ly && x < y);
+    });
+    touch_time.assign((size_t)w.size(), -1e9);
+    seen_events = w.events.size();
+    dirty = true;
+  }
+
+  // Call before every World::step (simulate does).
+  void step(World& w) {
+    const double t = w.time;
+    const float h = w.cfg.dt;
+    const Quat frame = normalize(spec.frame), inv = conjugate(frame);
+    // 1. A loose unit that has just been hit hard enough becomes its pieces.
+    for (; seen_events < w.events.size(); ++seen_events) {
+      const ContactEvent e = w.events[seen_events];
+      for (int side = 0; side < 2; ++side) {
+        int body = side ? e.b : e.a, other = side ? e.a : e.b;
+        if (body < 0 || body >= (int)unit_of.size() || other < 0 || other >= w.size()) continue;
+        int ui = unit_of[(size_t)body];
+        if (ui < 0) continue;
+        const Unit& u = units[(size_t)ui];
+        if (u.state != Loose || u.pieces == 0 || e.speed < u.tough) continue;
+        const Body& me = w[body];
+        const Body& it = w[other];
+        if (it.motion == Motion::Dynamic && it.mass < 0.3f * me.mass) continue;  // a chip does not break a block
+        if (e.impulse < 0.3f * me.mass * e.speed) continue;                       // a glancing touch does not either
+        shatter(w, ui, t);
+      }
+    }
+    // 2. Strikers free what they are about to touch, and what stands in line behind it.
+    for (int k = 0; k < w.size(); ++k) {
+      if (w[k].motion != Motion::Kinematic || !w[k].path) continue;
+      Vec3 p0 = w[k].pos, p1 = w[k].path(t + (double)h).p;
+      Vec3 vel = (p1 - p0) / h;
+      float speed = length(vel);
+      if (speed < spec.strike_speed) continue;
+      float r = (w[k].shape == Shape::Sphere ? w[k].half.x : length(w[k].half)) + spec.join;
+      Vec3 c = rotate(inv, p1), dir = rotate(inv, vel / speed);
+      bool touched = false;
+      Vec3 where(0);
+      for (size_t i = 0; i < units.size() && !touched; ++i) {
+        const Unit& u = units[i];
+        if (u.state != Fixed || u.anchor) continue;
+        Vec3 q = vmin(vmax(c, u.lo), u.hi);
+        if (length2(q - c) <= r * r) { touched = true; where = q; }
+      }
+      if (!touched) continue;
+      if (t - touch_time[(size_t)k] > 0.25) {
+        Blow b;
+        b.time = t; b.point = rotate(frame, where); b.velocity = vel; b.striker = k;
+        blows.push_back(b);
+        shock(where, vel, t, h);
+      }
+      touch_time[(size_t)k] = t;
+      for (size_t i = 0; i < units.size(); ++i) {
+        const Unit& u = units[i];
+        if (u.state != Fixed || u.anchor) continue;
+        // Nearest approach of the unit's box to the path the striker's centre takes through the structure.
+        Vec3 mid = (u.lo + u.hi) * 0.5f;
+        float along = clampf(dot(mid - c, dir), 0.0f, spec.punch_depth);
+        Vec3 on = c + dir * along, q = vmin(vmax(on, u.lo), u.hi);
+        if (length2(q - on) > r * r) continue;
+        release(w, (int)i, Struck, t);
+        // The striker's own blow breaks some of what it lands on there and then.
+        Vec3 qc = vmin(vmax(c, u.lo), u.hi);
+        if (u.pieces > 0 && length2(qc - c) <= r * r && hash01(spec.seed, (uint32_t)i, 45u) < spec.strike_break)
+          shatter(w, (int)i, t);
+      }
+    }
+    // 3. What the failures have cut off comes loose; what has too little under it starts to hang.
+    if (dirty) { dirty = false; survey(w, t); }
+    // 4. What has hung long enough lets go, unless its joints are of the kind that hold.
+    for (size_t i = 0; i < units.size(); ++i) {
+      Unit& u = units[i];
+      if (u.state != Fixed || u.hang_at < 0 || t < u.hang_at) continue;
+      bool keep = false;
+      if (u.holds)
+        for (int a = adj_first[i]; a < adj_first[i + 1] && !keep; ++a) {
+          const Bond& b = bonds[(size_t)adj[(size_t)a]];
+          const Unit& o = units[(size_t)(b.a == (int)i ? b.b : b.a)];
+          keep = !b.broken && o.state == Fixed && o.carried;
+        }
+      if (keep) { u.held = true; u.hang_at = -1; dirty = true; }
+      else {
+        gather((int)i);
+        for (int g : group) release(w, g, Hung, t);
+      }
+    }
+  }
+
+  // Runs the world for `seconds` with the masonry in charge of its units, recording every step.
+  Bake simulate(World& w, double seconds) {
+    if (unit_of.empty() && !units.empty()) bond(w);
+    uint64_t print = w.fingerprint(seconds) ^ fingerprint();
+    Bake bake = simulate_each(w, seconds, [this](World& world) { step(world); });
+    bake.fingerprint = print;
+    read(bake);
+    return bake;
+  }
+  // The same, or the result read back from `path` if this exact world and masonry were baked there.
+  Bake bake_cached(World& w, double seconds, const std::string& path) {
+    if (unit_of.empty() && !units.empty()) bond(w);
+    Bake b;
+    if (b.load(path) && b.fingerprint == (w.fingerprint(seconds) ^ fingerprint()) && b.bodies() == w.size()) {
+      read(b);
+      return b;
+    }
+    b = simulate(w, seconds);
+    b.save(path);
+    return b;
+  }
+  // A number that changes with anything the masonry adds to the world's own fingerprint.
+  uint64_t fingerprint() const {
+    uint64_t h = 1469598103934665603ULL;
+    detail::hash_value(h, spec.frame); detail::hash_value(h, spec.ground_y); detail::hash_value(h, spec.join);
+    detail::hash_value(h, spec.seed); detail::hash_value(h, spec.spread); detail::hash_value(h, spec.patch);
+    detail::hash_value(h, spec.patch_depth); detail::hash_value(h, spec.strike_speed); detail::hash_value(h, spec.punch_depth);
+    detail::hash_value(h, spec.shock_radius); detail::hash_value(h, spec.shock_speed); detail::hash_value(h, spec.bulge);
+    detail::hash_value(h, spec.support_lo); detail::hash_value(h, spec.support_hi); detail::hash_value(h, spec.hang_seconds);
+    detail::hash_value(h, spec.hang_forever); detail::hash_value(h, spec.break_lo); detail::hash_value(h, spec.break_hi);
+    detail::hash_value(h, spec.scatter); detail::hash_value(h, spec.strike_break); detail::hash_value(h, spec.topple);
+    detail::hash_value(h, spec.loosen); detail::hash_value(h, spec.clump);
+    detail::hash_vec(h, spec.park); detail::hash_vec(h, spec.park_step);
+    for (const Bond& b : bonds) { detail::hash_value(h, b.a); detail::hash_value(h, b.b); detail::hash_value(h, b.strength); }
+    for (const Unit& u : units) {
+      detail::hash_value(h, u.body); detail::hash_value(h, u.pieces); detail::hash_value(h, (int)u.anchor);
+      detail::hash_value(h, u.need); detail::hash_value(h, u.tough); detail::hash_value(h, u.delay);
+      detail::hash_value(h, u.scatter); detail::hash_value(h, (int)u.holds);
+    }
+    for (const Piece& p : pieces) { detail::hash_value(h, p.body); detail::hash_value(h, p.local); }
+    return h;
+  }
+
+  // Reads from a bake when each unit first moved and when it broke. simulate and bake_cached call it.
+  void read(const Bake& bake) {
+    move_step.assign(units.size(), -1); break_step.assign(units.size(), -1);
+    for (size_t i = 0; i < units.size(); ++i) {
+      const Unit& u = units[i];
+      if (u.body >= bake.bodies()) continue;
+      const std::vector<uint32_t>& ks = bake.key_step[(size_t)u.body];
+      if (ks.size() > 1) move_step[i] = (int)ks[1] - 1;
+      if (u.pieces > 0 && pieces[(size_t)u.first_piece].body < bake.bodies()) {
+        const std::vector<uint32_t>& kp = bake.key_step[(size_t)pieces[(size_t)u.first_piece].body];
+        if (kp.size() > 1) break_step[i] = (int)kp[1] - 1;
+      }
+    }
+  }
+  bool moves(int unit) const { return move_step[(size_t)unit] >= 0 || break_step[(size_t)unit] >= 0; }
+  // Seconds into the bake at which the unit first moved, and at which it broke; negative if never.
+  double moved_at(const Bake& bake, int unit) const { int s = move_step[(size_t)unit]; return s < 0 ? -1.0 : (double)s * bake.dt; }
+  double broke_at(const Bake& bake, int unit) const { int s = break_step[(size_t)unit]; return s < 0 ? -1.0 : (double)s * bake.dt; }
+
+  // The rigid movement that carries a point of the standing structure to where it is at time t,
+  // for a point that belongs to `piece` of `unit` (the piece's place among the unit's own, from 0;
+  // -1 for a unit without pieces). Until the unit breaks the point moves with the unit; from then
+  // on with the piece. Multiply an object's standing transform by it: xf = motion(...) * rest_xf.
+  Mat4 motion(const Bake& bake, int unit, int piece, double t) const {
+    const Unit& u = units[(size_t)unit];
+    int kb = break_step.empty() ? -1 : break_step[(size_t)unit];
+    double s = std::min(std::max(t / (double)bake.dt, 0.0), (double)bake.steps);
+    int i0 = std::min((int)s, bake.steps);
+    Pose now, rest;
+    if (kb < 0 || i0 < kb || piece < 0 || piece >= u.pieces) {
+      now = kb >= 0 && i0 >= kb ? bake.at_step(u.body, kb) : bake.sample(u.body, t);
+      rest = u.rest;
+    } else {
+      const Piece& pc = pieces[(size_t)(u.first_piece + piece)];
+      rest = pc.rest;
+      if (i0 > kb) now = bake.sample(pc.body, t);
+      else {
+        // The step in which the pieces took over: from where the unit held the piece to where the piece went.
+        const Pose& up = bake.at_step(u.body, kb);
+        const Pose& to = bake.at_step(pc.body, kb + 1);
+        float f = (float)(s - (double)i0);
+        now.p = lerp(up.p + rotate(up.q, pc.local.p), to.p, f);
+        now.q = slerp(normalize(up.q * pc.local.q), to.q, f);
+      }
+    }
+    Quat dq = normalize(now.q * conjugate(rest.q));
+    Vec3 dp = now.p - rotate(dq, rest.p);
+    Mat4 m = Mat4::rotate(dq);
+    m.m[0][3] = dp.x; m.m[1][3] = dp.y; m.m[2][3] = dp.z;
+    return m;
+  }
+
+ private:
+  std::vector<int> adj_first, adj, by_height;
+  std::vector<double> touch_time;
+  std::vector<uint8_t> mark;
+  std::vector<int> stack;
+  size_t seen_events = 0;
+  bool dirty = true;
+  // The blow whose shock is still being handed out: units freed in the same step are thrown by it.
+  Vec3 kick_at{0, 0, 0}, kick_vel{0, 0, 0};
+  Vec3 blow_dir{0, 0, 0};  // world direction of the last blow, or zero before any
+  float kick_radius = 0;
+  double kick_until = -1;
+
+  std::vector<uint32_t> clump_id;  // per unit, when spec.clump is set
+  std::vector<int> group;
+  std::vector<uint8_t> in_group;
+
+  // Fills `group` with a unit and what lets go with it: the fixed units of its clump that unbroken
+  // joints tie to it and that nothing carries either.
+  void gather(int ui) {
+    group.assign(1, ui);
+    if (clump_id.empty()) return;
+    in_group.assign(units.size(), 0);
+    in_group[(size_t)ui] = 1;
+    for (size_t h = 0; h < group.size(); ++h) {
+      int i = group[h];
+      for (int a = adj_first[(size_t)i]; a < adj_first[(size_t)i + 1]; ++a) {
+        const Bond& b = bonds[(size_t)adj[(size_t)a]];
+        if (b.broken) continue;
+        int o = b.a == i ? b.b : b.a;
+        const Unit& u = units[(size_t)o];
+        if (in_group[(size_t)o] || u.state != Fixed || u.anchor || u.founded || u.held || u.holds || u.carried) continue;
+        if (clump_id[(size_t)o] != clump_id[(size_t)ui]) continue;
+        in_group[(size_t)o] = 1;
+        group.push_back(o);
+      }
+    }
+  }
+
+  // Takes spec.loosen off each side of a box that is not its top or bottom as it stands.
+  void slacken(Body& b) const {
+    if (spec.loosen <= 0) return;
+    for (int k = 0; k < 3; ++k) {
+      Vec3 axis(0);
+      axis[k] = 1;
+      if (std::fabs(rotate(b.rot, axis).y) < 0.5f) b.half[k] = std::max(0.5f * b.half[k], b.half[k] - spec.loosen);
+    }
+  }
+  void release(World& w, int ui, Cause why, double t) {
+    Unit& u = units[(size_t)ui];
+    if (u.state != Fixed || u.anchor) return;
+    Body& b = w[u.body];
+    b.motion = Motion::Dynamic; b.asleep = false; b.sleep_time = 0; b.vel = Vec3(0); b.ang = Vec3(0);
+    if (why != Struck && t <= kick_until && kick_radius > 0) {
+      Vec3 c = (u.lo + u.hi) * 0.5f;
+      float fall = saturate(1.0f - length(c - kick_at) / kick_radius);
+      float k = fall * std::sqrt(fall) * (0.7f + 0.6f * hash01(spec.seed, (uint32_t)ui, 41u));
+      b.vel = kick_vel * k;
+      Vec3 spin(hash01(spec.seed, (uint32_t)ui, 42u) - 0.5f, hash01(spec.seed, (uint32_t)ui, 43u) - 0.5f,
+                hash01(spec.seed, (uint32_t)ui, 44u) - 0.5f);
+      b.ang = spin * (2.0f * length(b.vel) / std::max(b.radius(), 0.02f));
+      why = Shaken;
+    } else if (why != Struck && spec.topple > 0 && length2(blow_dir) > 0) {
+      // One push for a whole clump, and next to no spin, so it leaves the wall as one piece.
+      const bool clumped = !clump_id.empty();
+      float k = spec.topple * (0.4f + 1.2f * hash01(spec.seed, clumped ? clump_id[(size_t)ui] : (uint32_t)ui, clumped ? 50u : 46u));
+      b.vel = blow_dir * k;
+      Vec3 spin(hash01(spec.seed, (uint32_t)ui, 47u) - 0.5f, hash01(spec.seed, (uint32_t)ui, 48u) - 0.5f,
+                hash01(spec.seed, (uint32_t)ui, 49u) - 0.5f);
+      b.ang = spin * ((clumped ? 0.1f : 1.0f) * k / std::max(b.radius(), 0.02f));
+    }
+    slacken(b);
+    u.state = Loose; u.cause = why; u.release_time = t; u.hang_at = -1; u.carried = false;
+    for (int a = adj_first[(size_t)ui]; a < adj_first[(size_t)ui + 1]; ++a) bonds[(size_t)adj[(size_t)a]].broken = true;
+    dirty = true;
+    ++released;
+  }
+
+  void shatter(World& w, int ui, double t) {
+    Unit& u = units[(size_t)ui];
+    if (u.state != Loose || u.pieces == 0) return;
+    Body& parent = w[u.body];
+    const Vec3 pp = parent.pos, pv = parent.vel, pw = parent.ang;
+    const Quat pq = parent.rot;
+    for (int k = 0; k < u.pieces; ++k) {
+      const Piece& pc = pieces[(size_t)(u.first_piece + k)];
+      Body& c = w[pc.body];
+      Vec3 r = rotate(pq, pc.local.p);
+      uint32_t id = (uint32_t)pc.body;
+      float kick = spec.scatter * u.scatter * (0.3f + 0.7f * hash01(spec.seed, id, 31u));
+      c.pos = pp + r; c.rot = normalize(pq * pc.local.q);
+      c.vel = pv + cross(pw, r) + (length2(r) > 0 ? normalize(r) : Vec3(0)) * kick;
+      Vec3 spin(hash01(spec.seed, id, 32u) - 0.5f, hash01(spec.seed, id, 33u) - 0.5f, hash01(spec.seed, id, 34u) - 0.5f);
+      c.ang = pw + spin * (kick / std::max(c.radius(), 0.02f));
+      c.motion = Motion::Dynamic; c.asleep = false; c.sleep_time = 0;
+      slacken(c);
+    }
+    parent.motion = Motion::Static; parent.asleep = false;
+    parent.pos = spec.park - spec.park_step * (float)(ui + 1); parent.rot = Quat();
+    parent.vel = Vec3(0); parent.ang = Vec3(0);
+    u.state = Broken; u.break_time = t;
+    ++broken;
+  }
+
+  // The shock of a first touch at `at` (structure axes): joints fail around it, weak ones farther out.
+  void shock(Vec3 at, Vec3 vel, double t, float h) {
+    float radius = spec.shock_radius * length(vel) / std::max(spec.shock_speed, 1e-3f);
+    for (Bond& b : bonds)
+      if (!b.broken && length(b.at - at) < radius / std::sqrt(b.strength)) b.broken = true;
+    kick_at = at; kick_vel = vel * spec.bulge; kick_radius = 1.3f * radius; kick_until = t + 0.5 * (double)h;
+    blow_dir = length2(vel) > 0 ? normalize(vel) : Vec3(0);
+    dirty = true;
+  }
+
+  // Which fixed units are still joined to the ground, and which of those have enough under them.
+  void survey(World& w, double t) {
+    const size_t n = units.size();
+    mark.assign(n, 0); stack.clear();
+    for (size_t i = 0; i < n; ++i)
+      if (units[i].state == Fixed && (units[i].anchor || units[i].founded)) { mark[i] = 1; stack.push_back((int)i); }
+    while (!stack.empty()) {
+      int i = stack.back();
+      stack.pop_back();
+      for (int a = adj_first[(size_t)i]; a < adj_first[(size_t)i + 1]; ++a) {
+        const Bond& b = bonds[(size_t)adj[(size_t)a]];
+        if (b.broken) continue;
+        int o = b.a == i ? b.b : b.a;
+        if (units[(size_t)o].state != Fixed || mark[(size_t)o]) continue;
+        mark[(size_t)o] = 1;
+        stack.push_back(o);
+      }
+    }
+    for (size_t i = 0; i < n; ++i)
+      if (units[i].state == Fixed && !mark[i]) release(w, (int)i, Cut, t);
+    for (int i : by_height) {
+      Unit& u = units[(size_t)i];
+      if (u.state != Fixed) { u.carried = false; continue; }
+      if (u.anchor || u.founded || u.held) { u.carried = true; continue; }
+      float under = 0;
+      for (int a = adj_first[(size_t)i]; a < adj_first[(size_t)i + 1]; ++a) {
+        const Bond& b = bonds[(size_t)adj[(size_t)a]];
+        if (b.axis != 1 || b.b != i) continue;
+        const Unit& c = units[(size_t)b.a];
+        if (c.state == Fixed && c.carried) under += b.area;
+      }
+      u.carried = under >= u.need * (u.hi.x - u.lo.x) * (u.hi.z - u.lo.z);
+      if (!u.carried && u.hang_at < 0) u.hang_at = t + (double)u.delay;
+    }
+    dirty = false;
+  }
+};
+
 }  // namespace rigid
 }  // namespace lk

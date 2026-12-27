@@ -1532,5 +1532,175 @@ inline Material car_paint(Vec3 color = srgb(0.55f, 0.02f, 0.03f), float flake = 
   });
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Cut shapes: a box with worn edges, a convex solid cut by a plane, and shards
+// ---------------------------------------------------------------------------------------------
+// A box whose twelve edges are cut off at 45 degrees, `bevel` metres in from each edge, and whose
+// eight corners are cut to match. The six faces keep their own normals and the cuts blend between
+// them, so an edge shades as if worn round. 24 vertices, 44 triangles. Texture coordinates run
+// 0..1 across each face, as on shape::box.
+inline Mesh bevel_box(Vec3 half, float bevel) {
+  Mesh m;
+  bevel = clampf(bevel, 0.0f, 0.49f * min_comp(half));
+  auto vert = [](int corner, int axis) { return (uint32_t)(corner * 3 + axis); };
+  for (int corner = 0; corner < 8; ++corner) {
+    Vec3 s((corner & 1) ? 1.0f : -1.0f, (corner & 2) ? 1.0f : -1.0f, (corner & 4) ? 1.0f : -1.0f);
+    for (int a = 0; a < 3; ++a) {
+      Vec3 p = s * (half - Vec3(bevel)), n(0);
+      p[a] = s[a] * half[a];
+      n[a] = s[a];
+      int b = (a + 1) % 3, c = (a + 2) % 3;
+      m.p.push_back(p);
+      m.n.push_back(n);
+      m.uv.push_back(Vec2(0.5f + 0.5f * p[b] / half[b], 0.5f - 0.5f * p[c] / half[c]));
+    }
+  }
+  // Every polygon is wound so that it faces away from the middle of the box.
+  auto tri = [&](uint32_t i0, uint32_t i1, uint32_t i2, Vec3 out) {
+    if (dot(cross(m.p[i1] - m.p[i0], m.p[i2] - m.p[i0]), out) < 0) std::swap(i1, i2);
+    m.idx.insert(m.idx.end(), {i0, i1, i2});
+  };
+  auto quad = [&](uint32_t i0, uint32_t i1, uint32_t i2, uint32_t i3, Vec3 out) { tri(i0, i1, i2, out); tri(i0, i2, i3, out); };
+  for (int a = 0; a < 3; ++a) {
+    int b = (a + 1) % 3, c = (a + 2) % 3;
+    for (int sa = 0; sa < 2; ++sa) {  // the two faces across axis a
+      int base = sa << a;
+      Vec3 out(0);
+      out[a] = sa ? 1.0f : -1.0f;
+      quad(vert(base, a), vert(base | (1 << b), a), vert(base | (1 << b) | (1 << c), a), vert(base | (1 << c), a), out);
+    }
+    for (int sb = 0; sb < 2; ++sb)    // the four edges that run along axis a
+      for (int sc = 0; sc < 2; ++sc) {
+        int c0 = (sb << b) | (sc << c), c1 = c0 | (1 << a);
+        Vec3 out(0);
+        out[b] = sb ? 1.0f : -1.0f; out[c] = sc ? 1.0f : -1.0f;
+        if (bevel > 0) quad(vert(c0, b), vert(c1, b), vert(c1, c), vert(c0, c), out);
+      }
+  }
+  if (bevel > 0)
+    for (int corner = 0; corner < 8; ++corner)
+      tri(vert(corner, 0), vert(corner, 1), vert(corner, 2),
+          Vec3((corner & 1) ? 1.0f : -1.0f, (corner & 2) ? 1.0f : -1.0f, (corner & 4) ? 1.0f : -1.0f));
+  return m;
+}
+
+// The volume a closed mesh encloses, cubic metres. Negative if it is inside out.
+inline float mesh_volume(const Mesh& m) {
+  double v = 0;
+  for (size_t i = 0; i + 2 < m.idx.size(); i += 3) {
+    Vec3 a = m.p[m.idx[i]], b = m.p[m.idx[i + 1]], c = m.p[m.idx[i + 2]];
+    v += (double)dot(a, cross(b, c));
+  }
+  return (float)(v / 6.0);
+}
+
+// Cuts a closed convex mesh with a plane and keeps the side where dot(n, p) <= d, closed with a flat
+// cap. Normals and texture coordinates are carried to the new edge. The cap's own vertices take
+// the plane's normal and `cap_uv`, so a shader can tell a cut face from the skin (give the skin
+// coordinates in 0..1 and the cap something outside, say (2, 0)). Returns an empty mesh when
+// nothing is on that side and the mesh itself when everything is. A mesh that is not convex gets
+// a cap over the whole of its cut, hollows included: cut its convex parts one by one instead.
+inline Mesh cut_convex(const Mesh& m, Vec3 n, float d, Vec2 cap_uv = Vec2(2, 0)) {
+  Mesh out;
+  n = normalize(n);
+  const size_t nv = m.p.size();
+  if (nv == 0 || length2(n) == 0) return m;
+  const bool has_n = m.n.size() == nv, has_uv = m.uv.size() == nv;
+  Aabb box = m.bounds();
+  const float eps = 1e-6f * std::max(1e-3f, length(box.size()));
+  std::vector<float> s(nv);
+  size_t in = 0;
+  for (size_t i = 0; i < nv; ++i) {
+    s[i] = dot(n, m.p[i]) - d;
+    if (std::fabs(s[i]) < eps) s[i] = 0;
+    if (s[i] <= 0) ++in;
+  }
+  if (in == nv) return m;
+  if (in == 0) return out;
+  std::vector<int> kept(nv, -1);
+  auto push = [&](Vec3 p, Vec3 nn, Vec2 uv) {
+    out.p.push_back(p);
+    if (has_n) out.n.push_back(nn);
+    if (has_uv) out.uv.push_back(uv);
+    return (uint32_t)out.p.size() - 1;
+  };
+  auto keep = [&](uint32_t i) {
+    if (kept[i] < 0) kept[i] = (int)push(m.p[i], has_n ? m.n[i] : Vec3(0), has_uv ? m.uv[i] : Vec2(0, 0));
+    return (uint32_t)kept[i];
+  };
+  std::vector<Vec3> rim;  // every point where an edge meets the plane
+  // The point where edge a-b meets the plane. Worked out from the lower end of the edge whichever
+  // way round the triangle names it, so two faces that share the edge get the same point exactly.
+  auto cross_at = [&](uint32_t a, uint32_t b) {
+    Vec3 pa = m.p[a], pb = m.p[b];
+    bool swap = pb.x < pa.x || (pb.x == pa.x && (pb.y < pa.y || (pb.y == pa.y && pb.z < pa.z)));
+    if (swap) std::swap(a, b);
+    float t = s[a] / (s[a] - s[b]);
+    Vec3 p = m.p[a] + (m.p[b] - m.p[a]) * t;
+    Vec3 nn = has_n ? normalize(lerp(m.n[a], m.n[b], t)) : Vec3(0);
+    Vec2 uv = has_uv ? lerp(m.uv[a], m.uv[b], t) : Vec2(0, 0);
+    rim.push_back(p);
+    return push(p, nn, uv);
+  };
+  for (size_t f = 0; f + 2 < m.idx.size(); f += 3) {
+    uint32_t poly[4];
+    int np = 0;
+    for (int k = 0; k < 3; ++k) {
+      uint32_t a = m.idx[f + (size_t)k], b = m.idx[f + (size_t)((k + 1) % 3)];
+      if (s[a] <= 0) poly[np++] = keep(a);
+      if ((s[a] <= 0) != (s[b] <= 0)) poly[np++] = cross_at(a, b);
+    }
+    for (int k = 1; k + 1 < np; ++k) {
+      Vec3 a = out.p[poly[0]], b = out.p[poly[k]], c = out.p[poly[k + 1]];
+      if (length2(cross(b - a, c - a)) > 0) out.idx.insert(out.idx.end(), {poly[0], poly[k], poly[k + 1]});
+    }
+  }
+  // The cap: the rim points in order round their middle, joined to it.
+  std::vector<Vec3> ring;
+  for (Vec3 p : rim) {
+    bool seen = false;
+    for (Vec3 q : ring) if (length2(p - q) < sqr(4.0f * eps)) { seen = true; break; }
+    if (!seen) ring.push_back(p);
+  }
+  if (ring.size() >= 3) {
+    Vec3 mid(0);
+    for (Vec3 p : ring) mid += p;
+    mid = mid / (float)ring.size();
+    Onb frame(n);
+    std::vector<std::pair<float, int>> order;
+    for (size_t i = 0; i < ring.size(); ++i) {
+      Vec3 r = ring[i] - mid;
+      order.push_back({std::atan2(dot(r, frame.b), dot(r, frame.t)), (int)i});
+    }
+    std::sort(order.begin(), order.end());
+    uint32_t centre = push(mid, n, cap_uv), first = (uint32_t)out.p.size();
+    for (const auto& o : order) push(ring[(size_t)o.second], n, cap_uv);
+    uint32_t count = (uint32_t)order.size();
+    for (uint32_t i = 0; i < count; ++i) {
+      uint32_t a = first + i, b = first + (i + 1) % count;
+      if (dot(cross(out.p[a] - mid, out.p[b] - mid), n) < 0) std::swap(a, b);
+      out.idx.insert(out.idx.end(), {centre, a, b});
+    }
+  }
+  out.version = m.version + 1;
+  return out;
+}
+
+// A sharp-edged fragment: a box of the given half sizes with corners and sides struck off by
+// `cuts` random planes, each taking away up to `depth` of the way to the middle. Convex, closed,
+// flat faces. Chips of brick, stone or concrete, and with a thin box, flakes.
+inline Mesh shard(uint32_t seed, Vec3 half, int cuts = 5, float depth = 0.5f) {
+  Mesh m = shape::box(half);
+  Rng rng = rng_for(seed, 0x73686172u);
+  for (int i = 0; i < cuts; ++i) {
+    Vec3 n = sample_sphere(rng.v2());
+    float reach = std::fabs(n.x) * half.x + std::fabs(n.y) * half.y + std::fabs(n.z) * half.z;
+    Mesh c = cut_convex(m, n, reach * (1.0f - depth * rng.range(0.15f, 1.0f)), Vec2(0, 0));
+    if (c.tris() >= 4) m = std::move(c);
+  }
+  return m;
+}
+
 }  // namespace proc
 }  // namespace lk
