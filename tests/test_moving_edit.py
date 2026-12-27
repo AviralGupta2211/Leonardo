@@ -1160,7 +1160,16 @@ def test_a_take_that_changes_under_its_name_is_noticed(tmp_path):
 study = script("219-moving-edit/study.py")
 
 
-@pytest.mark.parametrize("change", ["none", "pixel", "foreground", "occlusion", "missing", "tool", "gap", "empty"])
+def test_default_study_allows_the_shadow_just_before_the_reveal():
+    preview = json.loads((ROOT / "evidence/219-moving-edit/study.json").read_text())
+    first = preview["first"]["edits"]
+    assert first["another wheel behind the hand"]["changed_while_covered"] == "91"
+    assert study.edits_pass(first, study.scene.RECIPE, tuple(preview["size"]))
+    assert study.edits_pass(preview["withheld"]["edits"], study.scene.WITHHELD, tuple(preview["size"]))
+
+
+@pytest.mark.parametrize("change", ["none", "pixel", "foreground", "occlusion", "missing", "tool", "gap", "empty",
+                                    "uncovered", "boundary", "indirect"])
 def test_study_exit_status_enforces_the_protected_pixels_and_both_refusals(tmp_path, monkeypatch, change):
     result = json.loads((ROOT / "evidence/219-moving-edit/mac-study-release.json").read_text())
     edits, faults = result["withheld"]["edits"], result["withheld"]["faults"]
@@ -1179,12 +1188,25 @@ def test_study_exit_status_enforces_the_protected_pixels_and_both_refusals(tmp_p
         del faults["a gap of one sample in the sound"]
     elif change == "empty":
         faults.clear()
+    elif change == "uncovered":
+        wheel["covered"] = "74-78, 80-84"
+    elif change == "boundary":
+        wheel["last_visible_and_first_visible"] = [73, 86]
+    elif change == "indirect":
+        wheel["changed_while_covered"] = "84"
 
     def replay(folder, *_):
         folder.mkdir(parents=True)
         return result[folder.parent.name][folder.name]
 
+    def reference(base, size):
+        # Fixed independent controls for the two 1920 × 822 trials.
+        assert size == (1920, 822)
+        covered = range(77, 92) if base is study.scene.RECIPE else range(74, 85)
+        return list(covered), {"another wheel behind the hand": "", "another wheel for the whole shot": ""}
+
     out = tmp_path / "result"
+    monkeypatch.setattr(study, "wheel_reference", reference)
     monkeypatch.setattr(study, "edits", replay)
     monkeypatch.setattr(study, "faults", replay)
     monkeypatch.setattr(sys, "argv", ["study.py", str(out), "--height", "822"])

@@ -400,18 +400,56 @@ def faults(folder: Path, base: dict, size: tuple) -> dict:
     return out
 
 
-def edits_pass(rows: dict, base: dict) -> bool:
+def wheel_reference(base: dict, size: tuple) -> tuple[list[int], dict[str, str]]:
+    """Read opacity from a fresh hand. Let only the shadow and reflection change behind it."""
+    middle, half = base["hand"]["middle"], base["hand"]["half"]
+    wheels = {name: scene.recipe(base, **changes) for name, changes, _, _ in directions(base)
+              if "swap" in changes or "part__teeth" in changes}
+    covered, indirect = [], {name: [] for name in wheels}
+
+    def without_wheel(given, t):
+        return layers.stack(size, [(layer, layer.draw(layer.values())) for layer in scene.layers(given, "close", t, size)
+                                   if layer.name != COVERED])
+
+    def opaque(alpha, layer):
+        x0, y0, x1, y1 = layer.box
+        return (alpha[y0:y1, x0:x1] == 255).all()
+
+    for t in range(middle - half, min(middle + half + 1, scene.FRAMES)):
+        shot = {layer.name: layer for layer in scene.layers(base, "close", t, size)}
+        hand = shot["hand"]
+        alpha = hand.draw(hand.values())[..., 3]
+        if not opaque(alpha, shot[COVERED]):
+            continue
+        covered.append(t)
+        if opaque(alpha, shot["contact shadow"]) and opaque(alpha, shot["reflection"]):
+            continue
+        # A shadow or a reflection can extend beyond the covered mechanism.
+        before = without_wheel(base, t)
+        for name, given in wheels.items():
+            if not np.array_equal(before, without_wheel(given, t)):
+                indirect[name].append(t)
+    return covered, {name: reuse.spans(times) for name, times in indirect.items()}
+
+
+def edits_pass(rows: dict, base: dict, size: tuple) -> bool:
     """Film equality alone cannot prove that a requested change spared the foreground."""
     if set(rows) != {name for name, *_ in directions(base)} or not all(
             row.get("right") is True and row.get("faults") == [] for row in rows.values()):
         return False
     middle, half = base["hand"]["middle"], base["hand"]["half"]
     pictures = min(scene.FRAMES, middle + half + 1) - (middle - half)
+    covered, indirect = wheel_reference(base, size)
+    if (middle not in covered or covered != list(range(covered[0], covered[-1] + 1))
+            or any(row.get("covered") != reuse.spans(covered) for row in rows.values())):
+        return False
+    visible = [covered[0] - 1, covered[-1] + 1]
     for name, expected in (("another wheel behind the hand", [False, True]),
                            ("another wheel for the whole shot", [True, True])):
         row = rows[name]
         protected = row.get("protected", {})
-        if not (row.get("covered") and row.get("changed_while_covered") == "" and row.get("changed_there") == expected
+        if not (row.get("changed_while_covered") == indirect[name] and row.get("changed_there") == expected
+                and row.get("last_visible_and_first_visible") == visible
                 and protected.get("pictures") == pictures and protected.get("pixels", 0) > 0
                 and protected.get("changed") == protected.get("hand_or_its_shadow_changed") == 0):
             return False
@@ -450,7 +488,7 @@ def main() -> int:
             result[name] = {}
             if args.what in (None, "edits"):
                 result[name]["edits"] = edits(args.out / name / "edits", base, size)
-                checks.append(edits_pass(result[name]["edits"], base))
+                checks.append(edits_pass(result[name]["edits"], base, size))
             if args.what in (None, "faults"):
                 result[name]["faults"] = faults(args.out / name / "faults", base, size)
                 checks.append(faults_pass(result[name]["faults"]))
