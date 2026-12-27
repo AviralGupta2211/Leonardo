@@ -23,8 +23,10 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import sys
 from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 from functools import cached_property
@@ -503,6 +505,24 @@ def make(path: Path, takes: Path, out: Path, *, jobs: int = 4, wav: bool = False
         cv2.setNumThreads(threads)
 
 
+def _discard(folder: Path) -> None:
+    """Cleanup cannot undo a committed delivery or mask an earlier failure."""
+    try:
+        shutil.rmtree(folder)
+    except (OSError, KeyboardInterrupt) as error:
+        with suppress(OSError, ValueError):
+            print(f"polish: cleanup incomplete in {folder} ({type(error).__name__})", file=sys.stderr)
+
+
+@contextmanager
+def _workspace(out: Path) -> Iterator[Path]:
+    scratch = Path(mkdtemp(dir=out, prefix=".polish-"))
+    try:
+        yield scratch
+    finally:
+        _discard(scratch)
+
+
 def _publish(scratch: Path, out: Path, names: list[str]) -> None:
     """Replace whole files on one filesystem. Roll back the set if any rename fails."""
     polish._protect([], [out / name for name in names])
@@ -521,6 +541,7 @@ def _publish(scratch: Path, out: Path, names: list[str]) -> None:
             for name in names:
                 attempted.append(name)
                 (scratch / name).replace(out / name)
+            # All requested files are installed. Only housekeeping remains.
         except BaseException:
             keep = True
             failed = []
@@ -540,14 +561,13 @@ def _publish(scratch: Path, out: Path, names: list[str]) -> None:
             raise
     finally:
         if not keep:
-            shutil.rmtree(previous)
+            _discard(previous)
 
 
 def _make(room: Room, parts: list[Part], path: Path, jobs: int, wav: bool, limit: int, began: float) -> dict:
     pieces, out, kept = room.pieces, room.out, room.kept
     heard = []
-    with TemporaryDirectory(dir=out, prefix=".polish-") as directory:
-        scratch = Path(directory)
+    with _workspace(out) as scratch:
         with ThreadPoolExecutor(jobs + 1) as pool:
             # The sound does not wait for the pictures.
             loud = pool.submit(_sound, room, path, scratch, heard)

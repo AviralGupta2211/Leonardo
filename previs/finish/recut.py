@@ -189,7 +189,8 @@ def _relocated(plan: dict, source: Path, path: Path) -> dict:
     if here == there:
         return plan
     moved = copy.deepcopy(plan)
-    for rows, key in ((moved["pieces"], "font"), (moved.get("sound", []), "file")):
+    attached = [p["own"] for p in moved["pieces"] if isinstance(p.get("own"), dict)]
+    for rows, key in ((moved["pieces"], "font"), (moved.get("sound", []), "file"), (attached, "file")):
         if not isinstance(rows, list):
             raise media.ToolError("expected a list of pieces or sounds")
         for row in rows:

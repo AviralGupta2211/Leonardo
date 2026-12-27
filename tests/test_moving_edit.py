@@ -426,6 +426,35 @@ def test_moved_plans_keep_the_original_sound_font_and_take_root(tmp_path):
     assert polish.read_plan(undo)[0] == recut.convert(source_plan)
 
 
+def test_cross_directory_split_keeps_a_piece_file_through_reuse_and_undo(tmp_path):
+    source, other, out = tmp_path / "source", tmp_path / "edits", tmp_path / "film"
+    shot.make(source, "watch", (320, 136))
+    other.mkdir()
+    for parent, pulse in ((source, 12_000), (other, 30_000)):
+        samples = np.zeros(48_000)
+        samples[pulse:pulse+128] = np.random.default_rng(234).uniform(-0.7, 0.7, 128)
+        shot.write_sound(parent / "effect.wav", samples)
+    original, moved = source / "original.json", other / "moved.json"
+    split, back = tmp_path / "split.json", source / "restored.json"
+    recut.write({"format": "previs-polish/1", "size": [320, 136], "pieces": [
+        {"take": "plate.mp4", "frames": 24, "own": {"file": "effect.wav"}}]}, original)
+    assert recut.main(["convert", str(original), str(moved)]) == media.EXIT_OK
+    assert recut.main(["split", str(moved), "1", "12", "--out", str(split)]) == media.EXIT_OK
+    assert recut.main(["roll", str(split), "1", "3", "--out", str(back)]) == media.EXIT_OK
+    assert recut.main(["roll", str(back), "1", "-3", "--out", str(back)]) == media.EXIT_OK
+    expected = None
+    for path in (original, moved, split, back):
+        plan, pieces = polish.read_plan(path)
+        assert (path.parent / plan["pieces"][0]["own"]["file"]).samefile(source / "effect.wav")
+        assert pieces[0].take == "plate.mp4"
+        parts.make(path, source, out, wav=True)
+        audio = (out / "sound.wav").read_bytes(), compare.samples(out / "film.mp4")
+        if expected is None:
+            expected = audio
+            assert 12_000 <= np.argmax(np.abs(audio[1]).max(axis=1)) < 12_128
+        assert audio[0] == expected[0] and np.array_equal(audio[1], expected[1])
+
+
 def _picture_take(folder, size=(320, 136)):
     source = np.random.default_rng(234).integers(0, 256, (136, 320, 3), np.uint8)
     store = reuse.Store(folder / "pictures", packed=True)
@@ -561,6 +590,32 @@ def test_publication_does_not_copy_over_a_backup_and_preserves_recovery_links(tm
     assert (previous / "sound.wav").samefile(backup)
     assert backup.read_text() == "sound.wav"
     assert (out / "film.mp4").read_text() == "film.mp4"
+
+
+@pytest.mark.parametrize("interrupt", [False, True])
+@pytest.mark.parametrize("folder", [".previous-", ".polish-"])
+def test_publication_is_complete_if_cleanup_fails(tmp_path, monkeypatch, capsys, folder, interrupt):
+    remove = parts.shutil.rmtree
+
+    def fail_cleanup(path):
+        if path.name.startswith(folder):
+            for file in sorted(path.iterdir())[:2]:
+                file.unlink()
+            if interrupt:
+                raise KeyboardInterrupt
+            raise OSError(errno.EIO, "cannot remove temporary files")
+        remove(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(parts.shutil, "rmtree", fail_cleanup)
+        with parts._workspace(tmp_path) as scratch:
+            for name in OUTPUTS:
+                (tmp_path / name).write_text("old")
+                (scratch / name).write_text("current")
+            parts._publish(scratch, tmp_path, OUTPUTS)
+    leftover, = tmp_path.glob(".*")
+    assert leftover.name.startswith(folder) and str(leftover) in capsys.readouterr().err
+    assert all((tmp_path / name).read_text() == "current" for name in OUTPUTS)
 
 
 def test_failed_movie_rename_does_not_mix_two_real_edit_deliveries(tmp_path, monkeypatch):

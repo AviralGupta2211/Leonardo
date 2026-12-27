@@ -348,8 +348,9 @@ the same to the bit. Do that before the first trim. `roll` moves a cut, `longer`
 and of the film, `split` cuts one in two, `again` gives a second use its own camera. Rolling back by as much gives
 the plan that was there before. Use a new filename for each revision to keep both plans. For an intentional
 in-place edit give `--out` the input plan's own path. Other existing files, links and in-place conversions
-are refused. Saving in another directory keeps relative sound files and title fonts attached to
-the original assets. Continue to pass the same take root to `--takes`. Python callers moving a
+are refused. Saving in another directory keeps relative sound files (including those attached
+to a piece) and title fonts attached to the original assets. Continue to pass the same take root
+to `--takes`. Python callers moving a
 plan should supply `source=original_path` to `recut.write`. A cut that would truncate a fade
 is refused, including after splitting a shot.
 
@@ -394,7 +395,9 @@ Use a dedicated output folder with one writer on a filesystem that supports hard
 stages the movie, reports and requested WAV there, then replaces each file by rename. It links the
 previous versions into a private folder first and rolls back on an exception or keyboard interrupt.
 If a second error prevents recovery, preserve the reported `.previous-*` directory and restore the
-affected files from it before continuing. Concurrent readers can observe the short interval between
+affected files from it before continuing. The final successful rename commits the delivery. A
+cleanup warning after that point identifies leftover temporary files and leaves the complete new
+version in place. Concurrent readers can observe the short interval between
 renames. A process kill or power loss during that interval requires inspection before delivery.
 
 [How all of this was tested](../evidence/219-moving-edit/README.md).
