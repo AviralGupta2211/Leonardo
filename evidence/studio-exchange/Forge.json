@@ -1,0 +1,514 @@
+{
+  "result_sha256": "67fefbc62191dff877328105940b3727e6c784a080253c4bbeceb5200d01e1fb",
+  "card_sha256": "a74429ea0b9437cd8528553320d1d14b2cda71d9a78cd8089c5547c049d3b624",
+  "replay": {
+    "scope": "Blender, offline projection, mock layer decisions and local composites",
+    "scene": {
+      "blender": "4.5.18 LTS",
+      "usd": [
+        0,
+        25,
+        2
+      ],
+      "passed": true,
+      "limits": {
+        "world_m": 0.00002,
+        "matrix": 0.00002,
+        "screen_px": 0.1,
+        "lens_mm": 0.001,
+        "shift": 0.00001
+      },
+      "scope": "self-authored Blender to USDA to Blender",
+      "film": "Forge",
+      "source": "539bcefdf6e597447df76a90c2970dc90e71d73ba7a63b70e0ed1cba0e1104cd",
+      "frames": 96,
+      "cuts": [
+        1,
+        40,
+        73
+      ],
+      "parts": 24,
+      "cameras": [
+        "Survey",
+        "Contact",
+        "Drive"
+      ],
+      "vertices": 120988,
+      "usd_sha256": "7361fb10492f6d0e7f5de3acc61d6e4d438ca0005ed15239418c75806839fceb",
+      "rigid_mesh_checks": 4608,
+      "edits": {
+        "Original": {
+          "world_m": 2.706695818116219e-7,
+          "screen_px": 0.0007575293679547735,
+          "matrix": 4.023313522338867e-7,
+          "lens_mm": 0.000003814697265625,
+          "shift": 4.656612873077393e-10,
+          "worst": [
+            32,
+            "Part008",
+            5993
+          ],
+          "in_frame": 40178,
+          "min_landmarks": 163,
+          "passed": true
+        },
+        "Revision": {
+          "world_m": 2.706695818116219e-7,
+          "screen_px": 0.0007575293679547735,
+          "matrix": 4.023313522338867e-7,
+          "lens_mm": 0.000003814697265625,
+          "shift": 4.656612873077393e-10,
+          "worst": [
+            32,
+            "Part008",
+            5993
+          ],
+          "in_frame": 41283,
+          "min_landmarks": 163,
+          "passed": true
+        }
+      },
+      "OriginalPoses_sha256": "9ac78b5d4926765c50e9bb13f2cc9eeae93371a4beb77b2f8d65f626f433e44f",
+      "ReopenedPoses_sha256": "acfeebb7183f3bf7d4fbe23867bf03aff64805e3901926c6d0dace735cf16c97",
+      "poses": {
+        "passed": true,
+        "rows": 2304,
+        "max_matrix": 4.02331352234e-7,
+        "max_translation_m": 0,
+        "worst": {
+          "frame": 54,
+          "part": "Part003"
+        }
+      },
+      "OriginalScene_sha256": "724158eb0f666d8dd1d1985d3875a2cfd3da17b9da9a46fdd3dd54a2ce647222",
+      "ReopenedScene_sha256": "dc6daef02f8b3ddc301a2da0699af5e359318d06274a2af5b097c6de8f4e3ad2",
+      "reference_sha256": "b0a4032fa03a0f5d450019964a21deb10292f79a9aabba04679d04c5f25f539a"
+    },
+    "stage_receipt": "d301665b051964b7e3f743400a5631ccfba9362d810cc88a9102eda1b775f06d",
+    "cameras": {
+      "film": "Forge",
+      "sha256": "1691bf14c37c78bcb998a9d3adb9dfb52fa1725be43bc5794dda2569c6fe3983",
+      "optics": {
+        "passed": true,
+        "keys": 192,
+        "focal_mm": 0,
+        "width_mm": 0,
+        "height_mm": 0,
+        "principal_px": 4.262588884703755e-14,
+        "failures": [],
+        "worst": {
+          "principal_px": {
+            "edit": "Original",
+            "frame": 1,
+            "lens": "Lens01"
+          }
+        }
+      },
+      "source": {
+        "passed": true,
+        "rows": 1536,
+        "screen_px": 0.0003267528760034535,
+        "worst": {
+          "edit": "Original",
+          "frame": 45,
+          "part": "Part010",
+          "vertex": 600
+        }
+      },
+      "reopened": {
+        "passed": true,
+        "rows": 1536,
+        "screen_px": 0.0007290589894935992,
+        "worst": {
+          "edit": "Original",
+          "frame": 32,
+          "part": "Part008",
+          "vertex": 5993
+        }
+      },
+      "if_centered": {
+        "passed": false,
+        "rows": 1536,
+        "screen_px": 145.4290336268341,
+        "worst": {
+          "edit": "Original",
+          "frame": 95,
+          "part": "Part021",
+          "vertex": 10537
+        }
+      },
+      "passed": true
+    },
+    "fallback": {
+      "OriginalScene": {
+        "film": "Forge",
+        "keys": "1691bf14c37c78bcb998a9d3adb9dfb52fa1725be43bc5794dda2569c6fe3983",
+        "points": "724158eb0f666d8dd1d1985d3875a2cfd3da17b9da9a46fdd3dd54a2ce647222",
+        "apertures": {
+          "Lens01": {
+            "width_px": 1952,
+            "height_px": 1340,
+            "width_mm": 36.599999999999994,
+            "height_mm": 25.125,
+            "left_px": 28.71175652742386,
+            "top_px": 256.23668670654297
+          },
+          "Lens02": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens03": {
+            "width_px": 2026,
+            "height_px": 1360,
+            "width_mm": 37.9875,
+            "height_mm": 25.5,
+            "left_px": 3.1018035411834717,
+            "top_px": 276.6006565093994
+          }
+        },
+        "rows": 1536,
+        "max_px": 0.0007621065368230037,
+        "rounded_max_px": 0.4125863696021723,
+        "worst": [
+          "Original",
+          32,
+          "Lens01",
+          "Part012",
+          "2527"
+        ],
+        "raster_ratio": 1.1843123070987653,
+        "passed": true
+      },
+      "ReopenedScene": {
+        "film": "Forge",
+        "keys": "1691bf14c37c78bcb998a9d3adb9dfb52fa1725be43bc5794dda2569c6fe3983",
+        "points": "dc6daef02f8b3ddc301a2da0699af5e359318d06274a2af5b097c6de8f4e3ad2",
+        "apertures": {
+          "Lens01": {
+            "width_px": 1952,
+            "height_px": 1340,
+            "width_mm": 36.599999999999994,
+            "height_mm": 25.125,
+            "left_px": 28.71175652742386,
+            "top_px": 256.23668670654297
+          },
+          "Lens02": {
+            "width_px": 1920,
+            "height_px": 1080,
+            "width_mm": 36,
+            "height_mm": 20.25,
+            "left_px": 0,
+            "top_px": 0
+          },
+          "Lens03": {
+            "width_px": 2026,
+            "height_px": 1360,
+            "width_mm": 37.9875,
+            "height_mm": 25.5,
+            "left_px": 3.1018035411834717,
+            "top_px": 276.6006565093994
+          }
+        },
+        "rows": 1536,
+        "max_px": 0.0005441040991977218,
+        "rounded_max_px": 0.4124271216146604,
+        "worst": [
+          "Original",
+          1,
+          "Lens01",
+          "Part008",
+          "6992"
+        ],
+        "raster_ratio": 1.1843123070987653,
+        "passed": true
+      }
+    },
+    "chart": {
+      "pixels": 57600,
+      "max_abs": {
+        "Card.exr": 0.0002929687499999556,
+        "Black.exr": 0.0002929687499999556,
+        "White.exr": 0.0002929687499999556
+      },
+      "passed": true
+    },
+    "bundle": {
+      "film": "Forge",
+      "source": "539bcefdf6e597447df76a90c2970dc90e71d73ba7a63b70e0ed1cba0e1104cd",
+      "files": 112,
+      "media": 102,
+      "manifest_sha256": "00e8b5da16a0dbee7d2323728c1e9874496ad257e5847a98e1fa567b15ffe92c",
+      "layers_sha256": "3ab590f16b46bb67f7b184231353ffc1aabf63198a29869c9f924fa289b29fcc",
+      "passed": true
+    },
+    "edits": {
+      "Original": {
+        "scope": "display-referred PNG/WAV comparison only",
+        "film": "Forge",
+        "cut": "Original",
+        "frames": 96,
+        "samples_per_channel": 192000,
+        "max_rgb_error": 0,
+        "worst_frame": null,
+        "worst_pixel": null,
+        "max_pcm_error": 0,
+        "worst_sample": null,
+        "worst_channel": null,
+        "passed": true
+      },
+      "Revision": {
+        "scope": "display-referred PNG/WAV comparison only",
+        "film": "Forge",
+        "cut": "Revision",
+        "frames": 96,
+        "samples_per_channel": 192000,
+        "max_rgb_error": 0,
+        "worst_frame": null,
+        "worst_pixel": null,
+        "max_pcm_error": 0,
+        "worst_sample": null,
+        "worst_channel": null,
+        "passed": true
+      },
+      "wrong_cut": {
+        "scope": "display-referred PNG/WAV comparison only",
+        "film": "Forge",
+        "cut": "Original",
+        "frames": 96,
+        "samples_per_channel": 192000,
+        "max_rgb_error": 255,
+        "worst_frame": 37,
+        "worst_pixel": {
+          "x": 1034,
+          "y": 512,
+          "channel": "B"
+        },
+        "max_pcm_error": 0,
+        "worst_sample": null,
+        "worst_channel": null,
+        "passed": false
+      },
+      "one_sample_late": {
+        "scope": "display-referred PNG/WAV comparison only",
+        "film": "Forge",
+        "cut": "Original",
+        "frames": 96,
+        "samples_per_channel": 192000,
+        "max_rgb_error": 0,
+        "worst_frame": null,
+        "worst_pixel": null,
+        "max_pcm_error": 2021584,
+        "worst_sample": 112700,
+        "worst_channel": "R",
+        "passed": false
+      }
+    },
+    "seconds": {
+      "stage_and_keys": 18.811,
+      "centered_projection": 1.495,
+      "chart": 1.256,
+      "bundle_and_verify": 6.995,
+      "rehearsal_and_faults": 69.277,
+      "recheck": 2.658
+    },
+    "passed": true
+  },
+  "relocation": {
+    "verified_manifest_sha256": "00e8b5da16a0dbee7d2323728c1e9874496ad257e5847a98e1fa567b15ffe92c",
+    "verified_keys_sha256": "1691bf14c37c78bcb998a9d3adb9dfb52fa1725be43bc5794dda2569c6fe3983",
+    "landmarks": {
+      "rows": 1536,
+      "world_m": 2.6114524564253785e-7,
+      "screen_px": 0.0007575293679860705,
+      "passed": true,
+      "worst": {
+        "screen_px": {
+          "edit": "Original",
+          "frame": 32,
+          "lens": "Lens01",
+          "part": "Part008",
+          "vertex": 5993
+        },
+        "world_m": {
+          "edit": "Original",
+          "frame": 95,
+          "lens": "Lens03",
+          "part": "Part021",
+          "vertex": 10537
+        }
+      }
+    },
+    "original": {
+      "scope": "display-referred PNG/WAV comparison only",
+      "film": "Forge",
+      "cut": "Original",
+      "frames": 96,
+      "samples_per_channel": 192000,
+      "max_rgb_error": 0,
+      "worst_frame": null,
+      "worst_pixel": null,
+      "max_pcm_error": 0,
+      "worst_sample": null,
+      "worst_channel": null,
+      "passed": true
+    },
+    "revision": {
+      "scope": "display-referred PNG/WAV comparison only",
+      "film": "Forge",
+      "cut": "Revision",
+      "frames": 96,
+      "samples_per_channel": 192000,
+      "max_rgb_error": 0,
+      "worst_frame": null,
+      "worst_pixel": null,
+      "max_pcm_error": 0,
+      "worst_sample": null,
+      "worst_channel": null,
+      "passed": true
+    }
+  },
+  "usd": {
+    "tested": "Apple USD Tools (0.25.11)",
+    "load_only": true,
+    "strict": true,
+    "scope": "Self-generated ASCII file from the local job"
+  },
+  "renders": {
+    "keys": "1691bf14c37c78bcb998a9d3adb9dfb52fa1725be43bc5794dda2569c6fe3983",
+    "reference": "724158eb0f666d8dd1d1985d3875a2cfd3da17b9da9a46fdd3dd54a2ce647222",
+    "observations": {
+      "Lens01": {
+        "frame": 35,
+        "markers": 8,
+        "native_shift_px": 0.017109140835574098,
+        "fractional_px": 0.018944960735960872,
+        "rounded_px": 0.3893507850580308,
+        "max_alpha_difference": 0.29451958727663563,
+        "absolute_difference_over_coverage": 0.015334117771340593
+      },
+      "Lens03": {
+        "frame": 73,
+        "markers": 8,
+        "native_shift_px": 0.014792474274648255,
+        "fractional_px": 0.00903324007637486,
+        "rounded_px": 0.41605290350186414,
+        "max_alpha_difference": 0.28820280817185673,
+        "absolute_difference_over_coverage": 0.013683774793451545
+      }
+    },
+    "passed": true
+  },
+  "controls": {
+    "passed": true,
+    "wrong_optics": {
+      "film": "Forge",
+      "sha256": "9cf465ea20eb7e21fdc3e8d575390633619f82704391fffe24dd5c1e9c7c804c",
+      "optics": {
+        "passed": false,
+        "keys": 192,
+        "focal_mm": 85,
+        "width_mm": 36,
+        "height_mm": 20.25,
+        "principal_px": 4.262588884703755e-14,
+        "failures": [
+          "focal_mm",
+          "width_mm",
+          "height_mm"
+        ],
+        "worst": {
+          "focal_mm": {
+            "edit": "Original",
+            "frame": 37,
+            "lens": "Lens02"
+          },
+          "width_mm": {
+            "edit": "Original",
+            "frame": 1,
+            "lens": "Lens01"
+          },
+          "height_mm": {
+            "edit": "Original",
+            "frame": 1,
+            "lens": "Lens01"
+          },
+          "principal_px": {
+            "edit": "Original",
+            "frame": 1,
+            "lens": "Lens01"
+          }
+        }
+      },
+      "source": {
+        "passed": true,
+        "rows": 1536,
+        "screen_px": 0.0003267528760034535,
+        "worst": {
+          "edit": "Original",
+          "frame": 45,
+          "part": "Part010",
+          "vertex": 600
+        }
+      },
+      "reopened": {
+        "passed": true,
+        "rows": 1536,
+        "screen_px": 0.0007290589894935992,
+        "worst": {
+          "edit": "Original",
+          "frame": 32,
+          "part": "Part008",
+          "vertex": 5993
+        }
+      },
+      "if_centered": {
+        "passed": false,
+        "rows": 1536,
+        "screen_px": 145.4290336268341,
+        "worst": {
+          "edit": "Original",
+          "frame": 95,
+          "part": "Part021",
+          "vertex": 10537
+        }
+      },
+      "passed": false
+    },
+    "offset_one_mm": {
+      "passed": false,
+      "rows": 2304,
+      "max_matrix": 0.001,
+      "max_translation_m": 0.001,
+      "worst": {
+        "frame": 96,
+        "part": "Part001"
+      }
+    },
+    "layers": {
+      "swapped": [
+        "Sound/Bearings.wav",
+        "Sound/Mesh.wav"
+      ],
+      "title_hold_rejected": null
+    },
+    "half_float_return": {
+      "pixels": 57600,
+      "max_abs": {
+        "Card.exr": 0.0002929687499999556,
+        "Black.exr": 0.0002929687499999556,
+        "White.exr": 0.0002929687499999556
+      },
+      "passed": false,
+      "scope": "EXR comparison only. Producing application unverified.",
+      "card_sha256": "a74429ea0b9437cd8528553320d1d14b2cda71d9a78cd8089c5547c049d3b624",
+      "channel_bits": {
+        "Card.exr": 16,
+        "Black.exr": 16,
+        "White.exr": 16
+      }
+    }
+  }
+}
