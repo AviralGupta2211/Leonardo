@@ -1,0 +1,30 @@
+{
+  "approved_sha256": "7bd82682d523f6eb7c1c04e38f20b3c2ab1e85c27bd6b38da8038c14d3ccf58a",
+  "delivery_sha256": "da719e5ab6febba9c00230b68f140e2113e8d010fa7be2b5c735908f0f941d18",
+  "approved_order": {
+    "unique_nearest_png": 96,
+    "largest_mean_luma_difference": 1.1187,
+    "frame_one_based": 24
+  },
+  "master_changed_one_based": [
+    37,
+    38,
+    39
+  ],
+  "h264_changed_one_based": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+  ],
+  "audio_equal": true,
+  "undo_exact": true
+}

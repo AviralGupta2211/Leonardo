@@ -66,6 +66,17 @@ It catches a shifted cut or a rotated sequence of handles. The exact comparisons
 this order check. CRF 0 preserves the editor's encoded pixel representation. RGB source equality
 is tested at the input. The PSNR values describe viewing compression only.
 
+For a direct comparison of viewing copies, copy `Show/approved.json` to `Show/original-view.json`
+and set its `crf` to 12. Export with the same `--parts` settings as the revised film. In the
+[paired check](cut-comparison.json), 37–39 changed in the lossless edit. The two H.264 viewing
+copies differed on frames 37–48. Predictive coding can also change decoded pixels elsewhere
+in the recoded segment. Audio matched and undo restored the original. Frame labels here start at 1.
+
+```sh
+show=output/forge-control/Show
+python3 previs/finish/polish.py "$show/original-view.json" --takes "$show/takes" --out "$show/earlier" --parts --jobs 3 --wav
+```
+
 ## Repeatability of the source render
 
 I rebuilt the design in a second, empty directory with the one-command Metal replay.
@@ -93,7 +104,10 @@ and hashes describe one run. Regenerating a project may change binary hashes. Co
 within each fresh replay.
 
 The [measured editor](https://github.com/AviralGupta2211/Leonardo/commit/4f862bac412256d5e9795641215f67313e2d8eb8) was checked on a Mac.
-The initial run used separate staging, proof, rendering and finishing commands.
+The initial run used separate staging, proof, rendering and finishing commands. I repeated finishing
+on those same 99 PNGs after [protecting output files](https://github.com/AviralGupta2211/Leonardo/commit/611c9498fba618531110e1da6505615c13d7b9da).
+The movie, WAV and check report matched the earlier ones byte for byte.
+Use a filesystem that supports hard links for new plan files.
 The CPU path was checked on the original reference frame.
 Both 99-frame runs used Metal. The reference includes no filmed subjects or occluding
 inspection arm. No learning or production-quality qualification is claimed.
