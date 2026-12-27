@@ -9,7 +9,7 @@ foreground and compare every picture with a fresh build. The shot falls short of
 [The next film](https://github.com/AviralGupta2211/Leonardo/issues/229) needs real geometry and a separate visual review.
 
 Moving 22 cuts in the Signal 2 plan preserved **1,638 of 1,704** picture comparisons with camera motion tied
-to the take, up from 412. The new Mac replay measured **2.10× for the trim** and **2.70× for a moved contact**
+to the take, up from 412. The release replay on Mac measured **2.11× for the trim** and **2.54× for a moved contact**
 including the separate judge. These numbers concern this synthetic shot on one machine. They give no speed estimate for Cycles.
 
 ![Seven pictures before and after, and what differs, three times as bright](before-after.jpg)
@@ -65,7 +65,58 @@ One of its 62 pictures was made for a change that is lost in the rounding to vid
 **At 1920 × 822** all of it is right as well, in both scenes. Two counts differ: another wheel while covered makes 52 / 52 in the first scene,
 because the shadow stays behind the hand one picture longer, and contact +3 makes 65 / 65 in the second. 71,896,440 and 58,710,201 protected pixels, none changed: [study-822.json](study-822.json).
 
-## Verified delivery on the Mac
+## Release verification on the Mac
+
+[Full-size edit and defect results](mac-study-release.json) · [Verified delivery timings](mac-delivery-release.json) · [Repair review](https://github.com/AviralGupta2211/Leonardo/pull/235)
+
+The independent release review found six failure modes that the preceding tests missed. A frame
+list could refer to a file that the export overwrote. A false input size could make a different
+camera reuse the wrong image. A cut could run into a fade. A plan saved elsewhere could silently
+use a different sound. A failed rename could separate an earlier movie from its audio. The judge
+could also round a small video delay down to zero.
+
+The [repair](https://github.com/AviralGupta2211/Leonardo/commit/cf99c87e9915ea14948838430ea5bf796b3c4bd5) checks linked frames and geometry, keeps
+relative assets attached to edits and repeated shots, refuses cuts inside fades, restores the previous
+delivery on a failed rename and checks the video clock in the stream’s own ticks. The [format notes](../../previs/FORMATS.md)
+explain the single-writer and filesystem assumptions. The reviewers checked the combined code against
+main at [41f3913](https://github.com/AviralGupta2211/Leonardo/commit/41f39135f0a0970cec5346a54ec8888065c08a99). The measured tree was
+`59631ba9f56fe09ccedbe5e6b720870787274024`.
+
+Both 1920 × 822 scenes reproduced all eight previous lossless edit outcomes. Neither the hand nor
+its protected shadow changed in the concealed wheel edits. All 18 planted defects per scene were
+rejected and all 36 repairs passed. The new defect delayed one picture by 400 ticks on a clock
+running at 24,000 ticks per second. Both the editor and the independent judge also rejected a
+one-tick delay in a separate probe. The store flagged all 140 corrupt entries in the first scene
+and all 139 in the second. The first repair rebuilt 55 entries per scene. Other entries stay
+damaged until requested.
+
+All 60 deliveries passed in three rounds in rotated order. Each time includes a separate decode and
+check of the delivered movie, its cues, timestamps, uncompressed samples and coded audio. The table
+shows median seconds and ranges at CRF 16. The comparison uses unrounded times for the fastest
+successful earlier method for that edit.
+
+| Edit | Clean | Pieces | Reuse | Parts | Speedup |
+|---|---|---|---|---|---|
+| Initial film | 58.9 (52.1–59.0) | 55.8 (52.6–56.0) | 58.8 (55.1–60.7) | 33.9 (33.7–34.1) | 1.65× vs pieces |
+| Cut +3 | 55.7 (52.4–58.7) | 40.4 (40.3–40.4) | 21.5 (21.4–21.5) | 10.2 (10.1–10.3) | 2.11× vs reuse |
+| Undo | 54.9 (53.4–56.0) | 14.9 (14.9–14.9) | 14.0 (14.0–14.1) | 8.1 (8.1–8.2) | 1.72× vs reuse |
+| Contact +3 | 55.1 (53.6–56.0) | 54.0 (52.5–55.4) | 46.7 (46.2–49.7) | 18.4 (18.3–18.4) | 2.54× vs reuse |
+| Wheel behind hand | 56.5 (55.1–57.5) | 54.0 (53.9–55.8) | 46.8 (46.4–48.9) | 17.3 (17.2–17.3) | 2.71× vs reuse |
+
+The 60 trials took 2,320.2 s. Verification cost a median of 6.0 s per export.
+Preparing ten frozen references took another 366.3 s before the trials.
+All ten movie hashes and all ten WAV hashes matched the preceding protected-save trial. No edit
+needed manual intervention. The same Mac, Python, FFmpeg, timing boundaries, rotation and memory
+sampling method described below apply here.
+
+After all five directions, median finishing storage fell from 1,320.0 MB with reuse to
+595.1 MB with parts (54.9% less). Including source takes and layers, the totals were
+1,552.0 and 1,256.9 MB (19.0% less). Only the finishing store met the 50% target.
+Sampled peak memory for the trim was 2,954 MB with reuse and 996 MB with parts.
+These results apply to the synthetic study on this machine. Measure a production shot
+separately before choosing the fastest method.
+
+## Earlier verified delivery on the Mac
 
 [Raw timings and checks](mac-delivery.json) · [Original edit study](study-822.json) · [Full-size replay and fault controls](mac-study-822.json)
 
@@ -173,13 +224,13 @@ differences under a second mean nothing. [ablate.json](ablate.json) also compare
 
 ## Faults that must be refused
 
-Seventeen, in both scenes. Each is planted in a folder, refused there, and the next run in that same folder gives the right film.
+The release study plants eighteen faults in each scene. It checks that every fault is caught and verifies each repair in the same folder.
 For the two faults that both films share, the reference is made from nothing again too.
 
 | Refused by | Faults |
 |---|---|
 | The judge | a stale camera, a hand that lets the wheel through, a stale shadow, a strike one sample late and one picture late, an altered picture read without its seal |
-| The judge, and the last check of the tool as well | pictures half a frame late, no sound, no pictures, one picture missing, sound that starts one picture late, a gap in the sound of one picture and of one sample |
+| Both the judge and the editor | Half a frame of delay from packet 70 onward, a single picture two fifths of a frame late, no sound, no pictures, one picture missing, sound that starts one picture late, a gap in the sound of one picture and of one sample |
 | The judge, although both films are the same | the same silent film twice, the same late sound twice |
 | The last check of the tool | a part in the place of another. No film is handed out, the old one stays |
 | The seals of the store | damaged entries |
