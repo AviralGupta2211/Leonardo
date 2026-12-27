@@ -193,6 +193,8 @@ def read_plan(path: Path) -> tuple[dict, list[Piece]]:
                 rest |= {"shot": name, "camera": cameras[name]}
         pieces.append(Piece(first=given.get("from", 0), look=Look(**base), start=at, **rest))
         at += given["frames"]
+    if named:
+        _sound_spans(pieces)  # refuse a broken continuation before recut writes the plan
     return plan, pieces
 
 
@@ -605,6 +607,8 @@ def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: flo
 
 def near(piece: Piece, jolts: list[dict], fps: float) -> list[dict]:
     """The jolts that this piece can still feel."""
+    if not piece.take:
+        return []  # a title has no camera, and a source jolt has no film-time "at"
     if piece.camera:
         return shots.jolts_of(piece, jolts, fps)
     first, last = piece.start / fps, (piece.start + piece.frames) / fps
@@ -831,6 +835,23 @@ def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
     return out
 
 
+def _sound_spans(pieces: list[Piece]) -> list[Piece]:
+    """Join only explicit continuations before calculating lead, carry and fades."""
+    spans = []
+    for piece in pieces:
+        if not isinstance(piece.own, dict) or "continue" not in piece.own:
+            spans.append(piece)
+            continue
+        previous = spans[-1] if spans else None
+        if (len(piece.own) != 1 or piece.own["continue"] is not True or not piece.camera
+                or not previous or previous.own is None or previous.take != piece.take
+                or previous.speed != piece.speed
+                or previous.first + previous.frames * Fraction(str(piece.speed)) != piece.first):
+            raise media.ToolError("a sound continuation needs consecutive pieces of one take at the same speed")
+        spans[-1] = replace(previous, frames=previous.frames + piece.frames)
+    return spans
+
+
 def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
     """The sound that came with each take, in time with its picture.
 
@@ -838,7 +859,7 @@ def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
     Sound that crosses a cut is what makes two shots one place.
     """
     layers = []
-    for piece in pieces:
+    for piece in _sound_spans(pieces):
         if piece.own is None or not piece.take:
             continue
         given = dict(piece.own) if isinstance(piece.own, dict) else {"gain": piece.own}

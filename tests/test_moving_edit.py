@@ -9,6 +9,7 @@ import errno
 import importlib.util
 import json
 import random
+import subprocess
 import sys
 from pathlib import Path
 
@@ -195,6 +196,90 @@ def test_a_split_and_a_saved_plan_change_nothing(tmp_path):
     recut.write(parted, tmp_path / "saved.json")
     assert json.loads((tmp_path / "saved.json").read_text()) == parted
     assert cameras(recut.roll(parted, 2, 2), tmp_path) == before, "a cut inside one take can stand anywhere"
+
+
+@pytest.mark.parametrize("side", [0, -1])
+def test_again_keeps_the_approved_jolt_override(tmp_path, side):
+    plan = moving(jolts={"hit": side})
+    plan["pieces"].append(dict(plan["pieces"][0]))
+    plan["jolts"] = [{"id": "hit", "camera": "a", "frame": 13, "size": 9}]
+    approved = cameras(plan, tmp_path)
+    other = recut.again(plan, 2, "b")
+    assert cameras(other, tmp_path) == approved
+    assert cameras(plan, tmp_path) == approved
+    # A user may already have chosen the automatic name for a film-time jolt.
+    plan["jolts"].append({"id": "hit b", "at": 1.3, "size": 2})
+    plan["jolts"].append({"id": "kick", "at": 1.32, "size": 8})
+    assert cameras(recut.again(plan, 2, "b"), tmp_path) == cameras(plan, tmp_path)
+
+
+@pytest.mark.parametrize("own", [0, {"lead": 0.5}, {"lead": 0.1, "carry": 0.3, "fade": [0.03, 0.15]}])
+def test_internal_splits_preserve_effective_sound_boundaries(tmp_path, own):
+    plan = moving()
+    plan["pieces"][0] |= {"own": own, "speed": 0.5, "frames": 48}
+    # The requested lead is clipped at the start of the film.
+    def mix_spec(p):
+        return polish.own_sounds(read(p, tmp_path)[1], FPS)
+
+    expected = mix_spec(plan)
+    split = recut.split(plan, 1, 24)
+    assert mix_spec(split) == expected
+    for by in (-12, 8):
+        moved = recut.roll(split, 1, by)
+        assert mix_spec(moved) == expected
+        assert recut.roll(moved, 1, -by) == split
+    nested = recut.split(split, 2, 12)
+    assert mix_spec(recut.roll(nested, 2, -4)) == expected
+
+
+def test_broken_audio_link_leaves_the_saved_plan_untouched(tmp_path):
+    plan = moving()
+    plan["pieces"][0]["own"] = 0
+    split = recut.split(plan, 1, 12)
+    saved = tmp_path / "saved.json"
+    recut.write(split, saved)
+    broken = recut.longer(split, 1, 1)
+    with pytest.raises(media.ToolError, match="continuation"):
+        recut.write(broken, saved)
+    assert json.loads(saved.read_text()) == split
+    broken["pieces"][1]["own"] = {"gain": -2}
+    recut.write(broken, saved)
+    assert len(polish.own_sounds(polish.read_plan(saved)[1], FPS)) == 2
+
+
+def test_rolled_internal_cut_retains_the_recorded_cue(tmp_path):
+    folder = tmp_path / "shot"
+    shot.make(folder, "watch", (320, 136))
+    pulse = np.zeros(192_000)
+    pulse[42_000:43_000] = np.random.default_rng(217).uniform(-0.7, 0.7, 1000)
+    shot.write_sound(folder / "pulse.wav", pulse)
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(folder / "plate.mp4"),
+                    "-i", str(folder / "pulse.wav"), "-c:v", "copy", "-c:a", "pcm_s24le", "-ac", "2",
+                    str(folder / "sync.mov")], check=True)
+    plan = convert({"format": "previs-polish/1", "size": [320, 136], "fps": 24, "crf": 0,
+                    "pieces": [{"take": "sync.mov", "frames": 24, "own": 0}]}, folder)
+    path = folder / "polish.json"
+    recut.write(plan, path)
+    polish.polish(path, folder, tmp_path / "approved", wav=True)
+    for file in ("film.mp4", "sound.wav"):
+        assert np.max(np.abs(compare.samples(tmp_path / "approved" / file)[42_000:43_000])) > 2**25
+    recut.write(recut.roll(recut.split(plan, 1, 12), 1, -6), path)
+    in_parts(folder, tmp_path / "rolled")
+    assert compare.compare(tmp_path / "approved", tmp_path / "rolled")["same"]
+
+
+def test_title_and_source_jolt_export_in_both_modes(tmp_path):
+    folder = tmp_path / "shot"
+    shot.make(folder, "watch", (320, 136))
+    path = folder / "polish.json"
+    plan = recut.convert(path)
+    plan["pieces"].append({"title": "END", "frames": 6})
+    plan["jolts"] = [{"id": "hit", "camera": plan["pieces"][0]["camera"], "frame": 12, "size": 8}]
+    recut.write(plan, path)
+    polish.polish(path, folder, tmp_path / "plain", wav=True)
+    in_parts(folder, tmp_path / "parts")
+    answer = compare.compare(tmp_path / "plain", tmp_path / "parts", 96_000)
+    assert answer["same"] and answer["pictures"] == [102, 102]
 
 
 @pytest.mark.parametrize(("change", "words"), [
