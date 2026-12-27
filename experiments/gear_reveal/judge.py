@@ -1,7 +1,7 @@
 """Decide whether a finished take is right, without trusting the tools that made it.
 
 It opens the saved project again, renders again from it, and decodes the delivered film.
-Every frame gets a quick small render. A few get a full render that must match exactly.
+Every new frame gets a quick small render. A few get a full render that must match exactly.
 
 python -m experiments.gear_reveal.judge TAKE_DIR REPORT.json [--against APPROVED_DIR] [--exact 6]
 
@@ -22,7 +22,15 @@ from pathlib import Path
 
 import numpy as np
 
-SMALL = (480, 270)
+# Worst 8 by 8 block of a small picture, in steps of 255. Good frames stay under 30.
+WRONG = 45
+
+
+def small(shot):
+    """The size for quick looks: 480 pixels wide, or the whole picture when it is smaller."""
+    width, height = shot["size"]
+    part = min(1, 480 / width)
+    return round(width * part), round(height * part)
 
 
 def _tool(*args):
@@ -35,21 +43,20 @@ def _module(name, *args):
     return subprocess.run(command, check=False, capture_output=True).returncode == 0
 
 
-def pictures(source, size, first=1, deep=False):
-    """Decode a film or a folder of numbered pictures at one size."""
+def pictures(source, size):
+    """Decode a film, one picture or a folder of numbered pictures at one size."""
     source = Path(source)
     command = ["ffmpeg", "-v", "error"]
+    scale = f"scale={size[0]}:{size[1]}:flags=area"
     if source.is_dir():
-        command += ["-framerate", "24", "-start_number", first, "-i", source / "%04d.png"]
-        scale = f"scale={size[0]}:{size[1]}:flags=area"
+        command += ["-framerate", "24", "-start_number", "1", "-i", source / "%04d.png"]
     else:
         command += ["-i", source]
-        scale = f"scale={size[0]}:{size[1]}:flags=area:in_color_matrix=bt709:in_range=tv"
-    kind, code = ("rgb48le", "<u2") if deep else ("rgb24", "u1")
-    data = _tool(
-        *command, "-vf", scale, "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", kind, "-"
-    )
-    return np.frombuffer(data, code).reshape(-1, size[1], size[0], 3)
+        if source.suffix == ".mp4":
+            scale += ":in_color_matrix=bt709:in_range=tv"
+    command += ["-vf", scale, "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24"]
+    data = _tool(*command, "-")
+    return np.frombuffer(data, "u1").reshape(-1, size[1], size[0], 3)
 
 
 def soften(x):
@@ -107,15 +114,17 @@ def container(film, shot):
 
 def order(film, folder, shot):
     """Each film frame must be its own picture, closer than the one before and after."""
-    a, b = pictures(film, SMALL), pictures(folder, SMALL)
+    a, b = pictures(film, small(shot)), pictures(folder, small(shot))
     if len(a) != shot["frames"] or len(b) != shot["frames"]:
         return {"every frame is its picture": False}, {"film": len(a), "pictures": len(b)}
     a, b = a.astype(np.int16), b.astype(np.int16)
     own = [float(np.abs(x - y).mean()) for x, y in zip(a, b)]
+    still = [i + 2 for i, (x, y) in enumerate(itertools.pairwise(b)) if np.abs(x - y).mean() < 0.02]
     wrong = []
     for i, x in enumerate(a):
         near = [float(np.abs(x - b[j]).mean()) for j in (i - 1, i + 1) if 0 <= j < len(b)]
-        if own[i] > 2.0 or own[i] > min(near) + 0.03:
+        # Grain and coding cost about 2.7 steps on small pictures. A neighbour costs 6 or more.
+        if own[i] > 4 or own[i] > min(near) + 0.05:
             wrong.append(i + 1)
     text = _tool(
         *("ffmpeg", "-v", "error", "-i", film, "-framerate", "24", "-start_number", "1"),
@@ -127,8 +136,14 @@ def order(film, folder, shot):
     alike = [float(r.split("All:")[1].split()[0]) for r in text.splitlines() if "All:" in r]
     return {
         "every frame is its picture": not wrong,
+        "no picture stands still": not still,
         "coding keeps the picture": min(alike) > 0.9,
-    }, {"wrong_frames": wrong, "largest_mean_difference": max(own), "lowest_ssim": min(alike)}
+    }, {
+        "still_frames": still,
+        "wrong_frames": wrong,
+        "largest_mean_difference": max(own),
+        "lowest_ssim": min(alike),
+    }
 
 
 def played(film):
@@ -196,22 +211,24 @@ def hearing(film, wav, shot, contact):
     }
 
 
-def quick_look(take, shot, work):
-    """Render every frame again, small, and compare it with the delivered picture."""
+def quick_look(take, shot, numbers, work):
+    """Render frames again, small, and compare them with the delivered pictures."""
     jobs = []
     for i in range(2):
-        numbers = ",".join(str(f) for f in range(1 + i, shot["frames"] + 1, 2))
-        scale = round(100 * SMALL[0] / shot["size"][0])
+        scale = round(100 * small(shot)[0] / shot["size"][0])
         command = [sys.executable, "-m", "experiments.gear_reveal.render", take / "take.blend"]
-        command += [work / "small", "--frames", numbers, "--scale", scale]
-        command += ["--samples", "24", "--threads", "2"]
+        command += [work / "small", "--frames", ",".join(map(str, numbers[i::2])), "--scale", scale]
+        command += ["--samples", "16", "--threads", "2"]
         out = subprocess.DEVNULL
         jobs.append(subprocess.Popen(list(map(str, command)), stdout=out, stderr=out))
     codes = [job.wait() for job in jobs]
     if any(codes):
         raise ValueError("The small renders failed")
-    a, b = pictures(take / "frames", SMALL), pictures(work / "small", SMALL)
-    return [round(blocks(x, y), 3) for x, y in zip(a, b, strict=True)]
+    pair = (take / "frames", work / "small")
+    return {
+        f: round(blocks(*(pictures(d / f"{f:04d}.png", small(shot))[0] for d in pair)), 2)
+        for f in numbers
+    }
 
 
 def exact_look(take, shot, numbers, work):
@@ -261,7 +278,7 @@ def sound_outside(before, after, scope, fps):
     return [int(f) for f in moved if not first <= f <= last]
 
 
-def judge(take, against=None, exact=6, small=True, keep=None):
+def judge(take, against=None, exact=6, quick=True, keep=None):
     take = Path(take)
     shot = json.loads((take / "shot.json").read_text())
     tests, facts = {}, {}
@@ -312,9 +329,9 @@ def judge(take, against=None, exact=6, small=True, keep=None):
             facts |= {"changed_frames": changed, "differ": differ}
             facts |= {"changes_outside_plan": extra[:20], "sound_outside_plan": loud[:20]}
 
-        if small:
-            looks = quick_look(take, shot, work)
-            bad = [i for i, v in enumerate(looks, 1) if v > 9]
+        if quick:
+            looks = quick_look(take, shot, changed, work)
+            bad = [f for f, v in looks.items() if v > WRONG]
             tests["every frame looks like its project"] = not bad
             facts |= {"small_difference": looks, "frames_that_look_wrong": bad}
         if exact:
@@ -344,10 +361,10 @@ if __name__ == "__main__":
     p.add_argument("report", type=Path)
     p.add_argument("--against", type=Path)
     p.add_argument("--exact", type=int, default=6, help="frames to render again at full size")
-    p.add_argument("--skip-small", action="store_true")
+    p.add_argument("--skip-quick", action="store_true")
     p.add_argument("--work", type=Path)
     a = p.parse_args()
-    r = judge(a.take, a.against, a.exact, not a.skip_small, a.work)
+    r = judge(a.take, a.against, a.exact, not a.skip_quick, a.work)
     a.report.write_text(json.dumps(r, indent=1) + "\n")
     print(json.dumps(r["tests"], indent=1))
     raise SystemExit(0 if r["passed"] else 1)

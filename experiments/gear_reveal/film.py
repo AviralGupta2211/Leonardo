@@ -17,10 +17,10 @@ COLOR += ["-colorspace", "bt709"]
 
 
 def grain(shape, amount, seed):
-    """Fine luminance grain. Neighbouring pixels share a little, as in film."""
-    x = np.random.default_rng(seed).standard_normal((shape[0] + 1, shape[1] + 1), np.float32)
+    """Fine grain, mostly shared by the three colors. Neighbouring pixels share a little."""
+    x = np.random.default_rng(seed).standard_normal((shape[0] + 1, shape[1] + 1, 4), np.float32)
     x = 0.6 * x[1:, 1:] + 0.2 * (x[:-1, 1:] + x[1:, :-1]) + 0.1 * x[:-1, :-1]
-    return x * (amount / 255 / 0.67)
+    return (0.87 * x[..., :1] + 0.5 * x[..., 1:]) * (amount / 255 / 0.67)
 
 
 def finish(picture, frame, look):
@@ -28,7 +28,7 @@ def finish(picture, frame, look):
     x = picture.astype(np.float32) / 65535
     luma = x @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     weight = 0.45 + 2.2 * luma * (1 - luma)
-    x += (grain(luma.shape, look["grain"], [look["seed"], frame]) * weight)[..., None]
+    x += grain(luma.shape, look["grain"], [look["seed"], frame]) * weight[..., None]
     return np.round(np.clip(x, 0, 1) * 65535).astype("<u2")
 
 
@@ -58,7 +58,13 @@ def picture_track(folder, shot, dest):
     command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb48le"]
     command += ["-s", f"{width}x{height}", "-r", str(shot["fps"]), "-i", "-"]
     command += ["-vf", "scale=out_color_matrix=bt709:out_range=tv:sws_dither=ed,format=yuv420p"]
-    command += [*VIDEO, "-crf", str(look["crf"]), "-x264-params", "aq-mode=3:open-gop=0"]
+    command += [
+        *VIDEO,
+        "-crf",
+        str(look["crf"]),
+        "-x264-params",
+        "aq-mode=3:open-gop=0:chroma-qp-offset=-6",
+    ]
     command += [*COLOR, "-video_track_timescale", "24000", str(part)]
     with subprocess.Popen(command, stdin=subprocess.PIPE) as run:
         for number, x in enumerate(read(folder, shot["frames"], shot["size"]), 1):

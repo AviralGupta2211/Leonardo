@@ -22,14 +22,15 @@ LATER = {
     "arm.contact_frame": 80,
     "scope": {"Arm *": [40, 86], "sound": [39, 108]},
 }
+# Shot file, changes and the store for the second run, which holds nothing from the first.
 EDITS = {
-    "approved": ("shot.json", {}, None),
-    "revision": ("revision.json", {}, "approved"),
-    "moved contact": ("revision.json", LATER, "revision"),
+    "approved": ("shot.json", {}, "approved"),
+    "revision": ("revision.json", {}, "revision"),
+    "moved contact": ("revision.json", LATER, "contact"),
     "new light": (
         "revision.json",
         {"light.boxes.2.power": 70, "scope": {"Lamp": [1, 108]}},
-        "revision",
+        "light",
     ),
     "sound only": (
         "revision.json",
@@ -52,12 +53,12 @@ def same(a, b):
 def edits(out, small, threads, names=EDITS):
     rows, takes = {}, {}
     for name in names:
-        shot, changes, _ = EDITS[name]
+        shot, changes, apart = EDITS[name]
         changes = small | changes
         folder = out / name.replace(" ", "-")
         fast = make(HERE / shot, folder, out / "store", changes, threads=threads)
         alone = out / ("alone-" + folder.name)
-        full = make(HERE / shot, alone, out / "stores" / folder.name, changes, threads=threads)
+        full = make(HERE / shot, alone, out / "stores" / apart, changes, threads=threads)
         takes[name] = fast
         rows[name] = {
             "rendered": len(fast["rendered"]),
