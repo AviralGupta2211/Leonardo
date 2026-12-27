@@ -794,7 +794,7 @@ struct DenoiseParams {
   float sigma_z = 1.0f;        // depth tolerance, in units of how far the surface's own slope moves depth
   float firefly = 4.0f;        // a half-buffer value this many times above its surroundings is a stray sample; 0 keeps all
   float albedo_floor = 0.02f;  // added to albedo before dividing, so black surfaces do not blow up
-  // Two repairs for what one frame's feature buffers cannot describe. Both are off at 0, and the
+  // Three repairs for what one frame's feature buffers cannot describe. All are off at 0, and the
   // frame is then filtered exactly as before.
   float keep_motion = 0.0f;    // pixels; try 3. A surface that travels further than this during the exposure keeps
                                // its unfiltered samples, and so does everything on its path: depth, id and motion
@@ -805,6 +805,12 @@ struct DenoiseParams {
                                // out of focus is averaged over this share of its own circle of confusion, which
                                // removes the speckle sixteen lens samples leave in a wide blur. Sharp pixels are
                                // not touched. Needs the camera: denoise(ctx, frame, params) or denoise_with(params).
+  float flat_normal = 0.0f;    // try 0.85. Frame::normal is the shading normal, relief included, so on a rough
+                               // surface few neighbours count as the same surface and little is averaged. With
+                               // this set, a pixel whose 7 x 7 neighbourhood agrees on a direction (the mean of
+                               // its normals is at least this long) is steered by that mean instead. Corners and
+                               // edges, where the neighbourhood disagrees, keep their own. Frame::normal itself
+                               // is not changed, and texture is not at stake: it is in the albedo.
 };
 
 namespace impl {
@@ -981,12 +987,15 @@ inline void defocus_average(Image& col, const Image& depth, const Camera& cam, f
 // difference is near zero and nothing is blurred. Sky pixels (depth INF) only mix with sky.
 // Missing buffers are skipped: with no halves the noise is estimated from the neighbourhood, with
 // no albedo, normal or depth those tests are simply left out.
-// Two options, both off by default (see DenoiseParams):
+// Three options, all off by default (see DenoiseParams):
 //   keep_motion  what moves further than that many pixels during the exposure is found from
 //                Frame::motion, left out of the averages of what stands still, and given back its
 //                unfiltered samples at the end
 //   defocus      the last step: out-of-focus pixels are averaged over a share of their blur
 //                circle. `cam` is the lens the frame was shot with; without one this is skipped.
+//   flat_normal  in step 4, a pixel on a flat face is steered by the mean normal of its 7 x 7
+//                neighbourhood instead of its own, so relief in the shading normal no longer
+//                keeps the face's pixels apart
 inline void denoise(Frame& f, const DenoiseParams& prm, const Camera* cam) {
   Image& col = f.color;
   const int w = col.w, h = col.h;
@@ -1160,7 +1169,36 @@ inline void denoise(Frame& f, const DenoiseParams& prm, const Camera* cam) {
   std::vector<float> irr2(n * 3), lum2(n), var2(n);
   const float* E = impl::exp_table();
   const float K[5] = {1.0f / 16, 1.0f / 4, 3.0f / 8, 1.0f / 4, 1.0f / 16};
-  const float* nrm = has_nrm ? f.normal.d.data() : nullptr;
+  // Relief in the shading normal tells the pixels of one flat face apart. With flat_normal set, a
+  // pixel whose 7 x 7 neighbourhood agrees on a direction is steered by the neighbourhood's mean.
+  // Normals shorter than a half (sky, or a volume that took most of the samples) take no part.
+  std::vector<float> flat;
+  if (prm.flat_normal > 0 && has_nrm) {
+    std::vector<float> sum[4];
+    for (auto& v : sum) v.assign(n, 0.0f);
+    const float* src = f.normal.d.data();
+    parallel_for(0, h, [&](int y, int) {
+      for (int x = 0; x < w; ++x) {
+        const size_t i = (size_t)y * w + x;
+        const float* q = src + i * 3;
+        if (!(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] > 0.25f)) continue;
+        sum[0][i] = q[0]; sum[1][i] = q[1]; sum[2][i] = q[2]; sum[3][i] = 1.0f;
+      }
+    }, 16);
+    const std::vector<float> own = sum[3];
+    for (auto& v : sum) impl::box_pass(v, w, h, 3, false);
+    flat = f.normal.d;
+    parallel_for(0, h, [&](int y, int) {
+      for (int x = 0; x < w; ++x) {
+        const size_t i = (size_t)y * w + x;
+        if (!(own[i] > 0) || !(sum[3][i] > 0)) continue;
+        const float mx = sum[0][i] / sum[3][i], my = sum[1][i] / sum[3][i], mz = sum[2][i] / sum[3][i];
+        const float len = std::sqrt(mx * mx + my * my + mz * mz);
+        if (len >= prm.flat_normal) { flat[i * 3] = mx / len; flat[i * 3 + 1] = my / len; flat[i * 3 + 2] = mz / len; }
+      }
+    }, 16);
+  }
+  const float* nrm = has_nrm ? (flat.empty() ? f.normal.d.data() : flat.data()) : nullptr;
   const uint8_t* sk = sky.data();
   for (int it = 0; it < prm.iterations; ++it) {
     const int s = 1 << it;

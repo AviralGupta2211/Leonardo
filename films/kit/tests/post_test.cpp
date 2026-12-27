@@ -276,6 +276,52 @@ static Soft make_defocus(int w, int h, uint32_t seed) {
 
 // RMS over the pixels where pick(x, y) is true, of the difference a - b, optionally after blurring
 // the difference by `sigma` pixels, which leaves out fine grain and keeps errors of shape.
+// A rough wall in shade that meets a brighter wall at a corner two thirds of the way across. Both
+// are flat, with pixel-fine texture in the albedo and, when `relief` is set, a shading normal
+// tilted by about twenty degrees from pixel to pixel, as a sandy surface's is. The light on
+// each face is even, so the true picture is the albedo times one brightness per face. Four
+// samples a pixel. On the dark face one sample in twenty-five is a bounce that found the sun,
+// eight times the face's brightness, which there is still far under what the stray-sample test
+// catches.
+struct Rough {
+  Frame frame;
+  Image truth;
+  int corner = 0;
+};
+static Rough make_rough(int w, int h, uint32_t seed, bool relief) {
+  Rough r;
+  r.corner = (2 * w) / 3;
+  r.frame.alloc(w, h);
+  r.truth.resize(w, h, 3);
+  const int N = 4;
+  const int corner = r.corner;
+  parallel_for(0, h, [&](int y, int) {
+    for (int x = 0; x < w; ++x) {
+      const bool side = x >= corner;
+      const uint32_t px = (uint32_t)(y * w + x);
+      const Vec3 alb = (side ? Vec3(0.55f, 0.50f, 0.45f) : Vec3(0.60f, 0.30f, 0.22f)) * (0.6f + 0.8f * hash01(seed ^ 0x77u, px, 1u));
+      const float light = side ? 0.60f : 0.03f;
+      Vec3 sum[2] = {Vec3(0), Vec3(0)};
+      for (int k = 0; k < N; ++k) {
+        float m = 1.0f + 0.1f * gauss(seed, px, (uint32_t)k, 0u);
+        if (!side) m *= hash01(seed ^ 0x99u, px, (uint32_t)k) < 0.04f ? 8.0f : 0.7083333f;
+        sum[k & 1] += alb * (light * std::max(0.0f, m));
+      }
+      const Vec3 face = side ? Vec3(0.8f, 0, 0.6f) : Vec3(0, 0, 1), up(0, 1, 0), across = side ? Vec3(0.6f, 0, -0.8f) : Vec3(1, 0, 0);
+      const float t = relief ? 0.40f : 0.0f;
+      r.truth.set(x, y, alb * light);
+      r.frame.half_a.set(x, y, sum[0] / (float)(N / 2));
+      r.frame.half_b.set(x, y, sum[1] / (float)(N / 2));
+      r.frame.color.set(x, y, (sum[0] + sum[1]) / (float)N);
+      r.frame.albedo.set(x, y, alb);
+      r.frame.normal.set(x, y, normalize(face + up * (t * gauss(seed, px, 7u, 1u)) + across * (t * gauss(seed, px, 7u, 2u))));
+      r.frame.depth.at(x, y) = 5.0f + (side ? 0.02f * (float)(x - corner) : 0.0f);
+      r.frame.id.at(x, y) = side ? 2.0f : 1.0f;
+    }
+  }, 8);
+  return r;
+}
+
 template <class Pick> static double rms_where(const Image& a, const Image& b, float sigma, Pick pick) {
   Image d(a.w, a.h, 3);
   for (size_t i = 0; i < d.d.size(); ++i) d.d[i] = a.d[i] - b.d[i];
@@ -949,6 +995,49 @@ int main(int argc, char** argv) {
           "defocus needs the lens: without a camera or with q.depth_of_field off nothing changes; denoise_with(p) equals denoise(ctx, frame, p); guide mode is left alone");
   }
 
+  // ---- relief in the shading normal: DenoiseParams::flat_normal ----------------------------------------------
+  {
+    const int w = 240, h = 135;
+    Rough r = make_rough(w, h, 47u, true);
+    const Image noisy = r.frame.color;
+    Frame plain = r.frame, flat = r.frame, off = r.frame;
+    post::denoise(plain);
+    post::DenoiseParams p;
+    p.flat_normal = 0.85f;
+    post::denoise(flat, p);
+    denoise_frame(make_ctx(w, h), off);
+    auto dark = [&](int x, int y) { return x >= 6 && x < r.corner - 8 && y >= 6 && y < h - 6; };
+    auto bright = [&](int x, int y) { return x >= r.corner + 8 && x < w - 6 && y >= 6 && y < h - 6; };
+    auto edge = [&](int x, int y) { return x >= r.corner - 4 && x < r.corner + 4 && y >= 6 && y < h - 6; };
+    double d_noisy = rms_where(noisy, r.truth, 0, dark), d_plain = rms_where(plain.color, r.truth, 0, dark), d_flat = rms_where(flat.color, r.truth, 0, dark);
+    double b_plain = rms_where(plain.color, r.truth, 0, bright), b_flat = rms_where(flat.color, r.truth, 0, bright);
+    double e_plain = rms_where(plain.color, r.truth, 0, edge), e_flat = rms_where(flat.color, r.truth, 0, edge);
+    check(off.color.d == plain.color.d, "flat_normal is off by default: denoise_frame equals post::denoise with default settings on a rough wall");
+    check(d_plain > 0.4 * d_noisy && d_flat * 2.0 <= d_plain,
+          strf("a rough wall in shade, RMS error: rendered %.5f, default denoiser %.5f (relief keeps the pixels apart: over four tenths is left), flat_normal 0.85 %.5f (half of that wanted)",
+               d_noisy, d_plain, d_flat));
+    check(b_flat <= 1.02 * b_plain && e_flat <= 1.05 * e_plain,
+          strf("flat_normal leaves the lit wall as clean (%.5f -> %.5f) and does not carry light round the corner (error in the eight columns at the corner %.5f -> %.5f)",
+               b_plain, b_flat, e_plain, e_flat));
+    check(flat.normal.d == r.frame.normal.d, "flat_normal steers by a copy: Frame::normal is left as rendered");
+    // Without relief there is nothing to flatten. Only the three columns either side of the corner
+    // get another direction, and what that changes further off, through the filter's long reach, is
+    // a small share of the error the filter leaves anyway.
+    Rough smooth = make_rough(w, h, 47u, false);
+    Frame s_plain = smooth.frame, s_flat = smooth.frame;
+    post::denoise(s_plain);
+    post::denoise(s_flat, p);
+    auto away = [&](int x, int) { return x < r.corner - 4 || x >= r.corner + 4; };
+    double same = rms_where(s_flat.color, s_plain.color, 0, away), s_err = rms_where(s_plain.color, smooth.truth, 0, away);
+    check(same < 0.05 * s_err, strf("on walls without relief flat_normal changes next to nothing away from the corner (RMS difference %.2g, against an error of %.2g left by the filter)", same, s_err));
+    Frame none = r.frame;
+    none.normal = Image();
+    Frame none_flat = none;
+    post::denoise(none);
+    post::denoise(none_flat, p);
+    check(none.color.d == none_flat.color.d, "flat_normal changes nothing on a frame without a normal buffer");
+  }
+
   // ---- same bytes on 1 and 4 threads ---------------------------------------------------------------------
   {
     const int w = 200, h = 120;
@@ -973,14 +1062,18 @@ int main(int argc, char** argv) {
       c.cam = sf.cam;
       post::denoise(c, m.frame, p);
       post::denoise(c, sf.frame, p);
+      Rough rg = make_rough(160, 90, 8u, true);
+      p.flat_normal = 0.85f;
+      post::denoise(c, rg.frame, p);
       o[pass] = m.frame.color;
       o[pass].d.insert(o[pass].d.end(), sf.frame.color.d.begin(), sf.frame.color.d.end());
+      o[pass].d.insert(o[pass].d.end(), rg.frame.color.d.begin(), rg.frame.color.d.end());
     }
     set_threads(2);
     check(d[0].d.size() == d[1].d.size() && std::memcmp(d[0].d.data(), d[1].d.data(), d[0].d.size() * sizeof(float)) == 0,
           "denoise gives the same bytes on 1 and 4 threads");
     check(o[0].d.size() == o[1].d.size() && std::memcmp(o[0].d.data(), o[1].d.data(), o[0].d.size() * sizeof(float)) == 0,
-          "denoise with keep_motion and defocus gives the same bytes on 1 and 4 threads");
+          "denoise with keep_motion, defocus and flat_normal gives the same bytes on 1 and 4 threads");
     check(g[0].d.size() == g[1].d.size() && std::memcmp(g[0].d.data(), g[1].d.data(), g[0].d.size() * sizeof(float)) == 0,
           "grade with every effect on and a resample gives the same bytes on 1 and 4 threads");
   }

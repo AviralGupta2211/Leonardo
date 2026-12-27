@@ -157,7 +157,7 @@ more than the noise measured from the two halves. Missing buffers are skipped.
 deviations; higher smooths more), `sigma_z` 1, `firefly` 4 (0 keeps all), `albedo_floor` 0.02.
 For other settings set `film.denoise` to a function that calls `lk::post::denoise(frame, params)`.
 
-Two repairs are off by default, so existing films render as before:
+Three repairs are off by default, so existing films render as before:
 
 - `keep_motion` (pixels, try 3): what travels further than this during the exposure is found from
   `Frame::motion`, kept out of the averages of what stands still, and given back its unfiltered
@@ -167,6 +167,13 @@ Two repairs are off by default, so existing films render as before:
   share of their own circle of confusion as a last step, which removes the speckle sixteen lens
   samples leave in a large blur. It needs the camera: `lk::post::denoise(frame, params, &cam)`,
   with `ctx.cam` from the `PostCtx`.
+- `flat_normal` (agreement between 0 and 1, try 0.85): `Frame::normal` is the shading normal, so
+  relief in `Surface::normal` gives every pixel of a rough face its own direction and the filter
+  finds few neighbours to average with. With this set, a pixel whose 7 x 7 neighbourhood agrees on
+  a direction (the mean of its normals is at least this long) is steered by that mean; edges and
+  corners keep their own. On the test's rough wall in shade the default filter leaves half of the
+  rendered error and this leaves a quarter. On the wall film's dark brick, bright specks on 4.5%
+  of the pixels became none, and the brick's texture, which is in the albedo, stayed.
 
 The test holds it to this on a synthetic render with 25% noise: error falls 7 times, pixel-fine
 texture survives, edges of geometry and shadow keep 96% of their contrast, fireflies go.
@@ -226,6 +233,17 @@ cores (1.7 to 3.8 s on busy ones). Default look: 0.9 s of processor time, 0.3 to
 
 - **No filtering across frames.** On a still wall with 25% noise the error fell 9 times, yet two
   denoised frames still differed by 0.015 RMS: flat areas boil. More samples cure it.
+- **A rough surface blinds the filter.** `Frame::normal` is the shading normal, so a surface with
+  relief in `Surface::normal` gives every pixel its own direction, few neighbours count as the
+  same surface and little is averaged. On a brick wall lit only by bounced light the filter took
+  the noise of a four-sample frame down by half and left the wall speckled. Set
+  `DenoiseParams::flat_normal = 0.85` for such surfaces (above); `films/break` does it in the two
+  shots that look into the light. It is not the default: it would change the picture of every
+  film that has relief, and it has been measured on flat faces only, not on curved rough ones.
+- **Stray samples are only caught when they are bright.** A sample counts as stray when it
+  stands `firefly` times above its surroundings plus 0.3. On a dark surface that is a high bar:
+  at a level of 0.02 a sample must pass 0.38, nineteen times the surface. The test also runs
+  after frames have shared their samples (`temporal.h`), when a stray is a seventh as strong.
 - **Halation and streaks need highlights.** With no pixel above their thresholds they change
   nothing; a white wall at 1.0 is not above 1.0.
 - **Default bloom has no threshold**, so it softens the whole picture slightly. A
