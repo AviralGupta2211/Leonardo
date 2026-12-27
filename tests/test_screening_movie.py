@@ -3,6 +3,7 @@
 import hashlib
 import json
 import shutil
+import struct
 import subprocess
 
 import pytest
@@ -126,6 +127,7 @@ def test_irregular_pts_with_matching_totals(tmp_path):
         ("-af", r"asetpts=PTS+if(eq(N\,4096)\,1\,0)"),
         ("-vf", "setpts=PTS+1"),
         ("-vf", "scale=3842:24"),
+        ("-vf", "setsar=2/1"),
         ("-pix_fmt", "yuv444p"),
         ("-c:v", "mpeg4"),
         ("-c:a", "alac"),
@@ -152,6 +154,51 @@ def test_truncated_faststart_movie(tmp_path):
     damaged.write_bytes(original[:-1])
     with pytest.raises(ValueError):
         inspect(damaged)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "clock",
+        "track",
+        "media",
+        "edit",
+        "rate",
+        "matrix",
+        "rotate",
+        "size",
+        "repeat",
+        "bad box",
+    ],
+)
+def test_disagreeing_headers_and_transforms(tmp_path, change):
+    path = _movie(tmp_path, frames=24)
+    data = bytearray(path.read_bytes())
+    movie, video, media, edit = (
+        data.index(tag) + 4 for tag in (b"mvhd", b"tkhd", b"mdhd", b"elst")
+    )
+    if change == "clock":
+        # FFprobe can return one second from the packets despite all three
+        # presentation headers declaring a three-second video.
+        for pos in (movie + 16, video + 20, edit + 8):
+            struct.pack_into(">I", data, pos, 3 * 48000)
+    elif change == "rotate":
+        struct.pack_into(">9i", data, video + 40, 0, -65536, 0, 65536, 0, 0, 0, 0, 1 << 30)
+    else:
+        pos, value = {
+            "track": (video + 20, 48001),
+            "media": (media + 16, 48001),
+            "edit": (edit + 8, 48001),
+            "rate": (edit + 16, 32768),
+            "matrix": (movie + 36, 65535),
+            "size": (video + 76, 33 << 16),
+            "repeat": (edit + 4, 2),
+            "bad box": (media - 8, 0),
+        }[change]
+        struct.pack_into(">I", data, pos, value)
+    path.write_bytes(data)
+    with pytest.raises(ValueError):
+        inspect(path)
 
 
 def test_empty_aac_payload_with_intact_packet_table(tmp_path):

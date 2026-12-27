@@ -119,8 +119,10 @@ def test_mismatch_and_links(simulated, monkeypatch):
     assert not job.exists()
 
 
-def test_source_change_and_failed_jobs(simulated, monkeypatch):
+@pytest.mark.parametrize("reverse,error", [(0, "Source changed"), (1, "Copy differs")])
+def test_source_change_and_failed_jobs(simulated, monkeypatch, reverse, error):
     first, _, job = simulated
+    monkeypatch.setattr(room.secrets, "randbelow", lambda n: reverse)
     create = room.stills
 
     def mutate(*args):
@@ -128,7 +130,7 @@ def test_source_change_and_failed_jobs(simulated, monkeypatch):
         first.write_bytes(b"another take")
 
     monkeypatch.setattr(room, "stills", mutate)
-    with pytest.raises(ValueError, match="Source changed"):
+    with pytest.raises(ValueError, match=error):
         room.prepare(*simulated, [2, 6])
     assert not (job / "Receipt.json").exists()
 

@@ -28,10 +28,14 @@ python -m "$S" prepare "$T/Before/Review.mp4" "$T/After/Review.mp4" \
 
 Keep the printed receipt SHA-256 separately as `$ID`. Preparation requires trusted,
 stationary MP4s, each with a single H.264 avc1 4:2:0 track and stereo AAC.
-Both must have the same even raster up to 3840 × 2160, 2–1,440 frames at 24 fps,
+Both must have the same even raster up to 3840 × 2160 with square pixels (explicit
+or implicit), identity display matrices, 2–1,440 frames at 24 fps,
 and exactly 2,000 presentation samples per picture at 48 kHz. Use comparable
 encoders, tags, levels, color pipeline and mix. The verifier checks the declared
 presentation clock, packet continuity, allowed metadata, priming and decoded lengths.
+Use simple FFmpeg exports with version-zero movie, media and track headers, a single
+unit-rate edit per track or no edit without delay, and no fragments or stream side data.
+The checker reads these headers directly because a decoder can normalize a false duration.
 It permits final decoder padding within the last AAC block. This cannot prove semantic
 sync, equal grades or identical image content. Use the separate master checks too.
 

@@ -8,6 +8,8 @@ import subprocess
 from fractions import Fraction
 from pathlib import Path
 
+from . import headers
+
 _INPUT = ["-v", "error", "-protocol_whitelist", "file", "-f", "mov"]
 _VERSION = r"(?:[0-9]+\.[0-9]+\.[0-9]+)?"
 _FORMAT = {
@@ -50,12 +52,14 @@ def _video_frames(video, packets):
         video["codec_name"] != "h264"
         or video["codec_tag_string"] != "avc1"
         or video["pix_fmt"] != "yuv420p"
+        or video.get("sample_aspect_ratio", "1:1") != "1:1"
+        or video.get("side_data_list")
         or not 0 < width <= 3840
         or not 0 < height <= 2160
         or width % 2
         or height % 2
     ):
-        raise ValueError("Expected even-sized H.264 yuv420p video up to 3840×2160.")
+        raise ValueError("Expected square-pixel, untransformed H.264 yuv420p up to 3840×2160.")
 
     frames = len(packets)
     tick = Fraction(video["time_base"]) * 24
@@ -191,7 +195,9 @@ def inspect(path: Path) -> dict:
         source,
     )
     try:
-        frames, width, height, samples = _timeline(json.loads(info))
+        probe = json.loads(info)
+        frames, width, height, samples = _timeline(probe)
+        headers.check(source, probe, frames)
     except (KeyError, TypeError, AttributeError, ZeroDivisionError):
         raise ValueError("Incomplete movie metadata.") from None
 
