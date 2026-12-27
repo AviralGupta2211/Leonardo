@@ -274,12 +274,16 @@ def test_small_changes_of_the_light_are_found():
     glint[1, 100:103, 200:204] *= 3  # Small and strong, in one color.
     haze[:, 150:, :200] *= 1.08  # Wide and faint.
     found = paths.changed(before, glint, shown)
-    assert found[99:104, 199:205].all() and found.sum() < 600
+    assert found[99:104, 199:205].all() and found.sum() < 2000
     found = paths.changed(before, haze, shown)
     assert found[160:, :190].all() and not found[:130].any() and not found[:, 220:].any()
     for after in (glint, haze):
         there, back = (paths.changed(*pair, shown) for pair in ((before, after), (after, before)))
         assert np.array_equal(there, back)
+    # With too little left to keep, every pixel gets fresh samples.
+    glare = before.copy()
+    glare[:, :, :420] += 1
+    assert paths.changed(before, glare, shown).all()
 
 
 def test_stencils_let_every_needed_ray_through():
@@ -556,7 +560,7 @@ def test_old_light_gives_the_picture_of_a_whole_new_frame(saved, tmp_path):
     from experiments.gear_reveal import paths
     from experiments.gear_reveal.changes import picture
 
-    small = ("--frames", "62", "--scale", "10", "--samples", "8")
+    small = ("--frames", "96", "--scale", "20", "--samples", "4")
     for name, take in (("old", "approved"), ("whole", "revision")):
         done = _step("paths", "notes", saved / f"{take}.blend", tmp_path / name, *small)
         assert done.returncode == 0, done.stderr
@@ -565,20 +569,20 @@ def test_old_light_gives_the_picture_of_a_whole_new_frame(saved, tmp_path):
         *("--notes", tmp_path / "old", *small),
     )
     assert done.returncode == 0, done.stderr
-    new = picture(tmp_path / "fast" / "masks" / "0062.png")[..., 0] > 128
+    new = picture(tmp_path / "fast" / "masks" / "0096.png")[..., 0] > 128
     old, whole, fast = (
-        paths.light(tmp_path / name / "raw" / "color-0062.exr") for name in ("old", "whole", "fast")
+        paths.light(tmp_path / name / "raw" / "color-0096.exr") for name in ("old", "whole", "fast")
     )
     assert 0.3 < new.mean() < 0.9
     # What is rendered again holds the very light of a whole frame, and the lens is closed elsewhere.
     assert (fast == whole)[:, new].all() and not (old == whole)[:, new].all()
     assert (fast[:, ~new] == 0).all(0).mean() > 0.3
-    names = [tmp_path / name / "0062.png" for name in ("whole", "fast")]
+    names = [tmp_path / name / "0096.png" for name in ("whole", "fast")]
     assert np.abs(np.subtract(*map(picture, names))).mean() < 0.2
 
     # Notes that changed, or that were made with other settings, are refused.
-    held, spoiled = tmp_path / "old", tmp_path / "old" / "raw" / "normal-0062.exr"
+    held, spoiled = tmp_path / "old", tmp_path / "old" / "raw" / "normal-0096.exr"
     ask = ("revise", saved / "revision.blend", tmp_path / "again", "--notes", held, *small)
-    assert "other settings" in _step("paths", *ask[:-1], "4").stderr
+    assert "other settings" in _step("paths", *ask[:-1], "8").stderr
     shutil.copyfile(tmp_path / "whole" / "raw" / spoiled.name, spoiled)
     assert "is not the one that the notes name" in _step("paths", *ask).stderr

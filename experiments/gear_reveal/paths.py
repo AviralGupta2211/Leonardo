@@ -29,7 +29,7 @@ from experiments.gear_reveal.store import Mismatch, sha256
 PILOT = 2  # Samples in every pixel that look for a change.
 # A pixel is rendered again when a square around it changes by more than so many steps of 255.
 LIMITS = {3: 8, 5: 4, 9: 2, 17: 1}
-REACH = 3  # Pixels around such a place that also get fresh samples.
+REACH = 11  # Pixels around such a place that also get fresh samples.
 CELL = 2  # The stencils are made of squares this many pixels wide.
 FACES = 0.1525  # One of them lies just above the faces of the wheels.
 WHOLE = 0.9  # With more than this part open the whole frame is rendered.
@@ -175,7 +175,10 @@ def mean(x, side):
 
 
 def changed(before, after, shown):
-    """Pixels where the film would show a change, and their neighbours. The undo finds the same."""
+    """Pixels where the film would show a change, and their neighbours. The undo finds the same.
+
+    When this leaves too little to keep, it is every pixel.
+    """
     level = np.maximum(mean(before, 9), mean(after, 9))
     dark = 2.0 ** shown[0][0]
 
@@ -190,7 +193,8 @@ def changed(before, after, shown):
         return np.logical_or(*(way > LIMITS[side] for way in ways))
 
     with ThreadPoolExecutor() as pool:
-        return grow(np.logical_or.reduce(list(pool.map(seen, LIMITS))), REACH)
+        found = grow(np.logical_or.reduce(list(pool.map(seen, LIMITS))), REACH)
+    return np.ones_like(found) if openings(found).mean() > WHOLE else found
 
 
 def nearness(scene):
@@ -229,7 +233,8 @@ def openings(needed, blur=(0, 0, 0)):
     squares = whole.reshape(rows, CELL, cols, CELL).any((1, 3))
     v, u = (np.indices(squares.shape) + 0.5) * CELL
     radius = np.abs(blur[0] * u / width + blur[1] * v / height + blur[2]) * width
-    steps = np.ceil((radius + 2) / CELL).astype(int)  # The pixel's own filter needs two more.
+    # The pixel's own filter needs two pixels more. One more square is there to spare.
+    steps = np.ceil((radius + 2) / CELL).astype(int) + 1
     out = np.zeros_like(squares)
     for n in np.unique(steps[squares]):
         out |= grow(squares & (steps == n), n)
@@ -346,8 +351,6 @@ def revise(take, wanted, out, held, scale=100, samples=None, own=False):
             continue
         go_to(scene, frame)
         opened = [openings(mask), openings(mask, lens_blur(scene))]
-        if opened[0].mean() > WHOLE:
-            mask[:] = opened[0][:] = opened[1][:] = True
         share[frame] = {"needed": float(mask.mean()), "open": float(opened[0].mean())}
         for mesh, squares, slope in zip(
             (focal, lying), opened, ((0, 0, 1 / sharp(scene)), nearness(scene)), strict=True
