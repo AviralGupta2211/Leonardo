@@ -1,0 +1,194 @@
+{
+  "scope": "One gear overlap. A planted error and an independent creative request select the same pictures.",
+  "implementation": "643cd6302c8ae71b1a5589a82ffdc1dc41a5b4d1",
+  "freeze_utc": "2026-12-27 20:03:54 UTC",
+  "code_sha256": {
+    "src/leonardo/recut/__init__.py": "b263b0ffa0cf9b2711e8594edf86e5cd38d8b5ee3e75376358e324901e63bc7f",
+    "src/leonardo/recut/command.py": "5f1ecb10fd5e1c029f49bb84a8deaba94f583c1fdff37c14dd0ddf4638d3b11c",
+    "src/leonardo/recut/inputs.py": "e0c8aa72fefcb0a11fe193aef92faa8e2f6efbb09f23a8850ae39a9be03c214d",
+    "src/leonardo/recut/pictures.py": "ff2d568ad27f986016a6224ba10009dbe34b6825de1146739fa4ce83445c460c",
+    "src/leonardo/recut/review.py": "9b11f67be898aa40bb25e3cf5682f24465d383fab302b126146f222f3e4cc85e",
+    "src/leonardo/recut/solve.py": "75023513a8c8fc78fa88153788d45f39aa473afd3e3ec08d76ae0bced37fbd3a",
+    "src/leonardo/cli.py": "041305a4f00debdb99f1fe3db641f4dfb09ef04dbbb242eff3c9516a8dee7414"
+  },
+  "manifest_sha256": {
+    "approved": "72c4f59cf1c1fd1f85689c80e478c7a0d692a66090f2e041dacaf8f4432a7cd0",
+    "repeated": "1caec1b3c86479ad8ac3772b3f488c584a992fa4257b9ae0ed25cd163f34fc12"
+  },
+  "evidence": {
+    "approved": 96,
+    "changed": [
+      37,
+      38
+    ],
+    "cut_sample": 76000,
+    "full_undo": true,
+    "identical_mix_sha256": "d77746f5cb052e03fca4b5ed40fdd8524d4f5726e5a7a360ce5924b013422414",
+    "legal_starts": [
+      38,
+      39
+    ],
+    "repair_matches_direction": true,
+    "target_sample": 75710,
+    "unique_revision": 96,
+    "untouched": 94
+  },
+  "trials": {
+    "direction": {
+      "changed": [
+        [
+          37,
+          38,
+          2,
+          1
+        ]
+      ],
+      "changed_frames": 2,
+      "cue_offsets_samples": [
+        [
+          2,
+          290
+        ]
+      ],
+      "finding_count": 0,
+      "findings": [],
+      "frames": 96,
+      "plate_copies": 96,
+      "receipt": "cfa00534dac79a95dbb098d013330a00060712fb782f0fda4360f7ccd4bd0340",
+      "samples_per_channel": 192000,
+      "seconds": 13.985,
+      "starts": [
+        1,
+        39,
+        73
+      ],
+      "process_seconds": {
+        "real": 14.2,
+        "user": 32.75,
+        "sys": 0.85
+      }
+    },
+    "restore": {
+      "changed": [
+        [
+          37,
+          38,
+          1,
+          2
+        ]
+      ],
+      "changed_frames": 2,
+      "cue_offsets_samples": [],
+      "finding_count": 0,
+      "findings": [],
+      "frames": 96,
+      "plate_copies": 96,
+      "receipt": "a97274ff2575fd4a27845647283425d67c0ed6fe28d5b9e4be650128134f49d5",
+      "samples_per_channel": 192000,
+      "seconds": 5.705,
+      "starts": [
+        1,
+        37,
+        73
+      ],
+      "process_seconds": {
+        "real": 5.96,
+        "user": 5.46,
+        "sys": 0.38
+      }
+    },
+    "repair": {
+      "changed": [
+        [
+          37,
+          38,
+          2,
+          1
+        ]
+      ],
+      "changed_frames": 2,
+      "cue_offsets_samples": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "frame": 38,
+          "kind": "repeat",
+          "shot": 2
+        }
+      ],
+      "frames": 96,
+      "plate_copies": 96,
+      "receipt": "2c471168052681750355c983e48fe9e69c44d334aa8c6fb70408ca440d35375b",
+      "samples_per_channel": 192000,
+      "seconds": 17.956,
+      "starts": [
+        1,
+        39,
+        73
+      ],
+      "process_seconds": {
+        "real": 18.2,
+        "user": 36.54,
+        "sys": 1.12
+      }
+    },
+    "verify_direction": {
+      "frames": 96,
+      "plate_copies": 96,
+      "samples_per_channel": 192000,
+      "starts": [
+        1,
+        39,
+        73
+      ],
+      "verified": "cfa00534dac79a95dbb098d013330a00060712fb782f0fda4360f7ccd4bd0340",
+      "process_seconds": {
+        "real": 2.78,
+        "user": 3.63,
+        "sys": 0.2
+      }
+    },
+    "verify_restore": {
+      "frames": 96,
+      "plate_copies": 96,
+      "samples_per_channel": 192000,
+      "starts": [
+        1,
+        37,
+        73
+      ],
+      "verified": "a97274ff2575fd4a27845647283425d67c0ed6fe28d5b9e4be650128134f49d5",
+      "process_seconds": {
+        "real": 1.37,
+        "user": 1,
+        "sys": 0.13
+      }
+    },
+    "verify_repair": {
+      "frames": 96,
+      "plate_copies": 96,
+      "samples_per_channel": 192000,
+      "starts": [
+        1,
+        39,
+        73
+      ],
+      "verified": "2c471168052681750355c983e48fe9e69c44d334aa8c6fb70408ca440d35375b",
+      "process_seconds": {
+        "real": 2.93,
+        "user": 3.6,
+        "sys": 0.26
+      }
+    }
+  },
+  "rejections": {
+    "conflicting_direction": {
+      "exit": 2,
+      "reason": "error: no feasible edit for shot 2 starting at 37 in frames 37..72 with min_hold 1. Its last frame must fall in 72..72. Check locks and exclusions."
+    },
+    "locked_fault": {
+      "exit": 2,
+      "reason": "error: locked frame 38 is excluded from shot 2"
+    }
+  }
+}

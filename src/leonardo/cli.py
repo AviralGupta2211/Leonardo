@@ -129,9 +129,11 @@ def parser():
     )
     subparsers = parser_instance.add_subparsers(dest="command", required=True)
 
+    from .recut import command as recut
     from .studio import softshot
     from .studio.runtime import add_command
 
+    recut.add_command(subparsers)
     softshot.add_command(subparsers)
 
     add_command(subparsers)
