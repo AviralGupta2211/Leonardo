@@ -18,7 +18,7 @@ export PYTHONPATH="$root/src:$root"
 export PYTHONDONTWRITEBYTECODE=1
 (
   cd "$dest"
-  "$P" - <<'PY'
+  "$P" -P - <<'PY'
 import json
 from pathlib import Path
 from experiments.gear_trial import REQUESTS, design, save
@@ -28,7 +28,7 @@ for name in ("original", "edit"):
     save(p / (name + ".json"), design(json.loads(REQUESTS.read_text())[name]))
 PY
 )
-"$P" -m experiments.forge_design "$dest/plans" "$dest/build" --preset hero --blender "$B" > "$dest/design.log"
+"$P" -P -m experiments.forge_design "$dest/plans" "$dest/build" --preset hero --blender "$B" > "$dest/design.log"
 "$B" --background --factory-startup --disable-autoexec "$dest/build/design/original.blend" \
   --python-exit-code 1 -P "$kit/stage.py" -- "$root" "$dest/Studio" > "$dest/stage.log"
 "$B" --background --factory-startup --disable-autoexec "$dest/Studio/Forge-Studio.blend" \

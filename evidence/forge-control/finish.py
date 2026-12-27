@@ -81,8 +81,9 @@ def inputs(project, takes):
     return {p.name: digest(p) for p in sorted(takes.iterdir())}
 
 
-def check_order(project, file):
+def check_order(project, file, first_close):
     """Check the final visible sequence against the original PNGs without consulting the plan reader."""
+    assert first_close in (37, 40)
     size = (480, 270)
 
     def luma(image):
@@ -98,7 +99,7 @@ def check_order(project, file):
     errors = []
     try:
         for n in range(1, 97):
-            key = ("Survey" if n < 40 else "Contact" if n < 73 else "Drive", n)
+            key = ("Survey" if n < first_close else "Contact" if n < 73 else "Drive", n)
             good, image = reader.read()
             assert good
             actual = luma(image)
@@ -165,6 +166,7 @@ def edit():
             return movie(folder)
 
         approved = make("approved", "approved")
+        report["approved_order"] = check_order(STAGE, active / "film.mp4", 37)
         later = make("trim", "later")
         changed = [i for i, (p, q) in enumerate(zip(approved["frames"], later["frames"], strict=True)) if p != q]
         assert changed == [36, 37, 38] and report["edits"]["trim"]["made"] == 3
@@ -176,7 +178,7 @@ def edit():
         assert delivery == make("fresh_delivery", "view", work / "fresh")
         assert delivery["pcm"] == approved["pcm"] and delivery["coded"] == approved["coded"]
         assert original == {p.name: digest(p) for p in sorted(takes.iterdir())}
-        report["order"] = check_order(STAGE, active / "film.mp4")
+        report["order"] = check_order(STAGE, active / "film.mp4", 40)
         report["compression"] = compression_score(work / "plain/film.mp4", active / "film.mp4")
         shutil.copyfile(active / "film.mp4", DEST / "Forge-Contact.mp4")
         shutil.copyfile(active / "sound.wav", DEST / "Mix.wav")
