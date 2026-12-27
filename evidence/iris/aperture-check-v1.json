@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "development": [
+    139,
+    175
+  ],
+  "holdout": [
+    177,
+    192
+  ],
+  "readFrames": [
+    139,
+    195
+  ],
+  "rays": 360,
+  "inclusiveRadii": [
+    100,
+    539
+  ],
+  "gradient": 8,
+  "window": 25,
+  "peak": "max mean clipped response between r 125 and 505, then median of per-ray local maxima within +-31, valid >.25",
+  "minRays": 180,
+  "limitAbsoluteRelative": 0.05,
+  "clock": "commanded pupil radial profile multiplied by dolly zoom, min RMS with single proportional scale fitted separately for each lag -3..3 on each segment [142..168],[177..192]. Require unique best at zero and at least 25% lower RMS than runner up. Keep original amplitude gate unscaled.",
+  "negative": "delay one, advance one, freeze mid-transition, no edge",
+  "lockedThrough": 175
+}
