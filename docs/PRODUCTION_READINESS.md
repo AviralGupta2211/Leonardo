@@ -91,7 +91,8 @@ first. Keep the Blender edit, numbered plates and independent stems available.
   at 24 fps, square pixels and the recorded alpha association. Apply the display transform
   exactly once. Never label a display-rendered PNG as scene-linear. Test the separate linear
   EXR route with a gray ramp, transparent edge and matte over both black and white.
-- Reopen an .aep, edit a native title, slip the first cut by four frames, restore and export.
+- Reopen an .aep, edit a native title and roll the first cut by four frames. Export and
+  verify the revision. Then undo both changes and compare a fresh export with the original.
   Require correct frame identities, matching neutral patches within one 8-bit display code,
   no alpha fringe or missing fonts and an unchanged external PCM clock. Test the saved native
   title separately from the portable raster fallback. Count setup time before promoting it.

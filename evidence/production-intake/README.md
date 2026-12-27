@@ -139,8 +139,10 @@ includes the full commit IDs, repository notices, byte lengths, Git blob IDs, ma
 package keys, matching IDs and OSV modification times. It contains no downloaded source.
 
 For a fresh review, retrieve just the named manifests at those commits. Compare each Git blob
-ID and length, use `extract` in [replay.py](replay.py) for normalization, then query the public
-keys in lexical order in batches of 250. Check every response length and page token.
+ID and length. Use `extract` in [replay.py](replay.py) to select the exact entries, then follow
+`rebuild` to lowercase names and replace runs of dots, underscores or hyphens in PyPI names
+with a single hyphen. Deduplicate the keys and query them in lexical order in batches of 250.
+Check every response length and page token.
 Record the date and deltas separately. The optional `--source` mode is for the original
 collection directory described by `rebuild`. That private working directory is unnecessary
 for the offline replay and is excluded from this repository.
