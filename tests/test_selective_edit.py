@@ -6,6 +6,8 @@ How much was made is counted at the function that develops a picture, not read f
 
 import importlib.util
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -236,6 +238,40 @@ def test_two_equal_films_without_the_click_are_refused(room):
     assert compare.compare(*films)["same"]
     answer = compare.compare(*films, 96_000)
     assert not answer["same"] and answer["sound"]["click"] == [None, None]
+
+
+def test_matching_bad_movie_tracks_cannot_hide_behind_correct_wavs(room):
+    room.direct()
+    room.film("original", False)
+    original = room.folder / "original"
+    folders = room.folder / "first", room.folder / "second"
+    for folder in folders:
+        folder.mkdir()
+        shutil.copyfile(original / "sound.wav", folder / "sound.wav")
+    for fault, audio in {
+        "mute": ["-map", "1:a:0", "-af", "volume=0", "-c:a", "aac"],
+        "padding": ["-map", "1:a:0", "-af", "adelay=2000S:all=1,atrim=end_sample=192000", "-c:a", "aac"],
+        # Shift timestamps alone, once from the start (omit AAC priming), once inside the track.
+        "start": ["-map", "0:a:0", "-c:a", "copy", "-bsf:a", r"noise=drop=lt(pts\,0),setts=ts=TS+2000"],
+        "gap": ["-map", "0:a:0", "-c:a", "copy", "-bsf:a", r"setts=ts=TS+if(gte(N\,16)\,2000\,0)"],
+    }.items():
+        movie = folders[0] / "film.mp4"
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(original / "film.mp4"),
+            "-i", str(original / "sound.wav"), "-map", "0:v:0", "-c:v", "copy", *audio, str(movie),
+        ], check=True)
+        shutil.copyfile(movie, folders[1] / "film.mp4")
+        if fault in ("start", "gap"):
+            assert abs(compare.onset(compare.samples(movie)) - 96_000) <= 200
+        assert compare.compare(*folders)["same"]
+        answer = compare.compare(*folders, 96_000)
+        assert answer["sound"]["click"] == [96_000, 96_000]
+        assert not answer["same"] and not answer["click_in_place"]
+        for at in answer["coded_sound"]["click"]:
+            if fault == "mute":
+                assert at is None
+            else:
+                assert at is not None and abs(at - 98_000) <= 200
 
 
 def test_grade_and_camera_are_part_of_the_name(room):
