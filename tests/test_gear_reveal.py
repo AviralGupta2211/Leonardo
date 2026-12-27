@@ -263,6 +263,36 @@ def test_frame_lists_and_changed_parts():
         changed(a, [b[0] | {"key": "x"}])
 
 
+def test_stencils_let_every_needed_ray_through():
+    np = pytest.importorskip("numpy")
+    from experiments.gear_reveal import paths
+
+    before = np.random.default_rng(1).random((3, 270, 481), np.float32)
+    after = before.copy()
+    after[1, 100, 200] = np.nextafter(after[1, 100, 200], np.float32(2))  # Just the last bit.
+    needed = paths.changed(before, after)
+    rows, cols = np.nonzero(needed)
+    reach = paths.REACH
+    assert (rows.min(), rows.max(), cols.min(), cols.max()) == (
+        *(100 - reach, 100 + reach),
+        *(200 - reach, 200 + reach),
+    )
+    assert not paths.changed(before, before).any()
+
+    needed[::17, 330:] = True
+    for blur in ((0, 0, 0), (0.0, 0.03, -0.012)):
+        closed = np.zeros((135, 241), bool)
+        for row, first, last in paths.bars(~paths.openings(needed, blur)):
+            assert not closed[row, first:last].any()
+            closed[row, first:last] = True
+        assert closed.any()
+        closed = closed.repeat(paths.CELL, 0).repeat(paths.CELL, 1)[:270, :481]
+        away = np.argwhere(closed)
+        for y, x in np.argwhere(needed)[::29]:
+            radius = abs(blur[1] * (y + 0.5) / 270 + blur[2]) * 481 + 1
+            assert np.abs(away - (y, x)).max(1).min() > radius
+
+
 def test_sound_edits_stay_in_their_own_stem():
     np = pytest.importorskip("numpy")
     from experiments.gear_reveal import sound
@@ -495,3 +525,29 @@ bpy.ops.wm.save_as_mainfile(filepath=sys.argv[2])
         assert _step("keys", saved / f"{name}.blend", saved / f"{name}-keys.json").returncode == 0
         rows.append(json.loads((saved / f"{name}-keys.json").read_text()))
     assert {tuple(r["parts"]) for r in changed(*rows)} == {("settings",)}
+
+
+def test_old_light_paths_give_the_picture_of_a_whole_new_frame(saved, tmp_path):
+    np = pytest.importorskip("numpy")
+    from experiments.gear_reveal import paths
+    from experiments.gear_reveal.changes import picture
+
+    small = ("--frames", "62", "--scale", "10", "--samples", "8")
+    for name, take in (("old", "approved"), ("whole", "revision")):
+        done = _step("paths", "notes", saved / f"{take}.blend", tmp_path / name, *small)
+        assert done.returncode == 0, done.stderr
+    done = _step(
+        *("paths", "revise", saved / "revision.blend", tmp_path / "fast"),
+        *("--notes", tmp_path / "old", *small),
+    )
+    assert done.returncode == 0, done.stderr
+    new = picture(tmp_path / "fast" / "masks" / "0062.png")[..., 0] > 128
+    old, whole, fast = (
+        paths.light(tmp_path / name / "raw" / "color-0062.exr") for name in ("old", "whole", "fast")
+    )
+    assert 0.3 < new.mean() < 0.9
+    # What is rendered again holds the very light of a whole frame, and the lens is closed elsewhere.
+    assert (fast == whole)[:, new].all() and not (old == whole)[:, new].all()
+    assert (fast[:, ~new] == 0).all(0).mean() > 0.3
+    names = [tmp_path / name / "0062.png" for name in ("whole", "fast")]
+    assert np.abs(np.subtract(*map(picture, names))).mean() < 0.2
