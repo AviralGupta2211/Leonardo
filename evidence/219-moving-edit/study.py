@@ -390,11 +390,47 @@ def faults(folder: Path, base: dict, size: tuple) -> dict:
         spoil(other)
         both = judge(other.film, one.film, frames, cue)
         shutil.rmtree(other.folder)
+        if spoil is mute:
+            # Preserve the planted, externally changed WAV. The editor may not overwrite it.
+            one.film[1].replace(one.folder / "muted.wav")
         one.make(base)
         after = judge(clean(other.folder, base, size), one.film, frames, cue)
         out[name] = {"refused": any(f.startswith("reference: ") for f in both["faults"]) and not both["right"],
                      "refused_by": "judge", "faults": both["faults"], "right_after_repair": after["right"]}
     return out
+
+
+def edits_pass(rows: dict, base: dict) -> bool:
+    """Film equality alone cannot prove that a requested change spared the foreground."""
+    if set(rows) != {name for name, *_ in directions(base)} or not all(
+            row.get("right") is True and row.get("faults") == [] for row in rows.values()):
+        return False
+    middle, half = base["hand"]["middle"], base["hand"]["half"]
+    pictures = min(scene.FRAMES, middle + half + 1) - (middle - half)
+    for name, expected in (("another wheel behind the hand", [False, True]),
+                           ("another wheel for the whole shot", [True, True])):
+        row = rows[name]
+        protected = row.get("protected", {})
+        if not (row.get("covered") and row.get("changed_while_covered") == "" and row.get("changed_there") == expected
+                and protected.get("pictures") == pictures and protected.get("pixels", 0) > 0
+                and protected.get("changed") == protected.get("hand_or_its_shadow_changed") == 0):
+            return False
+    return True
+
+
+def faults_pass(rows: dict) -> bool:
+    """The independent judge and the editor must both reject the eight broken deliveries."""
+    delivery = {"pictures half a frame late", "one picture two fifths late", "no sound", "no pictures",
+                "one picture missing", "sound that starts one picture late", "a gap of one picture in the sound",
+                "a gap of one sample in the sound"}
+    other = {"stale camera", "leaking foreground", "stale shadow", "cue one sample late", "cue one picture late",
+             "an altered picture in the store", "damaged entries", "a part in the place of another",
+             "the same silent film twice", "the same late sound twice"}
+    hurt = rows.get("damaged entries", {})
+    return (set(rows) == delivery | other
+            and all(r.get("refused") is True and r.get("right_after_repair") is True for r in rows.values())
+            and all(rows[name].get("tool_refuses_too") is True for name in delivery)
+            and hurt.get("noticed") == hurt.get("damaged", 0) > 0)
 
 
 def main() -> int:
@@ -408,13 +444,17 @@ def main() -> int:
         parser.error(f"{args.out} exists: choose a new folder")
     size = (round(args.height * 1920 / 822 / 2) * 2, args.height)
     result = {"size": size, "lossless": True}
+    checks = []
     for name, base in (("first", scene.RECIPE), ("withheld", scene.WITHHELD)):
         if args.scene in (None, name):
-            result[name] = {k: work(args.out / name / k, base, size) for k, work in (("edits", edits), ("faults", faults))
-                            if args.what in (None, k)}
-    good = all(e["right"] for s in result.values() if isinstance(s, dict) for e in s.get("edits", {}).values()) and all(
-        f["refused"] and f["right_after_repair"] for s in result.values() if isinstance(s, dict)
-        for f in s.get("faults", {}).values())
+            result[name] = {}
+            if args.what in (None, "edits"):
+                result[name]["edits"] = edits(args.out / name / "edits", base, size)
+                checks.append(edits_pass(result[name]["edits"], base))
+            if args.what in (None, "faults"):
+                result[name]["faults"] = faults(args.out / name / "faults", base, size)
+                checks.append(faults_pass(result[name]["faults"]))
+    good = bool(checks) and all(checks)
     result["all_as_it_should_be"] = good
     (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     return 0 if good else 1

@@ -530,6 +530,182 @@ def test_a_bad_frame_size_cannot_poison_the_camera_cache(tmp_path):
 OUTPUTS = ["sound.wav", "film.mp4", "reuse.json", "report.json"]
 
 
+@pytest.mark.parametrize("rate", [24, 24000 / 1001])
+def test_cold_and_warm_seek_keep_the_same_pictures_and_pcm(tmp_path, rate):
+    # An accurate input seek half a frame before picture 25 used to yield 25, 25, 26.
+    # Also include a real hold. A duplicate is correct only at its specified position.
+    pictures = np.repeat(np.arange(48, dtype=np.uint8) * 5, 160 * 68)
+    pictures.reshape(48, -1)[28] = pictures.reshape(48, -1)[27]
+    pulse = np.zeros(round(48 * 48000 / rate))
+    pulse[42_000:43_000] = np.random.default_rng(236).uniform(-0.7, 0.7, 1000)
+    shot.write_sound(tmp_path / "pulse.wav", pulse)
+    media.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "rawvideo", "-pix_fmt", "gray", "-s", "160x68",
+               "-r", str(polish._rate(rate)), "-i", "-", "-i", str(tmp_path / "pulse.wav"), "-c:v", "libx264",
+               "-pix_fmt", "yuv420p", "-c:a", "pcm_s24le", "-ac", "2", str(tmp_path / "sync.mov")], data=pictures.tobytes())
+    path, warm, cold = (tmp_path / n for n in ("polish.json", "warm", "cold"))
+    plan = convert({"format": "previs-polish/1", "size": [160, 68], "fps": rate, "crf": 0,
+                    "pieces": [{"take": "sync.mov", "frames": 48, "own": 0}]}, tmp_path)
+    recut.write(plan, path)
+    polish.polish(path, tmp_path, tmp_path / "plain", wav=True)
+    in_parts(tmp_path, warm)
+    recut.write(recut.split(plan, 1, 25), path)
+    assert in_parts(tmp_path, warm)["pictures"]["made"] == 0
+    assert in_parts(tmp_path, cold)["coded_again"] == 48
+    assert compare.compare(cold, warm, 42_000)["same"]
+    assert compare.compare(tmp_path / "plain", cold, 42_000)["same"]
+
+
+def _sounded_list(folder):
+    picture = _picture_take(folder)
+    plan = json.loads((folder / "polish.json").read_text())
+    clip = folder / "clip.json"
+    manifest = json.loads(clip.read_text())
+    manifest["frames"] *= 6
+    clip.write_text(json.dumps(manifest))
+    plan["pieces"][0]["frames"] = 6
+    plan["pieces"] *= 2
+    shot.write_sound(folder / "hit.wav", np.random.default_rng(76).uniform(-0.4, 0.4, 9000))
+    plan["sound"] = [{"file": "hit.wav", "at": 0.1}]
+    recut.write(plan, folder / "polish.json")
+    return picture, plan
+
+
+@pytest.mark.parametrize("evict_parts", [False, True])
+def test_a_warm_export_still_needs_its_real_source_pictures(tmp_path, evict_parts, monkeypatch):
+    picture, plan = _sounded_list(tmp_path)
+    out = tmp_path / "film"
+    in_parts(tmp_path, out)
+    plan["sound"][0]["at"] = 0.2
+    recut.write(plan, tmp_path / "polish.json")
+    if evict_parts:
+        for file in (out / "parts").iterdir():
+            file.unlink()
+    before = {name: (out / name).read_bytes() for name in OUTPUTS}
+    raw = picture.read_bytes()
+    picture.unlink()
+    store = reuse.Store(tmp_path / "pictures", packed=True)
+    for damage in ("removed", "new seal", "old seal"):
+        if damage == "new seal":
+            store.put(picture.name, np.zeros((136, 320, 3), np.uint8))
+        elif damage == "old seal":
+            picture.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+        with pytest.raises(media.ToolError, match="picture 0"):
+            in_parts(tmp_path, out)
+        assert {name: (out / name).read_bytes() for name in OUTPUTS} == before
+    picture.write_bytes(raw)
+    # No source decoding for a warm audio-only edit, including a picture reused across cuts.
+    with monkeypatch.context() as patch:
+        patch.setattr(parts.Take, "read", lambda *_: pytest.fail("unneeded source decode"))
+        assert in_parts(tmp_path, out)["pictures"]["made"] == 0
+    assert (out / "sound.wav").read_bytes() != before["sound.wav"]
+    in_parts(tmp_path, tmp_path / "fresh")
+    assert compare.compare(tmp_path / "fresh", out)["same"]
+
+
+def test_validate_requested_pictures_at_delivery_even_after_a_cold_decode(tmp_path, monkeypatch):
+    picture = _picture_take(tmp_path)
+    out = tmp_path / "film"
+    check = parts.check
+
+    def change_input(*args):
+        result = check(*args)
+        reuse.Store(tmp_path / "pictures").put(picture.name, np.zeros((136, 320, 3), np.uint8))
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(parts, "check", change_input)
+        with pytest.raises(media.ToolError, match="picture 0"):
+            in_parts(tmp_path, out)
+    assert not any((out / name).exists() for name in OUTPUTS)
+    _picture_take(tmp_path)
+    clip = tmp_path / "clip.json"
+    manifest = json.loads(clip.read_text())
+    # A missing unused handle does not make this particular edit invalid.
+    manifest["frames"].append(["00" * 32, "00" * 32])
+    clip.write_text(json.dumps(manifest))
+    in_parts(tmp_path, out)
+    store = reuse.Store(tmp_path / "pictures")
+    # A valid lossless repack of the same pixels needs a new receipt, not a new film.
+    store.put(picture.name, store.get(picture.name)[0])
+    assert in_parts(tmp_path, out)["coded_again"] == 0
+
+
+def test_wav_tracks_silence_undo_and_opt_out(tmp_path):
+    _, plan = _sounded_list(tmp_path)
+    path, out = tmp_path / "polish.json", tmp_path / "film"
+    wav = out / "sound.wav"
+    in_parts(tmp_path, out)
+    original = wav.read_bytes()
+    approved = tmp_path / "mix.wav"
+    approved.hardlink_to(wav)
+    recut.write({**plan, "sound": []}, path)
+    for _ in range(2):
+        in_parts(tmp_path, out)
+        assert not wav.exists() and not media.probe(out / "film.mp4").has_audio
+    recut.write(plan, path)
+    in_parts(tmp_path, out)
+    assert wav.read_bytes() == original == approved.read_bytes()
+    parts.make(path, tmp_path, out, wav=False)
+    assert not wav.exists() and media.probe(out / "film.mp4").has_audio
+    in_parts(tmp_path, out)
+    assert wav.read_bytes() == original
+
+
+@pytest.mark.parametrize("unsafe", ["unowned", "changed", "linked", "input"])
+@pytest.mark.parametrize("publish", [False, True])
+def test_unverified_wav_is_never_replaced_or_retired(tmp_path, unsafe, publish):
+    _, plan = _sounded_list(tmp_path)
+    path, out = tmp_path / "polish.json", tmp_path / "film"
+    wav = out / "sound.wav"
+    in_parts(tmp_path, out)
+    if unsafe == "unowned":
+        (out / "reuse.json").write_text("{}")
+    elif unsafe == "changed":
+        wav.write_bytes(b"user recording")
+    elif unsafe == "linked":
+        wav.rename(tmp_path / "recording.wav")
+        wav.symlink_to(tmp_path / "recording.wav")
+    else:
+        # A real, previously delivered WAV becomes an input through a hard link.
+        (tmp_path / "new-source.wav").hardlink_to(wav)
+        plan["sound"][0]["file"] = "new-source.wav"
+    recut.write(plan, path)
+    before = {name: (out / name).read_bytes() for name in OUTPUTS}
+    with pytest.raises(media.ToolError, match="unsafe output|cannot verify previous"):
+        parts.make(path, tmp_path, out, wav=publish)
+    assert {name: (out / name).read_bytes() for name in OUTPUTS} == before
+    assert wav.is_symlink() == (unsafe == "linked")
+
+
+@pytest.mark.parametrize("fail", OUTPUTS)
+@pytest.mark.parametrize("after", [False, True])
+def test_retiring_audio_rolls_back_with_the_other_files(tmp_path, monkeypatch, fail, after):
+    stage, out = tmp_path / "next", tmp_path / "film"
+    stage.mkdir()
+    out.mkdir()
+    for name in OUTPUTS:
+        (out / name).write_text(name)
+        # With --wav off there can still be a temporary WAV for AAC coding.
+        (stage / name).write_text("new")
+    unlink, replace = Path.unlink, Path.replace
+
+    def stop(operation, source, target=None, **kwargs):
+        affected = source if target is None else target
+        interrupt = affected == out / fail and (target is None or source.parent == stage)
+        if interrupt and not after:
+            raise KeyboardInterrupt
+        operation(source, *(() if target is None else (target,)), **kwargs)
+        if interrupt:
+            raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", lambda src, **kw: stop(unlink, src, **kw))
+        patch.setattr(Path, "replace", lambda src, dst: stop(replace, src, dst))
+        with pytest.raises(KeyboardInterrupt):
+            parts._publish(stage, out, OUTPUTS[1:], retire=("sound.wav",))
+    assert {p.name: p.read_text() for p in out.iterdir()} == {name: name for name in OUTPUTS}
+
+
 @pytest.mark.parametrize("fail", OUTPUTS)
 @pytest.mark.parametrize("existing", [False, True])
 @pytest.mark.parametrize("after", [False, True])
@@ -982,6 +1158,38 @@ def test_a_take_that_changes_under_its_name_is_noticed(tmp_path):
 # Behind the hand
 # ------------------------------------------------------------------------------------------------
 study = script("219-moving-edit/study.py")
+
+
+@pytest.mark.parametrize("change", ["none", "pixel", "foreground", "occlusion", "missing", "tool", "gap", "empty"])
+def test_study_exit_status_enforces_the_protected_pixels_and_both_refusals(tmp_path, monkeypatch, change):
+    result = json.loads((ROOT / "evidence/219-moving-edit/mac-study-release.json").read_text())
+    edits, faults = result["withheld"]["edits"], result["withheld"]["faults"]
+    wheel = edits["another wheel behind the hand"]
+    if change == "pixel":
+        wheel["protected"]["changed"] = 1
+    elif change == "foreground":
+        edits["another wheel for the whole shot"]["protected"]["hand_or_its_shadow_changed"] = 1
+    elif change == "occlusion":
+        wheel["changed_while_covered"] = "76"
+    elif change == "missing":
+        del wheel["protected"]
+    elif change == "tool":
+        faults["a gap of one sample in the sound"]["tool_refuses_too"] = False
+    elif change == "gap":
+        del faults["a gap of one sample in the sound"]
+    elif change == "empty":
+        faults.clear()
+
+    def replay(folder, *_):
+        folder.mkdir(parents=True)
+        return result[folder.parent.name][folder.name]
+
+    out = tmp_path / "result"
+    monkeypatch.setattr(study, "edits", replay)
+    monkeypatch.setattr(study, "faults", replay)
+    monkeypatch.setattr(sys, "argv", ["study.py", str(out), "--height", "822"])
+    assert study.main() == (0 if change == "none" else 1)
+    assert json.loads((out / "result.json").read_text())["all_as_it_should_be"] == (change == "none")
 
 
 @pytest.mark.parametrize("name", ["cut +3", "contact +3", "another wheel behind the hand", "a quieter strike"])
