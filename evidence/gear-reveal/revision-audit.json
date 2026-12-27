@@ -2,8 +2,8 @@
  "passed": true,
  "failures": [],
  "blender": "4.5.18 LTS",
- "blend_sha256": "5dc46e82a483d5a66cc467f9e872f196de2b925582444af93defe0e246d93227",
- "plan": "f90f859cc38080cc48eb466d30449f88381081e7b60ed11d40a98552e56965dd",
+ "blend_sha256": "a8970a873e048ac80614fcdebe3d7f502edb9b8eeeb0f1d045cd7c6e6abb7b3e",
+ "plan": "954f488ccf4b820b97dd14a7264aaba32050b247e6512d80982e20c1a1a59420",
  "shutter_samples": 324,
  "gear_check": {
   "passed": true,
@@ -221,6 +221,11 @@
  ],
  "cover": [
   {
+   "frame": 54,
+   "picture_hidden": 0.9766702014846236,
+   "rays_to_changed_wheel": 0
+  },
+  {
    "frame": 55,
    "picture_hidden": 1.0,
    "rays_to_changed_wheel": 0
@@ -234,6 +239,11 @@
    "frame": 57,
    "picture_hidden": 1.0,
    "rays_to_changed_wheel": 0
+  },
+  {
+   "frame": 58,
+   "picture_hidden": 0.6702014846235419,
+   "rays_to_changed_wheel": 3194
   }
  ],
  "contact": {
@@ -246,7 +256,7 @@
   "ball_blur_pixels": 2.957902969220947
  },
  "camera": {
-  "closest": 0.11982607841491699,
+  "closest": 0.1129709854722023,
   "to": "Arm | Dial head",
   "frame": 56,
   "largest_change_of_speed_per_frame": 0.03689459194932071

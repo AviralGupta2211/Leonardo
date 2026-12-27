@@ -1,6 +1,6 @@
 # Gear reveal • a hidden design change behind a passing arm
 
-[Moving proof, 1 second](proof.mp4) · [Scene and tools](../../experiments/gear_reveal) · [Issue 229](https://github.com/AviralGupta2211/Leonardo/issues/229)
+[Moving proof, 1.2 seconds](proof.mp4) · [Scene and tools](../../experiments/gear_reveal) · [Issue 229](https://github.com/AviralGupta2211/Leonardo/issues/229)
 
 ![Approved cut, frame 1](wide.jpg)
 
@@ -14,7 +14,7 @@ that moment the focus goes to the ball.
 swept ones. The opening also lasts three frames longer. The teeth, their pitch and phase, the
 close camera with its focus pull, the arm and the sound stay as approved.
 
-> **First checkpoint.** Both films are still rendering. The proof shows frames 56 to 79 of the
+> **First checkpoint.** Both films are still rendering. The proof shows frames 52 to 79 of the
 > approved cut with their own sound. The look needs an outside visual review before anybody calls it
 > approved, and nobody has listened to the sound.
 
@@ -32,7 +32,8 @@ close camera with its focus pull, the arm and the sound stay as approved.
 public scripts (mean difference 0.87 of 255). The crops are 480 × 270 pixels, neither enlarged nor
 sharpened. Forge is on the left. From the top: tooth flanks and hub on frame 1, where both are about
 as large as Forge's, and the bearing in the close-up on frame 78. Forge is a still. This shot is in
-motion, with motion blur and lens blur.
+motion, with motion blur and lens blur. The bearing is larger here and out of focus, so that pair
+does not settle which one is sharper. A crop of the same size follows with the approach frames.
 
 ![Native crops, Forge left, this shot right](forge-crops.png)
 
@@ -46,9 +47,14 @@ motion, with motion blur and lens blur.
 | Bronze wheel, coarse marks, orange lamp | The teeth and the arm looked like wood | Brass with finer marks, a less orange lamp |
 | Blender's own denoiser setup | It describes polished steel by what the steel mirrors, so tool marks were smeared | Every material hands over its own color and normal, the compositor denoises with those |
 | Focus on the wheel all the time | At the knock the ball was blurred over 16 pixels, easy to hear and hard to see. Codex found it | The focus eases to the ball and the iris closes, 3 pixels |
+| The arm passed in 13 frames, its dial had a flat face | For five of them the picture was a frozen reflection. A blind review by Codex asked for a faster pass | 8 frames, and a domed glass on the dial, so the light on it travels |
 
 The first row shows frame 1 as a whole. The crops below are frame 62 at (0, 210), frame 62 at
 (660, 620) and frame 76 at (120, 0). The pictures on the left come from earlier commits of this branch.
+
+![Frames 49 to 62, before above, after below, in two blocks of seven](pass.jpg)
+
+The last row of the table as small previews: frames 49 to 62, the slow pass above, the new one below.
 
 ## Measured in the saved project
 
@@ -61,7 +67,9 @@ frame 56, and the ball meets the pin on frame 78.0.
 
 ```bash
 python -m experiments.gear_reveal.stage experiments/gear_reveal/shot.json take.blend
-python -m experiments.gear_reveal.render take.blend frames --frames 56-79
+python -m experiments.gear_reveal.render take.blend frames --frames 52-79
 ```
 
 About two and a half minutes for each frame on 4 cores. Needs Python 3.11 with `bpy` 4.5 and NumPy.
+A plan goes with the code of its own commit. To open an earlier version of the shot, check out the
+commit that made it, for example `57a2002` for the slow pass.

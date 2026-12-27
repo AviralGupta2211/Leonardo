@@ -2,8 +2,8 @@
  "passed": true,
  "failures": [],
  "blender": "4.5.18 LTS",
- "blend_sha256": "d97e35720491ae6c8cc58003eba6801d5244577a6831c25883a691ed94eb1c0d",
- "plan": "a615553ef334a760b307f332415757c6839b44164184fdd441ad3eecc0f09646",
+ "blend_sha256": "5d5a4ee4d6e975a0921863c9e730af7fde5645e5958ba30649f39227e8d8a7c5",
+ "plan": "024351de8c792edaa0be169422d18d066cb8d33664ffae2c2069a0e843b99d23",
  "shutter_samples": 324,
  "gear_check": {
   "passed": true,
@@ -213,6 +213,11 @@
  "web_change_frames": [],
  "cover": [
   {
+   "frame": 54,
+   "picture_hidden": 0.9777306468716861,
+   "rays_to_changed_wheel": 0
+  },
+  {
    "frame": 55,
    "picture_hidden": 1.0,
    "rays_to_changed_wheel": 0
@@ -226,6 +231,11 @@
    "frame": 57,
    "picture_hidden": 1.0,
    "rays_to_changed_wheel": 0
+  },
+  {
+   "frame": 58,
+   "picture_hidden": 0.6702014846235419,
+   "rays_to_changed_wheel": 2322
   }
  ],
  "contact": {
@@ -238,7 +248,7 @@
   "ball_blur_pixels": 2.957902969220947
  },
  "camera": {
-  "closest": 0.11982607841491699,
+  "closest": 0.1129709854722023,
   "to": "Arm | Dial head",
   "frame": 56,
   "largest_change_of_speed_per_frame": 0.030022027467561115
