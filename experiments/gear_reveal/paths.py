@@ -1,12 +1,12 @@
-"""Render a hidden design change again only where light paths meet it.
+"""Render a hidden design change again only where it changes the light.
 
 Blender gives each pixel the same random numbers every time. A light path that never meets
-the changed wheel therefore comes out the same to the last bit, and its pixel can stay. Two
-quick samples in every pixel of both projects show where paths changed. These pixels and
-their neighbours are rendered again in full, with the very samples of a whole new frame. The
-lens sees them through two stencils that stop other camera rays. One stands in the plane of
-focus, where its edges are sharp. The other lies on the wheels and works for what is nearer.
-The denoiser then gets one whole picture, made of old and new pixels.
+the changed wheel therefore comes out the same to the last bit, and in the difference of two
+quick renders only real changes are left. Two samples in every pixel are enough to see where
+the picture changes. These places are rendered again in full, with the very samples of a
+whole new frame. The lens sees them through two stencils that stop other camera rays. One
+stands in the plane of focus, where its edges are sharp. The other lies on the wheels and
+works for what is nearer. The denoiser then gets one whole picture of old and new pixels.
 
 python -m experiments.gear_reveal.paths notes APPROVED.blend NOTES --frames 62,78
 python -m experiments.gear_reveal.paths revise REVISED.blend OUT --notes NOTES --frames 62,78
@@ -21,11 +21,13 @@ from time import perf_counter
 
 import numpy as np
 
-from experiments.gear_reveal.changes import grow
+from experiments.gear_reveal.changes import grow, picture
 from experiments.gear_reveal.render import frames
 
-PILOT = 2  # Samples in every pixel that look for changed paths.
-REACH = 5  # Pixels around a changed path that also get fresh samples.
+PILOT = 2  # Samples in every pixel that look for a change.
+# A pixel is rendered again when a square around it changes by more than so many steps of 255.
+LIMITS = {3: 8, 5: 4, 9: 2, 17: 1}
+REACH = 3  # Pixels around such a place that also get fresh samples.
 CELL = 2  # The stencils are made of squares this many pixels wide.
 FACES = 0.1525  # One of them lies just above the faces of the wheels.
 WHOLE = 0.9  # With more than this part open the whole frame is rendered.
@@ -131,9 +133,42 @@ def light(path):
     return np.frombuffer(data, "<f4").reshape(3, height, width)
 
 
-def changed(before, after):
-    """Pixels with a light path that is not the same to the last bit, and their neighbours."""
-    return grow((before != after).any(0), REACH)
+def tones(bpy, scene, out):
+    """How the film shows light: stops, and what comes out in steps of 255."""
+    stops = np.linspace(-12, 8, 1024, dtype=np.float32)
+    pixels = np.ones((stops.size, 4), np.float32)
+    pixels[:, :3] = np.exp2(stops)[:, None]
+    image = bpy.data.images.new("Tones", stops.size, 1, float_buffer=True)
+    image.pixels.foreach_set(pixels.ravel())
+    image.save_render(str(Path(out).resolve()), scene=scene)
+    return stops, picture(out)[0, :, 1]
+
+
+def mean(x, side):
+    """Average over a square around each pixel, for pictures one after the other."""
+    half = side // 2
+    for axis in (1, 2):
+        pad = [(half + 1, half) if i == axis else (0, 0) for i in range(3)]
+        total = np.cumsum(np.pad(x, pad, "edge"), axis, dtype=np.float64)
+        x = (
+            total.take(range(side, total.shape[axis]), axis)
+            - total.take(range(total.shape[axis] - side), axis)
+        ) / side
+    return x
+
+
+def changed(before, after, shown):
+    """Pixels where the film would show a change, and their neighbours."""
+    level = np.maximum(mean(before, 9), mean(after, 9))
+    dark = 2.0 ** shown[0][0]
+
+    def show(light):
+        return np.interp(np.log2(np.maximum(light, dark)), *shown)
+
+    seen, now, gain = np.zeros(before.shape[1:], bool), show(level), after - before
+    for side, most in LIMITS.items():
+        seen |= np.abs(show(level + mean(gain, side)) - now).max(0) > most
+    return grow(seen, REACH)
 
 
 def nearness(scene):
@@ -271,13 +306,13 @@ def revise(take, wanted, out, held, scale=100, samples=None, own=False):
 
     _pilot(take, wanted, out / "pilot", scale)
     clock.append(perf_counter())
-    needed = {}
+    bpy, scene = open_take(take, scale, samples, own)
+    shown, needed = tones(bpy, scene, out / "tones.png"), {}
     for frame in wanted:
-        name = f"color-{frame:04d}.exr"
-        needed[frame] = changed(*(light(d / "pilot" / name) for d in (held, out)))
+        pair = (light(d / "pilot" / f"color-{frame:04d}.exr") for d in (held, out))
+        needed[frame] = changed(*pair, shown)
     clock.append(perf_counter())
 
-    bpy, scene = open_take(take, scale, samples, own)
     _keep(scene, out / "raw", own)
     _no_denoiser(scene, own)
     (focal, lying), touched = (_stencil(bpy, scene) for _ in range(2)), []
@@ -302,7 +337,7 @@ def revise(take, wanted, out, held, scale=100, samples=None, own=False):
     if touched:
         _join(take, touched, held / "raw", out / "raw", out / "masks", out, scale)
     clock.append(perf_counter())
-    steps = ("look for changed paths", "compare them", "render", "denoise")
+    steps = ("look for the change", "compare", "render", "denoise")
     seconds = {n: round(b - a, 2) for n, a, b in zip(steps, clock, clock[1:])}
     report = {"frames": share, "seconds": seconds}
     (out / "paths.json").write_text(json.dumps(report, indent=1) + "\n")

@@ -263,22 +263,28 @@ def test_frame_lists_and_changed_parts():
         changed(a, [b[0] | {"key": "x"}])
 
 
+def test_small_changes_of_the_light_are_found():
+    np = pytest.importorskip("numpy")
+    from experiments.gear_reveal import paths
+
+    shown = np.linspace(-12, 8, 100), np.linspace(0, 255, 100)
+    before = np.random.default_rng(1).exponential(0.2, (3, 270, 481)).astype("f4")
+    assert not paths.changed(before, before, shown).any()
+    glint, haze = before.copy(), before.copy()
+    glint[1, 100:103, 200:204] *= 3  # Small and strong, in one color.
+    haze[:, 150:, :200] *= 1.08  # Wide and faint.
+    found = paths.changed(before, glint, shown)
+    assert found[99:104, 199:205].all() and found.sum() < 600
+    found = paths.changed(before, haze, shown)
+    assert found[160:, :190].all() and not found[:130].any() and not found[:, 220:].any()
+
+
 def test_stencils_let_every_needed_ray_through():
     np = pytest.importorskip("numpy")
     from experiments.gear_reveal import paths
 
-    before = np.random.default_rng(1).random((3, 270, 481), np.float32)
-    after = before.copy()
-    after[1, 100, 200] = np.nextafter(after[1, 100, 200], np.float32(2))  # Just the last bit.
-    needed = paths.changed(before, after)
-    rows, cols = np.nonzero(needed)
-    reach = paths.REACH
-    assert (rows.min(), rows.max(), cols.min(), cols.max()) == (
-        *(100 - reach, 100 + reach),
-        *(200 - reach, 200 + reach),
-    )
-    assert not paths.changed(before, before).any()
-
+    needed = np.zeros((270, 481), bool)
+    needed[95:106, 195:206] = True
     needed[::17, 330:] = True
     for blur in ((0, 0, 0), (0.0, 0.03, -0.012)):
         closed = np.zeros((135, 241), bool)
@@ -527,7 +533,7 @@ bpy.ops.wm.save_as_mainfile(filepath=sys.argv[2])
     assert {tuple(r["parts"]) for r in changed(*rows)} == {("settings",)}
 
 
-def test_old_light_paths_give_the_picture_of_a_whole_new_frame(saved, tmp_path):
+def test_old_light_gives_the_picture_of_a_whole_new_frame(saved, tmp_path):
     np = pytest.importorskip("numpy")
     from experiments.gear_reveal import paths
     from experiments.gear_reveal.changes import picture
