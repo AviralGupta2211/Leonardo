@@ -1,0 +1,372 @@
+{
+ "size": [
+  1920,
+  822
+ ],
+ "lossless": true,
+ "first": {
+  "edits": {
+   "first film": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 144,
+    "pictures_coded": 144,
+    "sounds_made": 4,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 168,
+     "contact shadow": 160,
+     "reflection": 153,
+     "mechanism": 153,
+     "hand shadow": 59,
+     "hand": 59
+    }
+   },
+   "cut +3": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 3,
+    "pictures_coded": 12,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "48-50",
+    "changed_while_covered": ""
+   },
+   "contact +3": {
+    "right": true,
+    "faults": [],
+    "strike": 222000,
+    "pictures_made": 52,
+    "pictures_coded": 60,
+    "sounds_made": 2,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 77,
+     "reflection": 70,
+     "mechanism": 70,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "92-143",
+    "changed_while_covered": ""
+   },
+   "another wheel behind the hand": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 52,
+    "pictures_coded": 60,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 63,
+     "reflection": 60,
+     "mechanism": 60,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "92-143",
+    "changed_while_covered": "",
+    "protected": {
+     "pictures": 53,
+     "pixels": 71896440,
+     "changed": 0,
+     "hand_or_its_shadow_changed": 0
+    },
+    "last_visible_and_first_visible": [
+     76,
+     92
+    ],
+    "changed_there": [
+     false,
+     true
+    ]
+   },
+   "another wheel for the whole shot": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 126,
+    "pictures_coded": 144,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 97,
+     "reflection": 153,
+     "mechanism": 153,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "0-76, 92-143",
+    "changed_while_covered": "",
+    "protected": {
+     "pictures": 53,
+     "pixels": 71896440,
+     "changed": 0,
+     "hand_or_its_shadow_changed": 0
+    },
+    "last_visible_and_first_visible": [
+     76,
+     92
+    ],
+    "changed_there": [
+     true,
+     true
+    ]
+   },
+   "a colder lamp": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 123,
+    "pictures_coded": 132,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 147,
+     "contact shadow": 139,
+     "reflection": 132,
+     "mechanism": 132,
+     "hand shadow": 59,
+     "hand": 59
+    },
+    "pictures_that_differ_from_the_first_film": "21-143",
+    "changed_while_covered": "77-91"
+   },
+   "a quieter strike": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 0,
+    "pictures_coded": 0,
+    "sounds_made": 2,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "",
+    "changed_while_covered": ""
+   },
+   "undo": {
+    "right": true,
+    "faults": [],
+    "strike": 216000,
+    "pictures_made": 0,
+    "pictures_coded": 0,
+    "sounds_made": 0,
+    "covered": "77-91",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "",
+    "changed_while_covered": ""
+   }
+  }
+ },
+ "withheld": {
+  "edits": {
+   "first film": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 144,
+    "pictures_coded": 144,
+    "sounds_made": 4,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 168,
+     "contact shadow": 162,
+     "reflection": 157,
+     "mechanism": 157,
+     "hand shadow": 49,
+     "hand": 49
+    }
+   },
+   "cut +3": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 3,
+    "pictures_coded": 12,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "48-50",
+    "changed_while_covered": ""
+   },
+   "contact +3": {
+    "right": true,
+    "faults": [],
+    "strike": 208000,
+    "pictures_made": 65,
+    "pictures_coded": 84,
+    "sounds_made": 2,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 87,
+     "reflection": 82,
+     "mechanism": 82,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "68-73, 85-143",
+    "changed_while_covered": ""
+   },
+   "another wheel behind the hand": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 59,
+    "pictures_coded": 60,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 69,
+     "reflection": 67,
+     "mechanism": 67,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "85-143",
+    "changed_while_covered": "",
+    "protected": {
+     "pictures": 43,
+     "pixels": 58710201,
+     "changed": 0,
+     "hand_or_its_shadow_changed": 0
+    },
+    "last_visible_and_first_visible": [
+     73,
+     85
+    ],
+    "changed_there": [
+     false,
+     true
+    ]
+   },
+   "another wheel for the whole shot": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 130,
+    "pictures_coded": 144,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 93,
+     "reflection": 157,
+     "mechanism": 157,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "0-73, 85-143",
+    "changed_while_covered": "",
+    "protected": {
+     "pictures": 43,
+     "pixels": 58710201,
+     "changed": 0,
+     "hand_or_its_shadow_changed": 0
+    },
+    "last_visible_and_first_visible": [
+     73,
+     85
+    ],
+    "changed_there": [
+     true,
+     true
+    ]
+   },
+   "a colder lamp": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 135,
+    "pictures_coded": 144,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 159,
+     "contact shadow": 153,
+     "reflection": 148,
+     "mechanism": 148,
+     "hand shadow": 49,
+     "hand": 49
+    },
+    "pictures_that_differ_from_the_first_film": "9-143",
+    "changed_while_covered": "74-84"
+   },
+   "a quieter strike": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 0,
+    "pictures_coded": 0,
+    "sounds_made": 2,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "",
+    "changed_while_covered": ""
+   },
+   "undo": {
+    "right": true,
+    "faults": [],
+    "strike": 202000,
+    "pictures_made": 0,
+    "pictures_coded": 0,
+    "sounds_made": 0,
+    "covered": "74-84",
+    "layers_drawn": {
+     "panel": 0,
+     "contact shadow": 0,
+     "reflection": 0,
+     "mechanism": 0,
+     "hand shadow": 0,
+     "hand": 0
+    },
+    "pictures_that_differ_from_the_first_film": "",
+    "changed_while_covered": ""
+   }
+  }
+ },
+ "all_as_it_should_be": true
+}

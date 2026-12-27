@@ -238,6 +238,9 @@ python previs/finish/match.py DRAFT take.mp4 --shots 3            one take or pi
 python previs/finish/match.py DRAFT --takes a.mp4 b.mp4 --shots 3 rank several, and write or extend an edit
 python previs/finish/splice.py edit.json --takes DIR --draft DRAFT --out DIR
 python previs/finish/polish.py polish.json --takes DIR --out MASTER                  cut, finish and sound
+python previs/finish/recut.py convert polish.json shots.json                         once, before the first trim: cameras stay with their shots
+python previs/finish/recut.py roll shots.json 3 3 --out shots.json                   cut 3 comes three frames later
+python previs/finish/polish.py shots.json --takes DIR --out MASTER --parts           an edit in seconds: makes only what is near it
 python previs/finish/polish.py polish.json --takes DIR --out PREVIEW --only 3,4     silent, replaces the film and report in PREVIEW
 python previs/finish/polish.py polish.json --takes DIR --out DIR --still 2.5,13.6    a few finished frames
 python previs/finish/hear.py film.mp4 [--from 22 --to 28] [--every 0.5]              what a program hears in it

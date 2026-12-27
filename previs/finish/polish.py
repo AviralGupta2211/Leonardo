@@ -17,6 +17,9 @@ and a sound track in layers. A shot can be used twice, and a take can give two s
      "jolts": [{"at": 13.5, "size": 8}],
      "sound": [{"file": "music.wav", "at": 0, "gain": [[0, -9], [16, -5]], "until": 32}]}
 
+In a previs-polish/2 plan the camera belongs to the shot, not to the piece, and a trim leaves it alone: see
+camera.py, and recut.py for the trims.
+
 Everything is worked out in light, not in the numbers of the file, because that is where blur, glow
 and exposure add up as they do in a lens. Every piece is a file of its own, made again only when
 something in it changed, so trying another cut takes seconds. With --reuse the single pictures and
@@ -39,6 +42,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
+import camera as shots
 import cv2
 import media
 import numpy as np
@@ -93,6 +97,8 @@ class Piece:
     font: str = ""  # a font file for both, or whatever light sans serif is installed
     weight: int = 0  # for a font file that holds several weights
     start: int = 0  # the frame of the film where it begins: worked out, never given
+    shot: str = field(default="", repr=False)  # previs-polish/2: the name of its camera
+    camera: shots.Camera | None = field(default=None, repr=False)  # and the camera itself
 
     def __post_init__(self):
         if type(self.frames) is not int or self.frames < 1:
@@ -104,6 +110,8 @@ class Piece:
     def source_frame(self, n: int) -> int:
         """Speed steps through frames of a take already at the film's rate."""
         try:
+            if self.camera:
+                return self.camera.picture(self.first, self.speed, n)
             return self.first + round(n * self.speed)
         except OverflowError as error:
             raise media.ToolError("speed takes the piece past the end of the take") from error
@@ -134,8 +142,10 @@ def read_plan(path: Path) -> tuple[dict, list[Piece]]:
     except (OSError, ValueError) as error:
         raise media.ToolError(f"could not read the plan {path}: {error}") from error
     known = {"format", "film", "size", "fps", "look", "pieces", "jolts", "sound", "loudness", "crf", "note"}
-    if not isinstance(plan, dict) or plan.get("format") != "previs-polish/1":
-        raise media.ToolError(f'{path} does not say "format": "previs-polish/1"')
+    if not isinstance(plan, dict) or plan.get("format") not in ("previs-polish/1", "previs-polish/2"):
+        raise media.ToolError(f'{path} does not say "format": "previs-polish/2" or "previs-polish/1"')
+    named = plan["format"] == "previs-polish/2"
+    known |= {"cameras"} if named else set()
     if set(plan) - known:
         raise media.ToolError(f"{path}: no such setting: {', '.join(sorted(set(plan) - known))}")
     if not isinstance(plan.get("pieces"), list) or not plan["pieces"]:
@@ -149,7 +159,11 @@ def read_plan(path: Path) -> tuple[dict, list[Piece]]:
     looks = {f.name for f in fields(Look)}
     if not isinstance(plan.get("look", {}), dict) or set(plan.get("look", {})) - looks:
         raise media.ToolError("invalid look settings")
-    own = {f.name for f in fields(Piece)} - {"look", "start", "first"} | {"from"} | looks
+    own = {f.name for f in fields(Piece)} - {"look", "start", "first", "shot", "camera"} | {"from"} | looks
+    cameras, films = shots.read_cameras(plan) if named else {}, {}
+    if named:
+        own = own - {"view", "hand", "rumble"} | {"camera"}
+        shots.check_jolts(plan.get("jolts", []), cameras)
     pieces, at = [], 0
     for n, given in enumerate(plan["pieces"], 1):
         if not isinstance(given, dict) or "frames" not in given:
@@ -165,8 +179,22 @@ def read_plan(path: Path) -> tuple[dict, list[Piece]]:
             if not isinstance(given["font"], str):
                 raise media.ToolError(f"piece {n} needs a font filename")
             rest["font"] = str(path.parent / given["font"])
+        if named:
+            name = rest.pop("camera", None)
+            if given.get("title"):
+                if name is not None:
+                    raise media.ToolError(f"piece {n}: a title has no camera")
+            elif not isinstance(name, str) or name not in cameras:
+                raise media.ToolError(f'piece {n} needs "camera", the name of one of the cameras')
+            elif films.setdefault(name, given["take"]) != given["take"]:
+                raise media.ToolError(f'piece {n}: camera "{name}" belongs to {films[name]}. '
+                                      "Another take needs a camera of its own")
+            else:
+                rest |= {"shot": name, "camera": cameras[name]}
         pieces.append(Piece(first=given.get("from", 0), look=Look(**base), start=at, **rest))
         at += given["frames"]
+    if named:
+        _sound_spans(pieces)  # refuse a broken continuation before recut writes the plan
     return plan, pieces
 
 
@@ -237,17 +265,22 @@ def wander(seed: int, time: np.ndarray | float, octaves: tuple = OCTAVES) -> np.
     return out
 
 
-def shaken(piece: Piece, jolts: list[dict], second: float) -> np.ndarray:
-    """How far the camera is off its mark at a moment: right, down (shares of the width), turned (degrees)."""
+def shaken(piece: Piece, jolts: list[dict], second: float, held: float | None = None) -> np.ndarray:
+    """How far the camera is off its mark at a moment: right, down (shares of the width), turned (degrees).
+
+    `second` is on the clock of the film. A camera of its own holds its hand on its own clock, `held`.
+    """
+    mine = piece.camera or piece
     off = np.zeros(3)
-    if piece.hand:
-        seed = 100 + piece.start  # every shot is held anew
-        off += piece.hand * np.array([wander(seed, second) * 0.0030, wander(seed + 1, second) * 0.0026,
-                                      wander(seed + 2, second) * 0.11])
-    if piece.rumble:
+    if mine.hand:
+        # In a plan without cameras every piece is held anew.
+        seed, when = (100 + piece.start, second) if piece.camera is None else (mine.seed, held)
+        off += mine.hand * np.array([wander(seed, when) * 0.0030, wander(seed + 1, when) * 0.0026,
+                                     wander(seed + 2, when) * 0.11])
+    if mine.rumble:
         fast = ((9.0, 1.0), (14.0, 0.7), (19.0, 0.4))
-        off += piece.rumble * np.array([wander(7, second, fast) * 0.0010, wander(8, second, fast) * 0.0016,
-                                        wander(9, second, fast) * 0.05])
+        off += mine.rumble * np.array([wander(7, second, fast) * 0.0010, wander(8, second, fast) * 0.0016,
+                                       wander(9, second, fast) * 0.05])
     for k, jolt in enumerate(jolts):
         late = second - jolt["at"]
         if late < 0:
@@ -255,21 +288,37 @@ def shaken(piece: Piece, jolts: list[dict], second: float) -> np.ndarray:
         hz, dies = jolt.get("hz", 9.0), jolt.get("fade", 0.14)
         push = jolt["size"] / 1000 * np.exp(-late / dies)
         ring = 2 * np.pi * hz * late
-        side = 1 if k % 2 else -1
+        side = (1 if k % 2 else -1) if piece.camera is None else jolt["side"]
         off += push * np.array([0.55 * side * np.sin(ring * 0.83), np.sin(ring), 14 * side * np.sin(ring * 0.71)])
     return off
 
 
-def camera(piece: Piece, jolts: list[dict], n: float, fps: float, take: tuple, size: tuple) -> np.ndarray:
-    """The matrix that puts frame `n` of a piece on the screen: from screen pixels to take pixels."""
-    keys = np.float64(piece.view)
-    where = 0.0 if len(keys) == 1 else (n / max(1, piece.frames - 1)) * (len(keys) - 1)
-    a = min(int(where), len(keys) - 1)
-    b, t = min(a + 1, len(keys) - 1), where - a
-    zoom, u, v = keys[a] * (1 - t) + keys[b] * t
+def camera(piece: Piece, jolts: list[dict], n: float, fps: float, take: tuple, size: tuple,
+           lag: float = 0.0) -> np.ndarray:
+    """The matrix that puts frame `n` of a piece on the screen: from screen pixels to take pixels.
+
+    `lag` is a moment while the shutter is open, in frames from its middle.
+    """
+    if piece.camera is None:
+        n = n + lag
+        keys = np.float64(piece.view)
+        where = 0.0 if len(keys) == 1 else (n / max(1, piece.frames - 1)) * (len(keys) - 1)
+        a = min(int(where), len(keys) - 1)
+        b, t = min(a + 1, len(keys) - 1), where - a
+        zoom, u, v = keys[a] * (1 - t) + keys[b] * t
+        off = shaken(piece, jolts, (piece.start + n) / fps)
+    else:
+        mine = piece.camera
+        tau, pace = mine.at(piece.first, piece.speed, n)
+        zoom, u, v = mine.look(tau, lag * pace, n, piece.frames)
+        # Whole frames are added up before the fraction, and in one order. Otherwise the last bit of
+        # the sum would depend on where the piece starts, and with it the picture.
+        film = piece.start + n
+        off = shaken(piece, [j for j in jolts if shots.felt(j, film, fps)],
+                     (mine.count + (film - mine.count + lag)) / fps, (mine.count + (tau + lag * pace)) / fps)
     (tw, th), (w, h) = take, size
     scale = min(tw / w, th / h) / zoom
-    right, down, turn = shaken(piece, jolts, (piece.start + n) / fps)
+    right, down, turn = off
     cos, sin = np.cos(np.radians(turn)) * scale, np.sin(np.radians(turn)) * scale
     # keep the frame inside the take, whatever the plan asks for
     half_w, half_h = (w * abs(cos) + h * abs(sin)) / 2, (h * abs(cos) + w * abs(sin)) / 2
@@ -280,10 +329,10 @@ def camera(piece: Piece, jolts: list[dict], n: float, fps: float, take: tuple, s
 
 def stands(piece: Piece, jolts: list[dict], n: int, fps: float, take: tuple, size: tuple) -> np.ndarray:
     """Where the camera stands while the shutter is open for frame `n`: one matrix, or several to blur."""
-    ends = [camera(piece, jolts, n + d, fps, take, size)[:, 2] for d in (-0.25, 0.25)]
+    ends = [camera(piece, jolts, n, fps, take, size, d)[:, 2] for d in (-0.25, 0.25)]
     many = int(np.clip(np.ceil(np.abs(ends[1] - ends[0]).max() / 2.5), 1, 9))
     when = [0.0 if many == 1 else ((k + 0.5) / many - 0.5) * 0.5 for k in range(many)]
-    return np.stack([camera(piece, jolts, n + at, fps, take, size) for at in when])
+    return np.stack([camera(piece, jolts, n, fps, take, size, at) for at in when])
 
 
 def look_through(frame: np.ndarray, piece: Piece, jolts: list[dict], n: int, fps: float, size: tuple) -> np.ndarray:
@@ -500,6 +549,13 @@ def _check_span(piece: Piece, count: int) -> None:
         raise media.ToolError(f"{piece.take} has {count} frames and the piece needs {last + 1}")
 
 
+def dimmed(piece: Piece, n: int) -> float:
+    """How much of its light a frame has while the piece fades in or out."""
+    rise, fall = piece.fade
+    dim = min(1.0, (n + 1) / (rise + 1) if rise else 1.0, (piece.frames - n) / (fall + 1) if fall else 1.0)
+    return dim * dim * (3 - 2 * dim)
+
+
 def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: float, only: set | None = None,
              kept: reuse.Store | None = None, rows: list | None = None):
     """The finished frames of a piece, as (number in the piece, picture).
@@ -521,9 +577,7 @@ def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: flo
             frame, at = next(frames, None), at + 1
             if frame is None:
                 raise media.ToolError(f"{piece.take} ended before source frame {wanted}")
-        rise, fall = piece.fade
-        dim = min(1.0, (n + 1) / (rise + 1) if rise else 1.0, (piece.frames - n) / (fall + 1) if fall else 1.0)
-        dim, film_frame = dim * dim * (3 - 2 * dim), piece.start + n
+        dim, film_frame = dimmed(piece, n), piece.start + n
         name, row, began = "", {"at": film_frame, "did": "made"}, perf_counter()
         # A title may be written in whatever font is installed, so titles are always made.
         if kept and piece.take:
@@ -553,6 +607,10 @@ def pictures(piece: Piece, jolts: list[dict], takes: Path, size: tuple, fps: flo
 
 def near(piece: Piece, jolts: list[dict], fps: float) -> list[dict]:
     """The jolts that this piece can still feel."""
+    if not piece.take:
+        return []  # a title has no camera, and a source jolt has no film-time "at"
+    if piece.camera:
+        return shots.jolts_of(piece, jolts, fps)
     first, last = piece.start / fps, (piece.start + piece.frames) / fps
     return [j for j in jolts if first - 1.2 < j["at"] < last]
 
@@ -566,6 +624,7 @@ def _picture_source(piece: Piece, takes: Path) -> Path | None:
 def _target(piece, jolts, out, size, fps, crf, source_hash):
     picture = replace(piece, own=None)
     recipe = [VERSION, repr(picture), near(piece, jolts, fps), size, fps, crf, source_hash]
+    recipe += [repr(piece.camera)] if piece.camera else []
     key = hashlib.sha256(json.dumps(recipe).encode()).hexdigest()
     return out / "pieces" / f"{key}.mp4"
 
@@ -776,6 +835,23 @@ def layer(given: dict, base: Path, takes: Path, samples: int) -> np.ndarray:
     return out
 
 
+def _sound_spans(pieces: list[Piece]) -> list[Piece]:
+    """Join only explicit continuations before calculating lead, carry and fades."""
+    spans = []
+    for piece in pieces:
+        if not isinstance(piece.own, dict) or "continue" not in piece.own:
+            spans.append(piece)
+            continue
+        previous = spans[-1] if spans else None
+        if (len(piece.own) != 1 or piece.own["continue"] is not True or not piece.camera
+                or not previous or previous.own is None or previous.take != piece.take
+                or previous.speed != piece.speed
+                or previous.first + previous.frames * Fraction(str(piece.speed)) != piece.first):
+            raise media.ToolError("a sound continuation needs consecutive pieces of one take at the same speed")
+        spans[-1] = replace(previous, frames=previous.frames + piece.frames)
+    return spans
+
+
 def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
     """The sound that came with each take, in time with its picture.
 
@@ -783,7 +859,7 @@ def own_sounds(pieces: list[Piece], fps: float) -> list[dict]:
     Sound that crosses a cut is what makes two shots one place.
     """
     layers = []
-    for piece in pieces:
+    for piece in _sound_spans(pieces):
         if piece.own is None or not piece.take:
             continue
         given = dict(piece.own) if isinstance(piece.own, dict) else {"gain": piece.own}
@@ -926,9 +1002,8 @@ def _reuse_report(path: Path, pictures: list[dict], sounds: list[dict], kept: re
     return {"pictures": pictures, "sound": sounds, "bytes": kept.size()}
 
 
-def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] | None = None,
-           keep: bool = False, wav: bool = False) -> dict:
-    """Make the film. `keep` keeps single pictures and sounds as well, `wav` the sound before coding."""
+def settings(path: Path, jobs: int, only: set[int] | None = None) -> tuple[dict, list[Piece], tuple, float, int]:
+    """The plan, its pieces, and the size, rate and quality of the film, or what is wrong with them."""
     plan, pieces = read_plan(path)
     if only is not None and (not only or any(
         type(n) is not int or not 1 <= n <= len(pieces) for n in only
@@ -943,7 +1018,13 @@ def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] 
         crf = int(plan.get("crf", 16))
     except (TypeError, ValueError, OverflowError) as error:
         raise media.ToolError("invalid crf") from error
+    return plan, pieces, size, fps, crf
 
+
+def polish(path: Path, takes: Path, out: Path, *, jobs: int = 4, only: set[int] | None = None,
+           keep: bool = False, wav: bool = False) -> dict:
+    """Make the film. `keep` keeps single pictures and sounds as well, `wav` the sound before coding."""
+    plan, pieces, size, fps, crf = settings(path, jobs, only)
     chosen = [p for n, p in enumerate(pieces, 1) if only is None or n in only]
     sources = _sources(path, plan, pieces, takes)
     if only is None:
@@ -1081,6 +1162,10 @@ def main(argv: list[str] | None = None) -> int:
                         "--out directory to avoid replacing film.mp4 and report.json")
     parser.add_argument("--reuse", action="store_true", help="keep every finished picture and sound layer "
                         "in OUT/kept and make only what an edit changes. OUT/reuse.json says what and why")
+    parser.add_argument("--parts", action="store_true", help="as --reuse, and code the film in short parts of its "
+                        "own, so that an edit codes and checks only what is near it: see parts.py")
+    parser.add_argument("--keep-mb", type=int, default=2000, help="with --parts, how much OUT may hold for the next "
+                        "edit, in megabytes")
     parser.add_argument("--wav", action="store_true", help="also write the finished sound before coding")
     parser.add_argument("--still", help="seconds, such as 2.5,13.6: only these frames, as one picture")
     parser.add_argument("--columns", type=int, default=1, help="how many stills stand side by side")
@@ -1097,8 +1182,16 @@ def main(argv: list[str] | None = None) -> int:
                 only = {int(n) for n in args.only.split(",")} if args.only is not None else None
             except ValueError as error:
                 raise media.ToolError("--only needs comma-separated piece numbers") from error
-            result = polish(args.plan, args.takes, args.out, jobs=args.jobs, only=only,
-                            keep=args.reuse, wav=args.wav)
+            if args.parts:
+                if only is not None or args.keep_mb < 0:
+                    raise media.ToolError("--parts makes the whole film and needs --keep-mb from 0")
+                import parts  # it builds on this file
+
+                result = parts.make(args.plan, args.takes, args.out, jobs=args.jobs, wav=args.wav,
+                                    limit=args.keep_mb * 1_000_000)
+            else:
+                result = polish(args.plan, args.takes, args.out, jobs=args.jobs, only=only,
+                                keep=args.reuse, wav=args.wav)
             print(json.dumps(result, indent=1))
     except (media.ToolError, OSError) as error:
         print(f"polish: {error}", file=sys.stderr)

@@ -227,6 +227,9 @@ The whole cut, finish and sound of a film, in the order of the film. Read by `fi
  "sound": [{"file": "music/a.wav", "until": 32, "gain": [[0, 10], [23, 4], [23.2, -3]]}]}
 ```
 
+**Write new plans as `previs-polish/2`**, where the camera belongs to the shot and a trim leaves it alone: see
+[below](#a-camera-for-each-shot). A `previs-polish/1` plan keeps working as it always did.
+
 **A piece** is a stretch of one take, or a title. The same take can stand in several pieces.
 
 | Setting | Meaning | Usual |
@@ -298,11 +301,115 @@ lets the tool redraw changed or damaged pieces.
 **`--reuse` keeps single pictures and sound layers too**, in `kept/` in the output directory. Use it while
 you move cuts: a piece whose length or start changed is put together from the pictures that are still
 right, and only the others are made. `reuse.json` lists every picture and sound, whether it was made
-or kept, and what had changed. Titles are always made. A push-in (`view` with several places) runs over
-the length of its piece, and `hand` is drawn anew for the frame where a piece starts, so a cut that
-moves changes the camera in all of such a piece, and it is all made again. A kept picture takes as much
+or kept, and what had changed. Titles are always made. In a `previs-polish/1` plan a cut that moves changes
+the push-in and the `hand` in all of a piece, and it is all made again: convert it first. A kept picture takes as much
 disk as it does uncompressed. Nothing is ever removed: delete `kept/` when you like. `--wav` also writes
 the finished sound before it is coded. [How it was tested](../evidence/217-selective-edit/README.md).
+
+### A camera for each shot
+
+In `previs-polish/1` a push-in is spread over its piece, and the hand is drawn anew for the frame where the
+piece starts. A cut that moves by one frame gives both shots another camera. In `previs-polish/2` the
+movement stands under `cameras`, and `view`, `hand` and `rumble` are no longer settings of a piece.
+
+```json
+{"format": "previs-polish/2", "size": [2352, 1008], "fps": 24,
+ "cameras": {
+   "wide": {"from": 10, "frames": 60, "view": [[1.04, 0.5, 0.5], [1.08, 0.48, 0.5]], "hand": 0.4, "seed": 172}},
+ "pieces": [{"take": "m02a.mp4", "from": 10, "frames": 63, "camera": "wide"}],
+ "jolts": [{"id": "bar", "at": 13.5, "size": 7},
+           {"id": "door", "camera": "wide", "frame": 40, "size": 4}]}
+```
+
+| Setting of a camera | Meaning | Usual |
+|---|---|---|
+| `from`, `frames` | the stretch of the take that the movement was approved for. Leave both alone when you trim the piece | must be given |
+| `speed` | the speed of the piece at that time | 1 |
+| `view`, `hand`, `rumble` | as for a piece above | |
+| `seed` | which path the hand takes | made from the name |
+| `count` | what the camera's counter shows at `from`. Only for the phase of the hand | 0 |
+| `beyond` | what the move does outside the approved stretch: `continue` at the speed it had, `hold`, or `fit`, which spreads the move over the piece as it is now, so that it ends on the new cut. The hand stays on the take | `continue` |
+| `jolts` | for a jolt by its id: which way it throws this shot, 1 or -1, for as long as the shot lasts, or 0 for not at all | |
+
+- **Two pieces with one camera** are one shot, before and after a split. Two uses that should be directed
+  apart need two cameras. A camera belongs to one take.
+- When a take has its own sound, `split` keeps the mix settings on the first piece and writes
+  `"own": {"continue": true}` on the following piece. Moving the internal cut keeps the original
+  sound, lead and fade across both parts. A continuation needs consecutive frames of the same
+  take at the same speed. To edit their sound independently, give each piece its own mix settings.
+- **A slower, faster or held piece** slows, speeds up or holds its camera too.
+- **On the clock of the film** stay grain, rain, fades, `rumble` and a jolt with `at`. A jolt with `camera` and
+  `frame` stays on that frame of the take. Every jolt needs an `id`. `side` is 1 or -1, `reach` is how many
+  seconds it can be felt.
+- **A cut before the first or after the last frame of a take** is refused.
+
+`finish/recut.py` makes these changes on the file. `convert` gives an old plan its cameras, and the film stays
+the same to the bit. Do that before the first trim. `roll` moves a cut, `longer` changes the length of a piece
+and of the film, `split` cuts one in two, `again` gives a second use its own camera. Rolling back by as much gives
+the plan that was there before. Use a new filename for each revision to keep both plans. For an intentional
+in-place edit give `--out` the input plan's own path. Other existing files, links and in-place conversions
+are refused. Saving in another directory keeps relative sound files (including those attached
+to a piece) and title fonts attached to the original assets. Continue to pass the same take root
+to `--takes`. Python callers moving a
+plan should supply `source=original_path` to `recut.write`. A cut that would truncate a fade
+is refused, including after splitting a shot.
+
+```sh
+python previs/finish/recut.py convert polish.json shots.json
+python previs/finish/recut.py roll shots.json 3 3 --out trimmed.json
+```
+
+### Edits in seconds: --parts
+
+```sh
+python previs/finish/polish.py shots.json --takes takes --out film --parts
+```
+
+`--parts` does what `--reuse` does and also codes the film in parts of at most 12 pictures. After an edit only
+the parts near it are made, coded and checked. The rest is laid end to end as it is, and the finished film is decoded once
+in full. The same plan gives the same file, whatever was in the folder before.
+
+- **The coded film is not the one that polish.py makes without it.** The pictures before coding are the same. Each part
+  starts with a whole picture, which costs a little size.
+- `kept/` holds finished pictures, packed without loss, and sounds. `parts/` holds the coded parts. Use separate
+  directories for inputs. These two cache folders and their storage buckets must be real directories.
+  The retention target `--keep-mb` defaults to 2000. Older films go first, then the pictures far from every cut.
+  Eviction verifies entries and paired files before removal. The newest parts, unrelated files and unverifiable
+  entries stay even when the folders exceed the target. A failed optional cache write need not stop the export.
+- Titles are kept too, under the content of their font.
+- `--only` and `--still` work without it.
+
+**A take can be a list of pictures** in place of a video, for a shot that is drawn here: `"take": "close.json"`.
+`finish/layers.py` writes it. A scene says for each moment which layers it has and the numbers that they are drawn from, and only
+layers whose numbers are new are drawn. What the foreground covers completely is not drawn at all.
+
+```json
+{"format": "previs-frames/1", "size": [1920, 822], "fps": 24, "store": "../layers",
+ "frames": [["name in the store", "sha256 of what the picture holds"]]}
+```
+
+Such a take has no sound and works only with `--parts`. Keep the list and the frames it references
+separate from all outputs, including reports. For every frame used in the cut, the editor checks
+the stored bytes again even when it reuses the entire picture track. A receipt in `kept/` ties
+those bytes to a successful check of the RGB size and pixel hash. Missing receipts cost a decode.
+Missing or mismatched source pictures stop publication. Keep inputs stable during the export.
+
+Use a dedicated output folder with one writer on a filesystem that supports hard links. The editor
+stages the movie, reports and requested WAV there, then replaces each file by rename. It links the
+previous versions into a private folder first and rolls back on an exception or keyboard interrupt.
+If a second error prevents recovery, preserve the reported `.previous-*` directory and restore the
+affected files from it before continuing. The final successful rename commits the delivery. A
+cleanup warning after that point identifies leftover temporary files and leaves the complete new
+version in place. Concurrent readers can observe the short interval between
+renames. A process kill or power loss during that interval requires inspection before delivery.
+
+The folder reserves `sound.wav`. With audio and `--wav`, `reuse.json` records the checksum of the
+delivered mix. Removing the last layer or dropping `--wav` retires the old WAV in the same
+transaction as the movie. If the WAV was changed, is linked to an input, or comes from an older
+export without a matching record, publication stops. Preserve it elsewhere or choose a fresh
+output folder before exporting again.
+
+[How all of this was tested](../evidence/219-moving-edit/README.md).
 
 ## match.json
 

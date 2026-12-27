@@ -161,6 +161,10 @@ def read_frames(path: str | Path, *, width: int | None = None, height: int | Non
         command += ["-t", f"{seconds:.6f}"]
     if filters:
         command += ["-vf", ",".join(filters)]
+    # A seek between two source timestamps can make CFR synthesis repeat
+    # the first returned picture. Keep each actual frame once when seeking.
+    if start and not fps:
+        command += ["-fps_mode", "passthrough"]
     # probe() sizes the buffer for v:0. Automatic selection can pick a larger default track.
     command += ["-map", "0:v:0", "-an", "-f", "rawvideo",
                 "-pix_fmt", "gray" if grey else "rgb24", "-"]
