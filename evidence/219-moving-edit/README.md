@@ -22,14 +22,17 @@ A plan of format `previs-polish/2` names its cameras. Push-in, handheld path, sh
 take. A trim, a split, a repeat, a save or an undo does not touch them. `recut.py convert` turns an old plan into a new one and
 leaves all 918 cameras of Signal 2 the same to the bit. Old plans work as before, on the clock of the piece.
 
-[reach.py](reach.py) moves each of the 22 cuts between takes by three frames. It is a count on the plan, not on pictures.
+[reach.py](reach.py) rolls each of 22 cuts by three frames and compares the source picture,
+look, fade and camera settings in the plan. The same picture can enter more than one comparison.
 
 | Signal 2, push-ins and handheld on | Pictures that stay |
 |---|---|
 | camera on the piece, as before | 412 of 1,704, 24% |
 | camera on the take | 1,638 of 1,704, 96% |
 
-The 66 that change are the three pictures at each cut that now show the other take. No other cause is left.
+The 66 changes are the three pictures at each cut that now use a different source frame.
+At the first cut both pieces use `m01a.mp4`. The other 21 cuts switch takes. No comparison
+changed solely because of the camera.
 
 - Outside the approved stretch a move goes on, holds, or is fitted to the new cut, as the plan says.
 - Jolts stay on their second of the film, or on a frame of the action.
@@ -38,15 +41,19 @@ The 66 that change are the three pictures at each cut that now show the other ta
 
 ## What each direction makes
 
-958 × 410, lossless. The clean film is drawn by a plain path without a store. [judge.py](judge.py) reads both
-films with ffmpeg and with OpenCV, reads the WAV by hand, and checks when every block of the coded sound is played. "Differ" is counted between the two clean films.
+At 958 × 410 the [lossless study](study.json) counts two things. **Made** counts new
+pictures the editor builds while keeping work from all earlier directions. **Differ** counts
+the pictures that changed between a clean build of the initial film and a clean build of the
+requested edit. Work kept from an earlier edit can make the first count smaller than the second.
+[judge.py](judge.py) reads both films with FFmpeg and OpenCV, checks the WAV samples and verifies
+the time of every block of coded sound.
 
 | Direction | First scene: made / differ | Second scene: made / differ | Strike at sample |
 |---|---|---|---|
 | Cut +3 | 3 / 3 | 3 / 3 | stays |
 | Contact +3 | 52 / 52 | 62 / 61 | 216,000 to 222,000, and 202,000 to 208,000 |
 | Another wheel while covered | 53 / 53 | 59 / 59 | stays |
-| Another wheel for the whole shot | 126 / 126 | 130 / 130 | stays |
+| Another wheel for the whole shot | 126 / 130 | 130 / 133 | stays |
 | A colder lamp | 123 / 123 | 135 / 135 | stays |
 | Strike 4 dB quieter | 0 / 0, strike and mix remade | 0 / 0, strike and mix remade | stays |
 | Undo | 0 / 0 | 0 / 0 | stays |
@@ -62,8 +69,12 @@ One of its 62 pictures was made for a change that is lost in the rounding to vid
   its shadow did not either.
 - **The control of issue 217** still holds: six pictures, the click at sample 96,000, and at 102,000 with the contact.
 
-**At 1920 × 822** all of it is right as well, in both scenes. Two counts differ: another wheel while covered makes 52 / 52 in the first scene,
-because the shadow stays behind the hand one picture longer, and contact +3 makes 65 / 65 in the second. 71,896,440 and 58,710,201 protected pixels, none changed: [study-822.json](study-822.json).
+**At 1920 × 822** the [original study](study-822.json) and the [release replay](mac-study-release.json)
+agree. Three cells change from the smaller study. In scene one the concealed replacement makes
+52 / 52 because the shadow stays behind the hand one picture longer. The whole-shot replacement
+in that scene makes 126 / 129. In scene two, contact +3 makes 65 / 65. The second whole-shot
+replacement still makes 130 / 133. Neither concealed replacement changed a protected pixel
+in 71,896,440 and 58,710,201 comparisons respectively.
 
 ## Release verification on the Mac
 
