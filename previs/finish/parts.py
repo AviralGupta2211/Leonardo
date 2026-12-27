@@ -213,11 +213,19 @@ class Room:
 
     def ready(self, part: Part) -> list[str] | None:
         """What a kept part shows, or None if it is not there or not as it was written."""
-        file = self.folder / f"{part.key}.mp4"
+        pictures = self.verified(part.key)
+        return pictures if pictures and len(pictures) == len(part.numbers) else None
+
+    def verified(self, key: str) -> list[str] | None:
+        """Both reuse and eviction require an intact part and its matching record."""
+        file = self.folder / f"{key}.mp4"
+        note = file.with_suffix(".json")
         try:
-            told = json.loads(file.with_suffix(".json").read_text("utf-8"))
-            if (told != self.seal(part.key, told["file"], told["pictures"]) or file.is_symlink()
-                    or len(told["pictures"]) != len(part.numbers) or media.file_hash(file) != told["file"]):
+            if any(p.is_symlink() or not p.is_file() for p in (file, note)):
+                return None
+            told = json.loads(note.read_text("utf-8"))
+            if (not isinstance(told["pictures"], list) or not told["pictures"]
+                    or told != self.seal(key, told["file"], told["pictures"]) or media.file_hash(file) != told["file"]):
                 return None
         except (OSError, ValueError, KeyError, TypeError):
             return None
@@ -415,20 +423,36 @@ def tidy(room: Room, parts: list[Part], limit: int) -> dict:
     pictures of this film, those far from every cut before the others, because a trim reaches them last. The
     parts of this film always stay."""
     now = {p.key for p in parts}
-    old = sorted((f for f in room.folder.glob("*.mp4") if re.fullmatch("[0-9a-f]{64}", f.stem) and f.stem not in now),
+    old = sorted((f for f in room.folder.glob("*.mp4") if re.fullmatch("[0-9a-f]{64}", f.stem)
+                  and f.stem not in now and not f.is_symlink() and f.is_file()),
                  key=lambda f: f.stat().st_mtime_ns)
     mine = sum(f.stat().st_size for f in room.folder.iterdir() if f.is_file())
     gone, size = 0, room.kept.size()
     while old and mine + size > limit:
         file = old.pop(0)
-        mine -= file.stat().st_size
-        file.with_suffix(".json").unlink(missing_ok=True)
+        if room.verified(file.stem) is None:
+            continue
+        note = file.with_suffix(".json")
+        mine -= file.stat().st_size + note.stat().st_size
+        note.unlink()
         file.unlink()
         gone += 1
     ends = [p.start for p in room.pieces[1:]] or [0]
     worth = {name: -min(abs(part.piece.start + n - end) for end in ends) + (1 << 29)
              for part in parts for n, name in zip(part.numbers, part.names, strict=True)}
     return {"parts": gone, "entries": room.kept.trim(max(0, limit - mine), worth) if mine + size > limit else 0}
+
+
+def protect_inputs(room: Room, sources: list[Path]) -> None:
+    """Keep even a valid part used as a source outside the output cache."""
+    folders = room.folder, room.kept.folder
+    if any(folder.is_symlink() for folder in folders) or any(p.is_symlink() for p in room.kept.folder.glob("??")):
+        raise media.ToolError("output cache directories must not be symlinks")
+    roots = tuple(folder.resolve() for folder in folders)
+    for source in sources:
+        path = source.resolve()
+        if any(path.is_relative_to(root) for root in roots):
+            raise media.ToolError(f"{source} is in the output cache: choose a separate output folder")
 
 
 def make(path: Path, takes: Path, out: Path, *, jobs: int = 4, wav: bool = False, limit: int = 2_000_000_000) -> dict:
@@ -438,15 +462,14 @@ def make(path: Path, takes: Path, out: Path, *, jobs: int = 4, wav: bool = False
     sources = polish._sources(path, plan, pieces, takes)
     polish.find_all(plan, pieces, path.parent, takes)
     room = Room(plan, pieces, takes, out, size, fps, crf)
-    for name in ("parts", "kept"):
-        if (out / name).is_symlink():
-            raise media.ToolError(f"{name} must be a real output directory")
+    protect_inputs(room, sources)
     targets = [out / name for name in ("film.mp4", "report.json", "reuse.json", *(["sound.wav"] if wav else []))]
     polish._protect(sources, targets)
     threads = cv2.getNumThreads()
     cv2.setNumThreads(1)  # the work is shared out by picture
     try:
         room.open(jobs)
+        protect_inputs(room, [take.store.folder for take in room.sources.values() if take.store])
         parts = room.plan_parts()
         polish._protect(sources, [room.folder / f"{key}{end}" for key in dict.fromkeys(p.key for p in parts)
                                   for end in (".mp4", ".json")])
