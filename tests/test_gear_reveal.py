@@ -1,0 +1,265 @@
+"""The gear reveal: paths, designs, store, sound, judge and the saved Blender project."""
+
+import itertools
+import json
+import subprocess
+import sys
+from math import atan2, hypot, pi
+from pathlib import Path
+
+import pytest
+
+from experiments.gear_reveal import motion, outlines
+from experiments.gear_reveal.keys import changed
+from experiments.gear_reveal.render import frames
+from experiments.gear_reveal.stage import load
+from experiments.gear_reveal.store import Mismatch, Store
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = ROOT / "experiments" / "gear_reveal"
+SHOTS = ("shot.json", "second.json")
+
+
+@pytest.fixture(params=SHOTS)
+def shot(request):
+    return load(HOME / request.param)
+
+
+def test_camera_moves_without_a_jolt(shot):
+    track = motion.camera(shot)
+    last = shot["frames"]
+    for name in ("eye", "aim", "focus"):
+        for axis in range(3):
+            x = [track.at(1 + i / 8)[name][axis] for i in range((last - 1) * 8 + 1)]
+            speed = [(b - a) * 8 for a, b in itertools.pairwise(x)]
+            turn = [abs(b - a) * 8 for a, b in itertools.pairwise(speed)]
+            assert max(turn) < 0.045, name
+    eyes = [track.at(f)["eye"] for f in range(1, last + 1)]
+    assert min(hypot(*(q - p for p, q in zip(a, b))) for a, b in itertools.pairwise(eyes)) > 0.004
+
+
+def test_longer_wide_leaves_the_macro_alone(shot):
+    held = json.loads(json.dumps(shot))
+    held["camera"]["wide_hold"] = 3
+    a, b = motion.camera(shot), motion.camera(held)
+    leave, join = shot["camera"]["wide"][-1]["frame"], shot["camera"]["macro"][0]["frame"]
+    for t in (1, leave / 2, leave, join, join + 7.25, shot["frames"]):
+        assert a.at(t) == b.at(t)
+    assert a.at(leave + 3)["eye"] != b.at(leave + 3)["eye"]
+    drift = shot["camera"]["wide"]
+    step = [(q - p) / (leave - 1) for p, q in zip(drift[0]["eye"], drift[1]["eye"])]
+    assert b.at(leave + 3)["eye"] == pytest.approx(
+        [p + 3 * s for p, s in zip(drift[1]["eye"], step)]
+    )
+
+
+def test_ball_meets_the_stop_on_the_contact_frame(shot):
+    arm = shot["arm"]
+    reach = arm["stop_radius"] + arm["ball_radius"]
+
+    def gap(t):
+        x, y = motion.tip(arm, motion.arm_angle(shot, t))
+        return hypot(x - arm["stop"][0], y - arm["stop"][1]) - reach
+
+    contact = arm["contact_frame"]
+    assert gap(contact) == pytest.approx(0, abs=1e-12)
+    assert gap(contact - 0.25) > 1e-4
+    assert min(gap(1 + i / 16) for i in range(shot["frames"] * 16)) > -1e-9
+    # The stop is hard. The arm arrives with speed left and does not coast in.
+    assert gap(contact - 1) > 0.01
+
+
+def test_workshop_light_goes_down_once(shot):
+    level = [motion.room_level(shot, f) for f in range(shot["frames"] + 1)]
+    assert level[0] == 1 and level[-1] == pytest.approx(shot["light"]["room"]["dim"])
+    assert all(a >= b for a, b in itertools.pairwise(level))
+    assert shot["light"]["room"]["fade"][1] < shot["swap_frame"]
+
+
+@pytest.mark.parametrize("name", ["shot", "second", "revision", "second-revision"])
+def test_openings_stay_inside_the_web(name):
+    shot = load(HOME / (name + ".json"))
+    designs = [*shot["web"].values(), *shot.get("web_after", {}).values()]
+    for design in designs:
+        loops = outlines.ports(design, 0.2, 0.6)
+        assert len(loops) == design["count"]
+        middles = []
+        for loop in loops:
+            area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(loop, loop[1:] + loop[:1])) / 2
+            assert area > 0
+            assert all(0.199 < hypot(*p) < 0.601 for p in loop)
+            x, y = (sum(p[i] for p in loop) / len(loop) for i in (0, 1))
+            middles.append((area, hypot(x, y), atan2(y, x)))
+        step = 2 * pi / design["count"]
+        for one, two in itertools.pairwise(middles):
+            assert one[:2] == pytest.approx(two[:2])
+            assert (two[2] - one[2]) % (2 * pi) == pytest.approx(step)
+
+
+def test_revision_changes_only_what_it_names():
+    before, after = load(HOME / "shot.json"), load(HOME / "revision.json")
+    assert {k for k in after if after[k] != before.get(k)} == {"camera", "scope", "web_after"}
+    assert after["camera"] | {"wide_hold": 0} == before["camera"] | {"wide_hold": 0}
+    assert load(HOME / "shot.json", {"arm.contact_frame": 82})["arm"]["contact_frame"] == 82
+    strip = load(HOME / "shot.json", {"light.strip.1.power": 90})["light"]["strip"]
+    assert [k["power"] for k in strip] == [80, 90, 48]
+
+
+def test_store_refuses_pictures_that_are_not_its_own(tmp_path):
+    store = Store(tmp_path / "store")
+
+    def picture(text):
+        path = tmp_path / "new.png"
+        path.write_bytes(text)
+        return path
+
+    store.put("a" * 64, 7, picture(b"seven"), 1.0)
+    store.put("b" * 64, 8, picture(b"eight"), 1.0)
+    assert store.get("a" * 64, 7)["frame"] == 7
+    assert store.get("c" * 64, 9) is None
+
+    good = store.picture("a" * 64).read_bytes()
+    store.picture("a" * 64).write_bytes(b"stale")
+    with pytest.raises(Mismatch, match="changed after"):
+        store.get("a" * 64, 7)
+    store.picture("a" * 64).write_bytes(good)
+    assert store.get("a" * 64, 7)
+
+    # A whole entry copied over another one keeps its own name inside.
+    store.picture("a" * 64).write_bytes(store.picture("b" * 64).read_bytes())
+    store.note("a" * 64).write_bytes(store.note("b" * 64).read_bytes())
+    with pytest.raises(Mismatch, match="another picture"):
+        store.get("a" * 64, 7)
+    store.drop("a" * 64)
+    assert store.get("a" * 64, 7) is None
+    assert store.get("b" * 64, 8)
+
+
+def test_frame_lists_and_changed_parts():
+    assert frames("3,7-9") == [3, 7, 8, 9]
+    a = [{"frame": 1, "key": "x", "parts": {"wheel": "1", "arm": "1"}}]
+    b = [{"frame": 1, "key": "y", "parts": {"wheel": "2", "arm": "1"}}]
+    assert changed(a, a) == [{"frame": 1, "parts": []}]
+    assert changed(a, b) == [{"frame": 1, "parts": ["wheel"]}]
+    with pytest.raises(ValueError, match="disagree"):
+        changed(a, [b[0] | {"key": "x"}])
+
+
+def test_sound_edits_stay_in_their_own_stem():
+    np = pytest.importorskip("numpy")
+    from experiments.gear_reveal import sound
+    from experiments.gear_reveal.stage import plan_for
+
+    shot = load(HOME / "shot.json")
+    plan = plan_for(shot)
+    late = load(HOME / "shot.json", {"arm.contact_frame": 82})
+    a, b = sound.stems(shot, plan), sound.stems(late, plan)
+    assert {len(x) for x in a.values()} == {shot["frames"] * 2000}
+    assert np.array_equal(a["machine"], b["machine"]) and np.array_equal(a["teeth"], b["teeth"])
+    start = [int(np.flatnonzero(np.abs(x["click"]).sum(1) > 1e-6)[0]) for x in (a, b)]
+    assert start == [77 * 2000, 81 * 2000]
+    pair = [x["click"][s : s + 9000] for x, s in zip((a, b), start)]
+    assert np.abs(pair[0] - pair[1]).max() < 1e-9
+    first = int(np.flatnonzero(np.abs(a["arm"] - b["arm"]).sum(1))[0])
+    assert first >= (shot["arm"]["turn_frame"] - 1) * 2000 - 1000
+    assert 0.4 < np.abs(sound.mix(a, shot)).max() < 0.9
+
+
+def test_finish_is_repeatable_and_keeps_the_tone():
+    np = pytest.importorskip("numpy")
+    from experiments.gear_reveal import film
+
+    look = load(HOME / "shot.json")["finish"]
+    flat = np.full((180, 320, 3), 20000, "<u2")
+    one, two = film.finish(flat, 5, look), film.finish(flat, 5, look)
+    assert np.array_equal(one, two)
+    assert not np.array_equal(one, film.finish(flat, 6, look))
+    assert abs(one.mean() - 20000) < 20
+    assert 0.3 < one.std() / 257 < 2.5
+
+
+def test_judge_hears_a_shifted_knock_and_a_moved_part():
+    np = pytest.importorskip("numpy")
+    from experiments.gear_reveal import judge
+
+    rng = np.random.default_rng(1)
+    x = rng.standard_normal((96000, 2)) * 0.002
+    x[48000:52000] += rng.standard_normal((4000, 2)) * 0.2 * np.exp(-np.arange(4000) / 800)[:, None]
+    assert judge.onset(x, 1.0) == pytest.approx(1.0, abs=0.001)
+    assert abs(judge.onset(np.roll(x, 480, 0), 1.0) - 1.01) < 0.001
+    a = rng.standard_normal(12000)
+    assert judge.lag(np.roll(a, 7), a) == 7
+
+    before = [{"frame": f, "parts": {"output": "1", "Arm | Beam": "1"}} for f in (55, 56)]
+    after = [before[0], {"frame": 56, "parts": {"output": "2", "Arm | Beam": "2"}}]
+    assert judge.outside(before, after, {"output": [56, 108], "Arm *": [56, 56]}) == []
+    assert judge.outside(before, after, {"output": [56, 108]}) == ["Arm | Beam on frame 56"]
+    assert judge.outside(before, after, {}) == ["Arm | Beam on frame 56", "output on frame 56"]
+
+    calm = np.full((270, 480, 3), 90, "u1")
+    spot = calm.copy()
+    spot[100:124, 200:224] += 40
+    assert judge.blocks(calm, calm) == 0
+    assert judge.blocks(calm, spot) > 30
+
+
+def _step(module, *args):
+    return subprocess.run(
+        [sys.executable, "-m", "experiments.gear_reveal." + module, *map(str, args)],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=ROOT,
+    )
+
+
+@pytest.fixture(scope="module")
+def saved(tmp_path_factory):
+    """Projects for the approved take, the revision and two broken ones."""
+    pytest.importorskip("bpy")
+    folder = tmp_path_factory.mktemp("takes")
+    base = HOME / "revision.json"
+    edits = {
+        "approved": {"base": str(HOME / "shot.json"), "set": {}},
+        "revision": {"base": str(base), "set": {}},
+        "early": {"base": str(base), "set": {"swap_frame": 51}},
+        "late": {"base": str(base), "set": {"swap_frame": 60}},
+    }
+    for name, shot in edits.items():
+        (folder / f"{name}.json").write_text(json.dumps(shot))
+        done = _step("stage", folder / f"{name}.json", folder / f"{name}.blend")
+        assert done.returncode == 0, done.stderr
+    return folder
+
+
+def _audit(folder, name):
+    done = _step("audit", folder / f"{name}.blend", folder / f"{name}-audit.json")
+    return done.returncode, json.loads((folder / f"{name}-audit.json").read_text())
+
+
+def test_saved_projects_pass_the_audit(saved):
+    code, report = _audit(saved, "approved")
+    assert code == 0 and report["web_change_frames"] == []
+    code, report = _audit(saved, "revision")
+    assert code == 0 and report["web_change_frames"] == [56]
+    assert report["contact"]["frame"] == 78
+    assert report["webs"]["output | before"]["openings"] == 7
+    assert report["webs"]["output | after"]["openings"] == 9
+    assert report["steady_rotation_error_rad"] < 2e-5
+
+
+@pytest.mark.parametrize("name", ["early", "late"])
+def test_audit_refuses_a_change_in_plain_sight(saved, name):
+    code, report = _audit(saved, name)
+    assert code == 1 and "the swap is not covered" in report["failures"]
+
+
+def test_keys_find_the_frames_that_change(saved):
+    rows = []
+    for name in ("approved", "revision"):
+        assert _step("keys", saved / f"{name}.blend", saved / f"{name}-keys.json").returncode == 0
+        rows.append(json.loads((saved / f"{name}-keys.json").read_text()))
+    found = {r["frame"]: r["parts"] for r in changed(*rows)}
+    assert [f for f, parts in found.items() if not parts] == [*range(1, 26), 55]
+    assert {tuple(found[f]) for f in range(26, 55)} == {("Camera",)}
+    assert {tuple(found[f]) for f in range(56, 109)} == {("output",)}

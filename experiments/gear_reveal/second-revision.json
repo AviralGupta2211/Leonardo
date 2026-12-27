@@ -1,6 +1,7 @@
 {
   "base": "second.json",
   "set": {
+    "scope": {"Camera": [23, 49], "output": [49, 96]},
     "camera.wide_hold": 3,
     "web_after": {
       "output": {"kind": "bores", "count": 9, "fill": 0.86}

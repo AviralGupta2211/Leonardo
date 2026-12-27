@@ -28,31 +28,53 @@ def _band(rng, n, low, high):
     return x / np.sqrt(np.mean(x * x))
 
 
-def _strike(rng, modes, seconds, bite):
-    """A struck part: decaying partials plus a short burst as the surfaces meet."""
-    n = int(seconds * RATE)
-    t = np.arange(n) / RATE
-    out = np.zeros(n)
-    for hertz, level, life in modes:
-        out += level * np.sin(2 * np.pi * hertz * t) * np.exp(-t / life)
-    burst = _band(rng, n, 1800, 13000) * np.exp(-t / 0.0016)
-    return out + bite * burst
+def _through(sound, response):
+    """Play a sound through a part or a room."""
+    n = len(sound) + len(response) - 1
+    size = 2 ** int(np.ceil(np.log2(n)))
+    return np.fft.irfft(np.fft.rfft(sound, size) * np.fft.rfft(response, size), size)[:n]
+
+
+def _part(rng, low, high, count, life, tilt, seconds):
+    """How a small steel part rings: many partials without a scale, the high ones die first."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    out = np.zeros(len(t))
+    for hertz in np.exp(rng.uniform(np.log(low), np.log(high), count)):
+        fade = life * (low / hertz) ** 0.6 * rng.uniform(0.6, 1.5)
+        level = (low / hertz) ** tilt * rng.exponential(1)
+        out += level * np.sin(2 * np.pi * (hertz * t + rng.random())) * np.exp(-t / fade)
+    return out / np.abs(out).max()
+
+
+def _hit(rng, part, spread, count, hard):
+    """Surfaces meet more than once within a few milliseconds. The first touch is sample 0."""
+    push, at = np.zeros(int(0.04 * RATE)), 0.0
+    for i in range(count):
+        first, width = int(at * RATE), max(2, int(hard * RATE * rng.uniform(0.6, 1.4)))
+        bump = np.hanning(width + 2)[1:-1] * 0.7**i * (1 if i == 0 else rng.uniform(-1, 1))
+        if first + width <= len(push):
+            push[first : first + width] += bump
+        at += rng.exponential(spread)
+    out = _through(push, part)
+    return out / np.abs(out).max()
+
+
+def _air(rng, track, wet):
+    """A small room around a stem."""
+    n = int(0.3 * RATE)
+    tail = np.exp(-np.arange(n) / RATE / 0.05)
+    tail[: int(0.004 * RATE)] = 0
+    out = track.copy()
+    for side in (0, 1):
+        room = _band(rng, n, 200, 5000) * tail
+        out[:, side] += wet * _through(track[:, side], room / np.sqrt(np.sum(room**2)))[: len(out)]
+    return out
 
 
 def _add(track, start, sound, left, right):
     end = min(len(track), start + len(sound))
     if start < end:
         track[start:end] += sound[: end - start, None] * np.array([left, right])
-
-
-PIN = [
-    (176, 0.55, 0.030),
-    (1260, 0.22, 0.018),
-    (2870, 0.34, 0.055),
-    (4630, 0.26, 0.085),
-    (7340, 0.15, 0.060),
-    (10350, 0.07, 0.030),
-]
 
 
 def mesh_times(shot, plan):
@@ -68,61 +90,67 @@ def mesh_times(shot, plan):
     ]
 
 
-def stems(shot, plan):
-    rng = np.random.default_rng(229)
-    n = at_frame(shot, shot["frames"] + 1)
+def machine(rng, shot, plan, n):
+    """A small gearmotor under the table: a low tone, brushes and its own fine teeth."""
     t = np.arange(n) / RATE
-    arm = shot["arm"]
-    out = {}
+    low = np.stack([_band(rng, n, 40, 260), _band(rng, n, 40, 260)], 1) * 0.008
+    hum = sum(a * np.sin(2 * np.pi * f * t + f) for f, a in ((118, 0.008), (236, 0.005)))
+    hum += _band(rng, n, 1200, 6500) * 0.0036
+    fine, pinion = _part(rng, 1200, 14000, 40, 0.008, 0.2, 0.06), np.zeros((n, 2))
+    at = 0.01
+    while at < n / RATE:
+        pan = 0.3 * rng.random()
+        touch = _hit(rng, fine, 0.002, 3, 0.0001) * rng.uniform(0.5, 1)
+        _add(pinion, int(at * RATE), touch, 1 - pan, 0.7 + pan)
+        at += rng.normal(1, 0.04) / 14
+    return _air(rng, low + hum[:, None] + pinion * 0.05, 0.3)
 
-    room = np.stack([_band(rng, n, 40, 260), _band(rng, n, 40, 260)], 1) * 0.0075
-    hum = sum(
-        a * np.sin(2 * np.pi * f * t + p)
-        for f, a, p in ((54, 0.016, 0), (108, 0.010, 1.1), (162, 0.004, 2.0), (741, 0.0011, 0.4))
-    )
-    hum *= 1 + 0.18 * np.sin(2 * np.pi * 1.82 * t)
-    out["machine"] = room + hum[:, None]
 
-    ticks = np.zeros((n, 2))
+def teeth(rng, shot, plan, n):
+    """One light touch of steel for each driver tooth, closer as the camera moves in."""
+    tooth, ticks = _part(rng, 1500, 12000, 30, 0.04, 0.3, 0.3), np.zeros((n, 2))
     for i, frame in enumerate(mesh_times(shot, plan)):
         near = np.interp(frame, [1, 40, 80, shot["frames"]], [0.35, 0.55, 0.9, 1.0])
-        modes = [
-            (f * (1 + 0.012 * rng.standard_normal()), a, d)
-            for f, a, d in ((410, 0.30, 0.012), (1930, 0.20, 0.010), (3480, 0.12, 0.012))
-        ]
-        _add(
-            ticks,
-            at_frame(shot, frame),
-            _strike(rng, modes, 0.12, 0.10) * 0.055 * near,
-            0.9 if i % 2 else 1.0,
-            1.0 if i % 2 else 0.85,
-        )
-    out["teeth"] = ticks
+        touch = _hit(rng, tooth, 0.002, 2, 0.0001) * rng.uniform(0.7, 1) * near
+        _add(ticks, at_frame(shot, frame), touch, *((1.0, 0.8) if i % 2 else (0.8, 1.0)))
+    return _air(rng, ticks * 0.17, 0.25)
 
-    # Air and a soft bearing whirr follow the arm's real speed. Pass is loudest at the lens.
+
+def arm(rng, shot, plan, n):
+    """Air and a soft bearing whirr that follow the arm's real speed, loudest at the lens."""
+    frame = 1 + np.arange(n) / RATE * shot["fps"]
     grid = np.arange(0, shot["frames"] + 1.01, 0.25)
     speed = np.abs(np.gradient([motion.arm_angle(shot, 1 + g) for g in grid], grid))
-    swing = np.interp(t * shot["fps"], grid, speed / speed.max())
-    swing[at_frame(shot, arm["contact_frame"]) :] = 0
-    frame = 1 + t * shot["fps"]
+    swing = np.interp(frame - 1, grid, speed / 0.06)
+    swing[at_frame(shot, shot["arm"]["contact_frame"]) :] = 0
     close = np.exp(-(((frame - shot["swap_frame"]) / 5.5) ** 2))
-    air = _band(rng, n, 160, 900) * close * 0.075 + _band(rng, n, 900, 4200) * close**2 * 0.020
-    whirr = _band(rng, n, 1500, 2600) * 0.006
+    air = _band(rng, n, 160, 900) * close * 0.05 + _band(rng, n, 900, 4200) * close**2 * 0.06
     side = np.clip((frame - shot["swap_frame"]) / 14, -1, 1)
     pan = np.stack([np.sqrt((1 + side) / 2), np.sqrt((1 - side) / 2)], 1)
-    out["arm"] = ((air + whirr) * swing)[:, None] * pan * 1.2
+    return ((air + _band(rng, n, 1500, 2600) * 0.02) * swing)[:, None] * pan
 
-    click = np.zeros((n, 2))
-    start = at_frame(shot, arm["contact_frame"])
-    _add(click, start, _strike(rng, PIN, 0.9, 0.55) * 0.42, 1.0, 0.78)
-    second = at_frame(shot, arm["contact_frame"] + arm["rebound_frames"])
-    _add(click, second, _strike(rng, PIN, 0.6, 0.35) * 0.075, 1.0, 0.8)
-    tail = np.zeros((n, 2))
-    for delay, level in ((0.031, 0.10), (0.047, 0.07), (0.073, 0.05), (0.101, 0.03)):
-        k = int(delay * RATE)
-        tail[k:] += level * click[: n - k, ::-1]
-    out["click"] = click + tail
-    return {name: sound * shot["sound"][name] for name, sound in out.items()}
+
+def click(rng, shot, plan, n):
+    """The ball knocks on the stop, lifts a little and settles."""
+    pin, track = _part(rng, 900, 14000, 40, 0.09, 0.3, 0.9), np.zeros((n, 2))
+    knock, contact = shot["arm"], shot["arm"]["contact_frame"]
+    _add(track, at_frame(shot, contact), _hit(rng, pin, 0.0025, 3, 0.0003), 1.0, 0.8)
+    settle = _hit(rng, pin, 0.0025, 2, 0.0003) * 0.2
+    _add(track, at_frame(shot, contact + knock["rebound_frames"]), settle, 1.0, 0.8)
+    return _air(rng, track * 0.6, 0.3)
+
+
+# The numbers choose how each part happens to ring. 13 gives the stop a clean steel knock.
+STEMS = {"machine": (machine, 0), "teeth": (teeth, 1), "arm": (arm, 2), "click": (click, 13)}
+
+
+def stems(shot, plan):
+    """Every stem has its own chance, so an edit to one leaves the others alone."""
+    n = at_frame(shot, shot["frames"] + 1)
+    return {
+        name: play(np.random.default_rng([229, seed]), shot, plan, n) * shot["sound"][name]
+        for name, (play, seed) in STEMS.items()
+    }
 
 
 def mix(parts, shot):

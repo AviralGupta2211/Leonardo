@@ -4,6 +4,8 @@ It opens the saved project again, renders again from it, and decodes the deliver
 Every frame gets a quick small render. A few get a full render that must match exactly.
 
 python -m experiments.gear_reveal.judge TAKE_DIR REPORT.json [--against APPROVED_DIR] [--exact 6]
+
+With --work DIR the judge keeps its own renders, filed under the project they came from.
 """
 
 import argparse
@@ -235,27 +237,31 @@ def exact_look(take, shot, numbers, work):
     return out
 
 
-def kept(keys, before, promise):
-    """Parts that the plan promised to leave alone, checked in both saved projects."""
-    broken = []
-    for pattern, (first, last) in promise.items():
-        hits = 0
-        for a, b in zip(before, keys, strict=True):
-            if not first <= a["frame"] <= last:
+def outside(before, keys, scope):
+    """Changes that the plan did not ask for, found in the two saved projects."""
+    out = []
+    for a, b in zip(before, keys, strict=True):
+        for name in sorted({*a["parts"], *b["parts"]}):
+            if a["parts"].get(name) == b["parts"].get(name):
                 continue
-            names = fnmatch.filter({*a["parts"], *b["parts"]}, pattern)
-            hits += len(names)
-            broken += [
-                f"{n} on frame {a['frame']}"
-                for n in names
-                if a["parts"].get(n) != b["parts"].get(n)
-            ]
-        if not hits:
-            broken.append(pattern + " matches nothing")
-    return broken
+            asked = [r for p, r in scope.items() if fnmatch.fnmatchcase(name, p)]
+            if not any(first <= a["frame"] <= last for first, last in asked):
+                out.append(f"{name} on frame {a['frame']}")
+    return out
 
 
-def judge(take, against=None, exact=6, small=True):
+def sound_outside(before, after, scope, fps):
+    """Frames whose sound samples differ although the plan did not ask for it."""
+    with wave.open(str(before)) as f, wave.open(str(after)) as g:
+        a, b = (np.frombuffer(x.readframes(x.getnframes()), "<i2") for x in (f, g))
+    if len(a) != len(b):
+        return ["length"]
+    moved = np.unique(np.flatnonzero(a != b) // 2 * fps // 48000 + 1)
+    first, last = scope.get("sound", (0, -1))
+    return [int(f) for f in moved if not first <= f <= last]
+
+
+def judge(take, against=None, exact=6, small=True, keep=None):
     take = Path(take)
     shot = json.loads((take / "shot.json").read_text())
     tests, facts = {}, {}
@@ -266,6 +272,9 @@ def judge(take, against=None, exact=6, small=True):
 
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
+        if keep:
+            work = Path(keep) / hashlib.sha256((take / "take.blend").read_bytes()).hexdigest()[:16]
+            work.mkdir(parents=True, exist_ok=True)
         tests["project passes the audit"] = _module(
             "audit", take / "take.blend", work / "audit.json"
         )
@@ -293,13 +302,15 @@ def judge(take, against=None, exact=6, small=True):
                 for f in same
                 if _picture_hash(against / "frames", f) != _picture_hash(take / "frames", f)
             ]
-            broken = kept(keys, before, shot.get("keep", {}))
+            scope = shot.get("scope", {})
+            extra = outside(before, keys, scope)
+            wav = [d / "sound" / "mix.wav" for d in (against, take)]
+            loud = sound_outside(*wav, scope, shot["fps"])
             tests["unchanged frames are the approved ones"] = not differ
-            tests["the plan's promises hold"] = not broken
-            facts |= {"changed_frames": changed, "differ": differ, "broken_promises": broken[:20]}
-            if shot.get("keep_sound"):
-                pair = [(d / "sound" / "mix.wav").read_bytes() for d in (against, take)]
-                tests["the sound is the approved one"] = pair[0] == pair[1]
+            tests["nothing changed that the plan does not name"] = not extra
+            tests["the sound changed only where the plan says"] = not loud
+            facts |= {"changed_frames": changed, "differ": differ}
+            facts |= {"changes_outside_plan": extra[:20], "sound_outside_plan": loud[:20]}
 
         if small:
             looks = quick_look(take, shot, work)
@@ -334,8 +345,9 @@ if __name__ == "__main__":
     p.add_argument("--against", type=Path)
     p.add_argument("--exact", type=int, default=6, help="frames to render again at full size")
     p.add_argument("--skip-small", action="store_true")
+    p.add_argument("--work", type=Path)
     a = p.parse_args()
-    r = judge(a.take, a.against, a.exact, not a.skip_small)
+    r = judge(a.take, a.against, a.exact, not a.skip_small, a.work)
     a.report.write_text(json.dumps(r, indent=1) + "\n")
     print(json.dumps(r["tests"], indent=1))
     raise SystemExit(0 if r["passed"] else 1)

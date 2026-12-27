@@ -1,0 +1,162 @@
+"""Test the edit tools on a small copy of the film: edits, undo, faults and repair.
+
+Every edit is made twice, once with reuse and once from nothing. Both must agree in every
+picture, every sound sample and every byte of the film. Then a finished take is broken in
+several ways. The judge must refuse each one and accept the clean take again.
+
+python -m experiments.gear_reveal.proof OUT [--size 320x180] [--samples 4]
+"""
+
+import argparse
+import json
+import shutil
+from pathlib import Path
+
+from experiments.gear_reveal import faults
+from experiments.gear_reveal.judge import judge
+from experiments.gear_reveal.store import Mismatch, Store
+from experiments.gear_reveal.take import make
+
+HERE = Path(__file__).resolve().parent
+LATER = {
+    "arm.contact_frame": 80,
+    "scope": {"Arm *": [40, 86], "sound": [39, 108]},
+}
+EDITS = {
+    "approved": ("shot.json", {}, None),
+    "revision": ("revision.json", {}, "approved"),
+    "moved contact": ("revision.json", LATER, "revision"),
+    "new light": (
+        "revision.json",
+        {"light.boxes.2.power": 70, "scope": {"Lamp": [1, 108]}},
+        "revision",
+    ),
+    "sound only": (
+        "revision.json",
+        {"sound.click": 0.7, "scope": {"sound": [78, 108]}},
+        "revision",
+    ),
+    "undo": ("shot.json", {}, "approved"),
+}
+
+
+def same(a, b):
+    """Do two takes agree in every picture, sound sample and film byte?"""
+    return {
+        "pictures": [f["sha256"] for f in a["frames"]] == [f["sha256"] for f in b["frames"]],
+        "sound": a["sound_sha256"] == b["sound_sha256"],
+        "film": a["film_sha256"] == b["film_sha256"],
+    }
+
+
+def edits(out, small, threads, names=EDITS):
+    rows, takes = {}, {}
+    for name in names:
+        shot, changes, _ = EDITS[name]
+        changes = small | changes
+        folder = out / name.replace(" ", "-")
+        fast = make(HERE / shot, folder, out / "store", changes, threads=threads)
+        alone = out / ("alone-" + folder.name)
+        full = make(HERE / shot, alone, out / "stores" / folder.name, changes, threads=threads)
+        takes[name] = fast
+        rows[name] = {
+            "rendered": len(fast["rendered"]),
+            "reused": fast["reused"],
+            "picture_track_reused": fast["picture_track_reused"],
+            "seconds_with_reuse": round(sum(fast["seconds"].values()), 1),
+            "seconds_from_nothing": round(sum(full["seconds"].values()), 1),
+            "same_as_from_nothing": same(fast, full),
+        }
+    if "undo" in takes and "approved" in takes:
+        rows["undo"]["same_as_approved"] = same(takes["undo"], takes["approved"])
+    return rows
+
+
+def refusals(out, exact):
+    """Plant every fault in the finished revision and note which tests refuse it."""
+    good, before, work = out / "revision", out / "approved", out / "judge"
+    clean = judge(good, before, exact, keep=work)
+    rows = {"clean": {"passed": clean["passed"], "failed_tests": _failed(clean)}}
+    for kind in faults.KINDS:
+        broken = out / ("fault-" + kind)
+        if broken.exists():
+            shutil.rmtree(broken)
+        faults.plant(kind, good, broken, before)
+        verdict = judge(broken, before, exact, keep=work)
+        rows[kind] = {"passed": verdict["passed"], "failed_tests": _failed(verdict)}
+    return rows, clean
+
+
+def _failed(verdict):
+    return [name for name, ok in verdict["tests"].items() if not ok]
+
+
+def spoiled_store(out, small, threads, exact):
+    """Three wrong entries. The store sees two. The third looks right and needs the judge."""
+    first = json.loads((out / "revision" / "take.json").read_text())
+    name = {f["frame"]: f["key"] for f in first["frames"]}
+    rows = {}
+
+    def again(folder, store):
+        return make(HERE / "revision.json", out / folder, store, small, threads=threads)
+
+    for kind in ("changed picture", "entry of another frame", "forged entry"):
+        folder = out / ("store-" + kind.replace(" ", "-"))
+        if folder.exists():
+            shutil.rmtree(folder)
+        shutil.copytree(out / "store", folder)
+        store = Store(folder)
+        wrong, right = name[63], name[62]
+        shutil.copyfile(store.picture(wrong), store.picture(right))
+        if kind == "entry of another frame":
+            shutil.copyfile(store.note(wrong), store.note(right))
+        if kind == "forged entry":
+            record = json.loads(store.note(wrong).read_text())
+            store.note(right).write_text(json.dumps(record | {"key": right, "frame": 62}))
+        take = "take-" + folder.name
+        if (out / take).exists():
+            shutil.rmtree(out / take)
+        try:
+            again(take, folder)
+            verdict = judge(out / take, out / "approved", exact, keep=out / "judge")
+            rows[kind] = {"refused_by": "judge" if not verdict["passed"] else None}
+            rows[kind]["failed_tests"] = _failed(verdict)
+        except Mismatch as error:
+            rows[kind] = {"refused_by": "store", "message": str(error)}
+        store.drop(right)
+        shutil.rmtree(out / take, ignore_errors=True)
+        mended = again(take, folder)
+        rows[kind]["repair"] = {"rendered": mended["rendered"], **same(mended, first)}
+    return rows
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("out", type=Path)
+    p.add_argument("--size", default="320x180")
+    p.add_argument("--samples", type=int, default=4)
+    p.add_argument("--threads", type=int, default=0)
+    p.add_argument("--exact", type=int, default=6)
+    a = p.parse_args()
+    small = {"size": [int(v) for v in a.size.split("x")], "render.samples": a.samples}
+    a.out.mkdir(parents=True, exist_ok=True)
+    report = {"size": small["size"], "samples": a.samples}
+    report["edits"] = edits(a.out, small, a.threads)
+    report["faults"], clean = refusals(a.out, a.exact)
+    report["store"] = spoiled_store(a.out, small, a.threads, a.exact)
+    report["clean_take"] = clean
+    passed = all(all(r["same_as_from_nothing"].values()) for r in report["edits"].values())
+    passed &= all(report["edits"]["undo"]["same_as_approved"].values())
+    passed &= clean["passed"] and not any(
+        r["passed"] for k, r in report["faults"].items() if k != "clean"
+    )
+    for row in report["store"].values():
+        passed &= bool(row["refused_by"]) and row["repair"]["film"]
+    report["passed"] = bool(passed)
+    (a.out / "proof.json").write_text(json.dumps(report, indent=1) + "\n")
+    print(json.dumps({k: report[k] for k in ("passed", "edits", "faults", "store")}, indent=1))
+    raise SystemExit(0 if passed else 1)
+
+
+if __name__ == "__main__":
+    main()
