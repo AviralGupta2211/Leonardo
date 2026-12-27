@@ -77,7 +77,8 @@ class Desk:
 
     def make(self, given: dict, by: int = 0, gain: float = 0.0) -> dict:
         began = time.perf_counter()
-        self.did = build.build_kept(self.folder / "shot", given, self.folder / "layers", self.size, self.crf, JOBS)
+        self.did = build.build_kept(self.folder / "shot", given, self.folder / "layers", self.size, self.crf, JOBS,
+                                    refresh=True)
         direct(self.folder / "shot", by, gain)
         report = parts.make(self.folder / "shot/plan.json", self.folder / "shot", self.folder / "film", jobs=JOBS, wav=True)
         return {**report["reuse"], "seconds": round(time.perf_counter() - began, 2)}
