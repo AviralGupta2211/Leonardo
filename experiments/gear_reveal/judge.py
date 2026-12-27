@@ -35,6 +35,10 @@ def small(shot):
     return round(width * part), round(height * part)
 
 
+def _hash(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def _tool(*args):
     return subprocess.run(list(map(str, args)), check=True, capture_output=True).stdout
 
@@ -281,6 +285,15 @@ def sound_outside(before, after, scope, fps):
     return [int(f) for f in moved if not first <= f <= last]
 
 
+def locked(take):
+    """Are the files of an approved take still the ones that its record names?"""
+    record = json.loads((take / "take.json").read_text())
+    names = {f"frames/{f['frame']:04d}.png": f["sha256"] for f in record["frames"]}
+    names |= {"film.mp4": record["film_sha256"], "sound/mix.wav": record["sound_sha256"]}
+    names |= {"take.blend": record["project_sha256"], "shot.json": record["shot_sha256"]}
+    return all((take / p).exists() and _hash(take / p) == name for p, name in names.items())
+
+
 def judge(take, against=None, exact=6, quick=True, keep=None):
     take = Path(take)
     shot = json.loads((take / "shot.json").read_text())
@@ -293,7 +306,7 @@ def judge(take, against=None, exact=6, quick=True, keep=None):
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         if keep:
-            work = Path(keep) / hashlib.sha256((take / "take.blend").read_bytes()).hexdigest()[:16]
+            work = Path(keep) / _hash(take / "take.blend")[:16]
             work.mkdir(parents=True, exist_ok=True)
         tests["project passes the audit"] = _module(
             "audit", take / "take.blend", work / "audit.json"
@@ -312,6 +325,7 @@ def judge(take, against=None, exact=6, quick=True, keep=None):
         changed, untouched = list(range(1, shot["frames"] + 1)), []
         if against:
             against = Path(against)
+            tests["the approved take is untouched"] = locked(against)
             if not _module("keys", against / "take.blend", work / "before.json"):
                 raise ValueError("The approved project cannot be named")
             before = json.loads((work / "before.json").read_text())
@@ -334,7 +348,7 @@ def judge(take, against=None, exact=6, quick=True, keep=None):
 
         # The names could miss something, so a few frames that count as untouched are rendered
         # too. The film decides which ones, so the maker cannot know them beforehand.
-        luck = random.Random(hashlib.sha256((take / "film.mp4").read_bytes()).hexdigest())
+        luck = random.Random(_hash(take / "film.mp4"))
         luck.shuffle(untouched)
         worst = []
         if quick:

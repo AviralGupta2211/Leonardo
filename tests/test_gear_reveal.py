@@ -13,7 +13,7 @@ from experiments.gear_reveal import motion, outlines
 from experiments.gear_reveal.keys import changed
 from experiments.gear_reveal.render import frames
 from experiments.gear_reveal.stage import load
-from experiments.gear_reveal.store import Mismatch, Store
+from experiments.gear_reveal.store import Mismatch, Store, sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / "experiments" / "gear_reveal"
@@ -214,6 +214,28 @@ def test_judge_hears_a_shifted_knock_and_a_moved_part():
     spot[96:136, 200:240] += 60
     assert judge.blocks(calm, calm) == 0
     assert judge.blocks(calm, spot) > judge.WRONG
+
+
+def test_judge_sees_a_change_in_the_approved_take(tmp_path):
+    pytest.importorskip("numpy")
+    from experiments.gear_reveal import judge
+
+    names = {
+        "film_sha256": "film.mp4",
+        "sound_sha256": "sound/mix.wav",
+        "project_sha256": "take.blend",
+        "shot_sha256": "shot.json",
+    }
+    for folder in ("frames", "sound"):
+        (tmp_path / folder).mkdir()
+    for name in ("frames/0001.png", *names.values()):
+        (tmp_path / name).write_text(name)
+    record = {key: sha256(tmp_path / name) for key, name in names.items()}
+    record["frames"] = [{"frame": 1, "sha256": sha256(tmp_path / "frames" / "0001.png")}]
+    (tmp_path / "take.json").write_text(json.dumps(record))
+    assert judge.locked(tmp_path)
+    (tmp_path / "frames" / "0001.png").write_text("touched up")
+    assert not judge.locked(tmp_path)
 
 
 def _step(module, *args):
