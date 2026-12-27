@@ -22,6 +22,13 @@ if [ "${2:-}" = speed ]; then
   gear speed "$out/approved" "$out/revision" "$out/speed/trials" --frames 64,77,90,102 \
     --fewer 45 --crop lettering:90:300:420 --crop bearing:77:1150:700
   gear speed "$out/approved" "$out/revision" "$out/speed/kept" --frames 57-108 --kept
+  # Another machine, light and camera, fixed before anything here was tuned.
+  for name in second second-revision; do
+    mkdir -p "$out/speed/$name"
+    gear stage $here/$name.json "$out/speed/$name/take.blend"
+  done
+  gear speed "$out/speed/second" "$out/speed/second-revision" "$out/speed/second-trials" \
+    --frames 52,70,84 --arms usual,paths
   exit
 fi
 
@@ -36,3 +43,15 @@ gear changes "$out/approved" "$out/revision" "$out/changes"
 gear boards "$out/approved" "$out/revision" "$out/boards" --changes "$out/changes"
 gear reference "$out/approved" "$out/reference" --crop teeth:94-96:300:420 \
   --crop hub:66-67:1160:400 --crop bearing:85-86:1100:800 --crop "fast teeth:42-43:400:500"
+
+# What two small notes cost at full size: a softer knock, and the way back.
+gear take $here/revision.json "$out/softer" --store "$out/store" --set sound.click=0.7
+gear take $here/shot.json "$out/undo" --store "$out/store"
+
+# Another machine, light and camera, as a small film with the same tools.
+small=(--store "$out/second/store" --set "size=[480,270]" --set render.samples=16)
+gear take $here/second.json "$out/second/approved" "${small[@]}"
+gear judge "$out/second/approved" "$out/second/approved-judge.json" --exact 2
+gear take $here/second-revision.json "$out/second/revision" "${small[@]}"
+gear judge "$out/second/revision" "$out/second/revision-judge.json" \
+  --against "$out/second/approved" --exact 2
