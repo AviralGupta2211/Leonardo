@@ -22,9 +22,9 @@ holds the conventions. Each module has a page in [kit/docs](kit/docs).
 | Film | What it is | Length | Final render on 4 cores |
 |---|---|---|---|
 | [event-horizon](event-horizon/README.md) | A black hole and its disk, light bent exactly, ending on a title | 19.75 s | 29 minutes |
-| [endgame](endgame/README.md) | The last move of a chess game in glass and brass, with a rack focus | 10 s | 26 minutes |
+| [endgame](endgame/README.md) | The last move of a chess game in glass and brass, with a rack focus | 10 s | 63 minutes |
 | [flood](flood/README.md) | An open ocean at dawn, a buoy and a lighthouse | 11 s | about 30 minutes |
-| [break](break/README.md) | A wrecking ball through a brick wall, two shots in slow motion | 10 s | 35 minutes |
+| [break](break/README.md) | A wrecking ball through a brick wall, two shots in slow motion | 10 s | 2 hours 3 minutes |
 | [chase](chase/README.md) | A motion guide in flat colours: a runner, a car, a corner | 12.5 s | seconds per shot |
 | [template](template/film.cpp) | The starter film: a ball rolls up to a brass slab | 8 s | not rendered as a final |
 | [reel](reel/film.cpp) | The two title cards of the showcase reel | 6.5 s | 2 minutes |
@@ -48,7 +48,8 @@ cut detection, loudness, flicker, a comparison of two renders, and `review.py` f
 ## Limits worth knowing first
 
 - People drawn by code look like mannequins. Use them for guides, or keep them small.
-- One frame costs seconds, not milliseconds: a ten-second film is twenty to thirty minutes.
+- One frame costs seconds, not milliseconds: a ten-second film at full size is half an hour to
+  two hours, and most of the two hours is blur (the wall film's slow-motion shots).
 - The denoiser works on one frame at a time, so a subject can shimmer at low sample counts. Set
   `film.temporal.radius = 3` for a final and each frame also uses the samples of three frames on
   each side ([kit/docs/temporal.md](kit/docs/temporal.md)). Judge the result on crops at full

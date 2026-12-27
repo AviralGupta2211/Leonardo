@@ -114,10 +114,10 @@ Measured on a 4-core machine at 1920 by 804.
 |---|---|---|
 | Chess still, glass pieces, 16 samples: mean error against a 112-sample reference, 8-bit steps | 3.34 | 1.19 |
 | The same on the king | 5.32 | 2.36 |
-| Chess film: wobble of the pieces from frame to frame, 8-bit steps | 5.6 to 7.3 | 1.5 to 1.6 |
-| Chess film: `flicker.py` worst patch, shot 1 | 4.66 (rendered at two thirds size) | 1.71 |
+| Chess film, shot 1: mean change of the glass pieces from one frame to the next, 8-bit steps (boxes in `films/endgame/README.md`) | 6.9 to 10.7 (rendered at two thirds size) | 1.6 to 4.3 |
+| Chess film: `flicker.py` worst patch, shot 1 | 4.66 (rendered at two thirds size) | 1.66 |
 | Mean brightness of the still against the reference | 3.4% low (the denoiser dims what it cannot resolve) | 0.4% high |
-| Time for one film frame, chess | 13 s | 12 s a frame over the film; 80 s for a lone still |
+| Time for one film frame, chess | 13 s | 9 to 22 s over the film (63 minutes for 240 frames); about four minutes for a lone still |
 
 The step itself takes about 0.7 s a frame at this size: 0.1 s to prepare a frame and 0.6 s to
 gather seven, measured while a render had all four cores. Where the picture is mostly blur the

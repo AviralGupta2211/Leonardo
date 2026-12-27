@@ -131,16 +131,21 @@ Measured on a 4-core cloud machine at 1920x804:
 | Preview | quarter size, 8 samples | 0.3 to 1.5 |
 | Black hole, no denoiser | 9 samples | 2.2 to 3 |
 | Ocean at dawn | 16 samples, denoised | 5 to 6.5 |
-| Glass and brass close-up | two-thirds size, 16 samples, denoised | 6.5 |
-| Brick wall coming down in sunlight | two-thirds size, 16 samples, denoised | 4.4 to 11.5 |
+| Glass and brass close-up | full size, 16 samples, three frames each side, denoised | 9 to 22 |
+| Brick wall and yard, wide | full size, 4 samples, three frames each side, denoised | 5 to 15 |
+| The same wall bursting in slow motion | the same, with blur drawn four times over | 42 to 72 |
 | A new look from saved frames | `--regrade` | 0.25 |
 
-So a 10-second film is 240 frames and 15 to 35 minutes. Before a final, render `--stills 1` and
-multiply the seconds per frame by the frame count. Ways to buy time, best first: render at
-two-thirds size and let the grade enlarge it; 16 samples with the denoiser instead of 64 without;
-keep shots short; raise samples only on the frames that need them (wrap `film.render` and change
-`job.q.spp`); `--resume` after any stop. Subagents on the same machine share the same cores:
-rendering two films at once takes as long as one after the other.
+So a 10-second film is 240 frames and a quarter of an hour to two hours. Before a final, render
+`--stills 1` and multiply the seconds per frame by the frame count; a shot where most of the
+picture is in flight or out of focus costs three to four times its still frames, because blur is
+the one thing frames cannot share. Ways to buy time, best first: let frames share samples and cut
+the samples to match (16 where glass and metal fill the frame, 4 on matt surfaces in sunlight);
+keep shots short; lower `film.temporal.streak` where blur covers most of the picture; raise
+samples only on the frames that need them (wrap `film.render` and change `job.q.spp`); `--resume`
+after any stop. Do not buy time by rendering below full size: the enlargement softens every edge,
+and the first viewer of two films made that way called them degraded. Subagents on the same
+machine share the same cores: rendering two films at once takes as long as one after the other.
 
 ## Module map
 
@@ -228,6 +233,8 @@ A guide is read by a video model, not by a person.
 | Flicker report fails on a preview | Eight-sample grain reads as shimmer | Judge flicker on the final or on stills, not on previews |
 | Shimmer over the limit at the same level in every shot of a final | The look's grain, not the render: 0.02 is heavy on a bright picture | Build with the grain at 0, `--regrade`, measure again. If that is steady, lower the grain (0.009 to 0.012 on bright pictures) and `--regrade`; more samples will not help |
 | Shimmer over the limit only in a shot whose camera pans or tilts over brick, gravel or foliage | Fine texture sliding a pixel or two a frame: `flicker.py` takes slow movement for stillness and counts the sliding grain as wobble | Take the worst patch from three frames in a row at full size. If the surface is the same in all three, say so in the film's README with the numbers and leave the review failing; do not raise the limit. If it crawls, it is noise: see the rows above |
+| Fine bright speckle on a rough surface in shade, which the denoiser leaves | The filter steers by the shading normal: relief in `Surface::normal` gives every pixel its own direction, so few neighbours count as the same surface | `post::DenoiseParams::flat_normal = 0.85` in `film.denoise`: each pixel of a flat face is steered by the mean normal around it (`films/break` does it in two shots). Texture is in the albedo and stays |
+| Grain in a band or patch of a surface that is clean beside it, in a shot where nothing there moves | A step after the filter gave those pixels their unfiltered samples back, because something reported them as moving (`keep_motion`, the blur marking, or a film's own repair) | Save `f.color` before and after each step of `film.denoise` and compare one crop: the step after which the grain is back is the cause. Then count the pixels of `f.motion` longer than 3 px on that frame. The chess film's board had 45, on triangles a thousand times longer than wide (repaired in the kit, and the test is in `render_test.cpp`) |
 | `review.py` reports a true peak over -1 dBTP although the score's own line says -1.07 | The film file carries AAC, and the encoder adds a fraction of a decibel where the limiter works hard | `mix.master.ceiling_db = -1.5f` in `film.score`, then run the final again with `--resume`: the shots are kept and only the sound and the join are redone |
 | A particle fluid renders as a white blob | Splashing particles without a meshed surface | Use the ocean surface for open water; keep particle water for spray |
 | A check fails with "no clear motion" | The camera tracks the object, so it is still on screen | Check `still()` in that shot and direction in the shots around it |
