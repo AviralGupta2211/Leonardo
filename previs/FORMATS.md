@@ -333,6 +333,10 @@ movement stands under `cameras`, and `view`, `hand` and `rumble` are no longer s
 
 - **Two pieces with one camera** are one shot, before and after a split. Two uses that should be directed
   apart need two cameras. A camera belongs to one take.
+- When a take has its own sound, `split` keeps the mix settings on the first piece and writes
+  `"own": {"continue": true}` on the following piece. Moving the internal cut keeps the original
+  sound, lead and fade across both parts. A continuation needs consecutive frames of the same
+  take at the same speed. To edit their sound independently, give each piece its own mix settings.
 - **A slower, faster or held piece** slows, speeds up or holds its camera too.
 - **On the clock of the film** stay grain, rain, fades, `rumble` and a jolt with `at`. A jolt with `camera` and
   `frame` stays on that frame of the take. Every jolt needs an `id`. `side` is 1 or -1, `reach` is how many
