@@ -293,15 +293,24 @@ def markdown(result: dict, timeline: lt.Timeline) -> str:
               f"- Flash frames: {frame_list(cuts['flashes'])}"]
 
     lines += ["", "### Picture stability (flicker.py)", ""]
+    grid = flicker["settings"].get("patch_grid", [0, 0])
     rows = [[f"{s['shot']:02d} {s['name']}", f"{s['luma_min']:.3f} to {s['luma_max']:.3f}",
              f"{s['pump']:.4f}", f"{s['shimmer_mean']:.2f}", f"{s['shimmer_p95']:.2f}",
-             s["shimmer_worst_frame"], f"{s['steady_area']:.0%}"] for s in flicker["shots"]]
+             s["shimmer_worst_frame"],
+             (f"{s.get('shimmer_patch', 0):.2f} (column {s.get('shimmer_patch_at', [0, 0])[0]}, "
+              f"row {s.get('shimmer_patch_at', [0, 0])[1]})"),
+             f"{s['steady_area']:.0%}"] for s in flicker["shots"]]
     lines.append(lt.md_table(["Shot", "Mean luma range", "Pump", "Shimmer mean", "Shimmer p95",
-                              "Worst frame", "Area measured"], rows))
+                              "Worst frame", "Worst patch", "Area measured"], rows))
     jumps = ", ".join(f"frame {j['frame']} ({j['delta']:+.3f})" for j in flicker["jumps"])
     lines += ["", f"- Luma jumps inside a shot: {jumps or 'none'}",
               ("- Shimmer is in 8-bit steps, measured where the picture holds still; grain reads "
-              "as shimmer too, so compare shots with each other."), "", "![flicker](flicker.png)"]
+               "as shimmer too, so compare shots with each other."),
+              (f"- Worst patch: the picture is cut into {grid[0]} columns and {grid[1]} rows, "
+               "counted from the top left, and each patch is averaged over the shot. A subject "
+               "that boils in front of a quiet background shows here and not in the mean. Open "
+               "that part of a few frames at full size before trusting either number."),
+              "", "![flicker](flicker.png)"]
 
     lines += ["", "### Sound (sound.py)", ""]
     if not sound["audio"]:

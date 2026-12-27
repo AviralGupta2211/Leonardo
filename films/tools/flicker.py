@@ -10,9 +10,14 @@ Three things are measured on every frame:
               whole is holding still: the mean of |(before + after) / 2 - this| in 8-bit steps.
               For plain noise this is close to the noise's standard deviation. Fine detail that
               crawls (aliasing) and a denoiser that boils both raise it; so does film grain.
+  patch       the same wobble for the part of the picture that has most of it. The frame is cut
+              into eight columns of about square patches and each is averaged over the shot. A
+              subject that boils in front of a quiet background (glass, hair, a blurred rim)
+              fills a patch or two and hardly moves the frame's own average.
 
 Cuts come from timeline.json when there is one, otherwise they are detected. Exit code 0: steady.
-1: a luma jump inside a shot, a shot that pumps, or shimmer above --max-shimmer. 2: could not run.
+1: a luma jump inside a shot, a shot that pumps, shimmer above --max-shimmer or a patch above
+--max-patch. 2: could not run.
 """
 
 from __future__ import annotations
@@ -23,6 +28,9 @@ from pathlib import Path
 
 import cuts as cuts_tool
 import lktools as lt
+
+PATCH_COLUMNS = 8    # patches across the picture
+PATCH_STILL = 0.25   # share of a patch that must hold still in a frame for the frame to count
 
 
 def measure(video, *, width: int = 480, still_level: int = 2) -> dict:
@@ -37,6 +45,11 @@ def measure(video, *, width: int = 480, still_level: int = 2) -> dict:
     modules = lt.pil()
     chops, stat, blur = modules.ImageChops, modules.ImageStat.Stat, modules.ImageFilter.BoxBlur(2)
     luma, change, shimmer, steady = [], [], [0.0], [0.0]
+    cols = PATCH_COLUMNS
+    rows = max(2, round(cols * h / w))
+    boxes = [(c * w // cols, r * h // rows, (c + 1) * w // cols, (r + 1) * h // rows)
+             for r in range(rows) for c in range(cols)]
+    patches = [[None] * len(boxes)]  # per frame, per patch: shimmer, or None where it moved
     older = None  # (luma image, blurred luma, rgb) of the two frames before
     old = None
     for _, raw in lt.read_frames(video, size=(w, h), flags="neighbor", info=info):
@@ -54,19 +67,48 @@ def measure(video, *, width: int = 480, still_level: int = 2) -> dict:
             area = stat(mask).mean[0] / 255
             steady.append(area)
             shimmer.append(stat(wobble, mask).mean[0] if area > 0.02 else 0.0)
+            row = []
+            for box in boxes:
+                part = mask.crop(box)
+                still = stat(part).mean[0] / 255
+                row.append(stat(wobble.crop(box), part).mean[0] if still >= PATCH_STILL else None)
+            patches.append(row)
         older, old = old, (grey, soft, rgb)
     if not luma:
         raise lt.ToolError(f"no frames could be decoded from {video}")
     if len(luma) > 1:
         shimmer.append(0.0)
         steady.append(0.0)
+        patches.append([None] * len(boxes))
     return {"fps": info.fps, "frames": len(luma), "size": [w, h], "luma": luma, "change": change,
-            "shimmer": shimmer[:len(luma)], "steady": steady[:len(luma)]}
+            "shimmer": shimmer[:len(luma)], "steady": steady[:len(luma)],
+            "patch_grid": [cols, rows], "patches": patches[:len(luma)]}
+
+
+def worst_patch(data: dict, frames) -> tuple[float, int, int]:
+    """The patch with the highest shimmer averaged over `frames`: (shimmer, column, row).
+
+    Columns and rows count from 1 at the top left. A patch counts only if it held still in a
+    quarter of the frames or more; (0, 0, 0) when none did.
+    """
+    cols, _ = data["patch_grid"]
+    frames = list(frames)
+    best = (0.0, 0, 0)
+    for index in range(len(data["patches"][0]) if data["patches"] else 0):
+        values = [data["patches"][n][index] for n in frames]
+        values = [v for v in values if v is not None]
+        if not values or len(values) < max(1, len(frames) // 4):
+            continue
+        mean = sum(values) / len(values)
+        if mean > best[0]:
+            best = (mean, index % cols + 1, index // cols + 1)
+    return best
 
 
 def analyse(video, *, timeline: lt.Timeline | None = None, plot: Path | None = None,
             jump: float = 0.02, jump_ratio: float = 4.0, max_pump: float = 0.004,
-            max_shimmer: float = 3.0, data: dict | None = None) -> dict:
+            max_shimmer: float = 3.0, max_patch: float = 4.0,
+            data: dict | None = None) -> dict:
     """The full stability report for one video."""
     video = Path(video)
     data = data or measure(video)
@@ -95,6 +137,7 @@ def analyse(video, *, timeline: lt.Timeline | None = None, plot: Path | None = N
         inner = [n for n in frames if first < n < last]
         wobble = [data["shimmer"][n] for n in inner]
         worst = max(inner, key=lambda n: data["shimmer"][n]) if inner else first
+        patch, patch_col, patch_row = worst_patch(data, inner)
         row = {
             "shot": index, "name": name, "start": first, "end": last,
             "luma_mean": round(sum(luma[n] for n in frames) / len(frames), 4),
@@ -104,6 +147,8 @@ def analyse(video, *, timeline: lt.Timeline | None = None, plot: Path | None = N
             "shimmer_mean": round(sum(wobble) / len(wobble), 3) if wobble else 0.0,
             "shimmer_p95": round(lt.percentile(wobble, 0.95), 3),
             "shimmer_worst_frame": worst,
+            "shimmer_patch": round(patch, 3),
+            "shimmer_patch_at": [patch_col, patch_row],
             "steady_area": round(sum(data["steady"][n] for n in inner) / len(inner), 3)
             if inner else 0.0,
         }
@@ -115,6 +160,13 @@ def analyse(video, *, timeline: lt.Timeline | None = None, plot: Path | None = N
         if row["shimmer_mean"] > max_shimmer:
             problems.append(f"{label}: shimmer {row['shimmer_mean']:.2f} 8-bit steps on average, "
                             f"worst on frame {worst} (limit {max_shimmer:g})")
+        elif patch > max_patch:
+            cols, rows = data["patch_grid"]
+            problems.append(f"{label}: one part of the picture shimmers "
+                            f"{row['shimmer_patch']:.2f} 8-bit steps "
+                            f"on average through the shot, column {patch_col} of {cols} and row "
+                            f"{patch_row} of {rows} from the top left (limit {max_patch:g}); "
+                            "look at it at full size")
     for item in jumps:
         problems.append(f"mean luma jumps by {item['delta']:+.3f} inside a shot at "
                         + lt.where(item["frame"], timeline, fps))
@@ -125,7 +177,8 @@ def analyse(video, *, timeline: lt.Timeline | None = None, plot: Path | None = N
         "per_frame": {"luma": [round(v, 5) for v in luma],
                       "shimmer": [round(v, 3) for v in data["shimmer"]]},
         "settings": {"jump": jump, "jump_ratio": jump_ratio, "max_pump": max_pump,
-                     "max_shimmer": max_shimmer, "analysis_size": data["size"]},
+                     "max_shimmer": max_shimmer, "max_patch": max_patch,
+                     "patch_grid": data["patch_grid"], "analysis_size": data["size"]},
         "problems": problems, "warnings": warnings,
     }
     if plot is not None:
@@ -148,8 +201,11 @@ def analyse(video, *, timeline: lt.Timeline | None = None, plot: Path | None = N
 def render_text(report: dict) -> str:
     rows = [[f"{s['shot']:02d} {s['name']}", f"{s['start']}-{s['end']}", f"{s['luma_mean']:.3f}",
              f"{s['luma_min']:.3f}-{s['luma_max']:.3f}", f"{s['pump']:.4f}",
-             f"{s['shimmer_mean']:.2f}", f"{s['shimmer_p95']:.2f}"] for s in report["shots"]]
-    head = ["shot", "frames", "luma", "luma range", "pump", "shimmer", "shimmer p95"]
+             f"{s['shimmer_mean']:.2f}", f"{s['shimmer_p95']:.2f}",
+             f"{s['shimmer_patch']:.2f} at {s['shimmer_patch_at'][0]},{s['shimmer_patch_at'][1]}"]
+            for s in report["shots"]]
+    head = ["shot", "frames", "luma", "luma range", "pump", "shimmer", "shimmer p95",
+            "worst patch"]
     lines = [f"{report['file']}: {report['frames']} frames", lt.text_table(head, rows)]
     if "plot" in report:
         lines.append(f"plot: {report['plot']['file']}")
@@ -171,11 +227,14 @@ def main(argv=None) -> int:
                         help="highest upper-quartile second difference of mean luma in a shot (0.004)")
     parser.add_argument("--max-shimmer", type=float, default=3.0,
                         help="highest mean shimmer allowed in a shot, in 8-bit steps (3)")
+    parser.add_argument("--max-patch", type=float, default=4.0,
+                        help="highest mean shimmer allowed in any one patch of a shot (4)")
     lt.add_report_args(parser)
     args = parser.parse_args(argv)
     report = analyse(args.video, timeline=lt.find_timeline(args.video, args.timeline),
                      plot=args.plot, jump=args.jump, jump_ratio=args.jump_ratio,
-                     max_pump=args.max_pump, max_shimmer=args.max_shimmer)
+                     max_pump=args.max_pump, max_shimmer=args.max_shimmer,
+                     max_patch=args.max_patch)
     return lt.finish(report, render_text(report), args)
 
 

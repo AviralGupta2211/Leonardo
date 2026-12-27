@@ -737,6 +737,42 @@ def test_flicker_finds_noise_and_a_brightness_pop(film, timeline, tmp_path, caps
     capsys.readouterr()
 
 
+def test_flicker_finds_a_subject_that_boils_in_front_of_a_quiet_picture(film, timeline, tmp_path,
+                                                                        capsys):
+    # Noise in a box of 24 x 26 pixels, a twentieth of the picture, through shot 2 only: the
+    # frame's own average stays far under its limit and the patch the box covers is far over.
+    boiling = tmp_path / "boiling.mp4"
+    ff("-i", film, "-filter_complex",
+       "[0:v]split[a][b];[b]crop=24:26:78:21,noise=alls=16:allf=t[n];"
+       "[a][n]overlay=78:21:enable='between(n,24,47)'",
+       "-an", "-c:v", "libx264", "-crf", "8", boiling)
+    report = flicker.analyse(boiling, timeline=timeline)
+    red, green, blue = report["shots"]
+    assert green["shimmer_mean"] < 1.5 and green["shimmer_patch"] > 6
+    assert green["shimmer_patch_at"] == [5, 2]
+    assert red["shimmer_patch"] < 0.5 and blue["shimmer_patch"] < 0.5
+    assert not report["ok"]
+    assert [p for p in report["problems"] if "shot 02 green: one part of the picture" in p]
+    assert report["settings"]["patch_grid"] == [8, 4]
+    assert flicker.analyse(boiling, timeline=timeline, max_patch=40)["ok"]
+    # Noise this strong moves even the blurred picture, so it reads as movement and is left out.
+    # The eye needs no help with it.
+    wild = tmp_path / "wild.mp4"
+    ff("-i", film, "-filter_complex",
+       "[0:v]split[a][b];[b]crop=24:26:78:21,noise=alls=40:allf=t[n];"
+       "[a][n]overlay=78:21:enable='between(n,24,47)'",
+       "-an", "-c:v", "libx264", "-crf", "8", wild)
+    assert flicker.analyse(wild, timeline=timeline)["shots"][1]["shimmer_patch"] < 4
+    assert flicker.main([str(boiling), "--timeline", str(timeline.path)]) == 1
+    assert "worst patch" in capsys.readouterr().out
+    # A patch that never holds still is left out instead of being counted as quiet.
+    data = {"patch_grid": [2, 1],
+            "patches": [[None, 1.0], [None, 3.0], [9.0, None], *[[None, None]] * 5]}
+    assert flicker.worst_patch(data, range(8)) == (2.0, 2, 1)
+    assert flicker.worst_patch(data, range(3)) == (9.0, 1, 1)
+    assert flicker.worst_patch({"patch_grid": [2, 1], "patches": [[None, None]]}, [0]) == (0.0, 0, 0)
+
+
 # ---------------------------------------------------------------------------------------------
 # contact sheets
 # ---------------------------------------------------------------------------------------------

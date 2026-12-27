@@ -198,26 +198,35 @@ on frame 36, where the film's score places a boom. On the silent `all` film the 
 
 ```text
 flicker.py VIDEO [--timeline F] [--plot PNG] [--jump 0.02] [--jump-ratio 4] [--max-pump 0.004]
-           [--max-shimmer 3] [--json FILE]
+           [--max-shimmer 3] [--max-patch 4] [--json FILE]
 ```
 
 Per shot it reports mean luma (0 to 1), jumps of luma inside a shot, pumping (brightness that
 wobbles) and shimmer: how much pixels change, in 8-bit steps, where the picture holds still.
 `--plot` writes luma and shimmer for every frame with the cuts marked. Exit 1 means a jump inside
-a shot, a pumping shot or shimmer above the limit.
+a shot, a pumping shot, shimmer above the limit or one patch of the picture above its own limit.
+
+The worst patch is there because a mean over the frame hides a subject. The picture is cut into
+eight columns of about square patches, each patch is averaged over the shot, and the highest is
+reported with its column and row from the top left. A chess film whose glass pieces boiled in
+front of a quiet board read 2.1 on the frame and 4.7 on the patch that held the king; rendered
+again with each frame using its neighbours' samples it read 1.0 and 1.7. The frame mean alone had
+passed the first version. Either number is a pointer, not a verdict: open that part of a few
+frames in a row at full size.
 
 ```bash
-python3 films/tools/flicker.py renders/_scratch/docs/all/preview/all-preview.mp4 --max-shimmer 5
+python3 films/tools/flicker.py renders/_scratch/docs/all/preview/all-preview.mp4 \
+    --max-shimmer 5 --max-patch 6
 ```
 
 ```text
-shot        frames  luma   luma range   pump    shimmer  shimmer p95
-----------  ------  -----  -----------  ------  -------  -----------
-01 01-wide  0-11    0.538  0.536-0.539  0.0004  4.11     4.19
+shot        frames  luma   luma range   pump    shimmer  shimmer p95  worst patch
+----------  ------  -----  -----------  ------  -------  -----------  -----------
+01 01-wide  0-11    0.538  0.536-0.539  0.0004  4.11     4.19         4.46 at 8,4
 result: ok
 ```
 
-With the default limit of 3 the same command reports the shimmer as a fault and exits 1.
+With the default limits of 3 and 4 the same command reports the shimmer as a fault and exits 1.
 
 ## compare.py: did anything change that should not have?
 
@@ -303,6 +312,11 @@ so time grows with frames and pixels.
 - Preview renders are grainy, and grain reads as shimmer: both example previews measured about 4.1
   against a limit of 3, so `review.py` exits 1 on them, and it has no option to raise the limit.
   Compare shimmer between shots, or judge it on a final render. A guide render has no grain.
+- Noise above about 15 steps moves even the blurred picture that `flicker.py` uses to tell what
+  holds still, so it is taken for movement and left out of the shimmer. A picture that noisy
+  fails by eye first; the number is for the range where the eye is unsure.
+- A contact sheet is a tenth of the picture's size and averages noise away. Shimmer and speckle
+  are judged on crops at full size, three frames in a row.
 - `contact_sheet.py --cuts` on a film without cuts exits 2 with `there are no frames to show`.
 - `contact_sheet.py` writes into the current folder unless `-o` says otherwise.
 - `compare.py` takes two files or two folders, not one of each (exit 2).
