@@ -229,6 +229,33 @@ of processor time over three runs, 134 MB of working memory, and 0.8 s of wall t
 cores (1.7 to 3.8 s on busy ones). Default look: 0.9 s of processor time, 0.3 to 0.5 s wall. A
 480x270 preview frame at 1920x1080 output: denoise 0.11 s, default look 0.24 s.
 
+## Finding which step leaves the noise
+
+When part of a finished frame is noisy, do not start with the renderer. Three steps stand between
+its samples and the picture (frames sharing samples, this filter, and whatever the film does
+after it), and each can leave or bring back noise. Save the colour around each step of
+`film.denoise` and look at one crop of all of them:
+
+    film.denoise = [](const PostCtx& c, Frame& f) {
+      const char* dir = std::getenv("FILM_STAGES");   // a folder, set for one test still
+      if (dir) io::save_png(std::string(dir) + "/1-in.png", f.color);
+      post::denoise(c, f, params);
+      if (dir) io::save_png(std::string(dir) + "/2-filtered.png", f.color);
+      own_repair(c, f);
+      if (dir) io::save_png(std::string(dir) + "/3-out.png", f.color);
+    };
+
+    FILM_STAGES=renders/_scratch/stages ./films/build/<film> --mode final --frame 41 --png f.png
+
+Noise that is gone in 2 and back in 3 was put back by the film's own step. Noise that is still in
+2 was left by the filter, and the cause is then usually in a buffer it steers by: count or save
+`f.normal`, `f.albedo`, `f.depth` and `f.motion` the same way. Both faults found like this so far
+were of that kind. On the wall film the normal carried the brick's relief (`flat_normal` above).
+On the chess film 45 pixels of a board that stands still reported up to 27 pixels of motion,
+because the renderer worked motion out from badly conditioned weights on sliver triangles, and
+the film gave a band around them its unfiltered samples back; that is repaired in `render.h`. A
+frame where nothing moves should hold no motion longer than the camera gives it.
+
 ## Limits and traps
 
 - **No filtering across frames.** On a still wall with 25% noise the error fell 9 times, yet two

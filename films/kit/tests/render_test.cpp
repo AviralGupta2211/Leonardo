@@ -568,30 +568,36 @@ static void test_buffers() {
     };
     Camera low;
     low.pos = {0.02f, 0.12f, 0.75f}; low.target = {0, 0, 0}; low.focal_mm = 65; low.sensor_mm = 36;
-    Frame fr[2];
-    for (int k = 0; k < 2; ++k) {
-      Scene fs;
-      fs.sky.kind = Sky::Uniform; fs.sky.zenith = Vec3(0.5f);
-      fs.add("floor", floor_of(k == 0 ? 1 : 20000), lambert(Vec3(0.5f)));
-      RenderJob fj = make_job(fs, low, 480, 200, 1);
-      fj.cam_end.pos.x += 0.004f; fj.cam_end.target.x += 0.004f;
-      render_frame(fj, fr[k]);
-    }
-    int seen = 0, off = 0;
-    float worst = 0, least = 1e9f, most = 0;
-    for (int y = 0; y < 200; ++y)
-      for (int x = 0; x < 480; ++x) {
-        if (fr[0].id.at(x, y) != 1.0f || fr[1].id.at(x, y) != 1.0f) continue;
-        ++seen;
-        float d = std::max(std::fabs(fr[0].motion.at(x, y, 0) - fr[1].motion.at(x, y, 0)), std::fabs(fr[0].motion.at(x, y, 1) - fr[1].motion.at(x, y, 1)));
-        if (d > 0.05f) ++off;
-        worst = std::max(worst, d);
-        float len = std::fabs(fr[0].motion.at(x, y, 0));
-        least = std::min(least, len); most = std::max(most, len);
+    // Once with the camera sliding over a floor that lies still, once with the floor sliding
+    // under a camera that holds still: the second takes the point through the object's own move.
+    for (int pass = 0; pass < 2; ++pass) {
+      Frame fr[2];
+      for (int k = 0; k < 2; ++k) {
+        Scene fs;
+        fs.sky.kind = Sky::Uniform; fs.sky.zenith = Vec3(0.5f);
+        int floor = fs.add("floor", floor_of(k == 0 ? 1 : 20000), lambert(Vec3(0.5f)));
+        RenderJob fj = make_job(fs, low, 480, 200, 1);
+        if (pass == 0) { fj.cam_end.pos.x += 0.004f; fj.cam_end.target.x += 0.004f; }
+        else fs.objects[(size_t)floor].xf_end = Mat4::translate({-0.004f, 0, 0}) * fs.objects[(size_t)floor].xf;
+        render_frame(fj, fr[k]);
       }
-    check(seen > 20000 && least > 2.0f && off == 0,
-          "motion: a floor cut into 20,000 slivers reports the motion of the same floor as one triangle",
-          strf("%d pixels of floor moving %.1f to %.1f px, %d of them off by more than 0.05 px, worst %.2f px", seen, least, most, off, worst));
+      int seen = 0, off = 0;
+      float worst = 0, least = 1e9f, most = 0;
+      for (int y = 0; y < 200; ++y)
+        for (int x = 0; x < 480; ++x) {
+          if (fr[0].id.at(x, y) != 1.0f || fr[1].id.at(x, y) != 1.0f) continue;
+          ++seen;
+          float d = std::max(std::fabs(fr[0].motion.at(x, y, 0) - fr[1].motion.at(x, y, 0)), std::fabs(fr[0].motion.at(x, y, 1) - fr[1].motion.at(x, y, 1)));
+          if (d > 0.05f) ++off;
+          worst = std::max(worst, d);
+          float len = std::fabs(fr[0].motion.at(x, y, 0));
+          least = std::min(least, len); most = std::max(most, len);
+        }
+      check(seen > 20000 && least > 2.0f && off == 0,
+            pass == 0 ? "motion: a floor cut into 20,000 slivers reports the motion of the same floor as one triangle, under a sliding camera"
+                      : "motion: the same when the floor slides and the camera holds still",
+            strf("%d pixels of floor moving %.1f to %.1f px, %d of them off by more than 0.05 px, worst %.2f px", seen, least, most, off, worst));
+    }
   }
 }
 

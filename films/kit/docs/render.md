@@ -229,12 +229,12 @@ rebuilt every frame; its cost was not measured on its own.
 
 ## Tests
 
-`kit/tests/render_test.cpp`, 85 checks in about 3 seconds: tree traversal against brute force and
+`kit/tests/render_test.cpp`, 86 checks in about 6 seconds: tree traversal against brute force and
 against `lk::sketch`; the tree cache; a white furnace for 12 materials; every light kind against
 its closed form; every sky kind; byte equality on 1 and 4 threads with every feature switched on;
 Flat guide keys exact and Shaded guide equal to `lk::sketch`; id, depth, motion, albedo and normal
 on a known scene; the motion of a floor cut into 20,000 slivers against the same floor as one
-triangle (the weights of a hit in a triangle a thousand times longer than wide put the point up to
+triangle, under a sliding camera and as a sliding object (the weights of a hit in a triangle a thousand times longer than wide put the point up to
 27 pixels off in the chess film, and everything that reads motion then took a still board for a
 moving one); fog transmittance, single scattering and anisotropy against the integral; smoke
 by delta tracking; an implicit sphere against a mesh sphere; opacity, thin and tinted glass;
