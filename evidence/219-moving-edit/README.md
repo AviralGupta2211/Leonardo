@@ -96,8 +96,11 @@ Both 1920 × 822 scenes reproduced all eight lossless edit results. The study no
 protected pixel, the foreground or its shadow changes, a wheel is revealed at the wrong boundary,
 or either check misses one of the eight timing and stream faults. Across both scenes all 36
 faults were rejected and all repairs passed. The stores detected 156 and 155 corrupt
-entries, including verification receipts. The first repair restored 79 entries in each
-scene. Other entries wait until an edit needs them.
+entries, including verification receipts. In each scene the first repair restored 79 entries
+byte for byte. That is the JSON count `as_before_after_one_run`. Comparing the retained
+`faults/damage` and `faults/desk` folders showed two more valid records per scene with the
+same payload and a different order of hidden layer names. The remaining 75 and 74 entries
+still had the planted bit flip. The editor repairs them when an edit needs them.
 
 The 1920 × 822 lossless and fault trials ran on tree
 `cf3ddd2c42eaab00707387671c2905fab393e1ec`. Review caught a problem with the first acceptance rule.
