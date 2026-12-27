@@ -107,6 +107,12 @@ The [measured editor](https://github.com/AviralGupta2211/Leonardo/commit/4f862ba
 The initial run used separate staging, proof, rendering and finishing commands. I repeated finishing
 on those same 99 PNGs after [protecting output files](https://github.com/AviralGupta2211/Leonardo/commit/611c9498fba618531110e1da6505615c13d7b9da).
 The movie, WAV and check report matched the earlier ones byte for byte.
+
+I then repeated the edit on the [merged editor](https://github.com/AviralGupta2211/Leonardo/commit/8036c075d09e129be303cacdd68a933c5fda5556)
+using each independent set of 99 images. For each build the new MP4, WAV and `checks.json`
+matched that build’s own earlier exports byte for byte. The two source renders differ slightly
+as measured above.
+
 Use a filesystem that supports hard links for new plan files.
 The CPU path was checked on the original reference frame.
 Both 99-frame runs used Metal. The reference includes no filmed subjects or occluding
