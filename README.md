@@ -7,7 +7,8 @@ camera or change the lighting, then measure the difference in the frames and sou
 [See a press leave a dent in foam](evidence/19-press/mint-preview.mp4) ·
 [Compare a railway draft with the finished shots](previs/films/signal-2/draft-and-film.jpg)
 
-[Why Leonardo exists, what it should become and what remains unproven](docs/LEONARDO.md)
+[Why Leonardo exists, what it should become and what remains unproven](docs/LEONARDO.md) ·
+[Production readiness and the twelve-tool review](docs/PRODUCTION_READINESS.md)
 
 ## Start with a shot
 
