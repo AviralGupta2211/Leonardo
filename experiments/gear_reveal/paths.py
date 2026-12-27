@@ -16,6 +16,7 @@ import argparse
 import json
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from time import perf_counter
 
@@ -181,12 +182,15 @@ def changed(before, after, shown):
     def show(light):
         return np.interp(np.log2(np.maximum(light, dark)), *shown)
 
-    seen, now = np.zeros(before.shape[1:], bool), show(level)
-    for side, most in LIMITS.items():
-        step = mean(after - before, side)
-        for new in (level + step, level - step):
-            seen |= np.abs(show(new) - now).max(0) > most
-    return grow(seen, REACH)
+    now, gain = show(level), after - before
+
+    def seen(side):
+        step = mean(gain, side)
+        ways = (np.abs(show(level + s) - now).max(0) for s in (step, -step))
+        return np.logical_or(*(way > LIMITS[side] for way in ways))
+
+    with ThreadPoolExecutor() as pool:
+        return grow(np.logical_or.reduce(list(pool.map(seen, LIMITS))), REACH)
 
 
 def nearness(scene):

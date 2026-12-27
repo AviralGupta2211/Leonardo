@@ -48,6 +48,7 @@ def profile(take, frame, out, scale):
         "everything": {},
         "without the denoiser": {"use_nodes": False},
         "no second bounce": {"use_nodes": False, "max_bounces": 1},
+        "no bounce": {"use_nodes": False, "max_bounces": 0},
         "one sample": {"use_nodes": False, "samples": 1},
     }
     seconds = {}
@@ -55,11 +56,14 @@ def profile(take, frame, out, scale):
         bpy, scene = paths.open_take(take, scale, way.pop("samples", None))
         for key, value in way.items():
             setattr(scene if key == "use_nodes" else scene.cycles, key, value)
-        paths.shoot(bpy, scene, frame - 1, out)  # The first render also loads and compiles.
+        # The first render also loads everything. A small one is enough for that.
+        scene.render.resolution_percentage = 10
+        paths.shoot(bpy, scene, frame - 1, out)
+        scene.render.resolution_percentage = scale
         clock = perf_counter()
         paths.shoot(bpy, scene, frame, out)
         seconds[name] = round(perf_counter() - clock, 2)
-    report = {"frame": frame, "scale": scale, "samples": scene.cycles.samples, "seconds": seconds}
+    report = {"frame": frame, "scale": scale, "seconds": seconds}
     (out / "profile.json").write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps(report))
 
