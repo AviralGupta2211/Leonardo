@@ -1,0 +1,9 @@
+{
+  "base": "shot.json",
+  "set": {
+    "camera.wide_hold": 3,
+    "web_after": {
+      "output": {"kind": "spokes", "count": 9, "sweep": 0.8, "width": [0.085, 0.062], "corner": 0.03}
+    }
+  }
+}

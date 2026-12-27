@@ -1,0 +1,9 @@
+{
+  "base": "second.json",
+  "set": {
+    "camera.wide_hold": 3,
+    "web_after": {
+      "output": {"kind": "bores", "count": 9, "fill": 0.86}
+    }
+  }
+}

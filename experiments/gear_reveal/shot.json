@@ -1,0 +1,80 @@
+{
+  "frames": 108,
+  "fps": 24,
+  "size": [1920, 1080],
+  "request": "original",
+  "turns": 0.3,
+  "swap_frame": 56,
+  "web": {
+    "driver": {"kind": "spokes", "count": 5, "sweep": 0.0, "width": [0.12, 0.1], "corner": 0.045},
+    "idler": {"kind": "spokes", "count": 6, "sweep": 0.0, "width": [0.11, 0.09], "corner": 0.045},
+    "output": {"kind": "spokes", "count": 7, "sweep": 0.0, "width": [0.15, 0.125], "corner": 0.06}
+  },
+  "metals": {
+    "driver": {"face": [0.56, 0.57, 0.58], "web": [0.5, 0.51, 0.53], "flank": [0.6, 0.61, 0.63]},
+    "idler": {"face": [0.76, 0.47, 0.22], "web": [0.7, 0.42, 0.19], "flank": [0.82, 0.54, 0.28]},
+    "output": {"face": [0.56, 0.57, 0.58], "web": [0.5, 0.51, 0.53], "flank": [0.6, 0.61, 0.63]}
+  },
+  "table": [0.147, 0.157, 0.173],
+  "camera": {
+    "lens": 50,
+    "shutter": 0.5,
+    "wide": [
+      {"frame": 1, "eye": [-2.5, -4.6, 2.7], "aim": [0.12, 0.29, 0.24], "focus": [0.0, -0.3, 0.15], "fstop": 2.4},
+      {"frame": 26, "eye": [-2.0, -4.3, 2.5], "aim": [0.22, 0.2, 0.2], "focus": [0.2, -0.3, 0.15], "fstop": 2.2}
+    ],
+    "macro": [
+      {"frame": 54, "eye": [0.86, -1.52, 1.19], "aim": [0.88, -0.04, 0.08], "focus": [0.86, -0.2, 0.13], "fstop": 1.8},
+      {"frame": 80, "eye": [0.42, -1.36, 0.95], "aim": [0.52, 0.05, 0.155], "focus": [0.4, 0.05, 0.15], "fstop": 1.7},
+      {"frame": 108, "eye": [0.08, -1.18, 0.78], "aim": [0.37, 0.09, 0.155], "focus": [0.24, 0.07, 0.15], "fstop": 1.7}
+    ]
+  },
+  "arm": {
+    "pivot": [2.5, 0.3],
+    "height": 0.96,
+    "reach": 2.422,
+    "stop": [0.1282, 0.6419],
+    "stop_radius": 0.045,
+    "ball_radius": 0.024,
+    "ball_height": 0.215,
+    "head": 2.2,
+    "head_radius": 0.35,
+    "contact_frame": 78,
+    "carry": 0.5,
+    "rebound": 0.35,
+    "rebound_frames": 5,
+    "leave_frame": 5,
+    "out": 244,
+    "turn_frame": 40
+  },
+  "light": {
+    "strip": [
+      {"frame": 1, "at": [-3.4, 1.8, 2.2], "power": 80},
+      {"frame": 50, "at": [-0.9, 2.1, 2.1], "power": 52},
+      {"frame": 108, "at": [2.2, 1.9, 2.0], "power": 48}
+    ],
+    "room": {
+      "dim": 0.12,
+      "fade": [24, 52],
+      "boxes": [
+        {"name": "Room ceiling", "at": [-0.6, 1.8, 5.2], "target": [0.1, 0, 0], "power": 420, "size": [5, 3], "color": [0.8, 0.89, 1.0]},
+        {"name": "Room window", "at": [-2.6, 4.6, 2.2], "target": [-0.6, 0, 0], "power": 120, "size": [3, 1.6], "color": [0.8, 0.89, 1.0]},
+        {"name": "Room front", "at": [-1.5, -4.5, 4.2], "target": [0.2, 0, 0], "power": 220, "size": [5, 2.5], "color": [0.9, 0.95, 1.0]}
+      ]
+    },
+    "strip_size": [0.18, 3.2],
+    "strip_color": [1.0, 0.95, 0.88],
+    "world": 0.6,
+    "boxes": [
+      {"name": "Sky card", "at": [-1.2, 3.4, 4.2], "target": [0.2, 0, 0], "power": 42, "size": [4.6, 1.0], "color": [0.72, 0.85, 1.0]},
+      {"name": "Kicker", "at": [-3.6, 1.2, 0.75], "target": [0, 0, 0.05], "power": 34, "size": [0.3, 2.4], "color": [0.55, 0.74, 1.0]},
+      {"name": "Lamp", "at": [3.5, 1.7, 1.25], "target": [0.4, 0, 0.05], "power": 46, "size": [0.5, 1.8], "color": [1.0, 0.62, 0.32]},
+      {"name": "Front fill", "at": [0.6, -4.2, 3.4], "target": [0.2, 0, 0], "power": 14, "size": [3.4, 1.2], "color": [0.86, 0.92, 1.0]},
+      {"name": "Case edge", "at": [-1.9, -3.3, 0.55], "target": [0.1, -0.4, -0.2], "power": 48, "size": [3.0, 0.16], "color": [0.66, 0.82, 1.0]},
+      {"name": "Back glow", "at": [0.9, 3.6, 0.9], "target": [0.4, 0, -0.1], "power": 13, "size": [4.4, 0.5], "color": [1.0, 0.8, 0.6]}
+    ]
+  },
+  "sound": {"machine": 1.0, "teeth": 1.0, "arm": 1.0, "click": 1.0},
+  "finish": {"grain": 1.6, "seed": 229, "crf": 17},
+  "render": {"samples": 32, "threshold": 0.03, "seed": 37}
+}
