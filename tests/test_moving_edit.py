@@ -721,3 +721,129 @@ def test_every_planted_fault_is_refused_and_repaired(tmp_path):
     assert hurt["noticed"] == hurt["damaged"] > 100 and hurt["as_before_after_one_run"] >= 2
     late = told["the same late sound twice"]["faults"]
     assert sum("blocks of sound are not on their place in time" in f for f in late) == 2
+
+
+def test_timing_driver_reads_the_finished_edit_report(tmp_path, monkeypatch):
+    bench = script("219-moving-edit/bench.py")
+
+    def finish(args, **options):
+        assert options["check"] and Path(args[1]).is_file()
+        old = {"pictures": {"made": 3}, "sound": {"made": 0}, "coded_again": 12}
+        (tmp_path / "film").mkdir()
+        (tmp_path / "film/report.json").write_text(json.dumps({"reuse": old}))
+
+    monkeypatch.setattr(bench.subprocess, "run", finish)
+    work = bench.run("parts", tmp_path, {}, 3, (320, 136), 16, False)
+    assert work == {"pictures_made": 3, "sounds_made": 0, "pictures_coded": 12}
+
+
+@pytest.mark.parametrize("damaged", (True, False))
+def test_verification_is_charged_to_every_delivery_and_a_late_fault_fails(tmp_path, monkeypatch, damaged):
+    bench = script("219-moving-edit/bench.py")
+    clock, compared = [0], []
+    monkeypatch.setattr(bench, "EDITS", {"contact": ({"part__contact": 111}, 0)})
+    monkeypatch.setattr(bench, "memory", lambda pid: 123)
+    monkeypatch.setattr(bench.time, "perf_counter", lambda: clock[0])
+
+    def make(way, folder, given, by, size, crf, draw):
+        clock[0] += 2
+        (folder / "film").mkdir(parents=True)
+        for file in (folder / "film/film.mp4", folder / "film/sound.wav"):
+            file.write_text(way)
+        return {"seconds": 2, "memory": 123}
+
+    def check(good, actual, count, cue):
+        clock[0] += 3
+        way = actual[0].read_text()
+        assert good != actual and (count, cue) == (144, 222000)
+        assert all(f.read_text() == ("parts" if way == "parts" else "clean") for f in good)
+        compared.append(way)
+        late = damaged and way == "parts" and len(compared) > 8
+        return {"right": not late, "faults": ["late"] if late else []}
+
+    monkeypatch.setattr(bench, "run", make)
+    monkeypatch.setattr(bench, "judge", check)
+    out = tmp_path / "trial"
+    monkeypatch.setattr(sys, "argv", ["bench.py", str(out)])
+    assert bench.main() == int(damaged)
+    result = json.loads((out / "result.json").read_text())
+    assert compared == [w for i in range(3) for w in bench.WAYS[i:] + bench.WAYS[:i]]
+    assert len(result["faults"]) == int(damaged)
+    if damaged:
+        assert result["faults"][0]["faults"] == ["late"]
+    assert [r["seconds"] for r in result["runs"]] == [5] * 12
+    assert all(r["editor_seconds"] == 2 and r["judge_seconds"] == 3 for r in result["runs"])
+    assert result["edits"]["contact"].get("faster_than_reuse") == (None if damaged else [1, 1, 1])
+    assert all(r["seconds"] == 2 for r in result["references"])
+
+
+@pytest.mark.parametrize("failure", ["missing report", "editor exit", "judge crash", "reference"])
+def test_timing_driver_keeps_a_failed_delivery_and_the_completed_work(tmp_path, monkeypatch, failure):
+    import subprocess
+
+    bench = script("219-moving-edit/bench.py")
+    monkeypatch.setattr(bench, "EDITS", {"first": ({}, 0)})
+    out = tmp_path / "trial"
+    monkeypatch.setattr(sys, "argv", ["bench.py", str(out)])
+    attempts = []
+
+    def make(way, folder, *args):
+        attempts.append(way)
+        if failure == "reference":
+            raise RuntimeError("no reference")
+        if way == "pieces" and failure == "editor exit":
+            raise subprocess.CalledProcessError(7, ["simulate"])
+        if way == "pieces" and failure == "missing report":
+            raise FileNotFoundError("private path")
+        (folder / "film").mkdir(parents=True)
+        for file in bench.film(folder):
+            file.write_text(way)
+        return {}
+
+    def check(*args):
+        if attempts[-1] == "pieces":
+            raise ValueError("judge crash")
+        return {"right": True, "faults": []}
+
+    monkeypatch.setattr(bench, "run", make)
+    monkeypatch.setattr(bench, "judge", check)
+    with pytest.raises((FileNotFoundError, subprocess.CalledProcessError, ValueError, RuntimeError)):
+        bench.main()
+    record = (out / "result.json").read_text()
+    assert "private path" not in record
+    result = json.loads(record)
+    assert result["status"] == "failed" and not result["edits"]
+    step = result["faults"][-1]
+    assert step["stage"] == {"reference": "reference", "judge crash": "judge"}.get(failure, "editor")
+    assert step["edit"] == "first"
+    if failure == "reference":
+        assert not result["runs"] and step["way"] == "clean"
+    else:
+        assert [r["way"] for r in result["runs"]] == ["clean"]
+        assert (step["round"], step["way"]) == (1, "pieces")
+    if failure == "editor exit":
+        assert step["exit_code"] == 7
+
+
+@pytest.mark.parametrize("omit", ["file", "counts"])
+def test_timing_driver_refuses_a_stale_report_on_the_second_edit(tmp_path, monkeypatch, omit):
+    bench = script("219-moving-edit/bench.py")
+    folder = tmp_path / "film"
+    folder.mkdir()
+    previous = folder / "reuse.json"
+    previous.write_text("cache index")
+    calls = []
+
+    def deliver(args, **options):
+        if not calls:
+            work = {"pictures": {"made": 144}, "sound": {"made": 3}}
+            (folder / "report.json").write_text(json.dumps({"reuse": work}))
+        elif omit == "counts":
+            (folder / "report.json").write_text("{}")
+        calls.append(args)
+
+    monkeypatch.setattr(bench.subprocess, "run", deliver)
+    assert bench.run("reuse", tmp_path, {}, 0, (320, 136), 16, True)["pictures_made"] == 144
+    with pytest.raises((FileNotFoundError, ValueError)):
+        bench.run("reuse", tmp_path, {}, 3, (320, 136), 16, False)
+    assert len(calls) == 2 and previous.read_text() == "cache index"
