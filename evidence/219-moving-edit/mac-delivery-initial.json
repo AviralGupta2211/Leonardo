@@ -1,0 +1,2131 @@
+{
+ "machine": {
+  "cpus": 12,
+  "system": "Darwin",
+  "arch": "x86_64",
+  "python": "3.11.4",
+  "ffmpeg": "9.1"
+ },
+ "size": [
+  1920,
+  822
+ ],
+ "crf": 16,
+ "rounds": 3,
+ "faults": [],
+ "steps_by_hand": 0,
+ "seconds_include_judge": true,
+ "memory_method": "summed RSS",
+ "references": [
+  {
+   "edit": "first film",
+   "way": "clean",
+   "seconds": 51.47249024999974,
+   "sha256": {
+    "film.mp4": "3e5f922452f56b1f372c4274b095ffa8796f445936babf4226ea6f3682fc13b5",
+    "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
+   }
+  },
+  {
+   "edit": "first film",
+   "way": "parts",
+   "seconds": 28.044914791999872,
+   "sha256": {
+    "film.mp4": "368d265ac1954e88921adbf9d538e46a757d02ecc192a725e270091744e6a459",
+    "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
+   }
+  },
+  {
+   "edit": "cut +3",
+   "way": "clean",
+   "seconds": 50.334273791000214,
+   "sha256": {
+    "film.mp4": "64ebdd44b2d92eee8385928b83c050998b91beb9a477a5b5655b2ec0bf70a6e2",
+    "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
+   }
+  },
+  {
+   "edit": "cut +3",
+   "way": "parts",
+   "seconds": 29.396936875000392,
+   "sha256": {
+    "film.mp4": "bd9b8580d054188cab17038bd2e9b14a0522afd4234a34534b0a8ee89d77658b",
+    "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
+   }
+  },
+  {
+   "edit": "undo",
+   "way": "clean",
+   "seconds": 54.49870633299997,
+   "sha256": {
+    "film.mp4": "3e5f922452f56b1f372c4274b095ffa8796f445936babf4226ea6f3682fc13b5",
+    "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
+   }
+  },
+  {
+   "edit": "undo",
+   "way": "parts",
+   "seconds": 28.004072292000274,
+   "sha256": {
+    "film.mp4": "368d265ac1954e88921adbf9d538e46a757d02ecc192a725e270091744e6a459",
+    "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
+   }
+  },
+  {
+   "edit": "contact +3",
+   "way": "clean",
+   "seconds": 51.040475625,
+   "sha256": {
+    "film.mp4": "b24f4833423e3919fa6bc5e51afb3c92ae0d15c0d1318d5c7bd82818ae472e45",
+    "sound.wav": "09356bff65b2dfa8e0e3a04cd2d760b15ed6d09a64d2eacddbe99c2c1002066c"
+   }
+  },
+  {
+   "edit": "contact +3",
+   "way": "parts",
+   "seconds": 28.580328500000178,
+   "sha256": {
+    "film.mp4": "92ad545999cc280c174fce9b498cb4d3397607d69a860809dd8b245bd89176e9",
+    "sound.wav": "09356bff65b2dfa8e0e3a04cd2d760b15ed6d09a64d2eacddbe99c2c1002066c"
+   }
+  },
+  {
+   "edit": "another wheel behind the hand",
+   "way": "clean",
+   "seconds": 50.33164170800001,
+   "sha256": {
+    "film.mp4": "c034c92d3811b21a9d3e008dd84af260ccdae9aa8cc2b377f4fcd8eb57f6489e",
+    "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
+   }
+  },
+  {
+   "edit": "another wheel behind the hand",
+   "way": "parts",
+   "seconds": 28.194628499999908,
+   "sha256": {
+    "film.mp4": "3d5c5396ce47e89ad49cf21c39d10becec5812c5d4a604ac231ec911ecd8286a",
+    "sound.wav": "f1eb3bf489e25107a94b72bfa3d3c5b39fbe7d013341e74503bfc68b3eaa5071"
+   }
+  }
+ ],
+ "runs": [
+  {
+   "round": 1,
+   "edit": "first film",
+   "way": "clean",
+   "seconds": 57.791993792000085,
+   "editor_seconds": 51.65787399999999,
+   "judge_seconds": 6.134119792000092,
+   "memory": 7513767936,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37564144
+   }
+  },
+  {
+   "round": 1,
+   "edit": "first film",
+   "way": "pieces",
+   "seconds": 58.60240645800013,
+   "editor_seconds": 52.40005487500002,
+   "judge_seconds": 6.202351583000109,
+   "memory": 7249641472,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37564144
+   }
+  },
+  {
+   "round": 1,
+   "edit": "first film",
+   "way": "reuse",
+   "pictures_made": 144,
+   "sounds_made": 4,
+   "seconds": 66.49984316600012,
+   "editor_seconds": 60.222821458,
+   "judge_seconds": 6.27702170800012,
+   "memory": 5277118464,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37608807,
+    "film/kept": 686521704
+   }
+  },
+  {
+   "round": 1,
+   "edit": "first film",
+   "way": "parts",
+   "pictures_made": 144,
+   "sounds_made": 4,
+   "pictures_coded": 144,
+   "seconds": 35.911465916,
+   "editor_seconds": 29.71971979099999,
+   "judge_seconds": 6.191746125000009,
+   "memory": 4376834048,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546771,
+    "layers": 464079570,
+    "film/parts": 37495411,
+    "film/kept": 300642647
+   }
+  },
+  {
+   "round": 1,
+   "edit": "cut +3",
+   "way": "clean",
+   "seconds": 68.29706437499999,
+   "editor_seconds": 62.190440041999864,
+   "judge_seconds": 6.106624333000127,
+   "memory": 5105893376,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890472,
+    "film/pieces": 37693284
+   }
+  },
+  {
+   "round": 1,
+   "edit": "cut +3",
+   "way": "pieces",
+   "seconds": 42.85000954199995,
+   "editor_seconds": 36.72307987499971,
+   "judge_seconds": 6.12692966700024,
+   "memory": 3138904064,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890472,
+    "film/pieces": 75257428
+   }
+  },
+  {
+   "round": 1,
+   "edit": "cut +3",
+   "way": "reuse",
+   "pictures_made": 3,
+   "sounds_made": 0,
+   "seconds": 21.923299791999852,
+   "editor_seconds": 15.867711207999946,
+   "judge_seconds": 6.055588583999906,
+   "memory": 2961571840,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890472,
+    "film/pieces": 75346754,
+    "film/kept": 700726227
+   }
+  },
+  {
+   "round": 1,
+   "edit": "cut +3",
+   "way": "parts",
+   "pictures_made": 3,
+   "sounds_made": 0,
+   "pictures_coded": 12,
+   "seconds": 10.443938916000207,
+   "editor_seconds": 4.176914458000283,
+   "judge_seconds": 6.2670244579999235,
+   "memory": 1087569920,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546772,
+    "layers": 464079570,
+    "film/parts": 40641303,
+    "film/kept": 306830999
+   }
+  },
+  {
+   "round": 1,
+   "edit": "undo",
+   "way": "clean",
+   "seconds": 67.93499795799971,
+   "editor_seconds": 61.44694799999979,
+   "judge_seconds": 6.48804995799992,
+   "memory": 5234339840,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37564144
+   }
+  },
+  {
+   "round": 1,
+   "edit": "undo",
+   "way": "pieces",
+   "seconds": 15.25482141700013,
+   "editor_seconds": 9.156885875000171,
+   "judge_seconds": 6.097935541999959,
+   "memory": 734507008,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 75257428
+   }
+  },
+  {
+   "round": 1,
+   "edit": "undo",
+   "way": "reuse",
+   "pictures_made": 0,
+   "sounds_made": 0,
+   "seconds": 14.888707541000258,
+   "editor_seconds": 8.52158154100016,
+   "judge_seconds": 6.367126000000098,
+   "memory": 771837952,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 75346754,
+    "film/kept": 700726227
+   }
+  },
+  {
+   "round": 1,
+   "edit": "undo",
+   "way": "parts",
+   "pictures_made": 0,
+   "sounds_made": 0,
+   "pictures_coded": 0,
+   "seconds": 8.52147633300001,
+   "editor_seconds": 2.157397417000084,
+   "judge_seconds": 6.364078915999926,
+   "memory": 592367616,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546771,
+    "layers": 464079570,
+    "film/parts": 40641303,
+    "film/kept": 306830999
+   }
+  },
+  {
+   "round": 1,
+   "edit": "contact +3",
+   "way": "clean",
+   "seconds": 63.91646787500031,
+   "editor_seconds": 57.76260804200001,
+   "judge_seconds": 6.153859833000297,
+   "memory": 6405406720,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 231844782,
+    "film/pieces": 37549329
+   }
+  },
+  {
+   "round": 1,
+   "edit": "contact +3",
+   "way": "pieces",
+   "seconds": 61.921512583000094,
+   "editor_seconds": 55.90512545799993,
+   "judge_seconds": 6.016387125000165,
+   "memory": 6760321024,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 231844782,
+    "film/pieces": 100008407
+   }
+  },
+  {
+   "round": 1,
+   "edit": "contact +3",
+   "way": "reuse",
+   "pictures_made": 52,
+   "sounds_made": 2,
+   "seconds": 47.575379500000054,
+   "editor_seconds": 41.281027042000005,
+   "judge_seconds": 6.2943524580000485,
+   "memory": 7897591808,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 231844782,
+    "film/pieces": 100127499,
+    "film/kept": 948762331
+   }
+  },
+  {
+   "round": 1,
+   "edit": "contact +3",
+   "way": "parts",
+   "pictures_made": 52,
+   "sounds_made": 2,
+   "pictures_coded": 60,
+   "seconds": 18.719526833000145,
+   "editor_seconds": 12.56002804200034,
+   "judge_seconds": 6.159498790999805,
+   "memory": 2612150272,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 1546773,
+    "layers": 570174866,
+    "film/parts": 55984167,
+    "film/kept": 416206397
+   }
+  },
+  {
+   "round": 1,
+   "edit": "another wheel behind the hand",
+   "way": "clean",
+   "seconds": 58.820814000000155,
+   "editor_seconds": 52.8089600000003,
+   "judge_seconds": 6.0118539999998575,
+   "memory": 7267983360,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 232071893,
+    "film/pieces": 37624729
+   }
+  },
+  {
+   "round": 1,
+   "edit": "another wheel behind the hand",
+   "way": "pieces",
+   "seconds": 54.785078874999726,
+   "editor_seconds": 48.62007487499977,
+   "judge_seconds": 6.1650039999999535,
+   "memory": 8211386368,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 232071893,
+    "film/pieces": 124834786
+   }
+  },
+  {
+   "round": 1,
+   "edit": "another wheel behind the hand",
+   "way": "reuse",
+   "pictures_made": 52,
+   "sounds_made": 0,
+   "seconds": 49.73189341699981,
+   "editor_seconds": 43.599345832999916,
+   "judge_seconds": 6.132547583999894,
+   "memory": 6564614144,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 232071893,
+    "film/pieces": 124983644,
+    "film/kept": 1194974063
+   }
+  },
+  {
+   "round": 1,
+   "edit": "another wheel behind the hand",
+   "way": "parts",
+   "pictures_made": 52,
+   "sounds_made": 0,
+   "pictures_coded": 60,
+   "seconds": 17.61696620900011,
+   "editor_seconds": 11.518877542000155,
+   "judge_seconds": 6.098088666999956,
+   "memory": 2425614336,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546812,
+    "layers": 660230201,
+    "film/parts": 71401640,
+    "film/kept": 523684358
+   }
+  },
+  {
+   "round": 2,
+   "edit": "first film",
+   "way": "pieces",
+   "seconds": 64.01182704199982,
+   "editor_seconds": 57.87299283399989,
+   "judge_seconds": 6.138834207999935,
+   "memory": 6180904960,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37564144
+   }
+  },
+  {
+   "round": 2,
+   "edit": "first film",
+   "way": "reuse",
+   "pictures_made": 144,
+   "sounds_made": 4,
+   "seconds": 64.48701654099978,
+   "editor_seconds": 58.462161625000135,
+   "judge_seconds": 6.02485491599964,
+   "memory": 6172069888,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37608807,
+    "film/kept": 686521704
+   }
+  },
+  {
+   "round": 2,
+   "edit": "first film",
+   "way": "parts",
+   "pictures_made": 144,
+   "sounds_made": 4,
+   "pictures_coded": 144,
+   "seconds": 35.542201291999845,
+   "editor_seconds": 29.521548832999997,
+   "judge_seconds": 6.020652458999848,
+   "memory": 4634583040,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546771,
+    "layers": 464079570,
+    "film/parts": 37495411,
+    "film/kept": 300642647
+   }
+  },
+  {
+   "round": 2,
+   "edit": "first film",
+   "way": "clean",
+   "seconds": 61.83518579200063,
+   "editor_seconds": 55.80330337500027,
+   "judge_seconds": 6.031882417000361,
+   "memory": 6856384512,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37564144
+   }
+  },
+  {
+   "round": 2,
+   "edit": "cut +3",
+   "way": "pieces",
+   "seconds": 41.27692479199959,
+   "editor_seconds": 34.96933712499958,
+   "judge_seconds": 6.307587667000007,
+   "memory": 3037151232,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890472,
+    "film/pieces": 75257428
+   }
+  },
+  {
+   "round": 2,
+   "edit": "cut +3",
+   "way": "reuse",
+   "pictures_made": 3,
+   "sounds_made": 0,
+   "seconds": 23.516508542000338,
+   "editor_seconds": 17.40877950000049,
+   "judge_seconds": 6.107729041999846,
+   "memory": 2917351424,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890472,
+    "film/pieces": 75346754,
+    "film/kept": 700726227
+   }
+  },
+  {
+   "round": 2,
+   "edit": "cut +3",
+   "way": "parts",
+   "pictures_made": 3,
+   "sounds_made": 0,
+   "pictures_coded": 12,
+   "seconds": 10.478692749999936,
+   "editor_seconds": 4.283054957999411,
+   "judge_seconds": 6.195637792000525,
+   "memory": 1138868224,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546772,
+    "layers": 464079570,
+    "film/parts": 40641303,
+    "film/kept": 306830999
+   }
+  },
+  {
+   "round": 2,
+   "edit": "cut +3",
+   "way": "clean",
+   "seconds": 61.86505012500038,
+   "editor_seconds": 55.814477667000574,
+   "judge_seconds": 6.050572457999806,
+   "memory": 6609895424,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890472,
+    "film/pieces": 37693284
+   }
+  },
+  {
+   "round": 2,
+   "edit": "undo",
+   "way": "pieces",
+   "seconds": 14.992222125000808,
+   "editor_seconds": 8.929284625000037,
+   "judge_seconds": 6.062937500000771,
+   "memory": 724389888,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 75257428
+   }
+  },
+  {
+   "round": 2,
+   "edit": "undo",
+   "way": "reuse",
+   "pictures_made": 0,
+   "sounds_made": 0,
+   "seconds": 14.489171915999577,
+   "editor_seconds": 8.245621875000325,
+   "judge_seconds": 6.243550040999253,
+   "memory": 774483968,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 75346754,
+    "film/kept": 700726227
+   }
+  },
+  {
+   "round": 2,
+   "edit": "undo",
+   "way": "parts",
+   "pictures_made": 0,
+   "sounds_made": 0,
+   "pictures_coded": 0,
+   "seconds": 8.20303608300037,
+   "editor_seconds": 2.0893797079997967,
+   "judge_seconds": 6.1136563750005735,
+   "memory": 575721472,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546771,
+    "layers": 464079570,
+    "film/parts": 40641303,
+    "film/kept": 306830999
+   }
+  },
+  {
+   "round": 2,
+   "edit": "undo",
+   "way": "clean",
+   "seconds": 60.57022358299946,
+   "editor_seconds": 54.52171412499956,
+   "judge_seconds": 6.048509457999899,
+   "memory": 6737059840,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37564144
+   }
+  },
+  {
+   "round": 2,
+   "edit": "contact +3",
+   "way": "pieces",
+   "seconds": 59.78832695799974,
+   "editor_seconds": 53.526852125000005,
+   "judge_seconds": 6.261474832999738,
+   "memory": 7160610816,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 231844782,
+    "film/pieces": 100008407
+   }
+  },
+  {
+   "round": 2,
+   "edit": "contact +3",
+   "way": "reuse",
+   "pictures_made": 52,
+   "sounds_made": 2,
+   "seconds": 55.57984070800012,
+   "editor_seconds": 49.48873241599995,
+   "judge_seconds": 6.091108292000172,
+   "memory": 5827383296,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 231844782,
+    "film/pieces": 100127499,
+    "film/kept": 948762331
+   }
+  },
+  {
+   "round": 2,
+   "edit": "contact +3",
+   "way": "parts",
+   "pictures_made": 52,
+   "sounds_made": 2,
+   "pictures_coded": 60,
+   "seconds": 18.428900916999737,
+   "editor_seconds": 12.398885125000561,
+   "judge_seconds": 6.030015791999176,
+   "memory": 2423685120,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 1546773,
+    "layers": 570174866,
+    "film/parts": 55984167,
+    "film/kept": 416206397
+   }
+  },
+  {
+   "round": 2,
+   "edit": "contact +3",
+   "way": "clean",
+   "seconds": 65.5189739589996,
+   "editor_seconds": 59.50850462499966,
+   "judge_seconds": 6.010469333999936,
+   "memory": 5678653440,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 231844782,
+    "film/pieces": 37549329
+   }
+  },
+  {
+   "round": 2,
+   "edit": "another wheel behind the hand",
+   "way": "pieces",
+   "seconds": 60.18212887499976,
+   "editor_seconds": 53.67935050000051,
+   "judge_seconds": 6.502778374999252,
+   "memory": 6875889664,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 232071893,
+    "film/pieces": 124834786
+   }
+  },
+  {
+   "round": 2,
+   "edit": "another wheel behind the hand",
+   "way": "reuse",
+   "pictures_made": 52,
+   "sounds_made": 0,
+   "seconds": 54.35013287499987,
+   "editor_seconds": 48.06542366699978,
+   "judge_seconds": 6.284709208000095,
+   "memory": 5871607808,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 232071893,
+    "film/pieces": 124983644,
+    "film/kept": 1194974063
+   }
+  },
+  {
+   "round": 2,
+   "edit": "another wheel behind the hand",
+   "way": "parts",
+   "pictures_made": 52,
+   "sounds_made": 0,
+   "pictures_coded": 60,
+   "seconds": 17.622418999999354,
+   "editor_seconds": 11.549841999999444,
+   "judge_seconds": 6.07257699999991,
+   "memory": 2436292608,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546812,
+    "layers": 660230201,
+    "film/parts": 71401640,
+    "film/kept": 523684358
+   }
+  },
+  {
+   "round": 2,
+   "edit": "another wheel behind the hand",
+   "way": "clean",
+   "seconds": 63.799894709,
+   "editor_seconds": 57.811712792000435,
+   "judge_seconds": 5.988181916999565,
+   "memory": 5809860608,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 232071893,
+    "film/pieces": 37624729
+   }
+  },
+  {
+   "round": 3,
+   "edit": "first film",
+   "way": "reuse",
+   "pictures_made": 144,
+   "sounds_made": 4,
+   "seconds": 64.19731050000064,
+   "editor_seconds": 58.11913000000004,
+   "judge_seconds": 6.078180500000599,
+   "memory": 7511404544,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37608807,
+    "film/kept": 686521704
+   }
+  },
+  {
+   "round": 3,
+   "edit": "first film",
+   "way": "parts",
+   "pictures_made": 144,
+   "sounds_made": 4,
+   "pictures_coded": 144,
+   "seconds": 36.224554625000565,
+   "editor_seconds": 30.143899624999904,
+   "judge_seconds": 6.080655000000661,
+   "memory": 4720168960,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546771,
+    "layers": 464079570,
+    "film/parts": 37495411,
+    "film/kept": 300642647
+   }
+  },
+  {
+   "round": 3,
+   "edit": "first film",
+   "way": "clean",
+   "seconds": 59.62163650000002,
+   "editor_seconds": 53.55252674999974,
+   "judge_seconds": 6.06910975000028,
+   "memory": 6622126080,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37564144
+   }
+  },
+  {
+   "round": 3,
+   "edit": "first film",
+   "way": "pieces",
+   "seconds": 60.46743454099942,
+   "editor_seconds": 54.438479249999546,
+   "judge_seconds": 6.028955290999875,
+   "memory": 6903889920,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37564144
+   }
+  },
+  {
+   "round": 3,
+   "edit": "cut +3",
+   "way": "reuse",
+   "pictures_made": 3,
+   "sounds_made": 0,
+   "seconds": 21.848869708000166,
+   "editor_seconds": 15.758650292000311,
+   "judge_seconds": 6.090219415999854,
+   "memory": 2962616320,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890472,
+    "film/pieces": 75346754,
+    "film/kept": 700726227
+   }
+  },
+  {
+   "round": 3,
+   "edit": "cut +3",
+   "way": "parts",
+   "pictures_made": 3,
+   "sounds_made": 0,
+   "pictures_coded": 12,
+   "seconds": 10.340954790999604,
+   "editor_seconds": 4.25982945800024,
+   "judge_seconds": 6.081125332999363,
+   "memory": 1069862912,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546772,
+    "layers": 464079570,
+    "film/parts": 40641303,
+    "film/kept": 306830999
+   }
+  },
+  {
+   "round": 3,
+   "edit": "cut +3",
+   "way": "clean",
+   "seconds": 59.41954045900002,
+   "editor_seconds": 53.336246959000164,
+   "judge_seconds": 6.083293499999854,
+   "memory": 6742925312,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890472,
+    "film/pieces": 37693284
+   }
+  },
+  {
+   "round": 3,
+   "edit": "cut +3",
+   "way": "pieces",
+   "seconds": 41.487608541000554,
+   "editor_seconds": 35.14114666600017,
+   "judge_seconds": 6.3464618750003865,
+   "memory": 3133620224,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890472,
+    "film/pieces": 75257428
+   }
+  },
+  {
+   "round": 3,
+   "edit": "undo",
+   "way": "reuse",
+   "pictures_made": 0,
+   "sounds_made": 0,
+   "seconds": 14.52492354199967,
+   "editor_seconds": 8.230362084000262,
+   "judge_seconds": 6.294561457999407,
+   "memory": 775778304,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 75346754,
+    "film/kept": 700726227
+   }
+  },
+  {
+   "round": 3,
+   "edit": "undo",
+   "way": "parts",
+   "pictures_made": 0,
+   "sounds_made": 0,
+   "pictures_coded": 0,
+   "seconds": 8.71977225000046,
+   "editor_seconds": 2.3758823750004012,
+   "judge_seconds": 6.343889875000059,
+   "memory": 609275904,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546771,
+    "layers": 464079570,
+    "film/parts": 40641303,
+    "film/kept": 306830999
+   }
+  },
+  {
+   "round": 3,
+   "edit": "undo",
+   "way": "clean",
+   "seconds": 66.2185027079995,
+   "editor_seconds": 60.068295832999866,
+   "judge_seconds": 6.15020687499964,
+   "memory": 6003970048,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 37564144
+   }
+  },
+  {
+   "round": 3,
+   "edit": "undo",
+   "way": "pieces",
+   "seconds": 15.009165833000225,
+   "editor_seconds": 8.938511375000417,
+   "judge_seconds": 6.070654457999808,
+   "memory": 734011392,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 231890471,
+    "film/pieces": 75257428
+   }
+  },
+  {
+   "round": 3,
+   "edit": "contact +3",
+   "way": "reuse",
+   "pictures_made": 52,
+   "sounds_made": 2,
+   "seconds": 52.63864441700025,
+   "editor_seconds": 46.53813179200006,
+   "judge_seconds": 6.100512625000192,
+   "memory": 5892317184,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 231844782,
+    "film/pieces": 100127499,
+    "film/kept": 948762331
+   }
+  },
+  {
+   "round": 3,
+   "edit": "contact +3",
+   "way": "parts",
+   "pictures_made": 52,
+   "sounds_made": 2,
+   "pictures_coded": 60,
+   "seconds": 19.07497125000009,
+   "editor_seconds": 12.951599291000093,
+   "judge_seconds": 6.123371958999996,
+   "memory": 2476580864,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 1546773,
+    "layers": 570174866,
+    "film/parts": 55984167,
+    "film/kept": 416206397
+   }
+  },
+  {
+   "round": 3,
+   "edit": "contact +3",
+   "way": "clean",
+   "seconds": 64.02581850000024,
+   "editor_seconds": 57.9952925839998,
+   "judge_seconds": 6.0305259160004425,
+   "memory": 6613569536,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 231844782,
+    "film/pieces": 37549329
+   }
+  },
+  {
+   "round": 3,
+   "edit": "contact +3",
+   "way": "pieces",
+   "seconds": 57.298528750000514,
+   "editor_seconds": 51.04018683300001,
+   "judge_seconds": 6.258341917000507,
+   "memory": 6944718848,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 222000,
+    "strike_of_the_film": 222000
+   },
+   "disk": {
+    "shot": 231844782,
+    "film/pieces": 100008407
+   }
+  },
+  {
+   "round": 3,
+   "edit": "another wheel behind the hand",
+   "way": "reuse",
+   "pictures_made": 52,
+   "sounds_made": 0,
+   "seconds": 53.426664291000634,
+   "editor_seconds": 47.4180099160003,
+   "judge_seconds": 6.008654375000333,
+   "memory": 5974401024,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 232071893,
+    "film/pieces": 124983644,
+    "film/kept": 1194974063
+   }
+  },
+  {
+   "round": 3,
+   "edit": "another wheel behind the hand",
+   "way": "parts",
+   "pictures_made": 52,
+   "sounds_made": 0,
+   "pictures_coded": 60,
+   "seconds": 17.350267583999994,
+   "editor_seconds": 11.317994250000083,
+   "judge_seconds": 6.03227333399991,
+   "memory": 2351878144,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 1546812,
+    "layers": 660230201,
+    "film/parts": 71401640,
+    "film/kept": 523684358
+   }
+  },
+  {
+   "round": 3,
+   "edit": "another wheel behind the hand",
+   "way": "clean",
+   "seconds": 63.71959929200057,
+   "editor_seconds": 57.64739366699996,
+   "judge_seconds": 6.072205625000606,
+   "memory": 7207211008,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 232071893,
+    "film/pieces": 37624729
+   }
+  },
+  {
+   "round": 3,
+   "edit": "another wheel behind the hand",
+   "way": "pieces",
+   "seconds": 58.41701208300037,
+   "editor_seconds": 52.189861374999964,
+   "judge_seconds": 6.2271507080004085,
+   "memory": 7161266176,
+   "verification": {
+    "right": true,
+    "faults": [],
+    "different_pictures": [],
+    "different_pictures_by_opencv": [],
+    "different_sound_samples": 0,
+    "different_coded_samples": 0,
+    "strike": 216000,
+    "strike_of_the_film": 216000
+   },
+   "disk": {
+    "shot": 232071893,
+    "film/pieces": 124834786
+   }
+  }
+ ],
+ "edits": {
+  "first film": {
+   "clean": {
+    "seconds": {
+     "median": 59.6,
+     "range": [
+      57.8,
+      61.8
+     ]
+    },
+    "editor_seconds": {
+     "median": 53.6,
+     "range": [
+      51.7,
+      55.8
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.0,
+      6.1
+     ]
+    },
+    "peak_memory_mb": 7514
+   },
+   "pieces": {
+    "seconds": {
+     "median": 60.5,
+     "range": [
+      58.6,
+      64.0
+     ]
+    },
+    "editor_seconds": {
+     "median": 54.4,
+     "range": [
+      52.4,
+      57.9
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.0,
+      6.2
+     ]
+    },
+    "peak_memory_mb": 7250
+   },
+   "reuse": {
+    "seconds": {
+     "median": 64.5,
+     "range": [
+      64.2,
+      66.5
+     ]
+    },
+    "editor_seconds": {
+     "median": 58.5,
+     "range": [
+      58.1,
+      60.2
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.0,
+      6.3
+     ]
+    },
+    "peak_memory_mb": 7511
+   },
+   "parts": {
+    "seconds": {
+     "median": 35.9,
+     "range": [
+      35.5,
+      36.2
+     ]
+    },
+    "editor_seconds": {
+     "median": 29.7,
+     "range": [
+      29.5,
+      30.1
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.0,
+      6.2
+     ]
+    },
+    "peak_memory_mb": 4720
+   },
+   "faster_than_reuse": [
+    1.85,
+    1.81,
+    1.77
+   ]
+  },
+  "cut +3": {
+   "clean": {
+    "seconds": {
+     "median": 61.9,
+     "range": [
+      59.4,
+      68.3
+     ]
+    },
+    "editor_seconds": {
+     "median": 55.8,
+     "range": [
+      53.3,
+      62.2
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.1,
+      6.1
+     ]
+    },
+    "peak_memory_mb": 6743
+   },
+   "pieces": {
+    "seconds": {
+     "median": 41.5,
+     "range": [
+      41.3,
+      42.9
+     ]
+    },
+    "editor_seconds": {
+     "median": 35.1,
+     "range": [
+      35.0,
+      36.7
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.3,
+     "range": [
+      6.1,
+      6.3
+     ]
+    },
+    "peak_memory_mb": 3139
+   },
+   "reuse": {
+    "seconds": {
+     "median": 21.9,
+     "range": [
+      21.8,
+      23.5
+     ]
+    },
+    "editor_seconds": {
+     "median": 15.9,
+     "range": [
+      15.8,
+      17.4
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.1,
+      6.1
+     ]
+    },
+    "peak_memory_mb": 2963
+   },
+   "parts": {
+    "seconds": {
+     "median": 10.4,
+     "range": [
+      10.3,
+      10.5
+     ]
+    },
+    "editor_seconds": {
+     "median": 4.3,
+     "range": [
+      4.2,
+      4.3
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.2,
+     "range": [
+      6.1,
+      6.3
+     ]
+    },
+    "peak_memory_mb": 1139
+   },
+   "faster_than_reuse": [
+    2.1,
+    2.24,
+    2.11
+   ]
+  },
+  "undo": {
+   "clean": {
+    "seconds": {
+     "median": 66.2,
+     "range": [
+      60.6,
+      67.9
+     ]
+    },
+    "editor_seconds": {
+     "median": 60.1,
+     "range": [
+      54.5,
+      61.4
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.2,
+     "range": [
+      6.0,
+      6.5
+     ]
+    },
+    "peak_memory_mb": 6737
+   },
+   "pieces": {
+    "seconds": {
+     "median": 15.0,
+     "range": [
+      15.0,
+      15.3
+     ]
+    },
+    "editor_seconds": {
+     "median": 8.9,
+     "range": [
+      8.9,
+      9.2
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.1,
+      6.1
+     ]
+    },
+    "peak_memory_mb": 735
+   },
+   "reuse": {
+    "seconds": {
+     "median": 14.5,
+     "range": [
+      14.5,
+      14.9
+     ]
+    },
+    "editor_seconds": {
+     "median": 8.2,
+     "range": [
+      8.2,
+      8.5
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.3,
+     "range": [
+      6.2,
+      6.4
+     ]
+    },
+    "peak_memory_mb": 776
+   },
+   "parts": {
+    "seconds": {
+     "median": 8.5,
+     "range": [
+      8.2,
+      8.7
+     ]
+    },
+    "editor_seconds": {
+     "median": 2.2,
+     "range": [
+      2.1,
+      2.4
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.3,
+     "range": [
+      6.1,
+      6.4
+     ]
+    },
+    "peak_memory_mb": 609
+   },
+   "faster_than_reuse": [
+    1.75,
+    1.77,
+    1.67
+   ]
+  },
+  "contact +3": {
+   "clean": {
+    "seconds": {
+     "median": 64.0,
+     "range": [
+      63.9,
+      65.5
+     ]
+    },
+    "editor_seconds": {
+     "median": 58.0,
+     "range": [
+      57.8,
+      59.5
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.0,
+     "range": [
+      6.0,
+      6.2
+     ]
+    },
+    "peak_memory_mb": 6614
+   },
+   "pieces": {
+    "seconds": {
+     "median": 59.8,
+     "range": [
+      57.3,
+      61.9
+     ]
+    },
+    "editor_seconds": {
+     "median": 53.5,
+     "range": [
+      51.0,
+      55.9
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.3,
+     "range": [
+      6.0,
+      6.3
+     ]
+    },
+    "peak_memory_mb": 7161
+   },
+   "reuse": {
+    "seconds": {
+     "median": 52.6,
+     "range": [
+      47.6,
+      55.6
+     ]
+    },
+    "editor_seconds": {
+     "median": 46.5,
+     "range": [
+      41.3,
+      49.5
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.1,
+      6.3
+     ]
+    },
+    "peak_memory_mb": 7898
+   },
+   "parts": {
+    "seconds": {
+     "median": 18.7,
+     "range": [
+      18.4,
+      19.1
+     ]
+    },
+    "editor_seconds": {
+     "median": 12.6,
+     "range": [
+      12.4,
+      13.0
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.0,
+      6.2
+     ]
+    },
+    "peak_memory_mb": 2612
+   },
+   "faster_than_reuse": [
+    2.54,
+    3.02,
+    2.76
+   ]
+  },
+  "another wheel behind the hand": {
+   "clean": {
+    "seconds": {
+     "median": 63.7,
+     "range": [
+      58.8,
+      63.8
+     ]
+    },
+    "editor_seconds": {
+     "median": 57.6,
+     "range": [
+      52.8,
+      57.8
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.0,
+     "range": [
+      6.0,
+      6.1
+     ]
+    },
+    "peak_memory_mb": 7268
+   },
+   "pieces": {
+    "seconds": {
+     "median": 58.4,
+     "range": [
+      54.8,
+      60.2
+     ]
+    },
+    "editor_seconds": {
+     "median": 52.2,
+     "range": [
+      48.6,
+      53.7
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.2,
+     "range": [
+      6.2,
+      6.5
+     ]
+    },
+    "peak_memory_mb": 8211
+   },
+   "reuse": {
+    "seconds": {
+     "median": 53.4,
+     "range": [
+      49.7,
+      54.4
+     ]
+    },
+    "editor_seconds": {
+     "median": 47.4,
+     "range": [
+      43.6,
+      48.1
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.0,
+      6.3
+     ]
+    },
+    "peak_memory_mb": 6565
+   },
+   "parts": {
+    "seconds": {
+     "median": 17.6,
+     "range": [
+      17.4,
+      17.6
+     ]
+    },
+    "editor_seconds": {
+     "median": 11.5,
+     "range": [
+      11.3,
+      11.5
+     ]
+    },
+    "judge_seconds": {
+     "median": 6.1,
+     "range": [
+      6.0,
+      6.1
+     ]
+    },
+    "peak_memory_mb": 2436
+   },
+   "faster_than_reuse": [
+    2.82,
+    3.08,
+    3.08
+   ]
+  }
+ },
+ "status": "verified"
+}

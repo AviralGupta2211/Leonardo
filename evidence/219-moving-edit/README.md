@@ -4,11 +4,13 @@
 
 "Change the mechanism behind the moving hand, but keep the hand, the camera and the strike."
 
-A trim of the test film takes **5.9 s in place of 27.8 s**, and a moved contact 24.2 s in place of 66.3 s. The camera of a shot
-stays with the shot when a cut moves, with push-ins and handheld on: in the plan of Signal 2, **1,638 of 1,704** pictures
-stay, 96% in place of 24%. In both test scenes the films match a clean rebuild in every picture and every sample.
+**This is an editing test.** [scene.py](scene.py) draws flat layers so we can inject errors, see through the
+foreground and compare every picture with a fresh build. The shot falls short of the earlier [Blender assembly](../44-forge/README.md).
+[The next film](https://github.com/AviralGupta2211/Leonardo/issues/229) needs real geometry and a separate visual review.
 
-The shot is synthetic, drawn by [scene.py](scene.py). Nothing in it is filmed. No generated or filmed take was timed.
+Moving 22 cuts in the Signal 2 plan preserved **1,638 of 1,704** picture comparisons with camera motion tied
+to the take, up from 412. The new Mac replay measured **2.10× for the trim** and **2.70× for a moved contact**
+including the separate judge. These numbers concern this synthetic shot on one machine. They give no speed estimate for Cycles.
 
 ![Seven pictures before and after, and what differs, three times as bright](before-after.jpg)
 
@@ -63,7 +65,63 @@ One of its 62 pictures was made for a change that is lost in the rounding to vid
 **At 1920 × 822** all of it is right as well, in both scenes. Two counts differ: another wheel while covered makes 52 / 52 in the first scene,
 because the shadow stays behind the hand one picture longer, and contact +3 makes 65 / 65 in the second. 71,896,440 and 58,710,201 protected pixels, none changed: [study-822.json](study-822.json).
 
-## Time
+## Verified delivery on the Mac
+
+[Raw timings and checks](mac-delivery.json) · [Original edit study](study-822.json) · [Full-size replay and fault controls](mac-study-822.json)
+
+All 16 full-size edit cases agreed with fresh lossless builds. On the original submission, a separate Mac run
+reproduced [the published JSON byte for byte](https://github.com/AviralGupta2211/Leonardo/issues/219#issuecomment-8116800187). Across the two concealed wheel replacements,
+zero of 71,896,440 and 58,710,201 protected pixel comparisons changed. This tests preservation of the foreground and its shadow.
+At 1920 × 822 the checks caught all 17 deliberate errors in each scene. Each repaired film passed.
+The store detected 140 of 140 damaged entries in the first scene and 139 of 139 in the second.
+One run rebuilt 53 and 46 entries respectively. Unused entries stayed damaged until requested.
+
+Three rounds used [the editor with protected saves](https://github.com/AviralGupta2211/Leonardo/commit/611c9498fba618531110e1da6505615c13d7b9da) with the
+[revised driver](bench.py), matching inputs, creative settings, 1920 × 822 resolution and CRF 16. The Mac ran x86-64 Python 3.11.4 and FFmpeg 9.1
+on Apple silicon with 12 logical CPUs. Each round started with empty stores and rotated the order of the four
+methods. The table gives seconds from starting an edit through the independent check, with median and range.
+Ratios use unrounded medians and the fastest correct earlier method in each row.
+
+| Direction | Clean | Pieces | Reuse | Parts | Speedup |
+|---|---|---|---|---|---|
+| Initial film | 58.3 (55.8–58.8) | 58.0 (57.7–58.1) | 60.0 (57.6–60.0) | 33.6 (33.4–34.5) | 1.73× vs pieces |
+| Cut +3 | 57.0 (55.9–59.2) | 40.3 (40.2–40.6) | 21.4 (21.4–21.5) | 10.2 (10.2–10.2) | 2.10× vs reuse |
+| Undo | 57.0 (57.0–59.6) | 14.9 (14.9–14.9) | 14.0 (14.0–14.0) | 8.1 (8.1–8.2) | 1.72× vs reuse |
+| Contact +3 | 58.4 (58.0–59.6) | 55.7 (55.6–57.5) | 49.3 (49.2–51.9) | 18.2 (18.1–18.3) | 2.70× vs reuse |
+| Wheel behind hand | 59.2 (56.8–59.9) | 55.8 (55.4–56.5) | 48.0 (47.6–50.5) | 17.3 (17.2–17.3) | 2.78× vs reuse |
+
+All **60 of 60** delivered films passed. Building ten reference exports once took 386.5 s of editor time.
+The 60 trials took 2390.2 s in total. Each includes its own verification of the delivered film against
+a frozen reference, with a median verification cost of 6 s across trials. No manual intervention was needed
+between edits. Reference preparation and benchmark bookkeeping are outside each trial.
+
+The judge uses FFmpeg and OpenCV on both films and checks picture times, PCM, coded sound and cue timing.
+The three older paths share an empty-store reference. Segmented H.264 changes the encoded pixels,
+so parts use their own empty-store reference. The independent lossless study above compares the two paths
+before lossy encoding. A matching compressed film alone cannot establish source quality.
+
+In every round, parts made three pictures for the trim and coded a 12-picture segment.
+The moved contact and the wheel change each made 52 pictures and coded 60. Undo made and coded zero.
+The trim and wheel change reused all audio. The changed contact remade two sound layers.
+
+After all five directions, median finishing storage fell from 1320.0 MB with reuse to 595.1 MB with parts
+(54.9% less). Including takes and layers, totals were 1552.0 and 1256.9 MB (19.0% less).
+For the trim, sampled peak memory was 3003 MB with reuse and 1062 MB with parts.
+This is summed resident memory for the driver and descendants at 0.4 s intervals. It may count shared pages
+more than once and miss brief peaks. Compare only within this run.
+
+A [separate three-round trial](mac-delivery-initial.json) on [the earlier editor](https://github.com/AviralGupta2211/Leonardo/commit/4f862bac412256d5e9795641215f67313e2d8eb8)
+preceded the final save protections. All 60 deliveries passed there too. The earlier ratios were 2.10× for the trim,
+2.81× for the contact and 3.03× for the wheel revision. The table above uses only the later trial.
+The ten reference movies and their WAVs had the same hashes in both campaigns. The two complete
+lossless studies also produced identical JSON.
+
+The original timing driver missed a deliberately faulty third-round result. It could also accept stale work counts.
+The [updated driver](bench.py) checks every export and stops accepting old reports. It saves partial results,
+records failed stages, and withholds speed comparisons for failed edits. An editor failure, a missing second report and
+a judge crash are covered in [the regression tests](../../tests/test_moving_edit.py).
+
+## Original Linux timing, editor checks only
 
 1920 × 822, `crf` 16, four processor cores, seconds. Median and range of three rounds, one after the other, in an
 order that turns. From the direction to a film checked by its own tool. "Reuse" is issue 217, the fastest correct way before.
@@ -76,8 +134,9 @@ order that turns. From the direction to a film checked by its own tool. "Reuse" 
 | Contact +3 | 80.0 (75.6–82.3) | 77.6 (74.0–79.9) | 66.3 (60.8–67.5) | **24.2 (22.5–24.3)** | 2.7, 2.7, 2.8 |
 | Another wheel while covered | 77.0 (73.7–82.0) | 74.0 (71.1–75.3) | 62.7 (61.2–63.5) | **22.1 (20.4–23.2)** | 2.7, 3.0, 2.9 |
 
-The judge takes about 7 s more a film, for every way. For the last two rows part of the gain is in drawing: the earlier ways
-draw the takes again in full, `--parts` only the layers that are new. No step was done by hand.
+A separate check took roughly 7 s per film. This older table excludes it. The segmented path was only checked
+against a fresh export in round one. For the last two rows part of the gain is in drawing. The earlier methods
+redraw the takes in full. The `--parts` run only redraws changed layers. No step was done by hand.
 
 **Memory** at its peak: 597 MB in place of 1,658 MB for the trim. For the first film it is **higher**, 1,961 MB
 in place of 1,801 MB.
@@ -125,7 +184,7 @@ For the two faults that both films share, the reference is made from nothing aga
 | The last check of the tool | a part in the place of another. No film is handed out, the old one stays |
 | The seals of the store | damaged entries |
 
-One bit was flipped in 140 entries in each scene, and every one was noticed. One run makes the film right and brings back the 46
+In the smaller study, one bit was flipped in 140 entries in each scene, and every one was noticed. One run makes the film right and brings back the 46
 entries that it needs. That number depends on the machine and the size: it was 50 of 142 in the replay on a Mac. The others stay damaged until something asks for them, and are made again then.
 
 ## Do it again
@@ -133,7 +192,8 @@ entries that it needs. That number depends on the machine and the size: it was 5
 ```sh
 pip install -e '.[dev,film]'      # ffmpeg is needed too
 python evidence/219-moving-edit/study.py output/study        # directions and faults, both scenes
-python evidence/219-moving-edit/bench.py output/bench        # times, about an hour, on a machine that does nothing else
+python evidence/219-moving-edit/study.py output/large --height 822  # both scenes, edits and faults
+python evidence/219-moving-edit/bench.py output/bench --height 822 --rounds 3  # one machine, no competing jobs
 python evidence/219-moving-edit/ablate.py output/ablate      # each idea alone
 python evidence/219-moving-edit/show.py output/show          # the pictures above and both films in one
 ```
@@ -141,7 +201,9 @@ python evidence/219-moving-edit/show.py output/show          # the pictures abov
 `study.py` stops with an error if anything is not as it should be. The recipe to direct is `RECIPE` in
 [scene.py](scene.py). Raw results: [study.json](study.json), [bench.json](bench.json), [ablate.json](ablate.json), [reach.json](reach.json).
 
-**To go back,** leave out `--parts`, and keep the old plan: `convert` writes a new file. Then nothing of this runs.
+**To go back**, keep the old plan and leave out `--parts`. The `convert` command writes a separate file.
+For fresh plans and generated shots, use a destination on a filesystem that supports hard links.
+For the original timing protocol, use [the historical driver](https://github.com/AviralGupta2211/Leonardo/blob/49a774e6d456519f7815fd5b51faac5dd56b1205/evidence/219-moving-edit/bench.py) in its own checkout.
 
 ## What went wrong on the way
 
@@ -154,7 +216,7 @@ python evidence/219-moving-edit/show.py output/show          # the pictures abov
   wrong. The script now stops if packed and unpacked stores are alike.
 - **The judge did not look at when the sound is played.** A film with all its samples right and a gap of one picture in the time stamps
   passed, and the last check of the tool let it pass too. The independent review of the pull request found it. Both now refuse a
-  slip of one sample. Both scenes were compared again afterwards. The films of the time measurement were judged before that.
+  slip of one sample. Both scenes were compared again afterwards. The Linux timing predates that repair. The Mac timings above include it.
 - **Some results were stated, not measured.** The repair of damaged entries and of files spoiled at the end was one of them. All are
   measured now, and the claim about damaged entries got smaller.
 - **Better packing was too slow.** A median predictor made pictures 8% smaller and could not be undone fast enough.
@@ -166,6 +228,6 @@ python evidence/219-moving-edit/show.py output/show          # the pictures abov
 - The hand is a layer of its own here. In a filmed or generated take somebody has to cut it out first. This work does not.
 - **The coded film is not the one that polish.py makes without `--parts`.** The pictures before coding are the same.
 - An edit that changes light everywhere makes everything it lights again. There is no gain for that part.
-- The judge and the tool have one author, and a review found a hole in both. The camera count and, at 320 × 136, all 17 faults
-  were replayed on a Mac by the reviewer. The times and the larger films were not, so it is not in the skill ledger.
+- The editor and the original judge share an author. Independent replay found timing and reporting defects.
+  The corrections here apply to this synthetic case. Transfer to a production shot remains open.
 - The store is meant for one machine. OpenCV may round differently on another processor.
