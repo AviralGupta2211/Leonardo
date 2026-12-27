@@ -1,0 +1,191 @@
+{
+  "source_sha256": "d86fde717df52471ef7fb6f1d869e6f37770b0e43edd13e4735efde4956c1b37",
+  "project_sha256": "5e6ba73520e9c20bacac194ee4235085dfef0de9afdafb5ceb856e1790886d32",
+  "framing": {
+    "Survey": {
+      "camera": "Survey",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "frames_checked": 96,
+      "vertices_per_frame": {
+        "driver": 9956,
+        "driver | Shaft": 3070,
+        "driver | Retainer": 3168,
+        "driver | Parallel key": 96,
+        "idler": 11432,
+        "idler | Shaft": 2688,
+        "idler | Retainer": 3168,
+        "output": 15148,
+        "output | Shaft": 3070,
+        "output | Retainer": 3168,
+        "output | Parallel key": 96,
+        "Driver outer race": 1728,
+        "Driver inner race": 2448,
+        "Driver separator and balls": 8310,
+        "Idler outer race": 1728,
+        "Idler inner race": 2448,
+        "Idler separator and balls": 8310,
+        "Output outer race": 1728,
+        "Output inner race": 2448,
+        "Output separator and balls": 9972,
+        "Lower case": 22976,
+        "Socket caps": 3060,
+        "Locating dowels": 768
+      },
+      "margin": 0.035,
+      "lower_bound": 2.5170053652639375,
+      "roundoff": 0.0001,
+      "applied_dolly": 2.5171053652639377,
+      "witness": {
+        "vertex": 11095,
+        "axis": "y",
+        "side": "bottom",
+        "clip_xyw": [
+          2.456004792056448,
+          -7.541208846127503,
+          5.591821351002196
+        ],
+        "shift": [
+          0.0,
+          0.0
+        ],
+        "frame": 1,
+        "object": "Lower case",
+        "wheel": "Lower case",
+        "required_dolly": 2.5170053652639375
+      },
+      "composition": {
+        "visible": [
+          1,
+          39
+        ],
+        "lens": 66.1158218383789,
+        "shift": [
+          0.006620706524699926,
+          -0.06574827432632446
+        ],
+        "old_bounds_ndc": [
+          [
+            -0.6901609600711135,
+            -0.9299884320342099
+          ],
+          [
+            0.7179324006768965,
+            0.512765226878559
+          ]
+        ],
+        "visible_bounds_ndc": [
+          [
+            -0.7866406730406516,
+            -0.8083800609651794
+          ],
+          [
+            0.7912787591315539,
+            0.8083799962077063
+          ]
+        ],
+        "global_subject_margins": [
+          0.03500002659412055,
+          0.09555219717269209
+        ],
+        "visible_assembly_margins": [
+          0.10436062043422306,
+          0.09580996951741028
+        ]
+      }
+    },
+    "Drive": {
+      "camera": "Drive",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "frames_checked": 96,
+      "vertices_per_frame": {
+        "driver": 9956,
+        "idler": 11432,
+        "output": 15148
+      },
+      "margin": 0.035,
+      "lower_bound": 0.6824880358659664,
+      "roundoff": 0.0001,
+      "applied_dolly": 0.6825880358659664,
+      "witness": {
+        "vertex": 7287,
+        "axis": "x",
+        "side": "left",
+        "clip_xyw": [
+          -6.603510308626058,
+          1.7952071456664704,
+          6.418060683086785
+        ],
+        "shift": [
+          0.0,
+          0.0
+        ],
+        "frame": 95,
+        "object": "driver",
+        "wheel": "driver",
+        "required_dolly": 0.6824880358659664
+      },
+      "composition": {
+        "visible": [
+          73,
+          96
+        ],
+        "lens": 56.05111312866211,
+        "shift": [
+          -0.025988643988966942,
+          -0.0711461752653122
+        ],
+        "old_bounds_ndc": [
+          [
+            -1.0253788958795929,
+            -1.14082749288764
+          ],
+          [
+            0.9159551997861097,
+            0.6082818876240632
+          ]
+        ],
+        "visible_bounds_ndc": [
+          [
+            -0.9221521667342757,
+            -0.8308436017414514
+          ],
+          [
+            0.9221520871034411,
+            0.8308434364248449
+          ]
+        ],
+        "global_subject_margins": [
+          0.08423600488657462,
+          0.0744182813035727
+        ],
+        "visible_assembly_margins": [
+          0.038923916632862154,
+          0.08457819912927428
+        ]
+      }
+    }
+  },
+  "rotation_checked": 96,
+  "cuts": [
+    40,
+    73
+  ],
+  "cameras": [
+    "Survey",
+    "Contact",
+    "Drive"
+  ],
+  "fps": 24,
+  "size": [
+    1920,
+    1080
+  ],
+  "samples": 96,
+  "shutter_frames": 0.1899999976158142
+}

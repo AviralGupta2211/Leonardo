@@ -1,0 +1,25 @@
+{
+  "projects": [
+    {
+      "identity": "5e6ba73520e9c20bacac194ee4235085dfef0de9afdafb5ceb856e1790886d32",
+      "backend": "METAL",
+      "blender": "4.5.18 LTS"
+    },
+    {
+      "identity": "539bcefdf6e597447df76a90c2970dc90e71d73ba7a63b70e0ed1cba0e1104cd",
+      "backend": "METAL",
+      "blender": "4.5.18 LTS"
+    }
+  ],
+  "frames": 99,
+  "pixel_identical_frames": 0,
+  "channels_compared": 615859200,
+  "absolute_difference_counts": {
+    "0": 608121010,
+    "1": 7738190
+  },
+  "mean_absolute_difference": 0.01256487,
+  "highest_mean_frame": "Contact/0057.png",
+  "highest_frame_mean": 0.01519145,
+  "rgb_psnr_db": 67.139
+}
