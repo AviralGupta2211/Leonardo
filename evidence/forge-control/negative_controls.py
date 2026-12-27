@@ -34,6 +34,37 @@ class Control(unittest.TestCase):
             self.assertEqual(job.returncode, 23)
             self.assertEqual((folder / "out/design.log").read_text().strip(), "intended")
 
+    def test_rerender_measurement_counts_every_channel_and_rejects_bad_sources(self):
+        import compare_renders as replay
+
+        with tempfile.TemporaryDirectory() as temp:
+            first, second = Path(temp), Path(temp) / "other"
+            second.mkdir()
+            with self.assertRaisesRegex(ValueError, "two separate"):
+                replay.compare(first, first)
+            bad = second / "frame.png"
+            bad.write_bytes(b"substituted")
+            with self.assertRaisesRegex(ValueError, "changed PNG"):
+                replay.rgb(bad, {"sha256": "0" * 64})
+
+            def project(path, names):
+                return {"identity": path.name, "backend": "CPU", "blender": "test",
+                        "frames": dict.fromkeys(names)}, {"stage": 1}
+
+            def rgb(path, _record):
+                image = np.zeros((1, 2, 3), dtype=np.int16)
+                if path == second / "Survey/0037.png":
+                    image[0, 0] = [1, 2, 255]
+                return image
+
+            with patch.object(replay, "project", project), patch.object(replay, "rgb", rgb):
+                check = replay.compare(first, second)
+                self.assertEqual(check["channels_compared"], 99 * 6)
+                self.assertEqual(check["pixel_identical_frames"], 98)
+                self.assertEqual(check["absolute_difference_counts"], {0: 591, 1: 1, 2: 1, 255: 1})
+                self.assertEqual(check["highest_mean_frame"], "Survey/0037.png")
+                self.assertAlmostEqual(check["mean_absolute_difference"], 258 / 594)
+
     def test_wrong_handles_and_a_premature_cut_are_caught(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
