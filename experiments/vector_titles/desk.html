@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_DIGEST'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRIS · Motion titles · Leonardo</title>
+<style>
+:root{color-scheme:dark;--bg:#111316;--tile:#1b1e22;--edge:#34393e;--faint:#aeb5be;--text:#f2f2ed;--accent:#ffab76;--hint:#808993;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}html{min-width:300px}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;accent-color:var(--accent)}button,input[type=range],input[type=color],input[type=checkbox],summary{cursor:pointer}button{background:#24282d;border:1px solid #3c424a;border-radius:7px;font-weight:520;padding:7px 12px;min-height:34px}button:disabled{opacity:.45;cursor:default}button:hover:enabled{background:#363c42}button[aria-pressed=true]{color:#ffba8c;border-color:#875638;background:#382920}button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{display:flex;align-items:center;border-bottom:1px solid var(--edge);height:66px;padding:0 clamp(16px,3.1vw,80px);gap:17px}header strong{letter-spacing:2.5px;font-size:14px}header .brand{display:flex;align-items:center;gap:10px}header .mark{color:var(--accent)}.muted,small{color:var(--faint)}.sep{height:19px;border-left:1px solid #485058}.push{margin-left:auto}.micro{font:11px/1.45 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--faint)}.status{display:flex;align-items:center;gap:7px}.status:before{content:"";width:6px;height:6px;border-radius:50%;background:#8ad6b5}
+main{max-width:2000px;margin:0 auto;padding:clamp(15px,2.1vw,42px) clamp(16px,3.1vw,80px) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(287px,22.6vw);align-items:start;gap:clamp(18px,2.4vw,58px)}
+.top,.controls,.line,.time,.actions,.range,.group,.export,.stagefoot{display:flex;align-items:center;gap:9px}.top{justify-content:space-between;flex-wrap:wrap;margin-bottom:15px;min-height:36px}.title{display:flex;gap:12px;align-items:baseline}h1{font-size:24px;letter-spacing:.7px;font-weight:550;margin:0}h2{font-weight:540;font-size:16px;letter-spacing:.2px;margin:0}h3{font-size:13px;margin:0;font-weight:560}
+.controls button,.actions button{font-size:12px;padding:6px 9px;min-height:30px}.controls{gap:6px}.safe:before{content:"";width:11px;height:8px;border:1px dashed currentColor;display:inline-block;margin-right:6px}
+.viewport{overflow:hidden;position:relative;aspect-ratio:16/9;background:#090a0c;outline:1px solid var(--edge);border-radius:8px;isolation:isolate}.viewport.check{background:repeating-conic-gradient(#292e33 0 25%,#3a4047 0 50%) 50%/24px 24px}.viewport img,.viewport canvas{display:block;position:absolute;width:100%;height:100%;inset:0}.viewport canvas{cursor:grab;touch-action:none;z-index:2}.viewport canvas:active{cursor:grabbing}.viewport.check img,.viewport img:not([src]){display:none}.viewport.guides:after{position:absolute;content:"";inset:5%;pointer-events:none;border:1px dashed #ffffff95;mix-blend-mode:difference;z-index:3}.stagefoot{margin:10px 0 23px;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--faint)}#counter{font:12px var(--mono);color:#dee1e7}
+.transport{border-radius:9px;background:var(--tile);border:1px solid #2d3238;padding:12px 15px 14px}.time{gap:8px;margin-bottom:10px;font:12px var(--mono);font-variant-numeric:tabular-nums}.time button{background:none;border:0;border-radius:5px;padding:4px 6px;display:grid;place-items:center;min-width:30px}.time #play{background:var(--text);color:#17191c;width:34px;height:34px}.time #play:hover{background:var(--accent)}#play svg{height:17px;width:17px}#clock{font-size:14px;letter-spacing:.6px;margin-left:5px}.time .push{color:var(--faint);letter-spacing:.2px}#film{width:100%;height:50px;background:#090a0c;position:relative;overflow:hidden;border-radius:4px}.stills{display:flex;height:100%;opacity:.82;pointer-events:none}.stills img{width:10%;object-fit:cover}.stills img+img{border-left:2px solid var(--tile)}#head{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);box-shadow:0 0 0 1px #16161840;pointer-events:none}#head:before{content:"";position:absolute;top:0;left:-4px;border-top:8px solid var(--accent);border-left:5px solid transparent;border-right:5px solid transparent}#film input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0}#film:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.marks{position:relative;height:22px;margin-top:5px}.marks button{position:absolute;top:0;font:11px var(--mono);color:var(--faint);background:transparent;border:none;padding:3px;min-height:22px}.marks button:hover:enabled{background:transparent;color:var(--accent)}.marks button:nth-child(2){left:18.072%;transform:translateX(-50%)}.marks button:nth-child(3){left:40.964%;transform:translateX(-50%)}.marks button:last-child{right:0}
+.looks{display:flex;gap:6px;align-items:center}.looks button{padding:5px 9px;font-size:12px;display:flex;align-items:center;gap:7px}.looks button:before{content:"";width:9px;height:9px;border-radius:10px;background:var(--swatch);border:1px solid #13181e}.looks #glacier{--swatch:#65dafd}.looks #copper{--swatch:#fba562}.looks #studio{--swatch:#ff9754}
+@media(max-width:710px),(min-width:971px) and (max-width:1100px){.top{flex-wrap:wrap;row-gap:9px}.looks{order:3;width:100%}.looks button{flex:1;justify-content:center}}
+aside{border:1px solid #30353b;background:var(--tile);border-radius:11px;overflow:hidden}aside section{padding:17px 18px;border-bottom:1px solid #32373e}aside section:last-child{border:0}aside section>h3{margin-bottom:14px}aside .line{justify-content:space-between}
+.range{display:grid;grid-template-columns:68px minmax(45px,1fr) 56px;min-height:27px;gap:9px;font-size:13px}.range+.range{margin-top:7px}.range input{width:100%;margin:0;min-width:0}.range output{font:12px/22px var(--mono);text-align:right;font-variant-numeric:tabular-nums;color:#eedfd1}
+input[type=range]{appearance:none;background:transparent;height:21px}input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,#df9f79 var(--fill),#454d56 var(--fill));border-radius:5px}input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-5px;width:13px;height:13px;border-radius:9px;background:#f7f3ef;border:1px solid #2c2e31;box-shadow:0 1px 4px #0a0a0c}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.colors label{font-size:12px;color:var(--faint)}.colors span{display:flex;align-items:center;gap:6px;color:var(--text);font:12px var(--mono);border:1px solid #3c424a;border-radius:6px;padding:6px;margin-top:5px}.colors input{width:23px;height:22px;padding:0;border:0;background:none;border-radius:4px}.colors input::-webkit-color-swatch-wrapper{padding:0}.colors input::-webkit-color-swatch{border:0;border-radius:4px}.checkrow{display:flex;align-items:center;gap:7px;font-size:13px;margin-top:12px}.checkrow input{width:15px;height:15px;margin:0}
+#save{width:100%;background:#f6ae81;color:#2b170a;border:none;padding:11px 8px;font-weight:620}#save:hover:enabled{background:#ffc59f}.export{margin:9px 0;gap:8px}.export button{flex:1;font-size:12px;white-space:nowrap;padding:6px}.hint{color:var(--faint);font-size:12px;line-height:1.55;margin:9px 0 0}#notice{color:#ffc59f}
+.under{padding:18px 0 12px;color:var(--faint);font-size:12px}.under details{margin-top:9px}.under summary{color:#e2e3e6;font-size:13px;margin:0 0 6px}kbd{font:11px var(--mono);padding:2px 5px;background:#292d32;border-radius:4px}p{margin:5px 0}
+@media(min-width:1550px){.range{grid-template-columns:83px 1fr 62px;min-height:30px}aside section{padding:22px 23px}}
+@media(max-width:970px){main{grid-template-columns:1fr}.stagefoot{margin-bottom:12px}aside{display:grid;grid-template-columns:1fr 1fr}aside section:first-child{grid-column:1/-1}aside section:not(:first-child){border-right:1px solid #32373e}.under{padding-bottom:2px}}
+@media(max-width:625px){header{height:53px;gap:10px}header .sep,header>.context,.title .micro,.stagefoot .keys,.time .push,.under .keys{display:none}.status{font-size:10px}.micro{letter-spacing:1px}.top{margin-bottom:11px}.title{gap:4px}h1{font-size:20px}.controls{gap:4px}.controls button{padding:5px 7px;font-size:11px}.safe:before{display:none}.transport{padding:11px 12px 8px}.time{gap:5px}.marks button{font-size:10px}#film{height:36px}aside{display:block}.stagefoot{gap:5px}.stills img{width:20%}.stills img:nth-child(odd){display:none}aside section{padding:15px 16px}main{gap:12px}.time .loop{margin-left:auto}#clock{font-size:13px}.under .micro{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" class="mark" width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="16" cy="16" r="14"/><path d="M10 3.5 19 11l-1-9M26 6l-2 12 6-6M29 21l-11 4 9 .5M15 30 8 20l3 9M3 22l1-11 7-7M4 11l12 1-8 8M19 11l5 7-6 7-10-5"/></svg><strong>LEONARDO</strong></div>
+<span class="sep"></span><span class="context muted">Motion titles</span><span class="status micro push">Local editor</span>
+</header>
+<main>
+<article>
+<div class="top"><div class="title"><h1>IRIS</h1><span class="micro">05 &nbsp; / &nbsp; End card</span></div>
+<div class="looks" role="group" aria-label="Title presets"><button id="studio" aria-pressed="true">Studio</button><button id="glacier" aria-pressed="false">Glacier</button><button id="copper" aria-pressed="false">Copper</button></div>
+<div class="controls">
+<button id="guide" class="safe" aria-pressed="false">Safe area</button>
+<button id="plate" aria-pressed="false">Alpha</button>
+<button id="compare" aria-pressed="false">Original</button>
+</div></div>
+<div id="screen" class="viewport"><img id="back" alt=""><canvas tabindex="0" aria-label="Animated title. Drag to reposition or adjust X and Y." id="art" width="1920" height="1080"></canvas></div>
+<div class="stagefoot"><span id="counter">Frame 0311 of 0360</span><span id="drag">Drag the title to move it</span><span class="keys">1920 × 1080 &nbsp; · &nbsp; 24 fps</span></div>
+<div class="transport">
+<div class="time"><button id="play" aria-label="Play"></button>
+<button id="prev" aria-label="Previous frame"><svg width="18" height="17" viewBox="0 0 18 17" fill="currentColor"><path d="M3 2h2v13H3z M15 2 6 8.5l9 6.5z"/></svg></button>
+<button id="next" aria-label="Next frame"><svg width="18" height="17" viewBox="0 0 18 17" fill="currentColor"><path d="M13 2h2v13h-2zM3 2l9 6.5-9 6.5z"/></svg></button>
+<output id="clock">00:00:12:22</output><span class="push">84 frames &nbsp; / &nbsp; 3.5 s</span><button class="loop" id="loop" aria-pressed="true" aria-label="Loop playback"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M3 10V7a2 2 0 0 1 2-2h12l-3-3m3 3-3 3M17 10v3a2 2 0 0 1-2 2H3l3 3m-3-3 3-3"/></svg></button></div>
+<div id="film"><div class="stills" id="stills"></div><span id="head"></span><input aria-label="Current frame" id="scrub" type="range" min="277" max="360" value="311"></div>
+<div class="marks"><button data-frame="277">277</button><button data-frame="292">292</button><button data-frame="311">311</button><button data-frame="360">360</button></div>
+</div>
+<div class="under"><span class="keys"><kbd>Space</kbd> play &nbsp; <kbd>←</kbd> <kbd>→</kbd> step &nbsp; <kbd>O</kbd> compare &nbsp; <kbd>⌘ Z</kbd> undo</span>
+<details><summary>How to use this title</summary>
+<p>Try a preset or drag the title. Play the reveal or scrub to a single frame. Adjust a setting to preview your edit. Original shows the starting vector design. Alpha hides the plate. The preview uses a 1080p canvas and optional 720p proxies.</p>
+<p>Title PNG saves the current transparent preview. Edges can differ from the master. Use the direction file to finish in Leonardo. The After Effects script is designed for 27 separate shape layers in a fresh, empty project. The last shot starts at picture 277 on the original film clock. Keep the original renderer for a pixel match.</p>
+</details></div>
+</article>
+<aside><section class="line"><h2>Design</h2><div class="actions"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset</button></div></section>
+<section><h3>Placement</h3><div id="placement"></div></section>
+<section><h3>Lettering</h3><div class="colors"><label>Ink<span><input id="primary" type="color" value="#f5f4ec"><output id="phex"></output></span></label><label>Accent<span><input id="accent" type="color" value="#ff9754"><output id="ahex"></output></span></label></div>
+<div id="type"></div><label class="checkrow"><input id="caption" type="checkbox" checked>Show lens details</label></section>
+<section><h3>Reveal</h3><div id="motion"></div></section>
+<section><button id="save">Export After Effects script</button><div class="export"><button id="note">Direction file</button><button id="still">Title PNG</button></div>
+<p class="hint">PNG saves a preview. Finish with the direction file. The script passed an offline simulation and awaits After Effects verification.</p><p role="status" class="hint" id="notice"></p>
+</section></aside>
+</main>
+<!--SCRIPT-->
+</body></html>
