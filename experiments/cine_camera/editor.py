@@ -77,7 +77,11 @@ def _channels(u, section, *, transform):
             section.get_editor_property("use_quaternion_interpolation") is False,
             "transform interpolation",
         )
-        channels = list(ext.get_channels_by_type(section, u.MovieSceneScriptingDoubleChannel))
+        channels = list(ext.get_all_channels(section))
+        require(
+            all(isinstance(c, u.MovieSceneScriptingDoubleChannel) for c in channels),
+            "unsupported transform channel type",
+        )
         by_name = {str(c.channel_name): c for c in channels}
         require(
             len(channels) == 9 and set(by_name) == set(AXES + SCALE),
@@ -229,6 +233,13 @@ def _read_gate(component):
     return [float(gate.sensor_width), float(gate.sensor_height)]
 
 
+def _identity(binding):
+    require(binding is not None and binding.is_valid(), "invalid binding")
+    value = binding.get_id()
+    require(value is not None and str(value).strip(), "missing binding ID")
+    return str(value)
+
+
 def _decode(u, sequence, cameras, plan):
     """Read key times and values from Sequencer. Retain the crop as an explicit external decision."""
     seq = u.MovieSceneSequenceExtensions
@@ -239,17 +250,22 @@ def _decode(u, sequence, cameras, plan):
     )
     track = _one(seq.get_tracks(sequence), u.MovieSceneCameraCutTrack)
     cuts = sorted(track.get_sections(), key=lambda p: _range(u, p)[0])
-    expected = {str(b.get_id()) for _, parent, child in cameras for b in (parent, child)}
+    expected = {_identity(b) for _, parent, child in cameras for b in (parent, child)}
     bindings = seq.get_bindings(sequence)
     require(
         len(bindings) == len(expected) == 2 * len(cameras)
-        and {str(b.get_id()) for b in bindings} == expected,
+        and {_identity(b) for b in bindings} == expected,
         "camera binding inventory",
     )
     world = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
     result = []
     for cut, record, reference in zip(cuts, cameras, plan["shots"], strict=True):
         actor, binding, child = record
+        ancestor = binding.get_parent()
+        require(ancestor is None or not ancestor.is_valid(), "actor binding is not a root")
+        require(
+            len(u.MovieSceneSectionExtensions.get_all_channels(cut)) == 0, "unsupported cut channel"
+        )
         require(
             list(seq.locate_bound_objects(sequence, binding, world)) == [actor], "wrong bound actor"
         )
@@ -259,9 +275,11 @@ def _decode(u, sequence, cameras, plan):
             "wrong bound optics",
         )
         parent = child.get_parent()
-        require(parent and parent.get_id() == binding.get_id(), "unparented optics")
+        require(_identity(parent) == _identity(binding), "unparented optics")
         require(
-            cut.get_camera_binding_id() == seq.get_binding_id(sequence, binding), "wrong camera"
+            cut.get_camera_binding_id() is not None
+            and cut.get_camera_binding_id() == seq.get_binding_id(sequence, binding),
+            "wrong camera",
         )
         span = _range(u, cut)
         a, b = span

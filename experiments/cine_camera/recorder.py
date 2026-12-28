@@ -53,6 +53,10 @@ class Channel:
         return self.default
 
 
+class Double(Channel):
+    pass
+
+
 class Focal(Channel):
     def add_key(self, frame, value, **kw):
         return super().add_key(frame, single(value), **kw)
@@ -100,7 +104,7 @@ class Transform(Track):
     def channels(self):
         # Intentionally reverse the axes. A writer relying on list order fails.
         return [
-            Channel(f"{prefix}.{axis}")
+            Double(f"{prefix}.{axis}")
             for prefix in ("Scale", "Rotation", "Location")
             for axis in "ZYX"
         ]
@@ -122,6 +126,9 @@ class Binding:
         t = kind()
         self.tracks.append(t)
         return t
+
+    def is_valid(self):
+        return type(self.index) is int and self.index >= 0
 
     def get_id(self):
         return self.index
@@ -251,7 +258,7 @@ class Recorder:
     MovieScene3DTransformTrack = Transform
     MovieSceneFloatTrack = Glass
     MovieSceneCameraCutTrack = Cuts
-    MovieSceneScriptingDoubleChannel = Channel
+    MovieSceneScriptingDoubleChannel = Double
     MovieSceneScriptingFloatChannel = Focal
     MovieSceneSequenceExtensions = Sequence()
     MovieSceneSectionExtensions = Sections()

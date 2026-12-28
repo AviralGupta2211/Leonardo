@@ -52,7 +52,7 @@ def _case(film="Forge", edit="Original", *, telephoto=False):
             for tick in range(start, start + length):
                 # Cross yaw +180 smoothly, then reset at the cut. Include a near-polar shot.
                 yaw = 178.0 + tick / 4 if number == 1 else -158.0 + tick / 8
-                pitch = 89.99 if number == 2 else -27.0 + tick / 25
+                pitch = 89.89 if number == 2 else -27.0 + tick / 25
                 angles = (17.0 - tick / 19, pitch, yaw)
                 position = (tick / 7 - 5, 12.125 - tick / 3, number * 30.3)
                 focal = 40.1 + tick / 21
@@ -316,3 +316,23 @@ def test_wrong_source_addresses_and_nonfinite_data(example):
     ):
         with pytest.raises(ValueError):
             verify.check(bad, plan)
+
+
+def test_midpoint_flip_can_hide_from_projection():
+    data, plan = _case(telephoto=True)
+    key = plan["shots"][1]["keys"][6]
+    assert key[0] == 42
+    key[4:7] = [180.0, 180.0, 180.0]
+    for axis, before in zip(verify._basis(*key[4:7]), verify._basis(0, 0, 0), strict=True):
+        assert axis == pytest.approx(before)
+    assert verify._basis(90, 90, 90)[0][2] == pytest.approx(1)
+    with pytest.raises(ValueError, match="singular"):
+        verify.check(data, plan)
+
+
+def test_full_revolution_at_cut_is_outside_contract():
+    data, plan = _case(telephoto=True)
+    for key in plan["shots"][2]["keys"]:
+        key[4] = 360.0
+    with pytest.raises(ValueError, match="principal"):
+        verify.check(data, plan)

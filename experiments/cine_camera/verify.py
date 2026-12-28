@@ -160,6 +160,10 @@ def _measure(source, row, filmback, crop, previous, report, tick):
     gate = _static_error(filmback, (width * 1.4, height * 1.4), f"filmback at {where}")
     shift = _static_error(crop, (1344 - cx, 756 - cy), f"crop at {where}")
 
+    # Alternate Euler triples may reproduce a centre while flipping the
+    # interpolated camera between two neighbouring keys.
+    if abs(angles[1]) > 89.9 or (previous is None and max(map(abs, angles)) > 180):
+        raise ValueError(f"Non-principal or singular camera return at {where}")
     basis = _basis(*angles)
     angle = _angle(axes, basis)
     if angle > 0.0001:
@@ -171,7 +175,7 @@ def _measure(source, row, filmback, crop, previous, report, tick):
     if previous is not None:
         last_origin, last_axes, last_position, last_basis, last_angles = previous
         step = max(map(abs, _difference(angles, last_angles)))
-        if step > 180:
+        if step > 90:
             raise ValueError(f"Discontinuous Euler channel at {where}")
         travel = math.dist(_difference(origin, last_origin), _difference(position, last_position))
         # Compare relative rotations so equal-speed turns in opposite directions differ.

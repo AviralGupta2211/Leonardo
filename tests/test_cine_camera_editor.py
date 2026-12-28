@@ -197,3 +197,33 @@ def test_swapped_possessable_is_not_the_requested_camera(example, mode):
         actors[0][i].target = actors[1][i].target
     with pytest.raises(ValueError, match="bound|binding"):
         editor._decode(u, s, actors, plan)
+
+
+@pytest.mark.parametrize(
+    "fault", ["weight", "cut_key", "lens_id", "missing", "cycle", "null", "swapped_type"]
+)
+def test_extra_channel_and_ownership_regressions(example, fault):
+    data, _, plan = example
+    u = recorder.Recorder()
+    s, actors, _, _ = editor._write(u, plan, data)
+    cut = s.tracks[0].parts[0]
+    _, binding, child = actors[0]
+    channels = binding.tracks[0].parts[0].channels
+    if fault in ("weight", "cut_key"):
+        extra = recorder.Focal("Weight")
+        extra.values = [recorder.Key(u.FrameNumber(0), 0.35)]
+        (channels if fault == "weight" else cut.channels).append(extra)
+    elif fault == "cycle":
+        binding.parent = child
+    elif fault == "null":
+        cut.camera = None
+    elif fault == "lens_id":
+        child.index = None
+    elif fault == "missing":
+        binding.index = cut.camera = None
+    else:
+        wrong = recorder.Focal(channels[-1].channel_name)
+        wrong.values = channels[-1].values
+        channels[-1] = wrong
+    with pytest.raises(ValueError, match="unsupported|binding|wrong camera"):
+        editor._decode(u, s, actors, plan)
