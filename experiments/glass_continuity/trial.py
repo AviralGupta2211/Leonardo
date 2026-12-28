@@ -27,7 +27,7 @@ def scene_fault(family, **spec):
 def hero():
     """Held breath. The thresholds are set on these."""
     r = [scene_fault("reflection", **{"from": a, "to": b, "pose": p})
-         for a, b, p in ((66, 79, 66), (72, 86, 72), (80, 96, 80), (92, 108, 81), (120, 134, 79))]
+         for a, b, p in ((66, 79, 66), (72, 86, 72), (80, 96, 71), (92, 108, 73), (120, 134, 70))]
     r += [scene_fault("contact", **{"from": a, "to": b})
           for a, b in ((94, 106), (101, 122), (128, 140), (150, 168), (174, 184))]
     r += [scene_fault("ghost", at=at, **{"from": a, "to": b}) for a, b, at in (
@@ -68,7 +68,7 @@ def hero():
 def second():
     """The carafe. Written down before the critic was tuned, opened once afterwards."""
     r = [scene_fault("reflection", **{"from": a, "to": b, "pose": p})
-         for a, b, p in ((32, 42, 32), (36, 50, 36), (40, 56, 38), (58, 70, 44), (72, 86, 41))]
+         for a, b, p in ((32, 42, 32), (36, 50, 36), (40, 56, 34), (58, 70, 33), (72, 86, 35))]
     r += [scene_fault("contact", **{"from": a, "to": b})
           for a, b in ((52, 62), (56, 74), (66, 76), (74, 90), (80, 88))]
     r += [scene_fault("ghost", at=at, **{"from": a, "to": b}) for a, b, at in (

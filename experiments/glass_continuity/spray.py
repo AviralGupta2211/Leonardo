@@ -87,7 +87,6 @@ def simulate(shot, out, until=None):
     aim = cone(rng, nozzle(shot, s["first"])[1], n, 15)
     pulse = 0.85 + 0.15 * np.sin(birth * 4.1) + 0.12 * np.sin(birth * 9.7 + 1)
     speed = 0.60 * pulse * (0.38 + 0.74 * rng.beta(1.6, 1.3, n))
-    weight = np.ones(n, np.float32)
     life = rng.gamma(3.0, 7.0, n) + 6
     steps, shutter = 8, shot["camera"]["shutter"]
     dt = 1 / steps
@@ -108,9 +107,8 @@ def simulate(shot, out, until=None):
                 age = (t - birth[fresh])[:, None]
                 p[fresh] = start + aim[fresh] * (speed[fresh][:, None] * age)
                 v[fresh] = aim[fresh] * speed[fresh][:, None]
-            on = np.flatnonzero((birth <= t) & (t - birth < 1.6 * life) & (weight > 0))
-            if not len(on):
-                continue
+            # A grain that was born in this step has already gone its first bit of way.
+            on = np.flatnonzero((birth <= t - dt) & (t - birth < 1.6 * life))
             age = (t - birth[on])[:, None]
             grow = np.minimum(age / 7, 1) * np.exp(-age / 45)
             air = 0.017 * grow * sample(big, p[on] * 25 + [0.10 * t, 0, 0.06 * t])
@@ -118,7 +116,8 @@ def simulate(shot, out, until=None):
             air += np.array([-0.0010, 0.0, -0.0032])
             v[on] = air + (v[on] - air) * pull
             p[on] += v[on] * dt
-            if abs(t - frame) <= shutter / 2:
+            on = np.concatenate([on, np.flatnonzero(fresh)])
+            if len(on) and abs(t - frame) <= shutter / 2:
                 fade = np.exp(-((t - birth[on]) / life[on]) ** 2)
                 shots += 1
                 c = (p[on] - LOW) / CELL + rng.standard_normal((len(on), 3)) * 0.45

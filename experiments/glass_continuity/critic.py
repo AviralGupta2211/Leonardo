@@ -60,21 +60,29 @@ class Motion:
         shape = (n, H // BLOCK, W // BLOCK)
         self.step, self.odd = np.zeros(shape, np.float32), np.zeros(shape, np.float32)
         self.sign, self.flow = np.zeros(shape, np.float32), np.zeros((*shape, 2), np.float32)
-        ahead = [None] * n
+        ahead, back = [None] * n, [None] * n
+        calm = np.zeros((H, W, 2), np.float32)
         for t in range(1, n):
-            back = finder.calc(self.gray[t], self.gray[t - 1], None)
+            back[t] = finder.calc(self.gray[t], self.gray[t - 1], None)
             ahead[t - 1] = finder.calc(self.gray[t - 1], self.gray[t], None)
-            was = self._level(warp(self.soft[t - 1], back), self.soft[t])
-            diff = self.soft[t] - was
-            self.step[t] = blocks(self._least(diff, self.soft[t], was))
-            self.sign[t] = blocks(diff.mean(2))
-            self.flow[t] = np.stack([blocks(-back[..., i]) for i in (0, 1)], -1)
+            self.flow[t] = np.stack([blocks(-back[t][..., i]) for i in (0, 1)], -1)
+        for t in range(1, n):
+            # One flow can go wrong. A place has changed only if no likely motion explains it.
+            ways = [back[t], calm] + [back[i] for i in (t - 1, t + 1) if 0 < i < n]
+            was = [self._level(warp(self.soft[t - 1], w), self.soft[t]) for w in ways]
+            gaps = np.stack([blocks(self._least(self.soft[t] - w, self.soft[t], w)) for w in was])
+            self.step[t] = gaps.min(0)
+            self.sign[t] = np.take_along_axis(
+                np.stack([blocks((self.soft[t] - w).mean(2)) for w in was]), gaps.argmin(0)[None],
+                0)[0]
         for t in range(1, n - 1):
-            back = finder.calc(self.gray[t], self.gray[t - 1], None)
-            was = self._level(warp(self.soft[t - 1], back), self.soft[t])
+            was = self._level(warp(self.soft[t - 1], back[t]), self.soft[t])
             will = self._level(warp(self.soft[t + 1], ahead[t]), self.soft[t])
-            a, b = np.abs(self.soft[t] - was).mean(2), np.abs(self.soft[t] - will).mean(2)
-            self.odd[t] = blocks(np.maximum(np.minimum(a, b) - np.abs(was - will).mean(2), 0))
+            split = np.abs(was - will).mean(2)
+            near = [np.minimum(self._least(self.soft[t] - x, self.soft[t], x),
+                               self._least(self.soft[t] - y, self.soft[t], y))
+                    for x, y in ((was, self.soft[t - 1]), (will, self.soft[t + 1]))]
+            self.odd[t] = blocks(np.maximum(np.minimum(*near) - 0.7 * split, 0))
 
     @staticmethod
     def _level(x, like):
@@ -98,7 +106,9 @@ class Motion:
         for t in range(2, n - 2):
             near = np.maximum(np.maximum(self.step[t - 1], self.step[t + 1]),
                               0.8 * np.maximum(self.step[t - 2], self.step[t + 2]))
-            out[t] = np.maximum(self.step[t] - 1.3 * cv2.dilate(near, np.ones((3, 3))), 0)
+            left = np.maximum(self.step[t] - 1.3 * cv2.dilate(near, np.ones((3, 3))), 0)
+            # Thin lines are edges that moved. Keep what is at least two blocks wide.
+            out[t] = cv2.morphologyEx(left, cv2.MORPH_OPEN, np.ones((2, 2)))
         return out
 
     def singles(self):
@@ -107,7 +117,8 @@ class Motion:
         for t in range(2, len(self.odd) - 2):
             near = np.maximum(self.odd[t - 2], self.odd[t + 2])
             near = np.maximum(near, 0.5 * np.minimum(self.odd[t - 1], self.odd[t + 1]))
-            out[t] = np.maximum(self.odd[t] - 1.5 * cv2.dilate(near, np.ones((3, 3))), 0)
+            left = np.maximum(self.odd[t] - 1.5 * cv2.dilate(near, np.ones((3, 3))), 0)
+            out[t] = cv2.morphologyEx(left, cv2.MORPH_OPEN, np.ones((2, 2)))
         return out
 
 
@@ -144,4 +155,110 @@ def onsets(sound, fps):
             # The window looks ahead, so the start lies where half of it holds the new sound.
             out.append(((i * hop + size * 0.62 - hop * lag * 0.35) / RATE * fps + 1,
                         float(rise[i])))
+    return out
+
+
+PW, PH = 76, 34
+
+
+def letters(g):
+    """How many letter-like marks, dark or light, lie in a box around each pixel."""
+    out = np.zeros((H, W), np.float32)
+    for kind in (cv2.MORPH_BLACKHAT, cv2.MORPH_TOPHAT):
+        marks = cv2.morphologyEx(g, kind, np.ones((13, 13)))
+        count, _, box, middle = cv2.connectedComponentsWithStats((marks > 22).astype(np.uint8))
+        dots = np.zeros((H, W), np.float32)
+        for (_, _, w, h, area), (x, y) in zip(box[1:count], middle[1:count]):
+            if 4 <= h <= 20 and 2 <= w <= 20 and h < 4.5 * w and 0.2 < area / (w * h) < 0.9:
+                dots[int(y), int(x)] = 1
+        out = np.maximum(out, cv2.boxFilter(dots, -1, (PW, PH), normalize=False))
+    return out
+
+
+def find_print(gray):
+    """The print is the group of letters that keeps its look, while reflections change theirs.
+
+    Returns a frame, a box in it and how well the pattern is found again in other frames.
+    """
+    n = len(gray)
+    looks = np.unique(np.linspace(1, n - 2, 9).astype(int))
+    asked = []
+    for t in looks[[1, 4, 7]]:
+        dense = cv2.GaussianBlur(letters(gray[t]), (0, 0), 3)
+        for _ in range(3):
+            _, count, _, (x, y) = cv2.minMaxLoc(dense)
+            x, y = int(np.clip(x - PW // 2, 0, W - PW)), int(np.clip(y - PH // 2, 0, H - PH))
+            asked.append((count, int(t), x, y))
+            dense[max(0, y - PH // 3) : y + PH, max(0, x - PW // 3) : x + PW] = 0
+    best = (0, 0, 0, 0)
+    for count, t, x, y in asked:
+        patch = gray[t][y : y + PH, x : x + PW]
+        found = []
+        for u in looks:
+            if u == t:
+                continue
+            likes = []
+            for k in (0.7, 0.8, 0.9, 1.0, 1.12, 1.25, 1.4):
+                small = cv2.resize(patch, None, fx=k, fy=k)
+                likes.append(cv2.matchTemplate(gray[u], small, cv2.TM_CCOEFF_NORMED).max())
+            found.append(max(likes))
+        mark = float(np.median(found)) ** 2 * count
+        best = max(best, (mark, t, x, y))
+    return best[1], [best[2], best[3], PW, PH], best[0]
+
+
+def follow(motion):
+    """The way of the print and of what surrounds it, frame by frame, in pixels."""
+    gray, n = motion.gray, len(motion.gray)
+    start, (x, y, w, h), _ = find_print(gray)
+    ways, boxes = np.full((n, 2, 2), np.nan), np.zeros((n, 4), int)
+    lk = {"winSize": (11, 11), "maxLevel": 2}
+
+    def pace(a, b, mask):
+        points = cv2.goodFeaturesToTrack(a, 60, 0.03, 3, mask=mask, blockSize=3)
+        if points is None or len(points) < 6:
+            return None
+        to, ok, _ = cv2.calcOpticalFlowPyrLK(a, b, points, None, **lk)
+        back, ok2, _ = cv2.calcOpticalFlowPyrLK(b, a, to, None, **lk)
+        good = ((ok & ok2).ravel() > 0) & (
+            np.linalg.norm((back - points).reshape(-1, 2), axis=1) < 0.3)
+        d = (to - points).reshape(-1, 2)[good]
+        return np.median(d, 0) if len(d) >= 5 else None
+
+    for way in (1, -1):
+        at, speed = np.array([x, y], float), np.zeros(2)
+        t = start
+        boxes[t] = [x, y, w, h]
+        while 0 < t + way < n if way < 0 else t + way < n:
+            px, py = np.clip(at, 0, [W - w, H - h]).astype(int)
+            inside, ring = np.zeros((H, W), np.uint8), np.zeros((H, W), np.uint8)
+            inside[py : py + h, px : px + w] = 255
+            ring[max(0, py - 80) : py + h + 50, max(0, px - 40) : px + w + 40] = 255
+            ring[max(0, py - 10) : py + h + 10, max(0, px - 12) : px + w + 12] = 0
+            row = t + way if way > 0 else t
+            for k, mask in enumerate((inside, ring)):
+                d = pace(gray[t], gray[t + way], mask)
+                if d is not None:
+                    ways[row, k] = d * way
+            # Behind something in front, the print goes on as before.
+            if np.isfinite(ways[row, 0]).all() and np.abs(ways[row, 0] - speed).max() < 2.5:
+                speed = ways[row, 0]
+            else:
+                ways[row, 0] = np.nan
+            at += speed * way
+            t += way
+            boxes[t] = [*np.clip(at, 0, [W - w, H - h]).astype(int), w, h]
+    return boxes, ways
+
+
+def smooth_gap(speed, reach=14):
+    """Speed against a slow trend around it: a glide is a short bump, a camera move is not."""
+    n = len(speed)
+    out = np.zeros(n)
+    for t in range(2, n - 1):
+        a, b = max(1, t - reach), min(n, t + reach + 1)
+        near = speed[a:b]
+        near = near[np.isfinite(near)]
+        if len(near) >= 8 and np.isfinite(speed[t]):
+            out[t] = speed[t] - np.median(near)
     return out
