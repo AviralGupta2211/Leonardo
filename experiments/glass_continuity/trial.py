@@ -121,7 +121,7 @@ def third():
         (28, 40, [0.05, 0.60, 0.20]), (46, 60, [-0.15, 0.65, 0.25]), (62, 74, [0.15, 0.55, 0.12]),
         (72, 88, [0.0, 0.7, 0.3]), (6, 18, [0.10, 0.6, 0.15]))]
     r += [scene_fault("pop", what=w, amount=x, **{"from": a, "to": a}) for a, w, x in (
-        (10, "turn", -4.0), (31, "Right edge", 0.0), (53, "turn", 3.0), (66, "Label", 0.3),
+        (10, "turn", -4.0), (31, "Top", 0.0), (53, "turn", 3.0), (66, "Label", 0.3),
         (82, "Left edge", 3.0))]
     r += [scene_fault("slip", by=d, ease=e, **{"from": a, "to": b}) for a, b, e, d in (
         (5, 22, 5, [0, 0, 0.022]), (43, 60, 6, [-0.022, 0, 0]), (48, 70, 7, [0, 0, -0.020]),
@@ -130,7 +130,7 @@ def third():
     dim = {"kind": "dim", "ease": 9}
     clean = [
         {"note": "nothing"},
-        {"note": "a lamp dims", "scene": [dim | {"lamp": "Right edge", "amount": 0.2, "from": 46,
+        {"note": "a lamp dims", "scene": [dim | {"lamp": "Left edge", "amount": 0.2, "from": 46,
                                                  "to": 74}]},
         {"note": "the label light dims", "scene": [dim | {"lamp": "Label", "amount": 0.3,
                                                           "from": 60, "to": 88}]},
