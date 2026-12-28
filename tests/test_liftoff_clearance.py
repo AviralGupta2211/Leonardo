@@ -103,6 +103,8 @@ def test_only_entire_persistent_root_faces_against_thorax_may_touch():
 
 def _scene():
     surfaces = {name: _surface(name, FLAT + 100) for name in c.NAMES}
+    for name in c.TARGETS["legs"]:
+        surfaces[name] = _surface(name, FLAT - 100)
     for name, hinge in c.WINGS.items():
         surfaces[name] = _surface(name, FLAT + hinge)
     surfaces[c.THORAX] = _surface(c.THORAX, [PIERCE + hinge for hinge in c.WINGS.values()])
@@ -121,7 +123,7 @@ def test_fractional_failure_preserved_separately_from_close_pass():
         rows.append(c._measure(frame, surfaces, anchors))
     summary = c.judge(rows)
     assert summary["samples"] == 209
-    assert summary["object_pairs"] == 209 * (6 + 4 * (2 + 8 + 18 + 1 + 14))
+    assert summary["object_pairs"] == 209 * (6 + 4 * (2 + 8 + 18 + 1 + 14) + 18 * 8)
     assert summary["failed_frames"] == [181.375]
     assert summary["near_frames"] == [181.25, 181.5]
     assert summary["box_lower_mm"]["water"] == {"frame": 181.375, "value": 0}
@@ -187,3 +189,25 @@ def test_pinned_read_disables_scripts_and_rejects_changed_input(monkeypatch):
         c.main(["source", "pin", "out"])
     opener.assert_called_once_with(filepath=str(source), load_ui=False, use_scripts=False)
     output.open.assert_not_called()
+
+
+def test_wet_pad_crosses_a_static_lens_between_clear_frames():
+    # The whole movement stays above the leaf. Only the pad meets water.
+    surfaces, anchors, rows = _scene(), {}, []
+    leg, dew = "Mid.L • Tarsus", "Perch | Scattered dew"
+    blade = c.TARGETS["perch"][0]
+    surfaces[blade] = _surface(blade, FLAT * 100)
+    surfaces[dew] = _surface(dew, PIERCE * 0.08 + [5, 5, 0.397])
+    for frame in c.FRAMES:
+        pad = FLAT * 0.08 + [5, 5 + 2 * (frame - 182.375), 0.397]
+        surfaces[leg] = _surface(leg, pad)
+        rows.append(c._measure(frame, surfaces, anchors))
+    result = c.judge(rows)
+    assert result["failed_frames"] == [182.375]
+    assert result["box_lower_mm"]["leg_water"] == {"frame": 182.375, "value": 0}
+    assert result["pairs_per_sample"]["leg_water"] == 144
+    (hit,) = rows[c.FRAMES.index(182.375)]["hits"]
+    assert (hit["leg"], hit["target"], hit["pairs"]) == (leg, dew, 1)
+    rows[0]["tested"]["leg_water"] -= 1
+    with pytest.raises(ValueError, match="Incomplete"):
+        c.judge(rows)

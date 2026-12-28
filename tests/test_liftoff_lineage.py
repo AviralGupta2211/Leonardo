@@ -154,3 +154,23 @@ def test_data_scope_and_lossless_boundaries():
     b[185] = a[185]
     with pytest.raises(ValueError, match="missing launch"):
         package.boundaries(a, b, 169)
+
+
+@pytest.mark.parametrize("frame", [167, 168])
+def test_replacement_cannot_repeat_a_retained_exposure(shoots, tmp_path, frame):
+    args, _, _, doc, _, variant = shoots
+    a, rev, b, seal, _ = args
+    p, st = lineage.paths(b, 4, 168)
+    old, _ = lineage.paths(a, 4, frame)
+    p.write_bytes(old.read_bytes())
+    st.write_bytes(records.canonical({**records.read(st), "sha256": records.digest(p)}))
+    _, data = records.inventory(b, seal, variant, partial=True)
+    state = lineage.input_state(a, rev, b, seal, data["receipts"])
+    staged = tmp_path.resolve() / "checked"
+    staged.mkdir()
+    lineage.stage(staged, a, b)
+    if frame == 167:
+        with pytest.raises(ValueError, match="repeated exposure"):
+            lineage.inspect(staged, state, doc)
+    else:
+        assert lineage.inspect(staged, state, doc)["new"] == 42

@@ -5,7 +5,8 @@ Blender --background --factory-startup --disable-autoexec --python-exit-code 1
 
 Distances use thorax-local mm. Count surface contacts including tangencies.
 Only the thorax can meet the basal patch, fixed at f171 and checked again
-in each pose. No wing pair, leg, other body part, leaf or water exemption.
+in each pose. Test wings against the entire cast and every leg against water.
+Ground checks load-bearing legs against the blade separately.
 For each object pair, retain counts and a closest triangle pair for hits and
 warnings outside that patch. The outer root radius bounds the whole contacting
 wing triangle. Perch and water box gaps are lower bounds and can be zero for
@@ -62,6 +63,7 @@ TARGETS = {
 }
 PAIRS = {"wings": tuple(combinations(WINGS, 2))}
 PAIRS.update({key: tuple(product(WINGS, names)) for key, names in TARGETS.items()})
+PAIRS["leg_water"] = tuple(product(TARGETS["legs"], TARGETS["water"]))
 NAMES = (*WINGS, *(name for group in TARGETS.values() for name in group))
 
 SOCKET = 3.0  # mm around the four tegulae, as in the original sheet test
@@ -279,16 +281,17 @@ def _measure(frame, surfaces, anchors):
     row = {"frame": frame, "tested": {}, "candidates": {}, "hits": [], "near": [], "roots": []}
     for group, pairs in PAIRS.items():
         row["tested"][group] = row["candidates"][group] = 0
-        for wing, target in pairs:
-            count, events = _compare(surfaces[wing], surfaces[target], basal[wing])
+        for subject, target in pairs:
+            count, events = _compare(surfaces[subject], surfaces[target], basal.get(subject))
             row["tested"][group] += 1
             row["candidates"][group] += count
             for key, event in events.items():
-                row[key].append({"wing": wing, "target": target, **event})
+                member = "wing" if subject in WINGS else "leg"
+                row[key].append({member: subject, "target": target, **event})
     row["missing_roots"] = sorted(WINGS.keys() - {item["wing"] for item in row["roots"]})
     row["box_lower_mm"] = {
         group: min(_box_gap(surfaces[a], surfaces[b]) for a, b in PAIRS[group])
-        for group in ("perch", "water")
+        for group in ("perch", "water", "leg_water")
     }
     return row
 
@@ -317,7 +320,7 @@ def judge(rows):
                 ({"frame": row["frame"], "value": row["box_lower_mm"][group]} for row in rows),
                 key=lambda item: item["value"],
             )
-            for group in ("perch", "water")
+            for group in ("perch", "water", "leg_water")
         },
         "failed_samples": len(failed),
         "failed_frames": failed,

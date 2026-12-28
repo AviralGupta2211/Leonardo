@@ -90,7 +90,10 @@ tip contact patch, reach, velocity, clearance and rise. In early development
 a shorter release transition looked acceptable at integer frames and
 failed the finer joint-rate check. Clearance samples 209 instants, keeps
 a separate near-contact list and distinguishes intentional attachment at
-the wing roots. Optics reports viewing-ray hits, missing observations,
+the wing roots. In addition to 178 wing comparisons it checks all 18 leg
+parts against eight water objects at each sample. The synthetic wet pad
+meets dew only at 182.375 while clearing the leaf by 0.397 mm. Optics
+reports viewing-ray hits, missing observations,
 frame exits, projected defocus and travel through the shutter. Check the
 water release independently. These sampled checks can miss intervening
 collisions, displacements from shading and defects in appearance.
@@ -102,7 +105,9 @@ and the energy envelope. There are 37 potentially affected output frames
 and 203 outside. The two cameras overlap for five of those 37 frames,
 so the source ledger requires 42 replacement pairs and 222 retained pairs
 out of 264. Altering a receipt, silently borrowing a pilot, mixing devices
-or dropping an unused handle must fail.
+repeating a retained picture in the replacement or dropping an unused handle
+must fail. Replacing an exposure with the same bytes at its own coordinate
+is permitted.
 
 ```sh
 rain_blender "$A/shoot.py" -- render "$ROOT/Launch" "$PIN" --frames $(seq 168 204)

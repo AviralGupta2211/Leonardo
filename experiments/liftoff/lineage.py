@@ -112,6 +112,7 @@ def inspect(root, state, approved):
     changed = []
     all_files = []
     made = set()
+    exposures = set()
     cost = 0.0
     for shot, f in records.coordinates():
         files = paths(root, shot, f)
@@ -120,6 +121,8 @@ def inspect(root, state, approved):
         seal = state["replacement"] if use else state["source"]
         row = records.inspect_plate(files[0], seal, shot, f, new if use else old)
         need(row["hardware"] == state["hardware"], "different producer")
+        need(row["sha256"] not in exposures, "repeated exposure across shoots")
+        exposures.add(row["sha256"])
         all_files.append(files[1])
         if use:
             changed.append(files[1])
