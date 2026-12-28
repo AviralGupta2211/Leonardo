@@ -27,7 +27,8 @@ clock. It does not establish natural-history, fluid or aerodynamic accuracy.
 | 169–240 | Leave the frame, let the water fall | Articulated departure, flexible perch, water release, drawn type and six effects |
 
 The native scene owns the rig and camera keys. The native video edit owns
-relative media paths, cut placement and layered sound. Four real handles
+relative media paths, cut placement and one stereo mix. The six stems and
+cue timings remain editable through the post commands. Four real handles
 on either side of each internal cut give 264 camera exposures for 240
 delivered pictures. The camera scripts render one camera at a time so that
 a timeline marker cannot switch the view inside a handle. Re-render a
@@ -88,7 +89,16 @@ A smoke test can substitute `--width 320 --samples 8` on a fresh build.
 Use 1920 × 1080 for optical acceptance. `--frames 45` restricts a render
 to missing exposures at that clock time, including the other shot's handle.
 A second invocation with the same settings resumes complete pairs. A single
-orphaned PNG or receipt must fail. Keep all directories and hashes private.
+orphaned PNG or receipt must fail. An exclusive rename publishes each
+complete file. A hard stop between files requires recovery to a sibling
+using the procedure below. An interruption after both moves leaves a
+usable pair even if staging still exists.
+
+Keep all directories and hashes private. Preserve the exact code for each
+build and edit alongside its receipts. Even compatible changes to the
+author or post scripts require a fresh production for that revision. To
+verify an earlier rehearsal, use its archived checkout. Never rewrite
+the old records to accept new code.
 
 The lock prints a release identity. Keep it as ORIGINAL. It binds paths,
 bytes, the camera ledger, post code, controls and both exports. A project
@@ -111,6 +121,14 @@ The cue study checks both decodes for the crossing, opening, departing
 strokes, final glint and sound placement. A glint can shift inside a drop.
 An image change, soft edge or occlusion can invalidate a tile match.
 Inspect the fastest movement and low-confidence regions at native size.
+
+The departure test follows coloured wing area in the decoded film. It
+requires a lift, a downstroke near the first sound, a return to the right
+and an exit at upper left. It is specific to this composition and palette.
+The two later wing sounds are timed off screen. The leaf must be visible
+across the displacement measurement. A disappearing stationary patch is
+not motion. Missing stems report a null peak. Silent reference windows
+carry no lag estimate. Timing checks require measurable signal.
 
 ## A second operator
 

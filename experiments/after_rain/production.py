@@ -105,7 +105,10 @@ def media(root, seal):
 def transfer(source, target):
     physical(source, "directory")
     fresh(target)
-    need(not target.resolve().is_relative_to(source.resolve()), "output inside source")
+    need(
+        not any(parent.samefile(source) for parent in target.absolute().parents),
+        "output inside source",
+    )
 
 
 def relocate(source, seal, destination):

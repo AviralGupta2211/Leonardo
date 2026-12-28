@@ -150,9 +150,13 @@ def titles(roots, size):
     return frames
 
 
+def distinct_undo(undo, roots):
+    need(not any(undo.samefile(p) for p in roots), "separate undo")
+
+
 def compare(parent, seal, revised, other, note, undo=None):
     roots = (parent, revised)
-    need(parent.resolve() != revised.resolve(), "separate packages")
+    need(not parent.samefile(revised), "separate packages")
     doc = production.opened(parent, seal)
     rev = production.opened(revised, other)
     need(rev["parent_release"] == seal, "wrong parent")
@@ -176,7 +180,7 @@ def compare(parent, seal, revised, other, note, undo=None):
     sound = audio(roots, old, new)
     need(master or sound["mix"]["changes"], "master unchanged")
     if undo is not None:
-        need(undo.resolve() not in [p.resolve() for p in roots], "separate undo")
+        distinct_undo(undo, roots)
         need(production.opened(undo, seal) == doc, "inexact undo")
     production.opened(parent, seal)
     production.opened(revised, other)

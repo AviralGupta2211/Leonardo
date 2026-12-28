@@ -53,6 +53,8 @@ class Art:
 
     def rows(self):
         h = self.height
+        if self.design == "off":
+            return
         if self.design == "stack":
             yield "AFTER", self.x, self.y - 1.04 * h, h * 0.69
             yield "RAIN", self.x, self.y + 0.04 * h, h

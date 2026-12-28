@@ -55,15 +55,30 @@ def alignment(x, y):
     c = np.pad(np.cumsum(b * b, axis=1), ((0, 0), (1, 0), (0, 0)))
     scale = (a * a).sum(axis=1, keepdims=True) * (c[:, a.shape[1] :] - c[:, : -a.shape[1]])
     scores = values / np.sqrt(np.maximum(scale, 1))
-    i, chan = np.unravel_index(scores.max(axis=1).argmin(), (24, 2))
-    lags = scores.argmax(axis=1) - STEP
-    error = float(((y - x) ** 2).sum())
-    snr = 10 * math.log10(float((x**2).sum()) / error) if error else None
+    # A silent reference contains no timing information. Never let argmax
+    # turn an empty search into a fictitious whole-picture shift.
+    active = np.any(a != 0, axis=1)
+    missing = int((active & (scale.max(axis=1) == 0)).sum())
+    worst = np.where(active, scores.max(axis=1), np.inf)
+    i, chan = np.unravel_index(worst.argmin(), (24, 2))
+    peaks = scores.argmax(axis=1) - STEP
+    # Resolve exact ties in favour of an identical, zero-shift window.
+    centre = b[:, STEP:-STEP]
+    aligned = np.all(a == centre, axis=1)
+    silent_changes = int((~active & ~aligned).sum())
+    lags = np.where(active & ~aligned & (scale.max(axis=1) > 0), peaks, 0)
+    energy = float((x.astype("f8") ** 2).sum())
+    error = float(((y.astype("f8") - x) ** 2).sum())
+    snr = 10 * math.log10(energy / error) if error and energy else None
     return {
         "max_lag_samples": int(abs(lags).max()),
-        "min_peak_correlation": float(scores.max(axis=1).min()),
-        "worst_block_first_picture": int(i) * 10 + 1,
-        "channel": "LR"[chan],
+        "min_peak_correlation": float(worst.min()) if active.any() else None,
+        "measured_windows": int(active.sum()) - missing,
+        "silent_reference_windows": int((~active).sum()),
+        "unexpected_sound_windows": silent_changes,
+        "missing_windows": missing,
+        "worst_block_first_picture": int(i) * 10 + 1 if active.any() else None,
+        "channel": "LR"[chan] if active.any() else None,
         "snr_db": snr,
         "exact_pcm": bool(not error),
     }
@@ -75,10 +90,16 @@ def power(signal):
     return left + right, (right - left) / np.maximum(1, right + left)
 
 
-def _attack(signal, a, b):
+def _attack(signal, a, b, *, residual=None):
     energy, balance = power(signal)
     i = a - 1 + int(energy[a - 1 : b].argmax())
-    need(energy[i] > 0, "silent cue")
+    if energy[i] <= 0:
+        return {"peak": None, "pan": None}
+    if residual is not None:
+        energy, balance = power(signal + residual)
+        i = a - 1 + int(energy[a - 1 : b].argmax())
+        if energy[i] <= 0:
+            return {"peak": None, "pan": None}
     return {"peak": i + 1, "pan": float(balance[i])}
 
 
@@ -90,15 +111,16 @@ def events(mix, stems, coded):
     _, direct = power(coded)
     _, isolated = power(brush)
     return {
-        "pass": _attack(brush, 76, 90),
+        "pass": _attack(stems["pass"], 76, 90, residual=error),
         "full_pass": _attack(coded, 76, 90),
         "full_pan_81_85": direct[[80, 84]].tolist(),
         "residual_pan_81_85": isolated[[80, 84]].tolist(),
-        "opening": _attack(stems["reveal"] + error, 112, 148),
+        "opening": _attack(stems["reveal"], 112, 148, residual=error),
         "wing": [
-            _attack(stems["pushes"] + error, a, b) for a, b in ((182, 194), (200, 212), (219, 230))
+            _attack(stems["pushes"], a, b, residual=error)
+            for a, b in ((182, 194), (200, 212), (219, 230))
         ],
-        "drop": _attack(stems["drops"] + error, 231, 240),
+        "drop": _attack(stems["drops"], 231, 240, residual=error),
     }
 
 
@@ -111,11 +133,58 @@ def brush(red):
     for f in range(80, 87):
         delta = np.maximum(0, behind - red[f] - 26)
         strength.append(float(delta.mean()))
-        centres.append(float((x * delta).sum() / max(1, delta.sum())))
+        centres.append(float((x * delta).sum() / delta.sum()) if strength[-1] >= 0.1 else None)
     return {
         "peak": 80 + int(np.argmax(strength)),
         "red_loss": max(strength),
         "direction_81_84": centres[1:5],
+    }
+
+
+def colour(bgr):
+    b, g, r = cv2.split(bgr.astype("int16"))
+    wing = (b - r > 55) & (b - g > 12) & (b > 84)
+    count = int(wing.sum())
+    h, w = wing.shape
+    return {
+        "coverage": count / wing.size,
+        "x": float(wing.sum(axis=0) @ ((np.arange(w) + 0.5) / w) / count) if count else None,
+        "y": float(wing.sum(axis=1) @ ((np.arange(h) + 0.5) / h) / count) if count else None,
+    }
+
+
+def leaving(rows):
+    """Image-space blue wing signatures for this lighting, lens and shot only.
+
+    The first downstroke hides the dorsal side. It sweeps back into view on
+    the right, then the last blue patch departs across the upper left edge.
+    A centroid describes the visible colour, not the animal's centre.
+    """
+    start, raised = rows[174], rows[184]
+    dip = min(range(186, 190), key=lambda f: rows[f]["coverage"])
+    return_arc = max(range(190, 194), key=lambda f: rows[f]["coverage"])
+    top = max(range(196, 200), key=lambda f: rows[f]["coverage"])
+    a, b = rows[return_arc], rows[top]
+    return {
+        "raised": bool(
+            min(start["coverage"], raised["coverage"]) > 0.02 and start["y"] - raised["y"] > 0.12
+        ),
+        "downstroke": bool(
+            rows[dip]["coverage"] < 0.002
+            and a["coverage"] > 0.004
+            and a["x"] > 0.49
+            and a["y"] > 0.4
+        ),
+        "upper_exit": bool(
+            b["coverage"] > 0.005
+            and b["x"] < 0.41
+            and b["y"] < 0.22
+            and max(rows[f]["coverage"] for f in (202, 203, 204)) < 0.002
+        ),
+        "dip": dip,
+        "return": return_arc,
+        "last_crest": top,
+        "samples": rows,
     }
 
 
@@ -151,7 +220,7 @@ def sparkle(bgr, box, centre):
 def picture(movie, size, rows):
     cover = {int(r["frame"]): r for r in rows if r["frame"] % 1 == 0}
     reader = cv2.VideoCapture(str(movie), cv2.CAP_FFMPEG)
-    red, blue, drop = {}, {}, {}
+    red, blue, drop, stroke = {}, {}, {}, {}
     try:
         need(reader.isOpened(), "decoder")
         for f in range(1, 241):
@@ -160,8 +229,9 @@ def picture(movie, size, rows):
             if 78 <= f <= 87:
                 red[f] = im[:, :, 2].copy()
             if f == 65 or 105 <= f <= 164:
-                b, g, r = cv2.split(im.astype("int16"))
-                blue[f] = float(((b - r > 55) & (b - g > 12) & (b > 84)).mean())
+                blue[f] = colour(im)["coverage"]
+            if 174 <= f <= 204:
+                stroke[f] = colour(im)
             if 218 <= f <= 231:
                 d = cover[f]
                 drop[str(f)] = sparkle(im, d["box_px"], d["centre_px"])
@@ -170,6 +240,7 @@ def picture(movie, size, rows):
         reader.release()
     return {
         "pass": brush(red),
+        "departure": leaving(stroke),
         "underside_blue": blue[65],
         "first_blue_tenth": next((f for f in range(105, 165) if blue[f] > 0.10), None),
         "fully_open_min": min(blue[f] for f in range(140, 165)),
@@ -183,15 +254,25 @@ def judge(pic, sound, sync, *, master):
     first = pic["first_blue_tenth"]
     marks = [v["y"] for k, v in pic["drop"].items() if int(k) >= 226 and v["y"] is not None]
     wings = sound["wing"]
+    departure = pic["departure"]
+
+    def near(event, goal, margin):
+        return event["peak"] is not None and abs(event["peak"] - goal) <= margin
+
     return {
-        "clock": sync["max_lag_samples"] <= 2 and sync["min_peak_correlation"] >= 0.9,
+        "clock": sync["max_lag_samples"] <= 2
+        and sync["min_peak_correlation"] is not None
+        and sync["min_peak_correlation"] >= 0.9
+        and not sync.get("missing_windows")
+        and not sync.get("unexpected_sound_windows"),
         "pcm_if_master": (not master or sync["exact_pcm"]),
         "visible_leaf": (
-            blade["red_loss"] > 1.0 and abs(blade["peak"] - 83) <= 1 and path[0] - path[-1] > 0.15
+            blade["red_loss"] > 1.0
+            and abs(blade["peak"] - 83) <= 1
+            and all(x is not None for x in path)
+            and path[0] - path[-1] > 0.15
         ),
-        "brush_timing": all(
-            abs(sound[k]["peak"] - blade["peak"]) <= 2 for k in ("pass", "full_pass")
-        ),
+        "brush_timing": all(near(sound[k], blade["peak"], 2) for k in ("pass", "full_pass")),
         "brush_stereo": all(
             sound[k][0] > 0.04 and sound[k][1] < -0.04
             for k in ("full_pan_81_85", "residual_pan_81_85")
@@ -202,15 +283,15 @@ def judge(pic, sound, sync, *, master):
             and 119 <= first <= 131
             and pic["fully_open_min"] > 0.14
         ),
-        "opening_sound": abs(sound["opening"]["peak"] - 132) <= 3,
-        "flight_timing": all(
-            abs(w["peak"] - f) <= 3 for w, f in zip(wings, (186, 205, 224), strict=True)
-        ),
-        "receding_left": wings[1]["pan"] < -0.15 and wings[2]["pan"] < -0.15,
+        "opening_sound": near(sound["opening"], 132, 3),
+        "visible_departure": all(departure[k] for k in ("raised", "downstroke", "upper_exit"))
+        and near(wings[0], departure["dip"], 4),
+        "flight_timing": all(near(w, f, 3) for w, f in zip(wings, (186, 205, 224), strict=True)),
+        "receding_left": all(w["pan"] is not None and w["pan"] < -0.15 for w in wings[1:]),
         "visible_fall": len(marks) >= 5
         and marks[-1] - marks[0] > 70
         and all(x < y for x, y in pairwise(marks)),
-        "offscreen_right": 233 <= sound["drop"]["peak"] <= 237 and sound["drop"]["pan"] > 0,
+        "offscreen_right": near(sound["drop"], 235, 2) and sound["drop"]["pan"] > 0,
     }
 
 

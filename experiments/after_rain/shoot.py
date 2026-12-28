@@ -165,8 +165,11 @@ def commit(out, shot, frame, scene, identity, hardware, unit):
             "sha256": digest(staged),
         }
         records.write(staged.with_suffix(".json"), stamp)
-        os.link(staged, out)
-        os.link(staged.with_suffix(".json"), proof)
+        from experiments.iris.delivery import _publish
+
+        # Publish individual files without leaving extra hard links if interrupted.
+        _publish(staged, out)
+        _publish(staged.with_suffix(".json"), proof)
     print("EXPOSED", json.dumps(stamp, sort_keys=True), flush=True)
 
 

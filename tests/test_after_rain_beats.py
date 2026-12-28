@@ -49,6 +49,7 @@ def test_achromatic_tracking_near_predicted_motion():
 def healthy():
     view = {
         "pass": {"red_loss": 2, "peak": 83, "direction_81_84": [0.8, 0.6, 0.4, 0.2]},
+        "departure": {"raised": True, "downstroke": True, "dip": 187, "upper_exit": True},
         "underside_blue": 0.0,
         "fully_open_min": 0.21,
         "first_blue_tenth": 127,
@@ -71,6 +72,11 @@ def healthy():
     "field,value,expected",
     [
         ("1.pass.peak", 79, "brush_timing"),
+        ("0.departure.raised", False, "visible_departure"),
+        ("0.departure.downstroke", False, "visible_departure"),
+        ("0.departure.upper_exit", False, "visible_departure"),
+        ("0.departure.dip", 190, "visible_departure"),
+        ("1.opening.peak", None, "opening_sound"),
         ("1.full_pan_81_85", [-0.3, 0.7], "brush_stereo"),
         ("1.wing.1.pan", 0.44, "receding_left"),
         ("1.wing.2.peak", 218, "flight_timing"),
@@ -94,3 +100,68 @@ def test_faults(field, value, expected):
     obj[parts[-1]] = value
     result = b.judge(*trial, master=True)
     assert [k for k, ok in result.items() if not ok] == [expected]
+
+
+def test_colour_path_and_deleted_butterfly(monkeypatch):
+    class Reader:
+        def __init__(self, present):
+            self.i = 0
+            self.present = present
+
+        def isOpened(self):
+            return True
+
+        def release(self):
+            pass
+
+        def read(self):
+            self.i += 1
+            if self.i == 241:
+                return False, None
+            im = np.zeros((180, 320, 3), dtype="u1")
+            if self.present:
+                p = {174: (156, 116), 184: (144, 55), 192: (192, 100), 197: (98, 15)}.get(self.i)
+                if p:
+                    x, y = p
+                    im[y - 12 : y + 12, x - 35 : x + 35, 0] = 166
+            return True, im
+
+    rows = [
+        {"frame": i, "box_px": [1100, 850, 1200, 950], "centre_px": [1150, 900]}
+        for i in range(218, 232)
+    ]
+    for present in [True, False]:
+        monkeypatch.setattr(b.cv2, "VideoCapture", lambda *_, flag=present: Reader(flag))
+        departure = b.picture("synthetic", (320, 180), rows)["departure"]
+        view, audio, sync = healthy()
+        view["departure"] = departure
+        assert b.judge(view, audio, sync, master=True)["visible_departure"] is present
+
+
+def test_stationary_patch_does_not_prove_motion_when_it_disappears():
+    red = {i: np.full((10, 50), 144, "u1") for i in range(78, 88)}
+    for i in (81, 82, 83):
+        red[i][:, 21:38] = 40 - (i - 80) * 5
+    view, audio, sync = healthy()
+    view["pass"] = b.brush(red)
+    assert view["pass"]["direction_81_84"][-1] is None
+    assert not b.judge(view, audio, sync, master=True)["visible_leaf"]
+
+
+def test_silence_and_an_absent_stem_are_reported():
+    signal = np.zeros((b.N, 2))
+    quiet = b.alignment(signal, signal)
+    assert quiet["max_lag_samples"] == 0 and quiet["measured_windows"] == 0
+    assert quiet["min_peak_correlation"] is None
+    signal[34567, :] = 1000
+    good = b.alignment(signal, signal)
+    assert good["max_lag_samples"] == 0 and good["silent_reference_windows"] == 46
+    missing = b.alignment(signal, signal * 0)
+    assert missing["missing_windows"] == 2
+    assert b.alignment(signal * 0, signal)["unexpected_sound_windows"] == 2
+    view, audio, _ = healthy()
+    assert not b.judge(view, audio, quiet, master=True)["clock"]
+    audio = b.events(signal, dict.fromkeys(b.STEMS, signal * 0), signal + 1)
+    assert audio["opening"] == {"peak": None, "pan": None}
+    result = b.judge(view, audio, good, master=False)
+    assert not result["receding_left"] and not result["opening_sound"]

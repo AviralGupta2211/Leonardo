@@ -170,3 +170,33 @@ def test_regenerate_absolute_sound_and_type(tmp_path):
     assert p.tree(a / "Overlays") != p.tree(c / "Overlays")
     changed = [name for name, h in p.tree(a / "Audio").items() if p.tree(c / "Audio")[name] != h]
     assert sorted(changed) == ["Mix.wav", "Stems/pass.wav", "score.json"]
+
+
+def test_filesystem_identity_outranks_lexical_identity(tmp_path, sealed, monkeypatch):
+    src, seal = sealed
+    alias = tmp_path / "LOCKED"
+    if not alias.exists():
+        alias.mkdir()
+        same = type(src).samefile
+
+        def equivalent(a, b):
+            return {a, b} == {alias, src} or same(a, b)
+
+        monkeypatch.setattr(type(src), "samefile", equivalent)
+    with pytest.raises(ValueError, match="inside"):
+        p.relocate(src, seal, alias / "child")
+    pytest.importorskip("cv2")
+    from experiments.after_rain import compare
+
+    with pytest.raises(ValueError, match="separate packages"):
+        compare.compare(src, seal, alias, seal, {})
+    with pytest.raises(ValueError, match="separate undo"):
+        compare.distinct_undo(alias, (src, tmp_path))
+
+
+@requires_film
+def test_hide_large_stacked_title():
+    first = p.direction({"title": {"height": 100, "design": "stack"}})
+    changed = p.direction({"title": {"design": "off"}}, first)
+    art = p.titles.Art(**changed["title"])
+    assert list(art.rows()) == [] and art.opacity(238) == 0

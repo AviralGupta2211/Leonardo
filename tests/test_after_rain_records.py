@@ -183,3 +183,48 @@ def test_render_arguments():
     for f in ("0", "241"):
         with pytest.raises(SystemExit):
             arguments(["render", str(path), "1" * 64, "--frames", f])
+
+
+@pytest.mark.parametrize("published", [1, 2])
+def test_interrupted_publication_with_staging_still_on_disk(tmp_path, monkeypatch, published):
+    import sys
+    from types import SimpleNamespace
+
+    from experiments.after_rain import shoot as camera
+    from experiments.iris import delivery
+
+    src = tmp_path / "source"
+    seal, spec = shoot(src)
+    image(src, seal, 1, 1)
+    out = r.plate(src, 1, 2)
+    render = SimpleNamespace(filepath=None)
+    scene = SimpleNamespace(render=render, frame_set=lambda f: None)
+
+    def exposure(write_still):
+        Path(render.filepath).write_bytes(r.PNG + struct.pack(">IIBB", 320, 180, 16, 2))
+        return {"FINISHED"}
+
+    ops = SimpleNamespace(render=SimpleNamespace(render=exposure))
+    monkeypatch.setitem(sys.modules, "bpy", SimpleNamespace(ops=ops))
+    move = delivery._publish
+    calls = []
+
+    class Interruption(Exception):
+        pass
+
+    def abrupt(staging, dest):
+        move(staging, dest)
+        if dest.parent == out.parent:
+            calls.append(dest)
+            if len(calls) == published:
+                rescued = tmp_path / "rescued"
+                r.recover(src, seal, rescued)
+                records, _ = r.inventory(rescued, seal, spec, partial=True)
+                assert len(records) == published
+                assert out.stat().st_nlink == 1
+                raise Interruption
+
+    monkeypatch.setattr(delivery, "_publish", abrupt)
+    with pytest.raises(Interruption):
+        camera.commit(out, 1, 2, scene, seal, "CPU", tmp_path)
+    assert calls == [out, out.with_suffix(".json")][:published]
