@@ -335,8 +335,11 @@ def world(bpy, scene, level):
     back.inputs[1].default_value = level
 
 
-def softbox(bpy, name, at, target, power, size, color, falloff=0.35):
-    """An area light whose panel fades toward its edges, as a real diffuser does."""
+def softbox(bpy, name, at, target, power, size, color, falloff=0.35, only=None):
+    """An area light whose panel fades toward its edges, as a real diffuser does.
+
+    With "only" it lights just the parts whose names begin with that word.
+    """
     from experiments.gear_studio import look_at
 
     data = bpy.data.lights.new(name, "AREA")
@@ -363,4 +366,10 @@ def softbox(bpy, name, at, target, power, size, color, falloff=0.35):
     bpy.context.scene.collection.objects.link(obj)
     obj.location = at
     look_at(obj, target)
+    if only:
+        lit = bpy.data.collections.new("Lit by " + name)
+        for part in bpy.context.scene.objects:
+            if part.type == "MESH" and part.name.startswith(only):
+                lit.objects.link(part)
+        obj.light_linking.receiver_collection = lit
     return obj

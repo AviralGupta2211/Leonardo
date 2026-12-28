@@ -92,7 +92,9 @@
       {"name": "Lamp", "at": [3.5, 1.7, 1.25], "target": [0.4, 0, 0.05], "power": 46, "size": [0.5, 1.8], "color": [1.0, 0.78, 0.54]},
       {"name": "Front fill", "at": [0.6, -4.2, 3.4], "target": [0.2, 0, 0], "power": 14, "size": [3.4, 1.2], "color": [0.86, 0.92, 1.0]},
       {"name": "Case edge", "at": [-1.9, -3.3, 0.55], "target": [0.1, -0.4, -0.2], "power": 48, "size": [3.0, 0.16], "color": [0.66, 0.82, 1.0]},
-      {"name": "Back glow", "at": [0.9, 3.6, 0.9], "target": [0.4, 0, -0.1], "power": 13, "size": [4.4, 0.5], "color": [1.0, 0.8, 0.6]}
+      {"name": "Back glow", "at": [0.9, 3.6, 0.9], "target": [0.4, 0, -0.1], "power": 13, "size": [4.4, 0.5], "color": [1.0, 0.8, 0.6]},
+      {"name": "Dial card", "at": [1.4, -2.45, 0.1], "target": [0.9, -1.0, 0.75], "power": 5, "size": [3.0, 0.6], "color": [0.8, 0.89, 1.0], "only": "Arm", "frames": [57, 60]},
+      {"name": "Name card", "at": [0.6, 2.85, 1.45], "target": [0.3, 0.12, 0.15], "power": 3, "size": [1.4, 0.5], "color": [1.0, 0.95, 0.88], "only": "output", "frames": [90, 108], "rise": 14}
     ]
   },
   "sound": {"machine": 1.0, "teeth": 1.0, "arm": 1.0, "click": 1.0},

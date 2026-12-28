@@ -106,6 +106,20 @@ def shape(mesh):
     return h.hexdigest()
 
 
+def role(obj):
+    return obj.get("leo_wheel", obj.name)
+
+
+def members(group, seen):
+    """The visible parts of a light's group. A light in such a group reaches only some parts."""
+    if group is None:
+        return None
+    if group.children:
+        raise ValueError(group.name + " holds other groups. Keys read plain ones.")
+    states = [c.light_linking.link_state for c in group.collection_objects]
+    return sorted([role(o), s] for o, s in zip(group.objects, states) if o.name in seen)
+
+
 def take_keys(path):
     import bpy
 
@@ -159,8 +173,11 @@ def take_keys(path):
             fixed = shapes.get(obj.name)
             if obj.type == "LIGHT":
                 fixed = tree(obj.data.node_tree)
-            role = obj.get("leo_wheel", obj.name)
-            parts.append([role, digest([fixed, seen[obj.name]])])
+            linking = obj.light_linking
+            groups = [linking.receiver_collection, linking.blocker_collection]
+            if any(groups):
+                fixed = [fixed, *(members(g, seen) for g in groups)]
+            parts.append([role(obj), digest([fixed, seen[obj.name]])])
         rows.append({"frame": frame, "key": digest([frame, parts]), "parts": dict(parts)})
     return rows
 

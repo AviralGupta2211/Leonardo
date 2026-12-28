@@ -586,6 +586,36 @@ def test_keys_find_the_frames_that_change(saved):
     assert {tuple(found[f]) for f in range(56, 109)} == {("output",)}
 
 
+def test_a_card_counts_only_on_its_frames_and_for_its_parts(saved, tmp_path):
+    plan = json.loads((saved / "approved-plan.json").read_text())
+    boxes = plan["light"]["boxes"]
+    cards = {b["name"]: b for b in boxes if "only" in b}
+    plan["light"]["boxes"] = [b for b in boxes if "only" not in b]
+    (tmp_path / "plain.json").write_text(json.dumps(plan))
+    assert _step("stage", tmp_path / "plain.json", tmp_path / "plain.blend").returncode == 0
+    rows = []
+    for take in (tmp_path / "plain.blend", saved / "approved.blend"):
+        out = tmp_path / f"{take.stem}-keys.json"
+        assert _step("keys", take, out).returncode == 0
+        rows.append(json.loads(out.read_text()))
+    found = {r["frame"]: r["parts"] for r in changed(*rows)}
+    for frame, parts in found.items():
+        lit = [n for n, b in cards.items() if b["frames"][0] <= frame <= b["frames"][1]]
+        assert parts == lit, frame
+    script = """
+import json, sys, bpy
+bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
+groups = {o.name: o.light_linking.receiver_collection for o in bpy.context.scene.objects}
+print("LIT", json.dumps({n: [o.name for o in g.objects] for n, g in groups.items() if g}))
+"""
+    asked = [sys.executable, "-c", script, str(saved / "approved.blend")]
+    done = subprocess.run(asked, capture_output=True, text=True, check=True, cwd=ROOT)
+    lit = json.loads(next(x for x in done.stdout.splitlines() if x.startswith("LIT"))[4:])
+    assert lit.keys() == cards.keys()
+    assert all(lit.values())
+    assert all(p.startswith(cards[n]["only"]) for n, parts in lit.items() for p in parts)
+
+
 def test_denoiser_gets_every_surface_and_counts_in_the_names(saved):
     script = """
 import sys, bpy

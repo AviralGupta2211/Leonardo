@@ -54,10 +54,15 @@ gear reference "$out/approved" "$out/reference" --crop teeth:94-96:300:420 \
 gear take $here/revision.json "$out/softer" --store "$out/store" --set sound.click=0.7
 gear take $here/shot.json "$out/undo" --store "$out/store"
 
-# Another machine, light and camera, as a small film with the same tools.
+# Another machine, light and camera, as a small film with the same tools. It was fixed before the
+# tuning and stays as it is. The judge refuses it, because its strip light burns out on the brass.
 small=(--store "$out/second/store" --set "size=[480,270]" --set render.samples=16)
 gear take $here/second.json "$out/second/approved" "${small[@]}"
-gear judge "$out/second/approved" "$out/second/approved-judge.json" --exact 2
+gear judge "$out/second/approved" "$out/second/approved-judge.json" --exact 2 || true
 gear take $here/second-revision.json "$out/second/revision" "${small[@]}"
 gear judge "$out/second/revision" "$out/second/revision-judge.json" \
+  --against "$out/second/approved" --exact 2 || true
+# A weaker strip light is one note, and with it the film passes.
+gear take $here/second-light.json "$out/second/light" "${small[@]}"
+gear judge "$out/second/light" "$out/second/light-judge.json" \
   --against "$out/second/approved" --exact 2

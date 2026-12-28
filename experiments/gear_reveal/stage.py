@@ -159,7 +159,21 @@ def build(bpy, shot):
     for owner in (strip, strip.data):
         _between(owner)
     for box in light["boxes"]:
-        look.softbox(bpy, **box)
+        shown, rise = box.get("frames"), box.get("rise")
+        lamp = look.softbox(bpy, **{k: v for k, v in box.items() if k not in ("frames", "rise")})
+        if shown:
+            # Lit from the first of these frames to the last. It switches between two exposures.
+            for frame, on in ((0, False), (shown[0] - 0.5, True), (shown[1] + 0.5, False)):
+                lamp.hide_render = lamp.hide_viewport = not on
+                _key(lamp, "hide_render", frame)
+                _key(lamp, "hide_viewport", frame)
+            _between(lamp, "CONSTANT")
+        if rise:
+            # Comes up from nothing over this many frames.
+            for frame, power in ((shown[0] - 1, 0), (shown[0] - 1 + rise, box["power"])):
+                lamp.data.energy = power
+                _key(lamp.data, "energy", frame)
+            _between(lamp.data)
     room = [look.softbox(bpy, **box) for box in light["room"]["boxes"]]
     for box, lamp in zip(light["room"]["boxes"], room):
         for frame in range(last + 2):
