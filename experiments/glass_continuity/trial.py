@@ -20,6 +20,11 @@ HERE = Path(__file__).resolve().parent
 SIZE = (480, 270)
 
 
+# Small, fast and a little noisy. The critic has to live with that.
+CHEAP = {"size": list(SIZE), "render.samples": 24, "render.threshold": 0.04,
+         "render.moving_noise": True, "render.mist_step": 2.0}
+
+
 def scene_fault(family, **spec):
     return {"family": family, "scene": [{"kind": spec.pop("kind", family), **spec}]}
 
@@ -190,7 +195,7 @@ def main():
     from experiments.glass_continuity.scene import load
 
     name, plan = SETUPS[a.setup]
-    shot = load(HERE / name, {"size": list(SIZE), "render.samples": 24, "render.threshold": 0.04})
+    shot = load(HERE / name, CHEAP)
     base, cases = a.out / "frames" / "base", plan()
     if a.only != "films":
         picture(shot, None, base, base, a.mist)

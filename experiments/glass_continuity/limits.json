@@ -1,1 +1,16 @@
-{}
+{
+ "odd": 100,
+ "odd_ratio": 2.5,
+ "jerk": 0.35,
+ "step_level": 1.5,
+ "step_part": 25,
+ "step": 150,
+ "passing": 4.0,
+ "glide_speed": 0.15,
+ "glide": 0.9,
+ "with": 0.4,
+ "onset": 9,
+ "start": 250,
+ "late": 1.6,
+ "shade_edges": 0.08
+}

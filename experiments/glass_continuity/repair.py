@@ -58,8 +58,7 @@ def between(a, b):
 class Loop:
     def __init__(self, setup, folder, out, mist):
         name, plan = trial.SETUPS[setup]
-        self.shot = load(HERE / name, {"size": [W, H], "render.samples": 24,
-                                       "render.threshold": 0.04})
+        self.shot = load(HERE / name, trial.CHEAP)
         self.cases, self.folder, self.out, self.mist = plan(), folder, out, mist
         self.key = json.loads((folder / "key.json").read_text())
         self.sounds = sound.stems(self.shot)

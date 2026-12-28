@@ -279,6 +279,12 @@ def ghost(stage, fault, name):
         copy.parent = pin
 
 
+def lamp_named(stage, name):
+    """A lamp can share its name with a part. Blender then adds a number to it."""
+    return next(o.data for o in stage.scene.objects
+                if o.type == "LIGHT" and o.name.split(".")[0] == name)
+
+
 def pop(stage, fault, name):
     """One frame with another lamp level or another turn of the glass."""
     f, objects = fault["from"], stage.bpy.data.objects
@@ -292,7 +298,7 @@ def pop(stage, fault, name):
             turner.rotation_euler.z = motion.turn(stage.shot, f + d)
             turner.keyframe_insert("rotation_euler", frame=f + d)
     else:
-        lamp = objects[fault["what"]].data
+        lamp = lamp_named(stage, fault["what"])
         now = lamp.energy
         stage.key(lamp, "energy", [(f - 0.5, now * fault["amount"]), (f + 0.5, now)], "CONSTANT")
 
@@ -308,7 +314,7 @@ def slip(stage, fault, name):
 
 def dim(stage, fault, name):
     """A lamp goes down and comes up again, on purpose."""
-    lamp = stage.bpy.data.objects[fault["lamp"]].data
+    lamp = lamp_named(stage, fault["lamp"])
     a, b, now = fault["from"], fault["to"], lamp.energy
     keys = [[a, [1]], [a + fault["ease"], [fault["amount"]]],
             [b - fault["ease"], [fault["amount"]]], [b, [1]]]
@@ -490,14 +496,16 @@ def settings(scene, shot):
     # Off, or a frame would depend on the frames rendered before it (see #229).
     render.use_persistent_data = False
     c.device, c.samples, c.seed = "CPU", want["samples"], want["seed"]
-    c.use_animated_seed = True
+    # The same random numbers in every frame. The camera nearly rests, and noise that changes
+    # makes thin glass edges shimmer after the denoiser, more than twice the samples can cure.
+    c.use_animated_seed = want.get("moving_noise", False)
     c.use_adaptive_sampling, c.adaptive_threshold = True, want["threshold"]
     c.adaptive_min_samples = min(16, want["samples"])
     c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
     c.denoising_input_passes, c.denoising_prefilter = "RGB_ALBEDO_NORMAL", "ACCURATE"
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces = want["bounces"], 1, 5
     c.transmission_bounces, c.transparent_max_bounces, c.volume_bounces = want["bounces"], 24, 0
-    c.volume_step_rate, c.volume_max_steps = 2.0, 128
+    c.volume_step_rate, c.volume_max_steps = want.get("mist_step", 4.0), 128
     c.caustics_reflective = c.caustics_refractive = False
     c.sample_clamp_indirect, c.blur_glossy = 8.0, 0.5
     c.use_light_tree = False
