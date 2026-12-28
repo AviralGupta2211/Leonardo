@@ -11,6 +11,7 @@
  "with": 0.4,
  "onset": 9,
  "start": 250,
+ "camera": 1.0,
  "late": 1.6,
  "shade_edges": 0.08
 }

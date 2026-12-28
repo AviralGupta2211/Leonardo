@@ -306,6 +306,9 @@ def starts(motion):
     for t in range(6, n - 3):
         if total[t] < 60 or total[t] < total[max(0, t - 6) : t + 7].max():
             continue
+        # The camera itself starts to move. That is no event on the stage.
+        if np.abs(np.median(motion.flow[t : t + 3], (1, 2))).max() > LIMITS["camera"]:
+            continue
         # The strongest frame can come late. Go back to the first one that moves the same place.
         place = cv2.dilate((gain[t] > 0).astype(np.uint8), np.ones((5, 5))) > 0
         first = t
@@ -411,6 +414,9 @@ def look(motion):
         near = np.r_[odd[max(1, t - 4) : t], odd[t + 1 : t + 5]]
         score = odd[t] / max(LIMITS["odd"], LIMITS["odd_ratio"] * near.max())
         back = min(np.abs(own[t]).max(), np.abs(own[t + 1]).max())
+        # Print that was lost and found again tells nothing about one frame.
+        if not np.isfinite(ways[t - 1 : t + 3, 0]).all():
+            back = 0.0
         if own[t] @ own[t + 1] < 0 and np.abs(own[t] + own[t + 1]).max() < 0.5 * back:
             score = max(score, back / LIMITS["jerk"])
         short = any(g["frames"][0] <= t + 1 <= g["frames"][1] and
