@@ -153,7 +153,7 @@ def vessel(stage, make, turner):
 def atomizer(stage, turner):
     bpy, shot = stage.bpy, stage.shot
     skin = vessel(stage, glass.atomizer, turner)
-    metal = look.brushed("Champagne metal", (0.83, 0.66, 0.46))
+    metal = look.brushed("Champagne metal", shot.get("metal", (0.83, 0.66, 0.46)))
     dark = look.solid("Inside of the cap", (0.02, 0.02, 0.022), 0.5)
     collar = glass.lathe(
         [(0.80, 0.03), (0.80, 0.112), (0.806, 0.118), (0.872, 0.118), (0.880, 0.110),

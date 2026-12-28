@@ -1,0 +1,21 @@
+{
+ "note": {
+  "metal": [
+   0.62,
+   0.36,
+   0.24
+  ]
+ },
+ "frames": [
+  97,
+  112
+ ],
+ "timing_unchanged": true,
+ "share_reached": 0.045,
+ "share_reached_in_box": 0.0,
+ "protected_mean": 0.03,
+ "protected_p99": 0.2,
+ "outside_max": 115.5,
+ "seconds_look": 5.4,
+ "seconds_render": 138.4
+}

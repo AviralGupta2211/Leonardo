@@ -20,17 +20,22 @@ CROPS = {"neck": [640, 340, 240, 180], "liquid line": [530, 540, 240, 180],
 
 
 def crop(scene, box, path):
+    """One box of the frame, in 16 bits. A box that is already there stays."""
     import bpy
 
     r = scene.render
     x, y, w, h = box
+    if path.exists():
+        return cv2.imread(str(path), cv2.IMREAD_UNCHANGED)[:h, :w], 0.0
     r.use_border = r.use_crop_to_border = True
     r.border_min_x, r.border_max_x = x / 1920, (x + w) / 1920
     r.border_min_y, r.border_max_y = 1 - (y + h) / 1080, 1 - y / 1080
     r.filepath = str(path.resolve())
     start = perf_counter()
     bpy.ops.render.render(write_still=True)
-    return cv2.imread(str(path), cv2.IMREAD_UNCHANGED), round(perf_counter() - start, 1)
+    # Blender can round a border up by one pixel.
+    image = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)[:h, :w]
+    return image, round(perf_counter() - start, 1)
 
 
 def truth(c, seed):
