@@ -67,16 +67,20 @@ def label_moved(scene, frame):
     return "Label"
 
 
-def lamp_down(scene, frame):
-    """A lamp reaches everything. The right answer is to give up and render it all."""
-    lamp = scene.objects["Top"].data
-    lamp.energy *= 0.5
-    return "Top"
+def lamps_down(scene, frame):
+    """All lamps reach everything. The right answer is to give up and render it all."""
+    for lamp in [o for o in scene.objects if o.type == "LIGHT"]:
+        lamp.data.animation_data_clear()
+        lamp.data.energy *= 0.6
+    back = scene.objects.get("Wall")
+    if back:
+        back.location.y += 0.3
+    return "Lamps"
 
 
 EDITS = {"cap moved": (cap_moved, 104), "moving cap late": (cap_late, 68),
          "tube gone": (tube_gone, 104), "card outside the frame": (outside, 104),
-         "label moved": (label_moved, 104), "lamp down": (lamp_down, 104)}
+         "label moved": (label_moved, 104), "all lamps and wall": (lamps_down, 104)}
 
 
 def picture(scene, samples, path):
@@ -147,10 +151,11 @@ def study(shot, boards, only=None):
         truth = cv2.GaussianBlur(np.abs(full_b - full_a).max(2), (0, 0), 1.0) > 2.0
         seen["twins"] = grown(np.abs(small_b - small_a).max(2) > 0)
         # The silhouette: what the lens sees of the part itself, before and after.
-        if name != "Top":
+        if name != "Lamps":
             beacon(scene, name)
             light, t3 = picture(scene, 8, boards / "x.png")
             seen["beacon"] = grown(light.max(2) > 1.0)
+            seen["both"] = seen["twins"] | seen["beacon"]
             for part in scene.objects:
                 if part.type == "MESH" and part not in _parts(scene, name):
                     part.is_holdout = True

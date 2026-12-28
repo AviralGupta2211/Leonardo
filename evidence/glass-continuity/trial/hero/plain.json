@@ -1,0 +1,68 @@
+{
+ "quiet on every clean film": {
+  "limit": 186.0,
+  "flagged_of": {
+   "reflection": [
+    0,
+    5
+   ],
+   "contact": [
+    0,
+    5
+   ],
+   "ghost": [
+    0,
+    5
+   ],
+   "pop": [
+    0,
+    5
+   ],
+   "slip": [
+    0,
+    5
+   ],
+   "attack": [
+    0,
+    5
+   ],
+   "clean": [
+    0,
+    12
+   ]
+  }
+ },
+ "quiet on the untouched film": {
+  "limit": 151.0,
+  "flagged_of": {
+   "reflection": [
+    1,
+    5
+   ],
+   "contact": [
+    0,
+    5
+   ],
+   "ghost": [
+    3,
+    5
+   ],
+   "pop": [
+    0,
+    5
+   ],
+   "slip": [
+    0,
+    5
+   ],
+   "attack": [
+    0,
+    5
+   ],
+   "clean": [
+    3,
+    12
+   ]
+  }
+ }
+}

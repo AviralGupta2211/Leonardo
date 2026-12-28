@@ -1,0 +1,2670 @@
+{
+ "00c1c9eaad.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "2b47770b70.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.32,
+    "doubt": 0.22,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     20,
+     20
+    ],
+    "region": [
+     138,
+     78,
+     132,
+     192
+    ],
+    "score": 1.01,
+    "doubt": 0.5,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 20 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "3f83ffbc9a.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     84,
+     126,
+     186
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     168
+    ],
+    "score": 1.23,
+    "doubt": 0.41,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     126,
+     198
+    ],
+    "score": 1.2,
+    "doubt": 0.42,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     20,
+     20
+    ],
+    "region": [
+     138,
+     78,
+     132,
+     192
+    ],
+    "score": 1.13,
+    "doubt": 0.44,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 20 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     30,
+     30
+    ],
+    "region": [
+     0,
+     108,
+     198,
+     162
+    ],
+    "score": 1.0,
+    "doubt": 0.5,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 30 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     26,
+     30
+    ],
+    "region": [
+     0,
+     60,
+     480,
+     210
+    ],
+    "offset_frames": -4.02,
+    "score": 2.51,
+    "doubt": 0.2,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +4.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "482fc143ed.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     20,
+     26
+    ],
+    "region": [
+     186,
+     0,
+     48,
+     30
+    ],
+    "offset_frames": -6.02,
+    "score": 3.76,
+    "doubt": 0.13,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +6.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "5df4db1bdf.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "7adfe44901.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.6,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "84029b7446.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     29,
+     37
+    ],
+    "region": [
+     258,
+     186,
+     138,
+     84
+    ],
+    "offset_frames": -8.05,
+    "score": 5.03,
+    "doubt": 0.1,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +8.1 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "87fc6d27a0.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     96,
+     126,
+     174
+    ],
+    "score": 1.34,
+    "doubt": 0.37,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     89,
+     89
+    ],
+    "region": [
+     132,
+     66,
+     120,
+     192
+    ],
+    "score": 1.25,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 89 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "a8c74afec8.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     74,
+     90
+    ],
+    "open": false,
+    "region": [
+     258,
+     222,
+     186,
+     48
+    ],
+    "score": 4.5,
+    "doubt": 0.11,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 74 to 90, box 258, 222, 186 x 48."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     144,
+     72,
+     84,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.33,
+    "doubt": 0.38,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.33,
+    "doubt": 0.38,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "c39573b589.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     84,
+     84
+    ],
+    "region": [
+     324,
+     150,
+     156,
+     120
+    ],
+    "score": 33.39,
+    "doubt": 0.01,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 84 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "d60f6029e5.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     22,
+     26
+    ],
+    "region": [
+     186,
+     0,
+     48,
+     30
+    ],
+    "offset_frames": -4.06,
+    "score": 2.53,
+    "doubt": 0.2,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +4.1 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "eff78d325a.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.71,
+    "doubt": 0.18,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     126,
+     198
+    ],
+    "score": 1.13,
+    "doubt": 0.44,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     20,
+     20
+    ],
+    "region": [
+     138,
+     78,
+     132,
+     192
+    ],
+    "score": 1.01,
+    "doubt": 0.5,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 20 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "f6a5a6e3ea.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.53,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     144,
+     72,
+     84,
+     198
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     174
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     84,
+     126,
+     186
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "f9f91d4d1d.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     31,
+     37
+    ],
+    "region": [
+     258,
+     186,
+     138,
+     84
+    ],
+    "offset_frames": -6.03,
+    "score": 3.77,
+    "doubt": 0.13,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +6.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "14aaebcf52.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     52,
+     62
+    ],
+    "open": false,
+    "region": [
+     270,
+     228,
+     162,
+     42
+    ],
+    "score": 4.0,
+    "doubt": 0.12,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 52 to 62, box 270, 228, 162 x 42."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "2e87d7a695.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     37,
+     39
+    ],
+    "region": [
+     258,
+     186,
+     138,
+     84
+    ],
+    "offset_frames": 1.98,
+    "score": 1.24,
+    "doubt": 0.4,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by -2.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "4716da2acb.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.91,
+    "doubt": 0.17,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "494e563917.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.62,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     84,
+     126,
+     186
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.14,
+    "doubt": 0.44,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     20,
+     20
+    ],
+    "region": [
+     180,
+     84,
+     90,
+     132
+    ],
+    "score": 1.1,
+    "doubt": 0.45,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 20 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "65b04d9b8e.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.45,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     20,
+     20
+    ],
+    "region": [
+     138,
+     78,
+     132,
+     186
+    ],
+    "score": 1.21,
+    "doubt": 0.41,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 20 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "7f291cbacb.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "8500972225.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     66,
+     76
+    ],
+    "open": false,
+    "region": [
+     270,
+     228,
+     156,
+     42
+    ],
+    "score": 3.91,
+    "doubt": 0.13,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 66 to 76, box 270, 228, 156 x 42."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     84,
+     126,
+     186
+    ],
+    "score": 1.33,
+    "doubt": 0.38,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     126,
+     198
+    ],
+    "score": 1.25,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     174
+    ],
+    "score": 1.25,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "984df24102.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.62,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     20,
+     20
+    ],
+    "region": [
+     138,
+     78,
+     132,
+     192
+    ],
+    "score": 1.18,
+    "doubt": 0.42,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 20 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.08,
+    "doubt": 0.46,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "abd9c439ab.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     56,
+     57
+    ],
+    "open": true,
+    "region": [
+     270,
+     228,
+     174,
+     42
+    ],
+    "score": 4.64,
+    "doubt": 0.11,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 56 to 57, box 270, 228, 174 x 42."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.54,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "slip",
+    "frames": [
+     46,
+     49
+    ],
+    "region": [
+     159,
+     101,
+     76,
+     34
+    ],
+    "way_pixels": [
+     -0.41,
+     -0.83
+    ],
+    "score": 1.03,
+    "doubt": 0.49,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 46 to 49, box 159, 101, 76 x 34."
+   }
+  ]
+ },
+ "c43d160de4.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     80,
+     88
+    ],
+    "open": false,
+    "region": [
+     264,
+     228,
+     180,
+     42
+    ],
+    "score": 4.38,
+    "doubt": 0.11,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 80 to 88, box 264, 228, 180 x 42."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     91,
+     91
+    ],
+    "region": [
+     132,
+     186,
+     36,
+     84
+    ],
+    "score": 1.0,
+    "doubt": 0.5,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 91 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "db41fe5002.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     72,
+     86
+    ],
+    "open": false,
+    "region": [
+     270,
+     228,
+     174,
+     42
+    ],
+    "score": 4.36,
+    "doubt": 0.11,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 72 to 86, box 270, 228, 174 x 42."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     144,
+     72,
+     84,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     198,
+     186
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     84,
+     126,
+     186
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "f4f07be515.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.73,
+    "doubt": 0.18,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     20,
+     20
+    ],
+    "region": [
+     138,
+     78,
+     132,
+     192
+    ],
+    "score": 1.09,
+    "doubt": 0.46,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 20 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "slip",
+    "frames": [
+     89,
+     91
+    ],
+    "region": [
+     157,
+     97,
+     76,
+     34
+    ],
+    "way_pixels": [
+     0.04,
+     0.92
+    ],
+    "score": 1.03,
+    "doubt": 0.49,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 89 to 91, box 157, 97, 76 x 34."
+   }
+  ]
+ },
+ "f72c54c015.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     132,
+     78,
+     138,
+     192
+    ],
+    "score": 1.32,
+    "doubt": 0.38,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     168
+    ],
+    "score": 1.31,
+    "doubt": 0.38,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     72,
+     198
+    ],
+    "score": 1.29,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "fc1012c6ac.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     144,
+     72,
+     60,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.27,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     84,
+     126,
+     186
+    ],
+    "score": 1.27,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "1ff3751883.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     56,
+     74
+    ],
+    "open": false,
+    "region": [
+     270,
+     228,
+     162,
+     42
+    ],
+    "score": 4.14,
+    "doubt": 0.12,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 56 to 74, box 270, 228, 162 x 42."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "3ed3dd95d6.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     126,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     90,
+     84,
+     180,
+     168
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     84,
+     126,
+     186
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "47eddc9d84.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     20,
+     20
+    ],
+    "region": [
+     138,
+     78,
+     132,
+     186
+    ],
+    "score": 1.21,
+    "doubt": 0.41,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 20 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "5745163244.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     68,
+     68
+    ],
+    "region": [
+     0,
+     162,
+     480,
+     108
+    ],
+    "score": 9.31,
+    "doubt": 0.05,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 68 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "78f062564f.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     90,
+     198
+    ],
+    "score": 1.37,
+    "doubt": 0.36,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     192
+    ],
+    "score": 1.26,
+    "doubt": 0.4,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     34,
+     37
+    ],
+    "region": [
+     258,
+     186,
+     138,
+     84
+    ],
+    "offset_frames": -3.06,
+    "score": 1.91,
+    "doubt": 0.26,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +3.1 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "81173973cf.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.53,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     20,
+     20
+    ],
+    "region": [
+     138,
+     78,
+     132,
+     192
+    ],
+    "score": 1.12,
+    "doubt": 0.45,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 20 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     36,
+     38
+    ],
+    "region": [
+     270,
+     108,
+     48,
+     66
+    ],
+    "offset_frames": 1.98,
+    "score": 1.24,
+    "doubt": 0.4,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by -2.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "8768c3bc29.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "a2fde755c8.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     58,
+     70
+    ],
+    "open": false,
+    "region": [
+     252,
+     228,
+     180,
+     42
+    ],
+    "score": 4.25,
+    "doubt": 0.12,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 58 to 70, box 252, 228, 180 x 42."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.21,
+    "doubt": 0.41,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     84,
+     126,
+     186
+    ],
+    "score": 1.21,
+    "doubt": 0.41,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "b34cec2349.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "ca094c17c9.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     50,
+     51
+    ],
+    "open": true,
+    "region": [
+     276,
+     228,
+     156,
+     42
+    ],
+    "score": 4.26,
+    "doubt": 0.12,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 50 to 51, box 276, 228, 156 x 42."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.5,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     35,
+     38
+    ],
+    "region": [
+     264,
+     42,
+     48,
+     60
+    ],
+    "offset_frames": 2.98,
+    "score": 1.86,
+    "doubt": 0.27,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by -3.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "dffda5d3a9.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.59,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "f656e33039.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     74,
+     90
+    ],
+    "open": false,
+    "region": [
+     150,
+     132,
+     108,
+     138
+    ],
+    "score": 3.4,
+    "doubt": 0.15,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 74 to 90, box 150, 132, 108 x 138."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "f8984eabd4.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.68,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     49,
+     49
+    ],
+    "region": [
+     144,
+     78,
+     126,
+     150
+    ],
+    "score": 1.19,
+    "doubt": 0.42,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 49 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     47,
+     47
+    ],
+    "region": [
+     138,
+     72,
+     126,
+     198
+    ],
+    "score": 1.1,
+    "doubt": 0.45,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 47 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     48,
+     48
+    ],
+    "region": [
+     132,
+     84,
+     138,
+     144
+    ],
+    "score": 1.1,
+    "doubt": 0.45,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 48 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "fc2b8e0bb9.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     27,
+     27
+    ],
+    "region": [
+     192,
+     0,
+     36,
+     30
+    ],
+    "score": 2.57,
+    "doubt": 0.19,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 27 again with the light and pose of its neighbours."
+   }
+  ]
+ }
+}
