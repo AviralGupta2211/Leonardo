@@ -122,6 +122,22 @@ def test_no_timing_from_unreliable_evidence(fault):
         e.impacts(spans, patches, gaps)
 
 
+@pytest.mark.parametrize("fault", ["exposure", "reversed", "one end", "one half"])
+def test_adjacent_blade_requires_spatial_change_and_consistent_pads(fault):
+    s, p = positions()
+    pads = [None] * len(s)
+    if fault == "exposure":
+        p[12] = p[11] // 2
+    elif fault == "one half":
+        p[12][:, :4] = p[11][:, :4] // 2
+    else:
+        pads[11] = {"state": "closed"}
+        if fault == "reversed":
+            pads[12] = {"state": "open"}
+    with pytest.raises(ValueError, match="stationary blade|pin gap contradicts"):
+        e.impacts(s, p, pads)
+
+
 def test_finger_may_hide_blade_after_last_live_shot():
     spans, patches = positions()
     spans[129:] = [None] * 13

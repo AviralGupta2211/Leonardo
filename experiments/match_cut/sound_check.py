@@ -42,8 +42,7 @@ def _contacts(live, gaps):
         if abs(change) < 8:
             continue
         need(right - left <= 2, "uncertain contact across gap")
-        delta = b.astype(float) - a
-        need(np.mean(delta**2) > 25**2, "unsupported blade displacement")
+        evaluate.check_displacement(a, b, gaps.get(left), gaps.get(right), change)
         moment, fraction, pads = right, None, None
         if right - left == 2:
             arrived, fraction, pads = evaluate.mixed_contact(

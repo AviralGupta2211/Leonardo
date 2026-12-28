@@ -143,6 +143,25 @@ def _blend(a, middle, b, fraction):
             need(np.mean((y - fit) ** 2) > max(25, 4 * error), "stationary edge")
 
 
+def check_displacement(a, b, start, stop, change):
+    """Demand two spatial changes even when the span resolves on every frame."""
+    expected = ("closed", "open") if change > 0 else ("open", "closed")
+    for pad, state in zip((start, stop), expected, strict=True):
+        if pad is not None:
+            need(pad["state"] == state, "pin gap contradicts blade")
+    need(a.shape == b.shape and a.ndim == 2 and min(a.shape) >= 2, "blade strips")
+    a, b = a.astype(float), b.astype(float)
+    need(np.mean((b - a) ** 2) > 25**2, "unsupported blade displacement")
+    half = a.shape[1] // 2
+    for cols in (slice(None, half), slice(half, None)):
+        x, y = (v[:, cols] - v[:, cols].mean() for v in (a, b))
+        vx, vy = np.mean(x**2), np.mean(y**2)
+        need(min(vx, vy) > 10**2, "flat blade")
+        # Residual variance after fitting gain and offset, in both directions.
+        unexplained = 1 - np.mean(x * y) ** 2 / (vx * vy)
+        need(unexplained > 0.10 and min(vx, vy) * unexplained > 8**2, "stationary blade")
+
+
 def mixed_contact(a, middle, b, states, change):
     """Date one missing blade observation or fail with its ambiguity intact.
 
@@ -189,9 +208,8 @@ def impacts(spans, patches, gaps=None):
         need(right - left <= 2, "uncertain contact across gap")
         moment = right
         fraction, pads = None, None
-        a = patches[left].astype(float)
-        d = patches[right].astype(float) - a
-        need(np.mean(d * d) > 25**2, "unsupported displacement")
+        a = patches[left]
+        check_displacement(a, patches[right], gaps[left], gaps[right], change)
         if right - left == 2:
             arrived, fraction, pads = mixed_contact(
                 a, patches[left + 1], patches[right], gaps[left : right + 1], change

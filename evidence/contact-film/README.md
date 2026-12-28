@@ -121,6 +121,9 @@ Look at the reported bracket and missing observations. The action must
 remain measurable through live frame 129. The finger can conceal the
 blade after that point. A covered interval cannot certify an unseen event.
 
+For every jump, even between consecutive resolved exposures, reject a
+stationary blade explained by a change of gain and offset in either half.
+Each observable pad state must agree with the direction of travel.
 When one exposure loses the blade trace, look for an opening between the
 contact pads relative to the upper jaw. Check three neighbouring strips
 against a stationary feature with changed gain and brightness. Reject
