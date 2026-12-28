@@ -17,7 +17,7 @@ from pathlib import Path
 from experiments.gear_reveal import faults
 from experiments.gear_reveal.judge import judge
 from experiments.gear_reveal.stage import load
-from experiments.gear_reveal.store import Mismatch, Store
+from experiments.gear_reveal.store import Mismatch, Store, sha256
 from experiments.gear_reveal.take import make
 
 HERE = Path(__file__).resolve().parent
@@ -49,20 +49,34 @@ BURNT = {"light.boxes.2.power": 70, "scope": {"Lamp": [1, 108]}}
 
 
 def pixels(take):
-    """A checksum of the pixels of each frame. The files also hold the time of the render."""
-    command = ["ffmpeg", "-v", "error", "-i", str(take / "frames" / "%04d.png")]
-    command += ["-f", "framehash", "-"]
-    return subprocess.run(command, check=True, capture_output=True, text=True).stdout
+    """A checksum of the pixels of each planned frame, or None when one is missing or left over.
+
+    The files also hold the time of the render, so their own checksums differ.
+    """
+    shot = json.loads((take / "shot.json").read_text())
+    command = ["ffmpeg", "-v", "error", "-framerate", str(shot["fps"]), "-start_number", "1"]
+    command += ["-i", str(take / "frames" / "%04d.png"), "-f", "framehash", "-"]
+    done = subprocess.run(command, check=False, capture_output=True, text=True)
+    rows = [line for line in done.stdout.splitlines() if not line.startswith("#")]
+    whole = len(rows) == shot["frames"] == len(list((take / "frames").glob("*.png")))
+    return rows if whole and not done.returncode else None
 
 
 def same(one, two):
-    """Do two finished takes agree in every pixel, sound sample and film byte?"""
-    a, b = (json.loads((folder / "take.json").read_text()) for folder in (one, two))
-    return {
-        "pictures": pixels(one) == pixels(two),
-        "sound": a["sound_sha256"] == b["sound_sha256"],
-        "film": a["film_sha256"] == b["film_sha256"],
-    }
+    """Do two finished takes agree in every pixel, sound sample and film byte?
+
+    The files are read again. What a take notes about itself does not count.
+    """
+    pictures = pixels(one)
+    files = {"sound": "sound/mix.wav", "film": "film.mp4"}
+    agree = {name: sha256(one / path) == sha256(two / path) for name, path in files.items()}
+    return {"pictures": pictures is not None and pictures == pixels(two), **agree}
+
+
+def repaired(row):
+    """Was a spoiled store noticed, and did its repair give back the pictures, sound and film?"""
+    again = row["repair"]
+    return bool(row["refused_by"]) and again["pictures"] and again["sound"] and again["film"]
 
 
 def edits(out, small, threads, names=EDITS):
@@ -190,9 +204,7 @@ def main():
     passed &= clean["passed"] and not any(
         r["passed"] for k, r in report["faults"].items() if k != "clean"
     )
-    for row in report["store"].values():
-        again = row["repair"]
-        passed &= bool(row["refused_by"]) and again["pictures"] and again["film"]
+    passed &= all(map(repaired, report["store"].values()))
     report["passed"] = bool(passed)
     (a.out / "proof.json").write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps({k: report[k] for k in ("passed", "edits", "faults", "store")}, indent=1))

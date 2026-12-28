@@ -467,7 +467,10 @@ def test_takes_agree_by_pixels_and_not_by_the_time_in_the_files(tmp_path):
     (one / "frames").mkdir(parents=True)
     command = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=64x36:rate=1"]
     subprocess.run([*command, "-frames:v", "3", one / "frames" / "%04d.png"], check=True)
-    (one / "take.json").write_text(json.dumps({"sound_sha256": "1", "film_sha256": "2"}))
+    (one / "shot.json").write_text(json.dumps({"fps": 24, "frames": 3}))
+    (one / "sound").mkdir()
+    for name in ("sound/mix.wav", "film.mp4"):
+        (one / name).write_text(name)
     shutil.copytree(one, two)
     later, note = two / "frames" / "0002.png", b"tEXtDate\0tomorrow"
     data = later.read_bytes()
@@ -477,6 +480,57 @@ def test_takes_agree_by_pixels_and_not_by_the_time_in_the_files(tmp_path):
     assert proof.same(one, two) == {"pictures": True, "sound": True, "film": True}
     shutil.copyfile(two / "frames" / "0003.png", later)
     assert proof.same(one, two) == {"pictures": False, "sound": True, "film": True}
+
+
+def test_a_repair_counts_only_with_all_pictures_and_the_same_sound(tmp_path):
+    pytest.importorskip("numpy")
+    if not shutil.which("ffmpeg"):
+        pytest.skip("FFmpeg reads the pictures")
+    from experiments.gear_reveal import proof
+
+    good = tmp_path / "good"
+    for name in ("frames", "sound"):
+        (good / name).mkdir(parents=True)
+    command = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=64x36:rate=1"]
+    subprocess.run([*command, "-frames:v", "3", good / "frames" / "%04d.png"], check=True)
+    (good / "shot.json").write_text(json.dumps({"fps": 24, "frames": 3}))
+    (good / "film.mp4").write_text("film")
+    with wave.open(str(good / "sound" / "mix.wav"), "wb") as f:
+        f.setparams((2, 2, 48000, 0, "NONE", ""))
+        f.writeframes(bytes(4 * 6000))
+
+    def outcome(change):
+        other = tmp_path / change.__name__
+        shutil.copytree(good, other)
+        change(other)
+        again = proof.same(other, good)
+        wrong = [name for name, ok in again.items() if not ok]
+        return wrong, proof.repaired({"refused_by": "store", "repair": again})
+
+    def nothing(take):
+        pass
+
+    def one_sample(take):
+        mix = bytearray((take / "sound" / "mix.wav").read_bytes())
+        mix[-1] ^= 1
+        (take / "sound" / "mix.wav").write_bytes(mix)
+
+    def no_last_picture(take):
+        (take / "frames" / "0003.png").unlink()
+
+    def one_picture_more(take):
+        shutil.copyfile(take / "frames" / "0003.png", take / "frames" / "0004.png")
+
+    assert outcome(nothing) == ([], True)
+    assert outcome(one_sample) == (["sound"], False)
+    assert outcome(no_last_picture) == (["pictures"], False)
+    assert outcome(one_picture_more) == (["pictures"], False)
+    # Two takes that lost the same picture agree with each other. Neither is whole.
+    no_last_picture(good)
+    assert not proof.same(good, tmp_path / "no_last_picture")["pictures"]
+    assert not proof.repaired(
+        {"refused_by": None, "repair": proof.same(tmp_path / "nothing", tmp_path / "nothing")}
+    )
 
 
 def test_judge_sees_a_change_in_the_approved_take(tmp_path):

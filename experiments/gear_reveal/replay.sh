@@ -43,12 +43,16 @@ gear take $here/revision.json "$out/revision" --store "$out/store"
 gear judge "$out/revision" "$out/revision-judge.json" --against "$out/approved" --exact 7
 # A checksum for the pixels of every frame. The files also hold the time of the render.
 for cut in approved revision; do
-  ffmpeg -v error -y -i "$out/$cut/frames/%04d.png" -f framehash "$out/$cut-pixels.txt"
+  ffmpeg -v error -y -framerate 24 -start_number 1 -i "$out/$cut/frames/%04d.png" \
+    -f framehash "$out/$cut-pixels.txt"
 done
 gear changes "$out/approved" "$out/revision" "$out/changes"
 gear boards "$out/approved" "$out/revision" "$out/boards" --changes "$out/changes"
 gear reference "$out/approved" "$out/reference" --crop teeth:94-96:300:420 \
   --crop hub:66-67:1160:400 --crop bearing:85-86:1100:800 --crop "fast teeth:42-43:400:500"
+# The new wheel as the arm leaves it, and its spokes mirrored in the balls of the bearing.
+gear reference "$out/revision" "$out/reference-revised" --crop reveal:59-60:700:230 \
+  --crop mirror:62-63:560:680
 
 # What two small notes cost at full size: a softer knock, and the way back.
 gear take $here/revision.json "$out/softer" --store "$out/store" --set sound.click=0.7
