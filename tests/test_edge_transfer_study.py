@@ -52,6 +52,32 @@ def test_error_normalization_and_temporal_endpoint():
         measure.Series().report()
 
 
+def test_do_not_report_unmeasured_conservation():
+    ref = np.ones((1, 1, 4), np.float32)
+    repeat = ref * 0.75
+    yes, no = measure.Series(), measure.Series()
+    yes.add(3, repeat, ref, whole=True)
+    no.add(3, repeat, ref, whole=False)
+    assert yes.report()["mass_drift"] == 0.25
+    assert no.report()["alpha"] == 0.25
+    assert "mass_drift" not in no.report()
+    with pytest.raises(ValueError, match="conservation"):
+        no.add(4, repeat, ref, whole=True)
+
+
+@pytest.mark.parametrize("hidden", [np.nan, 2.0])
+def test_masked_values_cannot_bypass_validation(engine, hidden):
+    plain = np.zeros((8, 8, 4), np.float32)
+    plain[4, 4, 3] = hidden
+    masked = np.ma.array(plain, mask=False)
+    masked.mask[4, 4, :] = True
+    for mode in ("continuous", "sharp"):
+        with pytest.raises(ValueError):
+            engine.crop(masked, 3.42, 3.11, 1, 1, mode)
+        with pytest.raises(ValueError):
+            engine.crop(plain, 3.42, 3.11, 1, 1, mode)
+
+
 def test_filter_gate_has_no_mean_only_escape():
     def row(coverage, motion=0, drift=0, excursion=0):
         return {

@@ -23,8 +23,12 @@ class Series:
         self.totals = {}
         self.worst = {"peak": -1}
         self.excursion = self.drift = self.clamp = 0
+        self.whole = None
 
     def add(self, f, result, truth, *, whole):
+        if type(whole) is not bool or (self.whole is not None and whole != self.whole):
+            raise ValueError("inconsistent conservation test")
+        self.whole = whole
         source = result.astype("f8")
         delta = source - truth
         da = delta[:, :, 3]
@@ -83,7 +87,7 @@ class Series:
             "frames": self.frames,
             "alpha_excursion": compact(self.excursion),
             "max_composite_error": compact(self.clamp),
-            "mass_drift": compact(self.drift),
+            **({"mass_drift": compact(self.drift)} if self.whole else {}),
         }
 
 
@@ -96,11 +100,7 @@ def trial(engine, items, *, whole=True):
         for method, score in scores.items():
             value = engine.crop(img, left, top, w, h, method)
             score.add(f, value, ref, whole=whole)
-    out = {k: s.report() for k, s in scores.items()}
-    if not whole:
-        for row in out.values():
-            del row["mass_drift"]
-    return out
+    return {k: s.report() for k, s in scores.items()}
 
 
 def progress(results):

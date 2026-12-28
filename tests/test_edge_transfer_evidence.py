@@ -21,7 +21,7 @@ def test_study_and_secondary_pin_source():
     )
     assert (
         primary["source"]["crop.py"]
-        == "b9a32ccf1996c1c6997d6085dafacf520e5cfed7c7f5222a71246f6b5a42a076"
+        == "c051b8a161a10ec1dd4fe45f11ed571b6704108240c0fb70491c79070f15e223"
     )
     assert (
         hashlib.sha256((DATA / "PROTOCOL.md").read_bytes()).hexdigest()
@@ -39,6 +39,9 @@ def test_study_and_secondary_pin_source():
             assert all(v["frames"] == 24 for v in case.values())
     controls = primary["cycles"]
     assert controls["exposures"] == 18 and controls["samples"] == 1024
+    for group in controls["cases"].values():
+        for case in group.values():
+            assert "mass_drift" not in case
     box = controls["cases"]["BOX"]
     assert box["sharp"]["peak"] == box["continuous"]["peak"] > 0.55
     assert box["seed_difference"]["alpha"] < box["sharp"]["alpha"] < box["continuous"]["alpha"]

@@ -26,7 +26,9 @@ def check_size(w, h):
 
 def validate(arr):
     if not (
-        isinstance(arr, np.ndarray)
+        # Only native arrays. Subclasses can hide samples from reductions
+        # while passing the underlying, unmasked storage to C++.
+        type(arr) is np.ndarray
         and arr.ndim == 3
         and arr.shape[2] == 4
         and arr.dtype == np.float32

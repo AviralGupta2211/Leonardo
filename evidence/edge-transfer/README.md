@@ -94,6 +94,18 @@ and an application of established mathematics to fractional camera crops.
    rescaling associated RGB with it. Larger deviations fail. No correction was needed
    on the 12 exported controls. Signed filters remain measurement controls.
 
+## Two corrections after independent review
+
+The first study recorded zero drift for repeated renders without measuring it.
+An independent synthetic control with 25% loss exposed this. The report now
+omits the field for every rendered series, since those use a sampled reference.
+The original Python wrapper also let NumPy array subclasses conceal out-of-range
+underlying data. It now requires an ordinary array. The solver, thresholds,
+challenge and protocol remain exactly as frozen. Both architectures repeated
+the study after the correction. All previously measured case scores reproduced.
+Use the updated timings below. The [first revision](https://github.com/AviralGupta2211/Leonardo/commit/b28dc41aca8e6303b92285cd51608f9cdc72ac2c)
+is retained for audit.
+
 ## Cost
 
 Apple M3 Pro, Apple clang 15 with `-O3`, Python 3.11. A concurrent job used the GPU.
@@ -103,15 +115,15 @@ Input and output buffers are separate. The solver uses fixed local storage per p
 
 | Native ARM, NumPy 1.26.4 | Nearest | Bilinear | Line | Cubic | Lanczos |
 |---|---:|---:|---:|---:|---:|
-| 172 × 100 notch | .077 | .095 | .151 | .160 | .378 |
-| 1920 × 1080 ring | 6.77 | 8.44 | 10.05 | 18.39 | 49.01 |
-| 1920 × 1080 solid | 6.89 | 19.37 | 20.36 | 19.45 | 50.66 |
+| 172 × 100 notch | .077 | .093 | .153 | .165 | .379 |
+| 1920 × 1080 ring | 6.71 | 7.78 | 9.22 | 15.57 | 41.94 |
+| 1920 × 1080 solid | 6.67 | 16.84 | 17.12 | 15.88 | 41.98 |
 
 The HD input is 34,144,000 bytes, the output 33,177,600. Peak traced allocations
 during the native line call were below 33,181,000 bytes excluding the input.
 Python tracing covers the array, not process RSS, native stack or codec memory.
-Build and load took 0.83 s. Rendering took 138.21 s. Reading and validating 18 EXRs
-took 1.05 s and 12 in-memory file encodes with independent decode checks took 1.42 s.
+Build and load took 0.75 s. Rendering took 138.21 s. Reading and validating 18 EXRs
+took 1.05 s and 12 in-memory file encodes with independent decode checks took 1.56 s.
 The x86-64 interpreter with NumPy 2.2.6 agreed on all recorded case metrics at the
 reported precision. Versions differ and these are single-machine runs. The numbers
 give no evidence for faster rendering or native host parity.
