@@ -57,6 +57,29 @@ For numbered shots with overlapping handles, [direct an edit](docs/RECUT.md) wit
 `leonardo recut`. Pin a camera, cut near a sound cue or cover a repeated frame. Preview
 the decision before writing a fresh sequence, then verify the result or undo the edit.
 
+### Take a film through a revision
+
+Start with [IRIS](evidence/iris/README.md) to change an editable product shot.
+Follow [AFTER RAIN](evidence/after-rain/README.md) to hand a nature film to a
+second operator, or [CONTACT](evidence/contact-film/README.md) to test a new
+moving part behind a real hand. These are directed studies. Production media
+stays local. Each guide explains what a new operator can reproduce.
+
+Try the [note transfer exercise](evidence/cut-notes/README.md) with Python 3.11.
+It uses synthetic edits and the standard library. A note can follow a trimmed
+shot to a different frame. When there are two possible matches, the editor
+needs a decision before making a change.
+
+```sh
+python3.11 -B -m experiments.cut_notes.example
+```
+
+[Compare cuts](evidence/screening/README.md) before trusting a repair. The
+[production checklist](docs/PRODUCTION_READINESS.md) separates what has run in
+Blender, what can be rehearsed offline and what still needs a native editor.
+
+### Stage the railway sequence
+
 A signalman sees a broken bridge. His lever snaps, the signal stays green and he runs
 toward the train with a red lamp. [Previs](previs/README.md) stages the action in Three.js.
 With Node 22.15 or newer, check every frame of the [draft](previs/films/signal-2/film.js)
