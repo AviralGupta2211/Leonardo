@@ -27,7 +27,7 @@ must refuse, and a test that finds where a hidden change reaches the light.
 |---|---|
 | ![Seven straight spokes](first-0062.jpg) | ![Nine swept spokes](revision-0062.jpg) |
 
-**Still to come with the next commit:** the edits and planted faults on a small copy, the references with 1,024 samples, the second setup and the timing.
+**Still to come with the next commit:** the second setup and the timing.
 
 ## Against Forge
 
@@ -42,13 +42,21 @@ Forge is a still. This shot moves, with motion blur and lens blur.
 
 ![Frames 52 to 60, first cut above, revised cut below](cover-steps.jpg)
 
-Frames 1 to 25 and frame 55, where the arm hides everything, are those of the first cut, bit for bit. On
-frames 26 to 54 only the camera differs, from frame 56 on only the wheel.
+**The change itself cannot be seen.** The wheel changes on frame 56. That frame was rendered again and is
+the same in every pixel. On frame 57 the largest difference is 0.02 steps of 255. Only on frame 58 the
+arm gives the wheel free.
+
+Frames 1 to 25 and frame 55 need no new render, they are those of the first cut. On frames 26 to 54 only the
+camera differs, from frame 56 on only the wheel. The checksums of all pixels show it, for the
+[first](first-pixels.txt) and the [revised cut](revision-pixels.txt). This holds for the rendered pictures. In
+the coded films a shared frame can differ by up to 1.5 steps of 255 on average, because the encoder weighs
+each frame against later ones.
 
 The map shows the old frame, the new frame and every pixel that moved by more than 2 steps
 of 255. The new web also changes what its neighbours, the bearing and the stone mirror and how they
 are lit. The arm is untouched, but it mirrors the wheel. Changed pixels on the arm are blue. A
 helper render in which nothing but the changed wheel gives light shows that they see the wheel.
+[All values](changes.json).
 
 | Frame | Picture changed | Arm in the picture | Arm pixels changed | Largest change on the arm | Changed arm pixels that see the wheel |
 |---|---|---|---|---|---|
@@ -74,15 +82,29 @@ exposure. Both cuts pass. The arm hides the whole picture on frames 55 to 57 at 
 moment of the exposure, and on frame 54 no ray from the lens reaches the wheel any more. The web
 changes on frame 56. The ball meets the pin on frame 78.0.
 
-At full size, the undo gave back the first film in 14 seconds, byte for byte. A softer knock took 16
-seconds. Neither rendered a frame.
+Each edit below was made twice on a small copy of the film (320 × 180 pixels). The first time it could
+use every picture that earlier edits had left. The second time its changed pictures were rendered
+for it alone. Both times gave the same pixels, the same sound samples and the same film, byte for
+byte. After the undo the film is the first one again, also byte for byte.
 
-## The judge
+| Edit | Frames rendered | Frames reused | With the store | Apart |
+|---|---|---|---|---|
+| The first cut | 108 | 0 | 121 s | 95 s |
+| The director's note | 82 | 26 | 72 s | 96 s |
+| Contact and knock two frames later | 39 | 69 | 53 s | 114 s |
+| Dimmer lamp | 108 | 0 | 96 s | 87 s |
+| Softer knock | 0 | 108 | 8 s | 8 s |
+| Undo, back to the first cut | 0 | 108 | 7 s | 7 s |
+
+These times come from a busy machine and only compare the two columns. [All results](edits-and-faults.json).
+
+## The judge and what it refuses
 
 The judge trusts nothing that a take says about itself. It opens the saved project, audits it and
 decodes the delivered film. It renders every changed frame and eight others again, small, and
 compares them with the delivered pictures. A few frames it renders again in full, in a new process
-and without the store. These must match exactly.
+and without the store. These must match exactly. The reports: [first cut](first-judge.json),
+[revised cut](revision-judge.json).
 
 | | First cut | Revised cut |
 |---|---|---|
@@ -96,6 +118,41 @@ and without the store. These must match exactly.
 | Most blown out frame | 0.08% of frame 13 | 0.08% of frame 13 |
 | Most black frame | 7.5% of frame 51 | 7.4% of frame 51 |
 
+These faults were planted in the small copy, one at a time. Each was refused, by the tests named here.
+Then the clean take passed again, and a spoiled store rendered the one wrong frame again and gave
+the right film, byte for byte.
+
+| Planted | Refused by |
+|---|---|
+| Reflections and shadows of the old wheel on frame 62 | shadows keep their detail; every frame looks like its project; full renders match |
+| Frame 62 of the first cut in the revised one | every frame looks like its project; full renders match |
+| Frame 61 shown twice | no picture stands still; every frame looks like its project; full renders match |
+| The new web turned by 0.004 radians | project passes the audit; full renders match |
+| The first cut, sold as the revision | project passes the audit |
+| Knock 10 ms late in the master and the film | knock is on the contact; the sound changed only where the plan says |
+| Knock 10 ms late in the film only | film sound is the master; knock is on the contact |
+| Sound that stops 32 samples early | sound ends with the picture; no gap in the film's sound |
+| A lamp half as strong again, so that the metal burns out | lights keep their detail |
+| Frame 63 filed under the name of frame 62 | the store refuses it |
+| The same with its own record | the store refuses it |
+| The film track of the first cut under the name of the revised one | the store refuses it |
+| Frame 63 with a record that claims to be frame 62 | no picture stands still; every frame looks like its project; full renders match |
+| The film track of the first cut with a new checksum | every frame is its picture; coding keeps the picture |
+
+## Noise and flicker
+
+Each crop of 480 × 270 pixels was rendered twice more without a denoiser, with 512 samples each and
+other random numbers. The error is the distance of the rendered frame, before grain and coding, from what
+these two agree on, in steps of 255. The two are independent, so their own noise cancels out of this
+distance on average. It is listed next to it. Flicker is what moves between neighbouring frames although
+it does not in the references. [All values](reference.json).
+
+| Crop | Largest error | Noise of the reference | Largest flicker | Smallest real change |
+|---|---|---|---|---|
+| bearing, frames 85 to 86, at 1100, 800 | 3.7 | 5.5 | 5.3 | 59 |
+| fast teeth, frames 42 to 43, at 400, 500 | 2.9 | 3.9 | 3.7 | 48 |
+| hub, frames 66 to 67, at 1160, 400 | 3.0 | 3.5 | 4.2 | 42 |
+| teeth, frames 94 to 96, at 300, 420 | 3.9 | 4.5 | 5.6 | 35 |
 
 ## What was rejected on the way
 
@@ -139,7 +196,11 @@ bash experiments/gear_reveal/replay.sh OUT small    # the edit tools and the pla
 Needs Python 3.11 with `bpy` 4.5.18, NumPy and FFmpeg. About ten hours on 4 cores. An interrupted run goes on where
 it stopped. The records [first-take.json](first-take.json) and
 [revision-take.json](revision-take.json) hold the checksum of every frame, project, sound and film
-and of the code that made them.
+and of the code that made them. Both were written by the code of commit [`5442daf`](https://github.com/AviralGupta2211/Leonardo/commit/5442daf7b020cb051c620777ea4b4877254f2156).
+It took every frame from the store and gave the same two films again, byte for byte. The frames were
+rendered at commits up to [`1e2bb9b`](https://github.com/AviralGupta2211/Leonardo/commit/1e2bb9bd5501ce0434a4c3c059d9d2eeae83389c). Their names in the store
+cover all that shapes a pixel, so none of that changed since. A frame's file also holds the time of its render. To compare with
+renders of your own, use the checksums of the pixels, [first](first-pixels.txt) and [revised](revision-pixels.txt).
 
 **Undo the note:** make `shot.json` again with the same store. It renders nothing and returns the
 first film, byte for byte. **Remove everything:** revert this branch, it only adds files. A plan

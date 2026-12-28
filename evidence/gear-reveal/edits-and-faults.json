@@ -1,0 +1,490 @@
+{
+ "size": [
+  320,
+  180
+ ],
+ "samples": [
+  [
+   1,
+   4
+  ],
+  [
+   41,
+   8
+  ],
+  [
+   45,
+   4
+  ]
+ ],
+ "edits": {
+  "approved": {
+   "rendered": 108,
+   "reused": 0,
+   "picture_track_reused": false,
+   "seconds": 121.3,
+   "rendered_apart": 108,
+   "seconds_apart": 95.2,
+   "same_as_apart": {
+    "pictures": true,
+    "sound": true,
+    "film": true
+   }
+  },
+  "revision": {
+   "rendered": 82,
+   "reused": 26,
+   "picture_track_reused": false,
+   "seconds": 72.5,
+   "rendered_apart": 108,
+   "seconds_apart": 95.5,
+   "same_as_apart": {
+    "pictures": true,
+    "sound": true,
+    "film": true
+   }
+  },
+  "moved contact": {
+   "rendered": 39,
+   "reused": 69,
+   "picture_track_reused": false,
+   "seconds": 52.8,
+   "rendered_apart": 108,
+   "seconds_apart": 114.0,
+   "same_as_apart": {
+    "pictures": true,
+    "sound": true,
+    "film": true
+   },
+   "judge_passed": true,
+   "failed_tests": []
+  },
+  "new light": {
+   "rendered": 108,
+   "reused": 0,
+   "picture_track_reused": false,
+   "seconds": 95.8,
+   "rendered_apart": 108,
+   "seconds_apart": 86.9,
+   "same_as_apart": {
+    "pictures": true,
+    "sound": true,
+    "film": true
+   },
+   "judge_passed": true,
+   "failed_tests": []
+  },
+  "sound only": {
+   "rendered": 0,
+   "reused": 108,
+   "picture_track_reused": true,
+   "seconds": 7.8,
+   "rendered_apart": 0,
+   "seconds_apart": 7.9,
+   "same_as_apart": {
+    "pictures": true,
+    "sound": true,
+    "film": true
+   },
+   "judge_passed": true,
+   "failed_tests": []
+  },
+  "undo": {
+   "rendered": 0,
+   "reused": 108,
+   "picture_track_reused": true,
+   "seconds": 7.2,
+   "rendered_apart": 0,
+   "seconds_apart": 7.3,
+   "same_as_apart": {
+    "pictures": true,
+    "sound": true,
+    "film": true
+   },
+   "same_as_approved": {
+    "pictures": true,
+    "sound": true,
+    "film": true
+   }
+  }
+ },
+ "faults": {
+  "clean": {
+   "passed": true,
+   "failed_tests": []
+  },
+  "stale": {
+   "passed": false,
+   "failed_tests": [
+    "shadows keep their detail",
+    "every frame looks like its project",
+    "full renders match"
+   ]
+  },
+  "old-frame": {
+   "passed": false,
+   "failed_tests": [
+    "every frame looks like its project",
+    "full renders match"
+   ]
+  },
+  "repeat": {
+   "passed": false,
+   "failed_tests": [
+    "no picture stands still",
+    "every frame looks like its project",
+    "full renders match"
+   ]
+  },
+  "drift": {
+   "passed": false,
+   "failed_tests": [
+    "project passes the audit",
+    "full renders match"
+   ]
+  },
+  "unchanged": {
+   "passed": false,
+   "failed_tests": [
+    "project passes the audit"
+   ]
+  },
+  "click": {
+   "passed": false,
+   "failed_tests": [
+    "knock is on the contact",
+    "the sound changed only where the plan says"
+   ]
+  },
+  "click-film": {
+   "passed": false,
+   "failed_tests": [
+    "film sound is the master",
+    "knock is on the contact"
+   ]
+  },
+  "short-sound": {
+   "passed": false,
+   "failed_tests": [
+    "sound ends with the picture",
+    "no gap in the film's sound"
+   ]
+  },
+  "burnt": {
+   "passed": false,
+   "failed_tests": [
+    "lights keep their detail"
+   ]
+  }
+ },
+ "store": {
+  "changed picture": {
+   "refused_by": "store",
+   "message": "The stored frame 62 changed after it was rendered",
+   "repair": {
+    "rendered": [
+     62
+    ],
+    "pictures": true,
+    "sound": true,
+    "film": true
+   }
+  },
+  "picture of another frame": {
+   "refused_by": "store",
+   "message": "The stored frame 62 belongs to another picture",
+   "repair": {
+    "rendered": [
+     62
+    ],
+    "pictures": true,
+    "sound": true,
+    "film": true
+   }
+  },
+  "changed track": {
+   "refused_by": "store",
+   "message": "The stored picture track changed after it was coded",
+   "repair": {
+    "rendered": [],
+    "pictures": true,
+    "sound": true,
+    "film": true
+   }
+  },
+  "forged picture": {
+   "refused_by": "judge",
+   "failed_tests": [
+    "no picture stands still",
+    "every frame looks like its project",
+    "full renders match"
+   ],
+   "repair": {
+    "rendered": [
+     62
+    ],
+    "pictures": true,
+    "sound": true,
+    "film": true
+   }
+  },
+  "forged track": {
+   "refused_by": "judge",
+   "failed_tests": [
+    "every frame is its picture",
+    "coding keeps the picture"
+   ],
+   "repair": {
+    "rendered": [],
+    "pictures": true,
+    "sound": true,
+    "film": true
+   }
+  }
+ },
+ "clean_take": {
+  "passed": true,
+  "tests": {
+   "project passes the audit": true,
+   "project holds the plan": true,
+   "frames": true,
+   "frame times": true,
+   "size": true,
+   "picture format": true,
+   "color": true,
+   "sound format": true,
+   "sound ends with the picture": true,
+   "starts while loading": true,
+   "every frame is its picture": true,
+   "no picture stands still": true,
+   "coding keeps the picture": true,
+   "lights keep their detail": true,
+   "shadows keep their detail": true,
+   "master is 48 kHz and as long as the picture": true,
+   "no clipping": true,
+   "no gap in the film's sound": true,
+   "film sound is the master": true,
+   "knock is on the contact": true,
+   "the approved take is untouched": true,
+   "unchanged frames are the approved ones": true,
+   "nothing changed that the plan does not name": true,
+   "the sound changed only where the plan says": true,
+   "every frame looks like its project": true,
+   "full renders match": true
+  },
+  "facts": {
+   "contact_second": 3.2083333333333335,
+   "bytes": 807637,
+   "largest_time_error": 3.33333333379926e-07,
+   "picture_bits_per_second": 1156382,
+   "still_frames": [],
+   "wrong_frames": [],
+   "largest_mean_difference": 3.338767361111111,
+   "lowest_ssim": 0.980444,
+   "most_blown_out": {
+    "frame": 27,
+    "share": 0.0010763888888888889
+   },
+   "most_black": {
+    "frame": 51,
+    "share": 0.05067708333333333
+   },
+   "peak": 0.6357421875,
+   "signal_to_error_db": 33.55423620686236,
+   "largest_shift_samples": 0,
+   "knock_after_contact_ms": {
+    "master": 0.35416666666643337,
+    "film": 0.35416666666643337
+   },
+   "changed_frames": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108
+   ],
+   "differ": [],
+   "changes_outside_plan": [],
+   "sound_outside_plan": [],
+   "small_difference": {
+    "5": 23.12,
+    "9": 27.82,
+    "10": 23.37,
+    "12": 24.19,
+    "13": 22.7,
+    "19": 22.19,
+    "23": 21.03,
+    "26": 24.25,
+    "27": 24.28,
+    "28": 23.23,
+    "29": 24.47,
+    "30": 22.0,
+    "31": 23.35,
+    "32": 21.75,
+    "33": 25.6,
+    "34": 26.7,
+    "35": 23.12,
+    "36": 23.64,
+    "37": 23.44,
+    "38": 24.09,
+    "39": 26.78,
+    "40": 24.81,
+    "41": 22.99,
+    "42": 21.9,
+    "43": 20.64,
+    "44": 24.71,
+    "45": 23.84,
+    "46": 30.8,
+    "47": 27.1,
+    "48": 24.14,
+    "49": 26.01,
+    "50": 23.81,
+    "51": 23.24,
+    "52": 27.9,
+    "53": 20.31,
+    "54": 14.18,
+    "55": 7.29,
+    "56": 8.99,
+    "57": 7.1,
+    "58": 22.36,
+    "59": 25.03,
+    "60": 23.19,
+    "61": 25.39,
+    "62": 22.07,
+    "63": 24.7,
+    "64": 23.32,
+    "65": 23.54,
+    "66": 26.61,
+    "67": 22.21,
+    "68": 24.33,
+    "69": 27.56,
+    "70": 22.46,
+    "71": 24.17,
+    "72": 23.46,
+    "73": 24.98,
+    "74": 25.85,
+    "75": 25.36,
+    "76": 25.59,
+    "77": 27.77,
+    "78": 26.52,
+    "79": 24.31,
+    "80": 24.93,
+    "81": 24.02,
+    "82": 24.97,
+    "83": 24.54,
+    "84": 23.96,
+    "85": 21.31,
+    "86": 24.29,
+    "87": 23.8,
+    "88": 25.3,
+    "89": 24.99,
+    "90": 30.03,
+    "91": 25.43,
+    "92": 24.91,
+    "93": 23.29,
+    "94": 26.08,
+    "95": 23.41,
+    "96": 22.15,
+    "97": 27.8,
+    "98": 20.46,
+    "99": 25.69,
+    "100": 25.62,
+    "101": 27.12,
+    "102": 22.34,
+    "103": 24.71,
+    "104": 23.25,
+    "105": 22.59,
+    "106": 22.58,
+    "107": 22.43,
+    "108": 23.86
+   },
+   "frames_that_look_wrong": [],
+   "full_render_difference": {
+    "9": 0.0,
+    "46": 0.0,
+    "55": 0.0,
+    "56": 0.0,
+    "59": 0.0,
+    "78": 0.0
+   }
+  }
+ },
+ "passed": true
+}
