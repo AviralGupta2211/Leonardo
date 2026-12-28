@@ -1,0 +1,121 @@
+{
+ "title": "COLD WATER",
+ "subject": "carafe",
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 24,
+ "frames": 96,
+ "turn": [
+  [
+   1,
+   [
+    14
+   ]
+  ],
+  [
+   96,
+   [
+    -4
+   ]
+  ]
+ ],
+ "traveller": {
+  "leaves": 26,
+  "lands": 38,
+  "gravity": 0.075,
+  "bounce": 0.36,
+  "tilt": 0,
+  "path": [
+   [
+    0,
+    0,
+    0.835
+   ],
+   [
+    0.72,
+    -0.62,
+    0.0
+   ]
+  ]
+ },
+ "camera": {
+  "lens": 70,
+  "shutter": 0.5,
+  "keys": [
+   [
+    1,
+    {
+     "eye": [
+      -0.75,
+      -5.3,
+      2.2
+     ],
+     "aim": [
+      0.22,
+      0,
+      0.52
+     ],
+     "focus": [
+      0,
+      -0.3,
+      0.3
+     ],
+     "fstop": 8
+    }
+   ],
+   [
+    96,
+    {
+     "eye": [
+      0.15,
+      -5.3,
+      1.95
+     ],
+     "aim": [
+      0.26,
+      0,
+      0.5
+     ],
+     "focus": [
+      0,
+      -0.3,
+      0.3
+     ],
+     "fstop": 8
+    }
+   ]
+  ]
+ },
+ "liquid": {
+  "level": 0.42,
+  "color": [
+   0.45,
+   0.78,
+   0.86
+  ],
+  "depth": 1.2
+ },
+ "light": "pale",
+ "render": {
+  "samples": 36,
+  "threshold": 0.03,
+  "seed": 2,
+  "bounces": 9
+ },
+ "finish": {
+  "grain": 1.6,
+  "glow": 0.03,
+  "crf": 14,
+  "seed": 2
+ },
+ "sound": {
+  "room": 1.0,
+  "glass": 0.35,
+  "traveller": 1.0,
+  "pump": 0.0,
+  "spray": 0.0
+ },
+ "faults": []
+}
