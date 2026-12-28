@@ -19,7 +19,47 @@ from ..iris import delivery
 from . import direct
 
 
-def _contacts(live):
+def _gap(green):
+    """Track the upper jaw vertically, then look between the two dark pads.
+
+    This fixed crop is specific to the documented HD switch. Three strips
+    must show the same narrow bright opening. A lost landmark is not closure.
+    """
+    jaw = green[518:565, 1110:1190].mean(axis=1)
+    fall = jaw[:-10] - jaw[10:]
+    if fall.max() < 30:
+        return None
+    y = 523 + int(fall.argmax())
+    rows = green[y : y + 48, 1142:1160].reshape(16, 3, 3, 6).mean(axis=(1, 3))
+    centre = rows[7:12]
+    peak = centre.max(axis=0)
+    contrast = peak - np.maximum(rows[2:6].min(axis=0), rows[12:].min(axis=0))
+    if contrast.min() >= 36 and np.ptp(centre.argmax(axis=0)) <= 1:
+        state = "open"
+    elif contrast.max() <= 15 and np.median(peak) < 80:
+        state = "closed"
+    else:
+        return None
+    return {"state": state, "jaw": y, "contrast": contrast.tolist()}
+
+
+def _blend(a, middle, b, fraction):
+    """Require a spatial mixture, rejecting an affine exposure change alone."""
+    need(0.15 < fraction < 0.85 and abs(fraction - 0.5) >= 0.04, "ambiguous blur")
+    for cols in (slice(0, 45), slice(45, 90)):
+        first, now, last = (v[:, cols].astype(float) for v in (a, middle, b))
+        delta = last - first
+        error = np.mean((now - first - fraction * delta) ** 2)
+        need(error <= 0.15**2 * np.mean(delta**2), "inconsistent blur residual")
+        for endpoint in (first, last):
+            # If changing contrast and brightness at a stationary edge explains
+            # this strip about as well, we cannot reliably time the movement.
+            x, y = endpoint - endpoint.mean(), now - now.mean()
+            fit = x * (np.sum(x * y) / max(1.0, np.sum(x**2)))
+            need(np.mean((y - fit) ** 2) > max(25, 4 * error), "stationary edge")
+
+
+def _contacts(live, gaps):
     """Measure the visible live frames in source order, retaining gaps and blur.
 
     evaluate.impacts requires all 142 exposures. Here the end is trimmed and
@@ -44,15 +84,24 @@ def _contacts(live):
         need(right - left <= 2, "uncertain contact across gap")
         delta = b.astype(float) - a
         need(np.mean(delta**2) > 25**2, "unsupported blade displacement")
-        moment, fraction = right, None
+        moment, fraction, pads = right, None, None
         if right - left == 2:
-            # Project the unresolved exposure onto the observed green-channel
-            # change. A nearly equal blend cannot select an exposure reliably.
-            middle = live[left + 1][1].astype(float) - a
-            fraction = float(np.sum(middle * delta) / np.sum(delta**2))
-            need(0.15 < fraction < 0.85 and abs(fraction - 0.5) >= 0.04, "ambiguous blur")
-            if fraction > 0.5:
-                moment = left + 1
+            # Camera recoil can invalidate a fixed-pixel blend. Prefer a
+            # registered view of the physical gap when either end shows it.
+            states = [gaps[i] for i in range(left, right + 1)]
+            if any(item and item["state"] == "open" for item in states):
+                initial, final = ("closed", "open") if change > 0 else ("open", "closed")
+                need(all(states), "missing pin gap")
+                need((states[0]["state"], states[2]["state"]) == (initial, final), "pin gap")
+                pads = states
+                if states[1]["state"] == final:
+                    moment = left + 1
+            else:
+                middle = live[left + 1][1]
+                fraction = float(np.sum((middle.astype(float) - a) * delta) / np.sum(delta**2))
+                _blend(a, middle, b, fraction)
+                if fraction > 0.5:
+                    moment = left + 1
         events.append(
             {
                 "frame": moment,
@@ -60,13 +109,14 @@ def _contacts(live):
                 "edge_delta_px": change,
                 "bracket": [left, right],
                 "blur_fraction": fraction,
+                "pads": pads,
             }
         )
     return events
 
 
 def _picture(path, version, timeline):
-    live, angles = {}, {}
+    live, angles, gaps = {}, {}, {}
     cap = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG)
     try:
         need(cap.isOpened() and abs(cap.get(cv2.CAP_PROP_FPS) - 24) < 1e-8, "picture clock")
@@ -76,13 +126,14 @@ def _picture(path, version, timeline):
             if name == "Live":
                 span = observe._contact_span(image[:, :, ::-1])
                 live[frame] = (span, image[545:621, 1060:1150, 1].copy())
+                gaps[frame] = _gap(image[:, :, 1])
             elif version == "Before" and 26 <= frame <= 43:
                 angles[frame] = evaluate.phase(frame, image)
         need(not cap.read()[0], "extra picture frames")
     finally:
         cap.release()
 
-    events = _contacts(live)
+    events = _contacts(live, gaps)
     measured = [(row["frame"], row["kind"]) for row in events]
     expected = direct.cues(version, measured)  # also checks all six live transitions
     placement = {source: i for i, source in enumerate(timeline, 1)}

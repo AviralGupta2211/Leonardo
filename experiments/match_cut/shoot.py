@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -10,14 +11,15 @@ from time import monotonic
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from experiments.contact_film import bench, stock
+from experiments.contact_film import stock
 from experiments.contact_film.plate import digest, fresh, need, physical, read, write
 from experiments.iris import delivery
-from experiments.iris import scene as camera
-from experiments.match_cut import direct, studio
+from experiments.match_cut import direct
 
 
 def sources():
+    from experiments.contact_film import bench
+
     return {
         **bench.inputs(),
         **{
@@ -29,6 +31,8 @@ def sources():
 
 def reopen(root, seal):
     import bpy
+
+    from experiments.match_cut import studio
 
     physical(root, folder=True)
     need(digest(root / "take.json") == seal, "owner")
@@ -80,6 +84,9 @@ def reopen(root, seal):
 def create(root, width, samples):
     import bpy
 
+    from experiments.iris import scene as camera
+    from experiments.match_cut import studio
+
     fresh(root)
     code = sources()
     need(width in (640, 960, 1920) and 8 <= samples <= 512, "settings")
@@ -126,6 +133,8 @@ def create(root, width, samples):
 
 def shoot(root, seal, device, subset):
     import bpy
+
+    from experiments.iris import scene as camera
 
     scene, doc = reopen(root, seal)
     board = camera.device(scene, device)
@@ -183,8 +192,12 @@ def main(args):
     p.add_argument("--frames", type=int, nargs="+", choices=range(1, direct.DETAIL + 1))
     p.add_argument("--verify", action="store_true")
     a = p.parse_args(args)
+    if a.verify and a.owner is None:
+        p.error("--verify requires the original --owner receipt")
+    if a.owner is not None and not re.fullmatch("[0-9a-f]{64}", a.owner):
+        p.error("--owner requires a lowercase SHA-256 receipt")
     root = a.root.absolute()
-    seal = a.owner or create(root, a.width, a.samples)
+    seal = create(root, a.width, a.samples) if a.owner is None else a.owner
     if a.verify:
         reopen(root, seal)
         print("VERIFIED", seal)

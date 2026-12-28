@@ -76,6 +76,9 @@ variables in a private terminal.
 
 Render the new angle once. `--device cpu` is available when Metal is absent.
 On a partial run use `--owner "$D"` with the trusted original owner receipt.
+To check the saved camera without rendering, supply both `--verify` and
+`--owner "$D"`. The command rejects an absent or empty verification receipt
+before creating any files. Check the separate roll ledger for the exposures.
 An interrupted roll must pass the full inventory and device check before
 any missing exposure is added. Keep the shooting code with each take. A new
 version can change a receipt even if it leaves the images untouched. Test
@@ -115,6 +118,16 @@ decoded impacts to agree with the exposure trace in each movie. This test
 checks presentation timing. It cannot date a physical contact between two
 exposures. The lossless timeline and the exported picture decisions are
 checked separately from the six native sequence editor probes.
+
+For one unresolved blade exposure, inspect the gap between the contact pads.
+The detector follows the upper jaw vertically and looks for a bright slot
+between dark pads across three neighbouring strips. An open slot requires
+consistent position and contrast in all three. If it is visible anywhere
+in the bracket, both endpoint states must agree with the observed movement
+and the middle state must resolve. When the slot cannot be seen anywhere,
+a two-strip blend must fit both sides better than a stationary contrast
+change. Reject ambiguous or high-residual mixtures. These regions and
+thresholds describe this HD switch only. Re-establish them on new footage.
 
 ### Measure before choosing
 

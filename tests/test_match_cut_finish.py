@@ -16,6 +16,7 @@ pytest.importorskip("cv2")
 direct = importlib.import_module("experiments.match_cut.direct")
 roll = importlib.import_module("experiments.match_cut.roll")
 finish = importlib.import_module("experiments.match_cut.finish")
+shoot = importlib.import_module("experiments.match_cut.shoot")
 plate = importlib.import_module("experiments.contact_film.plate")
 stock = importlib.import_module("experiments.contact_film.stock")
 CUES = [
@@ -26,6 +27,38 @@ CUES = [
     [120, "press"],
     [123, "release"],
 ]
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["--verify"],
+        ["--verify", "--owner", ""],
+        ["--owner", ""],
+        ["--owner", " "],
+        ["--verify", "--owner", "a" * 63],
+        ["--owner", "g" * 64],
+    ],
+)
+def test_reject_missing_or_bad_owner_before_io(tmp_path, monkeypatch, args):
+    for name in ("create", "reopen", "shoot"):
+        monkeypatch.setattr(shoot, name, lambda *a: pytest.fail("unexpected camera operation"))
+    dest = tmp_path / "missing"
+    with pytest.raises(SystemExit) as stop:
+        shoot.main([str(dest), *args])
+    assert stop.value.code == 2
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_verify_uses_external_receipt_only(tmp_path, monkeypatch, capsys):
+    pin = "ab" * 32
+    calls = []
+    monkeypatch.setattr(shoot, "reopen", lambda *a: calls.append(a))
+    for name in ("create", "shoot"):
+        monkeypatch.setattr(shoot, name, lambda *a: pytest.fail("unexpected write"))
+    shoot.main([str(tmp_path), "--verify", "--owner", pin])
+    assert calls == [(tmp_path, pin)]
+    assert capsys.readouterr().out == f"VERIFIED {pin}\n"
 
 
 @pytest.mark.parametrize(

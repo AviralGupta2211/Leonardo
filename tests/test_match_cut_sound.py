@@ -163,6 +163,61 @@ def test_review_requires_its_own_picture(monkeypatch, tmp_path, live, mixes, fau
         sound.check(tmp_path, "After")
 
 
+@pytest.mark.parametrize("fault", ["dim", "half", "residual"])
+def test_contrast_cannot_date_a_stationary_blade(monkeypatch, tmp_path, live, mixes, fault):
+    frames, _ = delivery(monkeypatch, tmp_path, live, "After", mixes["After"])
+    review = frames["Review.mp4"]
+    image = review[122] = review[122].copy()
+    # All three have the nominal 60% projection onto the endpoint change.
+    # Raising the entire dark region leaves the boundary at row 575.
+    if fault == "dim":
+        image[575:650, 1060:1190] = 121
+    elif fault == "half":
+        image[575:650, 1105:1190] = 121
+    else:
+        image[545:565, 1060:1105] = 100
+    with pytest.raises(ValueError, match="Review.mp4.*(residual|stationary edge)"):
+        sound.check(tmp_path, "After")
+
+
+def test_stationary_model_must_lose_to_blend():
+    # An exact scalar blend can also be a change of gain at a fixed edge.
+    first = np.full((76, 90), 185, np.uint8)
+    first[30:] = 25
+    last, middle = first.copy(), first.copy()
+    last[30:], middle[30:] = 125, 85
+    with pytest.raises(ValueError, match="stationary edge"):
+        sound._blend(first, middle, last, 0.6)
+
+
+@pytest.mark.parametrize("fault", [None, "missing", "one strip", "late", "opposite"])
+def test_jaw_relative_motion_through_recoil(monkeypatch, tmp_path, live, mixes, fault):
+    frames, _ = delivery(monkeypatch, tmp_path, live, "After", mixes["After"])
+    for movie in frames.values():
+        for index, dy in [(121, 0), (122, 8), (123, 1)]:
+            image = movie[index] = movie[index].copy()
+            image[545 + dy : 610, 1116:1190] = 5
+            if (index != 121) != (fault == "opposite"):
+                image[570 + dy : 576 + dy, 1142:1160] = 160
+            if index == 122:
+                if fault == "missing":
+                    image[510:615, 1110:1190] = 140
+                elif fault == "one strip":
+                    image[570 + dy : 576 + dy, 1148:1160] = 5
+                elif fault == "late":
+                    image[570 + dy : 576 + dy, 1142:1160] = 5
+    if fault:
+        with pytest.raises(ValueError, match="pin gap|incompatible live contact"):
+            sound.check(tmp_path, "After")
+    else:
+        data = sound.check(tmp_path, "After")
+        for file in data["files"].values():
+            final = file["picture"]["live"][-1]
+            assert final["blur_fraction"] is None and final["frame"] == 123
+            assert [p["state"] for p in final["pads"]] == ["closed", "open", "open"]
+            assert [p["jaw"] for p in final["pads"]] == [540, 548, 541]
+
+
 def test_return_cannot_replace_a_late_pin_snap(monkeypatch, tmp_path, live, mixes):
     delivery(monkeypatch, tmp_path, live, "Before", mixes["Before"])
 
