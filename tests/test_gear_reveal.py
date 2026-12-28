@@ -694,18 +694,26 @@ bpy.ops.wm.save_as_mainfile(filepath=sys.argv[2])
 
 
 def test_a_frame_never_depends_on_the_frames_before_it(saved, tmp_path):
-    """Frame 44 gets more samples than frame 45. Blender alone would carry some of it over."""
+    """Frame 44 gets more samples than frame 45, and on frame 57 the first card comes in.
+
+    Blender alone would carry some of the old scene over.
+    """
     np = pytest.importorskip("numpy")
     from experiments.gear_reveal.changes import picture
 
     steps = load(HOME / "shot.json")["render"]["samples"]
     assert [count for first, count in steps if first in (41, 45)] == [96, 48]
-    for name, wanted in (("both", "44,45"), ("alone", "45")):
-        asked = (saved / "approved.blend", tmp_path / name, "--frames", wanted, "--scale", "10")
-        done = _step("render", *asked)
-        assert done.returncode == 0, done.stderr
-    pair = [picture(tmp_path / name / "0045.png") for name in ("both", "alone")]
-    assert np.array_equal(*pair)
+    boxes = load(HOME / "shot.json")["light"]["boxes"]
+    assert min(b["frames"][0] for b in boxes if "frames" in b) == 57
+    for frame in (45, 57):
+        pair = []
+        for wanted in (f"{frame - 1},{frame}", str(frame)):
+            out = tmp_path / wanted
+            asked = (saved / "approved.blend", out, "--frames", wanted, "--scale", "10")
+            done = _step("render", *asked)
+            assert done.returncode == 0, done.stderr
+            pair.append(picture(out / f"{frame:04d}.png"))
+        assert np.array_equal(*pair), frame
 
 
 def test_old_light_gives_the_picture_of_a_whole_new_frame(saved, tmp_path):

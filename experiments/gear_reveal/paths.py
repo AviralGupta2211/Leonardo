@@ -108,7 +108,7 @@ def _pilot(take, wanted, out, scale):
     _keep(scene, out, kinds=KINDS[:1])
     _no_denoiser(scene, False)
     for frame in wanted:
-        scene.frame_set(frame)
+        go_to(scene, frame)
         bpy.ops.render.render()
 
 

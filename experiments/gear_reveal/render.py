@@ -26,13 +26,17 @@ def hold(scene, samples):
 
 
 def go_to(scene, frame):
-    """Go to a frame. One with a new number of samples starts from scratch.
+    """Go to a frame. One with other lights, parts or samples starts from scratch.
 
-    Blender would keep some of the old sampling, and pixels would depend on the frames before.
+    Blender would carry some of the old scene over, and pixels would depend on the frames before.
     """
-    last = scene.cycles.samples
+
+    def cast():
+        return scene.cycles.samples, [o.name for o in scene.objects if not o.hide_render]
+
+    last = cast()
     scene.frame_set(frame)
-    scene.render.use_persistent_data = scene.cycles.samples == last
+    scene.render.use_persistent_data = cast() == last
 
 
 def render(take, wanted, folder, keep, scale=100, samples=None, threads=0):
