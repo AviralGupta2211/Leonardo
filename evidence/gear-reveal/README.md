@@ -18,7 +18,7 @@ close camera with its focus pull, the arm and the sound stay as they were.
 change its pixels, a judge that starts again from the saved project, planted faults that the judge
 must refuse, and a test that finds where a hidden change reaches the light.
 Keeping all light that the change does not touch makes frames 1.3 times faster where more
-than half of the picture changes, and 3.3 times where about a tenth does.
+than half of the picture changes, and 3.3 times where about an eighth does.
 
 > **No person has approved the look.** Codex went through the cuts of `cf00106` frame by frame and measured the
 > sound. The touch on frame 78 reads well, and Codex would keep the arm's pass. It asked for a glint on the dial as it
@@ -162,7 +162,7 @@ new spokes mirrored in the balls of the bearing. All values: [first cut](referen
 
 ## Speed
 
-**Twice as fast was not reached for the new wheel.** Both ideas together render the timed frames 1.40 times faster than the fastest usual way found here. For the whole note that gives about 1.2 times, because 29 of its 82 frames have another camera, and old light cannot help there. A note that touches less of the picture gains more: when only the rack of pins leaves the bench, frames come 3.3 times faster. The films above use neither idea. All their frames are whole renders.
+**Twice as fast was not reached for the new wheel.** Both ideas together render the timed frames 1.40 times faster than the fastest usual way found here. For the whole note that gives about 1.2 times, because 29 of its 82 frames have another camera, and old light cannot help there. A note that touches less of the picture gains more: when only the rack of pins leaves the bench, frames come 3.3 times faster. The films above hold no old light. All their frames are whole renders with at least 48 samples, and their denoiser already gets the tool marks.
 
 ### Where the time goes
 
@@ -191,12 +191,12 @@ distances to references with 1,024 samples, in steps of 255.
 The first row is the fastest usual way found here: only the frames that change, all cores, and a scene
 that stays in memory between frames. The two ideas:
 
-- **Old light.** Blender gives a pixel the same random numbers every time. A light path that never
-  meets the new wheel therefore comes out the same to the last bit. Two samples in every pixel of both
+- **Old light.** Blender gives a pixel the same random numbers every time. A light path that meets
+  neither the old nor the new wheel therefore comes out the same to the last bit. Two samples in every pixel of both
   projects show where the film would change. Only there the frame is rendered again, through black
   stencils before the lens. The denoiser then gets one picture of old and new light. If more than 90%
   would be open, the whole frame is rendered.
-- **Tool marks for the denoiser.** With them, 45 samples come closer to a clean picture than 48 without them.
+- **Tool marks for the denoiser.** With them, 45 samples come closer to a clean picture than 48 without them, on both crops.
 
 The first cut has to keep its raw light, 42 MB a frame, and needs the two quick samples too,
 8 s a frame. With its 3 whole frames, which are needed anyway, that took 9 minutes.
