@@ -8,7 +8,7 @@ Needs `film.h` only.
 It takes the renderer's `Frame` to the picture on screen. `denoise_frame` cleans path-tracing noise
 out of `frame.color`; `grade_frame` applies a `Look` and returns the display image. Do not use it
 for titles or drawing (`gfx2d.h`), or to rescue a render with far too few samples: the denoiser
-sees one frame at a time.
+sees one frame at a time. What the frames around it know is added before it, by `temporal.h`.
 
 ## Quick start
 
@@ -157,6 +157,24 @@ more than the noise measured from the two halves. Missing buffers are skipped.
 deviations; higher smooths more), `sigma_z` 1, `firefly` 4 (0 keeps all), `albedo_floor` 0.02.
 For other settings set `film.denoise` to a function that calls `lk::post::denoise(frame, params)`.
 
+Three repairs are off by default, so existing films render as before:
+
+- `keep_motion` (pixels, try 3): what travels further than this during the exposure is found from
+  `Frame::motion`, kept out of the averages of what stands still, and given back its unfiltered
+  samples. It stops the filter from stair-stepping the outline of a motion-blurred object. Give
+  those frames more samples, because the streak is no longer cleaned.
+- `defocus` (share of a pixel's blur circle, try 0.5): out-of-focus pixels are averaged over that
+  share of their own circle of confusion as a last step, which removes the speckle sixteen lens
+  samples leave in a large blur. It needs the camera: `lk::post::denoise(frame, params, &cam)`,
+  with `ctx.cam` from the `PostCtx`.
+- `flat_normal` (agreement between 0 and 1, try 0.85): `Frame::normal` is the shading normal, so
+  relief in `Surface::normal` gives every pixel of a rough face its own direction and the filter
+  finds few neighbours to average with. With this set, a pixel whose 7 x 7 neighbourhood agrees on
+  a direction (the mean of its normals is at least this long) is steered by that mean; edges and
+  corners keep their own. On the test's rough wall in shade the default filter leaves half of the
+  rendered error and this leaves a quarter. On the wall film's dark brick, bright specks on 4.5%
+  of the pixels became none, and the brick's texture, which is in the albedo, stayed.
+
 The test holds it to this on a synthetic render with 25% noise: error falls 7 times, pixel-fine
 texture survives, edges of geometry and shadow keep 96% of their contrast, fireflies go.
 
@@ -170,6 +188,7 @@ texture survives, edges of geometry and shadow keep 96% of their contrast, firef
 - `ColorPipe(look).apply(c)`: steps 3 and 4 for one colour.
 - `fade_in_out(ctx.f, in_seconds, out_seconds)`: the value for `Look::fade` across a shot.
 - `grain_field(w, h, size, seed, frame)`: noise with mean 0 and deviation 1.
+- `apply_grain(display, look, ctx)`: step 6 on its own, for a film that composes its finish itself.
 - `Lut3D`: `load`, `save`, `bake(n, fn)`, `identity(n)`, `apply(c)` for 3D `.cube` tables.
 - `histogram(display, bins)`, `waveform(display, w, h)`: scopes.
 
@@ -210,10 +229,48 @@ of processor time over three runs, 134 MB of working memory, and 0.8 s of wall t
 cores (1.7 to 3.8 s on busy ones). Default look: 0.9 s of processor time, 0.3 to 0.5 s wall. A
 480x270 preview frame at 1920x1080 output: denoise 0.11 s, default look 0.24 s.
 
+## Finding which step leaves the noise
+
+When part of a finished frame is noisy, do not start with the renderer. Three steps stand between
+its samples and the picture (frames sharing samples, this filter, and whatever the film does
+after it), and each can leave or bring back noise. Save the colour around each step of
+`film.denoise` and look at one crop of all of them:
+
+    film.denoise = [](const PostCtx& c, Frame& f) {
+      const char* dir = std::getenv("FILM_STAGES");   // a folder, set for one test still
+      if (dir) io::save_png(std::string(dir) + "/1-in.png", f.color);
+      post::denoise(c, f, params);
+      if (dir) io::save_png(std::string(dir) + "/2-filtered.png", f.color);
+      own_repair(c, f);
+      if (dir) io::save_png(std::string(dir) + "/3-out.png", f.color);
+    };
+
+    FILM_STAGES=renders/_scratch/stages ./films/build/<film> --mode final --frame 41 --png f.png
+
+Noise that is gone in 2 and back in 3 was put back by the film's own step. Noise that is still in
+2 was left by the filter, and the cause is then usually in a buffer it steers by: count or save
+`f.normal`, `f.albedo`, `f.depth` and `f.motion` the same way. Both faults found like this so far
+were of that kind. On the wall film the normal carried the brick's relief (`flat_normal` above).
+On the chess film 45 pixels of a board that stands still reported up to 27 pixels of motion,
+because the renderer worked motion out from badly conditioned weights on sliver triangles, and
+the film gave a band around them its unfiltered samples back; that is repaired in `render.h`. A
+frame where nothing moves should hold no motion longer than the camera gives it.
+
 ## Limits and traps
 
 - **No filtering across frames.** On a still wall with 25% noise the error fell 9 times, yet two
   denoised frames still differed by 0.015 RMS: flat areas boil. More samples cure it.
+- **A rough surface blinds the filter.** `Frame::normal` is the shading normal, so a surface with
+  relief in `Surface::normal` gives every pixel its own direction, few neighbours count as the
+  same surface and little is averaged. On a brick wall lit only by bounced light the filter took
+  the noise of a four-sample frame down by half and left the wall speckled. Set
+  `DenoiseParams::flat_normal = 0.85` for such surfaces (above); `films/break` does it in the two
+  shots that look into the light. It is not the default: it would change the picture of every
+  film that has relief, and it has been measured on flat faces only, not on curved rough ones.
+- **Stray samples are only caught when they are bright.** A sample counts as stray when it
+  stands `firefly` times above its surroundings plus 0.3. On a dark surface that is a high bar:
+  at a level of 0.02 a sample must pass 0.38, nineteen times the surface. The test also runs
+  after frames have shared their samples (`temporal.h`), when a stray is a seventh as strong.
 - **Halation and streaks need highlights.** With no pixel above their thresholds they change
   nothing; a white wall at 1.0 is not above 1.0.
 - **Default bloom has no threshold**, so it softens the whole picture slightly. A
@@ -222,6 +279,10 @@ cores (1.7 to 3.8 s on busy ones). Default look: 0.9 s of processor time, 0.3 to
   `film.grade`.
 - `custom` and `custom_display` run on several threads and must not share state.
   `custom_display` gets display values: a table built for log or linear input is wrong here.
-- `ColorPipe` leaves exposure out and keeps a pointer to the look's `custom`: the `Look` must
-  outlive it.
+- `ColorPipe` leaves exposure out. It holds its own copy of the look's `custom`, so it may outlive
+  the `Look` it was built from.
+- **Titles belong in `Look::overlay`**, a function that draws on the display image after sharpening
+  and before grain, fade and letterbox, so the type carries the picture's grain and fades with it:
+  `look.overlay = [card](const lk::PostCtx& c, lk::Image& display) { ... };`. A title drawn after
+  `grade_frame` sits on top of the grain. The overlay is never called in guide mode.
 - Distortion crops the picture slightly. Output is sRGB only: no HDR, no 1D tables.

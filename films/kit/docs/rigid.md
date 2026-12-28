@@ -59,7 +59,8 @@ bake.save("wall.bake");  bake.load("wall.bake");   // binary, little-endian; loa
 
 Poses are interpolated between the two steps around `t` (position linearly, rotation by slerp).
 A pose is stored only when it changed, so a sleeping wall costs a few bytes. `bake_cached` reuses a
-file only if `World::fingerprint` matches: bodies, settings, pushes and kinematic paths.
+file only if `World::fingerprint` matches: the kit's revision (`lk::kit_revision`), bodies,
+settings, pushes and kinematic paths.
 
 `bake.events` lists impacts in time order: `time`, `point`, `normal`, bodies `a` and `b`, `impulse`
 (newton seconds) and closing `speed` (m/s). One event is recorded when a contact first carries
@@ -92,6 +93,68 @@ lk::rigid::apply_particles_mesh(scene, ob, dust, t);       // every frame
 
 Also `emit_burst`, `emit_region`, `Particles::state(i, t, pos, vel)`, and `add_particle_objects` /
 `apply_particle_objects` for one small object per particle, which get motion blur.
+
+## Masonry: bonded until it fails
+
+The builders above make dry-stacked structures. Every brick is loose from the first step, so a blow
+spills them like toy blocks. `Masonry` is for mortar: its units are fixed bodies, and a unit
+becomes an ordinary dynamic body only when something frees it.
+
+| Cause | When |
+|---|---|
+| `Struck` | a kinematic body faster than `strike_speed` is about to touch it, or it stands within `punch_depth` behind what that body touches |
+| `Shaken` | the shock of that first touch broke every joint that tied it to the ground: it is thrown outward with `bulge` of the striker's speed, less with distance |
+| `Cut` | later failures took away its last unbroken path of joints to the ground or to an anchor |
+| `Hung` | too little of its underside rests on units that are themselves carried: it hangs for about `hang_seconds` and lets go |
+
+```cpp
+lk::rigid::World w;
+w.add_ground(0);
+lk::rigid::Masonry wall;                                // settings in wall.spec, each with a comment in the header
+wall.spec.topple = 1.3f;  wall.spec.loosen = 0.003f;  wall.spec.clump = 0.55f;
+int u = wall.add_unit(w, half, centre);                 // a box, fixed in place: a brick, or a block of several
+wall.add_piece(w, u, piece_half, local_centre);         // optional, once for each piece it breaks into
+wall.units[u].anchor = true;                            // optional: never comes loose, and carries what is joined to it
+int ball = w.add_kinematic_sphere(0.6f, path);          // the striker: any kinematic body with a path
+wall.bond(w);                                           // mortar every pair of touching faces
+wall.bonds[k].strength *= 0.2f;                         // optional: a joint that is already cracked
+lk::rigid::Bake bake = wall.bake_cached(w, 6.0, "cache/wall.bake");   // or wall.simulate(w, 6.0)
+ob.xf = wall.motion(bake, u, piece, t) * standing_xf;   // every frame; piece is -1 for a unit without pieces
+```
+
+- **Units** are boxes that lie along the structure's axes (`spec.frame`). Faces closer than
+  `spec.join` are mortared. A unit that stands on `spec.ground_y` is founded and needs nothing
+  under it.
+- **Joints** differ in strength: by `spread` from one to the next and by `patch_depth` over patches
+  `patch` metres across. The shock of a blow breaks average joints within `shock_radius` of the
+  first touch (for a striker at `shock_speed`, and in proportion to its speed), weak ones farther
+  out. A broken joint frees nothing by itself. A unit stays until it is cut off or has too little
+  under it (`support_lo` to `support_hi` of its underside, by patch), which is what leaves a ragged
+  hole with a toothed edge, cracks that step along the joints, and a wall that stands around it.
+- **Pieces** are boxes given in the unit's own frame, which together fill it. They wait far away at
+  `spec.park` and take the unit's place when a freed unit is hit harder than its `tough` (between
+  `break_lo` and `break_hi` m/s), or at once for `strike_break` of the units the striker lands on.
+  `motion()` follows the unit until it breaks and the piece from then on, so one object or one
+  mesh per piece can be dressed while the wall stands, and is carried without a jump.
+- **Reading the result**: `wall.moves(u)`, `wall.moved_at(bake, u)`, `wall.broke_at(bake, u)`
+  (seconds, negative if never) and `wall.blows` (each first touch: time, point, striker's
+  velocity). `units[u].state` and `cause` are set only when the simulation ran in this process.
+  After a bake was read back from its file, use the three calls.
+- `simulate_each(w, seconds, before)` is the loop underneath: `World::simulate` with a call before
+  every step, for any rule of your own that frees, moves or changes bodies as the world runs.
+
+Loose bricks over a hole do not fall by themselves. Boxes that fit exactly wedge between their
+neighbours and stand as a loose arch: in the test wall, of 32 bricks that let go over the breach,
+one came down. Three settings deal with that:
+
+- `loosen` (metres, 0.002 to 0.004) is taken off each upright side of a unit as it comes loose:
+  the room its lost mortar leaves.
+- `topple` (m/s, 1 to 1.5) starts whatever a cut or gravity frees after a blow moving the way the
+  blow went, so it leaves the wall. With 1.5 all 32 came down.
+- `clump` (metres, 0.4 to 0.6) makes the overhang come away several courses at a time. When a
+  hanging unit lets go, the units of its clump that are joined to it and are not carried either
+  let go in the same step, with the same push and next to no spin. They part where they land.
+  Units that are carried are never taken along.
 
 ## Complete example: a wall knocked down by a kinematic ball
 
@@ -165,6 +228,8 @@ story clock, so a shot that slows the story down plays the fall in slow motion.
 - **Debris that comes to rest sooner**: `w.cfg.angular_damping = 0.2f`.
 - **Bring more of a wall down**: lower `w.cfg.shock_speed` (0.02 to 0.05); the table under Limits
   shows what each value did to the test wall. A kinematic ball, a lower hit or `explode` also help.
+- **A mortared wall**: `Masonry`, above. A dry-stacked `wall()` struck by a ball falls as loose
+  blocks whatever the settings.
 - **No stabiliser at all**: `w.cfg.shock = false` conserves momentum; walls above about ten rows then lean.
 - **Everything awake from the start**: `w.cfg.sleeping = false`, or `wake(w, group)` for one group.
 - **Impact sounds**: one cue per event with `impulse` above a floor, gain from `impulse`,
@@ -204,10 +269,19 @@ One thread, `-O2`, on a four-core machine shared with other jobs, so times vary 
 | Tower of 192 bricks hit by a kinematic ball | 6 s | 0.6 s |
 | Pile of 150 boxes settling | 6 s | 0.3 s |
 
+Masonry: the wall of `films/break` (1,222 units of one to four bricks, 2,345 pieces, 4,146 joints,
+3,806 bodies in all, 748 units freed and 209 broken) takes 5.2 s for 7 s of simulation. A standing
+unit costs nothing: it is a static body.
+
 From the test: a stack of ten moves 0.000 mm in 10 s while awake. The 1,012-brick wall moves
 0.000 mm before it is struck; the ball knocks 43 bricks out, the rest stand, and nothing moves
 after 4 s. A 25-row wall of 312 bricks woken at the start drifts 0.4 mm in 2 s; the 1,012-brick one
 about 1 mm in 5 s. The strike never raises the total energy. Two runs give identical bytes.
+A mortared wall of 126 units left alone has no unit move at all; struck at 8 m/s, nothing moves
+before the touch, 28 units are freed (12 struck, 16 hung), the two lowest courses and everything
+that still stands are exactly where they were, and every standing unit is carried. Across a break
+`motion()` moves a point 18 mm in half a step while the ball covers 17 mm. Two runs write the same
+bytes.
 
 ## Limits
 
@@ -234,7 +308,20 @@ about 1 mm in 5 s. The strike never raises the total energy. Two runs give ident
   bricks is. Results repeat exactly on one build; another compiler may give another count.
 - No continuous collision: a body moving more than its own thickness per step can pass through a
   thin one. At 1/240 s that is 36 m/s for a 15 cm brick.
-- Boxes, spheres and planes only. No joints, no compound shapes, no breaking a body into pieces.
+- Boxes, spheres and planes only. No joints and no compound shapes. A body breaks into pieces
+  only as a `Masonry` unit, and only into the box pieces it was given beforehand.
+- **Masonry is rules, not stress.** Joints fail by distance from the blow, and units fall by the
+  cut and support rules. Loads are not followed through the structure: a unit is carried or not
+  by the area under it, so an arch or a lintel stands only through anchors or `hang_forever`.
+  Freed units never bond again.
+- **A Masonry unit is one box.** A toothed block of several courses cannot be one unit. `clump`
+  makes separate units let go together, and they separate as soon as something touches them.
+- **Only a kinematic body with a path breaks mortar.** A dynamic body bounces off fixed units,
+  and a striker passes through the fixed units it does not free, anchors included.
+- **A Masonry bake's fingerprint covers the spec, the units, the pieces and every joint with its
+  state** (a joint broken or a unit set loose beforehand makes another bake), **and the code only
+  through `lk::kit_revision`.** After changing how `Masonry` behaves, raise that number in
+  `core.h`: `tests/revision_test.cpp` fails until it is decided.
 - A whole island wakes when any of it is touched, so after a strike the entire wall is simulated
   until all of it is slow again. This is most of the cost.
 - Contact points are matched to last step's by distance (2 cm), not by feature.

@@ -4,6 +4,11 @@
 //   g++ -std=c++17 -O3 -march=native -ffp-contract=off -pthread -I films films/endgame/film.cpp -o films/build/endgame
 #include "kit/kit.h"
 
+// Film grain of the look; a define so a test build can switch it off to measure shimmer.
+#ifndef ENDGAME_GRAIN
+#define ENDGAME_GRAIN 0.010f
+#endif
+
 using namespace lk;
 namespace au = lk::audio;
 
@@ -575,6 +580,9 @@ int main(int argc, char** argv) {
   // endgame --score-only out.wav   writes the soundtrack alone, for checking the mix
   if (argc == 3 && std::string(argv[1]) == "--score-only") return score(argv[2]) ? 0 : 1;
   Film film("endgame", 1920, 804, 24);
+  // What a saved frame of this film is. Raise it with any change to this file that can alter a
+  // rendered frame: frames saved before are then rendered again and never taken for current.
+  film.scene_revision = "2";
   film.build = build;
   film.animate = [](const FrameCtx& f, Scene& s) {
     s["king"].xf = king_xf(f.story);
@@ -620,7 +628,10 @@ int main(int argc, char** argv) {
       .describe("King and queen on the same rank. The king is tipped, falls toward the corner, rocks and rests. Slow push-in.");
 
   film.preview_q.scale = 0.25f; film.preview_q.spp = 10; film.preview_q.max_depth = 8;
-  film.final_q.scale = 2.0f / 3.0f; film.final_q.spp = 16; film.final_q.max_depth = 10;
+  // Full size, and every final frame also uses the samples of three frames on each side: about
+  // seven times the light per pixel wherever the picture holds still, for the price of sixteen samples.
+  film.final_q.scale = 1.0f; film.final_q.spp = 16; film.final_q.max_depth = 10;
+  film.temporal.radius = 3;
   film.final_q.clamp_indirect = 8;
 
   Look look;
@@ -631,7 +642,7 @@ int main(int argc, char** argv) {
   look.halation = 0.15f;
   look.vignette = 0.30f;
   look.chromatic_aberration = 0.0012f;
-  look.grain = 0.018f;
+  look.grain = ENDGAME_GRAIN;
   film.grade = [look](const PostCtx& c, const Frame& f, Image& d) {
     Look l = look;
     double t = c.f.film_time;

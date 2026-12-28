@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstring>
 #include <ctime>
+#include <memory>
 
 using namespace lk;
 
@@ -136,6 +137,204 @@ static double strip(const Image& a, int x0, int x1, int y0, int y1) {
   return s / (double)n;
 }
 
+// A bright disc that travels `travel` pixels to the right while the shutter is open, in front of a
+// lit wall. Colour, the two halves, albedo and normal are averages of 16 samples spread over the
+// exposure, as the path tracer makes them; depth and motion come from the pixel centre at shutter
+// open, as render.h fills them. Truth is the exact average over the exposure.
+struct Moving {
+  Frame frame;
+  Image truth, cover;  // cover: the share of the exposure for which the disc covers each pixel
+};
+static Moving make_moving(int w, int h, float travel, uint32_t seed) {
+  Moving m;
+  m.frame.alloc(w, h);
+  m.truth.resize(w, h, 3);
+  m.cover.resize(w, h, 1);
+  const float cx = 0.30f * w, cy = 0.5f * h, rad = 0.22f * h;
+  const Vec3 wall_alb(0.55f, 0.50f, 0.45f), disc_alb(0.90f, 0.82f, 0.60f);
+  const int N = 16;
+  parallel_for(0, h, [&](int y, int) {
+    for (int x = 0; x < w; ++x) {
+      const float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
+      const Vec3 wall = wall_alb * (0.40f + 0.25f * std::sin(u * 4.0f) * std::cos(v * 3.0f)), disc = disc_alb * 1.5f;
+      auto inside = [&](float t) {
+        float dx = x + 0.5f - (cx + travel * t), dy = y + 0.5f - cy;
+        return dx * dx + dy * dy < rad * rad;
+      };
+      int hits = 0;
+      for (int k = 0; k < 256; ++k) hits += inside((k + 0.5f) / 256.0f) ? 1 : 0;
+      const float c = hits / 256.0f;
+      const uint32_t px = (uint32_t)(y * w + x);
+      Vec3 sum[2] = {Vec3(0), Vec3(0)}, alb(0), nrm(0);
+      for (int k = 0; k < N; ++k) {
+        const bool in = inside(((float)k + hash01(seed ^ 0x51u, px, (uint32_t)k)) / (float)N);
+        const float shared = gauss(seed, px, (uint32_t)k, 0u);
+        const Vec3 own(gauss(seed, px, (uint32_t)k, 1u), gauss(seed, px, (uint32_t)k, 2u), gauss(seed, px, (uint32_t)k, 3u));
+        sum[k & 1] += vmax((in ? disc : wall) * (Vec3(1.0f) + (Vec3(shared) * 0.9f + own * 0.3f) * 0.7f), Vec3(0));
+        alb += in ? disc_alb : wall_alb;
+        nrm += in ? Vec3(0, 0.6f, 0.8f) : Vec3(0, 0, 1);
+      }
+      const bool at_open = inside(0.0f);
+      m.truth.set(x, y, lerp(wall, disc, c));
+      m.cover.at(x, y) = c;
+      m.frame.half_a.set(x, y, sum[0] / (float)(N / 2));
+      m.frame.half_b.set(x, y, sum[1] / (float)(N / 2));
+      m.frame.color.set(x, y, (sum[0] + sum[1]) / (float)N);
+      m.frame.albedo.set(x, y, alb / (float)N);
+      m.frame.normal.set(x, y, nrm / (float)N);
+      m.frame.depth.at(x, y) = at_open ? 3.0f : 5.0f;
+      m.frame.id.at(x, y) = at_open ? 2.0f : 1.0f;
+      m.frame.motion.px(x, y)[0] = at_open ? -travel : 0.0f;  // open minus close
+      m.frame.motion.px(x, y)[1] = 0.0f;
+    }
+  }, 8);
+  return m;
+}
+
+// Shallow depth of field. Left: a card in focus with pixel-fine texture. Right: a wall of facets
+// 4 m away, each with its own colour, brightness and tilt, a few of them lamps, seen through an
+// 85 mm lens at f/1.4 focused at 1 m, so every point is spread over a blur circle `coc` pixels in
+// radius. Colour, halves, albedo and normal average 16 lens samples, as render.h makes them (the
+// averaged normal of a blurred pixel is therefore shorter than 1); depth is that of the pixel centre.
+struct Soft {
+  Frame frame;
+  Image truth;
+  Camera cam;
+  float coc = 0;
+  int split = 0;
+};
+static Soft make_defocus(int w, int h, uint32_t seed) {
+  Soft s;
+  s.frame.alloc(w, h);
+  s.truth.resize(w, h, 3);
+  s.cam.pos = Vec3(0, 0, 0); s.cam.target = Vec3(0, 0, -1);
+  s.cam.focal_mm = 85; s.cam.sensor_mm = 36; s.cam.fstop = 1.4f; s.cam.focus = 1.0f;
+  const float z_far = 4.0f;
+  // From first principles: seen from a point at z_far the lens spans lens_radius * (z_far - focus) / z_far
+  // on the plane of focus, and that plane is focus * sensor / focal metres wide across w pixels.
+  s.coc = s.cam.lens_radius() * (z_far - s.cam.focus) / z_far * (float)w / (s.cam.focus * s.cam.sensor_mm / s.cam.focal_mm);
+  s.split = (int)(0.3f * w);
+  const float R = s.coc;
+  // The far wall as a pinhole would see it.
+  auto wall_at = [&](int x, int y, Vec3& alb, Vec3& nrm) {
+    const int bx = (x + 4000) / 11, by = (y + 4000) / 11;
+    const float t = hash01((uint32_t)bx, (uint32_t)by, 17u);
+    alb = Vec3(0.25f + 0.6f * t, 0.3f + 0.4f * hash01((uint32_t)bx, (uint32_t)by, 18u), 0.6f - 0.4f * t);
+    nrm = normalize(Vec3(1.6f * hash01((uint32_t)bx, (uint32_t)by, 20u) - 0.8f, 1.6f * hash01((uint32_t)bx, (uint32_t)by, 21u) - 0.8f, 1.0f));
+    float light = ((bx + by) % 2) ? 0.9f : 0.15f;
+    if (hash01((uint32_t)bx, (uint32_t)by, 19u) < 0.10f && (x + 4000) % 11 < 5 && (y + 4000) % 11 < 5) light = 7.0f;  // a lamp
+    return alb * light;
+  };
+  const int N = 16;
+  parallel_for(0, h, [&](int y, int) {
+    for (int x = 0; x < w; ++x) {
+      const uint32_t px = (uint32_t)(y * w + x);
+      const Ray ray = s.cam.ray((x + 0.5f) / w, (y + 0.5f) / h, (float)w / (float)h);
+      const float cosine = dot(ray.d, Vec3(0, 0, -1));
+      const bool card = x < s.split;
+      Vec3 sum[2] = {Vec3(0), Vec3(0)}, alb_sum(0), nrm_sum(0), truth(0);
+      if (card) {
+        Vec3 alb = (((x + y) / 3) % 2 ? Vec3(0.85f, 0.78f, 0.62f) : Vec3(0.16f, 0.22f, 0.34f)) * (0.8f + 0.2f * hash01((uint32_t)x, (uint32_t)y, 1u));
+        truth = alb * 0.6f;
+        for (int k = 0; k < N; ++k) {
+          sum[k & 1] += vmax(truth * (1.0f + 0.5f * gauss(seed, px, (uint32_t)k, 0u)), Vec3(0));
+          alb_sum += alb;
+          nrm_sum += Vec3(0, 0, 1);
+        }
+      } else {
+        const float turn = 6.2832f * hash01(seed ^ 0x77u, px, 0u);
+        for (int k = 0; k < N; ++k) {
+          const float r = R * std::sqrt(((float)k + hash01(seed ^ 0x78u, px, (uint32_t)k)) / (float)N), a = turn + 2.39996323f * (float)k;
+          Vec3 alb, nrm;
+          const Vec3 c = wall_at((int)std::floor(x + 0.5f + r * std::cos(a)), (int)std::floor(y + 0.5f + r * std::sin(a)), alb, nrm);
+          sum[k & 1] += vmax(c * (1.0f + 0.3f * gauss(seed, px, (uint32_t)k, 0u)), Vec3(0));
+          alb_sum += alb;
+          nrm_sum += nrm;
+        }
+        int cnt = 0;
+        const int ri = (int)std::ceil(R);
+        for (int j = -ri; j <= ri; ++j)  // every pixel of the wall whose centre lies in the blur circle
+          for (int i = -ri; i <= ri; ++i) {
+            if ((float)(i * i + j * j) > R * R) continue;
+            Vec3 alb, nrm;
+            truth += wall_at(x + i, y + j, alb, nrm);
+            ++cnt;
+          }
+        truth = truth / (float)cnt;
+      }
+      s.truth.set(x, y, truth);
+      s.frame.half_a.set(x, y, sum[0] / (float)(N / 2));
+      s.frame.half_b.set(x, y, sum[1] / (float)(N / 2));
+      s.frame.color.set(x, y, (sum[0] + sum[1]) / (float)N);
+      s.frame.albedo.set(x, y, alb_sum / (float)N);
+      s.frame.normal.set(x, y, nrm_sum / (float)N);
+      s.frame.depth.at(x, y) = (card ? s.cam.focus : z_far) / cosine;  // distance along the ray
+    }
+  }, 8);
+  return s;
+}
+
+// RMS over the pixels where pick(x, y) is true, of the difference a - b, optionally after blurring
+// the difference by `sigma` pixels, which leaves out fine grain and keeps errors of shape.
+// A rough wall in shade that meets a brighter wall at a corner two thirds of the way across. Both
+// are flat, with pixel-fine texture in the albedo and, when `relief` is set, a shading normal
+// tilted by about twenty degrees from pixel to pixel, as a sandy surface's is. The light on
+// each face is even, so the true picture is the albedo times one brightness per face. Four
+// samples a pixel. On the dark face one sample in twenty-five is a bounce that found the sun,
+// eight times the face's brightness, which there is still far under what the stray-sample test
+// catches.
+struct Rough {
+  Frame frame;
+  Image truth;
+  int corner = 0;
+};
+static Rough make_rough(int w, int h, uint32_t seed, bool relief) {
+  Rough r;
+  r.corner = (2 * w) / 3;
+  r.frame.alloc(w, h);
+  r.truth.resize(w, h, 3);
+  const int N = 4;
+  const int corner = r.corner;
+  parallel_for(0, h, [&](int y, int) {
+    for (int x = 0; x < w; ++x) {
+      const bool side = x >= corner;
+      const uint32_t px = (uint32_t)(y * w + x);
+      const Vec3 alb = (side ? Vec3(0.55f, 0.50f, 0.45f) : Vec3(0.60f, 0.30f, 0.22f)) * (0.6f + 0.8f * hash01(seed ^ 0x77u, px, 1u));
+      const float light = side ? 0.60f : 0.03f;
+      Vec3 sum[2] = {Vec3(0), Vec3(0)};
+      for (int k = 0; k < N; ++k) {
+        float m = 1.0f + 0.1f * gauss(seed, px, (uint32_t)k, 0u);
+        if (!side) m *= hash01(seed ^ 0x99u, px, (uint32_t)k) < 0.04f ? 8.0f : 0.7083333f;
+        sum[k & 1] += alb * (light * std::max(0.0f, m));
+      }
+      const Vec3 face = side ? Vec3(0.8f, 0, 0.6f) : Vec3(0, 0, 1), up(0, 1, 0), across = side ? Vec3(0.6f, 0, -0.8f) : Vec3(1, 0, 0);
+      const float t = relief ? 0.40f : 0.0f;
+      r.truth.set(x, y, alb * light);
+      r.frame.half_a.set(x, y, sum[0] / (float)(N / 2));
+      r.frame.half_b.set(x, y, sum[1] / (float)(N / 2));
+      r.frame.color.set(x, y, (sum[0] + sum[1]) / (float)N);
+      r.frame.albedo.set(x, y, alb);
+      r.frame.normal.set(x, y, normalize(face + up * (t * gauss(seed, px, 7u, 1u)) + across * (t * gauss(seed, px, 7u, 2u))));
+      r.frame.depth.at(x, y) = 5.0f + (side ? 0.02f * (float)(x - corner) : 0.0f);
+      r.frame.id.at(x, y) = side ? 2.0f : 1.0f;
+    }
+  }, 8);
+  return r;
+}
+
+template <class Pick> static double rms_where(const Image& a, const Image& b, float sigma, Pick pick) {
+  Image d(a.w, a.h, 3);
+  for (size_t i = 0; i < d.d.size(); ++i) d.d[i] = a.d[i] - b.d[i];
+  if (sigma > 0) post::gaussian_blur(d, sigma);
+  double s = 0;
+  long n = 0;
+  for (int y = 0; y < d.h; ++y)
+    for (int x = 0; x < d.w; ++x)
+      if (pick(x, y))
+        for (int k = 0; k < 3; ++k) { s += (double)d.at(x, y, k) * d.at(x, y, k); ++n; }
+  return std::sqrt(s / (double)std::max(1L, n));
+}
+
 // The look test picture, scene-linear: a grey ramp in stops, a linear ramp, colour patches at three
 // exposures, a grid, and small very bright lights on a dark field.
 static Image test_picture(int w, int h) {
@@ -239,6 +438,43 @@ static void pictures(const std::string& dir) {
   }
   Image wf = post::waveform(shot(def));
   write_png(dir + "/8-waveform-default.png", wf, false);
+  // Motion blur: as rendered, the default denoiser, keep_motion 3, truth. Then the streak enlarged.
+  {
+    const int mw = 240, mh = 135;
+    Moving m = make_moving(mw, mh, 36.0f, 41u);
+    Frame plain = m.frame, kept = m.frame;
+    post::denoise(plain);
+    post::DenoiseParams p;
+    p.keep_motion = 3.0f;
+    post::denoise(kept, p);
+    Image sheet(mw * 2, mh * 2, 3);
+    tile(sheet, m.frame.color, 0, 0); tile(sheet, plain.color, 1, 0); tile(sheet, kept.color, 0, 1); tile(sheet, m.truth, 1, 1);
+    write_png(dir + "/9-motion-noisy-default-keep-truth.png", sheet, true);
+    // The streak, four times enlarged: default on the left, keep_motion on the right.
+    Image crop(240, 120, 3);
+    for (int y = 0; y < 120; ++y)
+      for (int x = 0; x < 120; ++x) {
+        crop.set(x, y, plain.color.rgb(30 + x, 8 + y));
+        crop.set(120 + x, y, kept.color.rgb(30 + x, 8 + y));
+      }
+    write_png(dir + "/9b-motion-enlarged.png", post::resize(crop, 960, 480, post::Filter::Box), true);
+  }
+  // Depth of field: as rendered, the default denoiser, defocus 0.5, truth.
+  {
+    const int mw = 240, mh = 135;
+    Soft s = make_defocus(mw, mh, 43u);
+    PostCtx c2 = make_ctx(mw, mh);
+    c2.cam = s.cam;
+    Frame plain = s.frame, smooth = s.frame;
+    post::denoise(plain);
+    post::DenoiseParams p;
+    p.defocus = 0.5f;
+    post::denoise(c2, smooth, p);
+    Image sheet(mw * 2, mh * 2, 3);
+    tile(sheet, s.frame.color, 0, 0); tile(sheet, plain.color, 1, 0); tile(sheet, smooth.color, 0, 1); tile(sheet, s.truth, 1, 1);
+    write_png(dir + "/10-defocus-noisy-default-smooth-truth.png", sheet, true);
+    write_png(dir + "/10b-defocus-enlarged.png", post::resize(sheet, mw * 4, mh * 4, post::Filter::Box), true);
+  }
   std::printf("pictures written to %s\n", dir.c_str());
 }
 
@@ -440,6 +676,114 @@ int main(int argc, char** argv) {
           strf("temperature 4500 warms without changing luminance (%.3f %.3f %.3f); CDL orders channels; contrast pivots on 0.18; saturation 0 is grey", warm.x, warm.y, warm.z));
   }
 
+  // ---- ColorPipe owns what it needs ---------------------------------------------------------------------
+  {
+    // The token is held by the custom function. Once the temporary Look is gone, a second holder
+    // can only be the pipe's own copy; a pipe that merely pointed into the Look would leave one.
+    auto token = std::make_shared<int>(0);
+    post::ColorPipe pipe([&token] {
+      Look k = Look::neutral();
+      k.custom = [token](Vec3 c) { return c * 2.0f; };
+      return k;
+    }());
+    const bool owns = token.use_count() == 2;
+    Vec3 r = owns ? pipe.apply(Vec3(0.1f, 0.2f, 0.3f)) : Vec3(0);  // calling through a dangling pointer is not tried
+    post::ColorPipe copy = pipe;
+    Vec3 r2 = owns ? copy.apply(Vec3(0.1f, 0.2f, 0.3f)) : Vec3(0);
+    check(owns && max_comp(vabs(r - Vec3(0.2f, 0.4f, 0.6f))) < 1e-6f && r2 == r,
+          strf("ColorPipe built from a temporary Look keeps its own copy of Look::custom (holders of the function's state: %ld, 2 wanted)", (long)token.use_count() - (owns ? 1 : 0)));
+  }
+
+  // ---- overlay: drawing between the look and the grain -----------------------------------------------------
+  {
+    const int w = 256, h = 144;
+    Frame f;
+    f.color = Image(w, h, 3, 0.0f);
+    Look l = Look::neutral();
+    l.grain = 0.03f;
+    // A flat mid-grey card, as a title would be laid in.
+    auto card = [](Image& d) {
+      for (int y = d.h / 4; y < d.h * 3 / 4; ++y)
+        for (int x = d.w / 4; x < d.w * 3 / 4; ++x) d.set(x, y, Vec3(0.5f));
+    };
+    auto deviation = [&](const Image& d) {
+      double s1 = 0, s2 = 0;
+      long n = 0;
+      for (int y = h / 4 + 2; y < h * 3 / 4 - 2; ++y)
+        for (int x = w / 4 + 2; x < w * 3 / 4 - 2; ++x)
+          for (int k = 0; k < 3; ++k) { double v = d.at(x, y, k); s1 += v; s2 += v * v; ++n; }
+      double m = s1 / (double)n;
+      return std::sqrt(std::max(0.0, s2 / (double)n - m * m));
+    };
+    PostCtx ctx = make_ctx(w, h, Mode::Final, 4);
+    Image plain, pasted, under, noop;
+    grade_frame(l, ctx, f, plain);
+    pasted = plain;
+    card(pasted);  // the old way: drawn after the grade, on top of the grain
+    int calls = 0, seen_w = 0, seen_h = 0, seen_c = 0;
+    Look lo = l;
+    lo.overlay = [&](const PostCtx&, Image& d) { ++calls; seen_w = d.w; seen_h = d.h; seen_c = d.c; card(d); };
+    grade_frame(lo, ctx, f, under);
+    Look ln = l;
+    ln.overlay = [](const PostCtx&, Image&) {};
+    grade_frame(ln, ctx, f, noop);
+    double sd_pasted = deviation(pasted), sd_under = deviation(under);
+    check(calls == 1 && seen_w == w && seen_h == h && seen_c == 3 && sd_pasted == 0.0 && std::fabs(sd_under - 0.03) < 0.003,
+          strf("Look::overlay draws under the grain: a mid-grey card has grain deviation %.4f (0.03 wanted); drawn after grade_frame it has %.4f", sd_under, sd_pasted));
+    check(noop.d.size() == plain.d.size() && std::memcmp(noop.d.data(), plain.d.data(), plain.d.size() * sizeof(float)) == 0,
+          "an overlay that draws nothing leaves the grade byte-identical");
+
+    // Order: the overlay sees the sharpened picture at output size; fade and letterbox come after it.
+    Frame q;
+    q.color = Image(64, 36, 3, 0.18f);
+    Look lf;  // the default look, with a preview-style enlargement
+    lf.letterbox = 2.39f;
+    float seen_mid = -1;
+    bool in_range = true;
+    lf.overlay = [&](const PostCtx& c, Image& d) {
+      seen_w = d.w; seen_h = d.h;
+      seen_mid = d.at(d.w / 2, d.h / 2, 1);
+      for (float v : d.d) in_range = in_range && v >= 0.0f && v <= 1.0f;
+      if (c.f.frame == 9) for (float& v : d.d) v = 1.0f;
+    };
+    Image big;
+    grade_frame(lf, make_ctx(256, 144, Mode::Final, 9), q, big);
+    int bars = 0;
+    for (int y = 0; y < 144; ++y) bars += big.rgb(128, y) == Vec3(0, 0, 0) ? 1 : 0;
+    Look lw = Look::neutral();
+    lw.fade = 1.0f; lw.fade_color = Vec3(0.25f);
+    lw.overlay = [](const PostCtx&, Image& d) { for (float& v : d.d) v = 1.0f; };
+    Image faded;
+    grade_frame(lw, make_ctx(256, 144), q, faded);
+    bool flat = true;
+    for (float v : faded.d) flat = flat && v == 0.25f;
+    check(seen_w == 256 && seen_h == 144 && in_range && seen_mid > 0.3f && seen_mid < 0.6f && bars == 2 * ((144 - (int)std::lround(256 / 2.39)) / 2) && big.at(128, 72, 1) > 0.9f && flat,
+          strf("the overlay gets the display image at output size (%dx%d from a 64x36 frame); letterbox (%d rows) and fade still cover what it draws", seen_w, seen_h, bars));
+
+    calls = 0;
+    Image guide;
+    grade_frame(lo, make_ctx(w, h, Mode::Guide), f, guide);
+    // An overlay that misbehaves: wrong size, one channel, NaN and values outside 0..1.
+    Look bad = Look::neutral();
+    bad.overlay = [](const PostCtx&, Image& d) {
+      d = Image(40, 20, 1, 2.0f);
+      d.at(3, 3) = NAN; d.at(4, 4) = -5.0f;
+    };
+    Image fixed;
+    grade_frame(bad, make_ctx(w, h), f, fixed);
+    bool sane = fixed.w == w && fixed.h == h && fixed.c == 3;
+    for (float v : fixed.d) sane = sane && v >= 0.0f && v <= 1.0f;
+    check(calls == 0 && mean_of(guide) == 0.0 && sane, "the overlay is not called in guide mode, and one that returns the wrong size or NaN cannot break the frame");
+
+    // The grain step on its own matches the one inside grade_frame.
+    Look ng = l;
+    ng.grain = 0;
+    Image by_hand;
+    grade_frame(ng, ctx, f, by_hand);
+    post::apply_grain(by_hand, l, ctx);
+    check(by_hand.d == plain.d, "post::apply_grain after a grainless grade gives the same bytes as grade_frame with grain");
+  }
+
   // ---- 3D tables -------------------------------------------------------------------------------------
   {
     auto fn = [](Vec3 c) { return Vec3(c.x * c.x, std::sqrt(c.y), 1.0f - c.z); };
@@ -572,6 +916,128 @@ int main(int argc, char** argv) {
     check(finite && tiny.color.at(1, 1, 0) == 0.5f, "tiny frames, buffers of the wrong size and NaN or INF pixels are handled");
   }
 
+  // ---- motion blur: DenoiseParams::keep_motion ---------------------------------------------------------------
+  {
+    const int w = 240, h = 135;
+    const float travel = 36.0f;
+    Moving m = make_moving(w, h, travel, 41u);
+    const Image noisy = m.frame.color;
+    Frame plain = m.frame, kept = m.frame, off = m.frame;
+    post::denoise(plain);
+    post::DenoiseParams p;
+    p.keep_motion = 3.0f;
+    post::denoise(kept, p);
+    denoise_frame(make_ctx(w, h), off);
+    auto streak = [&](int x, int y) { float c = m.cover.at(x, y); return c > 0.02f && c < 0.98f; };
+    auto still = [&](int x, int y) { return x > (int)(0.30f * w + 0.22f * h + travel) + 12 || x < (int)(0.30f * w - 0.22f * h) - 12 || y < (int)(0.28f * h) - 12 || y > (int)(0.72f * h) + 12; };
+    double e_noisy = rms_where(noisy, m.truth, 0, streak), e_plain = rms_where(plain.color, m.truth, 0, streak), e_kept = rms_where(kept.color, m.truth, 0, streak);
+    double s_plain = rms_where(plain.color, m.truth, 2.0f, streak), s_kept = rms_where(kept.color, m.truth, 2.0f, streak);
+    double q_plain = rms_where(plain.color, m.truth, 0, still), q_kept = rms_where(kept.color, m.truth, 0, still);
+    // The outline of the disc where it stood at shutter open, on the side it moves toward. Inside it
+    // the disc covers the pixel for the whole exposure; outside, the streak begins. The true picture
+    // has no edge there at all, so any jump in how noisy the picture is across that line draws the
+    // shutter-open outline into the streak.
+    const float ocx = 0.30f * w, ocy = 0.5f * h, orad = 0.22f * h;
+    auto ring = [&](int x, int y, bool inside) {
+      float dx = x + 0.5f - ocx, dy = y + 0.5f - ocy, d = std::sqrt(dx * dx + dy * dy) - orad;
+      return dx > 0.5f * orad && (inside ? d < -1.0f && d > -5.0f : d > 1.0f && d < 5.0f);
+    };
+    auto jump = [&](const Image& im) {
+      return rms_where(im, m.truth, 0, [&](int x, int y) { return ring(x, y, false); }) / rms_where(im, m.truth, 0, [&](int x, int y) { return ring(x, y, true); });
+    };
+    double j_plain = jump(plain.color), j_kept = jump(kept.color);
+    check(off.color.d == plain.color.d, "keep_motion is off by default: denoise_frame equals post::denoise with default settings on a frame with motion");
+    check(j_plain > 1.5 && j_kept > 0.77 && j_kept < 1.3,
+          strf("motion blur, disc travelling %.0f px: noise jumps %.1fx across the shutter-open outline with the default denoiser, %.1fx with keep_motion 3 (0.77 to 1.3 wanted: no outline)", travel, j_plain, j_kept));
+    // Where the disc covers a pixel for a quarter of the exposure or more, the samples must be exactly the rendered ones.
+    double changed = rms_where(kept.color, noisy, 0, [&](int x, int y) { return m.cover.at(x, y) >= 0.25f; });
+    check(changed == 0.0 && s_kept <= s_plain && q_kept <= 1.02 * q_plain,
+          strf("keep_motion gives the streak its samples back (RMS there: rendered %.4f, default %.4f, kept %.4f), its shape is no worse (error after a 2 px blur %.4f -> %.4f) and the still wall stays clean (%.4f -> %.4f)",
+               e_noisy, e_plain, e_kept, s_plain, s_kept, q_plain, q_kept));
+    Frame nomotion = m.frame, slow = m.frame;
+    nomotion.motion = Image();
+    post::denoise(nomotion, p);
+    p.keep_motion = 50.0f;  // nothing moves that far
+    post::denoise(slow, p);
+    check(nomotion.color.d == plain.color.d && slow.color.d == plain.color.d, "keep_motion changes nothing without a motion buffer or when nothing moves further than the threshold");
+  }
+
+  // ---- depth of field: DenoiseParams::defocus -------------------------------------------------------------------
+  {
+    const int w = 240, h = 135;
+    Soft s = make_defocus(w, h, 43u);
+    const Image noisy = s.frame.color;
+    PostCtx ctx = make_ctx(w, h);
+    ctx.cam = s.cam;
+    Frame plain = s.frame, smooth = s.frame, off = s.frame;
+    post::denoise(plain);
+    post::DenoiseParams p;
+    p.defocus = 0.5f;
+    post::denoise(ctx, smooth, p);
+    denoise_frame(ctx, off);
+    const int margin = (int)std::ceil(s.coc) + 2;
+    auto blurred = [&](int x, int y) { return x >= s.split + margin && x < w - 2 && y >= 2 && y < h - 2; };
+    auto sharp = [&](int x, int) { return x < s.split - 2; };
+    double e_noisy = rms_where(noisy, s.truth, 0, blurred), e_plain = rms_where(plain.color, s.truth, 0, blurred), e_smooth = rms_where(smooth.color, s.truth, 0, blurred);
+    double c_plain = rms_where(plain.color, s.truth, 0, sharp), c_smooth = rms_where(smooth.color, s.truth, 0, sharp), c_same = rms_where(plain.color, smooth.color, 0, sharp);
+    check(off.color.d == plain.color.d, "defocus is off by default: denoise_frame equals post::denoise with default settings on a frame shot through a lens");
+    check(e_smooth * 2.0 <= e_plain && c_same == 0.0 && c_smooth == c_plain,
+          strf("depth of field, blur circle %.1f px: out-of-focus RMS error rendered %.4f, default denoiser %.4f, defocus 0.5 %.4f (half wanted); the card in focus is untouched (%.4f both ways)",
+               s.coc, e_noisy, e_plain, e_smooth, c_plain));
+    Frame nolens = s.frame, nodof = s.frame, viafn = s.frame, guide = s.frame;
+    post::denoise(nolens, p);  // no camera given
+    PostCtx flat = ctx;
+    flat.q.depth_of_field = false;
+    post::denoise(flat, nodof, p);
+    post::denoise_with(p)(ctx, viafn);
+    post::denoise(make_ctx(w, h, Mode::Guide), guide, p);
+    check(nolens.color.d == plain.color.d && nodof.color.d == plain.color.d && viafn.color.d == smooth.color.d && guide.color.d == noisy.d,
+          "defocus needs the lens: without a camera or with q.depth_of_field off nothing changes; denoise_with(p) equals denoise(ctx, frame, p); guide mode is left alone");
+  }
+
+  // ---- relief in the shading normal: DenoiseParams::flat_normal ----------------------------------------------
+  {
+    const int w = 240, h = 135;
+    Rough r = make_rough(w, h, 47u, true);
+    const Image noisy = r.frame.color;
+    Frame plain = r.frame, flat = r.frame, off = r.frame;
+    post::denoise(plain);
+    post::DenoiseParams p;
+    p.flat_normal = 0.85f;
+    post::denoise(flat, p);
+    denoise_frame(make_ctx(w, h), off);
+    auto dark = [&](int x, int y) { return x >= 6 && x < r.corner - 8 && y >= 6 && y < h - 6; };
+    auto bright = [&](int x, int y) { return x >= r.corner + 8 && x < w - 6 && y >= 6 && y < h - 6; };
+    auto edge = [&](int x, int y) { return x >= r.corner - 4 && x < r.corner + 4 && y >= 6 && y < h - 6; };
+    double d_noisy = rms_where(noisy, r.truth, 0, dark), d_plain = rms_where(plain.color, r.truth, 0, dark), d_flat = rms_where(flat.color, r.truth, 0, dark);
+    double b_plain = rms_where(plain.color, r.truth, 0, bright), b_flat = rms_where(flat.color, r.truth, 0, bright);
+    double e_plain = rms_where(plain.color, r.truth, 0, edge), e_flat = rms_where(flat.color, r.truth, 0, edge);
+    check(off.color.d == plain.color.d, "flat_normal is off by default: denoise_frame equals post::denoise with default settings on a rough wall");
+    check(d_plain > 0.4 * d_noisy && d_flat * 2.0 <= d_plain,
+          strf("a rough wall in shade, RMS error: rendered %.5f, default denoiser %.5f (relief keeps the pixels apart: over four tenths is left), flat_normal 0.85 %.5f (half of that wanted)",
+               d_noisy, d_plain, d_flat));
+    check(b_flat <= 1.02 * b_plain && e_flat <= 1.05 * e_plain,
+          strf("flat_normal leaves the lit wall as clean (%.5f -> %.5f) and does not carry light round the corner (error in the eight columns at the corner %.5f -> %.5f)",
+               b_plain, b_flat, e_plain, e_flat));
+    check(flat.normal.d == r.frame.normal.d, "flat_normal steers by a copy: Frame::normal is left as rendered");
+    // Without relief there is nothing to flatten. Only the three columns either side of the corner
+    // get another direction, and what that changes further off, through the filter's long reach, is
+    // a small share of the error the filter leaves anyway.
+    Rough smooth = make_rough(w, h, 47u, false);
+    Frame s_plain = smooth.frame, s_flat = smooth.frame;
+    post::denoise(s_plain);
+    post::denoise(s_flat, p);
+    auto away = [&](int x, int) { return x < r.corner - 4 || x >= r.corner + 4; };
+    double same = rms_where(s_flat.color, s_plain.color, 0, away), s_err = rms_where(s_plain.color, smooth.truth, 0, away);
+    check(same < 0.05 * s_err, strf("on walls without relief flat_normal changes next to nothing away from the corner (RMS difference %.2g, against an error of %.2g left by the filter)", same, s_err));
+    Frame none = r.frame;
+    none.normal = Image();
+    Frame none_flat = none;
+    post::denoise(none);
+    post::denoise(none_flat, p);
+    check(none.color.d == none_flat.color.d, "flat_normal changes nothing on a frame without a normal buffer");
+  }
+
   // ---- same bytes on 1 and 4 threads ---------------------------------------------------------------------
   {
     const int w = 200, h = 120;
@@ -585,9 +1051,29 @@ int main(int argc, char** argv) {
       l.halation = 0.3f; l.streaks = 0.3f; l.chromatic_aberration = 0.003f; l.distortion = 0.05f; l.temperature = 5200; l.letterbox = 2.0f;
       grade_frame(l, make_ctx(300, 180, Mode::Final, 3), s.frame, g[pass]);
     }
+    Image o[2];
+    for (int pass = 0; pass < 2; ++pass) {
+      set_threads(pass == 0 ? 1 : 4);
+      Moving m = make_moving(160, 90, 20.0f, 5u);
+      Soft sf = make_defocus(160, 90, 6u);
+      post::DenoiseParams p;
+      p.keep_motion = 3.0f; p.defocus = 0.5f;
+      PostCtx c = make_ctx(160, 90);
+      c.cam = sf.cam;
+      post::denoise(c, m.frame, p);
+      post::denoise(c, sf.frame, p);
+      Rough rg = make_rough(160, 90, 8u, true);
+      p.flat_normal = 0.85f;
+      post::denoise(c, rg.frame, p);
+      o[pass] = m.frame.color;
+      o[pass].d.insert(o[pass].d.end(), sf.frame.color.d.begin(), sf.frame.color.d.end());
+      o[pass].d.insert(o[pass].d.end(), rg.frame.color.d.begin(), rg.frame.color.d.end());
+    }
     set_threads(2);
     check(d[0].d.size() == d[1].d.size() && std::memcmp(d[0].d.data(), d[1].d.data(), d[0].d.size() * sizeof(float)) == 0,
           "denoise gives the same bytes on 1 and 4 threads");
+    check(o[0].d.size() == o[1].d.size() && std::memcmp(o[0].d.data(), o[1].d.data(), o[0].d.size() * sizeof(float)) == 0,
+          "denoise with keep_motion, defocus and flat_normal gives the same bytes on 1 and 4 threads");
     check(g[0].d.size() == g[1].d.size() && std::memcmp(g[0].d.data(), g[1].d.data(), g[0].d.size() * sizeof(float)) == 0,
           "grade with every effect on and a resample gives the same bytes on 1 and 4 threads");
   }

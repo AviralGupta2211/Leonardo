@@ -249,6 +249,9 @@ int main(int argc, char** argv) {
   // A review aid: `event-horizon --score out.wav` writes the soundtrack alone.
   if (argc == 3 && std::string(argv[1]) == "--score") return write_score(argv[2]) ? 0 : 1;
   Film film("event-horizon", 1920, 804, 24);
+  // What a saved frame of this film is: raise it with any change to this file that can alter a
+  // rendered frame, so that frames saved before are rendered again and never taken for current.
+  film.scene_revision = "1";
 
   // The hole. The kit's defaults are already a film disk: 5,800 K at the inner edge cooling
   // outwards, with Doppler and redshift at 0.6 of their physical strength so the approaching side
@@ -350,6 +353,7 @@ int main(int argc, char** argv) {
   // A review aid: EH_GRAIN=0 switches the grain off, so that consecutive frames can be compared
   // for shimmer in the picture itself.
   if (const char* g = std::getenv("EH_GRAIN")) look.grain = (float)std::atof(g);
+  film.revise_from_env("EH_", {"EH_GRAIN"});  // a clip graded with another grain is not the film's
   // Exposure per shot, in stops: opened up for the wide shot, where the stars carry the frame, and
   // stopped down close to the disk, as a camera operator would.
   static const float shot_stops[4] = {0.35f, 0.0f, -0.9f, 0.0f};

@@ -12,7 +12,7 @@ CXXFLAGS ?= -std=c++17 -O2 -ffp-contract=off -Wall -Wextra -pthread
 FILMFLAGS ?= -std=c++17 -O3 -march=native -ffp-contract=off -pthread
 TESTS := $(patsubst kit/tests/%.cpp,build/tests/%,$(wildcard kit/tests/*_test.cpp))
 
-.PHONY: test film clean
+.PHONY: test film revisions clean
 
 test: $(TESTS)
 	@fail=0; for t in $(TESTS); do \
@@ -22,6 +22,11 @@ test: $(TESTS)
 build/tests/%: kit/tests/%.cpp $(wildcard kit/*.h) Makefile
 	@mkdir -p build/tests
 	$(CXX) $(CXXFLAGS) -I. $< -o $@
+
+# Whether the kit and every film are the sources their REVISION files were written for, and if
+# not, what to decide and which line to record (kit/tests/revision_test.cpp).
+revisions: build/tests/revision_test
+	@cd .. && films/build/tests/revision_test
 
 film:
 	@test -n "$(NAME)" || { echo "usage: make film NAME=<folder>"; exit 2; }

@@ -110,6 +110,8 @@ Some [optional checks](previs/README.md#setting-it-up) download models on first 
 ## Build and inspect a film in C++
 
 The separate [C++17 film kit](films/ARCHITECTURE.md) generates pictures and sound from code.
+[films/README.md](films/README.md) lists the films and what a run leaves behind, and the
+[cpp-film skill](.claude/skills/cpp-film/SKILL.md) is the method for directing one.
 Run the native tests and build [Event Horizon](films/event-horizon/README.md) with Make
 and a C++17 compiler. Try the [Python review tools](films/tools/README.md) on the included
 four-second Meridian clip with FFmpeg and FFprobe on your path.

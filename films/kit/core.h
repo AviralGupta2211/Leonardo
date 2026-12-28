@@ -28,6 +28,18 @@
 
 namespace lk {
 
+// kit_revision is the revision of everything in the kit that decides a rendered, denoised or
+// simulated number. It is part of the identity of every saved pass and clip (film.h) and of every
+// bake (rigid.h), so a file written by an older kit is made again and never taken for current.
+// Raise it with any change to the kit that can alter such a number.
+// kit_look_revision is the same for what the kit makes of a saved pass: the grade, the lens
+// effects, overlays and the encode. It is part of a clip's identity only, so raising it has every
+// clip graded again from its saved passes and nothing rendered again.
+// tests/revision_test.cpp fails while the kit's headers differ from the ones recorded in
+// kit/REVISION, which is the moment to decide whether either has to rise.
+constexpr int kit_revision = 2;
+constexpr int kit_look_revision = 1;
+
 // ---------------------------------------------------------------------------------------------
 // Scalars
 // ---------------------------------------------------------------------------------------------

@@ -188,6 +188,10 @@ master chain 121 times. A 10 s mix of two tracks with reverb took 0.25 s.
 - **A failed score does not fail the run.** The film is left silent with one warning and exit
   code 0. Guide mode, `--no-audio`, `--frame`, `--stills` and a run that leaves shots unrendered
   never call `film.score`.
+- **The encoder adds to the peaks.** The film file carries AAC. A dense mix mastered to the
+  default ceiling (-1.07 dBTP in the log, limiter at 5.7 dB) read -0.9 dBTP in the finished file,
+  over the limit of -1 that `tools/review.py` holds a film to; three sparser films read -1.0 to
+  -1.1. Where the limiter works hard, set `mix.master.ceiling_db = -1.5f`: that file read -1.4.
 - A mix under 0.4 s has no integrated loudness and is not normalised.
 - `read_wav` reports the file's rate and converts nothing: a 44.1 kHz file plays fast.
 - `sequence` gives every note the same seed unless `SeqParams::vary` is set, and lets each note

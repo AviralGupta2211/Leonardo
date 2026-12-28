@@ -171,6 +171,33 @@ proc::add_instances(s, "leaves", crowns, leaf, spots, 8);  // same points and se
 - `city_block(CitySpec{lots_x = 4, lots_z = 3, lot = 28, gap = 4, min_height = 10,
   max_height = 80, seed = 1})`: one mesh, mostly low buildings with a few towers.
 
+### Cut shapes
+
+For things that are worn, chipped or broken: bricks, stone, concrete, and what comes off them.
+
+```cpp
+Mesh brick = proc::bevel_box(half, 0.003f);                       // 24 vertices, 44 triangles
+brick = proc::cut_convex(brick, normalize(Vec3(1, 1, 0.2f)), d);  // strike a corner off: keeps dot(n, p) <= d
+Mesh chip = proc::shard(seed, Vec3(0.02f, 0.008f, 0.015f));       // a sharp fragment inside that box
+float v = proc::mesh_volume(brick);                               // cubic metres
+```
+
+- `bevel_box(half, bevel)`: a box with its twelve edges cut at 45 degrees, `bevel` metres in from
+  each edge, and its corners cut to match. The six faces keep their own normals and the cuts blend
+  between them, so an edge catches the light as a worn arris does. Texture coordinates run 0..1
+  across each face. The bevel is held to 49% of the smallest half size.
+- `cut_convex(mesh, n, d, cap_uv = (2, 0))`: the part of a closed convex mesh where
+  `dot(n, p) <= d`, closed with a flat cap. Normals and texture coordinates are carried to the new
+  edge. The cap's own vertices take the plane's normal and `cap_uv`: keep the skin's coordinates in
+  0..1 and give the cap something outside, and a material `shader` can tell a broken face from the
+  fired one by `uv.x`. Returns the mesh itself when the plane misses it and an empty mesh when
+  nothing is on that side. A brick broken in two is two calls with opposite planes, and the two
+  halves add up to the whole (48.0000 of 48 in the test).
+- `shard(seed, half, cuts = 5, depth = 0.5)`: a box with corners and sides struck off by random
+  planes. Convex, closed, flat faces. Of 300 made from a brick-sized box in the test, all were
+  closed and inside the box, and held 63% to 98% of its volume. A thin box gives flakes.
+- `mesh_volume(mesh)`: what a closed mesh encloses. Negative if it is wound inside out.
+
 ## Clouds and stars
 
 ```cpp
@@ -288,5 +315,9 @@ Measured once on a shared four-core machine at `-O2`. Per-call times are on one 
 - **Stars flicker if `StarSpec::size` is far below one pixel.** A `Custom` sky lights the scene
   with star light alone.
 - **`brushed_metal` fakes its stretched highlight**: the kit has no anisotropic reflection.
+- **`cut_convex` is for convex solids.** On any other mesh the cap covers the whole of the cut,
+  hollows included: cut the convex parts one by one. Every cut adds a fan of cap vertices, so a
+  shard of five cuts has about 150 vertices. Make a few dozen and share them among thousands of
+  chips.
 - **Noise coordinates must stay within about 2e9**, and gradient noise is zero at whole numbers,
   so do not sample it only there.

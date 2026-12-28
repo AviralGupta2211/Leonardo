@@ -24,6 +24,7 @@
 #include "anim.h"
 #include "io.h"
 #include "scene.h"
+#include "temporal.h"
 
 #ifdef _WIN32
 #include <direct.h>
@@ -38,6 +39,9 @@
 #define LK_POPEN popen
 #define LK_PCLOSE pclose
 #define LK_MKDIR(p) mkdir(p, 0755)
+extern "C" {
+extern char** environ;  // the process's environment, for Film::revise_from_env
+}
 #endif
 
 namespace lk {
@@ -480,8 +484,11 @@ inline bool save_pass(const std::string& path, const Image& img, const Json* met
 }
 
 inline bool load_pass(const std::string& path, Image& img, Json& meta, int w, int h) {
-  using File = std::unique_ptr<FILE, decltype(&std::fclose)>;
-  File f(std::fopen(path.c_str(), "rb"), std::fclose);
+  struct Close {
+    void operator()(FILE* fp) const { std::fclose(fp); }
+  };
+  using File = std::unique_ptr<FILE, Close>;
+  File f(std::fopen(path.c_str(), "rb"));
   int32_t head[4];
   if (!f || std::fread(head, sizeof(head), 1, f.get()) != 1 ||
       (head[0] != lkf1 && head[0] != lkf2) || !valid_image(head[1], head[2], head[3]))
@@ -691,6 +698,7 @@ struct Options {
   int threads = 0;
   uint32_t seed = 0;
   int crf = -1;
+  int temporal = -1;             // override the film's temporal radius; 0 switches the step off
   bool list = false, help = false, resume = false, regrade = false, keep_cache = false, no_cache = false;
   bool no_audio = false, quiet = false;
   bool seed_set = false;  // distinguish --seed 0 from an unspecified override
@@ -706,9 +714,38 @@ class Film {
   Scene scene;
   std::vector<Shot> shots;
 
-  // Bump these when changing inputs the driver cannot inspect (callbacks, assets or looks).
+  // Bump these when changing inputs the driver cannot inspect (callbacks, assets or looks): a
+  // film sets scene_revision and raises it with any change to its source that can alter a rendered
+  // frame, so that frames saved before are rendered again and never taken for current.
   // A grade-only revision invalidates encoded clips but keeps their linear passes reusable.
   std::string scene_revision, grade_revision;
+  // The kit's own part of what a saved pass and an encoded clip are (core.h). Members so that a
+  // test can stand in for a film built with another kit; a film leaves them alone.
+  int kit = kit_revision, kit_look = kit_look_revision;
+  // For a film that reads environment variables: call it once, after setting the two revisions and
+  // before run(). Every variable that is set and whose name begins with `prefix` goes into the
+  // scene revision with its value, in name order, so a run with one of them set saves passes of
+  // its own and is never resumed as the film. The names in `grade_only` change the picture only
+  // after the saved pass, and go into the grade revision.
+  void revise_from_env(const std::string& prefix, const std::vector<std::string>& grade_only = {}) {
+#ifdef _WIN32
+    char** env = _environ;
+#else
+    char** env = environ;
+#endif
+    std::vector<std::string> scene_set, grade_set;
+    for (; env && *env; ++env) {
+      const std::string entry(*env);
+      if (prefix.empty() || entry.compare(0, prefix.size(), prefix) != 0) continue;
+      const std::string var = entry.substr(0, entry.find('='));
+      const bool grade = std::find(grade_only.begin(), grade_only.end(), var) != grade_only.end();
+      (grade ? grade_set : scene_set).push_back(entry);
+    }
+    std::sort(scene_set.begin(), scene_set.end());
+    std::sort(grade_set.begin(), grade_set.end());
+    for (const std::string& e : scene_set) scene_revision += " " + e;
+    for (const std::string& e : grade_set) grade_revision += " " + e;
+  }
 
   // Called once before the first frame: build meshes, materials, lights. Bake simulations here.
   std::function<void(Scene&)> build;
@@ -725,6 +762,9 @@ class Film {
 
   Quality guide_q, preview_q, final_q;
   Encode encode;
+  // With a radius above 0, a final frame also uses the samples its neighbours in time hold of the
+  // same surfaces (temporal.h): radius 3 gives a still surface seven times the samples.
+  temporal::Params temporal;
 
   Film(const std::string& name_, int w = 1920, int h = 1080, double fps_ = 24) : name(name_), width(w), height(h), fps(fps_) {
     guide_q.scale = 1; guide_q.spp = 4; guide_q.max_depth = 1; guide_q.motion_blur = false;
@@ -798,13 +838,14 @@ class Film {
     return cam;
   }
 
-  // Renders one frame of one shot into `frame` (scene-linear, at the mode's render size).
-  void render_frame(int shot_i, int local, Mode mode, const Quality& q, int out_w, int out_h, Frame& frame, Camera* cam_out = nullptr) {
+  // Puts the scene where the renderer needs it for one frame: every Object::xf at shutter open and
+  // every Object::xf_end at shutter close (the same place when nothing is blurred). Fills the job's
+  // two cameras and its exposure time.
+  void pose(int shot_i, int local, Mode mode, const Quality& q, RenderJob& job) {
     ensure_built();
     const Shot& s = shots[(size_t)shot_i];
     float sh_deg = s.shutter_deg >= 0 ? s.shutter_deg : shutter_deg;
     bool blur = q.motion_blur && mode != Mode::Guide && sh_deg > 0;
-    RenderJob job;
     std::vector<Mat4> end_xf;
     if (blur) {
       job.cam_end = evaluate(shot_i, local, sh_deg / 360.0, mode);
@@ -819,12 +860,25 @@ class Film {
       for (Object& o : scene.objects) o.xf_end = o.xf;
       job.cam_end = job.cam;
     }
+  }
+
+  // Renders one frame of one shot into `frame` (scene-linear, at the mode's render size).
+  void render_frame(int shot_i, int local, Mode mode, const Quality& q, int out_w, int out_h, Frame& frame, Camera* cam_out = nullptr) {
+    const Shot& s = shots[(size_t)shot_i];
+    RenderJob job;
+    pose(shot_i, local, mode, q, job);
     job.scene = &scene;
     // Even sizes only: 4:2:0 video needs them, and a scale such as 0.667 would otherwise give 1281.
     job.width = render_size(out_w, q.scale);
     job.height = render_size(out_h, q.scale);
     job.mode = mode;
     job.q = q;
+    // Frames that share samples cannot share them inside a motion-blur streak (temporal.h), so
+    // there the renderer draws as many as the frames around would have lent.
+    if (mode == Mode::Final && temporal.radius > 0 && temporal.trail > 0 && q.streak <= 1) {
+      job.q.streak = temporal.streak > 0 ? temporal.streak : (float)(2 * temporal.radius + 1);
+      job.q.streak_px = temporal.trail;
+    }
     job.seed = seed;
     job.frame = s.start + local;
     job.time = ctx(shot_i, local, 0.0, mode).story;
@@ -834,6 +888,62 @@ class Film {
     render(job, frame);
     frame.seconds = timer.seconds();
     if (cam_out) *cam_out = job.cam;
+  }
+
+  // render_frame, and in final mode with temporal.radius above 0 also the frames around it in the
+  // same shot, whose samples of the same surfaces are added (temporal.h). Rendered neighbours are
+  // kept while the shot is walked in order, so a film costs one render per frame either way; a
+  // single still costs 2 * radius + 1 renders. `frame` comes back unfiltered, as from render_frame.
+  void render_with_neighbours(int shot_i, int local, Mode mode, const Quality& q, int out_w, int out_h, Frame& frame, Camera* cam_out = nullptr) {
+    const int R = mode == Mode::Final ? std::max(0, temporal.radius) : 0;
+    if (R == 0) {
+      render_frame(shot_i, local, mode, q, out_w, out_h, frame, cam_out);
+      return;
+    }
+    const Shot& s = shots[(size_t)shot_i];
+    const int rw = render_size(out_w, q.scale), rh = render_size(out_h, q.scale);
+    // Kept neighbours belong to one state of the film: what identifies a saved pass, at this
+    // render size. When the scene revision, the seed, the shot or any setting that decides a
+    // sample has changed since they were rendered, none of them is handed on.
+    const std::string id = strf("%dx%d ", rw, rh) + pass_key(shot_i, mode, q).dump();
+    if (near_id_ != id) {
+      near_.clear();
+      near_id_ = id;
+    }
+    const int lo = std::max(0, local - R), hi = std::min(s.frames - 1, local + R);
+    for (auto it = near_.begin(); it != near_.end();)
+      it = (it->first < lo || it->first > hi) ? near_.erase(it) : std::next(it);
+    double seconds = 0;
+    uint64_t rays = 0;
+    for (int m = lo; m <= hi; ++m) {
+      if (near_.count(m)) continue;
+      std::unique_ptr<temporal::Source> src(new temporal::Source());
+      render_frame(shot_i, m, mode, q, out_w, out_h, src->frame, &src->cam);
+      src->xf.reserve(scene.objects.size());
+      src->moving.reserve(scene.objects.size());
+      for (const Object& o : scene.objects) {
+        src->xf.push_back(o.xf);
+        src->moving.push_back(o.xf == o.xf_end ? 0 : 1);
+      }
+      src->lens = q.depth_of_field;
+      temporal::prepare(*src, temporal);
+      seconds += src->frame.seconds;
+      rays += src->frame.rays;
+      near_[m] = std::move(src);
+    }
+    Timer timer;
+    const temporal::Source& centre = *near_[local];
+    std::vector<const temporal::Source*> others;
+    for (const auto& kv : near_)
+      if (kv.first != local) others.push_back(kv.second.get());
+    temporal::accumulate(centre, others, temporal, frame);
+    frame.seconds = seconds + timer.seconds();
+    frame.rays = rays;
+    if (cam_out) *cam_out = centre.cam;
+    // The neighbours moved the scene; put it back at this frame, shutter open and shutter close,
+    // for whoever measures it next.
+    RenderJob here;
+    pose(shot_i, local, mode, q, here);
   }
 
   // Denoise, grade and bring to the output size. Guide frames skip the look entirely.
@@ -934,6 +1044,7 @@ class Film {
         "  --stills K                   render K evenly spaced stills per shot in place of video\n"
         "  --aov NAME                   with --frame: also write albedo, normal, depth, id or motion\n"
         "  --res WxH  --scale S  --spp N  --seed N  --threads N  --crf N\n"
+        "  --temporal N                 final frames also use the samples of N frames on each side (0 is off)\n"
         "  --out DIR                    output folder (default renders/<film>)\n"
         "  --resume                     keep shots and frames that are already on disk\n"
         "  --regrade                    redo the look and the encode from cached frames, without rendering\n"
@@ -1015,6 +1126,12 @@ class Film {
         }
         o.seed_set = true;
       } else if (a == "--crf") o.crf = std::atoi(next().c_str());
+      else if (a == "--temporal") {
+        if (!number(next(), o.temporal) || o.temporal < 0 || o.temporal > 8) {
+          std::fprintf(stderr, "lk: --temporal wants a number of frames from 0 to 8\n");
+          return false;
+        }
+      }
       else if (a == "--resume") o.resume = true;
       else if (a == "--regrade") o.regrade = true;
       else if (a == "--keep-cache") o.keep_cache = true;
@@ -1047,6 +1164,7 @@ class Film {
     }
     if (o.threads > 0) set_threads(o.threads);
     if (o.seed || o.seed_set) seed = o.seed;
+    if (o.temporal >= 0) temporal.radius = o.temporal;
     if (o.width || o.height) {
       if (o.width < 2 || o.height < 2) return 2;
       width = o.width;
@@ -1186,7 +1304,7 @@ class Film {
             std::fprintf(stderr, "lk: --regrade needs a compatible, intact %s\n", cpath.c_str());
             return 1;
           }
-          render_frame(si, local, o.mode, q, width, height, frame, &pc.cam);
+          render_with_neighbours(si, local, o.mode, q, width, height, frame, &pc.cam);
           render_seconds += frame.seconds;
           if (o.mode != Mode::Guide && q.denoise && denoise) denoise(pc, frame);
         }
@@ -1324,13 +1442,16 @@ class Film {
 
  private:
   bool built_ = false;
+  // Rendered neighbours of the frame in hand, by frame number inside the shot (render_with_neighbours).
+  std::map<int, std::unique_ptr<temporal::Source>> near_;
+  std::string near_id_;  // what they were rendered as: render size and pass_key
   static int render_size(int size, float scale) {
     return std::max(2, 2 * (int)std::lround(size * scale * 0.5));
   }
   Json pass_key(int si, Mode mode, const Quality& q) const {
     const Shot& s = shots[(size_t)si];
     Json key = Json::object();
-    key.set("film", name).set("scene", scene_revision).set("mode", mode_name(mode));
+    key.set("film", name).set("kit", kit).set("scene", scene_revision).set("mode", mode_name(mode));
     key.set("width", width).set("height", height).set("fps", fps).set("seed", seed);
     key.set("shot", si + 1).set("name", s.name).set("start", s.start).set("frames", s.frames);
     key.set("story", s.story_start).set("speed", s.speed).set("lens", s.lens_mm);
@@ -1339,11 +1460,18 @@ class Film {
     key.set("motion_blur", q.motion_blur).set("depth_of_field", q.depth_of_field);
     key.set("denoise", q.denoise && bool(denoise)).set("clamp", q.clamp_indirect);
     key.set("adaptive", q.adaptive).set("noise", q.noise_target).set("min_spp", q.min_spp);
+    if (q.streak > 1) key.set("streak", q.streak).set("streak_px", q.streak_px);
+    // Only when the step is on, so that passes saved before it existed stay usable.
+    if (mode == Mode::Final && temporal.radius > 0) {
+      key.set("temporal", temporal.radius).set("temporal_tolerance", temporal.tolerance);
+      key.set("temporal_floor", temporal.floor).set("temporal_depth", temporal.depth_tolerance);
+      key.set("temporal_trail", temporal.trail).set("temporal_streak", temporal.streak).set("temporal_smooth", temporal.smooth);
+    }
     return key;
   }
   Json clip_key(const Json& pass, const Encode& enc, int lo, int hi) const {
     Json key = Json::object();
-    key.set("pass", pass).set("lo", lo).set("hi", hi).set("grade", grade_revision);
+    key.set("pass", pass).set("lo", lo).set("hi", hi).set("look", kit_look).set("grade", grade_revision);
     key.set("codec", enc.codec).set("crf", enc.crf).set("preset", enc.preset);
     key.set("pix_fmt", enc.pix_fmt).set("extra", enc.extra).set("colour", "bt709-tv");
     return key;
@@ -1476,7 +1604,7 @@ class Film {
       }
       cam = evaluate(si, local, 0.0, o.mode);
     } else {
-      render_frame(si, local, o.mode, q, width, height, frame, &cam);
+      render_with_neighbours(si, local, o.mode, q, width, height, frame, &cam);
     }
     pc.mode = o.mode; pc.q = q; pc.out_w = width; pc.out_h = height; pc.cam = cam;
     pc.seed = hash_combine(seed, (uint32_t)(shots[(size_t)si].start + local));

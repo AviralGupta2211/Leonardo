@@ -18,11 +18,21 @@
 //                                    the grade, still scene-linear, so it behaves like relighting
 //   4. tone curve                    scene light of any size to display light in 0..1
 //   5. sRGB encoding, resampling to the output size, custom display function, sharpening
-//   6. grain                         film grain lives in the print, after the film's own tone response. Added
+//   6. overlay                       the film's own drawing, if Look::overlay is set: titles and graphics go
+//                                    here, on the finished picture and under the grain, so they belong to
+//                                    the print instead of sitting on top of it
+//   7. grain                         film grain lives in the print, after the film's own tone response. Added
 //                                    before the curve it would be crushed in the highlights and stretched in
 //                                    the shadows. It is made at output size so it stays one pixel fine.
-//   7. fade, letterbox               last, so black bars are exactly black and a full fade is exactly flat
+//   8. fade, letterbox               last, so black bars are exactly black and a full fade is exactly flat
 // Guide mode skips all of it: resample, encode, nothing else.
+//
+// A title that shares the picture's grain, fade and bars:
+//   look.overlay = [card](const lk::PostCtx& c, lk::Image& display) {
+//     lk::g2d::Canvas cv(display.w, display.h);
+//     lk::g2d::title_card(cv, card, c.f.t, 4.0);
+//     lk::g2d::over(display, cv);
+//   };
 #pragma once
 
 #include <cctype>
@@ -504,6 +514,14 @@ struct Look {
   Vec3 fade_color{0, 0, 0};         // display values; Vec3(1) fades to white
   float letterbox = 0.0f;           // picture aspect ratio to mask to, such as 2.39; 0 leaves the frame open
 
+  // Optional: the film's own drawing on the finished picture, the place for titles. It is given the
+  // display image (sRGB-encoded RGB in 0..1, three channels, at the output size) after sharpening
+  // and before grain, fade and letterbox, so what it draws carries the same grain as the picture,
+  // fades with it and is cut by the bars. A title drawn after grade_frame instead sits on top of
+  // the grain and looks pasted on. Called once per frame from the thread that grades, never in
+  // guide mode (a guide carries no text). Keep the image's size; values are clamped to 0..1 after.
+  std::function<void(const PostCtx&, Image&)> overlay;
+
   // Nothing but the sRGB encoding: grade_frame then returns exactly srgb_encode(colour).
   static Look neutral() {
     Look l;
@@ -644,14 +662,17 @@ inline void lens_geometry(Image& img, float distortion, float chromatic_aberrati
 
 // The colour part of a look for one pixel: white balance, CDL, contrast, saturation, the custom
 // function and the tone curve. Scene-linear in, display-linear 0..1 out. Build once per frame.
+// It holds its own copy of Look::custom, so it may outlive the Look it was built from (a
+// temporary included). Exposure is not part of it: grade_frame applies that before the lens.
 struct ColorPipe {
   Vec3 wb{1, 1, 1}, slope{1, 1, 1}, offset{0, 0, 0}, power{1, 1, 1};
   bool use_wb = false, use_cdl = false, use_power = false;
   float contrast = 1, saturation = 1;
-  const std::function<Vec3(Vec3)>* custom = nullptr;
+  std::function<Vec3(Vec3)> custom;  // a copy of the look's, empty when it has none
   Tone tone = Tone::None;
 
-  explicit ColorPipe(const Look& l) : slope(l.slope), offset(l.offset), power(l.power), contrast(l.contrast), saturation(l.saturation), tone(l.tone) {
+  explicit ColorPipe(const Look& l)
+      : slope(l.slope), offset(l.offset), power(l.power), contrast(l.contrast), saturation(l.saturation), custom(l.custom), tone(l.tone) {
     if (l.temperature != 6500.0f || l.tint != 0.0f) {
       // Gains that turn white light into light of the wanted temperature, scaled to leave luminance alone.
       Vec3 a = blackbody(l.temperature), b = blackbody(6500.0f);
@@ -663,7 +684,6 @@ struct ColorPipe {
     }
     use_power = power != Vec3(1, 1, 1);
     use_cdl = use_power || slope != Vec3(1, 1, 1) || offset != Vec3(0, 0, 0);
-    if (l.custom) custom = &l.custom;
   }
   Vec3 apply(Vec3 c) const {
     if (use_wb) c *= wb;
@@ -676,7 +696,7 @@ struct ColorPipe {
       Vec3 grey(luminance(c));
       c = vmax(grey + (c - grey) * saturation, Vec3(0));
     }
-    if (custom) c = (*custom)(c);
+    if (custom) c = custom(c);
     return tone_map(tone, c);
   }
 };
@@ -718,6 +738,53 @@ inline Image grain_field(int w, int h, float size, uint32_t seed, uint32_t frame
   return noise;
 }
 
+// Adds film grain to a display image (sRGB-encoded RGB in 0..1) in place: step 7 of the look on
+// its own, for a film that composes its finishing steps itself. `amount` is the RMS size at mid
+// grey, `size` the clump size in pixels at 1080 lines, `chroma` 0 for one pattern on all channels
+// to 1 for separate ones: Look::grain, grain_size and grain_chroma. Pass ctx.seed and ctx.f.frame
+// to get exactly the grain grade_frame would have added.
+inline void apply_grain(Image& display, float amount, float size, float chroma, uint32_t seed, uint32_t frame) {
+  if (!(amount > 0) || display.empty() || display.c != 3) return;
+  const int ow = display.w, oh = display.h;
+  const Image noise = grain_field(ow, oh, size * (float)oh / 1080.0f, seed, frame);
+  const float cm = saturate(chroma), mono = (1.0f - cm) / std::sqrt(3.0f);
+  // Mixing a shared pattern with per-channel ones changes the deviation; scale it back to 1.
+  const float k0 = amount / std::sqrt(sqr(1.0f - cm) + cm * cm + 2.0f * cm * (1.0f - cm) / std::sqrt(3.0f));
+  parallel_for(0, oh, [&](int y, int) {
+    float* p = display.px(0, y);
+    const float* g = noise.px(0, y);
+    for (int x = 0; x < ow; ++x, p += 3, g += 3) {
+      float l = saturate(luminance(Vec3(p[0], p[1], p[2])));
+      // Full strength at mid grey, a quarter at black and at white, as in a film print.
+      float k = k0 * (0.25f + 3.0f * l * (1.0f - l));
+      float shared = (g[0] + g[1] + g[2]) * mono;
+      for (int c = 0; c < 3; ++c) p[c] = saturate(p[c] + k * (shared + cm * g[c]));
+    }
+  }, 16);
+}
+inline void apply_grain(Image& display, const Look& look, const PostCtx& ctx) {
+  apply_grain(display, look.grain, look.grain_size, look.grain_chroma, ctx.seed, (uint32_t)ctx.f.frame);
+}
+
+namespace impl {
+// Brings the image an overlay function has drawn on back to what the rest of the grade expects:
+// three channels at w by h, every value finite and in 0..1. An image that came back with another
+// size is resampled; one with other channels keeps its first three (a single channel becomes grey).
+inline void after_overlay(Image& img, int w, int h) {
+  if (img.c != 3 || img.w != w || img.h != h || img.d.size() != (size_t)w * h * 3) {
+    Image fixed(w, h, 3);
+    if (img.w > 0 && img.h > 0 && img.c > 0 && img.d.size() == (size_t)img.w * img.h * img.c) {
+      const Image r = resize(img, w, h, Filter::Tent);
+      for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+          for (int k = 0; k < 3; ++k) fixed.at(x, y, k) = r.at(x, y, r.c >= 3 ? k : 0);
+    }
+    img = std::move(fixed);
+  }
+  for (float& v : img.d) v = v > 0.0f ? (v < 1.0f ? v : 1.0f) : 0.0f;  // NaN becomes 0
+}
+}  // namespace impl
+
 // ---------------------------------------------------------------------------------------------
 // Denoiser
 // ---------------------------------------------------------------------------------------------
@@ -727,6 +794,23 @@ struct DenoiseParams {
   float sigma_z = 1.0f;        // depth tolerance, in units of how far the surface's own slope moves depth
   float firefly = 4.0f;        // a half-buffer value this many times above its surroundings is a stray sample; 0 keeps all
   float albedo_floor = 0.02f;  // added to albedo before dividing, so black surfaces do not blow up
+  // Three repairs for what one frame's feature buffers cannot describe. All are off at 0, and the
+  // frame is then filtered exactly as before.
+  float keep_motion = 0.0f;    // pixels; try 3. A surface that travels further than this during the exposure keeps
+                               // its unfiltered samples, and so does everything on its path: depth, id and motion
+                               // are taken at shutter open, so the filter would cut a staircase along the
+                               // shutter-open outline and smear the streak. Grain inside a streak is not seen.
+                               // Reads Frame::motion.
+  float defocus = 0.0f;        // share of a pixel's blur circle; try 0.5. After filtering, a pixel the lens has thrown
+                               // out of focus is averaged over this share of its own circle of confusion, which
+                               // removes the speckle sixteen lens samples leave in a wide blur. Sharp pixels are
+                               // not touched. Needs the camera: denoise(ctx, frame, params) or denoise_with(params).
+  float flat_normal = 0.0f;    // try 0.85. Frame::normal is the shading normal, relief included, so on a rough
+                               // surface few neighbours count as the same surface and little is averaged. With
+                               // this set, a pixel whose 7 x 7 neighbourhood agrees on a direction (the mean of
+                               // its normals is at least this long) is steered by that mean instead. Corners and
+                               // edges, where the neighbourhood disagrees, keep their own. Frame::normal itself
+                               // is not changed, and texture is not at stake: it is in the albedo.
 };
 
 namespace impl {
@@ -741,6 +825,150 @@ inline const float* exp_table() {  // exp(-x) for x in [0, 8) in steps of 1/32
   return e.t;
 }
 inline float clean(float v) { return std::isfinite(v) && v > 0.0f ? v : 0.0f; }
+
+// Box filter of radius r on a one-channel field, in place: the largest value in the box when
+// `grow` is set (which spreads a mask by r pixels), otherwise the mean (which feathers it).
+inline void box_pass(std::vector<float>& m, int w, int h, int r, bool grow) {
+  std::vector<float> tmp(m.size());
+  for (int pass = 0; pass < 2; ++pass) {
+    const bool horizontal = pass == 0;
+    parallel_for(0, h, [&](int y, int) {
+      for (int x = 0; x < w; ++x) {
+        float acc = 0;
+        int cnt = 0;
+        for (int k = -r; k <= r; ++k) {
+          const int xx = horizontal ? x + k : x, yy = horizontal ? y : y + k;
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const float v = m[(size_t)yy * w + xx];
+          acc = grow ? std::max(acc, v) : acc + v;
+          ++cnt;
+        }
+        tmp[(size_t)y * w + x] = grow ? acc : acc / (float)cnt;
+      }
+    }, 16);
+    m.swap(tmp);
+  }
+}
+
+// What moves during the exposure. Frame::motion holds, for the surface seen through each pixel
+// centre at shutter open, how far it travels on screen while the shutter is open (open minus
+// close, in pixels). Every pixel that travels further than `threshold` spreads a weight of 1
+// evenly along the straight line to where it ends. The weights that land on a pixel add up to
+// the share of the exposure for which something moving covers it: 1 in the middle of a streak,
+// falling to 0 at its two ends. `mask` is 1 where that share is above an eighth and one pixel
+// around, and fades out with the streak and over the next two pixels, so kept samples meet
+// filtered ones without a seam and still surroundings keep no grain. `hard` marks where the
+// mask is above a half. Returns false if nothing moves.
+inline bool swept_mask(const Image& motion, float threshold, std::vector<uint8_t>& hard, std::vector<float>& mask) {
+  const int w = motion.w, h = motion.h;
+  const size_t n = (size_t)w * h;
+  mask.assign(n, 0.0f);
+  bool any = false;
+  const float t2 = threshold * threshold, longest = (float)(w + h);
+  for (int y = 0; y < h; ++y)  // on one thread: the lines cross each other
+    for (int x = 0; x < w; ++x) {
+      const float* v = motion.px(x, y);
+      const float len2 = v[0] * v[0] + v[1] * v[1];
+      if (!(len2 > t2) || !std::isfinite(len2)) continue;
+      const float len = std::sqrt(len2), run = std::min(len, longest);
+      const int steps = (int)std::ceil(run);
+      const float k = run / (len * (float)steps), share = 1.0f / (float)(steps + 1);
+      for (int i = 0; i <= steps; ++i) {
+        const int xx = (int)std::floor((float)x + 0.5f - v[0] * k * (float)i), yy = (int)std::floor((float)y + 0.5f - v[1] * k * (float)i);
+        if (xx < 0 || yy < 0 || xx >= w || yy >= h) break;
+        mask[(size_t)yy * w + xx] += share;
+      }
+      any = true;
+    }
+  if (!any) return false;
+  for (float& v : mask) v = saturate(v * 8.0f);
+  box_pass(mask, w, h, 1, true);
+  hard.resize(n);
+  for (size_t i = 0; i < n; ++i) hard[i] = mask[i] > 0.5f ? 1 : 0;
+  box_pass(mask, w, h, 1, true);
+  box_pass(mask, w, h, 1, false);
+  return true;
+}
+
+// Depth of field. Sixteen lens samples cannot fill a blur circle sixty pixels across, so the
+// out-of-focus parts of a frame are its noisiest, and their sharp depth buffer stops the filter
+// from cleaning them. They are also the parts with no fine detail left. Each pixel is averaged
+// over an ellipse that is `share` of its own circle of confusion. A neighbour only counts if its
+// own blur reaches the pixel, and the radius grows from zero with the distance to the nearest
+// sharp pixel, so nothing sharp bleeds into the blur, nothing in focus is touched, and there is
+// no seam around a sharp object in front of a soft background.
+inline void defocus_average(Image& col, const Image& depth, const Camera& cam, float share) {
+  const int w = col.w, h = col.h;
+  if (!(cam.fstop > 0) || !(share > 0) || depth.w != w || depth.h != h || depth.c != 1) return;
+  const float fd = cam.focus_distance(), aperture = cam.focal_mm * 0.001f / cam.fstop;  // lens diameter, metres
+  const float half_w = cam.sensor_mm / (2.0f * cam.focal_mm), half_h = half_w * (float)h / (float)w;
+  const float r_max = 0.02f * (float)h, sq = std::max(1.0f, cam.squeeze);
+  const float to_px = 0.5f * aperture / fd * cam.focal_mm / cam.sensor_mm * (float)w;
+  Image rad(w, h, 1);
+  std::vector<uint8_t> any_row((size_t)h, 0);
+  parallel_for(0, h, [&](int y, int) {
+    for (int x = 0; x < w; ++x) {
+      const float px = (2.0f * (((float)x + 0.5f) / (float)w + cam.shift.x) - 1.0f) * half_w;
+      const float py = (1.0f - 2.0f * (((float)y + 0.5f) / (float)h + cam.shift.y)) * half_h;
+      const float d = depth.at(x, y);
+      // Depth is distance along the ray; blur depends on distance along the lens axis. Sky is far away.
+      const float z = std::isfinite(d) && d < 1e30f ? std::max(d, 1e-6f) / std::sqrt(1.0f + px * px + py * py) : 1.0e6f;
+      const float coc = to_px * std::fabs(z - fd) / z;  // radius of the blur circle, pixels
+      const float r = std::min(r_max, std::max(0.0f, share * (coc - 1.5f)));
+      rad.at(x, y) = r;
+      if (r >= 0.5f) any_row[(size_t)y] = 1;
+    }
+  }, 16);
+  bool any = false;
+  for (uint8_t a : any_row) any = any || a;
+  if (!any) return;
+  {
+    // Distance to the nearest pixel that is in focus, by two sweeps (chamfer distance).
+    Image dist(w, h, 1);
+    for (int y = 0; y < h; ++y)
+      for (int x = 0; x < w; ++x) dist.at(x, y) = rad.at(x, y) < 0.5f ? 0.0f : 1.0e4f;
+    auto relax = [&](int x, int y, int dx, int dy, float c) {
+      const int xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= w || yy >= h) return;
+      dist.at(x, y) = std::min(dist.at(x, y), dist.at(xx, yy) + c);
+    };
+    for (int y = 0; y < h; ++y)
+      for (int x = 0; x < w; ++x) { relax(x, y, -1, 0, 1); relax(x, y, 0, -1, 1); relax(x, y, -1, -1, 1.414f); relax(x, y, 1, -1, 1.414f); }
+    for (int y = h - 1; y >= 0; --y)
+      for (int x = w - 1; x >= 0; --x) { relax(x, y, 1, 0, 1); relax(x, y, 0, 1, 1); relax(x, y, 1, 1, 1.414f); relax(x, y, -1, 1, 1.414f); }
+    for (int y = 0; y < h; ++y)
+      for (int x = 0; x < w; ++x) rad.at(x, y) = std::min(rad.at(x, y), 0.7f * std::max(0.0f, dist.at(x, y) - 1.0f));
+  }
+  // Forty taps on a spiral that fills the disc evenly, twice, the second time turned.
+  const int N = 40;
+  for (int pass = 0; pass < 2; ++pass) {
+    float tx[N], ty[N], td[N];
+    for (int i = 0; i < N; ++i) {
+      td[i] = std::sqrt(((float)i + 0.5f) / (float)N);
+      const float a = 2.39996323f * (float)i + (pass ? 1.2f : 0.0f);
+      tx[i] = td[i] * std::cos(a) / sq;
+      ty[i] = td[i] * std::sin(a);
+    }
+    const Image src = col;
+    parallel_for(0, h, [&](int y, int) {
+      for (int x = 0; x < w; ++x) {
+        const float r = rad.at(x, y);
+        if (r < 0.5f) continue;
+        Vec3 sum = src.rgb(x, y);
+        float wsum = 1;
+        for (int i = 0; i < N; ++i) {
+          const int xx = x + (int)std::lround(tx[i] * r), yy = y + (int)std::lround(ty[i] * r);
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const float wgt = saturate((rad.at(xx, yy) - 0.6f * r * td[i]) / (0.25f * r + 1e-3f));
+          if (wgt <= 0) continue;
+          sum += src.rgb(xx, yy) * wgt;
+          wsum += wgt;
+        }
+        col.set(x, y, sum / wsum);
+      }
+    }, 8);
+  }
+}
 }  // namespace impl
 
 // Cleans frame.color in place. The method is an edge-avoiding a-trous wavelet filter (Dammertz et
@@ -759,7 +987,16 @@ inline float clean(float v) { return std::isfinite(v) && v > 0.0f ? v : 0.0f; }
 // difference is near zero and nothing is blurred. Sky pixels (depth INF) only mix with sky.
 // Missing buffers are skipped: with no halves the noise is estimated from the neighbourhood, with
 // no albedo, normal or depth those tests are simply left out.
-inline void denoise(Frame& f, const DenoiseParams& prm = DenoiseParams()) {
+// Three options, all off by default (see DenoiseParams):
+//   keep_motion  what moves further than that many pixels during the exposure is found from
+//                Frame::motion, left out of the averages of what stands still, and given back its
+//                unfiltered samples at the end
+//   defocus      the last step: out-of-focus pixels are averaged over a share of their blur
+//                circle. `cam` is the lens the frame was shot with; without one this is skipped.
+//   flat_normal  in step 4, a pixel on a flat face is steered by the mean normal of its 7 x 7
+//                neighbourhood instead of its own, so relief in the shading normal no longer
+//                keeps the face's pixels apart
+inline void denoise(Frame& f, const DenoiseParams& prm, const Camera* cam) {
   Image& col = f.color;
   const int w = col.w, h = col.h;
   if (col.empty() || col.c != 3 || w < 3 || h < 3) return;
@@ -771,6 +1008,13 @@ inline void denoise(Frame& f, const DenoiseParams& prm = DenoiseParams()) {
   using impl::clean;
 
   for (float& v : col.d) v = clean(v);
+
+  // What moves, and the samples as rendered, which it gets back at the end.
+  std::vector<uint8_t> moving;
+  std::vector<float> keep;
+  Image raw;
+  if (prm.keep_motion > 0 && fits(f.motion, 2) && impl::swept_mask(f.motion, prm.keep_motion, moving, keep)) raw = col;
+  const uint8_t* mv = raw.empty() ? nullptr : moving.data();
   auto albedo_at = [&](size_t i) {
     if (!has_alb) return Vec3(1);
     const float* a = &f.albedo.d[i * 3];
@@ -925,7 +1169,36 @@ inline void denoise(Frame& f, const DenoiseParams& prm = DenoiseParams()) {
   std::vector<float> irr2(n * 3), lum2(n), var2(n);
   const float* E = impl::exp_table();
   const float K[5] = {1.0f / 16, 1.0f / 4, 3.0f / 8, 1.0f / 4, 1.0f / 16};
-  const float* nrm = has_nrm ? f.normal.d.data() : nullptr;
+  // Relief in the shading normal tells the pixels of one flat face apart. With flat_normal set, a
+  // pixel whose 7 x 7 neighbourhood agrees on a direction is steered by the neighbourhood's mean.
+  // Normals shorter than a half (sky, or a volume that took most of the samples) take no part.
+  std::vector<float> flat;
+  if (prm.flat_normal > 0 && has_nrm) {
+    std::vector<float> sum[4];
+    for (auto& v : sum) v.assign(n, 0.0f);
+    const float* src = f.normal.d.data();
+    parallel_for(0, h, [&](int y, int) {
+      for (int x = 0; x < w; ++x) {
+        const size_t i = (size_t)y * w + x;
+        const float* q = src + i * 3;
+        if (!(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] > 0.25f)) continue;
+        sum[0][i] = q[0]; sum[1][i] = q[1]; sum[2][i] = q[2]; sum[3][i] = 1.0f;
+      }
+    }, 16);
+    const std::vector<float> own = sum[3];
+    for (auto& v : sum) impl::box_pass(v, w, h, 3, false);
+    flat = f.normal.d;
+    parallel_for(0, h, [&](int y, int) {
+      for (int x = 0; x < w; ++x) {
+        const size_t i = (size_t)y * w + x;
+        if (!(own[i] > 0) || !(sum[3][i] > 0)) continue;
+        const float mx = sum[0][i] / sum[3][i], my = sum[1][i] / sum[3][i], mz = sum[2][i] / sum[3][i];
+        const float len = std::sqrt(mx * mx + my * my + mz * mz);
+        if (len >= prm.flat_normal) { flat[i * 3] = mx / len; flat[i * 3 + 1] = my / len; flat[i * 3 + 2] = mz / len; }
+      }
+    }, 16);
+  }
+  const float* nrm = has_nrm ? (flat.empty() ? f.normal.d.data() : flat.data()) : nullptr;
   const uint8_t* sk = sky.data();
   for (int it = 0; it < prm.iterations; ++it) {
     const int s = 1 << it;
@@ -967,6 +1240,7 @@ inline void denoise(Frame& f, const DenoiseParams& prm = DenoiseParams()) {
             if (xx < 0 || xx >= w || (dx == 0 && dy == 0)) continue;
             const size_t j = (size_t)yy * w + xx;
             if (sk[j] != ski) continue;
+            if (mv && mv[j] != mv[i]) continue;  // a streak and what stands still do not mix
             float wt = K[dy + 2] * K[dx + 2];
             if (np) {
               const float* nq = nrm + j * 3;
@@ -1002,8 +1276,20 @@ inline void denoise(Frame& f, const DenoiseParams& prm = DenoiseParams()) {
       out.set(x, y, Vec3(irr[i * 3], irr[i * 3 + 1], irr[i * 3 + 2]) * albedo_at(i));
     }
   }, 16);
+  // The two options, after whichever way the filtered picture was finished.
+  auto finish = [&]() {
+    if (mv)
+      parallel_for(0, h, [&](int y, int) {
+        for (int x = 0; x < w; ++x) {
+          const float k = keep[(size_t)y * w + x];
+          if (k > 0) col.set(x, y, lerp(col.rgb(x, y), raw.rgb(x, y), k));
+        }
+      }, 16);
+    if (cam && prm.defocus > 0 && has_dep) impl::defocus_average(col, f.depth, *cam, prm.defocus);
+  };
   if (!has_dep && !has_nrm) {
     col.d.swap(out.d);
+    finish();
     return;
   }
   // 5. Put soft edges back. The colour of a pixel on a silhouette is a mix of the two surfaces it
@@ -1047,6 +1333,22 @@ inline void denoise(Frame& f, const DenoiseParams& prm = DenoiseParams()) {
       col.set(x, y, result);
     }
   }, 16);
+  finish();
+}
+inline void denoise(Frame& f, const DenoiseParams& prm = DenoiseParams()) { denoise(f, prm, nullptr); }
+
+// The same with a film's context: nothing in guide mode or when ctx.q.denoise is false, and the
+// shot's lens from ctx.cam for DenoiseParams::defocus (not used when ctx.q.depth_of_field is off,
+// because the frame then has no blur).
+inline void denoise(const PostCtx& ctx, Frame& f, const DenoiseParams& prm) {
+  if (ctx.mode == Mode::Guide || !ctx.q.denoise) return;
+  denoise(f, prm, ctx.q.depth_of_field ? &ctx.cam : nullptr);
+}
+// A denoiser for Film::denoise with settings of your own:
+//   lk::post::DenoiseParams p;  p.keep_motion = 3;  p.defocus = 0.5f;
+//   film.denoise = lk::post::denoise_with(p);
+inline DenoiseFn denoise_with(const DenoiseParams& prm) {
+  return [prm](const PostCtx& ctx, Frame& f) { denoise(ctx, f, prm); };
 }
 
 }  // namespace post
@@ -1062,7 +1364,9 @@ inline void denoise_frame(const PostCtx& ctx, Frame& frame) {
 
 // Applies the look to frame.color and returns sRGB-encoded RGB in [0, 1] at ctx.out_w by ctx.out_h
 // (the frame's own size if those are zero). Reads nothing but frame.color. In guide mode it only
-// resamples without overshoot and encodes, so flat key colours come out exact.
+// resamples without overshoot and encodes, so flat key colours come out exact, and Look::overlay
+// is not called. To put a title into the picture set Look::overlay; do not draw on `display`
+// afterwards, which leaves the title on top of the grain.
 inline void grade_frame(const Look& look, const PostCtx& ctx, const Frame& frame, Image& display) {
   const Image& src = frame.color;
   const int fw = src.w, fh = src.h;
@@ -1134,23 +1438,14 @@ inline void grade_frame(const Look& look, const PostCtx& ctx, const Frame& frame
     }, 16);
   }
 
-  if (look.grain > 0) {
-    const Image noise = post::grain_field(ow, oh, look.grain_size * (float)oh / 1080.0f, ctx.seed, (uint32_t)ctx.f.frame);
-    const float cm = saturate(look.grain_chroma), mono = (1.0f - cm) / std::sqrt(3.0f);
-    // Mixing a shared pattern with per-channel ones changes the deviation; scale it back to 1.
-    const float amount = look.grain / std::sqrt(sqr(1.0f - cm) + cm * cm + 2.0f * cm * (1.0f - cm) / std::sqrt(3.0f));
-    parallel_for(0, oh, [&](int y, int) {
-      float* p = img.px(0, y);
-      const float* g = noise.px(0, y);
-      for (int x = 0; x < ow; ++x, p += 3, g += 3) {
-        float l = saturate(luminance(Vec3(p[0], p[1], p[2])));
-        // Full strength at mid grey, a quarter at black and at white, as in a film print.
-        float k = amount * (0.25f + 3.0f * l * (1.0f - l));
-        float shared = (g[0] + g[1] + g[2]) * mono;
-        for (int c = 0; c < 3; ++c) p[c] = saturate(p[c] + k * (shared + cm * g[c]));
-      }
-    }, 16);
+  // The film's own drawing goes onto the finished picture here, before the grain, so that a title
+  // is part of the print: same grain, same fade, cut by the same bars.
+  if (look.overlay) {
+    look.overlay(ctx, img);
+    post::impl::after_overlay(img, ow, oh);
   }
+
+  post::apply_grain(img, look, ctx);
 
   if (look.fade > 0) {
     const float t = saturate(look.fade);

@@ -1,5 +1,6 @@
 // Tests for proc.h: numbers, not pictures. One line per check, non-zero exit if any fails.
 //   g++ -std=c++17 -O2 -Wall -Wextra -pthread -I films films/kit/tests/proc_test.cpp -o films/build/tests/proc_test
+#include <map>
 #include <unordered_map>
 
 #include "kit/proc.h"
@@ -447,6 +448,140 @@ int main() {
     check(far.base_color == m.base_color && distance(mean, far.base_color) < 0.02f,
           "brick far away is the average of brick up close: (%.3f %.3f %.3f) against (%.3f %.3f %.3f)", far.base_color.x,
           far.base_color.y, far.base_color.z, mean.x, mean.y, mean.z);
+  }
+
+  // ---- cut shapes: bevel_box, mesh_volume, cut_convex, shard ----
+  {
+    // Vertices in one place count as one. The number of edges that lack a partner running the other way: 0 for a closed solid.
+    auto open_edges = [](const Mesh& m) {
+      float tol = 1e-5f * std::max(1e-3f, length(m.bounds().size()));
+      std::vector<int> id(m.p.size());
+      for (size_t i = 0; i < m.p.size(); ++i) {
+        id[i] = (int)i;
+        for (size_t j = 0; j < i; ++j)
+          if (length2(m.p[i] - m.p[j]) < tol * tol) { id[i] = id[j]; break; }
+      }
+      std::map<std::pair<int, int>, int> count;
+      for (size_t f = 0; f + 2 < m.idx.size(); f += 3)
+        for (size_t k = 0; k < 3; ++k) {
+          int a = id[m.idx[f + k]], b = id[m.idx[f + (k + 1) % 3]];
+          if (a == b) continue;
+          ++count[{a, b}];
+          --count[{b, a}];
+        }
+      int open = 0;
+      for (const auto& e : count)
+        if (e.second != 0) ++open;
+      return open;
+    };
+    // How far any vertex stands outside the plane of any face: 0 for a convex solid wound outwards.
+    // Faces thinner than a hundredth of the solid are left out: rounding tilts the plane of a sliver.
+    auto proud = [](const Mesh& m) {
+      float worst = 0, size = length(m.bounds().size());
+      for (size_t f = 0; f + 2 < m.idx.size(); f += 3) {
+        Vec3 a = m.p[m.idx[f]], b = m.p[m.idx[f + 1]], c = m.p[m.idx[f + 2]], n = cross(b - a, c - a);
+        float len = length(n), longest = std::max(length(b - a), std::max(length(c - b), length(a - c)));
+        if (len <= 0.01f * size * longest) continue;
+        for (Vec3 q : m.p) worst = std::max(worst, dot(n / len, q - a));
+      }
+      return worst;
+    };
+    const Vec3 half(0.1075f, 0.0325f, 0.05125f);  // a brick
+    const float box_v = 8 * half.x * half.y * half.z;
+
+    Mesh plain = proc::bevel_box(half, 0);
+    check(plain.tris() == 12 && open_edges(plain) == 0 && std::fabs(proc::mesh_volume(plain) / box_v - 1) < 1e-5f,
+          "bevel_box with no bevel is the box: %d triangles, %d open edges, volume %.6g against %.6g", plain.tris(), open_edges(plain),
+          (double)proc::mesh_volume(plain), (double)box_v);
+
+    const float c = 0.004f;
+    Mesh worn = proc::bevel_box(half, c);
+    // The box less twelve edge prisms, where they overlap at the corners counted once, less the eight corner cuts.
+    const float want_v = box_v - 4 * c * c * (half.x + half.y + half.z) + 16.0f / 3.0f * c * c * c;
+    Aabb wb = worn.bounds();
+    bool unit_axes = worn.n.size() == worn.p.size(), uv_in = worn.uv.size() == worn.p.size();
+    for (Vec3 n : worn.n) unit_axes = unit_axes && std::fabs(length(n) - 1) < 1e-6f && std::fabs(max_comp(vabs(n)) - 1) < 1e-6f;
+    for (Vec2 uv : worn.uv) uv_in = uv_in && uv.x >= 0 && uv.x <= 1 && uv.y >= 0 && uv.y <= 1;
+    check(worn.p.size() == 24 && worn.tris() == 44 && open_edges(worn) == 0 && proud(worn) < 1e-7f,
+          "bevel_box is closed and convex: %zu vertices, %d triangles, %d open edges, %.2g m proud", worn.p.size(), worn.tris(),
+          open_edges(worn), (double)proud(worn));
+    check(std::fabs(proc::mesh_volume(worn) / want_v - 1) < 1e-4f && distance(wb.lo, -half) < 1e-7f && distance(wb.hi, half) < 1e-7f,
+          "bevel_box loses what its bevels cut and keeps its size: volume %.4f%% of the box, wanted %.4f%%", 100.0 * proc::mesh_volume(worn) / box_v,
+          100.0 * want_v / box_v);
+    check(unit_axes && uv_in, "bevel_box keeps face normals and 0..1 texture coordinates on all 24 vertices%s", "");
+    Mesh most = proc::bevel_box(half, 10.0f);
+    check(open_edges(most) == 0 && proud(most) < 1e-7f && proc::mesh_volume(most) > 0.3f * box_v,
+          "bevel_box holds an oversized bevel to what the box allows: volume %.1f%% of the box", 100.0 * proc::mesh_volume(most) / box_v);
+
+    Mesh inside_out = plain;
+    for (size_t f = 0; f + 2 < inside_out.idx.size(); f += 3) std::swap(inside_out.idx[f + 1], inside_out.idx[f + 2]);
+    check(std::fabs(proc::mesh_volume(shape::box(Vec3(1, 2, 3))) - 48) < 1e-4f && proc::mesh_volume(inside_out) < 0,
+          "mesh_volume: a 2 x 4 x 6 box holds %.4f and a mesh wound inside out is negative (%.3g)",
+          (double)proc::mesh_volume(shape::box(Vec3(1, 2, 3))), (double)proc::mesh_volume(inside_out));
+
+    // A plane across the box: each side closed, the two sides add up, the cap marked.
+    const Mesh big = shape::box(Vec3(1, 2, 3));
+    const Vec3 cut_n = normalize(Vec3(1, 0.3f, -0.2f));
+    const float cut_d = 0.35f;
+    Mesh lo = proc::cut_convex(big, cut_n, cut_d), hi = proc::cut_convex(big, -cut_n, -cut_d);
+    float over = -1e9f;
+    for (Vec3 q : lo.p) over = std::max(over, dot(cut_n, q) - cut_d);
+    int caps = 0, cap_ok = 0, skin_ok = 0;
+    for (size_t i = 0; i < lo.p.size(); ++i) {
+      if (lo.uv[i].x > 1.5f) { ++caps; cap_ok += distance(lo.n[i], cut_n) < 1e-6f && std::fabs(dot(cut_n, lo.p[i]) - cut_d) < 1e-5f; }
+      else skin_ok += lo.uv[i].x >= -1e-6f && lo.uv[i].x <= 1 + 1e-6f && std::fabs(length(lo.n[i]) - 1) < 1e-5f;
+    }
+    check(open_edges(lo) == 0 && open_edges(hi) == 0 && proud(lo) < 1e-5f && proud(hi) < 1e-5f && over < 1e-5f,
+          "cut_convex leaves two closed convex solids: %d and %d open edges, kept side reaches %.2g m past the plane", open_edges(lo),
+          open_edges(hi), (double)over);
+    check(std::fabs(proc::mesh_volume(lo) + proc::mesh_volume(hi) - 48) < 1e-3f && proc::mesh_volume(lo) > 1 && proc::mesh_volume(hi) > 1,
+          "cut_convex: the two sides add up to the whole: %.4f + %.4f = %.4f of 48", (double)proc::mesh_volume(lo), (double)proc::mesh_volume(hi),
+          (double)(proc::mesh_volume(lo) + proc::mesh_volume(hi)));
+    check(caps >= 4 && cap_ok == caps && skin_ok == (int)lo.p.size() - caps,
+          "cut_convex marks the cap: %d cap vertices carry the plane's normal and cap_uv, %d skin vertices keep theirs", caps, skin_ok);
+    // A corner struck off a cube takes a tetrahedron with three legs of t.
+    const float t = 0.6f;
+    Mesh nipped = proc::cut_convex(shape::box(Vec3(1)), Vec3(1, 1, 1), (3 - t) / std::sqrt(3.0f));
+    check(std::fabs(proc::mesh_volume(nipped) - (8 - t * t * t / 6)) < 1e-4f && open_edges(nipped) == 0,
+          "cut_convex: a corner cut takes t^3/6: volume %.5f, wanted %.5f", (double)proc::mesh_volume(nipped), (double)(8 - t * t * t / 6));
+    Mesh all = proc::cut_convex(big, Vec3(0, 1, 0), 5), none = proc::cut_convex(big, Vec3(0, 1, 0), -5);
+    check(all.p.size() == big.p.size() && all.idx == big.idx && none.tris() == 0 && none.p.empty(),
+          "cut_convex returns the mesh when the plane misses it and nothing when it is all on the far side: %d and %d triangles", all.tris(),
+          none.tris());
+    // A plane exactly through eight of a bevelled box's vertices and along its faces' diagonals.
+    Mesh through = proc::cut_convex(proc::bevel_box(Vec3(1), 0.25f), Vec3(1, 1, 0), 0);
+    check(open_edges(through) == 0 && std::fabs(proc::mesh_volume(through) / proc::mesh_volume(proc::bevel_box(Vec3(1), 0.25f)) - 0.5f) < 1e-4f,
+          "cut_convex through vertices and edges still closes: %d open edges, %.3f%% of the solid kept", open_edges(through),
+          100.0 * proc::mesh_volume(through) / proc::mesh_volume(proc::bevel_box(Vec3(1), 0.25f)));
+
+    // Shards: closed, convex, inside their box, smaller than it, and the same for the same seed.
+    int open_n = 0, out_n = 0, cut_small = 0, slivers = 0;
+    float least = 1, most_v = 0, proud_worst = 0;
+    for (uint32_t seed = 1; seed <= 300; ++seed) {
+      Mesh sh = proc::shard(seed, half);
+      float v = proc::mesh_volume(sh) / box_v;
+      Aabb b = sh.bounds();
+      bool in_box = b.lo.x >= -half.x - 1e-6f && b.lo.y >= -half.y - 1e-6f && b.lo.z >= -half.z - 1e-6f && b.hi.x <= half.x + 1e-6f &&
+                    b.hi.y <= half.y + 1e-6f && b.hi.z <= half.z + 1e-6f;
+      if (open_edges(sh) != 0) ++open_n;
+      if (!in_box || sh.n.size() != sh.p.size()) ++out_n;
+      if (v < 0.9f) ++cut_small;
+      if (v < 0.02f) ++slivers;
+      least = std::min(least, v); most_v = std::max(most_v, v);
+      proud_worst = std::max(proud_worst, proud(sh));
+    }
+    std::printf("note shards: %d not closed, %d outside their box, worst vertex %.3g m proud of a face\n", open_n, out_n, (double)proud_worst);
+    check(open_n == 0 && out_n == 0 && slivers == 0 && most_v <= 1 + 1e-5f && cut_small > 240 && proud_worst < 3e-6f,
+          "300 shards are closed, convex and inside their box: volume %.0f%% to %.0f%% of the box, %d under 90%%, %.2g m proud at worst",
+          100.0 * least, 100.0 * most_v, cut_small, (double)proud_worst);
+    Mesh s1 = proc::shard(7, half), s2 = proc::shard(7, half), s3 = proc::shard(8, half);
+    bool same = s1.p.size() == s2.p.size() && s1.idx == s2.idx, differs = s1.p.size() != s3.p.size();
+    for (size_t i = 0; same && i < s1.p.size(); ++i) same = s1.p[i] == s2.p[i];
+    for (size_t i = 0; !differs && i < s1.p.size(); ++i) differs = !(s1.p[i] == s3.p[i]);
+    check(same && differs, "shard: the same seed gives the same mesh and another seed another (%zu vertices)", s1.p.size());
+    Mesh flake = proc::shard(3, Vec3(0.02f, 0.002f, 0.015f), 4, 0.6f);
+    check(open_edges(flake) == 0 && proc::mesh_volume(flake) > 0, "shard of a thin box is a closed flake: %d triangles, %.2f mm thick", flake.tris(),
+          1000.0 * flake.bounds().size().y);
   }
 
   // ---- speed (one thread, shared machine; printed for the record, not checked) ----

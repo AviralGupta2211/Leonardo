@@ -556,6 +556,9 @@ int main(int argc, char** argv) {
   if (argc == 3 && std::string(argv[1]) == "--score-only") return score(argv[2]) ? 0 : 1;
 
   Film film("flood", 1920, 804, 24);
+  // What a saved frame of this film is: raise it with any change to this file that can alter a
+  // rendered frame, so that frames saved before are rendered again and never taken for current.
+  film.scene_revision = "1";
   film.seed = 7;
   film.build = build;
 
