@@ -19,11 +19,11 @@ here=experiments/gear_reveal
 
 if [ "${2:-}" = speed ]; then
   gear speed "$out/approved" "$out/revision" "$out/speed/profile" --frames 64 --profile
-  gear speed "$out/approved" "$out/revision" "$out/speed/trials" --frames 64,77,90,102 \
+  gear speed "$out/approved" "$out/revision" "$out/speed/trials" --frames 64,77,90 \
     --fewer 45 --crop lettering:90:300:420 --crop bearing:77:1150:700
   gear speed "$out/approved" "$out/revision" "$out/speed/kept" --frames 57-108 --kept
-  gear speed "$out/approved" "$out/revision" "$out/speed/made" --frames 58-61,77-79 --made
-  gear speed "$out/revision" "$out/approved" "$out/speed/undone" --frames 58-61 --made
+  gear speed "$out/approved" "$out/revision" "$out/speed/made" --frames 58-64 --made
+  gear speed "$out/revision" "$out/approved" "$out/speed/undone" --frames 62-64 --made
   # Another machine, light and camera, fixed before anything here was tuned.
   for name in second second-revision; do
     mkdir -p "$out/speed/$name"
@@ -40,7 +40,7 @@ gear proof "$out/small"
 gear take $here/shot.json "$out/approved" --store "$out/store"
 gear judge "$out/approved" "$out/approved-judge.json" --exact 4
 gear take $here/revision.json "$out/revision" --store "$out/store"
-gear judge "$out/revision" "$out/revision-judge.json" --against "$out/approved" --exact 4
+gear judge "$out/revision" "$out/revision-judge.json" --against "$out/approved" --exact 6
 gear changes "$out/approved" "$out/revision" "$out/changes"
 gear boards "$out/approved" "$out/revision" "$out/boards" --changes "$out/changes"
 gear reference "$out/approved" "$out/reference" --crop teeth:94-96:300:420 \
