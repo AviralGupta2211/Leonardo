@@ -55,14 +55,21 @@ def positions():
     spans = [57.5] * 142
     for x, y in [(13, 37), (76, 83), (109, 118)]:
         spans[x - 1 : y - 1] = [43.5] * (y - x)
-    return spans, [np.full((8, 9), 100 if v > 50 else 30, np.uint8) for v in spans]
+    # The blade moves down three rows. Fixed bright and dark reference bands
+    # on both sides distinguish travel from a global change in gain.
+    patches = []
+    for v in spans:
+        blade = np.full((8, 9), 30, np.uint8)
+        blade[: 5 if v > 50 else 2] = 100
+        patches.append(blade)
+    return spans, patches
 
 
 @pytest.mark.parametrize("code,last", [(72, 118), (58, 119)])
 def test_keep_blur_uncertainty_and_actual_bracket(code, last):
     s, p = positions()
     s[117] = None
-    p[117][:] = code
+    p[117][2:5] = code
     events = e.impacts(s, p)
     assert [v["frame"] for v in events] == [13, 37, 76, 83, 109, last]
     assert events[-1]["bracket"] == [117, 119]
@@ -74,7 +81,7 @@ def test_unsupported_contact_is_a_failure(fault):
     s, p = positions()
     if fault == "even":
         s[117] = None
-        p[117][:] = 65
+        p[117][2:5] = 65
     elif fault == "blank":
         p[12] = p[11]
     elif fault == "double":
@@ -86,6 +93,69 @@ def test_unsupported_contact_is_a_failure(fault):
         s[108:117] = [57.5] * 9
     with pytest.raises(ValueError):
         e.impacts(s, p)
+
+
+@pytest.mark.parametrize(
+    "fault", ["gain", "constant", "one_side", "missing_gap", "partial", "loss", "end"]
+)
+def test_no_timing_from_unreliable_evidence(fault):
+    spans, patches = positions()
+    spans[117] = None
+    gaps = [None] * len(spans)
+    patches[117][2:5] = 72
+    if fault == "gain":
+        patches[117][2:] = 72
+    elif fault == "constant":
+        for p, value in zip(patches[116:119], [30, 72, 100], strict=True):
+            p[:] = value
+    elif fault == "one_side":
+        patches[117][5:, 4:] = 72
+    elif fault == "missing_gap":
+        gaps.pop()
+    elif fault == "partial":
+        gaps[116] = {"state": "closed"}
+    elif fault == "loss":
+        spans[3:6] = [None] * 3
+    else:
+        spans[128:] = [None] * 14
+    with pytest.raises(ValueError):
+        e.impacts(spans, patches, gaps)
+
+
+@pytest.mark.parametrize("fault", ["exposure", "reversed", "one end", "one half"])
+def test_adjacent_blade_requires_spatial_change_and_consistent_pads(fault):
+    s, p = positions()
+    pads = [None] * len(s)
+    if fault == "exposure":
+        p[12] = p[11] // 2
+    elif fault == "one half":
+        p[12][:, :4] = p[11][:, :4] // 2
+    else:
+        pads[11] = {"state": "closed"}
+        if fault == "reversed":
+            pads[12] = {"state": "open"}
+    with pytest.raises(ValueError, match="stationary blade|pin gap contradicts"):
+        e.impacts(s, p, pads)
+
+
+@pytest.mark.parametrize(
+    "levels,gain", [((235, 175, 120), 1.45), ((230, 180, 140), 1.4), ((200, 120, 40), 2.0)]
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_clipped_gain_is_not_travel(levels, gain, reverse):
+    s, p = positions()
+    dim = np.repeat(np.array(levels, np.uint8), [30, 15, 31])[:, None].repeat(90, axis=1)
+    bright = np.clip(np.rint(dim * gain), 0, 255).astype(np.uint8)
+    assert bright[0, 0] == 255 and bright[-1, 0] < 255
+    p[11:13] = [dim, bright] if reverse else [bright, dim]
+    with pytest.raises(ValueError, match="stationary blade"):
+        e.impacts(s, p)
+
+
+def test_finger_may_hide_blade_after_last_live_shot():
+    spans, patches = positions()
+    spans[129:] = [None] * 13
+    assert [r["frame"] for r in e.impacts(spans, patches)] == [13, 37, 76, 83, 109, 118]
 
 
 @pytest.mark.parametrize("length", [3999, 5024])

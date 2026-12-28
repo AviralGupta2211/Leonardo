@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import re
 import sys
 import tempfile
 from pathlib import Path
@@ -192,12 +191,10 @@ def main(args):
     p.add_argument("--frames", type=int, nargs="+", choices=range(1, direct.DETAIL + 1))
     p.add_argument("--verify", action="store_true")
     a = p.parse_args(args)
-    if a.verify and a.owner is None:
-        p.error("--verify requires the original --owner receipt")
-    if a.owner is not None and not re.fullmatch("[0-9a-f]{64}", a.owner):
-        p.error("--owner requires a lowercase SHA-256 receipt")
+    seal = stock.camera_owner(p, a)
     root = a.root.absolute()
-    seal = create(root, a.width, a.samples) if a.owner is None else a.owner
+    if seal is None:
+        seal = create(root, a.width, a.samples)
     if a.verify:
         reopen(root, seal)
         print("VERIFIED", seal)

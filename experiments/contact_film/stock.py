@@ -7,6 +7,7 @@ Operate on stationary directories owned by one trusted local operator.
 
 import hashlib
 import math
+import re
 import shutil
 import struct
 from pathlib import Path
@@ -14,6 +15,15 @@ from pathlib import Path
 from .plate import digest, fresh, need, physical, read
 
 HERE = Path(__file__).resolve().parent
+
+
+def camera_owner(parser, args):
+    """Only an intentional first capture may start without a receipt."""
+    if args.verify and args.owner is None:
+        parser.error("--verify requires the original --owner receipt")
+    if args.owner is not None and not re.fullmatch("[0-9a-f]{64}", args.owner):
+        parser.error("--owner requires a lowercase SHA-256 receipt")
+    return args.owner
 
 
 def sources(names, iris=()):

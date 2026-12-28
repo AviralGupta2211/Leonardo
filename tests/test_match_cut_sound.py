@@ -163,6 +163,43 @@ def test_review_requires_its_own_picture(monkeypatch, tmp_path, live, mixes, fau
         sound.check(tmp_path, "After")
 
 
+@pytest.mark.parametrize("version", ["Before", "After"])
+@pytest.mark.parametrize("fault", ["gain", "saturation", "reversed"])
+def test_adjacent_switch_cannot_use_brightness_or_reversed_pads(live, version, fault):
+    altered = list(live)
+    if fault == "gain":
+        strip = blade(590)
+        strip[:528] = 200
+        strip[533:575] = 200
+        strip[575:590] = 120
+        strip[590:] = 40
+        pair = [np.rint(strip * k).astype(np.uint8) for k in (0.68, 0.97)]
+        assert [sound.observe._contact_span(v[:, :, ::-1]) for v in pair] == [59.5, 44.5]
+        altered[26:28] = pair
+    elif fault == "saturation":
+        dim = blade(590)
+        dim[:528] = 230
+        dim[533:575] = 230
+        dim[575:590] = 180
+        dim[590:] = 140
+        pair = [cv2.convertScaleAbs(dim, alpha=1.4), dim]
+        assert [sound.observe._contact_span(v[:, :, ::-1]) for v in pair] == [59.5, 44.5]
+        altered[26:28] = pair
+    else:
+        for i in (26, 27):
+            altered[i] = live[i].copy()
+            altered[i][545:610, 1116:1190] = 5
+        altered[27][570:576, 1142:1160] = 160
+    trace, pads = {}, {}
+    for kind, f in sound.direct.edit(version):
+        if kind == "Live":
+            im = altered[f - 1]
+            trace[f] = (sound.observe._contact_span(im[:, :, ::-1]), im[545:621, 1060:1150, 1])
+            pads[f] = sound.evaluate.pad_gap(im[:, :, 1])
+    with pytest.raises(ValueError, match="stationary blade|pin gap contradicts"):
+        sound._contacts(trace, pads)
+
+
 @pytest.mark.parametrize("fault", ["dim", "half", "residual"])
 def test_contrast_cannot_date_a_stationary_blade(monkeypatch, tmp_path, live, mixes, fault):
     frames, _ = delivery(monkeypatch, tmp_path, live, "After", mixes["After"])
@@ -187,7 +224,7 @@ def test_stationary_model_must_lose_to_blend():
     last, middle = first.copy(), first.copy()
     last[30:], middle[30:] = 125, 85
     with pytest.raises(ValueError, match="stationary edge"):
-        sound._blend(first, middle, last, 0.6)
+        sound.evaluate._blend(first, middle, last, 0.6)
 
 
 @pytest.mark.parametrize("fault", [None, "missing", "one strip", "late", "opposite"])
@@ -228,7 +265,7 @@ def test_dimmer_mark_cannot_open_a_stationary_slot(dy):
 
     # No change in the gap profile other than gain, even during camera recoil.
     images = [patch(0, 1, 19), patch(dy, 3, 19), patch(0, 1, 65)]
-    gaps = dict(zip((122, 123, 124), map(sound._gap, images), strict=True))
+    gaps = dict(zip((122, 123, 124), map(sound.evaluate.pad_gap, images), strict=True))
     assert [s["contrast"][0] for s in gaps.values()] == [14, 42, 60]
     assert [s["state"] for s in gaps.values()] == ["closed", "open", "open"]
     first = blade(575)[545:621, 1060:1150, 1]

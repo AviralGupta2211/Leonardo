@@ -11,10 +11,9 @@ from time import monotonic
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from experiments.contact_film import jewel, movement, plate, stock
+from experiments.contact_film import movement, plate, stock
 from experiments.contact_film.plate import digest, fresh, need
 from experiments.iris import delivery
-from experiments.iris import scene as camera
 
 
 def inputs():
@@ -101,6 +100,9 @@ def reopen(root, pin):
 def build(root, width, samples, turn):
     import bpy
 
+    from experiments.contact_film import jewel
+    from experiments.iris import scene as camera
+
     fresh(root)
     code = inputs()
     need(
@@ -149,6 +151,8 @@ def build(root, width, samples, turn):
 
 def make(root, pin, mode, subset):
     import bpy
+
+    from experiments.iris import scene as camera
 
     scene, doc = reopen(root, pin)
     hardware = camera.device(scene, mode)
@@ -200,8 +204,10 @@ def main(argv):
     )
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args(argv)
+    pin = stock.camera_owner(parser, args)
     root = args.root.absolute()
-    pin = args.owner or build(root, args.width, args.samples, -1 if args.reverse else 1)
+    if pin is None:
+        pin = build(root, args.width, args.samples, -1 if args.reverse else 1)
     if args.verify:
         reopen(root, pin)
         print("VERIFIED", pin)

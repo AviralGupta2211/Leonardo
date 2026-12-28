@@ -108,6 +108,35 @@ Keep the original and use another folder for a fresh attempt. The source
 fingerprint includes the inventory code. Keep the exact build with the shoot.
 Always inspect older versions on a separate working copy.
 
+For a read-only camera check, repeat the original `element`, `bench` or
+`recut` command with `--verify --owner "$PIN"`. Use the original receipt
+for that camera, distinct from the study or parent receipt. Verification
+refuses missing or malformed owners before accessing a study or output.
+It checks the editable project. Check the separate roll inventory too.
+Omit both flags only when you intend to build a new owner in a fresh folder.
+
+The timing check uses the same movement evidence for the continuous take,
+the delayed performance and the [shorter edits](../match-cut/README.md).
+Look at the reported bracket and missing observations. The action must
+remain measurable through live frame 129. The finger can conceal the
+blade after that point. A covered interval cannot certify an unseen event.
+
+For every jump, even between consecutive resolved exposures, reject a
+stationary blade explained by a change of gain and offset in either half.
+Saturated highlights can defeat a linear fit. Also fit a lookup table from
+each observed green level to the mean corresponding level in the other
+exposure, then repeat in reverse. If this explains the change, do not date
+the jump. This can withhold a decision on an edge with too little texture.
+Each observable pad state must agree with the direction of travel.
+When one exposure loses the blade trace, look for an opening between the
+contact pads relative to the upper jaw. Check three neighbouring strips
+against a stationary feature with changed gain and brightness. Reject
+inconsistent pad states. If all three exposures lack pad readings, require
+an endpoint mixture with spatial evidence in both halves of the blade patch.
+Uniform brightness samples cannot establish movement. This calibration is
+specific to this switch, framing and resolution. Keep signed waveform checks
+separate from the exposure-level decision about the visible action.
+
 Write inspection reports outside the assembly. Verification needs writable
 scratch space beside the film so an interruption cannot leave temporary
 probes inside the sealed inventory. On a complete shoot record `receipts`

@@ -126,7 +126,9 @@ consistent position and contrast in all three. Fit brightness and positive
 gain to each registered profile. Reject openings explained by a brighter
 stationary feature, including during vertical recoil. If the slot is visible anywhere
 in the bracket, both endpoint states must agree with the observed movement
-and the middle state must resolve. When the slot cannot be seen anywhere,
+and the middle state must resolve. Reject partial traces. Only if all three
+exposures lack pad readings can the [shared detector](../contact-film/README.md)
+use a blade blend. In that case,
 a two-strip blend must fit both sides better than a stationary contrast
 change. Reject ambiguous or high-residual mixtures. These regions and
 thresholds describe this HD switch only. Re-establish them on new footage.

@@ -15,7 +15,6 @@ if __name__ == "__main__":
 from experiments.contact_film import bench, delay, stock
 from experiments.contact_film.plate import digest, fresh, need, physical, write
 from experiments.iris import delivery
-from experiments.iris import scene as camera
 
 
 def lane(owner, key, index=0):
@@ -195,6 +194,8 @@ def reopen(parent, seal, dest, pin):
 def expose(parent, seal, dest, pin, device):
     import bpy
 
+    from experiments.iris import scene as camera
+
     scene, doc = reopen(parent, seal, dest, pin)
     board = camera.device(scene, device)
     folder = dest / "Pictures"
@@ -239,8 +240,10 @@ def main(args):
     p.add_argument("--verify", action="store_true")
     p.add_argument("--device", choices=("metal", "cpu"), default="metal")
     a = p.parse_args(args)
+    pin = stock.camera_owner(p, a)
     parent, dest = a.parent.absolute(), a.dest.absolute()
-    pin = a.owner or build(parent, a.seal, dest)
+    if pin is None:
+        pin = build(parent, a.seal, dest)
     if a.verify:
         reopen(parent, a.seal, dest, pin)
         print("VERIFIED", pin)

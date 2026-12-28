@@ -2,7 +2,6 @@
 
 import hashlib
 import importlib
-import importlib.util
 import io
 import itertools
 import json
@@ -162,26 +161,11 @@ def test_truncated_extra_or_failed_decode(source, decoder, size, status, reason)
 
 
 @pytest.fixture
-def cameras(monkeypatch):
-    # Isolate just the two renderer imports. Keep the real file paths for code pins
-    # and avoid caching either partially loaded module in the application package.
-    lab = importlib.import_module("experiments.contact_film")
-    iris = importlib.import_module("experiments.iris")
+def cameras():
+    # Camera modules now import Blender only inside the actual shot operations.
+    from experiments.contact_film import bench, element
 
-    def load(name):
-        spec = importlib.util.spec_from_file_location(
-            name, Path(plate.__file__).with_name(name + ".py")
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-
-    with monkeypatch.context() as isolated:
-        isolated.setattr(lab, "jewel", None, raising=False)
-        isolated.setattr(iris, "scene", None, raising=False)
-        bench = load("bench")
-        isolated.setattr(lab, "bench", bench, raising=False)
-        return bench, load("element")
+    return bench, element
 
 
 def test_insert_owner_binds_project_and_code(tmp_path, cameras):
@@ -434,7 +418,8 @@ def test_resume_checks_later_exposures_before_rendering_a_gap(
     scene = SimpleNamespace(frame_set=lambda i: pytest.fail("render began before validation"))
     monkeypatch.setitem(sys.modules, "bpy", SimpleNamespace())
     monkeypatch.setattr(module, "reopen", lambda *a: (scene, config))
-    monkeypatch.setattr(module, "camera", SimpleNamespace(device=lambda *a: device))
+    iris = importlib.import_module("experiments.iris")
+    monkeypatch.setattr(iris, "scene", SimpleNamespace(device=lambda *a: device), raising=False)
     with pytest.raises(ValueError):
         if live:
             element.film(root, seal, study, [], "cpu", [1])
