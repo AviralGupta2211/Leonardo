@@ -16,10 +16,9 @@ from time import monotonic
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from experiments.contact_film import bench, jewel, plate, stock
+from experiments.contact_film import bench, plate, stock
 from experiments.contact_film.plate import digest, fresh, need, read, write
 from experiments.iris import delivery
-from experiments.iris import scene as camera
 
 N = 142
 HEIGHT = 0.36
@@ -86,6 +85,8 @@ def code():
 
 
 def animation(scene, rows, turn):
+    from experiments.contact_film import jewel
+
     p, _, w, s, cam, _ = jewel.assets(scene, False)
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = GATE * 0.001
@@ -176,6 +177,8 @@ def reopen(root, seal, pin, rows):
 def build(root, pin, rows, width, samples, turn):
     import bpy
 
+    from experiments.iris import scene as camera
+
     fresh(root)
     need(turn in (-1, 1) and 8 <= samples <= 512 and width in (320, 384, 512, 640), "configuration")
     inputs = code()
@@ -223,6 +226,8 @@ def build(root, pin, rows, width, samples, turn):
 
 def film(root, seal, pin, rows, mode, frames):
     import bpy
+
+    from experiments.iris import scene as camera
 
     scene, doc = reopen(root, seal, pin, rows)
     board = camera.device(scene, mode)
@@ -280,13 +285,13 @@ def main(argv):
     parser.add_argument("--owner")
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args(argv)
+    seal = stock.camera_owner(parser, args)
     study, root = args.study.absolute(), args.root.absolute()
     rows = instructions(study, args.pin)
-    fresh(root) if args.owner is None else plate.physical(root, folder=True)
+    fresh(root) if seal is None else plate.physical(root, folder=True)
     need(not any(p.samefile(study) for p in root.parents), "output inside study")
-    seal = args.owner or build(
-        root, args.pin, rows, args.width, args.samples, -1 if args.reverse else 1
-    )
+    if seal is None:
+        seal = build(root, args.pin, rows, args.width, args.samples, -1 if args.reverse else 1)
     if args.verify:
         reopen(root, seal, args.pin, rows)
         print("VERIFIED", seal)

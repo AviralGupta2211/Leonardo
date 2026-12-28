@@ -90,30 +90,113 @@ def snap(positions, direction):
     }
 
 
-def impacts(spans, patches):
+def pad_gap(green):
+    """Track the upper jaw vertically, then look between the two dark pads.
+
+    This fixed crop is specific to the documented HD switch. Three strips
+    must show the same narrow bright opening. A lost landmark is not closure.
+    """
+    jaw = green[518:565, 1110:1190].mean(axis=1)
+    fall = jaw[:-10] - jaw[10:]
+    if fall.max() < 30:
+        return None
+    y = 523 + int(fall.argmax())
+    rows = green[y : y + 48, 1142:1160].reshape(16, 3, 3, 6).mean(axis=(1, 3))
+    centre = rows[7:12]
+    peak = centre.max(axis=0)
+    contrast = peak - np.maximum(rows[2:6].min(axis=0), rows[12:].min(axis=0))
+    if contrast.min() >= 36 and np.ptp(centre.argmax(axis=0)) <= 1:
+        state = "open"
+    elif contrast.max() <= 15 and np.median(peak) < 80:
+        state = "closed"
+    else:
+        return None
+    return {"state": state, "jaw": y, "contrast": contrast.tolist(), "profile": rows[2:].tolist()}
+
+
+def _moving_slot(closed, opened):
+    """An exposure change cannot turn a weak highlight into evidence of travel."""
+    # These strips have already been registered to each exposure's upper jaw.
+    # Fit independent, non-negative gains plus arbitrary offsets in each one.
+    x, y = (np.asarray(s["profile"]) for s in (closed, opened))
+    x, y = x - x.mean(axis=0), y - y.mean(axis=0)
+    scale = np.maximum(0, (x * y).sum(axis=0)) / np.maximum(1e-12, (x**2).sum(axis=0))
+    residual = np.mean((y - x * scale) ** 2, axis=0)
+    need(np.all(residual > np.maximum(6**2, 0.36 * (y**2).mean(axis=0))), "stationary pin gap")
+
+
+def _blend(a, middle, b, fraction):
+    """Require a spatial mixture, rejecting an affine exposure change alone."""
+    need(0.15 < fraction < 0.85 and abs(fraction - 0.5) >= 0.04, "ambiguous blur")
+    half = a.shape[1] // 2
+    need(half > 0, "empty strip")
+    for cols in (slice(0, half), slice(half, None)):
+        first, now, last = (v[:, cols].astype(float) for v in (a, middle, b))
+        delta = last - first
+        error = np.mean((now - first - fraction * delta) ** 2)
+        need(error <= 0.15**2 * np.mean(delta**2), "inconsistent blur residual")
+        for endpoint in (first, last):
+            # If changing contrast and brightness at a stationary edge explains
+            # this strip about as well, we cannot reliably time the movement.
+            x, y = endpoint - endpoint.mean(), now - now.mean()
+            fit = x * (np.sum(x * y) / max(1.0, np.sum(x**2)))
+            need(np.mean((y - fit) ** 2) > max(25, 4 * error), "stationary edge")
+
+
+def mixed_contact(a, middle, b, states, change):
+    """Date one missing blade observation or fail with its ambiguity intact.
+
+    Return whether the middle exposure already shows the new state,
+    plus the supporting fit or registered surfaces. Reject contradictions.
+    """
+    need(len(states) == 3, "gap bracket")
+    if any(s and s["state"] == "open" for s in states):
+        initial, final = ("closed", "open") if change > 0 else ("open", "closed")
+        need(all(states), "missing pin gap")
+        need((states[0]["state"], states[2]["state"]) == (initial, final), "pin gap")
+        for closed in (s for s in states if s["state"] == "closed"):
+            for opened in (s for s in states if s["state"] == "open"):
+                _moving_slot(closed, opened)
+        pads = [{k: v for k, v in s.items() if k != "profile"} for s in states]
+        return states[1]["state"] == final, None, pads
+    need(not any(states), "partial pad trace")
+    delta = b.astype(float) - a
+    need(np.mean(delta**2) > 25**2, "unsupported displacement")
+    fraction = float(np.sum((middle.astype(float) - a) * delta) / np.sum(delta**2))
+    _blend(a, middle, b, fraction)
+    return fraction > 0.5, fraction, None
+
+
+def impacts(spans, patches, gaps=None):
     """Detect blade deflections. Allow one unresolved image with evidence.
 
-    Assign a blurred transition to the first exposure with over half the
-    visible change. Keep the ambiguity and bracket, even if the sound fits.
+    Keep the bracket and supporting movement evidence independent of sound.
     """
     need(len(spans) == len(patches) == 142, "incomplete live action")
+    if gaps is None:
+        gaps = [None] * len(spans)
+    need(len(gaps) == len(spans), "missing gap observation")
     indices = [i for i, v in enumerate(spans) if v is not None]
+    # After the short edit's end the finger can obscure the blade. Keep that
+    # suffix in missing_spans. Do not infer any additional contact in it.
+    need(indices and indices[0] == 0 and spans[128] is not None, "missing action endpoints")
     found = []
     for left, right in pairwise(indices):
+        need(right - left <= 3, "long gap in blade trace")
         change = float(spans[right] - spans[left])
         if abs(change) < 8:
             continue
         need(right - left <= 2, "uncertain contact across gap")
         moment = right
-        fraction = None
+        fraction, pads = None, None
         a = patches[left].astype(float)
         d = patches[right].astype(float) - a
         need(np.mean(d * d) > 25**2, "unsupported displacement")
         if right - left == 2:
-            v = patches[left + 1].astype(float) - a
-            fraction = float(np.sum(v * d) / np.sum(d * d))
-            need(0.15 < fraction < 0.85 and abs(fraction - 0.5) >= 0.04, "ambiguous blur")
-            moment = left + 1 if fraction > 0.5 else right
+            arrived, fraction, pads = mixed_contact(
+                a, patches[left + 1], patches[right], gaps[left : right + 1], change
+            )
+            moment = left + 1 if arrived else right
         found.append(
             {
                 "frame": moment + 1,
@@ -121,6 +204,7 @@ def impacts(spans, patches):
                 "edge_delta_px": change,
                 "bracket": [left + 1, right + 1],
                 "blur_fraction": fraction,
+                "pads": pads,
             }
         )
     need(
@@ -130,7 +214,7 @@ def impacts(spans, patches):
 
 
 def pictures(path, plan):
-    spans, areas, angles = [], [], {}
+    spans, areas, angles, gaps = [], [], {}, []
     cap = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG)
     try:
         need(cap.isOpened() and abs(cap.get(cv2.CAP_PROP_FPS) - 24) < 1e-8, "decoder")
@@ -143,13 +227,14 @@ def pictures(path, plan):
             if name == "Live":
                 need(frame == len(spans) + 1, "photographed order")
                 spans.append(observe._contact_span(image[:, :, ::-1]))
+                gaps.append(pad_gap(image[:, :, 1]))
                 areas.append(image[545:621, 1060:1150, 1].copy())
             elif name == "Insert" and 26 <= frame <= 43:
                 angles[frame] = phase(frame, image)
         need(not cap.read()[0], "extra images")
     finally:
         cap.release()
-    events = impacts(spans, areas)
+    events = impacts(spans, areas, gaps)
     simple = [[v["frame"], v["kind"]] for v in events]
     need(simple == plan["live_cues"], "decoded action mismatch")
     detail = None

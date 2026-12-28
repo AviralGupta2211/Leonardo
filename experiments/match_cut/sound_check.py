@@ -19,57 +19,6 @@ from ..iris import delivery
 from . import direct
 
 
-def _gap(green):
-    """Track the upper jaw vertically, then look between the two dark pads.
-
-    This fixed crop is specific to the documented HD switch. Three strips
-    must show the same narrow bright opening. A lost landmark is not closure.
-    """
-    jaw = green[518:565, 1110:1190].mean(axis=1)
-    fall = jaw[:-10] - jaw[10:]
-    if fall.max() < 30:
-        return None
-    y = 523 + int(fall.argmax())
-    rows = green[y : y + 48, 1142:1160].reshape(16, 3, 3, 6).mean(axis=(1, 3))
-    centre = rows[7:12]
-    peak = centre.max(axis=0)
-    contrast = peak - np.maximum(rows[2:6].min(axis=0), rows[12:].min(axis=0))
-    if contrast.min() >= 36 and np.ptp(centre.argmax(axis=0)) <= 1:
-        state = "open"
-    elif contrast.max() <= 15 and np.median(peak) < 80:
-        state = "closed"
-    else:
-        return None
-    return {"state": state, "jaw": y, "contrast": contrast.tolist(), "profile": rows[2:].tolist()}
-
-
-def _moving_slot(closed, opened):
-    """An exposure change cannot turn a weak highlight into evidence of travel."""
-    # These strips have already been registered to each exposure's upper jaw.
-    # Fit independent, non-negative gains plus arbitrary offsets in each one.
-    x, y = (np.asarray(s["profile"]) for s in (closed, opened))
-    x, y = x - x.mean(axis=0), y - y.mean(axis=0)
-    scale = np.maximum(0, (x * y).sum(axis=0)) / np.maximum(1e-12, (x**2).sum(axis=0))
-    residual = np.mean((y - x * scale) ** 2, axis=0)
-    need(np.all(residual > np.maximum(6**2, 0.36 * (y**2).mean(axis=0))), "stationary pin gap")
-
-
-def _blend(a, middle, b, fraction):
-    """Require a spatial mixture, rejecting an affine exposure change alone."""
-    need(0.15 < fraction < 0.85 and abs(fraction - 0.5) >= 0.04, "ambiguous blur")
-    for cols in (slice(0, 45), slice(45, 90)):
-        first, now, last = (v[:, cols].astype(float) for v in (a, middle, b))
-        delta = last - first
-        error = np.mean((now - first - fraction * delta) ** 2)
-        need(error <= 0.15**2 * np.mean(delta**2), "inconsistent blur residual")
-        for endpoint in (first, last):
-            # If changing contrast and brightness at a stationary edge explains
-            # this strip about as well, we cannot reliably time the movement.
-            x, y = endpoint - endpoint.mean(), now - now.mean()
-            fit = x * (np.sum(x * y) / max(1.0, np.sum(x**2)))
-            need(np.mean((y - fit) ** 2) > max(25, 4 * error), "stationary edge")
-
-
 def _contacts(live, gaps):
     """Measure the visible live frames in source order, retaining gaps and blur.
 
@@ -97,25 +46,10 @@ def _contacts(live, gaps):
         need(np.mean(delta**2) > 25**2, "unsupported blade displacement")
         moment, fraction, pads = right, None, None
         if right - left == 2:
-            # Camera recoil can invalidate a fixed-pixel blend. Prefer a
-            # registered view of the physical gap when either end shows it.
-            states = [gaps[i] for i in range(left, right + 1)]
-            if any(item and item["state"] == "open" for item in states):
-                initial, final = ("closed", "open") if change > 0 else ("open", "closed")
-                need(all(states), "missing pin gap")
-                need((states[0]["state"], states[2]["state"]) == (initial, final), "pin gap")
-                for closed in (s for s in states if s["state"] == "closed"):
-                    for opened in (s for s in states if s["state"] == "open"):
-                        _moving_slot(closed, opened)
-                pads = [{k: v for k, v in s.items() if k != "profile"} for s in states]
-                if states[1]["state"] == final:
-                    moment = left + 1
-            else:
-                middle = live[left + 1][1]
-                fraction = float(np.sum((middle.astype(float) - a) * delta) / np.sum(delta**2))
-                _blend(a, middle, b, fraction)
-                if fraction > 0.5:
-                    moment = left + 1
+            arrived, fraction, pads = evaluate.mixed_contact(
+                a, live[left + 1][1], b, [gaps[f] for f in range(left, right + 1)], change
+            )
+            moment = left + 1 if arrived else right
         events.append(
             {
                 "frame": moment,
@@ -140,7 +74,7 @@ def _picture(path, version, timeline):
             if name == "Live":
                 span = observe._contact_span(image[:, :, ::-1])
                 live[frame] = (span, image[545:621, 1060:1150, 1].copy())
-                gaps[frame] = _gap(image[:, :, 1])
+                gaps[frame] = evaluate.pad_gap(image[:, :, 1])
             elif version == "Before" and 26 <= frame <= 43:
                 angles[frame] = evaluate.phase(frame, image)
         need(not cap.read()[0], "extra picture frames")
