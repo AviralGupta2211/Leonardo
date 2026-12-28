@@ -14,6 +14,7 @@ CHANGE = "Closer.blend"
 
 
 def check_scene(bpy, scene, stage):
+    owner.check_space_time(scene)
     r = scene.render
     need(
         (
@@ -60,12 +61,6 @@ def check_scene(bpy, scene, stage):
         "camera depth",
     )
     need(abs(cam.data.sensor_height - 20.25) < 1e-5, "vertical aperture")
-    need(
-        r.use_motion_blur
-        and abs(r.motion_blur_shutter - 2 * OPEN) < 1e-6
-        and r.motion_blur_position == "CENTER",
-        "lost shutter",
-    )
     return mesh, cam
 
 

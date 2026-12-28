@@ -6,7 +6,21 @@ import stat
 
 import numpy as np
 
-from .samples import need
+from .samples import OPEN, need
+
+
+def check_space_time(scene):
+    """Our transfer assumes metres and a fixed centred global exposure."""
+    need(scene.unit_settings.scale_length == 1.0, "expected metre scale")
+    r = scene.render
+    need(
+        r.use_motion_blur
+        and r.motion_blur_position == "CENTER"
+        and abs(r.motion_blur_shutter - 2 * OPEN) < 1e-6
+        and r.frame_map_old == r.frame_map_new
+        and scene.cycles.rolling_shutter_type == "NONE",
+        "expected centred global shutter and unremapped time",
+    )
 
 
 def digest(path):
@@ -63,6 +77,7 @@ def read(scene, obj, camera, faces, times, offset=0):
     for i, t in enumerate(times):
         value = float(t) + offset
         scene.frame_set(math.floor(value), subframe=value - math.floor(value))
+        check_space_time(scene)
         deps = bpy.context.evaluated_depsgraph_get()
         eye = camera.evaluated_get(deps)
         data = eye.data
@@ -70,6 +85,8 @@ def read(scene, obj, camera, faces, times, offset=0):
             data.type == "PERSP"
             and data.sensor_fit in ("AUTO", "HORIZONTAL")
             and abs(data.sensor_width - 36) < 0.0001
+            and abs(data.clip_start - 0.001) < 1e-7
+            and abs(data.clip_end - 40) < 1e-5
             and abs(data.shift_x) + abs(data.shift_y) < 1e-6,
             "unexpected camera gate",
         )
@@ -97,6 +114,7 @@ def produce(times, owner=None, pin=None):
         "owner open",
     )
     sc = bpy.context.scene
+    check_space_time(sc)
     r = sc.render
     need(
         len(bpy.data.scenes) == 1
@@ -117,9 +135,7 @@ def produce(times, owner=None, pin=None):
             sc.frame_start,
             sc.frame_end,
         )
-        == (1920, 1080, 100, 24, 1.0, 1.0, 1.0, 1, 240)
-        and r.use_motion_blur
-        and abs(r.motion_blur_shutter - 0.42) < 1e-6,
+        == (1920, 1080, 100, 24, 1.0, 1.0, 1.0, 1, 240),
         "owner clock",
     )
     # One membrane with fixed quads and time-varying local deformation, under

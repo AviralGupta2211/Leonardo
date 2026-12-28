@@ -2,6 +2,7 @@
 
 import importlib
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -160,3 +161,68 @@ def test_no_links(tmp_path):
     (tmp_path / "duplicate").hardlink_to(f)
     with pytest.raises(ValueError, match="physical"):
         owner.digest(f)
+
+
+def clock():
+    return SimpleNamespace(
+        unit_settings=SimpleNamespace(scale_length=1.0),
+        render=SimpleNamespace(
+            frame_map_old=100,
+            frame_map_new=100,
+            use_motion_blur=True,
+            motion_blur_position="CENTER",
+            motion_blur_shutter=np.float32(0.42),
+        ),
+        cycles=SimpleNamespace(rolling_shutter_type="NONE"),
+    )
+
+
+@pytest.mark.parametrize(
+    "area,field,bad",
+    [
+        ("unit_settings", "scale_length", 0.01),
+        ("unit_settings", "scale_length", 1.001),
+        ("unit_settings", "scale_length", np.nan),
+        ("render", "motion_blur_position", "START"),
+        ("render", "motion_blur_position", "END"),
+        ("render", "motion_blur_shutter", 0.5),
+        ("render", "use_motion_blur", False),
+        ("render", "frame_map_new", 101),
+        ("cycles", "rolling_shutter_type", "TOP"),
+    ],
+)
+def test_units_and_shutter_on_both_sides(monkeypatch, tmp_path, area, field, bad):
+    host = importlib.import_module("experiments.shutter_exchange.host")
+    scene = clock()
+    owner.check_space_time(scene)
+    setattr(getattr(scene, area), field, bad)
+    error = "metre scale" if area == "unit_settings" else "centred global"
+    with pytest.raises(ValueError, match=error):
+        host.check_scene(None, scene, None)
+    # Never parse a scene. Stop at the owner's metadata check.
+    import sys
+
+    src = tmp_path.resolve() / "Scene.blend"
+    src.write_bytes(b"double")
+    mock = SimpleNamespace(
+        context=SimpleNamespace(scene=scene),
+        ops=SimpleNamespace(wm=SimpleNamespace(open_mainfile=lambda **_: {"FINISHED"})),
+    )
+    monkeypatch.setitem(sys.modules, "bpy", mock)
+    with pytest.raises(ValueError, match=error):
+        owner.produce(samples.CENTRES, src, owner.digest(src))
+
+
+def test_recheck_after_seeking(monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "bpy", SimpleNamespace())
+    scene = clock()
+
+    def seek(*_, **kwargs):
+        scene.render.motion_blur_position = "END"
+
+    scene.frame_set = seek
+    obj = SimpleNamespace(data=SimpleNamespace(vertices=[None] * 3))
+    with pytest.raises(ValueError, match="centred global"):
+        owner.read(scene, obj, None, np.array([[0, 1, 2]], dtype=np.int32), [1.2])

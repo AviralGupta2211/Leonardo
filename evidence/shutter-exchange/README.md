@@ -57,6 +57,11 @@ sharing the workspace must not write to it during a run.
 4. Write only the process's own numeric, unreferenced ASCII stages. Use metres,
    Z-up, square pixels, a centred 36 × 20.25 mm gate and a shutter from −0.21 to
    +0.21 frames, following [the USD camera unit convention](https://openusd.org/release/api/class_usd_geom_camera.html).
+   Reject non-metre scale, rolling or offset exposure, time remapping and
+   mismatched clipping at the source or return. Repeat checks at every sampled
+   instant, since a scene can animate the shutter. Matching a single duration
+   would miss a start-aligned shutter that shifts the exposure by 0.21 frames.
+   An unchanged projection can even hide a hundredfold physical scale error.
    Reopen each stage directly. Six in-memory corruption controls must fail for
    rate, stage scale, face order, shutter, aperture or an extra focal key.
    Recheck the original bytes. The text checks are internal assertions on this
@@ -115,6 +120,12 @@ conventional rate (0.406 s), diagnostics, startup, hashing outside timed phases 
 package publication are outside the sums. Adaptive includes training, conditioning
 and selection, uniform pays only the direct acquisition. No claim of general speed
 follows from a single sequential run.
+
+A second run while other local work was active exercised the stricter physical
+and timing checks. Both schedules, both resulting stage sizes, peak errors and
+edge coverage scores repeated. It used 11.24 s wall and 360,415,232 bytes
+maximum resident memory. The separate exposure pass took 1.12 s. Keep timing
+and memory measurements distinct from the repeatable numerical comparison.
 
 | Arm | Acquire and fit | Write | Read USD | Import and move | Base, edit, undo | Total |
 |---|---:|---:|---:|---:|---:|---:|
