@@ -152,6 +152,12 @@ def test_revision_changes_only_what_it_names():
     assert [k["power"] for k in strip] == [80, 90, 48]
 
 
+def test_small_note_only_takes_the_pins_off_the_bench():
+    before, after = load(HOME / "shot.json"), load(HOME / "small-note.json")
+    assert {k for k in after if after[k] != before.get(k)} == {"bench", "scope"}
+    assert [part for part in before["bench"] if part["kind"] != "pins"] == after["bench"]
+
+
 def test_store_refuses_pictures_that_are_not_its_own(tmp_path):
     store = Store(tmp_path / "store")
 

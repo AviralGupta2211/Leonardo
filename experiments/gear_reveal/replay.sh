@@ -31,6 +31,11 @@ if [ "${2:-}" = speed ]; then
   done
   gear speed "$out/speed/second" "$out/speed/second-revision" "$out/speed/second-trials" \
     --frames 52,70,84 --arms usual,paths
+  # A small note on the first film: the rack of pins leaves the bench.
+  mkdir -p "$out/speed/small-note"
+  gear stage $here/small-note.json "$out/speed/small-note/take.blend"
+  gear speed "$out/approved" "$out/speed/small-note" "$out/speed/small-note-trials" \
+    --frames 10,40,90 --arms usual,paths
   exit
 fi
 
