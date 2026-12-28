@@ -112,6 +112,12 @@ class Motion:
             self._followed = follow(self)
         return self._followed
 
+    def marks(self):
+        """Every window with lasting marks, see travel."""
+        if not hasattr(self, "_marks"):
+            self._marks = [travel(self.gray, *w) for w in windows(self.gray)]
+        return self._marks
+
     def steps(self):
         """Changes that happen between two frames in a place that is quiet around them."""
         n = len(self.step)
@@ -120,19 +126,27 @@ class Motion:
             near = np.maximum(np.maximum(self.step[t - 1], self.step[t + 1]),
                               0.8 * np.maximum(self.step[t - 2], self.step[t + 2]))
             left = np.maximum(self.step[t] - 1.3 * cv2.dilate(near, np.ones((3, 3))), 0)
-            # Thin lines are edges that moved. Keep what is at least two blocks wide.
-            out[t] = cv2.morphologyEx(left, cv2.MORPH_OPEN, np.ones((2, 2)))
+            # Thin lines are edges that moved. Keep what is two blocks wide, or small and strong.
+            wide = cv2.morphologyEx(left, cv2.MORPH_OPEN, np.ones((2, 2)))
+            out[t] = np.maximum(wide, np.where(left > LIMITS["sharp"], left, 0))
         return out
 
-    def singles(self):
-        """Odd frames. Real motion that is hard to follow is odd for several frames in a row."""
-        out = np.zeros_like(self.odd)
-        for t in range(2, len(self.odd) - 2):
-            near = np.maximum(self.odd[t - 2], self.odd[t + 2])
-            near = np.maximum(near, 0.5 * np.minimum(self.odd[t - 1], self.odd[t + 1]))
-            left = np.maximum(self.odd[t] - 1.5 * cv2.dilate(near, np.ones((3, 3))), 0)
-            out[t] = cv2.morphologyEx(left, cv2.MORPH_OPEN, np.ones((2, 2)))
-        return out
+    def singles(self, t):
+        """How odd a frame is, without places near a part that flies past.
+
+        A part in flight stands in a new place in every frame. There the frames before and after
+        do not agree with each other either, and that tells it from one wrong frame.
+        """
+        # Only one way for the whole picture. A finer one would explain the flight away.
+        pan = -np.median(self.flow[t], (0, 1)) - np.median(self.flow[t + 1], (0, 1))
+        ways = [np.broadcast_to(np.float32(w), (H, W, 2)) for w in (pan, (0, 0))]
+        was = [self._level(warp(self.soft[t - 1], w), self.soft[t + 1]) for w in ways]
+        gaps = [blocks(self._least(self.soft[t + 1] - w, self.soft[t + 1], w)) for w in was]
+        apart = self._above_grain(np.min(gaps, 0))
+        apart = cv2.morphologyEx(apart, cv2.MORPH_OPEN, np.ones((2, 2))) > LIMITS["apart"]
+        reach = cv2.dilate(apart.astype(np.uint8), np.ones((LIMITS["flight"],) * 2)) > 0
+        odd = np.where(reach, 0, self.odd[t])
+        return float(odd[odd > 1.5].sum())
 
 
 def spots(field, low):
@@ -232,6 +246,79 @@ def find_print(gray):
     return t, [x, y, PW, PH], mark
 
 
+def windows(gray):
+    """Places that hold letter-like marks through the film: (frame, x, y), most marks first."""
+    found = []
+    for t in np.unique(np.linspace(1, len(gray) - 2, 9).astype(int)):
+        dense = cv2.GaussianBlur(letters(gray[t]), (0, 0), 3)
+        for _ in range(5):
+            _, count, _, (x, y) = cv2.minMaxLoc(dense)
+            if count < 2.8:
+                break
+            x, y = int(np.clip(x - PW // 2, 0, W - PW)), int(np.clip(y - PH // 2, 0, H - PH))
+            dense[max(0, y - PH // 3) : y + PH, max(0, x - PW // 3) : x + PW] = 0
+            for f in found:
+                if abs(f[1] - x) < 30 and abs(f[2] - y) < 16:
+                    f[3], f[4] = f[3] + 1, f[4] + count
+                    break
+            else:
+                found.append([int(t), x, y, 1, count])
+    return [f[:3] for f in sorted(found, key=lambda f: -f[4]) if f[3] >= 5][:5]
+
+
+def group(a, b, mask, speed):
+    """The way of the marks that leave the common way together, or else the common way."""
+    lk = {"winSize": (11, 11), "maxLevel": 2}
+    points = cv2.goodFeaturesToTrack(a, 60, 0.03, 3, mask=mask, blockSize=3)
+    if points is None or len(points) < 6:
+        return None
+    to, ok, _ = cv2.calcOpticalFlowPyrLK(a, b, points, None, **lk)
+    back, ok2, _ = cv2.calcOpticalFlowPyrLK(b, a, to, None, **lk)
+    good = ((ok & ok2).ravel() > 0) & (
+        np.linalg.norm((back - points).reshape(-1, 2), axis=1) < 0.3)
+    d = (to - points).reshape(-1, 2)[good]
+    if len(d) < 5:
+        return None
+    gone = np.linalg.norm(d - speed, axis=1)
+    gone = d[(gone > 0.25) & (gone < 8)]
+    if len(gone) >= max(6, 0.3 * len(d)):
+        near = gone[np.linalg.norm(gone - np.median(gone, 0), axis=1) < 0.3]
+        if len(near) >= max(6, 0.25 * len(d)):
+            return near.mean(0)
+    return np.median(d, 0)
+
+
+def travel(gray, start, x, y):
+    """Follow one window. On clear glass most marks are reflections, the print is only a group.
+
+    Returns the places, the believable ways and all ways, jumps included.
+    """
+    n = len(gray)
+    ways, places = np.full((n, 2), np.nan), np.zeros((n, 2))
+    wild = ways.copy()
+    for way in (1, -1):
+        at, speed, past, t = np.array([x, y], float), np.zeros(2), [], start
+        places[t] = at
+        while 0 <= t + way < n:
+            px, py = np.clip(at, 0, [W - PW, H - PH]).astype(int)
+            mask = np.zeros((H, W), np.uint8)
+            mask[py : py + PH, px : px + PW] = 255
+            d = group(gray[t], gray[t + way], mask, speed * way)
+            row = t + way if way > 0 else t
+            if d is not None:
+                wild[row] = d * way
+            if d is not None and np.abs(d * way - speed).max() < 2.5:
+                ways[row] = d * way
+                past.append(d * way)
+                speed = np.median(past[-15:], 0)
+                at += d
+            else:
+                at += speed * way
+            t += way
+            places[t] = at
+    return places, ways, wild
+
+
 def follow(motion):
     """The way of the print and of what surrounds it, frame by frame, in pixels."""
     gray, n = motion.gray, len(motion.gray)
@@ -289,13 +376,30 @@ def smooth_gap(speed, reach=14):
     return out
 
 
-def starts(motion):
+def jerk(ways, t):
+    """How far print jumps to the side in one frame and back in the next, against its unrest."""
+    if not np.isfinite(ways[t - 1 : t + 3]).all():
+        return 0.0
+    own = np.stack([smooth_gap(ways[max(0, t - 15) : t + 16, i]) for i in (0, 1)], 1)
+    at = t - max(0, t - 15)
+    go, come = own[at], own[at + 1]
+    back = min(np.linalg.norm(go), np.linalg.norm(come))
+    if go @ come > -0.8 * np.linalg.norm(go) * np.linalg.norm(come):
+        return 0.0
+    if np.abs(go + come).max() > 0.5 * back:
+        return 0.0
+    rest = np.linalg.norm(np.delete(own[2:-1], [at - 2, at - 1], 0), axis=1)
+    return back / max(LIMITS["jerk"], LIMITS["unrest"] * np.percentile(rest, 90))
+
+
+def starts(motion, skip=()):
     """Hard starts in the picture: a place that was still begins to move and goes on."""
     soft = [cv2.GaussianBlur(g, (0, 0), 1.0).astype(np.float32) for g in motion.gray]
     n = len(soft)
     busy = np.zeros((n, H // BLOCK, W // BLOCK), np.float32)
     for t in range(1, n):
-        busy[t] = blocks(np.abs(soft[t] - soft[t - 1]))
+        if t + 1 not in skip:
+            busy[t] = blocks(np.abs(soft[t] - soft[t - 1]))
     gain = np.zeros_like(busy)
     for t in range(6, n - 3):
         before = cv2.dilate(busy[t - 5 : t].max(0), np.ones((3, 3)))
@@ -353,6 +457,32 @@ def glides(motion):
     return out
 
 
+def there_and_back(motion):
+    """Marks anywhere that glide away and glide back the same way."""
+    out, run = [], np.ones(3) / 3
+    for places, ways, _ in motion.marks():
+        own = np.stack([smooth_gap(ways[:, i]) for i in (0, 1)], 1)
+        size = np.linalg.norm([np.convolve(own[:, i], run, "same") for i in (0, 1)], axis=0)
+        runs, t = [], 1
+        while t < len(size):
+            a = t
+            while t < len(size) and size[t] >= LIMITS["glide_speed"]:
+                t += 1
+            if t > a:
+                runs.append((a, t, own[a:t].sum(0)))
+            t += 1
+        for i, (a, b, go) in enumerate(runs):
+            for c, d, come in runs[i + 1 :]:
+                far, back = np.linalg.norm(go), np.linalg.norm(come)
+                same = go @ come / max(far * back, 1e-6) < -0.7 and 0.4 < far / max(back, 1e-6) < 2.5
+                if same and d - a <= 48 and (far + back) / 2 > LIMITS["return"]:
+                    out.append({"family": "slip", "frames": [a + 1, d],
+                                "way_pixels": [round(float(v), 2) for v in go],
+                                "region": [*(int(v) for v in places[(a + d) // 2]), PW, PH],
+                                "score": float((far + back) / 2 / LIMITS["return"])})
+    return sorted(out, key=lambda f: -f["score"])[:1]
+
+
 CAUSES = {
     "reflection": "Light and mirror images come from an older place of the moving part.",
     "contact": "The part gets no shade and no mirror image where it stands on the table.",
@@ -401,6 +531,14 @@ def name_step(motion, t, places, prints):
     return "reflection" if apart > 30 else "contact"
 
 
+def undone(motion, one, two):
+    """A fault that ends puts back what it changed. Two unrelated glints do not."""
+    mask = np.any([p[2] for e in (one, two) for p in e["places"]], 0)
+    a, b = (np.stack([blocks((motion.soft[e["t"]] - motion.soft[e["t"] - 1])[..., i])[mask]
+                      for i in range(3)]).ravel() for e in (one, two))
+    return float(a @ b) < -LIMITS["undone"] * float(np.linalg.norm(a) * np.linalg.norm(b))
+
+
 def look(motion):
     """All faults that the pictures alone can show."""
     n, found = len(motion.gray), []
@@ -412,13 +550,11 @@ def look(motion):
     own = np.stack([smooth_gap(ways[:, 0, i]) for i in (0, 1)], 1)
     for t in range(2, n - 2):
         near = np.r_[odd[max(1, t - 4) : t], odd[t + 1 : t + 5]]
-        score = odd[t] / max(LIMITS["odd"], LIMITS["odd_ratio"] * near.max())
-        back = min(np.abs(own[t]).max(), np.abs(own[t + 1]).max())
-        # Print that was lost and found again tells nothing about one frame.
-        if not np.isfinite(ways[t - 1 : t + 3, 0]).all():
-            back = 0.0
-        if own[t] @ own[t + 1] < 0 and np.abs(own[t] + own[t + 1]).max() < 0.5 * back:
-            score = max(score, back / LIMITS["jerk"])
+        level = max(LIMITS["odd"], LIMITS["odd_ratio"] * near.max())
+        score = odd[t] / level
+        if score > 0.6:
+            score = min(score, motion.singles(t) / level)
+        score = max([score, jerk(ways[:, 0], t)] + [jerk(w, t) for _, _, w in motion.marks()])
         short = any(g["frames"][0] <= t + 1 <= g["frames"][1] and
                     g["frames"][1] - g["frames"][0] < 3 for g in glides(motion))
         # A jump of the print for one frame counts more than either sign alone.
@@ -446,17 +582,24 @@ def look(motion):
             events.append({"t": t, "sum": sum(p[0] for p in places), "places": places})
     used = set()
     for i, first in sorted(enumerate(events), key=lambda e: -e[1]["sum"]):
-        if i in used or first["sum"] < LIMITS["step"]:
+        if i in used:
             continue
-        used.add(i)
         partner = None
         mask = np.any([p[2] for p in first["places"]], 0)
         wide = cv2.dilate(mask.astype(np.uint8), np.ones((5, 5))) > 0
         for j, other in enumerate(events):
             shares = any((p[2] & wide).any() for p in other["places"])
-            if j not in used and shares and 2 <= abs(other["t"] - first["t"]) <= 48:
-                if partner is None or other["sum"] > events[partner]["sum"]:
+            if j not in used and shares and 4 <= abs(other["t"] - first["t"]) <= 48:
+                if undone(motion, first, other) and (
+                        partner is None or other["sum"] > events[partner]["sum"]):
                     partner = j
+        # A small change needs a second one in the same place, where the fault ends.
+        score = first["sum"] / LIMITS["step"]
+        if partner is not None:
+            score = max(score, (first["sum"] + events[partner]["sum"]) / LIMITS["steps"])
+        if score < 1:
+            continue
+        used.add(i)
         ends = [first["t"]]
         if partner is not None:
             used.add(partner)
@@ -468,7 +611,7 @@ def look(motion):
                       "frames": [a + 1, b] if partner is not None else [a, a + 1],
                       "open": partner is None,
                       "region": [int(v) for v in (*low, *(high - low))],
-                      "score": first["sum"] / LIMITS["step"]})
+                      "score": score})
 
     # Print on its own way. A camera move takes the surroundings along.
     runs = [g for g in glides(motion) if g["far"] > LIMITS["glide"]
@@ -484,26 +627,39 @@ def look(motion):
                 break
         found.append({"family": "slip", "frames": [a, b], "region": g["region"],
                       "way_pixels": g["way"], "score": g["far"] / LIMITS["glide"]})
+    if not any(f["family"] == "slip" for f in found):
+        found += [f for f in there_and_back(motion)
+                  if not any(f["frames"][0] - 2 <= p <= f["frames"][1] + 1 for p in popped)]
     return sorted(found, key=lambda f: -f["score"])
 
 
-def listen(motion, sound, fps):
-    """The hardest sound needs a hard start in the picture at the same moment."""
-    heard = [h for h in onsets(sound, fps) if h[1] > LIMITS["onset"]]
-    seen = [s for s in starts(motion) if s[1] > LIMITS["start"]]
-    found = []
-    for frame, strength in sorted(heard, key=lambda h: -h[1])[:2]:
-        gaps = [(frame - s[0], s) for s in seen]
-        if not gaps or min(abs(g[0]) for g in gaps) <= LIMITS["late"]:
-            continue
-        near = [g for g in gaps if abs(g[0]) <= 14
-                and all(abs(h[0] - g[1][0]) > LIMITS["late"] for h in heard)]
-        if near:
-            gap, (start, power, box) = max(near, key=lambda g: g[1][1])
-            found.append({"family": "attack", "frames": sorted([int(start), int(round(frame))]),
-                          "region": box, "offset_frames": round(gap, 2),
-                          "score": abs(gap) / LIMITS["late"]})
-    return found[:1]
+def listen(motion, sound, fps, faults):
+    """The hardest sounds against the hardest starts in the picture, wrong frames left out."""
+    pops = {f["frames"][0] + d for f in faults if f["family"] == "pop" for d in (0, 1)}
+    return compare(onsets(sound, fps), starts(motion, pops))
+
+
+def compare(heard, seen):
+    """One delay for the whole sound that puts most hard starts on hard starts in the picture."""
+    heard = sorted((h for h in heard if h[1] > LIMITS["onset"]), key=lambda h: -h[1])[:3]
+    seen = [s for s in seen if s[1] > LIMITS["start"]]
+    if not heard or not seen:
+        return []
+    late = [(h[0] - s[0], s) for h in heard for s in seen if abs(h[0] - s[0]) <= 14]
+    ranked = []
+    for gap, start in late:
+        fit = [(h[0] - s[0], h, s) for h in heard for s in seen if abs(h[0] - s[0] - gap) <= 1.1]
+        # Each sound and each start counts once.
+        strength = sum(h[1] for h in {id(f[1]): f[1] for f in fit}.values())
+        strength *= len({id(f[2]) for f in fit}) ** 0.5
+        ranked.append((strength, -abs(gap), float(np.mean([f[0] for f in fit])), start))
+    if not ranked:
+        return []
+    _, _, gap, (start, _, box) = max(ranked, key=lambda r: r[:2])
+    if abs(gap) <= LIMITS["late"]:
+        return []
+    return [{"family": "attack", "frames": sorted([int(start), int(round(start + gap))]),
+             "region": box, "offset_frames": round(gap, 2), "score": abs(gap) / LIMITS["late"]}]
 
 
 def advice(fault):
@@ -524,7 +680,8 @@ def advice(fault):
 def judge(film):
     frames, sound, fps = read(film)
     motion = Motion(frames)
-    faults = look(motion) + listen(motion, sound, fps)
+    faults = look(motion)
+    faults += listen(motion, sound, fps, faults)
     for f in faults:
         f["score"] = round(float(f["score"]), 2)
         # Close to a limit the critic could as well have said nothing.
