@@ -42,6 +42,19 @@ def _name(*parts):
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 
+def commit():
+    """The commit that holds this code, or None when a file here differs from it."""
+
+    def git(*args):
+        command = ["git", "-C", str(HERE), *args]
+        return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+    try:
+        return None if git("status", "--porcelain", "--", ".") else git("rev-parse", "HEAD")
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def render(out, keys, store, workers=1, threads=0):
     """Render what the store does not hold. Interrupted work continues where it stopped."""
     missing = [r["frame"] for r in keys if store.get(r["key"], r["frame"]) is None]
@@ -121,6 +134,7 @@ def make(source, out, store, changes=None, workers=1, threads=0):
         "picture_track": name,
         "picture_track_reused": coded,
         "seconds": times,
+        "commit": commit(),
         "code": code,
         "frames": frames,
     }

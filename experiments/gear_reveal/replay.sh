@@ -41,6 +41,10 @@ gear take $here/shot.json "$out/approved" --store "$out/store"
 gear judge "$out/approved" "$out/approved-judge.json" --exact 4
 gear take $here/revision.json "$out/revision" --store "$out/store"
 gear judge "$out/revision" "$out/revision-judge.json" --against "$out/approved" --exact 6
+# A checksum for the pixels of every frame. The files also hold the time of the render.
+for cut in approved revision; do
+  ffmpeg -v error -y -i "$out/$cut/frames/%04d.png" -f framehash "$out/$cut-pixels.txt"
+done
 gear changes "$out/approved" "$out/revision" "$out/changes"
 gear boards "$out/approved" "$out/revision" "$out/boards" --changes "$out/changes"
 gear reference "$out/approved" "$out/reference" --crop teeth:94-96:300:420 \

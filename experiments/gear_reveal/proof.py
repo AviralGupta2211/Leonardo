@@ -1,7 +1,7 @@
 """Test the edit tools on a small copy of the film: edits, undo, faults and repair.
 
 Every edit is made twice, once with all that earlier edits left behind and once apart, with
-pictures rendered for it alone. Both must agree in every picture, every sound sample and
+pictures rendered for it alone. Both must agree in every pixel, every sound sample and
 every byte of the film. Then a finished take is broken in several ways. The judge must
 refuse each one and accept the clean take again.
 
@@ -11,6 +11,7 @@ python -m experiments.gear_reveal.proof OUT [--size 320x180] [--samples 4]
 import argparse
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 from experiments.gear_reveal import faults
@@ -33,7 +34,7 @@ EDITS = {
     "moved contact": ("revision.json", LATER, "contact"),
     "new light": (
         "revision.json",
-        {"light.boxes.2.power": 70, "scope": {"Lamp": [1, 108]}},
+        {"light.boxes.2.power": 34, "scope": {"Lamp": [1, 108]}},
         "light",
     ),
     "sound only": (
@@ -43,19 +44,29 @@ EDITS = {
     ),
     "undo": ("shot.json", {}, "approved"),
 }
+# A lamp so strong that the metal burns out. Every other part of this take is in order.
+BURNT = {"light.boxes.2.power": 70, "scope": {"Lamp": [1, 108]}}
 
 
-def same(a, b):
-    """Do two takes agree in every picture, sound sample and film byte?"""
+def pixels(take):
+    """A checksum of the pixels of each frame. The files also hold the time of the render."""
+    command = ["ffmpeg", "-v", "error", "-i", str(take / "frames" / "%04d.png")]
+    command += ["-f", "framehash", "-"]
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout
+
+
+def same(one, two):
+    """Do two finished takes agree in every pixel, sound sample and film byte?"""
+    a, b = (json.loads((folder / "take.json").read_text()) for folder in (one, two))
     return {
-        "pictures": [f["sha256"] for f in a["frames"]] == [f["sha256"] for f in b["frames"]],
+        "pictures": pixels(one) == pixels(two),
         "sound": a["sound_sha256"] == b["sound_sha256"],
         "film": a["film_sha256"] == b["film_sha256"],
     }
 
 
 def edits(out, small, threads, names=EDITS):
-    rows, takes = {}, {}
+    rows = {}
     for name in names:
         shot, changes, apart = EDITS[name]
         changes = small | changes
@@ -63,7 +74,6 @@ def edits(out, small, threads, names=EDITS):
         fast = make(HERE / shot, folder, out / "store", changes, threads=threads)
         alone = out / ("alone-" + folder.name)
         full = make(HERE / shot, alone, out / "stores" / apart, changes, threads=threads)
-        takes[name] = fast
         rows[name] = {
             "rendered": len(fast["rendered"]),
             "reused": fast["reused"],
@@ -71,18 +81,18 @@ def edits(out, small, threads, names=EDITS):
             "seconds": round(sum(fast["seconds"].values()), 1),
             "rendered_apart": len(full["rendered"]),
             "seconds_apart": round(sum(full["seconds"].values()), 1),
-            "same_as_apart": same(fast, full),
+            "same_as_apart": same(folder, alone),
         }
         if "scope" in changes:
             # Does the edit touch only what its own plan names, seen from the first revision?
             verdict = judge(folder, out / "revision", exact=0, quick=False)
             rows[name] |= {"judge_passed": verdict["passed"], "failed_tests": _failed(verdict)}
-    if "undo" in takes and "approved" in takes:
-        rows["undo"]["same_as_approved"] = same(takes["undo"], takes["approved"])
+    if "undo" in rows and "approved" in rows:
+        rows["undo"]["same_as_approved"] = same(out / "undo", out / "approved")
     return rows
 
 
-def refusals(out, exact):
+def refusals(out, small, threads, exact):
     """Plant every fault in the finished revision and note which tests refuse it."""
     good, before, work = out / "revision", out / "approved", out / "judge"
     clean = judge(good, before, exact, keep=work)
@@ -94,6 +104,10 @@ def refusals(out, exact):
         faults.plant(kind, good, broken, before)
         verdict = judge(broken, before, exact, keep=work)
         rows[kind] = {"passed": verdict["passed"], "failed_tests": _failed(verdict)}
+    broken = out / "fault-burnt"
+    make(HERE / "revision.json", broken, out / "store", small | BURNT, threads=threads)
+    verdict = judge(broken, good, exact=0, quick=False)
+    rows["burnt"] = {"passed": verdict["passed"], "failed_tests": _failed(verdict)}
     return rows, clean
 
 
@@ -147,7 +161,8 @@ def spoiled_store(out, small, threads, exact):
         Store(folder).drop(name)
         shutil.rmtree(take)
         mended = make(HERE / "revision.json", take, folder, small, threads=threads)
-        rows[kind]["repair"] = {"rendered": mended["rendered"], **same(mended, revised)}
+        again = same(take, out / "revision")
+        rows[kind]["repair"] = {"rendered": mended["rendered"], **again}
         shutil.rmtree(folder)
     return rows
 
@@ -166,7 +181,7 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     report = {"size": small["size"], "samples": few}
     report["edits"] = edits(a.out, small, a.threads)
-    report["faults"], clean = refusals(a.out, a.exact)
+    report["faults"], clean = refusals(a.out, small, a.threads, a.exact)
     report["store"] = spoiled_store(a.out, small, a.threads, a.exact)
     report["clean_take"] = clean
     passed = all(all(r["same_as_apart"].values()) for r in report["edits"].values())
@@ -176,7 +191,8 @@ def main():
         r["passed"] for k, r in report["faults"].items() if k != "clean"
     )
     for row in report["store"].values():
-        passed &= bool(row["refused_by"]) and row["repair"]["film"]
+        again = row["repair"]
+        passed &= bool(row["refused_by"]) and again["pictures"] and again["film"]
     report["passed"] = bool(passed)
     (a.out / "proof.json").write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps({k: report[k] for k in ("passed", "edits", "faults", "store")}, indent=1))

@@ -3,9 +3,11 @@
 import itertools
 import json
 import shutil
+import struct
 import subprocess
 import sys
 import wave
+import zlib
 from math import atan2, degrees, hypot, pi
 from pathlib import Path
 
@@ -430,6 +432,50 @@ def test_sound_ends_with_the_last_picture(count, tmp_path):
     refused = [name for name, ok in judge.container(made, shot)[0].items() if not ok]
     assert refused == ["sound ends with the picture"]
     assert len(judge.played(made)[0]) == count * 2000 - 32
+
+
+def test_take_names_the_commit_of_its_code(tmp_path, monkeypatch):
+    pytest.importorskip("numpy")
+    if not shutil.which("git"):
+        pytest.skip("Git knows the commit")
+    from experiments.gear_reveal import take
+
+    def git(*args):
+        who = ["-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "commit.gpgsign=false"]
+        command = ["git", "-C", str(tmp_path), *who, *args]
+        return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+    monkeypatch.setattr(take, "HERE", tmp_path)
+    assert take.commit() is None
+    git("init", "-q")
+    (tmp_path / "take.py").write_text("1")
+    git("add", ".")
+    git("commit", "-qm", "one")
+    assert take.commit() == git("rev-parse", "HEAD")
+    (tmp_path / "take.py").write_text("2")
+    assert take.commit() is None
+
+
+def test_takes_agree_by_pixels_and_not_by_the_time_in_the_files(tmp_path):
+    pytest.importorskip("numpy")
+    if not shutil.which("ffmpeg"):
+        pytest.skip("FFmpeg reads the pictures")
+    from experiments.gear_reveal import proof
+
+    one, two = tmp_path / "one", tmp_path / "two"
+    (one / "frames").mkdir(parents=True)
+    command = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=64x36:rate=1"]
+    subprocess.run([*command, "-frames:v", "3", one / "frames" / "%04d.png"], check=True)
+    (one / "take.json").write_text(json.dumps({"sound_sha256": "1", "film_sha256": "2"}))
+    shutil.copytree(one, two)
+    later, note = two / "frames" / "0002.png", b"tEXtDate\0tomorrow"
+    data = later.read_bytes()
+    chunk = struct.pack(">I", len(note) - 4) + note + struct.pack(">I", zlib.crc32(note))
+    later.write_bytes(data[:33] + chunk + data[33:])  # Right after the size of the picture.
+    assert sha256(later) != sha256(one / "frames" / "0002.png")
+    assert proof.same(one, two) == {"pictures": True, "sound": True, "film": True}
+    shutil.copyfile(two / "frames" / "0003.png", later)
+    assert proof.same(one, two) == {"pictures": False, "sound": True, "film": True}
 
 
 def test_judge_sees_a_change_in_the_approved_take(tmp_path):
