@@ -40,7 +40,18 @@ def _gap(green):
         state = "closed"
     else:
         return None
-    return {"state": state, "jaw": y, "contrast": contrast.tolist()}
+    return {"state": state, "jaw": y, "contrast": contrast.tolist(), "profile": rows[2:].tolist()}
+
+
+def _moving_slot(closed, opened):
+    """An exposure change cannot turn a weak highlight into evidence of travel."""
+    # These strips have already been registered to each exposure's upper jaw.
+    # Fit independent, non-negative gains plus arbitrary offsets in each one.
+    x, y = (np.asarray(s["profile"]) for s in (closed, opened))
+    x, y = x - x.mean(axis=0), y - y.mean(axis=0)
+    scale = np.maximum(0, (x * y).sum(axis=0)) / np.maximum(1e-12, (x**2).sum(axis=0))
+    residual = np.mean((y - x * scale) ** 2, axis=0)
+    need(np.all(residual > np.maximum(6**2, 0.36 * (y**2).mean(axis=0))), "stationary pin gap")
 
 
 def _blend(a, middle, b, fraction):
@@ -93,7 +104,10 @@ def _contacts(live, gaps):
                 initial, final = ("closed", "open") if change > 0 else ("open", "closed")
                 need(all(states), "missing pin gap")
                 need((states[0]["state"], states[2]["state"]) == (initial, final), "pin gap")
-                pads = states
+                for closed in (s for s in states if s["state"] == "closed"):
+                    for opened in (s for s in states if s["state"] == "open"):
+                        _moving_slot(closed, opened)
+                pads = [{k: v for k, v in s.items() if k != "profile"} for s in states]
                 if states[1]["state"] == final:
                     moment = left + 1
             else:

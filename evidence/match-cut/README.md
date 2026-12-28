@@ -122,7 +122,9 @@ checked separately from the six native sequence editor probes.
 For one unresolved blade exposure, inspect the gap between the contact pads.
 The detector follows the upper jaw vertically and looks for a bright slot
 between dark pads across three neighbouring strips. An open slot requires
-consistent position and contrast in all three. If it is visible anywhere
+consistent position and contrast in all three. Fit brightness and positive
+gain to each registered profile. Reject openings explained by a brighter
+stationary feature, including during vertical recoil. If the slot is visible anywhere
 in the bracket, both endpoint states must agree with the observed movement
 and the middle state must resolve. When the slot cannot be seen anywhere,
 a two-strip blend must fit both sides better than a stationary contrast

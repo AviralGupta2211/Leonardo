@@ -218,6 +218,28 @@ def test_jaw_relative_motion_through_recoil(monkeypatch, tmp_path, live, mixes, 
             assert [p["jaw"] for p in final["pads"]] == [540, 548, 541]
 
 
+@pytest.mark.parametrize("dy", [0, 7])
+def test_dimmer_mark_cannot_open_a_stationary_slot(dy):
+    def patch(shift, gain, bright):
+        g = np.full((1080, 1920), 80, np.uint8)
+        g[545 + shift : 610 + shift, 1116:1190] = 5
+        g[570 + shift : 576 + shift, 1142:1160] = bright
+        return g * gain
+
+    # No change in the gap profile other than gain, even during camera recoil.
+    images = [patch(0, 1, 19), patch(dy, 3, 19), patch(0, 1, 65)]
+    gaps = dict(zip((122, 123, 124), map(sound._gap, images), strict=True))
+    assert [s["contrast"][0] for s in gaps.values()] == [14, 42, 60]
+    assert [s["state"] for s in gaps.values()] == ["closed", "open", "open"]
+    first = blade(575)[545:621, 1060:1150, 1]
+    last = blade(590)[545:621, 1060:1150, 1]
+    trace = {f: (42.5, first) for f in range(1, 123)}
+    trace[123] = (None, first)
+    trace.update({f: (57.5, last) for f in range(124, 130)})
+    with pytest.raises(ValueError, match="stationary pin gap"):
+        sound._contacts(trace, gaps)
+
+
 def test_return_cannot_replace_a_late_pin_snap(monkeypatch, tmp_path, live, mixes):
     delivery(monkeypatch, tmp_path, live, "Before", mixes["Before"])
 
