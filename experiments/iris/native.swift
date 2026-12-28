@@ -1,4 +1,4 @@
-// macOS 12+, trusted local Iris exports only. Run native DELIVERY_DIR 320 (fixture) or 1920 (full). Default length 360 frames.
+// macOS 12+, trusted local exports only. Default length 360 frames, default review Iris.mp4.
 import AVFoundation
 
 enum Check: Error { case failed(String) }
@@ -124,16 +124,24 @@ func verify(_ file: URL, width: Int, expected: Int) async throws -> [String: Any
 }
 
 let args = CommandLine.arguments
-guard #available(macOS 12, *), (3...4).contains(args.count), ["320", "1920"].contains(args[2]),
-      let expected = Int(args.count == 4 ? args[3] : "360"), [72, 132, 216, 360].contains(expected),
+let review = args.count == 5 ? args[4] : "Iris.mp4"
+guard #available(macOS 12, *), (3...5).contains(args.count), ["320", "1920"].contains(args[2]),
+      let expected = Int(args.count >= 4 ? args[3] : "360"), [72, 132, 216, 240, 360].contains(expected),
+      ["Iris.mp4", "Review.mp4", "After Rain.mp4"].contains(review),
       let width = Int(args[2]), !args[1].isEmpty, !args[1].contains(":"), !args[1].hasPrefix("//") else {
-    print(#"{"ok":false,"error":"usage: native DELIVERY_DIR 320|1920 [72|132|216|360] (macOS 12+)"}"#)
+    print(#"{"ok":false,"error":"usage: native DELIVERY_DIR 320|1920 [72|132|216|240|360 [Iris.mp4|Review.mp4|After Rain.mp4]] (macOS 12+)"}"#)
     exit(2)
 }
 let directory = URL(fileURLWithPath: args[1], isDirectory: true)
+let wanted = [review, "Master.mov"]
+guard let names = try? FileManager.default.contentsOfDirectory(atPath: directory.path),
+      Set(names.filter { ["mp4", "mov"].contains(($0 as NSString).pathExtension.lowercased()) }) == Set(wanted) else {
+    print(#"{"ok":false,"error":"Unexpected movie set"}"#)
+    exit(1)
+}
 var files: [String: Any] = [:]
 var ok = true
-for name in ["Iris.mp4", "Master.mov"] {
+for name in wanted {
     do {
         let file = directory.appendingPathComponent(name, isDirectory: false)
         let fm = FileManager.default

@@ -1,0 +1,328 @@
+{
+  "cases": {
+    "mono": {
+      "profiles": {
+        "256-auto": {
+          "bytes": 322526,
+          "peak_balance_error": 0.0,
+          "peak_pcm16_error": 50,
+          "seconds": 0.243,
+          "snr_db": 53.0236,
+          "stereo_correlation_in": 1.0,
+          "stereo_correlation_out": 1.0,
+          "worst_channel_db": 53.0236
+        },
+        "256-independent": {
+          "bytes": 322547,
+          "peak_balance_error": 0.001124,
+          "peak_pcm16_error": 232,
+          "seconds": 0.28374,
+          "snr_db": 39.3294,
+          "stereo_correlation_in": 1.0,
+          "stereo_correlation_out": 1.0,
+          "worst_channel_db": 39.3293
+        },
+        "384-auto": {
+          "bytes": 482216,
+          "peak_balance_error": 0.0,
+          "peak_pcm16_error": 25,
+          "seconds": 0.25706,
+          "snr_db": 64.3217,
+          "stereo_correlation_in": 1.0,
+          "stereo_correlation_out": 1.0,
+          "worst_channel_db": 64.3217
+        },
+        "384-independent": {
+          "bytes": 483538,
+          "peak_balance_error": 1.6e-05,
+          "peak_pcm16_error": 110,
+          "seconds": 0.32813,
+          "snr_db": 45.7781,
+          "stereo_correlation_in": 1.0,
+          "stereo_correlation_out": 1.0,
+          "worst_channel_db": 45.7781
+        }
+      },
+      "sha256": "126c828d47064ba76fdaa1046c5854d71e7da041caf77bf6ecf5c104353454f7"
+    },
+    "opposed": {
+      "profiles": {
+        "256-auto": {
+          "bytes": 323642,
+          "peak_balance_error": 0.002513,
+          "peak_pcm16_error": 1562,
+          "seconds": 0.33835,
+          "snr_db": 22.7925,
+          "stereo_correlation_in": -1.0,
+          "stereo_correlation_out": -0.999897,
+          "worst_channel_db": 22.7868
+        },
+        "256-independent": {
+          "bytes": 323759,
+          "peak_balance_error": 0.001675,
+          "peak_pcm16_error": 1561,
+          "seconds": 0.33017,
+          "snr_db": 22.8794,
+          "stereo_correlation_in": -1.0,
+          "stereo_correlation_out": -0.999884,
+          "worst_channel_db": 22.8788
+        },
+        "384-auto": {
+          "bytes": 483343,
+          "peak_balance_error": 0.003077,
+          "peak_pcm16_error": 770,
+          "seconds": 0.35164,
+          "snr_db": 29.0577,
+          "stereo_correlation_in": -1.0,
+          "stereo_correlation_out": -0.999998,
+          "worst_channel_db": 29.0571
+        },
+        "384-independent": {
+          "bytes": 483343,
+          "peak_balance_error": 0.003077,
+          "peak_pcm16_error": 770,
+          "seconds": 0.40623,
+          "snr_db": 29.0577,
+          "stereo_correlation_in": -1.0,
+          "stereo_correlation_out": -0.999998,
+          "worst_channel_db": 29.0571
+        }
+      },
+      "sha256": "12f8073228e7528c0881e9a1fb62fbe69d0df4d89836da60297468d786cecf69"
+    },
+    "pass": {
+      "profiles": {
+        "256-auto": {
+          "bytes": 322342,
+          "peak_balance_error": 0.527562,
+          "peak_pcm16_error": 3737,
+          "seconds": 0.26664,
+          "snr_db": 18.694,
+          "stereo_correlation_in": 0.86724,
+          "stereo_correlation_out": 0.891238,
+          "worst_channel_db": 18.6451
+        },
+        "256-independent": {
+          "bytes": 323692,
+          "peak_balance_error": 0.008982,
+          "peak_pcm16_error": 1442,
+          "seconds": 0.31821,
+          "snr_db": 23.3858,
+          "stereo_correlation_in": 0.86724,
+          "stereo_correlation_out": 0.863421,
+          "worst_channel_db": 23.3733
+        },
+        "384-auto": {
+          "bytes": 482102,
+          "peak_balance_error": 0.527341,
+          "peak_pcm16_error": 3691,
+          "seconds": 0.30084,
+          "snr_db": 18.854,
+          "stereo_correlation_in": 0.86724,
+          "stereo_correlation_out": 0.891652,
+          "worst_channel_db": 18.7977
+        },
+        "384-independent": {
+          "bytes": 483738,
+          "peak_balance_error": 0.005208,
+          "peak_pcm16_error": 637,
+          "seconds": 0.30883,
+          "snr_db": 29.2872,
+          "stereo_correlation_in": 0.86724,
+          "stereo_correlation_out": 0.866061,
+          "worst_channel_db": 29.2688
+        }
+      },
+      "sha256": "cc81bc4f833dfc74c3aa7eeec07daaf80ddd5aea9fa54189e4aac9163accac39"
+    },
+    "rain": {
+      "profiles": {
+        "256-auto": {
+          "bytes": 323453,
+          "peak_balance_error": 0.051111,
+          "peak_pcm16_error": 6581,
+          "seconds": 0.36324,
+          "snr_db": 14.5924,
+          "stereo_correlation_in": 0.005659,
+          "stereo_correlation_out": 0.005951,
+          "worst_channel_db": 14.4395
+        },
+        "256-independent": {
+          "bytes": 323430,
+          "peak_balance_error": 0.043162,
+          "peak_pcm16_error": 6378,
+          "seconds": 0.36371,
+          "snr_db": 14.6798,
+          "stereo_correlation_in": 0.005659,
+          "stereo_correlation_out": 0.005422,
+          "worst_channel_db": 14.5562
+        },
+        "384-auto": {
+          "bytes": 483589,
+          "peak_balance_error": 0.015457,
+          "peak_pcm16_error": 3268,
+          "seconds": 0.39176,
+          "snr_db": 20.4004,
+          "stereo_correlation_in": 0.005659,
+          "stereo_correlation_out": 0.005872,
+          "worst_channel_db": 20.1798
+        },
+        "384-independent": {
+          "bytes": 483427,
+          "peak_balance_error": 0.010443,
+          "peak_pcm16_error": 2730,
+          "seconds": 0.37408,
+          "snr_db": 21.0176,
+          "stereo_correlation_in": 0.005659,
+          "stereo_correlation_out": 0.005864,
+          "worst_channel_db": 20.9905
+        }
+      },
+      "sha256": "52027ec7b2d9ceb1fd46a7fae48be19d12e49d403628e1879bc82610b818201d"
+    },
+    "wind": {
+      "profiles": {
+        "256-auto": {
+          "bytes": 323720,
+          "peak_balance_error": 0.076509,
+          "peak_pcm16_error": 971,
+          "seconds": 0.31118,
+          "snr_db": 29.4792,
+          "stereo_correlation_in": 0.997542,
+          "stereo_correlation_out": 0.999474,
+          "worst_channel_db": 29.46
+        },
+        "256-independent": {
+          "bytes": 323512,
+          "peak_balance_error": 0.009165,
+          "peak_pcm16_error": 745,
+          "seconds": 0.31716,
+          "snr_db": 34.002,
+          "stereo_correlation_in": 0.997542,
+          "stereo_correlation_out": 0.997318,
+          "worst_channel_db": 33.9945
+        },
+        "384-auto": {
+          "bytes": 483999,
+          "peak_balance_error": 0.075925,
+          "peak_pcm16_error": 592,
+          "seconds": 0.3117,
+          "snr_db": 30.1247,
+          "stereo_correlation_in": 0.997542,
+          "stereo_correlation_out": 0.999396,
+          "worst_channel_db": 30.1235
+        },
+        "384-independent": {
+          "bytes": 483801,
+          "peak_balance_error": 0.005273,
+          "peak_pcm16_error": 717,
+          "seconds": 0.32439,
+          "snr_db": 39.237,
+          "stereo_correlation_in": 0.997542,
+          "stereo_correlation_out": 0.997475,
+          "worst_channel_db": 39.2284
+        }
+      },
+      "sha256": "0e07dc84ebc29fdcdb68d97521d2dcb6edd1c2aa2c4a61afa95b349176891dc5"
+    }
+  },
+  "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "frames": 240,
+  "hz": 48000,
+  "numpy": "2.2.6",
+  "opencv": "4.11.0",
+  "pair": {
+    "default": {
+      "apple": {
+        "Iris.mp4": {
+          "channels": 2,
+          "fps": 24,
+          "frames": 240,
+          "nonblack_frames": 240,
+          "pcm16_peak": 18188,
+          "sample_rate": 48000,
+          "samples_per_channel": 480000,
+          "seconds": 10,
+          "size": [
+            320,
+            180
+          ]
+        },
+        "Master.mov": {
+          "channels": 2,
+          "fps": 24,
+          "frames": 240,
+          "nonblack_frames": 240,
+          "pcm16_peak": 19500,
+          "sample_rate": 48000,
+          "samples_per_channel": 480000,
+          "seconds": 10,
+          "size": [
+            320,
+            180
+          ]
+        }
+      },
+      "master": "f62108178d5365416488282a91d6b3ab5a6a639b9df67484a6a6b55431eb28c1",
+      "movie_pcm": {
+        "peak_balance_error": 0.051111,
+        "peak_pcm16_error": 6581,
+        "snr_db": 14.5924,
+        "stereo_correlation_in": 0.005659,
+        "stereo_correlation_out": 0.005951,
+        "worst_channel_db": 14.4395
+      },
+      "profile": "default",
+      "review": "02a86c260b27403a9aa1f2e18192922ffb753cff0533b8f89081e338dde22365",
+      "seconds_deliver_and_check": 5.90258,
+      "video_packets": "0,v,SHA256=7e23aa28e35132f81b18ccb12443a2eda7c060a4cd07429632b50dcca26eb43d"
+    },
+    "independent": {
+      "apple": {
+        "Master.mov": {
+          "channels": 2,
+          "fps": 24,
+          "frames": 240,
+          "nonblack_frames": 240,
+          "pcm16_peak": 19500,
+          "sample_rate": 48000,
+          "samples_per_channel": 480000,
+          "seconds": 10,
+          "size": [
+            320,
+            180
+          ]
+        },
+        "Review.mp4": {
+          "channels": 2,
+          "fps": 24,
+          "frames": 240,
+          "nonblack_frames": 240,
+          "pcm16_peak": 19474,
+          "sample_rate": 48000,
+          "samples_per_channel": 480000,
+          "seconds": 10,
+          "size": [
+            320,
+            180
+          ]
+        }
+      },
+      "master": "f62108178d5365416488282a91d6b3ab5a6a639b9df67484a6a6b55431eb28c1",
+      "movie_pcm": {
+        "peak_balance_error": 0.010443,
+        "peak_pcm16_error": 2730,
+        "snr_db": 21.0176,
+        "stereo_correlation_in": 0.005659,
+        "stereo_correlation_out": 0.005864,
+        "worst_channel_db": 20.9905
+      },
+      "profile": "independent",
+      "review": "a8a92a5b30bdaede32b4645e8f220459bfd159639f17cd57856ff4b15413374b",
+      "seconds_deliver_and_check": 5.10084,
+      "video_packets": "0,v,SHA256=7e23aa28e35132f81b18ccb12443a2eda7c060a4cd07429632b50dcca26eb43d"
+    },
+    "same_name_wrong_profile_rejected": true
+  },
+  "stereo_frames": 480000
+}
