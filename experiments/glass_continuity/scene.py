@@ -335,6 +335,11 @@ def sweep(stage, fault, name):
         old = lamp.rotation_euler = look.aim(at, Vector(blade["target"]), old)
         lamp.keyframe_insert("location", frame=f)
         lamp.keyframe_insert("rotation_euler", frame=f)
+    # It comes up and goes down over four frames. A lamp that jumps on is a fault, not a sweep.
+    a, b = fault["from"], fault["to"]
+    for f, power in ((a - 1, 0), (a + 4, fault["power"]), (b - 4, fault["power"]), (b + 1, 0)):
+        lamp.data.energy = power
+        lamp.data.keyframe_insert("energy", frame=f)
     stage.switch(lamp, fault["from"], fault["to"])
 
 
