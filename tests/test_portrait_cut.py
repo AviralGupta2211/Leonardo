@@ -101,7 +101,9 @@ class PortraitCutTests(unittest.TestCase):
         self.assertEqual(delta.rebuild, ((2, 3), (4, 6), (7, 8)))
 
     def test_invalid_diff_inputs(self):
-        for titles in ({False: "x"}, {1.0: "x"}, {-1: "x"}, {240: "x"}, {0: None}, []):
+        with self.assertRaises(TypeError):
+            diff_edit(SHOTS, FULL, FULL, after_titles=[])
+        for titles in ({False: "x"}, {1.0: "x"}, {-1: "x"}, {240: "x"}, {0: None}):
             with self.subTest(titles=titles), self.assertRaises(ValueError):
                 diff_edit(SHOTS, FULL, FULL, after_titles=titles)
         with self.assertRaises(ValueError):

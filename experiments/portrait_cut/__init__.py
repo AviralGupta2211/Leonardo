@@ -111,7 +111,7 @@ def _keys(shots: Sequence[Shot], edit: Edit, titles: Mapping[int, str] | None):
     if titles is None:
         titles = {}
     if not isinstance(titles, Mapping):
-        raise ValueError("expected titles keyed by output frame")
+        raise TypeError("expected titles keyed by output frame")
     for i, title in titles.items():
         if type(i) is not int or not 0 <= i < len(masters) or type(title) is not str:
             raise ValueError("invalid title or output frame")
