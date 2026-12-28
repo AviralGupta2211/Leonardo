@@ -24,10 +24,29 @@ _NORMALIZE = (
     + ","
 )
 _TAGS = "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
-_VIDEO = {
-    "Iris.mp4": ("yuv420p", "-c:v libx264 -crf 8 -x264-params annexb=0 -c:a aac -b:a 256k"),
-    "Master.mov": ("yuv444p10le", "-c:v prores_ks -profile:v 4444 -alpha_bits 0 -c:a pcm_s16le"),
+_REVIEWS = ("Iris.mp4", "Review.mp4", "After Rain.mp4")
+_AAC = {
+    "default": "-b:a 256k",
+    # Opt in for uncorrelated effects. Disable both joint coding tools.
+    # Keep packet replay tied to an explicit caller decision at verification.
+    "independent": "-b:a 384k -aac_ms 0 -aac_is 0",
 }
+
+
+def _outputs(review, aac):
+    _require(review in _REVIEWS, "Unexpected review filename")
+    _require(isinstance(aac, str) and aac in _AAC, "Unknown AAC profile")
+    return review, "Master.mov"
+
+
+def _settings(name, aac="default"):
+    if name == "Master.mov":
+        return "yuv444p10le", "-c:v prores_ks -profile:v 4444 -alpha_bits 0 -c:a pcm_s16le"
+    _outputs(name, aac)
+    video = "-c:v libx264 -crf 8 -x264-params annexb=0 -c:a aac"
+    return "yuv420p", video + " " + _AAC[aac]
+
+
 _CLOCK = [
     "-movie_timescale",
     "48000",
@@ -136,9 +155,9 @@ def _calibrate(fmt):
     raise ValueError("RGB ramp failed. Check FFmpeg range conversion before delivery")
 
 
-def _encode(frames, mix, movie, *, replay=False):
+def _encode(frames, mix, movie, *, replay=False, aac="default"):
     # AVCC framing and fixed thread counts make ordered packet hashes comparable before/after mux.
-    fmt, options = _VIDEO[movie.name]
+    fmt, options = _settings(movie.name, aac)
     inputs = [*_images(frames), *_input(mix, "wav"), "-map", "0:v", "-map", "1:a"]
     settings = ["-fps_mode", "passthrough", "-threads:v", "4", "-flags:v", "+global_header"]
     target = _HASH if replay else [*_CLOCK, movie.absolute()]
@@ -188,7 +207,7 @@ def _movie_header(movie, samples):
             version, number, duration, skip, rate = struct.unpack(">5I", f.read(20))
             _require((version, number, duration, rate) == (0, 1, samples, 65536), "Wrong edit span")
             if kind == "audio":
-                _require(skip == (1024 if movie.name == "Iris.mp4" else 0), "Wrong audio priming")
+                _require(skip == (0 if movie.name == "Master.mov" else 1024), "Wrong audio priming")
             else:
                 _require(skip % 2000 == 0, "Fractional video edit")
             f.seek(track)
@@ -247,7 +266,7 @@ def _probe(movie, count, size):
 
 
 def _quality(frames, movie, count):
-    fmt, _ = _VIDEO[movie.name]
+    fmt, _ = _settings(movie.name)
     graph = (
         f"[1:v]{_calibrate(fmt)[0]},format={fmt},{_TAGS}[ref];[0:v]format={fmt}[out];"
         "[out][ref]psnr=stats_file=-:shortest=1"
@@ -297,18 +316,30 @@ def _sound(movie, pcm, decoded):
     return {"onset_offsets_samples": offsets, "padding_samples": decoded - len(pcm) // 4}
 
 
-def verify(frames: Path, mix: Path, destination: Path, *, count=360, size=(1920, 1080)) -> dict:
+def verify(
+    frames: Path,
+    mix: Path,
+    destination: Path,
+    *,
+    count=360,
+    size=(1920, 1080),
+    review="Iris.mp4",
+    aac="default",
+) -> dict:
     """Read the sources and both exports anew, ignoring any delivery.json."""
+    outputs = _outputs(review, aac)
     pcm = _inputs(frames, mix, count, size)
     _require(destination.is_dir() and not destination.is_symlink(), "Missing or linked delivery")
+    present = {p.name for p in destination.iterdir() if p.suffix.lower() in (".mp4", ".mov")}
+    _require(present == set(outputs), "Unexpected movie set")
     files = {}
-    for name in _VIDEO:
+    for name in outputs:
         movie = destination / name
         _file(movie)
         video, audio, decoded = _probe(movie, count, size)
         sound = _sound(movie, pcm, decoded)
         quality = _quality(frames, movie, count)
-        conversion, ramp = _calibrate(_VIDEO[name][0])
+        conversion, ramp = _calibrate(_settings(name, aac)[0])
         color = {"neutral_max": ramp, "scaled_white": conversion != _SCALE}
         if size in ((1920, 1080), (320, 180)):
             from . import tile_color
@@ -317,7 +348,7 @@ def verify(frames: Path, mix: Path, destination: Path, *, count=360, size=(1920,
             _require(color["tiles"]["passed"], f"{name} BT.709 levels outside tolerance")
         # A nearest-neighbour test cannot distinguish soft movement from a legitimate hold.
         # Hash a fresh encode in playback-source order, without producing a second movie.
-        expected = _encode(frames, mix, movie, replay=True)
+        expected = _encode(frames, mix, movie, replay=True, aac=aac)
         actual = _ff(*_input(movie, "mov"), "-map", "0", "-c", "copy", *_HASH)
         _require(
             expected == actual and len(actual.splitlines()) == 2, f"{name} stream replay mismatch"
@@ -346,6 +377,7 @@ def verify(frames: Path, mix: Path, destination: Path, *, count=360, size=(1920,
         "color": "limited BT.709",
         "pcm_sha256": hashlib.sha256(pcm).hexdigest(),
         "files": files,
+        **({"aac_profile": aac} if aac != "default" else {}),
     }
 
 
@@ -364,8 +396,18 @@ def _publish(folder, destination):
         raise OSError(code, os.strerror(code), destination)
 
 
-def deliver(frames: Path, mix: Path, destination: Path, *, count=360, size=(1920, 1080)) -> dict:
+def deliver(
+    frames: Path,
+    mix: Path,
+    destination: Path,
+    *,
+    count=360,
+    size=(1920, 1080),
+    review="Iris.mp4",
+    aac="default",
+) -> dict:
     """Publish one checked directory beside the staging area. Never replace a previous take."""
+    outputs = _outputs(review, aac)
     if os.path.lexists(destination):
         raise FileExistsError(destination)
     _require(
@@ -378,9 +420,9 @@ def deliver(frames: Path, mix: Path, destination: Path, *, count=360, size=(1920
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".iris-") as staging:
         folder = Path(staging) / "delivery"
         folder.mkdir()
-        for name in _VIDEO:
-            _encode(frames, mix, folder / name)
-        report = verify(frames, mix, folder, count=count, size=size)
+        for name in outputs:
+            _encode(frames, mix, folder / name, aac=aac)
+        report = verify(frames, mix, folder, count=count, size=size, review=review, aac=aac)
         (folder / "delivery.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
         _publish(folder, destination)
     return report
