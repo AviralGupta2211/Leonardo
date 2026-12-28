@@ -120,7 +120,6 @@ def finish(rgb, element, pose, travel, *, simple=False):
     """Return a lossless replacement tile, editable layers and local diagnostics."""
     check_motion(travel)
     target = rgb[BOX]
-    fit = survey(rgb, pose)
     # The file is authoritative. Round the foreground once, before using
     # it for colour, lighting, grain, shadow, coverage or leak accounting.
     raw = matte.foreground(rgb)
@@ -132,6 +131,24 @@ def finish(rgb, element, pose, travel, *, simple=False):
         "foreground",
     )
     screen = np.rint(raw * 65535).astype(np.float32) / 65535
+    # A foreground colour must never become our reference, including in
+    # the larger grain and edge windows. Fall back to the masked local
+    # estimate and fixed optical prior if any of those windows is occluded.
+    x, y, w = pose["x"], pose["y"], pose["width"]
+    left, right = round(x - 0.45 * w) - 1120, round(x + 0.65 * w) - 1120
+    top, bottom = round(y - 0.15 * w) - 352, round(y + 0.68 * w) - 352
+    clear = 0 <= left < right <= SIZE[0] and 0 <= top < bottom <= SIZE[1]
+    if clear and not screen[top:bottom, left:right].any():
+        fit = survey(rgb, pose)
+    else:
+        fit = {
+            "available": False,
+            "uncertain": True,
+            "light_available": False,
+            "psf_available": False,
+            "noise_available": False,
+            "reference_hidden": True,
+        }
     # The reference edge fit already includes motion. Deconvolve a uniform
     # trail's second moment before integrating explicitly along the motion.
     sigma = fit.get("psf_sigma_px", 1.46)

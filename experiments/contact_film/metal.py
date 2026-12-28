@@ -51,13 +51,19 @@ def polar(r, angle, h):
 def lathe(parent, name, material, profile, n=192, flutes=0, depth=0):
     """A closed meridian, from the outside upwards and inside downwards."""
     rings = len(profile)
+    # The horizontal bevel support must follow the outer wall all the way
+    # down a flute. A stationary support can overtake a recessed edge.
+    split = rings // 2
+    if flutes:
+        gap = min(r for r, _ in profile[:split]) - max(r for r, _ in profile[split:])
+        if rings % 2 or not (0 <= depth < gap and 0 < flutes <= n // 4):
+            raise ValueError("flute exceeds the available wall")
     verts = []
     faces = []
     for step in range(n):
         phase = tau * step / n
         for j, (r, z) in enumerate(profile):
-            # Ridge notch affects only the outer half of the profile.
-            teeth = depth * (0.5 - 0.5 * cos(flutes * phase)) if r >= profile[0][0] else 0
+            teeth = depth * (0.5 - 0.5 * cos(flutes * phase)) if j < split else 0
             verts.append(polar(r - teeth, phase, z))
             a = step * rings
             b = ((step + 1) % n) * rings

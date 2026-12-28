@@ -283,3 +283,27 @@ def test_empty_projection_and_bad_vector_length_fail_before_publication():
     for vector in ((5,), (2, 4, 8)):
         with pytest.raises(ValueError, match="optics"):
             attach.registered(_card(), POSE, 1, vector)
+
+
+@pytest.mark.parametrize("region", [(233, 263), (267, 297), (301, 331)])
+def test_covered_color_cannot_tint_uncovered_insert(monkeypatch, region):
+    rgb = np.zeros((1080, 1920, 3), np.uint8)
+    crop = rgb[attach.BOX]
+    crop[:] = (156, 124, 55)
+    crop[276:] = 65
+    crop[:] = cv2.GaussianBlur(crop, (0, 0), 1.3)
+    mask = np.zeros(crop.shape[:2], np.float32)
+    start, stop = region
+    mask[start:stop, 326:358] = 1
+    monkeypatch.setattr(attach.matte, "foreground", lambda _: mask)
+    assert attach.survey(rgb, POSE)["available"]
+    before, planes, stats = attach.finish(rgb, _card(), POSE, (0, 0))
+    assert stats["fit"]["reference_hidden"]
+    assert stats["visible"] > 0
+    crop[mask == 1] = (233, 157, 59)
+    after, layers, report = attach.finish(rgb, _card(), POSE, (0, 0))
+    np.testing.assert_array_equal(before[mask == 0], after[mask == 0])
+    np.testing.assert_array_equal(after[mask == 1], crop[mask == 1].astype(np.uint16) * 257)
+    for name in planes:
+        np.testing.assert_array_equal(planes[name], layers[name])
+    assert stats == report
