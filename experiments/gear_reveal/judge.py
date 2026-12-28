@@ -4,7 +4,7 @@ It opens the saved project again, renders again from it, and decodes the deliver
 Every new frame and some old ones get a quick small render. A few get a full render that
 must match exactly.
 
-python -m experiments.gear_reveal.judge TAKE_DIR REPORT.json [--against APPROVED_DIR] [--exact 6]
+python -m experiments.gear_reveal.judge TAKE_DIR REPORT.json [--against APPROVED_DIR] [--exact 7]
 
 With --work DIR the judge keeps its own renders, filed under the project they came from.
 """
@@ -322,7 +322,7 @@ def locked(take):
     return all((take / p).exists() and _hash(take / p) == name for p, name in names.items())
 
 
-def judge(take, against=None, exact=6, quick=True, keep=None):
+def judge(take, against=None, exact=7, quick=True, keep=None):
     take = Path(take)
     shot = json.loads((take / "shot.json").read_text())
     tests, facts = {}, {}
@@ -388,9 +388,10 @@ def judge(take, against=None, exact=6, quick=True, keep=None):
             facts |= {"small_difference": looks, "frames_that_look_wrong": bad}
             worst = [max(looks, key=looks.get)]
         if exact:
+            # The cover, the contact, and the last frame, which stays on the screen.
             swap = shot["swap_frame"]
             must = [swap - 1, swap, swap + 3, round(audit["contact"]["frame"] or swap)]
-            must += worst + untouched[:1]
+            must += [shot["frames"], *worst, *untouched[:1]]
             rest = [f for f in changed if f not in must]
             luck.shuffle(rest)
             numbers = sorted(list(dict.fromkeys(must + rest))[:exact])
@@ -413,7 +414,7 @@ if __name__ == "__main__":
     p.add_argument("take", type=Path)
     p.add_argument("report", type=Path)
     p.add_argument("--against", type=Path)
-    p.add_argument("--exact", type=int, default=6, help="frames to render again at full size")
+    p.add_argument("--exact", type=int, default=7, help="frames to render again at full size")
     p.add_argument("--skip-quick", action="store_true")
     p.add_argument("--work", type=Path)
     a = p.parse_args()

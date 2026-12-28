@@ -173,7 +173,7 @@ def main():
     p.add_argument("--size", default="320x180")
     p.add_argument("--samples", type=int, default=4)
     p.add_argument("--threads", type=int, default=0)
-    p.add_argument("--exact", type=int, default=6)
+    p.add_argument("--exact", type=int, default=7)
     a = p.parse_args()
     steps = load(HERE / "shot.json")["render"]["samples"]
     few = [[frame, count * a.samples // steps[0][1]] for frame, count in steps]
