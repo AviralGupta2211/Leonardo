@@ -57,16 +57,25 @@ def _blender():
     return [bpy.app.version_string, bpy.app.build_hash.decode()]
 
 
-def pair(take, crop, folder, samples):
+def frame_names(take):
+    """The name of every frame, worked out from the project itself."""
+    from experiments.gear_reveal.keys import take_keys
+
+    return {row["frame"]: row["key"] for row in take_keys(take)}
+
+
+def pair(take, name, crop, folder, samples):
     """Two independent references of one crop.
 
-    Each is filed under the project, frame, region, samples, seed, Blender and this code. The
-    label of the crop does not count. The store refuses a picture that changed since.
+    Each is filed under the name of the frame, the region, samples, seed, Blender and this code.
+    The name covers all that shapes the frame, so a note elsewhere in the film leaves its
+    references alone. The label of the crop does not count. The store refuses a picture that
+    changed since.
     """
     from experiments.gear_reveal.changes import picture
 
     store, out = Store(folder), []
-    origin = [sha256(take), sha256(__file__), *_blender()]
+    origin = [name, sha256(__file__), *_blender()]
     for seed in (1001, 2002):
         key = digest([origin, crop[1:], SIZE, samples, seed])
         if store.get(key, crop[1]) is None:
@@ -124,10 +133,12 @@ def main():
     p.add_argument("--samples", type=int, default=512)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
+    names = frame_names(a.take / "take.blend")
     rows, moves, last = [], [], {}
     for crop in sorted(a.crop, key=lambda c: (c[0], c[2:], c[1])):
         whole = picture(a.take / "frames" / f"{crop[1]:04d}.png")
-        now = (cut(whole, crop), *pair(a.take / "take.blend", crop, a.out, a.samples))
+        refs = pair(a.take / "take.blend", names[crop[1]], crop, a.out, a.samples)
+        now = (cut(whole, crop), *refs)
         rows.append(compare(crop, *now, a.samples))
         place = (crop[0], *crop[2:])
         if (*place, crop[1] - 1) in last:

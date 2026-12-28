@@ -31,7 +31,7 @@ import numpy as np
 
 from experiments.gear_reveal import paths
 from experiments.gear_reveal.changes import picture
-from experiments.gear_reveal.reference import SIZE, border, cut, error, pair, spots
+from experiments.gear_reveal.reference import SIZE, border, cut, error, frame_names, pair, spots
 from experiments.gear_reveal.render import frames
 
 ARMS = ("usual", "marks", "paths", "both")
@@ -71,9 +71,9 @@ def profile(take, frame, out, scale):
 
 def curve(take, crops, out, counts, samples):
     """Error by number of samples, with Blender's own denoiser and with the tool marks."""
-    rows = []
+    rows, names = [], frame_names(take)
     for crop in crops:
-        one, two = pair(take, crop, out, samples)
+        one, two = pair(take, names[crop[1]], crop, out, samples)
         for way in ("own", "marks"):
             for count in counts:
                 bpy, scene = paths.open_take(take, 100, count, own=way == "own")
@@ -225,10 +225,10 @@ def study(before, after, out, wanted, rounds, arms, scale, fewer):
 
 def errors(take, crops, out, arms, samples):
     """Distance of each way from raw references with many samples."""
-    rows = []
+    rows, names = [], frame_names(take)
     for crop in crops:
         name, frame, x, y = crop
-        one, two = pair(take, crop, out, samples)
+        one, two = pair(take, names[frame], crop, out, samples)
         row = {"crop": name, "frame": frame, "at": [x, y], "size": SIZE}
         row["reference_noise"] = round(float(np.sqrt(np.mean((one - two) ** 2))) / 2, 3)
         for arm in arms:

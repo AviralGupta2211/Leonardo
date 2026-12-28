@@ -214,20 +214,21 @@ def test_references_are_filed_under_all_that_shapes_them(tmp_path, monkeypatch):
     asked = [(("teeth", 12, 300, 420), 32), (("teeth", 96, 300, 420), 512)]
     asked += [(("teeth", 96, 300, 420), 32), (("teeth", 96, 301, 420), 512)]
     for crop, samples in asked:
-        pair = reference.pair(take, crop, folder, samples)
+        pair = reference.pair(take, "frame", crop, folder, samples)
         assert pair == [repr(("project", crop[1:], samples, seed)) for seed in (1001, 2002)]
     assert len(made) == len(set(made)) == 8
-    reference.pair(take, ("other label", 96, 300, 420), folder, 512)
-    assert len(made) == 8
+    reference.pair(take, "frame", ("other label", 96, 300, 420), folder, 512)
+    # A note that does not touch this frame gives another project and the same name.
     take.write_text("another project")
-    assert "another" in reference.pair(take, *asked[1][:1], folder, 512)[0]
+    assert "another" not in reference.pair(take, "frame", *asked[1][:1], folder, 512)[0]
+    assert len(made) == 8
+    assert "another" in reference.pair(take, "another frame", *asked[1][:1], folder, 512)[0]
     pictures = sorted(folder.glob("*.png"))
     pictures[0].write_text(pictures[1].read_text())
     with pytest.raises(Mismatch):
-        for text in ("project", "another project"):
-            take.write_text(text)
+        for name in ("frame", "another frame"):
             for crop, samples in asked:
-                reference.pair(take, crop, folder, samples)
+                reference.pair(take, name, crop, folder, samples)
 
 
 def test_error_and_flicker_leave_the_noise_of_the_reference_out():
