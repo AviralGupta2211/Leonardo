@@ -36,10 +36,11 @@ const TAKES = { check: [], sheets: [], plan: TEXT, still: ['out', 'at', 'width',
   render: [...TEXT, 'shots', 'pages', 'review', 'passes'], pieces: [...TEXT, 'shots'], keys: [...TEXT, 'shots'],
   move: ['out', 'credit', 'loop', 'from', 'to'] };
 
-// A film can live anywhere: "previs" and "three" always mean this toolkit's copies.
+// A film can live anywhere: "previs", "previs/moves/..." and "three" always mean this toolkit's copies.
 registerHooks({
   resolve(name, context, next) {
     if (name === 'previs') return next(pathToFileURL(join(HOME, 'kit/index.js')).href, context);
+    if (name.startsWith('previs/moves/')) return next(pathToFileURL(join(HOME, name.slice(7))).href, context);
     if (name === 'three' || name.startsWith('three/')) return next(name, { ...context, parentURL: pathToFileURL(join(HOME, 'package.json')).href });
     return next(name, context);
   },
@@ -112,7 +113,7 @@ async function writeText({ stage, film, studies, facts }, out, { form, most }) {
   mkdirSync(join(out, 'prompts'), { recursive: true });
   json(join(out, 'timeline.json'), timeline(film, facts));
   const cast = Object.fromEntries(Object.entries(film.cast).map(([n, c]) => [n, { label: c.label, class: c.class, colour: c.colour, part: c.part }]));
-  json(join(out, 'spec.json'), { format: 'previs-spec/1', film: film.name, fps: film.fps, width: film.width, height: film.height, cast, shots: facts });
+  json(join(out, 'spec.json'), { format: 'previs-spec/1', film: film.name, ...(film.look.drawn ? { drawn: true } : {}), fps: film.fps, width: film.width, height: film.height, cast, shots: facts });
   writeFileSync(join(out, 'spec.md'), specText(film, facts));
   json(join(out, 'plan.json'), planOf(stage), 0);
   const report = check(stage, studies, facts);

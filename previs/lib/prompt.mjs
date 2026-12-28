@@ -72,7 +72,10 @@ const exactly = (film, names) => {
   return only.length ? `In the whole scene there is exactly ${andList(only)}.` : '';
 };
 const lookWords = (film, light = film.look.light) => [light, film.look.palette, film.look.texture].map(sentence).filter(Boolean).join(' ');
-const medium = (film) => sentence(film.look.medium ?? 'Photorealistic live-action footage');
+// A film is live action unless its look says `drawn: true`. Then nothing here may ask for a photograph,
+// because words that pull against the look are followed too.
+const drawn = (film) => film.look.drawn === true;
+const medium = (film) => sentence(film.look.medium ?? (drawn(film) ? 'Hand-drawn animation in flat colour with clean even outlines' : 'Photorealistic live-action footage'));
 const partOf = (facts) => (facts.key < 0.34 * facts.seconds ? 'the start' : facts.key > 0.66 * facts.seconds ? 'the end' : 'the middle');
 
 const EYES = 'the dark band on the head of a figure marks the eyes';
@@ -137,7 +140,7 @@ export function compile(film, facts, { shots, form = 'draft', tags = TAGS.muse, 
     });
     lines.push(medium(film));
     lines.push([followWords(film, chosen, tags.video(1), names), !many && isStill(chosen[0]) ? sentence(STILL) : '',
-      `Its plain shapes stand for real things: ${key.join('; ')}.`, names.some((name) => film.cast[name].class === 'person') ? sentence(EYES) : ''].filter(Boolean).join(' '));
+      `Its plain shapes stand for ${drawn(film) ? 'the drawn things of the film' : 'real things'}: ${key.join('; ')}.`, names.some((name) => film.cast[name].class === 'person') ? sentence(EYES) : ''].filter(Boolean).join(' '));
     lines.push(keyText, where, opening);
     chosen.forEach((f, i) => {
       const action = f.events.map((e) => sentence(e.does)).join(' ');
@@ -196,7 +199,7 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
   const from = tagsOf((p) => p.of === f.place);
   const [light, other] = [f, facts[(like ?? index) - 1]].map((x) => x.light ?? film.look.light);
   const lines = [
-    `Make a real photograph, a frame from a live-action film, with exactly the framing, camera height, camera angle and lens of ${draft}, and with everything in the same position, at the same size and in the same pose as in ${draft}.`,
+    `${drawn(film) ? 'Draw a finished frame of an animated film' : 'Make a real photograph, a frame from a live-action film'}, with exactly the framing, camera height, camera angle and lens of ${draft}, and with everything in the same position, at the same size and in the same pose as in ${draft}.`,
     `What the plain shapes in ${draft} are: ${what.join('; ')}.`,
     sizes.length ? sentence(`everything has to be exactly as large as in ${draft}, not larger: ${andList(sizes)}`) : '',
     looking.length ? `${looking.join(' ')} ${sentence(`in ${draft} ${EYES}`)}` : '',
@@ -212,10 +215,27 @@ export function keyPrompt(film, facts, index, { tags = TAGS.plain, like = null }
 // Text for an image model that makes a reference sheet (research/04-reference-sheets.md).
 const SKIN = 'Matte natural skin with pores, fine hairs and uneven tone. Real fabric weave and wear.';
 const STUDIO = 'Plain light grey studio wall, soft even light from all sides, no strong shadows, neutral white balance, no text, no labels.';
+// The same sheets for a drawn film: a model sheet, as animators use, and not a casting photograph.
+const LINE = 'Drawn exactly as in the finished film: the same outlines, the same few flat colours, every area plain.';
+const PAPER = 'Plain light grey background, even light, no shadows on it, no text, no labels.';
+function drawnSheet(film, sheet, what) {
+  const paper = sheet.light ? `Plain light grey background, no text, no labels. ${sentence(sheet.light)}` : PAPER;
+  const by = {
+    person: `Model sheet of one and the same drawn character on one sheet, two rows. Top row, four head-and-shoulders views at the same size: front, three-quarter, side profile, back of the head. Bottom row, three full-length standing views from head to feet, arms relaxed, hands empty: front, side, back. The character: ${what}. The same face, hair, clothes and proportions in every view. ${LINE} ${paper}`,
+    face: `One drawn front portrait of one invented adult: ${what}. Head and shoulders, whole head and hair in the picture, eyes level, mouth closed, calm. ${LINE} ${paper}`,
+    prop: `Model sheet of one drawn object on one sheet: front, side, back and top at the same scale, and one close view of its most detailed part. The object: ${what}. ${LINE} ${paper}`,
+    vehicle: `Model sheet of one drawn vehicle on one sheet: three-quarter front, side, straight front and three-quarter rear, all at the same scale. The vehicle: ${what}. ${LINE} ${paper} No people.`,
+    animal: `Model sheet of one drawn animal on one sheet: side view, front view, three-quarter rear view, and a close view of the head, at the same scale. The animal: ${what}. ${LINE} ${paper}`,
+    place: `Background painting for an animated film, of an empty place with no people, no animals and no vehicles, and with no signs and no writing anywhere: ${what}. ${sheet.light ? sentence(sheet.light) : `${sentence(film.look.light)} ${sentence(film.look.palette)}`} Level horizon. ${LINE}`,
+  };
+  return by[sheet.kind];
+}
 export function sheetPrompt(film, sheet) {
   const studio = sheet.light ? `Plain light grey studio wall, no text, no labels. ${sentence(sheet.light)}` : STUDIO;
   const entry = film.cast[sheet.of];
   const what = sheet.is ?? entry?.is ?? placeOf(film, sheet.of).is;
+  const also = sheet.also ? ` ${sentence(sheet.also)}` : '';
+  if (drawn(film)) return `${medium(film)} ${drawnSheet(film, sheet, what)}${also}`;
   const by = {
     person: `Casting photographs of one and the same person on one sheet, two rows. Top row, four head-and-shoulders views at the same distance with the eyes level with the lens: front, three-quarter, side profile, back of the head. Bottom row, three full-length standing views from head to boots, arms relaxed, hands empty: front, side, back. The person: ${what}. The same face, hair, clothes and proportions in every view. ${SKIN} ${studio}`,
     face: `One front portrait of one invented adult: ${what}. Head and shoulders, whole head and hair in the picture, eyes level with the lens, mouth closed, calm. ${SKIN} ${studio}`,
@@ -225,7 +245,7 @@ export function sheetPrompt(film, sheet) {
     // A place is photographed empty, so its light leaves out lamps and vehicles that belong to the story.
     place: `Photograph of an empty place with no people, no animals and no vehicles, and with no signs and no writing anywhere: ${what}. ${sheet.light ? sentence(sheet.light) : `${sentence(film.look.light)} ${sentence(film.look.palette)}`} Level horizon, everything in focus, real wear and weather.`,
   };
-  return `${by[sheet.kind]}${sheet.also ? ` ${sentence(sheet.also)}` : ''}`;
+  return `${by[sheet.kind]}${also}`;
 }
 
 export { lint };

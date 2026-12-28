@@ -61,6 +61,31 @@ test('a mistake in a film file is reported with its line', () => {
   assert.match(run('check', write({ extra: 'const a = {}; a.b.c;' })).said, /reading 'c'\) \(film.js, line 3\)/);
 });
 
+test('both films to copy have no fault, and the upright one asks for an upright clip', () => {
+  for (const [name, aspect] of [['template', '21:9'], ['vertical', '9:16']]) {
+    const film = fileURLToPath(new URL(`../films/${name}/film.js`, import.meta.url));
+    const out = join(folder, name);
+    const { status, said } = run('plan', film, '--out', out);
+    assert.equal(status, 0, said);
+    assert.match(said, /0 to fix, 0 to look at, 0 notes on wording/);
+    assert.equal(JSON.parse(readFileSync(join(out, 'prompts/shot-01.draft.json'))).aspect, aspect);
+    assert.equal(JSON.parse(readFileSync(join(out, 'spec.json'))).drawn, name === 'vertical' ? true : undefined);
+  }
+});
+
+test('a film in any folder can play the recorded movement of the toolkit', async (t) => {
+  const file = join(folder, 'walker.js');
+  writeFileSync(file, `import { path } from 'previs';\nimport walks from 'previs/moves/walk.js';\nimport { small } from './small.js';
+const way = path([[-3, 0], [3, 0]]);
+export default small({ size: [420, 180], build(k) { small().build({ ...k, person: (name) => k.person(name, { captured: true }) }); },
+  shots: ([walk]) => [{ ...walk, seconds: 1, act(t, w) { w.maya.follow(way, 1.2 + 1.1 * t, walks); w.crate.at([2.6, 0, -1.5], 20); } }] });\n`);
+  const { status, said } = run('check', file);
+  assert.equal(status, 0, said);
+  if (trouble) return t.skip(trouble);
+  const opened = await openFilm(file);
+  try { assert.ok(await opened.pages[0].call('code', 0)); } finally { await opened.close(); }
+});
+
 test('after a change nothing old is joined, sent or measured', async (t) => {
   if (trouble) return t.skip(trouble);
   const out = join(folder, 'out');

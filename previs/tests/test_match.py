@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import shutil
 import sys
 import tempfile
 import time
@@ -830,6 +831,29 @@ def test_a_planted_fault_fails_its_shot(plan, tmp_path, name):
     path = film(tmp_path / "film.mp4", 7, plant.make(7)).path
     with searching(plant.shots):
         assert noticed(match.match(plan, path), plant)[0] == "fail"
+
+
+@pytest.mark.parametrize(("name", "result"), [
+    ("Person missing", "look"), ("Person 20 % off", "fail"), ("Shot 3 is still the flat draft", "fail")])
+def test_in_a_drawn_film_nobody_is_missed_by_a_detector_alone(plan, tmp_path, name, result):
+    drawn = Path(shutil.copytree(plan, tmp_path / "draft"))
+    spec = json.loads((drawn / "spec.json").read_text())
+    (drawn / "spec.json").write_text(json.dumps({**spec, "drawn": True}))
+    plant = next(p for p in PLANTS if p.name == name)
+    path = film(tmp_path / "film.mp4", 7, plant.make(7)).path
+    with searching(plant.shots):
+        found = noticed(match.match(drawn, path), plant)
+    assert found[0] == result, found
+
+
+def test_a_drawing_may_wear_the_colours_of_its_draft():
+    plan = np.full((180, 320, 3), 110, np.uint8)
+    plan[60:, 100:220] = 224, 116, 28  # somebody in orange, in front of grey scenery
+    drawing = plan.copy()
+    drawing[(plan == 110).all(-1)] = 60, 120, 80  # painted green, and flat as drawings are
+    assert match.flat_share(drawing, plan) > 0.2, "a live-action film must not look like this"
+    assert match.flat_share(drawing, plan, drawn=True) == 0
+    assert match.flat_share(plan, plan, drawn=True) > 0.5, "the draft itself is still found"
 
 
 @pytest.mark.parametrize(("name", "verdict"), [("", "pass"), ("Person 20 % off", "fail")])

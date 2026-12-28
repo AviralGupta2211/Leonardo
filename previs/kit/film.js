@@ -21,6 +21,7 @@ export function layout(film) {
   const [width, height] = film.size ?? [1280, 720];
   const fps = film.fps ?? 24;
   if (width % 2 || height % 2) wrong(`its size ${width}x${height} must be even numbers`);
+  if (![undefined, true, false].includes(film.look?.drawn)) wrong('look.drawn is true for a drawn film, or left out');
   const cast = {};
   for (const [name, entry] of Object.entries(film.cast ?? {})) {
     if (!/^#[0-9a-f]{6}$/i.test(entry.colour ?? '')) wrong(`${name} needs a colour like #c83030`);
