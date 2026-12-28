@@ -2,10 +2,10 @@
 # Make and judge both cuts from public source. Needs Python 3.11 with bpy 4.5, NumPy,
 # this package and FFmpeg. Finished frames are kept, so a second call goes on from there.
 #
-#   bash experiments/gear_reveal/replay.sh OUT          both cuts, about nine hours on 4 cores
+#   bash experiments/gear_reveal/replay.sh OUT          both cuts, about twelve hours on 4 cores
 #   bash experiments/gear_reveal/replay.sh OUT small    the edit tools and faults only, 320 x 180
-#   bash experiments/gear_reveal/replay.sh OUT speed    the speed trials, once both cuts are done.
-#                                                       Let nothing else run beside them
+#   bash experiments/gear_reveal/replay.sh OUT speed    the speed trials, about five hours. Both cuts
+#                                                       come first. Let nothing else run beside them
 set -euo pipefail
 out=${1:?Name a folder for the results}
 cd "$(dirname "$0")/../.."
