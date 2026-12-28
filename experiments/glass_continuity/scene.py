@@ -221,7 +221,24 @@ def carafe(stage, turner):
     return ball
 
 
-SUBJECTS = {"atomizer": atomizer, "carafe": carafe}
+def tumbler(stage, turner):
+    skin = vessel(stage, glass.tumbler, turner)
+    label = stage.put("Label", None, turner)
+    stock = look.solid("Dark paper", (0.035, 0.040, 0.050), 0.6, grain=0.0004, scale=420)
+    ink = look.solid("Pale ink", (0.80, 0.77, 0.68), 0.45)
+    paper(stage, "Label | paper", skin, 0.17, 0.27, 0.50, stock, label)
+    print_on(stage, "Label | ink", [
+        ("NORTH", 0.425, 0.062, 1.25, "Bitstream Charter"),
+        ("CASK 17", 0.345, 0.052, 1.15, "Inter"),
+    ], skin, ink, label, 0.0030)
+    lid = stage.put("Cap", None)
+    disc = glass.lathe([(0.0, 0.10), (0.0, 0.225), (0.008, 0.235), (0.062, 0.235), (0.072, 0.225),
+                        (0.074, 0.10)], 128)
+    stage.put("Cap | lid", disc.mesh("Lid", [look.brushed("Copper", (0.80, 0.42, 0.27))]), lid)
+    return lid
+
+
+SUBJECTS = {"atomizer": atomizer, "carafe": carafe, "tumbler": tumbler}
 
 
 def doubles(stage, first, last, who="Cap"):

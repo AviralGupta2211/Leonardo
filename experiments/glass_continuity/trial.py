@@ -111,7 +111,48 @@ def second():
     return r + [{"family": None} | c for c in clean]
 
 
-SETUPS = {"hero": ("shot.json", hero), "second": ("second.json", second)}
+def third():
+    """The tumbler. Written down after the critic failed on the carafe and before it was changed."""
+    r = [scene_fault("reflection", **{"from": a, "to": b, "pose": p})
+         for a, b, p in ((33, 44, 27), (38, 52, 30), (43, 58, 34), (56, 70, 32), (70, 86, 29))]
+    r += [scene_fault("contact", **{"from": a, "to": b})
+          for a, b in ((50, 61), (54, 72), (64, 75), (72, 88), (79, 87))]
+    r += [scene_fault("ghost", at=at, **{"from": a, "to": b}) for a, b, at in (
+        (28, 40, [0.05, 0.60, 0.20]), (46, 60, [-0.15, 0.65, 0.25]), (62, 74, [0.15, 0.55, 0.12]),
+        (72, 88, [0.0, 0.7, 0.3]), (6, 18, [0.10, 0.6, 0.15]))]
+    r += [scene_fault("pop", what=w, amount=x, **{"from": a, "to": a}) for a, w, x in (
+        (10, "turn", -4.0), (31, "Right edge", 0.0), (53, "turn", 3.0), (66, "Label", 0.3),
+        (82, "Left edge", 3.0))]
+    r += [scene_fault("slip", by=d, ease=e, **{"from": a, "to": b}) for a, b, e, d in (
+        (5, 22, 5, [0, 0, 0.022]), (43, 60, 6, [-0.022, 0, 0]), (48, 70, 7, [0, 0, -0.020]),
+        (64, 82, 4, [0.020, 0, 0]), (71, 90, 6, [0, 0, 0.024]))]
+    r += [{"family": "attack", "shift": {"traveller": x}} for x in (4, 6, -3, 9, -5)]
+    dim = {"kind": "dim", "ease": 9}
+    clean = [
+        {"note": "nothing"},
+        {"note": "a lamp dims", "scene": [dim | {"lamp": "Right edge", "amount": 0.2, "from": 46,
+                                                 "to": 74}]},
+        {"note": "the label light dims", "scene": [dim | {"lamp": "Label", "amount": 0.3,
+                                                          "from": 60, "to": 88}]},
+        {"note": "fast blade", "scene": [{"kind": "sweep", "power": 50, "from": 58, "to": 70,
+                                          "path": [[2.8, -2.4, 1.0], [-2.8, -2.4, 1.0]]}]},
+        {"note": "fast blade", "scene": [{"kind": "sweep", "power": 50, "from": 5, "to": 19,
+                                          "path": [[-2.8, -2.4, 1.0], [2.8, -2.4, 1.0]]}]},
+        {"note": "rod before the lens", "scene": [{"kind": "bar", "from": 68, "to": 82,
+                                                   "path": [[-1.6, -2.8, 0.9], [1.3, -2.8, 0.9]]}]},
+        {"note": "camera move", "scene": [{"kind": "nudge", "from": 58, "to": 74,
+                                           "by": [-0.25, 0.0, 0.08]}]},
+        {"note": "gain ramp", "post": {"gain": [[18, 1], [30, 0.7], [68, 0.7], [80, 1]]}},
+        {"note": "bright and clipped", "post": {"gain": [[1, 1.7]]}},
+        {"note": "one frame of offset", "shift": {"traveller": 1}},
+        {"note": "sound at half level", "level": 0.5},
+        {"note": "grain", "post": {"noise": 4.0}},
+    ]
+    return r + [{"family": None} | c for c in clean]
+
+
+SETUPS = {"hero": ("shot.json", hero), "second": ("second.json", second),
+          "third": ("third.json", third)}
 
 
 def span(case):

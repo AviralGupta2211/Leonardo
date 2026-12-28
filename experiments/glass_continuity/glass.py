@@ -1,4 +1,4 @@
-"""Shapes of the two clear objects, as rings of points, and the parts that go with them."""
+"""Shapes of the three clear objects, as rings of points, and the parts that go with them."""
 
 import numpy as np
 
@@ -129,6 +129,19 @@ def carafe():
     inner = [(0.075, 0.12), (0.075, 0.27), (0.11, 0.345), (0.18, 0.355), (0.34, 0.285)]
     inner += [(0.52, 0.13), (0.64, 0.072), (0.80, 0.072), (0.86, 0.11)]
     return Surface(smooth(outer, 70)), Surface(smooth(inner, 64))
+
+
+def tumbler():
+    """The third object: a low, open, nearly square glass with a very thick foot."""
+    a, b, p = 0.33, 0.33, 5.0
+    outer = [(0.0, 0.10), (0.0, 0.05), *bend((0.0, 0.05), (0.05, 0.0), True, 9)]
+    outer += [(z, 0.0) for z in np.linspace(0.08, 0.62, 18)]
+    outer += bend((0.625, 0.0), (0.637, 0.012), False, 6)
+    ai, inner = a - 0.034, [(0.15, 0.12), (0.15, 0.07), *bend((0.15, 0.07), (0.21, 0.0), True, 9)]
+    inner += [(z, 0.0) for z in np.linspace(0.24, 0.62, 14)]
+    inner += [(0.637, -0.010)]
+    return (Surface([(z, a - i, b - i, p) for z, i in outer]),
+            Surface([(z, ai - i, ai - i, p) for z, i in inner]))
 
 
 def cut(skin, level):

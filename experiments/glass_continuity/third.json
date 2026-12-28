@@ -1,0 +1,121 @@
+{
+ "title": "NORTH CASK",
+ "subject": "tumbler",
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 24,
+ "frames": 96,
+ "turn": [
+  [
+   1,
+   [
+    -12
+   ]
+  ],
+  [
+   96,
+   [
+    7
+   ]
+  ]
+ ],
+ "traveller": {
+  "leaves": 24,
+  "lands": 40,
+  "gravity": 0.022,
+  "bounce": 0.3,
+  "tilt": 6,
+  "path": [
+   [
+    0,
+    0,
+    0.637
+   ],
+   [
+    -0.74,
+    -0.4,
+    0.0
+   ]
+  ]
+ },
+ "camera": {
+  "lens": 70,
+  "shutter": 0.5,
+  "keys": [
+   [
+    1,
+    {
+     "eye": [
+      0.7,
+      -5.2,
+      1.7
+     ],
+     "aim": [
+      -0.2,
+      0,
+      0.42
+     ],
+     "focus": [
+      0,
+      -0.33,
+      0.38
+     ],
+     "fstop": 8
+    }
+   ],
+   [
+    96,
+    {
+     "eye": [
+      0.2,
+      -4.9,
+      1.5
+     ],
+     "aim": [
+      -0.24,
+      0,
+      0.4
+     ],
+     "focus": [
+      0,
+      -0.33,
+      0.38
+     ],
+     "fstop": 8
+    }
+   ]
+  ]
+ },
+ "liquid": {
+  "level": 0.46,
+  "color": [
+   0.93,
+   0.6,
+   0.24
+  ],
+  "depth": 2.0
+ },
+ "light": "dawn",
+ "render": {
+  "samples": 36,
+  "threshold": 0.03,
+  "seed": 3,
+  "bounces": 9
+ },
+ "finish": {
+  "grain": 1.6,
+  "glow": 0.03,
+  "crf": 14,
+  "seed": 3
+ },
+ "sound": {
+  "room": 1.0,
+  "glass": 0.35,
+  "traveller": 1.0,
+  "pump": 0.0,
+  "spray": 0.0
+ },
+ "faults": []
+}
