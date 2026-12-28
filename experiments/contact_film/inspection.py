@@ -13,7 +13,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import attach, matte, occlusion, plate, weave
+from . import attach, matte, occlusion, plate, stock, weave
 from .plate import digest, need, read, write
 
 
@@ -162,6 +162,13 @@ def run(source, root, seal, marks, key):
     }
 
 
+def save(source, root, seal, marks, pin, output):
+    stock.target(output, root)
+    report = run(source, root, seal, marks, pin)
+    write(output, report)
+    return report
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
@@ -171,7 +178,13 @@ if __name__ == "__main__":
     p.add_argument("pin")
     p.add_argument("output", type=Path)
     a = p.parse_args()
-    report = run(a.source.absolute(), a.root.absolute(), a.seal, a.marks.absolute(), a.pin)
-    write(a.output.absolute(), report)
+    report = save(
+        a.source.absolute(),
+        a.root.absolute(),
+        a.seal,
+        a.marks.absolute(),
+        a.pin,
+        a.output.absolute(),
+    )
     print("VISIBILITY", report["native_visibility"])
     print("MEASURED", report["edits"])

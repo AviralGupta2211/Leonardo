@@ -102,8 +102,15 @@ expose bench "$W/Macro" --width 1920 --samples 192
 
 Use `--device cpu` on each exposure command if Metal is unavailable. Keep the
 same device throughout each shot. To resume a partial capture use `--owner`
-with its pinned scene digest, never overwrite the original. A mismatched or
-orphaned receipt requires investigation. On a complete shoot record `receipts`
+with its pinned scene digest. Every existing picture and receipt is checked
+before filling a gap. A mismatch or an orphaned receipt requires investigation.
+Keep the original and use another folder for a fresh attempt. The source
+fingerprint includes the inventory code. Keep the exact build with the shoot.
+Always inspect older versions on a separate working copy.
+
+Write inspection reports outside the assembly. Verification needs writable
+scratch space beside the film so an interruption cannot leave temporary
+probes inside the sealed inventory. On a complete shoot record `receipts`
 from the first and second rows below as `RO` and `RI` respectively.
 
 ```sh

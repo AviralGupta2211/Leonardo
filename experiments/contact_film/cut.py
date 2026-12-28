@@ -446,7 +446,10 @@ def run(bpy, root, macro, pin, publish):
     building = pin is None
     if building and os.path.lexists(destination):
         raise FileExistsError(destination)
-    with tempfile.TemporaryDirectory(dir=root, prefix=".cut-") as scratch:
+    # Keep staged projects beside Cut.blend to preserve relative media paths.
+    # A killed verification must never leave a new file in a sealed release.
+    work = root if building else root.parent
+    with tempfile.TemporaryDirectory(dir=work, prefix=".cut-") as scratch:
         folder = Path(scratch)
         staged = Path(scratch + ".blend")
         require(not os.path.lexists(staged), "occupied staging file")

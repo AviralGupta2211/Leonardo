@@ -55,7 +55,7 @@ def _shoot(root, parent=None):
                 "blender": "test",
                 "samples": 8,
                 "sources": stock.sources(
-                    ("bench", "metal", "movement", "plate", "jewel"),
+                    ("bench", "metal", "movement", "plate", "jewel", "stock"),
                     ("scene", "barrel", "diaphragm", "delivery"),
                 ),
             },

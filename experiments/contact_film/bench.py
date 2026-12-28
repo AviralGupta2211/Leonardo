@@ -3,7 +3,6 @@
 import argparse
 import json
 import math
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -12,7 +11,7 @@ from time import monotonic
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from experiments.contact_film import jewel, movement, plate
+from experiments.contact_film import jewel, movement, plate, stock
 from experiments.contact_film.plate import digest, fresh, need
 from experiments.iris import delivery
 from experiments.iris import scene as camera
@@ -20,7 +19,7 @@ from experiments.iris import scene as camera
 
 def inputs():
     here = Path(__file__).resolve().parent
-    names = [here / (v + ".py") for v in ("bench", "metal", "movement", "plate", "jewel")]
+    names = [here / (v + ".py") for v in ("bench", "metal", "movement", "plate", "jewel", "stock")]
     names.extend(
         [here.parent / "iris" / (v + ".py") for v in ("scene", "barrel", "diaphragm", "delivery")]
     )
@@ -155,42 +154,34 @@ def make(root, pin, mode, subset):
     hardware = camera.device(scene, mode)
     folder = root / "Pictures"
     folder.mkdir(mode=0o700, exist_ok=True)
-    plate.physical(folder, folder=True)
-    names = set()
+    need(
+        {p.name for p in root.iterdir()} == {"Insert.blend", "Pictures", "owner.json"},
+        "unexpected owner files",
+    )
+    names = stock.preflight(folder, pin, hardware, movement.LENGTH, doc["width"], 2)
     for f in range(1, movement.LENGTH + 1):
         frame = folder / f"{f:04d}.png"
         stamp = frame.with_suffix(".json")
-        if os.path.lexists(frame) or os.path.lexists(stamp):
-            log = plate.read(stamp)
-            need(
-                log["input"] == pin
-                and log["frame"] == f
-                and log["image"] == digest(frame)
-                and 0 < log["seconds"] < 3600
-                and log["hardware"] == hardware,
-                "changed image",
-            )
-        elif subset is None or f in subset:
-            with tempfile.TemporaryDirectory(dir=root.parent, prefix=".photo-") as work:
-                pending = Path(work) / frame.name
-                scene.frame_set(f)
-                scene.render.filepath = str(pending)
-                start = monotonic()
-                need(bpy.ops.render.render(write_still=True) == {"FINISHED"}, "render cancelled")
-                log = {
-                    "input": pin,
-                    "hardware": hardware,
-                    "frame": f,
-                    "seconds": round(monotonic() - start, 6),
-                    "image": digest(pending),
-                }
-                record = pending.with_suffix(".json")
-                plate.write(record, log)
-                delivery._publish(pending, fresh(frame))
-                delivery._publish(record, fresh(stamp))
-                print("PICTURE", json.dumps(log), flush=True)
-        else:
+        if frame.name in names or (subset is not None and f not in subset):
             continue
+        with tempfile.TemporaryDirectory(dir=root.parent, prefix=".photo-") as work:
+            pending = Path(work) / frame.name
+            scene.frame_set(f)
+            scene.render.filepath = str(pending)
+            start = monotonic()
+            need(bpy.ops.render.render(write_still=True) == {"FINISHED"}, "render cancelled")
+            log = {
+                "input": pin,
+                "hardware": hardware,
+                "frame": f,
+                "seconds": round(monotonic() - start, 6),
+                "image": digest(pending),
+            }
+            record = pending.with_suffix(".json")
+            plate.write(record, log)
+            delivery._publish(pending, fresh(frame))
+            delivery._publish(record, fresh(stamp))
+            print("PICTURE", json.dumps(log), flush=True)
         names.update([stamp.name, frame.name])
     need({p.name for p in folder.iterdir()} == names and ready(root, pin) == doc, "shot changed")
     print("COUNT", len(names) // 2, flush=True)

@@ -256,6 +256,8 @@ def test_retry_only_on_creation_then_read_only_verification(project, monkeypatch
         path.write_bytes(b"master" if master else b"stems")
 
     def mixdown(*args):
+        # Probe scratch files must stay outside any published release.
+        assert args[1].parent == (project.parent if (project / "Cut.blend").exists() else project)
         if len(attempts) == 1 and failure == "timing":
             raise cut.NativeMixError("short")
         return {"pcm16_matches": len(attempts) == 2}

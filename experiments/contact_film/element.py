@@ -8,7 +8,6 @@ contact, not the operator's thumb mask.
 import argparse
 import json
 import math
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -17,7 +16,7 @@ from time import monotonic
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from experiments.contact_film import bench, jewel, plate
+from experiments.contact_film import bench, jewel, plate, stock
 from experiments.contact_film.plate import digest, fresh, need, read, write
 from experiments.iris import delivery
 from experiments.iris import scene as camera
@@ -229,42 +228,34 @@ def film(root, seal, pin, rows, mode, frames):
     board = camera.device(scene, mode)
     out = root / "Elements"
     out.mkdir(mode=0o700, exist_ok=True)
-    plate.physical(out, folder=True)
-    names = set()
+    need(
+        {p.name for p in root.iterdir()} == {"Live.blend", "Elements", "object.json"},
+        "unexpected owner files",
+    )
+    names = stock.preflight(out, seal, board, N, doc["width"], 6)
     for i in range(1, N + 1):
         path = out / f"{i:04d}.png"
         stamp = path.with_suffix(".json")
-        if os.path.lexists(path) or os.path.lexists(stamp):
-            log = read(stamp)
-            need(
-                log["input"] == seal
-                and log["frame"] == i
-                and log["hardware"] == board
-                and log["image"] == digest(path)
-                and 0 < log["seconds"] < 3600,
-                "bad exposure",
-            )
-        elif frames is None or i in frames:
-            with tempfile.TemporaryDirectory(dir=root.parent, prefix=".part-") as tmp:
-                pending = Path(tmp) / path.name
-                scene.frame_set(i)
-                scene.render.filepath = str(pending)
-                start = monotonic()
-                need(bpy.ops.render.render(write_still=True) == {"FINISHED"}, "exposure")
-                log = {
-                    "input": seal,
-                    "frame": i,
-                    "hardware": board,
-                    "seconds": round(monotonic() - start, 6),
-                    "image": digest(pending),
-                }
-                proof = pending.with_suffix(".json")
-                write(proof, log)
-                delivery._publish(pending, fresh(path))
-                delivery._publish(proof, fresh(stamp))
-                print("ELEMENT", json.dumps(log), flush=True)
-        else:
+        if path.name in names or (frames is not None and i not in frames):
             continue
+        with tempfile.TemporaryDirectory(dir=root.parent, prefix=".part-") as tmp:
+            pending = Path(tmp) / path.name
+            scene.frame_set(i)
+            scene.render.filepath = str(pending)
+            start = monotonic()
+            need(bpy.ops.render.render(write_still=True) == {"FINISHED"}, "exposure")
+            log = {
+                "input": seal,
+                "frame": i,
+                "hardware": board,
+                "seconds": round(monotonic() - start, 6),
+                "image": digest(pending),
+            }
+            proof = pending.with_suffix(".json")
+            write(proof, log)
+            delivery._publish(pending, fresh(path))
+            delivery._publish(proof, fresh(stamp))
+            print("ELEMENT", json.dumps(log), flush=True)
         names.update((path.name, stamp.name))
     need(
         {p.name for p in out.iterdir()} == names

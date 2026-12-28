@@ -69,6 +69,38 @@ def picture(path, width, kind):
         need(stream.read(len(header)) == header, "unexpected image type")
 
 
+def preflight(folder, pin, hardware, count, width, kind, *, fields=("input", "hardware")):
+    """Read the entire sparse capture before adding the first missing frame."""
+    physical(folder, folder=True)
+    need(type(hardware) is str and hardware.strip(), "expected a render device")
+    owner, device = fields
+    actual = {p.name for p in folder.iterdir()}
+    complete = set()
+    for f in range(1, count + 1):
+        path = folder / f"{f:04d}.png"
+        stamp = path.with_suffix(".json")
+        pair = {path.name, stamp.name}
+        if pair.isdisjoint(actual):
+            continue
+        need(pair <= actual, "orphaned picture or receipt")
+        row = read(stamp)
+        need(
+            set(row) == {owner, device, "frame", "seconds", "image"}
+            and row[owner] == pin
+            and row[device] == hardware
+            and type(row["frame"]) is int
+            and row["frame"] == f
+            and type(row["seconds"]) in (float, int)
+            and 0 < row["seconds"] < 3600
+            and row["image"] == digest(path),
+            "incompatible capture or device",
+        )
+        picture(path, width, kind)
+        complete.update(pair)
+    need(complete == actual, "extra exposure files")
+    return complete
+
+
 def duplicate(src, dest, hashes):
     need(tree(src) == hashes, "changed source tree")
     shutil.copytree(src, fresh(dest), symlinks=True)
@@ -90,7 +122,7 @@ def camera(root, seal, *, study=None, expected=None):
     info = read(doc)
     need({p.name for p in root.iterdir()} == {name, proj, folder}, "unexpected shoot files")
     src = sources(
-        ("bench", "metal", "movement", "plate", "jewel"),
+        ("bench", "metal", "movement", "plate", "jewel", "stock"),
         ("scene", "barrel", "diaphragm", "delivery"),
     )
     if live:

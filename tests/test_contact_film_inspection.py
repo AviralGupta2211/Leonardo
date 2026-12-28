@@ -243,3 +243,20 @@ def test_unobserved_frame_also_rejects_an_unsupported_colour_change(take, kind):
         reason = "large change"
     with pytest.raises(ValueError, match=reason):
         take.run()
+
+
+def test_inspection_must_leave_the_assembly_untouched(tmp_path, monkeypatch):
+    root = tmp_path.resolve() / "sealed"
+    nested = root / "plates"
+    nested.mkdir(parents=True)
+    work = Mock(return_value={"pass": True})
+    monkeypatch.setattr(inspection, "run", work)
+    args = (tmp_path / "source", root, "a" * 64, tmp_path / "marks", "b" * 64)
+    for folder in (nested, root):
+        with pytest.raises(ValueError, match="inside an original"):
+            inspection.save(*args, folder / "report.json")
+        assert not (folder / "report.json").exists()
+    work.assert_not_called()
+    out = tmp_path.resolve() / "report.json"
+    assert inspection.save(*args, out) == plate.read(out) == {"pass": True}
+    work.assert_called_once_with(*args)

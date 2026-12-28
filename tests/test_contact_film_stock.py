@@ -56,7 +56,9 @@ def _scene(root, study=None, **changes):
     folder = root / ("Elements" if live else "Pictures")
     folder.mkdir()
     lab = Path(plate.__file__).resolve().parent
-    files = [lab / f"{name}.py" for name in ("bench", "metal", "movement", "plate", "jewel")]
+    files = [
+        lab / f"{name}.py" for name in ("bench", "metal", "movement", "plate", "jewel", "stock")
+    ]
     files += [
         lab.parent / "iris" / f"{name}.py" for name in ("scene", "barrel", "diaphragm", "delivery")
     ]
@@ -402,3 +404,13 @@ def test_extra_fields_rejected_in_replacement_log(tmp_path):
     file.write_bytes(plate.canonical({**plate.read(file), "extra": True}))
     with pytest.raises(ValueError, match="unexpected receipt fields"):
         delay.inventory(root, OTHER, BASE, partial=True)
+
+
+def test_sparse_roll_returns_just_the_valid_pairs(tmp_path):
+    root = tmp_path.resolve()
+    seal, folder = _scene(root)
+    _expose(folder, seal, [4, 74])
+    assert stock.preflight(folder, seal, DEVICE, 74, 1920, 2) == {
+        f"{n:04}.{ext}" for n in [4, 74] for ext in ("png", "json")
+    }
+    assert not (folder / "0001.png").exists()

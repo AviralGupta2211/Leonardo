@@ -380,3 +380,64 @@ def test_numbers_alone_cannot_drive_a_camera(study, cameras):
     manifest.write_bytes(plate.canonical(plan))
     with pytest.raises(ValueError, match="camera time"):
         element.instructions(root, plate.digest(manifest))
+
+
+@pytest.mark.parametrize("live", [False, True])
+@pytest.mark.parametrize("fault", ["hardware", "truncated", "orphan", "header", "receipt", "extra"])
+def test_resume_checks_later_exposures_before_rendering_a_gap(
+    tmp_path, monkeypatch, cameras, live, fault
+):
+    import struct
+    import sys
+    from types import SimpleNamespace
+
+    from experiments.contact_film import stock
+
+    bench, element = cameras
+    study, seal, device = "a" * 64, "b" * 64, "synthetic device"
+
+    root = tmp_path.resolve()
+    folder = root / ("Elements" if live else "Pictures")
+    folder.mkdir()
+    for name in ["Live.blend", "object.json"] if live else ["Insert.blend", "owner.json"]:
+        (root / name).touch()
+    width = 384 if live else 1920
+    config = {"width": width}
+    last = 142 if live else 74
+    frame = folder / f"{last:04}.png"
+    header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+    frame.write_bytes(header + struct.pack(">IIBB", width, width * 9 // 16, 16, 6 if live else 2))
+    stamp = frame.with_suffix(".json")
+    note = {
+        "hardware": device,
+        "input": seal,
+        "seconds": 1.25,
+        "frame": last,
+        "image": plate.digest(frame),
+    }
+    if fault == "hardware":
+        note["hardware"] = "another device"
+    elif fault == "truncated":
+        frame.write_bytes(b"short")
+    elif fault == "orphan":
+        frame.unlink()
+    elif fault == "header":
+        frame.write_bytes(b"not RGB16")
+        note["image"] = plate.digest(frame)
+    elif fault == "receipt":
+        note["seconds"] = True
+    else:
+        (folder / "unexpected").touch()
+    stamp.write_bytes(plate.canonical(note))
+    before = stock.tree(root)
+    module = element if live else bench
+    scene = SimpleNamespace(frame_set=lambda i: pytest.fail("render began before validation"))
+    monkeypatch.setitem(sys.modules, "bpy", SimpleNamespace())
+    monkeypatch.setattr(module, "reopen", lambda *a: (scene, config))
+    monkeypatch.setattr(module, "camera", SimpleNamespace(device=lambda *a: device))
+    with pytest.raises(ValueError):
+        if live:
+            element.film(root, seal, study, [], "cpu", [1])
+        else:
+            bench.make(root, seal, "cpu", [1])
+    assert stock.tree(root) == before
