@@ -164,7 +164,7 @@ def test_review_requires_its_own_picture(monkeypatch, tmp_path, live, mixes, fau
 
 
 @pytest.mark.parametrize("version", ["Before", "After"])
-@pytest.mark.parametrize("fault", ["gain", "reversed"])
+@pytest.mark.parametrize("fault", ["gain", "saturation", "reversed"])
 def test_adjacent_switch_cannot_use_brightness_or_reversed_pads(live, version, fault):
     altered = list(live)
     if fault == "gain":
@@ -174,6 +174,15 @@ def test_adjacent_switch_cannot_use_brightness_or_reversed_pads(live, version, f
         strip[575:590] = 120
         strip[590:] = 40
         pair = [np.rint(strip * k).astype(np.uint8) for k in (0.68, 0.97)]
+        assert [sound.observe._contact_span(v[:, :, ::-1]) for v in pair] == [59.5, 44.5]
+        altered[26:28] = pair
+    elif fault == "saturation":
+        dim = blade(590)
+        dim[:528] = 230
+        dim[533:575] = 230
+        dim[575:590] = 180
+        dim[590:] = 140
+        pair = [cv2.convertScaleAbs(dim, alpha=1.4), dim]
         assert [sound.observe._contact_span(v[:, :, ::-1]) for v in pair] == [59.5, 44.5]
         altered[26:28] = pair
     else:

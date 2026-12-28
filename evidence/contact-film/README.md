@@ -123,6 +123,10 @@ blade after that point. A covered interval cannot certify an unseen event.
 
 For every jump, even between consecutive resolved exposures, reject a
 stationary blade explained by a change of gain and offset in either half.
+Saturated highlights can defeat a linear fit. Also fit a lookup table from
+each observed green level to the mean corresponding level in the other
+exposure, then repeat in reverse. If this explains the change, do not date
+the jump. This can withhold a decision on an edge with too little texture.
 Each observable pad state must agree with the direction of travel.
 When one exposure loses the blade trace, look for an opening between the
 contact pads relative to the upper jaw. Check three neighbouring strips

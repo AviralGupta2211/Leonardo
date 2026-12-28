@@ -138,6 +138,19 @@ def test_adjacent_blade_requires_spatial_change_and_consistent_pads(fault):
         e.impacts(s, p, pads)
 
 
+@pytest.mark.parametrize(
+    "levels,gain", [((235, 175, 120), 1.45), ((230, 180, 140), 1.4), ((200, 120, 40), 2)]
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_clipped_gain_is_not_travel(levels, gain, reverse):
+    s, p = positions()
+    dim = np.repeat(np.array(levels, np.uint8), [30, 15, 31])[:, None].repeat(90, axis=1)
+    bright = np.clip(np.rint(dim * gain), 0, 255).astype(np.uint8)
+    p[11:13] = [dim, bright] if reverse else [bright, dim]
+    with pytest.raises(ValueError, match="stationary blade"):
+        e.impacts(s, p)
+
+
 def test_finger_may_hide_blade_after_last_live_shot():
     spans, patches = positions()
     spans[129:] = [None] * 13

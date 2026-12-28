@@ -90,6 +90,25 @@ def snap(positions, direction):
     }
 
 
+def _tone_error(source, target):
+    """Minimum mean square error of any stationary 8-bit tone mapping.
+
+    Fit one output per observed code, including clipped and quantized values.
+    A moving edge must split pixels that used to have the same intensity.
+    This deliberately conservative test can decline a low-texture patch.
+    """
+    keys = source.ravel().astype(np.uint8)
+    counts = np.bincount(keys, minlength=256)
+    means = np.bincount(keys, weights=target.ravel(), minlength=256) / np.maximum(counts, 1)
+    return np.mean((target.ravel() - means[keys]) ** 2)
+
+
+def _require_motion(a, b):
+    # Clipping destroys information in one direction. Check both directions.
+    for x, y in ((a, b), (b, a)):
+        need(_tone_error(x, y) > max(8**2, 0.1 * np.var(y)), "stationary blade")
+
+
 def pad_gap(green):
     """Track the upper jaw vertically, then look between the two dark pads.
 
@@ -154,6 +173,7 @@ def check_displacement(a, b, start, stop, change):
     need(np.mean((b - a) ** 2) > 25**2, "unsupported blade displacement")
     half = a.shape[1] // 2
     for cols in (slice(None, half), slice(half, None)):
+        _require_motion(a[:, cols], b[:, cols])
         x, y = (v[:, cols] - v[:, cols].mean() for v in (a, b))
         vx, vy = np.mean(x**2), np.mean(y**2)
         need(min(vx, vy) > 10**2, "flat blade")
