@@ -390,6 +390,24 @@ test('every kind of sheet has a prompt, and an unknown kind is refused', () => {
   }
 });
 
+test('a drawn film never asks for a photograph, and a live-action one still does', () => {
+  const PHOTO = /photo|pores|live-action|casting|real (?:things|materials|fur|metal|fabric|wear)|skin/i;
+  const all = (look) => {
+    const { film, facts } = read(small({ look: { ...small().look, medium: undefined, ...look } }));
+    return [...['draft', 'words'].flatMap((form) => [1, 2].map((i) => compile(film, facts, { shots: [i], form }).text)),
+      keyPrompt(film, facts, 1).text, keyPrompt(film, facts, 2, { like: 1 }).text,
+      ...['person', 'face', 'prop', 'vehicle', 'animal', 'place'].map((kind) => sheetPrompt(film, { id: 'x', of: kind === 'place' ? 'yard' : 'maya', kind }))];
+  };
+  for (const text of all({ drawn: true })) {
+    assert.doesNotMatch(text, PHOTO);
+    assert.match(text, /Hand-drawn animation in flat colour/);
+  }
+  assert.deepEqual(all({}).filter((text) => !PHOTO.test(text)), []);
+  assert.deepEqual(all({ drawn: false }), all({}));
+  assert.deepEqual(lint(read(small({ look: { drawn: true } })).film), []);
+  assert.throws(() => read(small({ look: { drawn: 'yes' } })), /look\.drawn is true for a drawn film/);
+});
+
 test('words that harm a prompt are reported', () => {
   assert.deepEqual(lint(small()), []);
   const words = (does) => lint(withShot(1, { action: [{ at: 0, does }] })).map((f) => f.word.toLowerCase());

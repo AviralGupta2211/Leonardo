@@ -70,7 +70,7 @@ Run these inside `previs/`.
 
 | Step | Command | Result |
 |---|---|---|
-| 1. Write the film file | copy [films/template/film.js](films/template/film.js), read [WRITING.md](WRITING.md) | shots, cast, places, action |
+| 1. Write the film file | copy [films/template/film.js](films/template/film.js), or [films/vertical/film.js](films/vertical/film.js) for an upright or a drawn film, read [WRITING.md](WRITING.md) | shots, cast, places, action |
 | 2. Check it | `node cli.mjs check film.js` | faults, in seconds |
 | 3. Look at it | `node cli.mjs still film.js --review` | one frame of each shot |
 | 4. Draw it | `node cli.mjs render film.js`, then `pieces` and `keys` | draft films, clips to send, a board, prompts |
@@ -90,6 +90,9 @@ tool refuses a shot that changed after it was drawn, so an old clip never goes o
 The prompts are written for Muse Video 2, whose rules are in
 [research/01-muse-video-2.md](research/01-muse-video-2.md). The `words` form works with any model that
 takes a picture. [FORMATS.md](FORMATS.md) describes every file.
+
+A film file can live in any folder. `previs`, `previs/moves/walk.js` and `three` always mean this copy of the
+toolkit, so another project can keep its films to itself and use the toolkit at a commit of its choice.
 
 Another renderer can take the draft over: `plan.json` holds the whole scene as shapes, colours and
 keyed movement, within 2 mm of the original.
@@ -136,7 +139,8 @@ With `PREVIS_REQUIRE_BROWSER=1` a missing browser is a failure instead, as on Gi
 
 ## Limits
 
-- Tried on three finished films with two video models.
+- Tried on three finished films with two video models. All three are 21:9 and realistic: the upright and the drawn
+  template were drafted, checked and finished at 1080x1920 without paying for a take.
 - The newest film answers what was wrong with the first two. Whether the answer is good enough is for
   people to judge, and at the time of writing nobody had.
 - The model guesses how far away the background is. In Signal's last shot it took three takes and a

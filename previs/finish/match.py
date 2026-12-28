@@ -112,6 +112,7 @@ class Drafted:
         facts = [s for s in draft.spec.get("shots", []) if s["index"] == self.index]
         self.facts = facts[0] if facts else {}
         self.cast = draft.spec.get("cast", {})
+        self.drawn = draft.spec.get("drawn") is True
         self.view = [self._whole(line["objects"]) for line in self.lines]
         self.ids = self.depth = None
         if passes is not None:
@@ -1510,10 +1511,15 @@ def heard(shot: Drafted, sound: Sound | None, begin: float, end: float) -> list[
 # Flat look
 # ------------------------------------------------------------------------------------------------
 FLAT = 5.0, 20.0  # percent of the frame that still looks like the draft
+GREY = 24  # levels between the strongest and the weakest channel, up to which the draft's scenery goes
 
 
-def flat_share(film: np.ndarray, plan: np.ndarray) -> float:
-    """Share of a film frame that is even in tone and painted in one of the draft's own colours."""
+def flat_share(film: np.ndarray, plan: np.ndarray, drawn: bool = False) -> float:
+    """Share of a film frame that is even in tone and painted in one of the draft's own colours.
+
+    A drawn film is even in tone by nature, and its cast wears the colours that the draft gave it. Only
+    the grey of the scenery then tells the draft from the drawing.
+    """
     small = cv2.resize(film, (320, round(320 * film.shape[0] / film.shape[1])),
                        interpolation=cv2.INTER_AREA).astype(np.float32)
     mean = cv2.blur(small, (9, 9))
@@ -1523,6 +1529,8 @@ def flat_share(film: np.ndarray, plan: np.ndarray) -> float:
     keys = keys[counts >= 0.01 * len(paints)]
     colours = np.stack([keys // 4096, keys // 64 % 64, keys % 64], 1) * 8.0
     colours = colours[colours.max(1) > 24] if len(colours) else colours  # black is flat anyway
+    if drawn and len(colours):
+        colours = colours[np.ptp(colours, axis=1) <= GREY]
     if not len(colours):
         return 0.0
     near = np.min([np.abs(mean - colour).max(-1) for colour in colours], axis=0) < 10
@@ -1537,13 +1545,14 @@ def flat_share(film: np.ndarray, plan: np.ndarray) -> float:
     return float(total / alike.size)
 
 
-def flat_look(rgb: np.ndarray, plan: np.ndarray | None, begin: float, fps: float) -> Check:
+def flat_look(rgb: np.ndarray, plan: np.ndarray | None, begin: float, fps: float,
+              drawn: bool = False) -> Check:
     """Whether the draft's flat colours leaked into the film."""
     name = "look.flat"
     if plan is None:
         return blank(name, "The draft has no clean.mp4 to compare with.")
     at = [round(share * (len(rgb) - 1)) for share in (0.1, 0.3, 0.5, 0.7, 0.9)]
-    share = 100 * float(np.median([flat_share(rgb[i], plan[i]) for i in at]))
+    share = 100 * float(np.median([flat_share(rgb[i], plan[i], drawn) for i in at]))
     result = grade(share, FLAT)
     return Check(name, 100.0, share, "% of the frame", f"up to {FLAT[0]:g} %, {FLAT[1]:g} at most",
                  result, "medium", [begin + at[2] / fps], "" if result == "pass" else
@@ -1586,7 +1595,7 @@ def subjects(span: Span, take: Take, rgb: np.ndarray
     checks, sights = seen_in(span.shot, take.stills([span.first + int(i) for i in at]), rgb[at],
                              shares, times)
     if last and span.shot.count > 1:
-        checks += _doubted(arrivals(span, take, rgb, sights, shares))
+        checks += _doubted(arrivals(span, take, rgb, sights, shares), span.shot.drawn)
     return checks, sights, shares
 
 
@@ -1625,15 +1634,24 @@ def seen_in(shot: Drafted, stills: list[np.ndarray], small: np.ndarray, shares: 
         checks += looking(shot, stills, sights, shares, times)
     if things:
         checks += counted(shot, things, shares, times)
-    return _doubted(checks), sights
+    return _doubted(checks, shot.drawn), sights
 
 
-def _doubted(checks: list[Check]) -> list[Check]:
+# What a detector says when it does not see somebody. It learned from photographs, so in a drawing that
+# may be its own fault, and a take must not be paid for again because of it.
+UNSEEN = ".there", ".face", ".profile", ".enters", ".leaves"
+
+
+def _doubted(checks: list[Check], drawn: bool = False) -> list[Check]:
     """Colour can confirm that a subject is in its place, but it accuses nobody."""
     for check in checks:
         if check.trust == "low" and RANK[check.result]:
             check.result, check.off = "not measured", 0.0
             check.say = f"Only its colour could be looked for. Judge by eye: {check.say}"
+        elif drawn and RANK[check.result] and (check.name.startswith("count.")
+                                               or check.name.endswith(UNSEEN)):
+            check.result, check.off = "not measured", 0.0
+            check.say = f"The detector may not know a drawing. Judge by eye: {check.say}"
     return checks
 
 
@@ -1668,7 +1686,7 @@ def check_shot(span: Span, take: Take, rows: list[dict], clocks: tuple, sound: S
     checks += found
     checks += camera(span, grey, fps, _masks(shot, sights, shares, count, fps, grey.shape[1:]))
     checks += heard(shot, sound, begin, span.last / fps)
-    checks.append(flat_look(rgb, plan, begin, fps))
+    checks.append(flat_look(rgb, plan, begin, fps, shot.drawn))
     return checks, sights, shares
 
 

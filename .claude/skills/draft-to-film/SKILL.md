@@ -33,8 +33,9 @@ Each step costs far less than the one after it, so find faults early. Look at th
 steps 4, 7, 8, 9 and 10. The programs find what is measurably wrong, not what is ugly, dead or silly.
 
 1. **Settle what only the person can say**: length, story, language, where it will be shown, and how
-   much may be spent. Choose the rest yourself: 21:9 at 1680x720, 24 frames a second, 12 to 15 shots for
-   30 seconds, one idea per shot, 1 to 4 seconds each. Only a shot that something carries, a run or a
+   much may be spent. Choose the rest yourself: 21:9 at 1680x720, or 720x1280 when it is for a phone, 24 frames
+   a second, 12 to 15 shots for 30 seconds, one idea per shot, 1 to 4 seconds each. For an upright or an
+   illustrated film start from `previs/films/vertical/film.js`. Only a shot that something carries, a run or a
    long camera move, may last longer.
 2. **Write the shot list as a table before any code**: seconds, shot size, lens, camera move, what the
    viewer learns, what is heard, and which movement the cut falls on. Change the shot size at every cut.

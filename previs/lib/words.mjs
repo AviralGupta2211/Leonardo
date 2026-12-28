@@ -145,7 +145,7 @@ const MUSIC = [/\b(music|songs?|soundtrack|melody|theme tune)\b/i, 'is refused b
 const FIELDS = Object.fromEntries(Object.entries({
   film: 'name title logline size fps seed look places cast sheets sound draft build act shots width height aspect frames seconds',
   shot: 'id name seconds main place act camera action says sound key ends unseen light story speed allow index frames tail start end startSeconds aspect fps once',
-  look: 'medium light palette texture', draft: 'sky key strength fog shadow', place: 'is shapes', sheet: 'id of kind is also light shots',
+  look: 'medium light palette texture drawn', draft: 'sky key strength fog shadow', place: 'is shapes', sheet: 'id of kind is also light shots',
   'member of the cast': 'label is class colour one count reads part glow height still many', line: 'who line language at to manner', action: 'at does sound contact',
 }).map(([kind, names]) => [kind, names.split(' ')]));
 

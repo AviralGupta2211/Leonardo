@@ -64,11 +64,15 @@ refuse a draft that changed after it was drawn.
 | `subjects.order`, `count.person` | Who stands left of whom, and how many there are | | |
 | `speech.N`, `impact.N` | A voice, or a sharp sound, at the drafted moment | | |
 | `picture.black`, `.flash`, `.repeats`, `.pumping` | Black frames, stray frames, frozen stretches, light that swells | 0.6 % swing | 1.2 % |
-| `look.flat` | Whether the film still looks like the flat draft | | |
+| `look.flat` | Whether the film still looks like the flat draft. In a drawn film only the grey of the scenery counts | 5 % of the frame | 20 % |
 
 People, animals, vehicles and other everyday things are found by a detector (YOLOX-s), faces by
 YuNet. Anything without an everyday name is looked for by its colour alone. That is a weak clue, so
 such a finding is reported as "not measured. Judge by eye", with its numbers, and never fails a shot.
+
+In a film whose look is `drawn: true` nobody is reported missing, uncounted or turned away on the word of a
+detector alone, because it learned from photographs. That too is "not measured. Judge by eye". Whoever it does
+find is still measured.
 
 Somebody who is half inside the frame, as a rider who comes in from the side, is measured once all of
 them is in. Before that the box around a hand and a helmet says nothing about their size.

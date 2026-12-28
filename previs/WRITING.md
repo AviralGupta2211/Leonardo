@@ -3,6 +3,7 @@
 A film is one JavaScript file that exports a description: who is in it, what the place looks like,
 and for each shot where everything stands and where the camera is at any second. Start from
 [films/template/film.js](films/template/film.js), which is short and uses most of what is here.
+[films/vertical/film.js](films/vertical/film.js) is the same for an upright, drawn film.
 Two full ones are [films/signal/film.js](films/signal/film.js), a man and a train at night, and
 [films/high-pass/film.js](films/high-pass/film.js), a motorbike in open mountains by day.
 
@@ -16,8 +17,8 @@ anything that matters has to be said twice: once as a shape, once as a sentence.
 |---|---|
 | `name` | Small letters, digits and dashes. Names the output folder |
 | `title`, `logline` | For people |
-| `size`, `fps` | `[1680, 720]` and `24` for Muse Video 2 at 21:9. Any even size works |
-| `look` | `medium`, `light`, `palette`, `texture`: one sentence each |
+| `size`, `fps` | `[1680, 720]` and `24` for Muse Video 2 at 21:9, `[720, 1280]` for a phone. Any even size works |
+| `look` | `medium`, `light`, `palette`, `texture`: one sentence each. `drawn: true` for an illustrated film, see below |
 | `places` | A name for each place, with `is` (what it is) and `shapes` (what its grey shapes stand for). A cast member may not have the same name |
 | `cast` | Everyone and everything that matters, see below |
 | `sheets` | Reference sheets to make: `{ id, of, kind }`, with `kind` one of `person`, `face`, `prop`, `vehicle`, `animal`, `place`, and `also` or `light` to add a sentence |
@@ -26,6 +27,20 @@ anything that matters has to be said twice: once as a shape, once as a sentence.
 | `build(k)` | Makes the world, once |
 | `act(T, w)` | Moves it by story time, for things that go on across shots, such as a train |
 | `shots` | The shots, in order |
+
+### A drawn film
+
+`look: { drawn: true, medium: 'Hand-drawn 2D animation in flat colour with thin dark outlines' }` changes
+every request: a drawn frame and not a photograph, model sheets and not casting photographs, no pores and
+no wear. The film checker then takes even colours for what they are and still finds a draft that a model
+handed back. Its detectors learned from photographs, so somebody they do not see in a drawing is a
+reason to look and never one to pay again. No drawn film has been finished with this yet.
+
+### An upright film
+
+The picture is narrow, so stack things: ground, subject, house, hill, sky. Let the camera rise, sink and
+push in more than it slides, and bring people towards it or away from it instead of across. A lens shows
+less from side to side than in a wide film: 30 mm is 37 degrees wide, not 62.
 
 ## The cast
 
@@ -129,7 +144,7 @@ film. With a recorded run in the draft he follows it step by step, with its weig
 unevenness.
 
 ```js
-import runs from '../../moves/run.js';
+import runs from 'previs/moves/run.js'; // works from any folder
 
 build(k) { k.person('asha', { captured: true }); },
 ...
