@@ -1,0 +1,88 @@
+{
+ "crops": [
+  {
+   "crop": "mirror",
+   "frame": 62,
+   "at": [
+    560,
+    680
+   ],
+   "size": [
+    480,
+    270
+   ],
+   "reference_samples": 1024,
+   "delivered_error": 2.942324161529541,
+   "reference_noise": 4.343051910400391,
+   "mean_error": 0.28268879652023315
+  },
+  {
+   "crop": "mirror",
+   "frame": 63,
+   "at": [
+    560,
+    680
+   ],
+   "size": [
+    480,
+    270
+   ],
+   "reference_samples": 1024,
+   "delivered_error": 3.0905635356903076,
+   "reference_noise": 4.495642185211182,
+   "mean_error": 0.3777453601360321
+  },
+  {
+   "crop": "reveal",
+   "frame": 59,
+   "at": [
+    700,
+    230
+   ],
+   "size": [
+    480,
+    270
+   ],
+   "reference_samples": 1024,
+   "delivered_error": 1.815790057182312,
+   "reference_noise": 2.731609582901001,
+   "mean_error": 0.11090364307165146
+  },
+  {
+   "crop": "reveal",
+   "frame": 60,
+   "at": [
+    700,
+    230
+   ],
+   "size": [
+    480,
+    270
+   ],
+   "reference_samples": 1024,
+   "delivered_error": 2.546161651611328,
+   "reference_noise": 4.503758430480957,
+   "mean_error": 0.4063882827758789
+  }
+ ],
+ "neighbours": [
+  {
+   "crop": "mirror",
+   "frames": [
+    62,
+    63
+   ],
+   "real_change": 74.47640991210938,
+   "flicker": 4.262757778167725
+  },
+  {
+   "crop": "reveal",
+   "frames": [
+    59,
+    60
+   ],
+   "real_change": 83.9507064819336,
+   "flicker": 3.0374622344970703
+  }
+ ]
+}

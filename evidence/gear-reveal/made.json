@@ -1,0 +1,163 @@
+[
+ {
+  "frame": 58,
+  "kept": {
+   "pixels": 1593576,
+   "largest": 2.91,
+   "over_1": 225,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 480024,
+   "largest": 2.32,
+   "over_1": 105,
+   "over_4": 0,
+   "over_8": 0
+  }
+ },
+ {
+  "frame": 59,
+  "kept": {
+   "pixels": 774807,
+   "largest": 5.89,
+   "over_1": 301,
+   "over_4": 6,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 1298793,
+   "largest": 2.89,
+   "over_1": 87,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "flicker": {
+   "pixels": 2073600,
+   "largest": 5.89,
+   "over_1": 719,
+   "over_4": 6,
+   "over_8": 0
+  }
+ },
+ {
+  "frame": 60,
+  "kept": {
+   "pixels": 517458,
+   "largest": 3.28,
+   "over_1": 295,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 1556142,
+   "largest": 1.28,
+   "over_1": 8,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "flicker": {
+   "pixels": 2073600,
+   "largest": 5.88,
+   "over_1": 682,
+   "over_4": 6,
+   "over_8": 0
+  }
+ },
+ {
+  "frame": 61,
+  "kept": {
+   "pixels": 579354,
+   "largest": 4.07,
+   "over_1": 109,
+   "over_4": 1,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 1494246,
+   "largest": 1.78,
+   "over_1": 11,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "flicker": {
+   "pixels": 2073600,
+   "largest": 4.06,
+   "over_1": 414,
+   "over_4": 1,
+   "over_8": 0
+  }
+ },
+ {
+  "frame": 62,
+  "kept": {
+   "pixels": 618977,
+   "largest": 2.99,
+   "over_1": 431,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 1454623,
+   "largest": 1.16,
+   "over_1": 3,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "flicker": {
+   "pixels": 2073600,
+   "largest": 4.07,
+   "over_1": 558,
+   "over_4": 1,
+   "over_8": 0
+  }
+ },
+ {
+  "frame": 63,
+  "kept": {
+   "pixels": 635960,
+   "largest": 5.07,
+   "over_1": 298,
+   "over_4": 3,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 1437640,
+   "largest": 1.07,
+   "over_1": 1,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "flicker": {
+   "pixels": 2073600,
+   "largest": 5.07,
+   "over_1": 736,
+   "over_4": 3,
+   "over_8": 0
+  }
+ },
+ {
+  "frame": 64,
+  "kept": {
+   "pixels": 659665,
+   "largest": 5.39,
+   "over_1": 659,
+   "over_4": 18,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 1413935,
+   "largest": 2.54,
+   "over_1": 29,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "flicker": {
+   "pixels": 2073600,
+   "largest": 5.36,
+   "over_1": 991,
+   "over_4": 21,
+   "over_8": 0
+  }
+ }
+]

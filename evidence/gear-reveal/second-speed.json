@@ -1,0 +1,131 @@
+{
+ "frames": [
+  52,
+  70,
+  84
+ ],
+ "scale": 100,
+ "fewer_samples": null,
+ "cores": 4,
+ "setup": {
+  "paths": {
+   "seconds": 512.53,
+   "peak_memory_mb": 2343,
+   "files_mb": 169.5
+  }
+ },
+ "trials": [
+  {
+   "round": 1,
+   "arm": "usual",
+   "seconds": 471.81,
+   "peak_memory_mb": 2402,
+   "files_mb": 27.7,
+   "load_before": 4.0
+  },
+  {
+   "round": 1,
+   "arm": "paths",
+   "seconds": 386.16,
+   "peak_memory_mb": 2921,
+   "files_mb": 133.3,
+   "load_before": 3.76
+  },
+  {
+   "round": 2,
+   "arm": "paths",
+   "seconds": 386.05,
+   "peak_memory_mb": 2862,
+   "files_mb": 133.3,
+   "load_before": 4.06
+  },
+  {
+   "round": 2,
+   "arm": "usual",
+   "seconds": 495.31,
+   "peak_memory_mb": 2396,
+   "files_mb": 27.7,
+   "load_before": 4.0
+  },
+  {
+   "round": 3,
+   "arm": "usual",
+   "seconds": 498.96,
+   "peak_memory_mb": 2398,
+   "files_mb": 27.7,
+   "load_before": 4.03
+  },
+  {
+   "round": 3,
+   "arm": "paths",
+   "seconds": 402.42,
+   "peak_memory_mb": 2905,
+   "files_mb": 133.3,
+   "load_before": 4.0
+  }
+ ],
+ "median_seconds": {
+  "usual": 495.31,
+  "paths": 386.16
+ },
+ "times_faster": {
+  "usual": 1.0,
+  "paths": 1.283
+ },
+ "same_picture": {
+  "paths": [
+   {
+    "frame": 52,
+    "kept": {
+     "pixels": 702462,
+     "largest": 8.77,
+     "over_1": 147,
+     "over_4": 4,
+     "over_8": 1
+    },
+    "rendered_again": {
+     "pixels": 1371138,
+     "largest": 0.65,
+     "over_1": 0,
+     "over_4": 0,
+     "over_8": 0
+    }
+   },
+   {
+    "frame": 70,
+    "kept": {
+     "pixels": 1221679,
+     "largest": 10.9,
+     "over_1": 830,
+     "over_4": 26,
+     "over_8": 5
+    },
+    "rendered_again": {
+     "pixels": 851921,
+     "largest": 1.58,
+     "over_1": 19,
+     "over_4": 0,
+     "over_8": 0
+    }
+   },
+   {
+    "frame": 84,
+    "kept": {
+     "pixels": 1390570,
+     "largest": 3.5,
+     "over_1": 439,
+     "over_4": 0,
+     "over_8": 0
+    },
+    "rendered_again": {
+     "pixels": 683030,
+     "largest": 1.28,
+     "over_1": 11,
+     "over_4": 0,
+     "over_8": 0
+    }
+   }
+  ]
+ },
+ "error": []
+}
