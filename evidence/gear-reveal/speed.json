@@ -1,0 +1,276 @@
+{
+ "frames": [
+  64,
+  77,
+  90
+ ],
+ "scale": 100,
+ "fewer_samples": 45,
+ "cores": 4,
+ "setup": {
+  "paths": {
+   "seconds": 469.64,
+   "peak_memory_mb": 2335,
+   "files_mb": 171.8
+  },
+  "both": {
+   "seconds": 515.28,
+   "peak_memory_mb": 2555,
+   "files_mb": 125.1
+  }
+ },
+ "trials": [
+  {
+   "round": 1,
+   "arm": "usual",
+   "seconds": 512.4,
+   "peak_memory_mb": 2360,
+   "files_mb": 28.3,
+   "load_before": 4.01
+  },
+  {
+   "round": 1,
+   "arm": "marks",
+   "seconds": 455.08,
+   "peak_memory_mb": 2546,
+   "files_mb": 28.1,
+   "load_before": 4.0
+  },
+  {
+   "round": 1,
+   "arm": "paths",
+   "seconds": 407.48,
+   "peak_memory_mb": 2914,
+   "files_mb": 142.2,
+   "load_before": 4.0
+  },
+  {
+   "round": 1,
+   "arm": "both",
+   "seconds": 366.6,
+   "peak_memory_mb": 2888,
+   "files_mb": 104.9,
+   "load_before": 3.81
+  },
+  {
+   "round": 2,
+   "arm": "both",
+   "seconds": 356.37,
+   "peak_memory_mb": 2895,
+   "files_mb": 104.9,
+   "load_before": 3.6
+  },
+  {
+   "round": 2,
+   "arm": "paths",
+   "seconds": 386.1,
+   "peak_memory_mb": 2982,
+   "files_mb": 142.2,
+   "load_before": 3.84
+  },
+  {
+   "round": 2,
+   "arm": "marks",
+   "seconds": 432.89,
+   "peak_memory_mb": 2545,
+   "files_mb": 28.1,
+   "load_before": 4.08
+  },
+  {
+   "round": 2,
+   "arm": "usual",
+   "seconds": 482.33,
+   "peak_memory_mb": 2298,
+   "files_mb": 28.3,
+   "load_before": 4.01
+  },
+  {
+   "round": 3,
+   "arm": "usual",
+   "seconds": 519.96,
+   "peak_memory_mb": 2379,
+   "files_mb": 28.3,
+   "load_before": 3.78
+  },
+  {
+   "round": 3,
+   "arm": "marks",
+   "seconds": 485.39,
+   "peak_memory_mb": 2555,
+   "files_mb": 28.1,
+   "load_before": 4.0
+  },
+  {
+   "round": 3,
+   "arm": "paths",
+   "seconds": 415.56,
+   "peak_memory_mb": 2873,
+   "files_mb": 142.2,
+   "load_before": 3.8
+  },
+  {
+   "round": 3,
+   "arm": "both",
+   "seconds": 368.78,
+   "peak_memory_mb": 2936,
+   "files_mb": 104.9,
+   "load_before": 4.11
+  }
+ ],
+ "median_seconds": {
+  "usual": 512.4,
+  "marks": 455.08,
+  "paths": 407.48,
+  "both": 366.6
+ },
+ "times_faster": {
+  "usual": 1.0,
+  "marks": 1.126,
+  "paths": 1.257,
+  "both": 1.398
+ },
+ "same_picture": {
+  "paths": [
+   {
+    "frame": 64,
+    "kept": {
+     "pixels": 659665,
+     "largest": 6.75,
+     "over_1": 770,
+     "over_4": 22,
+     "over_8": 0
+    },
+    "rendered_again": {
+     "pixels": 1413935,
+     "largest": 1.07,
+     "over_1": 3,
+     "over_4": 0,
+     "over_8": 0
+    }
+   },
+   {
+    "frame": 77,
+    "kept": {
+     "pixels": 906665,
+     "largest": 4.97,
+     "over_1": 1187,
+     "over_4": 7,
+     "over_8": 0
+    },
+    "rendered_again": {
+     "pixels": 1166935,
+     "largest": 2.44,
+     "over_1": 66,
+     "over_4": 0,
+     "over_8": 0
+    }
+   },
+   {
+    "frame": 90,
+    "kept": {
+     "pixels": 1076054,
+     "largest": 10.11,
+     "over_1": 1341,
+     "over_4": 86,
+     "over_8": 7
+    },
+    "rendered_again": {
+     "pixels": 997546,
+     "largest": 2.91,
+     "over_1": 95,
+     "over_4": 0,
+     "over_8": 0
+    }
+   }
+  ],
+  "both": [
+   {
+    "frame": 64,
+    "kept": {
+     "pixels": 659665,
+     "largest": 8.54,
+     "over_1": 1075,
+     "over_4": 59,
+     "over_8": 1
+    },
+    "rendered_again": {
+     "pixels": 1413935,
+     "largest": 3.96,
+     "over_1": 72,
+     "over_4": 0,
+     "over_8": 0
+    }
+   },
+   {
+    "frame": 77,
+    "kept": {
+     "pixels": 906665,
+     "largest": 9.36,
+     "over_1": 1065,
+     "over_4": 14,
+     "over_8": 1
+    },
+    "rendered_again": {
+     "pixels": 1166935,
+     "largest": 4.53,
+     "over_1": 68,
+     "over_4": 1,
+     "over_8": 0
+    }
+   },
+   {
+    "frame": 90,
+    "kept": {
+     "pixels": 1076054,
+     "largest": 6.25,
+     "over_1": 1380,
+     "over_4": 52,
+     "over_8": 0
+    },
+    "rendered_again": {
+     "pixels": 997546,
+     "largest": 3.37,
+     "over_1": 55,
+     "over_4": 0,
+     "over_8": 0
+    }
+   }
+  ]
+ },
+ "error": [
+  {
+   "crop": "lettering",
+   "frame": 90,
+   "at": [
+    300,
+    420
+   ],
+   "size": [
+    480,
+    270
+   ],
+   "reference_noise": 4.477,
+   "usual": 4.537,
+   "marks": 3.919,
+   "paths": 4.541,
+   "both": 3.919
+  },
+  {
+   "crop": "bearing",
+   "frame": 77,
+   "at": [
+    1150,
+    700
+   ],
+   "size": [
+    480,
+    270
+   ],
+   "reference_noise": 4.332,
+   "usual": 2.674,
+   "marks": 2.62,
+   "paths": 2.674,
+   "both": 2.621
+  }
+ ]
+}

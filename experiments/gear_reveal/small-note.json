@@ -1,0 +1,15 @@
+{
+  "base": "shot.json",
+  "set": {
+    "scope": {"Bench *": [1, 108]},
+    "bench": [
+      {"kind": "wheel", "like": "idler", "metal": "idler", "at": [-0.35, 2.65], "turn": 8,
+        "web": {"kind": "spokes", "count": 6, "sweep": 0.0, "width": [0.11, 0.09], "corner": 0.045}},
+      {"kind": "wheel", "like": "driver", "metal": "driver", "at": [0.75, 3.25], "turn": 4,
+        "web": {"kind": "spokes", "count": 5, "sweep": 0.0, "width": [0.12, 0.1], "corner": 0.045}},
+      {"kind": "wheel", "like": "driver", "metal": "driver", "at": [0.83, 3.19], "turn": 40, "level": 1,
+        "web": {"kind": "spokes", "count": 5, "sweep": 0.0, "width": [0.12, 0.1], "corner": 0.045}},
+      {"kind": "gauges", "at": [-0.7, 4.3], "turn": 24, "sizes": [[1.3, 0.5, 0.2], [1.0, 0.5, 0.12]]}
+    ]
+  }
+}

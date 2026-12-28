@@ -1,0 +1,11 @@
+{
+ "frame": 64,
+ "scale": 100,
+ "seconds": {
+  "everything": 190.45,
+  "without the denoiser": 177.61,
+  "no second bounce": 134.46,
+  "no bounce": 99.51,
+  "one sample": 4.81
+ }
+}

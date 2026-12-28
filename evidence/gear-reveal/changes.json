@@ -1,0 +1,56 @@
+[
+ {
+  "frame": 58,
+  "changed": 0.15238667052469135,
+  "largest_change": 192.95330810546875,
+  "arm_share": 0.7349532214506173,
+  "arm_pixels_changed": 0.0008149611646726802,
+  "largest_change_on_arm": 40.14396667480469,
+  "changed_arm_pixels_that_see_the_wheel": 1.0
+ },
+ {
+  "frame": 60,
+  "changed": 0.5367746913580247,
+  "largest_change": 233.47470092773438,
+  "arm_share": 0.02877218364197531,
+  "arm_pixels_changed": 5.028326237806309e-05,
+  "largest_change_on_arm": 2.8326873779296875,
+  "changed_arm_pixels_that_see_the_wheel": 1.0
+ },
+ {
+  "frame": 62,
+  "changed": 0.5120442708333334,
+  "largest_change": 225.64981079101562,
+  "arm_share": 0.0,
+  "arm_pixels_changed": 0.0,
+  "largest_change_on_arm": 0.0,
+  "changed_arm_pixels_that_see_the_wheel": 0.0
+ },
+ {
+  "frame": 70,
+  "changed": 0.4226514274691358,
+  "largest_change": 236.31906127929688,
+  "arm_share": 0.003777006172839506,
+  "arm_pixels_changed": 0.24387129724208376,
+  "largest_change_on_arm": 33.883262634277344,
+  "changed_arm_pixels_that_see_the_wheel": 1.0
+ },
+ {
+  "frame": 78,
+  "changed": 0.36778067129629627,
+  "largest_change": 239.8443603515625,
+  "arm_share": 0.001980131172839506,
+  "arm_pixels_changed": 0.0725767169995129,
+  "largest_change_on_arm": 9.10894775390625,
+  "changed_arm_pixels_that_see_the_wheel": 1.0
+ },
+ {
+  "frame": 96,
+  "changed": 0.3219386574074074,
+  "largest_change": 244.25680541992188,
+  "arm_share": 0.0025303819444444445,
+  "arm_pixels_changed": 0.08328568705927196,
+  "largest_change_on_arm": 13.381324768066406,
+  "changed_arm_pixels_that_see_the_wheel": 1.0
+ }
+]

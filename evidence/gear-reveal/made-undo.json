@@ -1,0 +1,67 @@
+[
+ {
+  "frame": 62,
+  "kept": {
+   "pixels": 618977,
+   "largest": 3.09,
+   "over_1": 422,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 1454623,
+   "largest": 1.09,
+   "over_1": 5,
+   "over_4": 0,
+   "over_8": 0
+  }
+ },
+ {
+  "frame": 63,
+  "kept": {
+   "pixels": 635960,
+   "largest": 5.09,
+   "over_1": 300,
+   "over_4": 3,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 1437640,
+   "largest": 1.08,
+   "over_1": 1,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "flicker": {
+   "pixels": 2073600,
+   "largest": 5.09,
+   "over_1": 733,
+   "over_4": 3,
+   "over_8": 0
+  }
+ },
+ {
+  "frame": 64,
+  "kept": {
+   "pixels": 659665,
+   "largest": 5.34,
+   "over_1": 655,
+   "over_4": 17,
+   "over_8": 0
+  },
+  "rendered_again": {
+   "pixels": 1413935,
+   "largest": 2.25,
+   "over_1": 21,
+   "over_4": 0,
+   "over_8": 0
+  },
+  "flicker": {
+   "pixels": 2073600,
+   "largest": 5.31,
+   "over_1": 976,
+   "over_4": 20,
+   "over_8": 0
+  }
+ }
+]

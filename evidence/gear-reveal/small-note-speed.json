@@ -1,0 +1,131 @@
+{
+ "frames": [
+  10,
+  40,
+  90
+ ],
+ "scale": 100,
+ "fewer_samples": null,
+ "cores": 4,
+ "setup": {
+  "paths": {
+   "seconds": 497.72,
+   "peak_memory_mb": 2351,
+   "files_mb": 162.3
+  }
+ },
+ "trials": [
+  {
+   "round": 1,
+   "arm": "usual",
+   "seconds": 464.32,
+   "peak_memory_mb": 2270,
+   "files_mb": 28.1,
+   "load_before": 4.05
+  },
+  {
+   "round": 1,
+   "arm": "paths",
+   "seconds": 135.36,
+   "peak_memory_mb": 2894,
+   "files_mb": 76.9,
+   "load_before": 4.0
+  },
+  {
+   "round": 2,
+   "arm": "paths",
+   "seconds": 142.06,
+   "peak_memory_mb": 2950,
+   "files_mb": 76.9,
+   "load_before": 4.03
+  },
+  {
+   "round": 2,
+   "arm": "usual",
+   "seconds": 437.06,
+   "peak_memory_mb": 2262,
+   "files_mb": 28.1,
+   "load_before": 3.96
+  },
+  {
+   "round": 3,
+   "arm": "usual",
+   "seconds": 483.65,
+   "peak_memory_mb": 2271,
+   "files_mb": 28.1,
+   "load_before": 4.0
+  },
+  {
+   "round": 3,
+   "arm": "paths",
+   "seconds": 142.85,
+   "peak_memory_mb": 2911,
+   "files_mb": 76.9,
+   "load_before": 3.99
+  }
+ ],
+ "median_seconds": {
+  "usual": 464.32,
+  "paths": 142.06
+ },
+ "times_faster": {
+  "usual": 1.0,
+  "paths": 3.268
+ },
+ "same_picture": {
+  "paths": [
+   {
+    "frame": 10,
+    "kept": {
+     "pixels": 1830415,
+     "largest": 19.63,
+     "over_1": 896,
+     "over_4": 65,
+     "over_8": 11
+    },
+    "rendered_again": {
+     "pixels": 243185,
+     "largest": 1.95,
+     "over_1": 15,
+     "over_4": 0,
+     "over_8": 0
+    }
+   },
+   {
+    "frame": 40,
+    "kept": {
+     "pixels": 1761169,
+     "largest": 4.64,
+     "over_1": 370,
+     "over_4": 1,
+     "over_8": 0
+    },
+    "rendered_again": {
+     "pixels": 312431,
+     "largest": 0.98,
+     "over_1": 0,
+     "over_4": 0,
+     "over_8": 0
+    }
+   },
+   {
+    "frame": 90,
+    "kept": {
+     "pixels": 1951163,
+     "largest": 5.07,
+     "over_1": 453,
+     "over_4": 6,
+     "over_8": 0
+    },
+    "rendered_again": {
+     "pixels": 122437,
+     "largest": 1.0,
+     "over_1": 0,
+     "over_4": 0,
+     "over_8": 0
+    }
+   }
+  ]
+ },
+ "error": []
+}
