@@ -1,15 +1,53 @@
 # From research shots to a film that survives direction
 
-Baseline on 27 December 2026 at [6407b7a](https://github.com/AviralGupta2211/Leonardo/commit/6407b7a20c5899e2b3b922e8b73a0d5457c4a244).
+Production guide updated on 28 December 2026. Original baseline on 27 December at [6407b7a](https://github.com/AviralGupta2211/Leonardo/commit/6407b7a20c5899e2b3b922e8b73a0d5457c4a244).
 Read the [studio brief](LEONARDO.md) and the [twelve-project intake](../evidence/production-intake/README.md).
 
-**Use Leonardo today for a directed, supervised product shot.** Budget for art direction,
-inspection and a conventional rerender. We can generate editable shots and test a cut.
-We have yet to show dependable creative decisions across unfamiliar subjects, controlled
-revision of a whole production and reliable recovery across applications. A percentage
-complete would hide these distinct risks.
+**Use Leonardo for a supervised, short production with a known subject.** Start
+with an editable Blender owner and allow for a conventional rerender. A
+director can request a change after lock and check the result. The next
+decision is whether an independent viewer would accept the film in motion
+with sound. The bigger leap is to repeat that on unfamiliar briefs without
+shot-specific intervention.
 
-## What has earned trust
+## Choose the next test by the risk in the shot
+
+| If the direction is… | Reuse this | Check before accepting |
+|---|---|---|
+| “Let the lens catch the light a moment later.” | [IRIS](../evidence/iris/README.md) keeps the product, motion, lighting, titles and effects available for a late change. | Inspect the grip in motion, the moving diaphragm and the worst glint. Compare the two decoded deliveries with the original. |
+| “Give the takeoff weight.” | [AFTER RAIN](../evidence/after-rain/README.md) describes the operator handoff. [Liftoff](../evidence/liftoff/README.md) isolates a new performance on a wet leaf. | Look for sliding feet and changes in the drop, leaf and wing highlight. Check that every retained shot still comes from the approved source. |
+| “Keep the actor’s hand. Replace the part underneath.” | [CONTACT](../evidence/contact-film/README.md) separates the photographed action, CG, foreground and sound. [The close-up](../evidence/match-cut/README.md) compares a time expansion with a cut after impact. | Watch the untouched performance alongside the composite. Check blur and wear, onset, full cover and recovery in the long take even when the short edit omits them. Keep the source credit and release status with the footage. |
+| “Move the cut, keep the click.” | [Recut](../evidence/recut/README.md) retains handles. [Stereo delivery](../evidence/stereo-delivery/README.md) checks what survives encoding. | Listen in sync and inspect the decoded clock, channels and balance. Retain the PCM source. An encoder option that helps a wide effect can harm a centred one. |
+| “That highlight still bothers me.” | [Screening](../evidence/screening/README.md) collects independent notes. [Source addresses](../evidence/cut-notes/README.md) follow the underlying exposure across edits. | Check what actually moved. If the asset, pixels or sound changed, review the new result. Stop on a missing or ambiguous match. |
+
+The guides separate public controls from exercises requiring local inputs.
+A synthetic fault test can catch a lost frame, while a viewer can still
+reject a perfectly timed cut. Keep both results. None of these studies counts
+toward the sealed six-subject benchmark.
+
+## The next release decision
+
+1. Start with one short film built from owned elements. Freeze the brief,
+   rights, full cut, reference frames, sound and expected cost. Ask an
+   independent reviewer to watch at normal speed with sound before showing
+   any diagnostic views. Record what happened in the story and the first
+   instant the illusion failed. Keep human and agent judgments separate.
+2. Have a second operator take one unexpected direction, such as moving an
+   impact without changing the performance around it. Follow the original note
+   to the correct source. Produce a revision and an undo from a moved copy.
+   Compare unaffected sources and the decoded master, then repeat the viewing
+   in concealed order. Reject a cleaner still if the motion or explanation
+   gets worse. Retain the better cut and the reason.
+3. Repeat on a different, cleared live shot with camera motion, an occlusion
+   and a return to view. Require independent observations through the hard
+   interval. Do not infer performance consent from a file license. Keep
+   public distribution on hold until approvals and rights are documented.
+4. Compare native tools on the same narrow revision only when available.
+   Count setup, recovery and failed trials. Keep the Blender route available
+   until the returned work is editable, visually acceptable and worth its
+   total cost. Run the six unseen briefs separately.
+
+## Earlier baselines
 
 | Evidence at this revision | What it allows us to do | What could still go wrong |
 |---|---|---|
@@ -64,6 +102,17 @@ only after it survives an unseen case. Store its applicability, cost, failure ex
 fallback, then rerun a control when versions change.
 
 ## Two application tests worth doing
+
+### What to take into the applications
+
+| Route | What can be rehearsed now | Evidence still needed |
+|---|---|---|
+| Blender → Unreal Engine | [Rigid transforms and plates](../evidence/studio-exchange/README.md), an animated [shutter test](../evidence/shutter-exchange/README.md) and [Sequencer camera plans](../evidence/cine-camera/README.md). Preserve the original lens shift. [Edge reconstruction](../evidence/edge-transfer/README.md) has a narrow fallback for opaque contours. | Native shot bindings, displacement of the optical centre, exposure, visibility, deformation and returned pixels. Check at a camera cut and during shutter travel. Match the original before changing the light. |
+| Blender → After Effects | [Editable title paths](../evidence/vector-titles/README.md) and a [cut with handles and sound](../evidence/match-cut/README.md). Offline recording tests can inspect the intended edits. | Native title curves, footage interpretation, colour and edge behaviour, actual layer timing, saved project, returned frames and preserved sound. Keep an independent image sequence and PCM master. |
+
+The application tests below define the initial acceptance thresholds. A
+successful offline test still needs a native save, reopen, change and return.
+
 
 **Unreal Engine for repeated camera and lighting decisions.** The local M3 Pro has 18 GB unified
 memory. [Epic lists 16 GB minimum and 32 GB recommended](https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine).
