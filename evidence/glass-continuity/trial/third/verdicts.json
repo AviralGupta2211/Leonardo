@@ -1,0 +1,1484 @@
+{
+ "00733069ce.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "reflection",
+    "frames": [
+     75,
+     76
+    ],
+    "open": true,
+    "region": [
+     78,
+     234,
+     108,
+     30
+    ],
+    "score": 1.85,
+    "doubt": 0.27,
+    "cause": "Light and mirror images come from an older place of the moving part.",
+    "repair": "Give mirrors and lamps the present place of the moving part, frames 75 to 76, box 78, 234, 108 x 30."
+   }
+  ]
+ },
+ "1519ff934b.mp4": {
+  "frames": 96,
+  "faults": []
+ },
+ "268ac0cc51.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     31,
+     31
+    ],
+    "region": [
+     0,
+     12,
+     480,
+     258
+    ],
+    "score": 10.44,
+    "doubt": 0.05,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 31 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.05,
+    "doubt": 0.24,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "40af53b634.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     258,
+     90,
+     66,
+     24
+    ],
+    "score": 2.12,
+    "doubt": 0.24,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 258, 90, 66 x 24."
+   }
+  ]
+ },
+ "62203e9886.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     10,
+     10
+    ],
+    "region": [
+     216,
+     132,
+     132,
+     96
+    ],
+    "score": 12.01,
+    "doubt": 0.04,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 10 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     18
+    ],
+    "score": 1.45,
+    "doubt": 0.34,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 18."
+   }
+  ]
+ },
+ "6e6ff3e64f.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     6,
+     18
+    ],
+    "open": false,
+    "region": [
+     210,
+     150,
+     108,
+     36
+    ],
+    "score": 3.79,
+    "doubt": 0.13,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 6 to 18, box 210, 150, 108 x 36."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     234,
+     90,
+     90,
+     24
+    ],
+    "score": 1.44,
+    "doubt": 0.35,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 234, 90, 90 x 24."
+   }
+  ]
+ },
+ "775444a335.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "8672620eb2.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "9fd154e8c4.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     44,
+     60
+    ],
+    "region": [
+     230,
+     136,
+     76,
+     34
+    ],
+    "way_pixels": [
+     -3.61,
+     -0.25
+    ],
+    "score": 2.41,
+    "doubt": 0.21,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 44 to 60, box 230, 136, 76 x 34."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "ad28a19944.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     21,
+     25
+    ],
+    "region": [
+     216,
+     36,
+     90,
+     30
+    ],
+    "offset_frames": -4.02,
+    "score": 2.51,
+    "doubt": 0.2,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +4.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "b80ad3bb79.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "pop",
+    "frames": [
+     66,
+     66
+    ],
+    "region": [
+     0,
+     126,
+     318,
+     144
+    ],
+    "score": 1.66,
+    "doubt": 0.3,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 66 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "c049fa639a.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     234,
+     90,
+     90,
+     24
+    ],
+    "score": 2.23,
+    "doubt": 0.22,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 234, 90, 90 x 24."
+   }
+  ]
+ },
+ "c912ba2bb0.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     46,
+     60
+    ],
+    "way_pixels": [
+     -3.7,
+     1.57
+    ],
+    "region": [
+     64,
+     218,
+     76,
+     34
+    ],
+    "score": 2.38,
+    "doubt": 0.21,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 46 to 60, box 64, 218, 76 x 34."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "e3ae808970.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     46,
+     60
+    ],
+    "open": false,
+    "region": [
+     222,
+     138,
+     72,
+     60
+    ],
+    "score": 2.46,
+    "doubt": 0.2,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 46 to 60, box 222, 138, 72 x 60."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 1.95,
+    "doubt": 0.26,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "00a4e7432b.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     72,
+     88
+    ],
+    "open": false,
+    "region": [
+     270,
+     180,
+     60,
+     18
+    ],
+    "score": 1.21,
+    "doubt": 0.41,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 72 to 88, box 270, 180, 60 x 18."
+   }
+  ]
+ },
+ "160dbfbeaa.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     65,
+     82
+    ],
+    "region": [
+     250,
+     135,
+     76,
+     34
+    ],
+    "way_pixels": [
+     3.68,
+     0.01
+    ],
+    "score": 2.45,
+    "doubt": 0.2,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 65 to 82, box 250, 135, 76 x 34."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "2b6543b049.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "4933f59250.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     6,
+     22
+    ],
+    "region": [
+     218,
+     135,
+     76,
+     34
+    ],
+    "way_pixels": [
+     -0.26,
+     -3.83
+    ],
+    "score": 2.56,
+    "doubt": 0.2,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 6 to 22, box 218, 135, 76 x 34."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.23,
+    "doubt": 0.22,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "62b6b6bc26.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     25,
+     30
+    ],
+    "region": [
+     216,
+     36,
+     90,
+     30
+    ],
+    "offset_frames": 4.96,
+    "score": 3.1,
+    "doubt": 0.16,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by -5.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "753b1059b3.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "reflection",
+    "frames": [
+     87,
+     88
+    ],
+    "open": true,
+    "region": [
+     78,
+     234,
+     114,
+     36
+    ],
+    "score": 1.62,
+    "doubt": 0.31,
+    "cause": "Light and mirror images come from an older place of the moving part.",
+    "repair": "Give mirrors and lamps the present place of the moving part, frames 87 to 88, box 78, 234, 114 x 36."
+   }
+  ]
+ },
+ "8039fe7089.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     19,
+     25
+    ],
+    "region": [
+     216,
+     36,
+     90,
+     30
+    ],
+    "offset_frames": -6.03,
+    "score": 3.77,
+    "doubt": 0.13,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +6.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "8f11f5b7bf.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "reflection",
+    "frames": [
+     70,
+     86
+    ],
+    "open": false,
+    "region": [
+     90,
+     234,
+     96,
+     30
+    ],
+    "score": 2.67,
+    "doubt": 0.19,
+    "cause": "Light and mirror images come from an older place of the moving part.",
+    "repair": "Give mirrors and lamps the present place of the moving part, frames 70 to 86, box 90, 234, 96 x 30."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "a3a03ec7b7.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     49,
+     70
+    ],
+    "region": [
+     237,
+     138,
+     76,
+     34
+    ],
+    "way_pixels": [
+     0.23,
+     3.52
+    ],
+    "score": 2.35,
+    "doubt": 0.21,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 49 to 70, box 237, 138, 76 x 34."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "b2a759e841.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     72,
+     90
+    ],
+    "region": [
+     262,
+     131,
+     76,
+     34
+    ],
+    "way_pixels": [
+     0.0,
+     -4.44
+    ],
+    "score": 2.96,
+    "doubt": 0.17,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 72 to 90, box 262, 131, 76 x 34."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "b8d9fb355f.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     33,
+     39
+    ],
+    "region": [
+     132,
+     198,
+     84,
+     54
+    ],
+    "offset_frames": -6.02,
+    "score": 3.76,
+    "doubt": 0.13,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +6.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "c5b5dff340.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 1.79,
+    "doubt": 0.28,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "contact",
+    "frames": [
+     61,
+     62
+    ],
+    "open": true,
+    "region": [
+     84,
+     228,
+     102,
+     36
+    ],
+    "score": 1.6,
+    "doubt": 0.31,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 61 to 62, box 84, 228, 102 x 36."
+   }
+  ]
+ },
+ "d1497b0a99.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     72,
+     88
+    ],
+    "open": false,
+    "region": [
+     78,
+     234,
+     108,
+     30
+    ],
+    "score": 3.07,
+    "doubt": 0.16,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 72 to 88, box 78, 234, 108 x 30."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "e8e36c2e04.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "049a93f8b7.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     28,
+     40
+    ],
+    "open": false,
+    "region": [
+     210,
+     144,
+     114,
+     54
+    ],
+    "score": 4.57,
+    "doubt": 0.11,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 28 to 40, box 210, 144, 114 x 54."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 1.99,
+    "doubt": 0.25,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "188afdbd33.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "contact",
+    "frames": [
+     70,
+     71
+    ],
+    "open": true,
+    "region": [
+     84,
+     234,
+     102,
+     30
+    ],
+    "score": 1.77,
+    "doubt": 0.28,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 70 to 71, box 84, 234, 102 x 30."
+   }
+  ]
+ },
+ "3dd174e0ea.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     264,
+     90,
+     60,
+     24
+    ],
+    "score": 1.82,
+    "doubt": 0.27,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 264, 90, 60 x 24."
+   }
+  ]
+ },
+ "4d92b265b5.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.15,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "contact",
+    "frames": [
+     9,
+     10
+    ],
+    "open": true,
+    "region": [
+     246,
+     0,
+     216,
+     60
+    ],
+    "score": 1.86,
+    "doubt": 0.27,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 9 to 10, box 246, 0, 216 x 60."
+   }
+  ]
+ },
+ "6d2973a566.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "760a3c4d49.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     82,
+     82
+    ],
+    "region": [
+     0,
+     144,
+     150,
+     126
+    ],
+    "score": 26.14,
+    "doubt": 0.02,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 82 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "8375cc8870.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     234,
+     90,
+     90,
+     24
+    ],
+    "score": 2.7,
+    "doubt": 0.19,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 234, 90, 90 x 24."
+   }
+  ]
+ },
+ "9b0441b841.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "a9b771abf4.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 1.79,
+    "doubt": 0.28,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "contact",
+    "frames": [
+     58,
+     59
+    ],
+    "open": true,
+    "region": [
+     84,
+     228,
+     102,
+     36
+    ],
+    "score": 1.73,
+    "doubt": 0.29,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 58 to 59, box 84, 228, 102 x 36."
+   }
+  ]
+ },
+ "b705912d5e.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "contact",
+    "frames": [
+     72,
+     73
+    ],
+    "open": true,
+    "region": [
+     78,
+     234,
+     114,
+     30
+    ],
+    "score": 1.83,
+    "doubt": 0.27,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 72 to 73, box 78, 234, 114 x 30."
+   }
+  ]
+ },
+ "bab515611e.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "c8074e267a.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     25,
+     28
+    ],
+    "region": [
+     216,
+     36,
+     90,
+     30
+    ],
+    "offset_frames": 2.94,
+    "score": 1.84,
+    "doubt": 0.27,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by -2.9 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "e0e598f4a8.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     53,
+     53
+    ],
+    "region": [
+     222,
+     96,
+     114,
+     168
+    ],
+    "score": 9.27,
+    "doubt": 0.05,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 53 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.19,
+    "doubt": 0.23,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ },
+ "fdbddd7e12.mp4": {
+  "frames": 96,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     24,
+     25
+    ],
+    "open": true,
+    "region": [
+     240,
+     90,
+     84,
+     24
+    ],
+    "score": 2.02,
+    "doubt": 0.25,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 24 to 25, box 240, 90, 84 x 24."
+   }
+  ]
+ }
+}

@@ -1,0 +1,161 @@
+[
+ {
+  "edit": "cap moved",
+  "frame": 104,
+  "changed": 0.058,
+  "seconds_twins": 1.6,
+  "twins": {
+   "share": 0.104,
+   "found": 0.9581,
+   "missed_pixels": 317
+  },
+  "beacon": {
+   "share": 0.14,
+   "found": 0.9294,
+   "missed_pixels": 534
+  },
+  "both": {
+   "share": 0.155,
+   "found": 0.9963,
+   "missed_pixels": 28
+  },
+  "silhouette": {
+   "share": 0.034,
+   "found": 0.5632,
+   "missed_pixels": 3303
+  },
+  "verdict": "tiles"
+ },
+ {
+  "edit": "moving cap late",
+  "frame": 68,
+  "changed": 0.069,
+  "seconds_twins": 1.2,
+  "twins": {
+   "share": 0.112,
+   "found": 0.993,
+   "missed_pixels": 63
+  },
+  "beacon": {
+   "share": 0.117,
+   "found": 0.8882,
+   "missed_pixels": 1004
+  },
+  "both": {
+   "share": 0.154,
+   "found": 0.9961,
+   "missed_pixels": 35
+  },
+  "silhouette": {
+   "share": 0.051,
+   "found": 0.7108,
+   "missed_pixels": 2598
+  },
+  "verdict": "tiles"
+ },
+ {
+  "edit": "tube gone",
+  "frame": 104,
+  "changed": 0.01,
+  "seconds_twins": 1.4,
+  "twins": {
+   "share": 0.025,
+   "found": 0.8103,
+   "missed_pixels": 257
+  },
+  "beacon": {
+   "share": 0.071,
+   "found": 0.9646,
+   "missed_pixels": 48
+  },
+  "both": {
+   "share": 0.08,
+   "found": 0.9653,
+   "missed_pixels": 47
+  },
+  "silhouette": {
+   "share": 0.0,
+   "found": 0.0,
+   "missed_pixels": 1355
+  },
+  "verdict": "tiles"
+ },
+ {
+  "edit": "card outside the frame",
+  "frame": 104,
+  "changed": 0.02,
+  "seconds_twins": 1.4,
+  "twins": {
+   "share": 0.068,
+   "found": 0.708,
+   "missed_pixels": 752
+  },
+  "beacon": {
+   "share": 0.112,
+   "found": 0.9491,
+   "missed_pixels": 131
+  },
+  "both": {
+   "share": 0.137,
+   "found": 0.9647,
+   "missed_pixels": 91
+  },
+  "silhouette": {
+   "share": 0.0,
+   "found": 0.0,
+   "missed_pixels": 2575
+  },
+  "verdict": "tiles"
+ },
+ {
+  "edit": "label moved",
+  "frame": 104,
+  "changed": 0.029,
+  "seconds_twins": 1.6,
+  "twins": {
+   "share": 0.069,
+   "found": 0.9361,
+   "missed_pixels": 243
+  },
+  "beacon": {
+   "share": 0.12,
+   "found": 0.9937,
+   "missed_pixels": 24
+  },
+  "both": {
+   "share": 0.129,
+   "found": 0.995,
+   "missed_pixels": 19
+  },
+  "silhouette": {
+   "share": 0.028,
+   "found": 0.6193,
+   "missed_pixels": 1448
+  },
+  "verdict": "tiles"
+ },
+ {
+  "edit": "lamp down",
+  "frame": 104,
+  "changed": 0.005,
+  "seconds_twins": 1.3,
+  "twins": {
+   "share": 0.362,
+   "found": 0.7411,
+   "missed_pixels": 182
+  },
+  "verdict": "tiles"
+ },
+ {
+  "edit": "all lamps and wall",
+  "frame": 104,
+  "changed": 0.439,
+  "seconds_twins": 1.7,
+  "twins": {
+   "share": 1.0,
+   "found": 1.0,
+   "missed_pixels": 0
+  },
+  "verdict": "whole frame"
+ }
+]

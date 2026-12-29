@@ -1,0 +1,661 @@
+{
+ "ab919b95df": {
+  "family": "reflection",
+  "scene": [
+   {
+    "kind": "reflection",
+    "from": 66,
+    "to": 79,
+    "pose": 66
+   }
+  ],
+  "span": [
+   66,
+   79
+  ]
+ },
+ "0d38a41c11": {
+  "family": "reflection",
+  "scene": [
+   {
+    "kind": "reflection",
+    "from": 72,
+    "to": 86,
+    "pose": 72
+   }
+  ],
+  "span": [
+   72,
+   86
+  ]
+ },
+ "2194391dcb": {
+  "family": "reflection",
+  "scene": [
+   {
+    "kind": "reflection",
+    "from": 80,
+    "to": 96,
+    "pose": 71
+   }
+  ],
+  "span": [
+   80,
+   96
+  ]
+ },
+ "e0e7d1a54e": {
+  "family": "reflection",
+  "scene": [
+   {
+    "kind": "reflection",
+    "from": 92,
+    "to": 108,
+    "pose": 73
+   }
+  ],
+  "span": [
+   92,
+   108
+  ]
+ },
+ "b9ee7f80fd": {
+  "family": "reflection",
+  "scene": [
+   {
+    "kind": "reflection",
+    "from": 120,
+    "to": 134,
+    "pose": 70
+   }
+  ],
+  "span": [
+   120,
+   134
+  ]
+ },
+ "f4cf4f65d1": {
+  "family": "contact",
+  "scene": [
+   {
+    "kind": "contact",
+    "from": 94,
+    "to": 106
+   }
+  ],
+  "span": [
+   94,
+   106
+  ]
+ },
+ "ba90481075": {
+  "family": "contact",
+  "scene": [
+   {
+    "kind": "contact",
+    "from": 101,
+    "to": 122
+   }
+  ],
+  "span": [
+   101,
+   122
+  ]
+ },
+ "70784a43f7": {
+  "family": "contact",
+  "scene": [
+   {
+    "kind": "contact",
+    "from": 128,
+    "to": 140
+   }
+  ],
+  "span": [
+   128,
+   140
+  ]
+ },
+ "a0a2b02fbd": {
+  "family": "contact",
+  "scene": [
+   {
+    "kind": "contact",
+    "from": 150,
+    "to": 168
+   }
+  ],
+  "span": [
+   150,
+   168
+  ]
+ },
+ "1c7a46a15b": {
+  "family": "contact",
+  "scene": [
+   {
+    "kind": "contact",
+    "from": 174,
+    "to": 184
+   }
+  ],
+  "span": [
+   174,
+   184
+  ]
+ },
+ "059c74484f": {
+  "family": "ghost",
+  "scene": [
+   {
+    "kind": "ghost",
+    "at": [
+     0.1,
+     0.55,
+     0.3
+    ],
+    "from": 92,
+    "to": 104
+   }
+  ],
+  "span": [
+   92,
+   104
+  ]
+ },
+ "5b7679988a": {
+  "family": "ghost",
+  "scene": [
+   {
+    "kind": "ghost",
+    "at": [
+     -0.12,
+     0.5,
+     0.2
+    ],
+    "from": 106,
+    "to": 122
+   }
+  ],
+  "span": [
+   106,
+   122
+  ]
+ },
+ "2b0402448d": {
+  "family": "ghost",
+  "scene": [
+   {
+    "kind": "ghost",
+    "at": [
+     0.05,
+     0.7,
+     0.35
+    ],
+    "from": 130,
+    "to": 141
+   }
+  ],
+  "span": [
+   130,
+   141
+  ]
+ },
+ "3cd258f351": {
+  "family": "ghost",
+  "scene": [
+   {
+    "kind": "ghost",
+    "at": [
+     0.16,
+     0.5,
+     0.1
+    ],
+    "from": 152,
+    "to": 170
+   }
+  ],
+  "span": [
+   152,
+   170
+  ]
+ },
+ "309b78473c": {
+  "family": "ghost",
+  "scene": [
+   {
+    "kind": "ghost",
+    "at": [
+     0.1,
+     0.6,
+     0.3
+    ],
+    "from": 18,
+    "to": 32
+   }
+  ],
+  "span": [
+   18,
+   32
+  ]
+ },
+ "5e5b3a2ccb": {
+  "family": "pop",
+  "scene": [
+   {
+    "kind": "pop",
+    "what": "turn",
+    "amount": 3.5,
+    "from": 22,
+    "to": 22
+   }
+  ],
+  "span": [
+   22,
+   22
+  ]
+ },
+ "8d2a2040d0": {
+  "family": "pop",
+  "scene": [
+   {
+    "kind": "pop",
+    "what": "Left edge",
+    "amount": 0.0,
+    "from": 62,
+    "to": 62
+   }
+  ],
+  "span": [
+   62,
+   62
+  ]
+ },
+ "01810cb649": {
+  "family": "pop",
+  "scene": [
+   {
+    "kind": "pop",
+    "what": "turn",
+    "amount": -2.5,
+    "from": 101,
+    "to": 101
+   }
+  ],
+  "span": [
+   101,
+   101
+  ]
+ },
+ "74f2f84b22": {
+  "family": "pop",
+  "scene": [
+   {
+    "kind": "pop",
+    "what": "Label",
+    "amount": 0.35,
+    "from": 142,
+    "to": 142
+   }
+  ],
+  "span": [
+   142,
+   142
+  ]
+ },
+ "fe8196c95e": {
+  "family": "pop",
+  "scene": [
+   {
+    "kind": "pop",
+    "what": "Right edge",
+    "amount": 3.0,
+    "from": 171,
+    "to": 171
+   }
+  ],
+  "span": [
+   171,
+   171
+  ]
+ },
+ "0a2e74fc6e": {
+  "family": "slip",
+  "scene": [
+   {
+    "kind": "slip",
+    "by": [
+     0,
+     0,
+     -0.022
+    ],
+    "ease": 6,
+    "from": 8,
+    "to": 30
+   }
+  ],
+  "span": [
+   8,
+   30
+  ]
+ },
+ "d0e7ab0acc": {
+  "family": "slip",
+  "scene": [
+   {
+    "kind": "slip",
+    "by": [
+     0.02,
+     0,
+     0
+    ],
+    "ease": 5,
+    "from": 96,
+    "to": 116
+   }
+  ],
+  "span": [
+   96,
+   116
+  ]
+ },
+ "5c18a34676": {
+  "family": "slip",
+  "scene": [
+   {
+    "kind": "slip",
+    "by": [
+     0,
+     0,
+     -0.018
+    ],
+    "ease": 7,
+    "from": 118,
+    "to": 138
+   }
+  ],
+  "span": [
+   118,
+   138
+  ]
+ },
+ "59c5d6fe9c": {
+  "family": "slip",
+  "scene": [
+   {
+    "kind": "slip",
+    "by": [
+     -0.018,
+     0,
+     0.0
+    ],
+    "ease": 4,
+    "from": 144,
+    "to": 166
+   }
+  ],
+  "span": [
+   144,
+   166
+  ]
+ },
+ "1b0c1579c3": {
+  "family": "slip",
+  "scene": [
+   {
+    "kind": "slip",
+    "by": [
+     0,
+     0,
+     0.02
+    ],
+    "ease": 6,
+    "from": 168,
+    "to": 188
+   }
+  ],
+  "span": [
+   168,
+   188
+  ]
+ },
+ "89718457ae": {
+  "family": "attack",
+  "shift": {
+   "spray": 3
+  },
+  "span": null
+ },
+ "c30125c8f9": {
+  "family": "attack",
+  "shift": {
+   "spray": 5
+  },
+  "span": null
+ },
+ "39967d08a5": {
+  "family": "attack",
+  "shift": {
+   "spray": -4
+  },
+  "span": null
+ },
+ "01f8532274": {
+  "family": "attack",
+  "shift": {
+   "spray": 9
+  },
+  "span": null
+ },
+ "eb14b1c81d": {
+  "family": "attack",
+  "shift": {
+   "spray": -7
+  },
+  "span": null
+ },
+ "a482a98bd7": {
+  "family": null,
+  "note": "nothing",
+  "span": null
+ },
+ "2ed5073e79": {
+  "family": null,
+  "note": "a lamp dims",
+  "scene": [
+   {
+    "kind": "dim",
+    "ease": 9,
+    "lamp": "Left edge",
+    "amount": 0.2,
+    "from": 96,
+    "to": 124
+   }
+  ],
+  "span": [
+   96,
+   124
+  ]
+ },
+ "8560d42d5d": {
+  "family": null,
+  "note": "the label light dims",
+  "scene": [
+   {
+    "kind": "dim",
+    "ease": 9,
+    "lamp": "Label",
+    "amount": 0.3,
+    "from": 140,
+    "to": 166
+   }
+  ],
+  "span": [
+   140,
+   166
+  ]
+ },
+ "216058d92a": {
+  "family": null,
+  "note": "fast blade",
+  "scene": [
+   {
+    "kind": "sweep",
+    "power": 60,
+    "from": 98,
+    "to": 110,
+    "path": [
+     [
+      -3,
+      -2.2,
+      1.1
+     ],
+     [
+      2.6,
+      -2.6,
+      1.1
+     ]
+    ]
+   }
+  ],
+  "span": [
+   98,
+   110
+  ]
+ },
+ "261e9d92eb": {
+  "family": null,
+  "note": "fast blade",
+  "scene": [
+   {
+    "kind": "sweep",
+    "power": 60,
+    "from": 10,
+    "to": 24,
+    "path": [
+     [
+      2.6,
+      -2.6,
+      1.1
+     ],
+     [
+      -3,
+      -2.2,
+      1.1
+     ]
+    ]
+   }
+  ],
+  "span": [
+   10,
+   24
+  ]
+ },
+ "fc92635bf4": {
+  "family": null,
+  "note": "rod before the lens",
+  "scene": [
+   {
+    "kind": "bar",
+    "from": 150,
+    "to": 164,
+    "path": [
+     [
+      -1.6,
+      -2.8,
+      0.7
+     ],
+     [
+      1.6,
+      -2.8,
+      0.7
+     ]
+    ]
+   }
+  ],
+  "span": [
+   150,
+   164
+  ]
+ },
+ "ed20b4c534": {
+  "family": null,
+  "note": "camera move",
+  "scene": [
+   {
+    "kind": "nudge",
+    "from": 98,
+    "to": 114,
+    "by": [
+     0.25,
+     0.0,
+     0.08
+    ]
+   }
+  ],
+  "span": [
+   98,
+   114
+  ]
+ },
+ "9c332e85c0": {
+  "family": null,
+  "note": "gain ramp",
+  "post": {
+   "gain": [
+    [
+     60,
+     1
+    ],
+    [
+     72,
+     0.7
+    ],
+    [
+     130,
+     0.7
+    ],
+    [
+     142,
+     1
+    ]
+   ]
+  },
+  "span": null
+ },
+ "36abdbf99f": {
+  "family": null,
+  "note": "bright and clipped",
+  "post": {
+   "gain": [
+    [
+     1,
+     1.7
+    ]
+   ]
+  },
+  "span": null
+ },
+ "5eeeb79163": {
+  "family": null,
+  "note": "one frame of offset",
+  "shift": {
+   "spray": 1
+  },
+  "span": null
+ },
+ "94a30b4258": {
+  "family": null,
+  "note": "sound at half level",
+  "level": 0.5,
+  "span": null
+ },
+ "665f53e4c0": {
+  "family": null,
+  "note": "grain",
+  "post": {
+   "noise": 4.0
+  },
+  "span": null
+ }
+}

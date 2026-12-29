@@ -1,0 +1,785 @@
+{
+ "01810cb649.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     101,
+     101
+    ],
+    "region": [
+     228,
+     114,
+     18,
+     42
+    ],
+    "score": 1.28,
+    "doubt": 0.39,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 101 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "0a2e74fc6e.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     9,
+     30
+    ],
+    "region": [
+     130,
+     163,
+     76,
+     34
+    ],
+    "way_pixels": [
+     -0.14,
+     6.81
+    ],
+    "score": 7.56,
+    "doubt": 0.07,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 9 to 30, box 130, 163, 76 x 34."
+   }
+  ]
+ },
+ "1c7a46a15b.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     174,
+     184
+    ],
+    "open": false,
+    "region": [
+     30,
+     258,
+     60,
+     12
+    ],
+    "score": 1.19,
+    "doubt": 0.42,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 174 to 184, box 30, 258, 60 x 12."
+   }
+  ]
+ },
+ "261e9d92eb.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "309b78473c.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     18,
+     32
+    ],
+    "open": false,
+    "region": [
+     222,
+     108,
+     60,
+     36
+    ],
+    "score": 14.62,
+    "doubt": 0.03,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 18 to 32, box 222, 108, 60 x 36."
+   }
+  ]
+ },
+ "3cd258f351.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     152,
+     170
+    ],
+    "open": false,
+    "region": [
+     192,
+     156,
+     60,
+     114
+    ],
+    "score": 11.71,
+    "doubt": 0.04,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 152 to 170, box 192, 156, 60 x 114."
+   }
+  ]
+ },
+ "5c18a34676.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     119,
+     138
+    ],
+    "region": [
+     150,
+     156,
+     76,
+     34
+    ],
+    "way_pixels": [
+     -0.0,
+     3.08
+    ],
+    "score": 3.42,
+    "doubt": 0.15,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 119 to 138, box 150, 156, 76 x 34."
+   }
+  ]
+ },
+ "665f53e4c0.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "8560d42d5d.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "94a30b4258.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "a482a98bd7.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "ba90481075.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     122,
+     123
+    ],
+    "open": true,
+    "region": [
+     36,
+     252,
+     60,
+     18
+    ],
+    "score": 1.56,
+    "doubt": 0.32,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 122 to 123, box 36, 252, 60 x 18."
+   }
+  ]
+ },
+ "e0e7d1a54e.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "reflection",
+    "frames": [
+     92,
+     108
+    ],
+    "open": false,
+    "region": [
+     42,
+     180,
+     156,
+     90
+    ],
+    "score": 6.34,
+    "doubt": 0.08,
+    "cause": "Light and mirror images come from an older place of the moving part.",
+    "repair": "Give mirrors and lamps the present place of the moving part, frames 92 to 108, box 42, 180, 156 x 90."
+   }
+  ]
+ },
+ "f4cf4f65d1.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     106,
+     107
+    ],
+    "open": true,
+    "region": [
+     42,
+     252,
+     42,
+     18
+    ],
+    "score": 1.64,
+    "doubt": 0.3,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 106 to 107, box 42, 252, 42 x 18."
+   }
+  ]
+ },
+ "01f8532274.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "attack",
+    "frames": [
+     116,
+     124
+    ],
+    "region": [
+     294,
+     6,
+     120,
+     90
+    ],
+    "offset_frames": 7.99,
+    "score": 5.0,
+    "doubt": 0.1,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by -8.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "0d38a41c11.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "reflection",
+    "frames": [
+     86,
+     87
+    ],
+    "open": true,
+    "region": [
+     42,
+     174,
+     186,
+     96
+    ],
+    "score": 9.26,
+    "doubt": 0.05,
+    "cause": "Light and mirror images come from an older place of the moving part.",
+    "repair": "Give mirrors and lamps the present place of the moving part, frames 86 to 87, box 42, 174, 186 x 96."
+   }
+  ]
+ },
+ "216058d92a.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "2b0402448d.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     130,
+     141
+    ],
+    "open": false,
+    "region": [
+     174,
+     126,
+     42,
+     36
+    ],
+    "score": 3.84,
+    "doubt": 0.13,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 130 to 141, box 174, 126, 42 x 36."
+   }
+  ]
+ },
+ "36abdbf99f.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "59c5d6fe9c.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     145,
+     166
+    ],
+    "region": [
+     148,
+     153,
+     76,
+     34
+    ],
+    "way_pixels": [
+     -3.48,
+     -0.01
+    ],
+    "score": 3.87,
+    "doubt": 0.13,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 145 to 166, box 148, 153, 76 x 34."
+   }
+  ]
+ },
+ "5e5b3a2ccb.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     22,
+     22
+    ],
+    "region": [
+     222,
+     102,
+     60,
+     168
+    ],
+    "score": 11.37,
+    "doubt": 0.04,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 22 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "70784a43f7.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     128,
+     140
+    ],
+    "open": false,
+    "region": [
+     36,
+     252,
+     60,
+     18
+    ],
+    "score": 2.18,
+    "doubt": 0.23,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 128 to 140, box 36, 252, 60 x 18."
+   }
+  ]
+ },
+ "89718457ae.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "attack",
+    "frames": [
+     116,
+     118
+    ],
+    "region": [
+     294,
+     6,
+     120,
+     90
+    ],
+    "offset_frames": 1.99,
+    "score": 1.25,
+    "doubt": 0.4,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by -2.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "9c332e85c0.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "ab919b95df.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     66,
+     66
+    ],
+    "region": [
+     192,
+     90,
+     60,
+     72
+    ],
+    "score": 2.23,
+    "doubt": 0.22,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 66 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "c30125c8f9.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "attack",
+    "frames": [
+     116,
+     120
+    ],
+    "region": [
+     294,
+     6,
+     120,
+     90
+    ],
+    "offset_frames": 4.01,
+    "score": 2.51,
+    "doubt": 0.2,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by -4.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "eb14b1c81d.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "attack",
+    "frames": [
+     108,
+     116
+    ],
+    "region": [
+     294,
+     6,
+     120,
+     90
+    ],
+    "offset_frames": -7.9,
+    "score": 4.93,
+    "doubt": 0.1,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +7.9 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "fc92635bf4.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "059c74484f.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     92,
+     104
+    ],
+    "open": false,
+    "region": [
+     180,
+     132,
+     66,
+     54
+    ],
+    "score": 4.17,
+    "doubt": 0.12,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 92 to 104, box 180, 132, 66 x 54."
+   }
+  ]
+ },
+ "1b0c1579c3.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     169,
+     188
+    ],
+    "region": [
+     151,
+     150,
+     76,
+     34
+    ],
+    "way_pixels": [
+     0.01,
+     -3.87
+    ],
+    "score": 4.3,
+    "doubt": 0.12,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 169 to 188, box 151, 150, 76 x 34."
+   }
+  ]
+ },
+ "2194391dcb.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "reflection",
+    "frames": [
+     80,
+     96
+    ],
+    "open": false,
+    "region": [
+     162,
+     174,
+     66,
+     36
+    ],
+    "score": 6.86,
+    "doubt": 0.07,
+    "cause": "Light and mirror images come from an older place of the moving part.",
+    "repair": "Give mirrors and lamps the present place of the moving part, frames 80 to 96, box 162, 174, 66 x 36."
+   }
+  ]
+ },
+ "2ed5073e79.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "39967d08a5.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "attack",
+    "frames": [
+     111,
+     116
+    ],
+    "region": [
+     294,
+     6,
+     120,
+     90
+    ],
+    "offset_frames": -5.02,
+    "score": 3.13,
+    "doubt": 0.16,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +5.0 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "5b7679988a.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     106,
+     122
+    ],
+    "open": false,
+    "region": [
+     138,
+     138,
+     54,
+     132
+    ],
+    "score": 13.1,
+    "doubt": 0.04,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 106 to 122, box 138, 138, 54 x 132."
+   }
+  ]
+ },
+ "5eeeb79163.mp4": {
+  "frames": 192,
+  "faults": []
+ },
+ "74f2f84b22.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     142,
+     142
+    ],
+    "region": [
+     150,
+     150,
+     78,
+     54
+    ],
+    "score": 12.79,
+    "doubt": 0.04,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 142 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "8d2a2040d0.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     62,
+     62
+    ],
+    "region": [
+     126,
+     42,
+     66,
+     114
+    ],
+    "score": 2.27,
+    "doubt": 0.22,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 62 again with the light and pose of its neighbours."
+   }
+  ]
+ },
+ "a0a2b02fbd.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "contact",
+    "frames": [
+     150,
+     168
+    ],
+    "open": false,
+    "region": [
+     30,
+     258,
+     60,
+     12
+    ],
+    "score": 1.27,
+    "doubt": 0.39,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 150 to 168, box 30, 258, 60 x 12."
+   }
+  ]
+ },
+ "b9ee7f80fd.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "reflection",
+    "frames": [
+     120,
+     134
+    ],
+    "open": false,
+    "region": [
+     180,
+     174,
+     54,
+     36
+    ],
+    "score": 4.02,
+    "doubt": 0.12,
+    "cause": "Light and mirror images come from an older place of the moving part.",
+    "repair": "Give mirrors and lamps the present place of the moving part, frames 120 to 134, box 180, 174, 54 x 36."
+   }
+  ]
+ },
+ "d0e7ab0acc.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "slip",
+    "frames": [
+     97,
+     116
+    ],
+    "region": [
+     152,
+     155,
+     76,
+     34
+    ],
+    "way_pixels": [
+     3.36,
+     0.0
+    ],
+    "score": 3.73,
+    "doubt": 0.13,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 97 to 116, box 152, 155, 76 x 34."
+   }
+  ]
+ },
+ "ed20b4c534.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     106,
+     106
+    ],
+    "region": [
+     0,
+     60,
+     198,
+     210
+    ],
+    "score": 2.15,
+    "doubt": 0.23,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 106 again with the light and pose of its neighbours."
+   },
+   {
+    "family": "attack",
+    "frames": [
+     88,
+     100
+    ],
+    "region": [
+     12,
+     54,
+     198,
+     216
+    ],
+    "offset_frames": -11.86,
+    "score": 7.41,
+    "doubt": 0.07,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by +11.9 frames, only the stem it belongs to."
+   }
+  ]
+ },
+ "fe8196c95e.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "pop",
+    "frames": [
+     171,
+     171
+    ],
+    "region": [
+     72,
+     42,
+     408,
+     228
+    ],
+    "score": 1.51,
+    "doubt": 0.33,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 171 again with the light and pose of its neighbours."
+   }
+  ]
+ }
+}

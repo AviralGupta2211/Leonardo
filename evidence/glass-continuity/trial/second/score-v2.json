@@ -1,0 +1,823 @@
+{
+ "families": {
+  "reflection": {
+   "found": 0,
+   "of": 5,
+   "wilson95": [
+    0.0,
+    0.434
+   ],
+   "called": {
+    "None": 1,
+    "contact": 4
+   },
+   "weakest": 0
+  },
+  "contact": {
+   "found": 5,
+   "of": 5,
+   "wilson95": [
+    0.566,
+    1.0
+   ],
+   "called": {
+    "contact": 5
+   },
+   "weakest": 5.4
+  },
+  "ghost": {
+   "found": 4,
+   "of": 5,
+   "wilson95": [
+    0.376,
+    0.964
+   ],
+   "called": {
+    "ghost": 4,
+    "None": 1
+   },
+   "weakest": 0
+  },
+  "pop": {
+   "found": 4,
+   "of": 5,
+   "wilson95": [
+    0.376,
+    0.964
+   ],
+   "called": {
+    "pop": 4,
+    "None": 1
+   },
+   "weakest": 0
+  },
+  "slip": {
+   "found": 4,
+   "of": 5,
+   "wilson95": [
+    0.376,
+    0.964
+   ],
+   "called": {
+    "slip": 4,
+    "None": 1
+   },
+   "weakest": 0
+  },
+  "attack": {
+   "found": 5,
+   "of": 5,
+   "wilson95": [
+    0.566,
+    1.0
+   ],
+   "called": {
+    "attack": 5
+   },
+   "weakest": 2.16
+  }
+ },
+ "all": {
+  "found": 22,
+  "of": 30,
+  "wilson95": [
+   0.556,
+   0.858
+  ]
+ },
+ "clean": {
+  "films_with_alarm": 0,
+  "of": 12,
+  "wilson95": [
+   0.0,
+   0.243
+  ]
+ },
+ "extra_alarms_on_faulty": 1,
+ "misses": [
+  {
+   "film": "81173973cf",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    32,
+    42
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "ca094c17c9",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    36,
+    50
+   ],
+   "shift": null,
+   "found": false,
+   "called": "contact",
+   "score": 2.46,
+   "false_alarms": []
+  },
+  {
+   "film": "abd9c439ab",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    40,
+    56
+   ],
+   "shift": null,
+   "found": false,
+   "called": "contact",
+   "score": 2.71,
+   "false_alarms": []
+  },
+  {
+   "film": "a2fde755c8",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    58,
+    70
+   ],
+   "shift": null,
+   "found": false,
+   "called": "contact",
+   "score": 5.59,
+   "false_alarms": []
+  },
+  {
+   "film": "db41fe5002",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    72,
+    86
+   ],
+   "shift": null,
+   "found": false,
+   "called": "contact",
+   "score": 6.54,
+   "false_alarms": []
+  },
+  {
+   "film": "494e563917",
+   "planted": "ghost",
+   "note": null,
+   "span": [
+    8,
+    20
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "f72c54c015",
+   "planted": "pop",
+   "note": null,
+   "span": [
+    55,
+    55
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "dffda5d3a9",
+   "planted": "slip",
+   "note": null,
+   "span": [
+    50,
+    72
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": [
+    {
+     "family": "slip",
+     "frames": [
+      47,
+      72
+     ],
+     "score": 1.07
+    }
+   ]
+  }
+ ],
+ "alarms": [
+  {
+   "film": "dffda5d3a9",
+   "planted": "slip",
+   "note": null,
+   "span": [
+    50,
+    72
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": [
+    {
+     "family": "slip",
+     "frames": [
+      47,
+      72
+     ],
+     "score": 1.07
+    }
+   ]
+  }
+ ],
+ "films": [
+  {
+   "film": "81173973cf",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    32,
+    42
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "ca094c17c9",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    36,
+    50
+   ],
+   "shift": null,
+   "found": false,
+   "called": "contact",
+   "score": 2.46,
+   "false_alarms": []
+  },
+  {
+   "film": "abd9c439ab",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    40,
+    56
+   ],
+   "shift": null,
+   "found": false,
+   "called": "contact",
+   "score": 2.71,
+   "false_alarms": []
+  },
+  {
+   "film": "a2fde755c8",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    58,
+    70
+   ],
+   "shift": null,
+   "found": false,
+   "called": "contact",
+   "score": 5.59,
+   "false_alarms": []
+  },
+  {
+   "film": "db41fe5002",
+   "planted": "reflection",
+   "note": null,
+   "span": [
+    72,
+    86
+   ],
+   "shift": null,
+   "found": false,
+   "called": "contact",
+   "score": 6.54,
+   "false_alarms": []
+  },
+  {
+   "film": "14aaebcf52",
+   "planted": "contact",
+   "note": null,
+   "span": [
+    52,
+    62
+   ],
+   "shift": null,
+   "found": true,
+   "called": "contact",
+   "score": 5.4,
+   "false_alarms": []
+  },
+  {
+   "film": "1ff3751883",
+   "planted": "contact",
+   "note": null,
+   "span": [
+    56,
+    74
+   ],
+   "shift": null,
+   "found": true,
+   "called": "contact",
+   "score": 5.71,
+   "false_alarms": []
+  },
+  {
+   "film": "8500972225",
+   "planted": "contact",
+   "note": null,
+   "span": [
+    66,
+    76
+   ],
+   "shift": null,
+   "found": true,
+   "called": "contact",
+   "score": 6.19,
+   "false_alarms": []
+  },
+  {
+   "film": "a8c74afec8",
+   "planted": "contact",
+   "note": null,
+   "span": [
+    74,
+    90
+   ],
+   "shift": null,
+   "found": true,
+   "called": "contact",
+   "score": 6.38,
+   "false_alarms": []
+  },
+  {
+   "film": "c43d160de4",
+   "planted": "contact",
+   "note": null,
+   "span": [
+    80,
+    88
+   ],
+   "shift": null,
+   "found": true,
+   "called": "contact",
+   "score": 6.75,
+   "false_alarms": []
+  },
+  {
+   "film": "984df24102",
+   "planted": "ghost",
+   "note": null,
+   "span": [
+    30,
+    42
+   ],
+   "shift": null,
+   "found": true,
+   "called": "ghost",
+   "score": 1.25,
+   "false_alarms": []
+  },
+  {
+   "film": "4716da2acb",
+   "planted": "ghost",
+   "note": null,
+   "span": [
+    44,
+    58
+   ],
+   "shift": null,
+   "found": true,
+   "called": "ghost",
+   "score": 1.44,
+   "false_alarms": []
+  },
+  {
+   "film": "fc2b8e0bb9",
+   "planted": "ghost",
+   "note": null,
+   "span": [
+    60,
+    72
+   ],
+   "shift": null,
+   "found": true,
+   "called": "ghost",
+   "score": 2.33,
+   "false_alarms": []
+  },
+  {
+   "film": "f656e33039",
+   "planted": "ghost",
+   "note": null,
+   "span": [
+    74,
+    90
+   ],
+   "shift": null,
+   "found": true,
+   "called": "ghost",
+   "score": 5.74,
+   "false_alarms": []
+  },
+  {
+   "film": "494e563917",
+   "planted": "ghost",
+   "note": null,
+   "span": [
+    8,
+    20
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "7adfe44901",
+   "planted": "pop",
+   "note": null,
+   "span": [
+    12,
+    12
+   ],
+   "shift": null,
+   "found": true,
+   "called": "pop",
+   "score": 10.82,
+   "false_alarms": []
+  },
+  {
+   "film": "3f83ffbc9a",
+   "planted": "pop",
+   "note": null,
+   "span": [
+    30,
+    30
+   ],
+   "shift": null,
+   "found": true,
+   "called": "pop",
+   "score": 1.0,
+   "false_alarms": []
+  },
+  {
+   "film": "f72c54c015",
+   "planted": "pop",
+   "note": null,
+   "span": [
+    55,
+    55
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "5745163244",
+   "planted": "pop",
+   "note": null,
+   "span": [
+    68,
+    68
+   ],
+   "shift": null,
+   "found": true,
+   "called": "pop",
+   "score": 9.31,
+   "false_alarms": []
+  },
+  {
+   "film": "c39573b589",
+   "planted": "pop",
+   "note": null,
+   "span": [
+    84,
+    84
+   ],
+   "shift": null,
+   "found": true,
+   "called": "pop",
+   "score": 33.39,
+   "false_alarms": []
+  },
+  {
+   "film": "eff78d325a",
+   "planted": "slip",
+   "note": null,
+   "span": [
+    4,
+    24
+   ],
+   "shift": null,
+   "found": true,
+   "called": "slip",
+   "score": 1.53,
+   "false_alarms": []
+  },
+  {
+   "film": "8768c3bc29",
+   "planted": "slip",
+   "note": null,
+   "span": [
+    44,
+    62
+   ],
+   "shift": null,
+   "found": true,
+   "called": "slip",
+   "score": 2.65,
+   "false_alarms": []
+  },
+  {
+   "film": "dffda5d3a9",
+   "planted": "slip",
+   "note": null,
+   "span": [
+    50,
+    72
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": [
+    {
+     "family": "slip",
+     "frames": [
+      47,
+      72
+     ],
+     "score": 1.07
+    }
+   ]
+  },
+  {
+   "film": "fc1012c6ac",
+   "planted": "slip",
+   "note": null,
+   "span": [
+    66,
+    84
+   ],
+   "shift": null,
+   "found": true,
+   "called": "slip",
+   "score": 2.82,
+   "false_alarms": []
+  },
+  {
+   "film": "3ed3dd95d6",
+   "planted": "slip",
+   "note": null,
+   "span": [
+    72,
+    92
+   ],
+   "shift": null,
+   "found": true,
+   "called": "slip",
+   "score": 2.14,
+   "false_alarms": []
+  },
+  {
+   "film": "84029b7446",
+   "planted": "attack",
+   "note": null,
+   "span": null,
+   "shift": {
+    "traveller": 3
+   },
+   "found": true,
+   "called": "attack",
+   "score": 2.16,
+   "false_alarms": []
+  },
+  {
+   "film": "f9f91d4d1d",
+   "planted": "attack",
+   "note": null,
+   "span": null,
+   "shift": {
+    "traveller": 5
+   },
+   "found": true,
+   "called": "attack",
+   "score": 3.42,
+   "false_alarms": []
+  },
+  {
+   "film": "d60f6029e5",
+   "planted": "attack",
+   "note": null,
+   "span": null,
+   "shift": {
+    "traveller": -4
+   },
+   "found": true,
+   "called": "attack",
+   "score": 2.22,
+   "false_alarms": []
+  },
+  {
+   "film": "78f062564f",
+   "planted": "attack",
+   "note": null,
+   "span": null,
+   "shift": {
+    "traveller": 8
+   },
+   "found": true,
+   "called": "attack",
+   "score": 5.29,
+   "false_alarms": []
+  },
+  {
+   "film": "482fc143ed",
+   "planted": "attack",
+   "note": null,
+   "span": null,
+   "shift": {
+    "traveller": -6
+   },
+   "found": true,
+   "called": "attack",
+   "score": 3.45,
+   "false_alarms": []
+  },
+  {
+   "film": "5df4db1bdf",
+   "planted": null,
+   "note": "nothing",
+   "span": null,
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "f8984eabd4",
+   "planted": null,
+   "note": "a lamp dims",
+   "span": [
+    48,
+    76
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "87fc6d27a0",
+   "planted": null,
+   "note": "the label light dims",
+   "span": [
+    62,
+    90
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "f6a5a6e3ea",
+   "planted": null,
+   "note": "fast blade",
+   "span": [
+    56,
+    68
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "65b04d9b8e",
+   "planted": null,
+   "note": "fast blade",
+   "span": [
+    6,
+    20
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "b34cec2349",
+   "planted": null,
+   "note": "rod before the lens",
+   "span": [
+    70,
+    84
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "7f291cbacb",
+   "planted": null,
+   "note": "camera move",
+   "span": [
+    60,
+    76
+   ],
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "f4f07be515",
+   "planted": null,
+   "note": "gain ramp",
+   "span": null,
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "2b47770b70",
+   "planted": null,
+   "note": "bright and clipped",
+   "span": null,
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "2e87d7a695",
+   "planted": null,
+   "note": "one frame of offset",
+   "span": null,
+   "shift": {
+    "traveller": 1
+   },
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "00c1c9eaad",
+   "planted": null,
+   "note": "sound at half level",
+   "span": null,
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  },
+  {
+   "film": "47eddc9d84",
+   "planted": null,
+   "note": "grain",
+   "span": null,
+   "shift": null,
+   "found": false,
+   "called": null,
+   "score": 0,
+   "false_alarms": []
+  }
+ ]
+}

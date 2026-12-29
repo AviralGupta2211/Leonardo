@@ -1,0 +1,380 @@
+[
+ {
+  "case": 26,
+  "planted": "attack",
+  "said": [
+   {
+    "family": "attack",
+    "frames": [
+     116,
+     120
+    ],
+    "region": [
+     294,
+     6,
+     120,
+     90
+    ],
+    "offset_frames": 4.01,
+    "score": 2.51,
+    "doubt": 0.2,
+    "cause": "The hardest sound does not start with the hardest start in the picture.",
+    "repair": "Move the hard sound by -4.0 frames, only the stem it belongs to."
+   }
+  ],
+  "ways": {
+   "untouched": {
+    "sound_error_db": -27.8,
+    "moved_samples": 0,
+    "critic_after": [
+     "attack"
+    ]
+   },
+   "one stem": {
+    "sound_error_db": -27.7,
+    "moved_samples": -8020,
+    "critic_after": []
+   },
+   "whole mix": {
+    "sound_error_db": -23.9,
+    "moved_samples": -8020,
+    "critic_after": []
+   }
+  }
+ },
+ {
+  "case": 10,
+  "planted": "ghost",
+  "said": [
+   {
+    "family": "ghost",
+    "frames": [
+     92,
+     104
+    ],
+    "open": false,
+    "region": [
+     180,
+     132,
+     66,
+     54
+    ],
+    "score": 4.17,
+    "doubt": 0.12,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 92 to 104, box 180, 132, 66 x 54."
+   }
+  ],
+  "ways": {
+   "untouched": {
+    "mean_error": 1.13,
+    "worst_error": 189.8,
+    "pixels_off": 65605,
+    "seconds": 0.0,
+    "frames": 0,
+    "share_rendered": 0.0,
+    "critic_after": [
+     "ghost"
+    ]
+   },
+   "critic's box": {
+    "mean_error": 0.431,
+    "worst_error": 99.4,
+    "pixels_off": 49766,
+    "seconds": 16.6,
+    "frames": 15,
+    "share_rendered": 0.049,
+    "critic_after": []
+   },
+   "light map": {
+    "mean_error": 0.267,
+    "worst_error": 28.8,
+    "pixels_off": 21382,
+    "seconds": 90.8,
+    "frames": 15,
+    "share_rendered": 0.262,
+    "critic_after": [
+     "pop"
+    ]
+   },
+   "whole frames": {
+    "mean_error": 0.0,
+    "worst_error": 0.0,
+    "pixels_off": 0,
+    "seconds": 136.8,
+    "frames": 15,
+    "share_rendered": 1.0,
+    "critic_after": []
+   }
+  }
+ },
+ {
+  "case": 7,
+  "planted": "contact",
+  "said": [
+   {
+    "family": "contact",
+    "frames": [
+     128,
+     140
+    ],
+    "open": false,
+    "region": [
+     36,
+     252,
+     60,
+     18
+    ],
+    "score": 2.18,
+    "doubt": 0.23,
+    "cause": "The part gets no shade and no mirror image where it stands on the table.",
+    "repair": "Let the part cast shade and be mirrored by the table again, frames 128 to 140, box 36, 252, 60 x 18."
+   }
+  ],
+  "ways": {
+   "untouched": {
+    "mean_error": 0.405,
+    "worst_error": 148.9,
+    "pixels_off": 21480,
+    "seconds": 0.0,
+    "frames": 0,
+    "share_rendered": 0.0,
+    "critic_after": [
+     "contact"
+    ]
+   },
+   "critic's box": {
+    "mean_error": 0.113,
+    "worst_error": 33.6,
+    "pixels_off": 7334,
+    "seconds": 9.7,
+    "frames": 15,
+    "share_rendered": 0.016,
+    "critic_after": []
+   },
+   "light map": {
+    "mean_error": 0.118,
+    "worst_error": 32.3,
+    "pixels_off": 5722,
+    "seconds": 136.3,
+    "frames": 15,
+    "share_rendered": 0.59,
+    "critic_after": []
+   },
+   "whole frames": {
+    "mean_error": 0.0,
+    "worst_error": 0.0,
+    "pixels_off": 0,
+    "seconds": 172.9,
+    "frames": 15,
+    "share_rendered": 1.0,
+    "critic_after": []
+   }
+  }
+ },
+ {
+  "case": 2,
+  "planted": "reflection",
+  "said": [
+   {
+    "family": "reflection",
+    "frames": [
+     80,
+     96
+    ],
+    "open": false,
+    "region": [
+     162,
+     174,
+     66,
+     36
+    ],
+    "score": 6.86,
+    "doubt": 0.07,
+    "cause": "Light and mirror images come from an older place of the moving part.",
+    "repair": "Give mirrors and lamps the present place of the moving part, frames 80 to 96, box 162, 174, 66 x 36."
+   }
+  ],
+  "ways": {
+   "untouched": {
+    "mean_error": 0.934,
+    "worst_error": 139.0,
+    "pixels_off": 80429,
+    "seconds": 0.0,
+    "frames": 0,
+    "share_rendered": 0.0,
+    "critic_after": [
+     "reflection"
+    ]
+   },
+   "critic's box": {
+    "mean_error": 0.652,
+    "worst_error": 139.0,
+    "pixels_off": 58770,
+    "seconds": 24.5,
+    "frames": 19,
+    "share_rendered": 0.035,
+    "critic_after": []
+   },
+   "light map": {
+    "mean_error": 0.054,
+    "worst_error": 25.2,
+    "pixels_off": 2842,
+    "seconds": 154.4,
+    "frames": 19,
+    "share_rendered": 0.725,
+    "critic_after": []
+   },
+   "whole frames": {
+    "mean_error": 0.0,
+    "worst_error": 0.0,
+    "pixels_off": 0,
+    "seconds": 154.7,
+    "frames": 19,
+    "share_rendered": 1.0,
+    "critic_after": []
+   }
+  }
+ },
+ {
+  "case": 18,
+  "planted": "pop",
+  "said": [
+   {
+    "family": "pop",
+    "frames": [
+     142,
+     142
+    ],
+    "region": [
+     150,
+     150,
+     78,
+     54
+    ],
+    "score": 12.79,
+    "doubt": 0.04,
+    "cause": "One frame was made with other light or another pose than its neighbours.",
+    "repair": "Render frame 142 again with the light and pose of its neighbours."
+   }
+  ],
+  "ways": {
+   "untouched": {
+    "mean_error": 0.533,
+    "worst_error": 68.8,
+    "pixels_off": 6044,
+    "seconds": 0.0,
+    "frames": 0,
+    "share_rendered": 0.0,
+    "critic_after": [
+     "pop"
+    ]
+   },
+   "critic's box": {
+    "mean_error": 0.42,
+    "worst_error": 68.8,
+    "pixels_off": 7720,
+    "seconds": 4.1,
+    "frames": 3,
+    "share_rendered": 0.058,
+    "critic_after": [
+     "pop"
+    ]
+   },
+   "light map": {
+    "mean_error": 0.0,
+    "worst_error": 0.0,
+    "pixels_off": 0,
+    "seconds": 33.4,
+    "frames": 3,
+    "share_rendered": 0.667,
+    "critic_after": []
+   },
+   "whole frames": {
+    "mean_error": 0.0,
+    "worst_error": 0.0,
+    "pixels_off": 0,
+    "seconds": 38.2,
+    "frames": 3,
+    "share_rendered": 1.0,
+    "critic_after": []
+   },
+   "from neighbours": {
+    "mean_error": 0.586,
+    "worst_error": 75.0,
+    "pixels_off": 16319,
+    "seconds": 0.1,
+    "frames": 3,
+    "share_rendered": 0.0,
+    "critic_after": []
+   }
+  }
+ },
+ {
+  "case": 21,
+  "planted": "slip",
+  "said": [
+   {
+    "family": "slip",
+    "frames": [
+     97,
+     116
+    ],
+    "region": [
+     152,
+     155,
+     76,
+     34
+    ],
+    "way_pixels": [
+     3.36,
+     0.0
+    ],
+    "score": 3.73,
+    "doubt": 0.13,
+    "cause": "The print moves on the glass while the glass keeps its own way.",
+    "repair": "Tie the print to the glass again, frames 97 to 116, box 152, 155, 76 x 34."
+   }
+  ],
+  "ways": {
+   "untouched": {
+    "mean_error": 0.333,
+    "worst_error": 136.0,
+    "pixels_off": 29434,
+    "seconds": 0.0,
+    "frames": 0,
+    "share_rendered": 0.0,
+    "critic_after": [
+     "slip"
+    ]
+   },
+   "critic's box": {
+    "mean_error": 0.153,
+    "worst_error": 64.3,
+    "pixels_off": 22817,
+    "seconds": 22.7,
+    "frames": 22,
+    "share_rendered": 0.039,
+    "critic_after": []
+   },
+   "light map": {
+    "mean_error": 0.262,
+    "worst_error": 28.9,
+    "pixels_off": 32825,
+    "seconds": 152.4,
+    "frames": 22,
+    "share_rendered": 0.485,
+    "critic_after": []
+   },
+   "whole frames": {
+    "mean_error": 0.0,
+    "worst_error": 0.0,
+    "pixels_off": 0,
+    "seconds": 179.7,
+    "frames": 22,
+    "share_rendered": 1.0,
+    "critic_after": []
+   }
+  }
+ }
+]
