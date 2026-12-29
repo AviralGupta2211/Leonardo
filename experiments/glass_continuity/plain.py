@@ -8,6 +8,7 @@ keeps the untouched film quiet. It names no fault, so it scores when it points a
 
 import argparse
 import json
+from itertools import pairwise
 from pathlib import Path
 
 import cv2
@@ -20,7 +21,7 @@ def spikes(film):
     """The worst block of each frame's difference, against the same block just before and after."""
     x = read(film)[0]
     d = np.stack([cv2.resize(cv2.absdiff(a, b).max(2), (40, 23), interpolation=cv2.INTER_AREA)
-                  for a, b in zip(x, x[1:])]).astype(np.float32)
+                  for a, b in pairwise(x)]).astype(np.float32)
     out = np.zeros(len(x) + 1)
     for t in range(1, len(d) - 1):
         out[t + 2] = (d[t] - np.maximum(d[t - 1], d[t + 1])).max()

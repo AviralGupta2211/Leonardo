@@ -3,6 +3,8 @@
 One scene unit is 100 mm. Frame 1 starts at sample 0. Frames may be fractions.
 """
 
+from itertools import pairwise
+
 import numpy as np
 
 
@@ -16,7 +18,7 @@ def keyed(keys, frame):
     """Values given as [frame, value], joined by eased moves."""
     if frame <= keys[0][0]:
         return np.array(keys[0][1], float)
-    for (a, p), (b, q) in zip(keys, keys[1:]):
+    for (a, p), (b, q) in pairwise(keys):
         if frame <= b:
             t = ease((frame - a) / (b - a))
             return np.array(p, float) * (1 - t) + np.array(q, float) * t

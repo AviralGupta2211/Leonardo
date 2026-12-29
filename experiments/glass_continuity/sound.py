@@ -17,7 +17,7 @@ RATE = 48_000
 
 def at(shot, frame):
     """First sample of a frame. Frame 1 starts at sample 0."""
-    return int(round((frame - 1) * RATE / shot["fps"]))
+    return round((frame - 1) * RATE / shot["fps"])
 
 
 def length(shot):

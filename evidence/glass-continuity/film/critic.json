@@ -1,0 +1,25 @@
+{
+ "film.mp4": {
+  "frames": 192,
+  "faults": [
+   {
+    "family": "ghost",
+    "frames": [
+     53,
+     56
+    ],
+    "open": false,
+    "region": [
+     174,
+     120,
+     60,
+     150
+    ],
+    "score": 1.82,
+    "doubt": 0.27,
+    "cause": "The glass still shows something that is no longer behind it.",
+    "repair": "Take the old copy out of what the glass can see, frames 53 to 56, box 174, 120, 60 x 150."
+   }
+  ]
+ }
+}

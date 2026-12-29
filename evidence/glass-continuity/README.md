@@ -11,7 +11,20 @@ does not prove a repair.
 
 ## The film
 
-FILM_FACTS
+- `film.mp4`: 192 frames, 1920 x 1080, 24 fps, 8.000 s, H.264, stereo AAC at 48 kHz.
+  SHA-256 `d41923c64c62c09d304e0c105d4c36393ed608b4535c9fa46cf31ed1a421a946`.
+- `master.mkv`: the same pictures in 16-bit FFV1 and 384,000 samples of PCM, equal to the mix.
+  SHA-256 `8ec412d6df847964d5b49b775498ff790fe06ccf9e4d17d8c150526567cbe1ad`.
+- `film/timeline.otio`: the picture and five sound stems (room, glass, cap, pump, spray) on tracks of
+  their own. The two video files are too large for this repository and are not in it.
+- Checked by decoding: 192 frames, none doubled, time stamps on the 1/24 s grid. The mean
+  brightness moves by at most 1.7 of 255 steps from frame to frame, at the spray. At most 144 of
+  2 million pixels are fully white in any frame. The loudest sample is at 0.69.
+- The critic raises one alarm on the finished film, a ghost at frames 53 to 56
+  (`film/critic.json`). Looking at those frames at full size shows the travelling light passing over the
+  flat front of the glass. It is a false alarm, and no frame was changed for it.
+- No human has listened to the sound yet. Its two hard starts lie at frames 88.1 and 115.0, where the
+  cap lands and the spray begins.
 
 - Story: a cap lifts, swings past the glass and lands. The pump goes down slowly, holds, and lets go.
 - Two lighting designs were compared at full size on frames 1, 70 and 121. "dusk" was chosen.
@@ -145,7 +158,16 @@ Restoring: from a new clone in another folder, at `21759bc`, the spray was simul
 
 ## Time
 
-TIME_FACTS
+Wall clock from claim to finished film: 10 hours on one machine with 4 CPU cores and no GPU, 2026-12-28
+20:20 IST to 2026-12-29 06:15 IST. Manual work and rendering overlapped.
+
+- Delivered frames: 7.1 hours of frame time, 56 s for the fastest frame, 104 s median, 425 s for the slowest.
+  The first 60 frames shared the machine with the trials, so these are not clean render times. Without
+  other work a frame takes about 60 s, and up to two minutes in thick mist.
+- Thrown away: 24 full-size frames with the moving noise seed, one small trial of the atomizer with an earlier
+  camera, six full-size lighting frames, one spray simulation with a gap at the nozzle.
+- Reference crops: about 1 hour. Trials: 126 films from about 1,700 small frames.
+- The master and the MP4 take 2 minutes. No speed gain is claimed.
 
 ## Run it
 

@@ -67,7 +67,7 @@ class Stage:
                     k.interpolation = how
 
     def every(self):
-        return range(0, self.shot["frames"] + 2)
+        return range(self.shot["frames"] + 2)
 
     def switch(self, obj, first, last):
         """Show a part only on these frames. It changes between two exposures."""
@@ -77,7 +77,8 @@ class Stage:
 
 
 def font(bpy, family):
-    run = subprocess.run(["fc-match", "-f", "%{file}", family], capture_output=True, text=True)
+    run = subprocess.run(["fc-match", "-f", "%{file}", family], capture_output=True, text=True,
+                         check=False)
     return bpy.data.fonts.load(run.stdout) if run.returncode == 0 and run.stdout else None
 
 
@@ -151,7 +152,7 @@ def vessel(stage, make, turner):
 
 
 def atomizer(stage, turner):
-    bpy, shot = stage.bpy, stage.shot
+    shot = stage.shot
     skin = vessel(stage, glass.atomizer, turner)
     metal = look.brushed("Champagne metal", shot.get("metal", (0.83, 0.66, 0.46)))
     dark = look.solid("Inside of the cap", (0.02, 0.02, 0.022), 0.5)
@@ -468,9 +469,9 @@ def camera(stage, Vector, Euler):
     data.dof.focus_object, stage.scene.camera = target, eye
     now = {name: [] for name in ("eye", "aim", "focus", "fstop")}
     for f in stage.every():
-        for name in now:
+        for name, values in now.items():
             v = motion.keyed([[k, np.atleast_1d(at[name])] for k, at in cam["keys"]], f)
-            now[name].append((f, v))
+            values.append((f, v))
     turns = []
     for (f, e), (_, a) in zip(now["eye"], now["aim"]):
         turns.append((f, look.aim(Vector(e), Vector(a), turns[-1][1] if turns else None)))

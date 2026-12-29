@@ -12,6 +12,7 @@ What it looks for, in pictures and sound only:
 import argparse
 import json
 import subprocess
+from itertools import pairwise
 from pathlib import Path
 
 import cv2
@@ -170,7 +171,7 @@ def onsets(sound, fps):
     cut = np.lib.stride_tricks.sliding_window_view(x, size)[::hop][:n] * np.hanning(size)
     power = np.abs(np.fft.rfft(cut, axis=1)) ** 2
     edges = np.unique(np.geomspace(2, size // 2, 17).astype(int))
-    bands = np.stack([power[:, a:b].sum(1) for a, b in zip(edges, edges[1:])], 1)
+    bands = np.stack([power[:, a:b].sum(1) for a, b in pairwise(edges)], 1)
     level = 10 * np.log10(bands + 1e-9 + bands.mean() * 1e-3)
     lag = 5
     rise = np.zeros(n)
@@ -547,7 +548,6 @@ def look(motion):
     # One frame against its neighbours, over the whole picture and by the way of the print.
     odd = np.array([o[o > 1.5].sum() for o in motion.odd])
     pops = []
-    own = np.stack([smooth_gap(ways[:, 0, i]) for i in (0, 1)], 1)
     for t in range(2, n - 2):
         near = np.r_[odd[max(1, t - 4) : t], odd[t + 1 : t + 5]]
         level = max(LIMITS["odd"], LIMITS["odd_ratio"] * near.max())
@@ -589,10 +589,10 @@ def look(motion):
         wide = cv2.dilate(mask.astype(np.uint8), np.ones((5, 5))) > 0
         for j, other in enumerate(events):
             shares = any((p[2] & wide).any() for p in other["places"])
-            if j not in used and shares and 4 <= abs(other["t"] - first["t"]) <= 48:
-                if undone(motion, first, other) and (
-                        partner is None or other["sum"] > events[partner]["sum"]):
-                    partner = j
+            near = 4 <= abs(other["t"] - first["t"]) <= 48
+            better = partner is None or other["sum"] > events[partner]["sum"]
+            if j not in used and shares and near and better and undone(motion, first, other):
+                partner = j
         # A small change needs a second one in the same place, where the fault ends.
         score = first["sum"] / LIMITS["step"]
         if partner is not None:
@@ -658,7 +658,7 @@ def compare(heard, seen):
     _, _, gap, (start, _, box) = max(ranked, key=lambda r: r[:2])
     if abs(gap) <= LIMITS["late"]:
         return []
-    return [{"family": "attack", "frames": sorted([int(start), int(round(start + gap))]),
+    return [{"family": "attack", "frames": sorted([int(start), round(start + gap)]),
              "region": box, "offset_frames": round(gap, 2), "score": abs(gap) / LIMITS["late"]}]
 
 

@@ -1,0 +1,262 @@
+{
+ "OTIO_SCHEMA": "Timeline.1",
+ "name": "HELD BREATH",
+ "tracks": {
+  "OTIO_SCHEMA": "Stack.1",
+  "name": "tracks",
+  "children": [
+   {
+    "OTIO_SCHEMA": "Track.1",
+    "name": "Picture",
+    "kind": "Video",
+    "children": [
+     {
+      "OTIO_SCHEMA": "Clip.1",
+      "name": "Picture",
+      "source_range": {
+       "OTIO_SCHEMA": "TimeRange.1",
+       "start_time": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 24,
+        "value": 0
+       },
+       "duration": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 24,
+        "value": 192
+       }
+      },
+      "media_reference": {
+       "OTIO_SCHEMA": "ImageSequenceReference.1",
+       "target_url_base": "film/",
+       "name_prefix": "",
+       "name_suffix": ".png",
+       "start_frame": 1,
+       "frame_step": 1,
+       "rate": 24,
+       "frame_zero_padding": 4,
+       "available_range": {
+        "OTIO_SCHEMA": "TimeRange.1",
+        "start_time": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 24,
+         "value": 0
+        },
+        "duration": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 24,
+         "value": 192
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "OTIO_SCHEMA": "Track.1",
+    "name": "glass",
+    "kind": "Audio",
+    "children": [
+     {
+      "OTIO_SCHEMA": "Clip.1",
+      "name": "glass",
+      "source_range": {
+       "OTIO_SCHEMA": "TimeRange.1",
+       "start_time": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 0
+       },
+       "duration": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 384000
+       }
+      },
+      "media_reference": {
+       "OTIO_SCHEMA": "ExternalReference.1",
+       "target_url": "stem-glass.wav",
+       "available_range": {
+        "OTIO_SCHEMA": "TimeRange.1",
+        "start_time": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 0
+        },
+        "duration": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 384000
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "OTIO_SCHEMA": "Track.1",
+    "name": "pump",
+    "kind": "Audio",
+    "children": [
+     {
+      "OTIO_SCHEMA": "Clip.1",
+      "name": "pump",
+      "source_range": {
+       "OTIO_SCHEMA": "TimeRange.1",
+       "start_time": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 0
+       },
+       "duration": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 384000
+       }
+      },
+      "media_reference": {
+       "OTIO_SCHEMA": "ExternalReference.1",
+       "target_url": "stem-pump.wav",
+       "available_range": {
+        "OTIO_SCHEMA": "TimeRange.1",
+        "start_time": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 0
+        },
+        "duration": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 384000
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "OTIO_SCHEMA": "Track.1",
+    "name": "room",
+    "kind": "Audio",
+    "children": [
+     {
+      "OTIO_SCHEMA": "Clip.1",
+      "name": "room",
+      "source_range": {
+       "OTIO_SCHEMA": "TimeRange.1",
+       "start_time": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 0
+       },
+       "duration": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 384000
+       }
+      },
+      "media_reference": {
+       "OTIO_SCHEMA": "ExternalReference.1",
+       "target_url": "stem-room.wav",
+       "available_range": {
+        "OTIO_SCHEMA": "TimeRange.1",
+        "start_time": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 0
+        },
+        "duration": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 384000
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "OTIO_SCHEMA": "Track.1",
+    "name": "spray",
+    "kind": "Audio",
+    "children": [
+     {
+      "OTIO_SCHEMA": "Clip.1",
+      "name": "spray",
+      "source_range": {
+       "OTIO_SCHEMA": "TimeRange.1",
+       "start_time": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 0
+       },
+       "duration": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 384000
+       }
+      },
+      "media_reference": {
+       "OTIO_SCHEMA": "ExternalReference.1",
+       "target_url": "stem-spray.wav",
+       "available_range": {
+        "OTIO_SCHEMA": "TimeRange.1",
+        "start_time": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 0
+        },
+        "duration": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 384000
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "OTIO_SCHEMA": "Track.1",
+    "name": "traveller",
+    "kind": "Audio",
+    "children": [
+     {
+      "OTIO_SCHEMA": "Clip.1",
+      "name": "traveller",
+      "source_range": {
+       "OTIO_SCHEMA": "TimeRange.1",
+       "start_time": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 0
+       },
+       "duration": {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": 48000,
+        "value": 384000
+       }
+      },
+      "media_reference": {
+       "OTIO_SCHEMA": "ExternalReference.1",
+       "target_url": "stem-traveller.wav",
+       "available_range": {
+        "OTIO_SCHEMA": "TimeRange.1",
+        "start_time": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 0
+        },
+        "duration": {
+         "OTIO_SCHEMA": "RationalTime.1",
+         "rate": 48000,
+         "value": 384000
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

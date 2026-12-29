@@ -153,7 +153,7 @@ def study(shot, boards, only=None):
         # The silhouette: what the lens sees of the part itself, before and after.
         if name != "Lamps":
             beacon(scene, name)
-            light, t3 = picture(scene, 8, boards / "x.png")
+            light, _ = picture(scene, 8, boards / "x.png")
             seen["beacon"] = grown(light.max(2) > 1.0)
             seen["both"] = seen["twins"] | seen["beacon"]
             for part in scene.objects:

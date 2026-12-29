@@ -1,16 +1,14 @@
 import json
 from pathlib import Path
 
-import numpy as np
 import pytest
 
-from experiments.glass_continuity import motion, trial
-
+np = pytest.importorskip("numpy")
 cv2 = pytest.importorskip("cv2")
-from experiments.glass_continuity import critic, film, sound  # noqa: E402
-from experiments.glass_continuity.scene import HERE, load  # noqa: E402
+from experiments.glass_continuity import critic, film, motion, sound, trial
+from experiments.glass_continuity.scene import HERE, load
 
-SHOTS = [load(HERE / name) for name in ("shot.json", "second.json")]
+SHOTS = [load(HERE / name) for name in ("shot.json", "second.json", "third.json")]
 
 
 @pytest.mark.parametrize("shot", SHOTS)

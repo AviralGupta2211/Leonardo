@@ -211,7 +211,7 @@ def film(shot, frames, case, sounds, dest):
     wav = dest.with_suffix(".wav")
     sound.save(wav, sound.mix(parts) * case.get("level", 1.0))
     command = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24"]
-    command += ["-s", "%dx%d" % SIZE, "-r", str(shot["fps"]), "-i", "-", "-i", str(wav)]
+    command += ["-s", f"{SIZE[0]}x{SIZE[1]}", "-r", str(shot["fps"]), "-i", "-", "-i", str(wav)]
     command += ["-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a"]
     command += ["256k", "-map_metadata", "-1", "-movie_timescale", "48000", str(dest)]
     rng = np.random.default_rng(7)
